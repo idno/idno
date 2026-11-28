@@ -6,6 +6,8 @@ namespace Idno\Http\Controller\Session;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
 use Idno\Http\RedirectTarget;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
@@ -30,6 +32,8 @@ final class SessionPages
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SignIn $signIn,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
         private readonly LoginAttempts $attempts,
         private readonly Passwords $passwords,
         private readonly TemplateTranslation $translation,
@@ -44,7 +48,7 @@ final class SessionPages
      */
     public function login(PageContext $page): Response
     {
-        $site = $this->signIn->displayUrl();
+        $site = $this->addresses->displayUrl();
         $user = $this->signIn->currentUser();
 
         // Somehow here but signed in: on to the page asked for (the field is the page's address as base64)
@@ -52,7 +56,7 @@ final class SessionPages
             $raw = $page->text('fwd');
             $fwd = empty($raw) ? $site : $this->signIn->decodeForward($raw);
 
-            return $this->renderer->redirect($page, RedirectTarget::sanitize($fwd, $site, $this->signIn->configuredUrl()));
+            return $this->renderer->redirect($page, RedirectTarget::sanitize($fwd, $site, $this->addresses->configuredUrl()));
         }
 
         $fwd = $this->signIn->decodeForward($page->text('fwd'));
@@ -62,7 +66,7 @@ final class SessionPages
         if (empty($fwd)) {
             $fwd = $site;
         }
-        $vars = ['fwd' => RedirectTarget::sanitize($fwd, $site, $this->signIn->configuredUrl())];
+        $vars = ['fwd' => RedirectTarget::sanitize($fwd, $site, $this->addresses->configuredUrl())];
 
         // Signed in and still here: an API login, which gets the member's key. Only the JSON answer may carry it: another site cannot read that one, but it can
         // load any answer that is a script (JSONP), and the browser may send the session cookie with it.
@@ -83,8 +87,8 @@ final class SessionPages
     public function signIn(PageContext $page): Response
     {
         $fwd = $page->text('fwd');
-        $site = $this->signIn->displayUrl();
-        $fwd = RedirectTarget::sanitize(empty($fwd) ? $site : $fwd, $site, $this->signIn->configuredUrl());
+        $site = $this->addresses->displayUrl();
+        $fwd = RedirectTarget::sanitize(empty($fwd) ? $site : $fwd, $site, $this->addresses->configuredUrl());
 
         $login = $page->text('email');
         $password = trim($page->text('password'));
@@ -97,7 +101,7 @@ final class SessionPages
         // An attempt is reserved BEFORE the password is looked at (so that parallel requests cannot each get a guess); too many in this window and it is
         // refused without checking, even a right password.
         if (!$this->attempts->attempt($key)) {
-            $this->signIn->message($this->translation->translate('Too many failed sign-in attempts for that username or email address. Please wait a few minutes and try again.'), 'alert-danger');
+            $this->messages->addError($this->translation->translate('Too many failed sign-in attempts for that username or email address. Please wait a few minutes and try again.'));
 
             return $this->toTheLoginPage($page, $fwd);
         }
@@ -110,7 +114,7 @@ final class SessionPages
             // A login for a name nobody has costs what a wrong password for a member costs (one bcrypt), so that the time it takes does not say which names
             // are members'.
             ($this->spendVerification ?? $this->passwords->spendVerification(...))($password);
-            $this->signIn->message($oops, 'alert-danger');
+            $this->messages->addError($oops);
 
             return $this->toTheLoginPage($page, $fwd);
         }
@@ -123,7 +127,7 @@ final class SessionPages
             }
             $this->signIn->logOn($user);
         } else {
-            $this->signIn->message($oops, 'alert-danger');
+            $this->messages->addError($oops);
             $this->signIn->trigger('login/failure', ['user' => $user]);
         }
 
@@ -143,10 +147,10 @@ final class SessionPages
         // The old session is gone (its data, its user, its form token and its id); the message waits in the new one, which the page the visitor lands on
         // shows. A signed request has no session of its own to tell, and could land the message in a browser session it carried.
         if (!$this->signIn->isApiRequest()) {
-            $this->signIn->message($this->translation->translate("You've signed out. See you soon!"));
+            $this->messages->add($this->translation->translate("You've signed out. See you soon!"));
         }
 
-        return $this->renderer->redirect($page, RedirectTarget::sanitize((string) $page->request()->headers->get('Referer', ''), $this->signIn->displayUrl(), $this->signIn->configuredUrl()));
+        return $this->renderer->redirect($page, $this->addresses->back($page));
     }
 
     private function toTheLoginPage(PageContext $page, string $fwd): Response

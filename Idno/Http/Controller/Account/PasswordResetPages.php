@@ -6,6 +6,8 @@ namespace Idno\Http\Controller\Account;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
 use Idno\Templating\TemplateTranslation;
@@ -17,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * What it asks the site is the interface `PasswordResets`, so it is built and tested without the legacy application. The rules it keeps, each also pinned
  * over HTTP by the recorded answers of the pages:
- * - the pages are for visitors: a member who is signed in is refused (the page's 403);
+ * - the pages are for visitors: a member who is signed in is sent to the home page with a message, whichever page and method they used, and nothing is
+ *   changed;
  * - a request for a link is answered the same whether or not the address has an account (a redirect to the page that says one was sent), and an address
  *   that may not reset (no member's, blocked, being deleted) is sent no code and no mail;
  * - the CODE is judged before the passwords: whoever has not a right one is told one thing, whatever was typed, and a wrong, a used and an expired code
@@ -34,6 +37,8 @@ final class PasswordResetPages
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly PasswordResets $resets,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
         private readonly LoginAttempts $attempts,
         private readonly TemplateTranslation $translation,
     )
@@ -46,7 +51,7 @@ final class PasswordResetPages
     public function requestForm(PageContext $page): Response
     {
         if ($this->resets->isSignedIn()) {
-            return $this->renderer->denied($page);
+            return $this->sendHome($page);
         }
         $vars = ['mail_configured' => $this->resets->mailIsConfigured()];
         if ($page->input('sent')) {
@@ -66,7 +71,7 @@ final class PasswordResetPages
     public function request(PageContext $page): Response
     {
         if ($this->resets->isSignedIn()) {
-            return $this->renderer->denied($page);
+            return $this->sendHome($page);
         }
         $email = $page->text('email');
 
@@ -77,7 +82,7 @@ final class PasswordResetPages
         }
 
         // Always show the same response to prevent user enumeration
-        return $this->renderer->redirect($page, $this->resets->displayUrl() . 'account/password/?sent=true');
+        return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'account/password/?sent=true');
     }
 
     /**
@@ -86,7 +91,7 @@ final class PasswordResetPages
     public function resetForm(PageContext $page): Response
     {
         if ($this->resets->isSignedIn()) {
-            return $this->renderer->denied($page);
+            return $this->sendHome($page);
         }
         $code = $page->text('code');
         $email = $page->text('email');
@@ -104,7 +109,7 @@ final class PasswordResetPages
     public function reset(PageContext $page): Response
     {
         if ($this->resets->isSignedIn()) {
-            return $this->renderer->denied($page);
+            return $this->sendHome($page);
         }
         $code = $page->text('code');
         $email = $page->text('email');
@@ -118,7 +123,7 @@ final class PasswordResetPages
         }
 
         if (!$this->resets->passwordIsStrong($password) || $password !== $password2) {
-            $this->resets->message($this->translation->translate("Sorry, your passwords either don't match, or are too weak"), 'alert-danger');
+            $this->messages->addError($this->translation->translate("Sorry, your passwords either don't match, or are too weak"));
 
             // The form again, here: a redirect would put the code in an address
             return $this->drawForm($page, $email, $code, 400);
@@ -128,9 +133,19 @@ final class PasswordResetPages
         // A member who was locked out of signing in can sign in at once.
         $this->attempts->reset(LoginThrottle::keyForAccount($this->resets->accountId($account)));
         // On to the sign-in page: the home page of a private site would refuse them, and nobody is signed in by a reset
-        $this->resets->message($this->translation->translate('Your password was changed. Sign in with your new password.'));
+        $this->messages->add($this->translation->translate('Your password was changed. Sign in with your new password.'));
 
-        return $this->renderer->redirect($page, $this->resets->displayUrl() . 'session/login');
+        return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'session/login');
+    }
+
+    /**
+     * A member who is signed in has no password to reset here: the home page, with a message that says why.
+     */
+    private function sendHome(PageContext $page): Response
+    {
+        $this->messages->add($this->translation->translate("You're already signed in. Sign out first to reset a password."));
+
+        return $this->renderer->redirect($page, $this->addresses->displayUrl());
     }
 
     /**
@@ -138,9 +153,9 @@ final class PasswordResetPages
      */
     private function refuseTheCode(PageContext $page): Response
     {
-        $this->resets->message($this->translation->translate("The password reset code wasn't valid. They expire after three hours, so you might need to try again."), 'alert-danger');
+        $this->messages->addError($this->translation->translate("The password reset code wasn't valid. They expire after three hours, so you might need to try again."));
 
-        return $this->renderer->redirect($page, $this->resets->displayUrl() . 'account/password');
+        return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'account/password');
     }
 
     /**

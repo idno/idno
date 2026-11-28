@@ -6,6 +6,8 @@ namespace Idno\Http\Controller\Account;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
 use Idno\Templating\TemplateTranslation;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,6 +33,8 @@ final class RegistrationPages
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Registrations $registrations,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
         private readonly TemplateTranslation $translation,
     )
     {
@@ -161,14 +165,14 @@ final class RegistrationPages
             $welcome = $made->administrator && $invitation !== null
                 ? 'Welcome! Your account is ready, and you are an administrator of this site.'
                 : "You've registered! You're ready to get started. Why not add a post to say hello?";
-            $this->registrations->message($this->translation->translate($welcome));
+            $this->messages->add($this->translation->translate($welcome));
             $this->registrations->logOn($made->user);
 
             return $this->renderer->redirect($page);
         }
 
         // Back to the form, with what was typed (never the passwords). The invitation has not been used.
-        $this->registrations->messageAtStart($this->translation->translate("We couldn't register you."), 'alert-danger');
+        $this->messages->addAtStart($this->translation->translate("We couldn't register you."), 'alert-danger');
 
         return $this->drawForm($page, $invitation, ['email' => $email, 'code' => $code, 'name' => $name, 'handle' => $handle], 400);
     }
@@ -181,12 +185,12 @@ final class RegistrationPages
     {
         $name = $this->registrations->signedInName();
         if ($name !== null) {
-            $this->registrations->message(htmlentities($this->translation->translate("You're already signed in as %s. To create another account, sign out first.", [$name]), ENT_QUOTES, 'UTF-8'));
+            $this->messages->add(htmlentities($this->translation->translate("You're already signed in as %s. To create another account, sign out first.", [$name]), ENT_QUOTES, 'UTF-8'));
 
-            return $this->renderer->redirect($page, $this->registrations->displayUrl());
+            return $this->renderer->redirect($page, $this->addresses->displayUrl());
         }
         if (!$this->registrations->siteHasAccounts()) {
-            return $this->renderer->redirect($page, $this->registrations->siteUrl());
+            return $this->renderer->redirect($page, $this->addresses->configuredUrl());
         }
 
         return null;
@@ -252,7 +256,7 @@ final class RegistrationPages
 
     private function error(string $text): void
     {
-        $this->registrations->message($this->translation->translate($text), 'alert-danger');
+        $this->messages->addError($this->translation->translate($text));
     }
 
     /**

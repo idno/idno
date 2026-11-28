@@ -27,12 +27,15 @@ final class PasswordResetAnswersTest extends SignInSiteCase
 
     protected const GROUP = 'password-reset';
 
+    private const SIGNED_IN_WHY = 'a member who is signed in is sent to the home page with a message (the pages answered the 403 page saying the account lacks permissions); the page the browser lands on is the home page, which shows the message, and the one after it does not';
+
     private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the form)';
 
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR';
 
     /**
-     * Cases the pages now answer differently on purpose, each asserted in `testWhatTheControllersAnswerDifferentlyFromTheLegacyPages`: an address that is an
+     * Cases the pages now answer differently on purpose, each asserted in `testWhatTheControllersAnswerDifferentlyFromTheLegacyPages`, and the signed-in
+     * ones in `testAMemberWhoIsSignedInIsSentHomeFromThePasswordResetPages`: an address that is an
      * array found the newest member (the lookup read it as no condition), issued that member a new recovery code and then failed to draw the mail; it is no
      * address, so the answer is the one every unknown address gets. The others are what every page that moved to a controller answers differently.
      */
@@ -42,6 +45,25 @@ final class PasswordResetAnswersTest extends SignInSiteCase
         'reset-form-valid-xhr' => self::XHR_WHY,
         'request-malformed-host' => self::HOST_WHY,
         'reset-form-valid-malformed-host' => self::HOST_WHY,
+        'request-bob-html' => self::SIGNED_IN_WHY,
+        'request-bob-json' => self::SIGNED_IN_WHY,
+        'request-bob-sent' => self::SIGNED_IN_WHY,
+        'request-post-bob' => self::SIGNED_IN_WHY,
+        'request-post-bob-then' => self::SIGNED_IN_WHY,
+        'request-post-bob-for-carol' => self::SIGNED_IN_WHY,
+        'request-post-bob-for-carol-then' => self::SIGNED_IN_WHY,
+        'reset-form-valid-bob' => self::SIGNED_IN_WHY,
+        'reset-form-valid-bob-then' => self::SIGNED_IN_WHY,
+        'reset-post-bob-own' => self::SIGNED_IN_WHY,
+        'reset-post-bob-own-then' => self::SIGNED_IN_WHY,
+        'reset-post-bob-own-after' => self::SIGNED_IN_WHY,
+        'reset-post-bob-for-carol' => self::SIGNED_IN_WHY,
+        'reset-post-bob-for-carol-then' => self::SIGNED_IN_WHY,
+        'reset-post-bob-for-carol-after' => self::SIGNED_IN_WHY,
+        'reset-post-bob-wrong-code' => self::SIGNED_IN_WHY,
+        'reset-post-bob-wrong-code-then' => self::SIGNED_IN_WHY,
+        'reset-post-admin-for-carol' => self::SIGNED_IN_WHY,
+        'reset-post-admin-for-carol-then' => self::SIGNED_IN_WHY,
         'reset-post-no-token-xhr' => 'a script\'s POST with a missing or wrong form token is the site\'s 403 page: the lifecycle\'s rule for every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200)',
     ];
 
@@ -378,6 +400,45 @@ final class PasswordResetAnswersTest extends SignInSiteCase
         $this->assertSame(403, $refused->status);
         $this->assertSame($before, $this->recoveryOf('bob'), 'no token, no reset');
         $this->assertTrue($this->signsIn('bob', self::PASSWORD));
+    }
+
+    /**
+     * Catches: a member (or an administrator) who follows a reset link while signed in being shown "you don't have access" and told nothing of why, and a
+     * page that acts for them anyway: a reset, a mailed code or a changed password for somebody who is already in. Each of the four pages, each viewer.
+     */
+    public function testAMemberWhoIsSignedInIsSentHomeFromThePasswordResetPages(): void
+    {
+        $this->seedReset();
+        $valid = '/account/password/reset?email=bob%40example.com&code=' . self::CODE_BOB;
+        $this->arm();
+        $before = $this->recoveryOf('bob');
+
+        foreach (['bob', 'ada'] as $handle) {
+            $requests = [
+                'the request page' => ['GET', '/account/password', []],
+                'the page that says a link was sent' => ['GET', '/account/password?sent=true', []],
+                'the request for a link' => ['POST', '/account/password', ['email' => 'bob@example.com']],
+                'the reset form' => ['GET', $valid, []],
+                'the reset' => ['POST', '/account/password/reset', self::reset()],
+            ];
+            foreach ($requests as $what => [$method, $path, $fields]) {
+                $cookie = $this->loginCookie($handle, self::PASSWORD);
+                $headers = ['Cookie' => $cookie];
+                if ($method === 'POST') {
+                    $fields = ['__bTk' => $this->tokenWith($headers)] + $fields;
+                }
+                $answer = $this->site()->request($method, $path, $headers, $fields);
+                $name = $handle . ': ' . $what;
+                $this->assertSame(302, $answer->status, $name);
+                $this->assertSame($this->baseUrl(), $answer->header('Location'), $name . ' goes to the home page');
+                $home = $this->site()->request('GET', '/', ['Cookie' => self::sessionCookieOrNull($answer) ?? $cookie]);
+                $this->assertStringContainsString('Sign out first to reset a password.', $home->body, $name . ': the home page says why');
+            }
+        }
+
+        $this->assertSame($before, $this->recoveryOf('bob'), 'no code was issued or used');
+        $this->assertTrue($this->signsIn('bob', self::PASSWORD), 'no password was changed');
+        $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json(), 'no mail was sent');
     }
 
     public function testRequestingAReset(): void

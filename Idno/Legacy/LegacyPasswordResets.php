@@ -80,14 +80,4 @@ final class LegacyPasswordResets implements PasswordResets
     {
         return (bool) Email::isConfigured();
     }
-
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-        Idno::site()->session()->addMessage($text, $type);
-    }
-
-    public function displayUrl(): string
-    {
-        return Idno::site()->config()->getDisplayURL();
-    }
 }

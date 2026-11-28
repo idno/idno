@@ -17,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Idno\Security\SitePermission;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -156,6 +157,18 @@ final class SitePageFixtureController
     public function drawGranted(Request $request): Response
     {
         return $this->drawCase($request);
+    }
+
+    /**
+     * A site page that only a member the site lets write may see (`SitePermission::WRITE`, as the account pages ask): a visitor and a read-only member are
+     * refused with the page's own 403.
+     */
+    #[Route('/{lead}_test/site-page/write{slash}', name: 'idno_test_site_page_write', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Tests\Fixtures\SitePageFixture')]
+    #[IsGranted(SitePermission::WRITE)]
+    public function write(Request $request): JsonResponse
+    {
+        return $this->describe($request);
     }
 
     #[Route('/{lead}admin/_test-site-page/draw-new{slash}', name: 'idno_test_site_page_draw_admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]

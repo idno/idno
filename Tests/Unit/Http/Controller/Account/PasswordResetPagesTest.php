@@ -12,6 +12,8 @@ use Idno\Http\Page\ExactShellDrawer;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
 use Idno\Http\Page\PageRenderer;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 use Idno\Http\Page\SitePage;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
@@ -29,6 +31,8 @@ final class PasswordResetPagesTest extends TestCase
 {
     private PasswordResetsDouble $site;
 
+    private RecordingMessages $messages;
+
     private ResetDrawer $drawer;
 
     private LoginThrottle $throttle;
@@ -36,6 +40,7 @@ final class PasswordResetPagesTest extends TestCase
     protected function setUp(): void
     {
         $this->site = new PasswordResetsDouble();
+        $this->messages = new RecordingMessages();
         $this->drawer = new ResetDrawer();
         $this->throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
     }
@@ -53,6 +58,8 @@ final class PasswordResetPagesTest extends TestCase
         return new PasswordResetPages(
             new PageRenderer($this->drawer, $translation, $this->drawer),
             $this->site,
+            $this->messages,
+            new FixedAddresses(),
             new LoginAttempts(static fn (): LoginThrottle => $throttle, static fn () => new NullLogger()),
             $translation
         );
@@ -89,7 +96,7 @@ final class PasswordResetPagesTest extends TestCase
         }
         $this->assertSame([], $this->site->passwordsChecked, 'the passwords are not looked at');
         $this->assertSame([], $this->site->passwordsChanged);
-        $this->assertCount(3, array_filter($this->site->messages, static fn (array $m): bool => $m[1] === 'alert-danger'));
+        $this->assertCount(3, array_filter($this->messages->messages, static fn (array $m): bool => $m[1] === 'alert-danger'));
     }
 
     /**
@@ -141,6 +148,7 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
     {
         return null;
     }
+
 
     public function displayUrl(): string
     {
@@ -205,9 +213,6 @@ final class PasswordResetsDouble implements PasswordResets
     /** @var list<string> */
     public array $passwordsChanged = [];
 
-    /** @var list<array{string, string}> */
-    public array $messages = [];
-
     public function isSignedIn(): bool
     {
         return $this->signedIn;
@@ -259,13 +264,5 @@ final class PasswordResetsDouble implements PasswordResets
         return $this->mailConfigured;
     }
 
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-        $this->messages[] = [$text, $type];
-    }
 
-    public function displayUrl(): string
-    {
-        return 'https://example.com/';
-    }
 }

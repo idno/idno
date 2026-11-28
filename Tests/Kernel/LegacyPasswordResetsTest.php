@@ -34,7 +34,7 @@ final class LegacyPasswordResetsTest extends PrivateSiteTestCase
     $make('blocked', 'blocked@example.com');
     $closed = $make('closed', 'closed@example.com');
     $closed->close();
-    $resets = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\Account\PasswordResets::class);
+    $resets = new \Idno\Legacy\LegacyPasswordResets();
     PHP;
 
     /**

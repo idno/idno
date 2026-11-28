@@ -8,7 +8,7 @@ use Idno\Entities\User;
 
 /**
  * What the registration page asks the site: whether there are accounts, who is signed in, the registration setting, invitations, the rules a new account
- * has to meet, making the account, and the events and messages of the page. `Idno\Legacy\LegacyRegistrations` answers over the legacy application; the
+ * has to meet, making the account, and the events of the page. `Idno\Legacy\LegacyRegistrations` answers over the legacy application; the
  * service that serves the page (`RegistrationPages`) never names it.
  */
 interface Registrations
@@ -71,24 +71,4 @@ interface Registrations
      * Signs the new member on: a new session id and a new form token.
      */
     public function logOn(User $user): void;
-
-    /**
-     * A message the next page the browser loads shows, once.
-     */
-    public function message(string $text, string $type = 'alert-info'): void;
-
-    /**
-     * The same, put before the messages already waiting.
-     */
-    public function messageAtStart(string $text, string $type = 'alert-info'): void;
-
-    /**
-     * The site's configured address (where a site with no account sends the visitor: the home page, which says it is being set up).
-     */
-    public function siteUrl(): string;
-
-    /**
-     * The site's address as the page is shown (where a member is sent, and where a new member lands).
-     */
-    public function displayUrl(): string;
 }

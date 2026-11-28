@@ -15,6 +15,8 @@ use Idno\Http\Page\ExactShellDrawer;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
 use Idno\Http\Page\PageRenderer;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
@@ -27,11 +29,14 @@ final class RegistrationPagesTest extends TestCase
 {
     private RegistrationsDouble $site;
 
+    private RecordingMessages $messages;
+
     private ExactDrawer $drawer;
 
     protected function setUp(): void
     {
         $this->site = new RegistrationsDouble();
+        $this->messages = new RecordingMessages();
         $this->drawer = new ExactDrawer();
     }
 
@@ -44,7 +49,7 @@ final class RegistrationPagesTest extends TestCase
             }
         };
 
-        return new RegistrationPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $translation);
+        return new RegistrationPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $this->messages, new FixedAddresses(), $translation);
     }
 
     /** @param array<string, mixed> $fields */
@@ -69,7 +74,7 @@ final class RegistrationPagesTest extends TestCase
 
         $this->assertSame(400, $answer->getStatusCode());
         $this->assertSame([], $this->site->created);
-        $this->assertContains(['Please create a username.', 'alert-danger'], $this->site->messages);
+        $this->assertContains(['Please create a username.', 'alert-danger'], $this->messages->messages);
     }
 
     /**
@@ -112,6 +117,7 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
     {
         return null;
     }
+
 
     public function displayUrl(): string
     {
@@ -163,9 +169,6 @@ final class RegistrationsDouble implements Registrations
 
     /** @var list<string> */
     public array $created = [];
-
-    /** @var list<array{string, string}> */
-    public array $messages = [];
 
     public function siteHasAccounts(): bool
     {
@@ -230,23 +233,7 @@ final class RegistrationsDouble implements Registrations
     {
     }
 
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-        $this->messages[] = [$text, $type];
-    }
 
-    public function messageAtStart(string $text, string $type = 'alert-info'): void
-    {
-        array_unshift($this->messages, [$text, $type]);
-    }
 
-    public function siteUrl(): string
-    {
-        return 'https://example.com/';
-    }
 
-    public function displayUrl(): string
-    {
-        return 'https://example.com/';
-    }
 }

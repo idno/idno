@@ -131,24 +131,4 @@ final class LegacyRegistrations implements Registrations
     {
         Idno::site()->session()->logUserOn($user);
     }
-
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-        Idno::site()->session()->addMessage($text, $type);
-    }
-
-    public function messageAtStart(string $text, string $type = 'alert-info'): void
-    {
-        Idno::site()->session()->addMessageAtStart($text, $type);
-    }
-
-    public function siteUrl(): string
-    {
-        return Idno::site()->config()->getURL();
-    }
-
-    public function displayUrl(): string
-    {
-        return Idno::site()->config()->getDisplayURL();
-    }
 }

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Security;
+
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+/**
+ * Decides `SitePermission::WRITE`: the member making the request, and the site lets them write. Nobody is refused without asking the site (the legacy
+ * application is built only for a member). The role voters abstain on this attribute, so a visitor is denied.
+ *
+ * It answers what a legacy page's `createGatekeeper()` did: somebody signed in, and the site's `canWrite()` (which a plugin can veto through
+ * `canWrite/site`; a read-only member and a remote user cannot write). A request authenticated by a stateless credential is refused earlier by the account
+ * pages' own rule, so for such a member the voter asks the site as it does for any other.
+ *
+ * @extends Voter<string, null>
+ */
+final class CanWriteVoter extends Voter
+{
+    /**
+     * @param \Closure(): SiteWriters $writers
+     */
+    public function __construct(
+        #[AutowireServiceClosure(SiteWriters::class)]
+        private readonly \Closure $writers,
+    )
+    {
+    }
+
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return $attribute === SitePermission::WRITE;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        $user = $token->getUser();
+        if (!$user instanceof SessionUser) {
+            return false;
+        }
+
+        return ($this->writers)()->canWrite($user->getUserIdentifier());
+    }
+}

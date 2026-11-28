@@ -66,24 +66,9 @@ final class LegacySignIn implements SignIn
         Idno::site()->events()->triggerEvent($event, $data);
     }
 
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-        Idno::site()->session()->addMessage($text, $type);
-    }
-
     public function templateType(): string
     {
         return (string) Idno::site()->template()->getTemplateType();
-    }
-
-    public function displayUrl(): string
-    {
-        return Idno::site()->config()->getDisplayURL();
-    }
-
-    public function configuredUrl(): string
-    {
-        return (string) Idno::site()->config()->getURL();
     }
 
     public function isSecure(): bool

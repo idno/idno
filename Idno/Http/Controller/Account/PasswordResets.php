@@ -56,14 +56,4 @@ interface PasswordResets
      * Whether the site can send mail (the request page warns a visitor when it cannot).
      */
     public function mailIsConfigured(): bool;
-
-    /**
-     * A message the next page the browser loads shows, once.
-     */
-    public function message(string $text, string $type = 'alert-info'): void;
-
-    /**
-     * The site's address as the page is shown (where the visitor is sent next).
-     */
-    public function displayUrl(): string;
 }

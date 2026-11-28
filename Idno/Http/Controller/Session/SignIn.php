@@ -8,7 +8,7 @@ use Idno\Entities\User;
 
 /**
  * What the sign-in pages ask the site: who is signed in, who an account name is, whether a password is right, signing a member on and off, the events
- * and messages of the pages, and the addresses they send the browser to. `Idno\Legacy\LegacySignIn` answers over the legacy session; the service that
+ * of the pages and the login page's address (the messages and the site's addresses are `SessionMessages` and `SiteAddresses`). `Idno\Legacy\LegacySignIn` answers over the legacy session; the service that
  * serves the pages (`SessionPages`) never names the legacy application.
  */
 interface SignIn
@@ -61,24 +61,9 @@ interface SignIn
     public function trigger(string $event, array $data): void;
 
     /**
-     * A message the next page the browser loads shows, once.
-     */
-    public function message(string $text, string $type = 'alert-info'): void;
-
-    /**
      * The template type the request asked for (`default`, `json`, ...).
      */
     public function templateType(): string;
-
-    /**
-     * The site's address, with its trailing slash.
-     */
-    public function displayUrl(): string;
-
-    /**
-     * The site's configured address (its scheme is the configured one, where `displayUrl()` follows the request).
-     */
-    public function configuredUrl(): string;
 
     /**
      * Whether the request came over a secure connection (the one rule of the site: `Idno\Http\TrustedProxies::isSecure()`).

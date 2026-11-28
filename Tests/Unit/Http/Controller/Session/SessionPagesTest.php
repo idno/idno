@@ -17,6 +17,8 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 
 require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
 
@@ -31,7 +33,7 @@ final class SessionPagesTest extends TestCase
         $throttle = new LoginThrottle(new ArrayAdapter());
         $attempts = new LoginAttempts(static fn (): LoginThrottle => $throttle, static fn (): NullLogger => new NullLogger());
 
-        return new SessionPages(DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()), $site, $attempts, new Passwords(4), new class implements \Idno\Templating\TemplateTranslation {
+        return new SessionPages(DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()), $site, new RecordingMessages(), new FixedAddresses(), $attempts, new Passwords(4), new class implements \Idno\Templating\TemplateTranslation {
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -157,24 +159,13 @@ final class SignInDouble implements SignIn
     {
     }
 
-    public function message(string $text, string $type = 'alert-info'): void
-    {
-    }
 
     public function templateType(): string
     {
         return 'default';
     }
 
-    public function displayUrl(): string
-    {
-        return 'https://example.com/';
-    }
 
-    public function configuredUrl(): string
-    {
-        return 'https://example.com/';
-    }
 
     public function siteTitle(): string
     {
