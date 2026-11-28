@@ -26,7 +26,11 @@
                     $server_name = '';
                 }
                 if (!empty($_SERVER['REQUEST_URI'])) {
-                    $request_uri = $_SERVER['REQUEST_URI'];
+                    // The address is logged and mailed: a token or code in its query is taken out
+                    if (!class_exists('\Idno\Core\QueryRedactor', false)) {
+                        require_once dirname(dirname(__FILE__)) . '/Idno/Core/QueryRedactor.php';
+                    }
+                    $request_uri = \Idno\Core\QueryRedactor::uri((string) $_SERVER['REQUEST_URI']);
                 } else {
                     $request_uri = '';
                 }

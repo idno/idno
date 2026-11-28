@@ -26,6 +26,7 @@ namespace Idno\Core {
             header('P3P: CP="CAO PSA OUR"');
             ini_set('session.use_only_cookies', true); // Only cookies for session
             ini_set('session.cookie_httponly', true); // Restrict cookies to HTTP only (help reduce XSS attack profile)
+            ini_set('session.cookie_samesite', 'Lax'); // Not sent with a POST or a script's request made by another site
             ini_set('session.use_strict_mode', true); // Help mitigate session fixation
             ini_set("session.use_trans_sid", false); // Prevent transparent IDs
             if (\Idno\Common\Page::isSSL()) {
@@ -487,9 +488,14 @@ namespace Idno\Core {
                     if (ini_get("session.use_cookies")) {
                         $params = session_get_cookie_params();
                         setcookie(
-                            session_name(), '', time() - 42000,
-                            $params["path"], $params["domain"],
-                            $params["secure"], $params["httponly"]
+                            session_name(), '', [
+                                'expires'  => time() - 42000,
+                                'path'     => $params["path"],
+                                'domain'   => $params["domain"],
+                                'secure'   => $params["secure"],
+                                'httponly' => $params["httponly"],
+                                'samesite' => 'Lax', // As the cookie it replaces, or a browser keeps the old one
+                            ]
                         );
                     }
                 }
@@ -576,19 +582,26 @@ namespace Idno\Core {
                 if (!empty($user)) {
                     \Idno\Core\Idno::site()->logging()->debug("API auth found user by username: {$apiUsername} - " . $user->getName());
 
-                    $key  = $user->getAPIkey();
+                    $key  = (string) $user->getAPIkey();
                     $hmac = trim($apiSignature);
-                    //$compare_hmac = base64_encode(hash_hmac('sha256', explode('?', $_SERVER['REQUEST_URI'])[0], $key, true));
-                    $compare_hmac = base64_encode(hash_hmac('sha256', ($_SERVER['REQUEST_URI']), $key, true));
 
-                    if ($hmac == $compare_hmac) {
+                    // A member with no API key has nothing to sign with: an HMAC made with an
+                    // empty key is one anybody can compute, so no signature verifies for them.
+                    // Neither the key, the signature that was sent nor the one expected is
+                    // ever logged: any of them would be a working credential for this address.
+                    $verified = false;
+                    if ($key !== '') {
+                        $compare_hmac = base64_encode(hash_hmac('sha256', ($_SERVER['REQUEST_URI']), $key, true));
+                        $verified = hash_equals($compare_hmac, $hmac);
+                    }
+
+                    if ($verified) {
                         $this->setIsAPIRequest(true);
                         \Idno\Core\Idno::site()->logging()->debug("API auth verified signature for user: " . $user->getName());
                         // TODO maybe this should set the current user without modifying $_SESSION?
                         $return = $this->refreshSessionUser($user);
                     } else {
                         \Idno\Core\Idno::site()->logging()->debug("API auth failed signature validation for user: " . $user->getName());
-                        \Idno\Core\Idno::site()->logging()->debug("Expected signature formed over base64_encode(hash_hmac('sha256', '{$_SERVER['REQUEST_URI']}', \$key, true)) = '$compare_hmac', but got '$hmac'. ");
                         \Idno\Core\Idno::site()->logging()->debug("Please read http://docs.idno.co/en/latest/developers/plugins/api/ for further details.");
                     }
                 } else {

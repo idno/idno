@@ -61,6 +61,23 @@ namespace Tests\Pages\Admin {
             ];
         }
 
+        // Catches: a report shared for help repeating the access token or code that was in the
+        // address of the request that produced it
+        public function testTheReportHidesCredentialsInTheAddressOfTheRequest()
+        {
+            $server = [
+                'QUERY_STRING' => 'a=1&access_token=hidden-21&code=hidden-22',
+                'REDIRECT_QUERY_STRING' => 'token=hidden-23&b=2',
+                'REQUEST_URI' => '/micropub/endpoint?access_token=hidden-24&c=3',
+                'HTTP_REFERER' => 'https://example.org/page?sig=hidden-25&d=4',
+            ];
+            $report = Diagnostics::report(['status' => 'Ok', 'report' => []], [], $server);
+
+            $this->assertStringNotContainsString('hidden-', $report);
+            $this->assertStringContainsString('a=1', $report, 'What is no credential is still shown.');
+            $this->assertStringContainsString('c=3', $report);
+        }
+
         // Catches: a report shared for help giving away the database password, the site secret
         // or any other secret that the site takes from its environment
         public function testTheReportNamesSecretEnvironmentSettingsWithoutTheirValues()

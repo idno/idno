@@ -123,6 +123,14 @@ PATTERN;
             foreach ($server as $name => $value) {
                 if (static::isSecretServerVariable($name) && $value !== '' && $value !== null) {
                     $server[$name] = static::REDACTED;
+                } elseif (is_string($value)) {
+                    // What the request asked for and came from: a token or code in the query is a credential
+                    $plain = strtoupper(preg_replace('/^(REDIRECT_)+/i', '', (string) $name));
+                    if ($plain === 'QUERY_STRING') {
+                        $server[$name] = QueryRedactor::query($value);
+                    } elseif (in_array($plain, ['REQUEST_URI', 'UNENCODED_URL', 'HTTP_REFERER', 'HTTP_REFERRER'], true)) {
+                        $server[$name] = QueryRedactor::uri($value);
+                    }
                 }
             }
 
