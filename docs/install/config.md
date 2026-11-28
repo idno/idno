@@ -88,7 +88,7 @@ So a setting in the file or the environment always wins over what an administrat
 Some settings describe the server rather than the site, and are never read from the database, whatever is stored there: `dbname`, `dbpass`, `dbhost`, `dbstring`, `url`, `uploadpath`, `alwaysplugins`, `antiplugins`, `session_path`, `sessions_database`, `sessions_storage`, `cookie_jar`, `proxy_string`, `proxy_type`, `disable_ssl_verify`, `bypass_fulltext_search`, `external_plugin_path` and `directloadplugins`. Set these in the file or the environment.
 
 !!! note "Settings are copied into the database"
-    When an administrator saves a page of settings, Idno writes the whole running configuration to the database, including most values that came from the file. It leaves out the database name, host and password, the MongoDB connection string, the site address, the upload folder, the session, cookie, proxy and certificate settings, `directloadplugins`, `idno_hub`, `bypass_fulltext_search` and `filter_shell`. Anything else you put in the file, such as `smtp_password`, ends up in the database too.
+    When an administrator saves a page of settings, Idno writes the whole running configuration to the database, including most values that came from the file. It leaves out the database name, host and password, the MongoDB connection string, the site address, the upload folder, the session, cookie, proxy and certificate settings, `external_plugin_path`, `directloadplugins`, `idno_hub`, `bypass_fulltext_search` and `filter_shell`. Anything else you put in the file, such as `smtp_password`, ends up in the database too.
 
 ## Keeping secrets safe
 

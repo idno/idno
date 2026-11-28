@@ -1043,6 +1043,7 @@ lower case) in `registerTranslations()`.
   comes from `IDNO_DOMAIN`.
 - `Tests/Core/ConfigLoadingTest.php` checks both, with a configuration that reads a folder of the test's
   (`Config::configurationPaths()` is the seam).
+- `external_plugin_path` and `directloadplugins` are boot-only (`config.ini`, the per-domain file, `IDNO_*`): `Config::load()` drops a stored value and `save()` never writes one, because they decide which code the site includes. A plugin on the stored `plugins` list is loaded from the `IdnoPlugins/` of the boot `external_plugin_path` by `Plugins::loadFromExternalPath()` (name `[a-zA-Z0-9]+`), so enabling one stores only its name. `Tests/Core/PluginFoldersBootOnlyTest.php` checks this.
 - Sensitive files: `.env`, `config.ini`, `configuration/` — never commit these
 
 ## Security
