@@ -1,0 +1,68 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/admin/themes/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Fixture Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+</div>
+<h1 class="idno-admin-page-title">Themes</h1>
+<p class="idno-admin-description">
+Themes allow you to change the way your site looks. The following themes are installed.
+</p>
+<div class="idno-admin-card">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Zz extension theme
+<span class="idno-plugin-version">1.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://theme.example/">Test</a>
+</div>
+<div class="idno-plugin-description">A theme the tests choose.</div>
+</div>
+<div class="idno-plugin-action">
+<span style="font-size: var(--font-size-sm); color: var(--color-text-secondary); font-weight: 500;">Active</span>
+</div>
+</div>
+</div>
+<div class="idno-admin-card">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Idno 2026 (built in)
+<span class="idno-plugin-version">0.1</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://idno.co">Idno</a>
+</div>
+<div class="idno-plugin-description">The look Idno comes with. An installed theme overrides its templates.</div>
+</div>
+<div class="idno-plugin-action">
+<a data-form-id="{form-1}"  class="idno-btn-enable"   href="{site}/admin/themes/" onclick="document.getElementById('{form-1}').submit(); return false; ">Enable</a>
+</div>
+</div>
+<div style="margin-top: 0.75rem; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border-subtle);">
+<img src="{site}/gfx/themes/default.png" alt="Idno 2026 (built in) preview" style="width: 100%; display: block;">
+</div>
+</div>
+</div>
+</main>
