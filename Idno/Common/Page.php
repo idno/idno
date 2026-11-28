@@ -376,18 +376,12 @@ namespace Idno\Common {
                 $tk = \Idno\Core\Input::text($_REQUEST['__bTk']); // A text: a field sent as an array is logged as an empty one
             }
 
+            // No part of the token, the one expected, the site secret or the session id is logged:
+            // each would help towards a form token that is valid.
             $debug = [
                 'time' => $ts,
-                'token' => \Idno\Core\TokenProvider::truncateToken($tk),
                 'action' => $ta,
-                'site_secret' => \Idno\Core\TokenProvider::truncateToken(\Idno\Core\Idno::site()->config()->site_secret),
-                'session_id' => \Idno\Core\TokenProvider::truncateToken(session_id()),
-                'expected-token' => \Idno\Core\TokenProvider::truncateToken(
-                    \Idno\Core\Bonita\Forms::token($ta, $ts)
-                ),
-                'expected-token-no-action' => \Idno\Core\TokenProvider::truncateToken(
-                    \Idno\Core\Bonita\Forms::token('', $ts)
-                )
+                'token_sent' => !empty($tk),
             ];
             \Idno\Core\Idno::site()->logging()->error("Token was not valid:\n\nDebug:" . json_encode($debug));
         }
@@ -436,7 +430,7 @@ namespace Idno\Common {
                 // PHP threw the whole body away (post_max_size), form token included: say
                 // that, rather than "Invalid token", and act on nothing
                 $too_large = \Idno\Core\Upload::requestTooLargeMessage();
-                \Idno\Core\Idno::site()->logging()->warning('A POST of ' . (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes to ' . $this->currentUrl() . ' was larger than post_max_size and was discarded by PHP.');
+                \Idno\Core\Idno::site()->logging()->warning('A POST of ' . (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes to ' . \Idno\Core\QueryRedactor::uri($this->currentUrl()) . ' was larger than post_max_size and was discarded by PHP.');
                 \Idno\Core\Idno::site()->session()->addErrorMessage($too_large);
                 $this->setResponse(413);
                 http_response_code(413);
