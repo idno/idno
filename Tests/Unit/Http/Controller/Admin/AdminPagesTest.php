@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
 use Tests\Unit\Http\Controller\Discovery\RecordingDrawer;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 
 require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
 
@@ -26,17 +28,29 @@ final class AdminPagesTest extends TestCase
 
     private FakeAdministration $site;
 
+    private RecordingMessages $messages;
+
     private function pages(): AdminPages
     {
         $this->drawer = DiscoveryDoubles::drawer();
         $this->site = new FakeAdministration();
+        $this->messages = new RecordingMessages();
 
         return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site), new class implements \Idno\Templating\TemplateTranslation {
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
             }
-        });
+        }, $this->messages, new FixedAddresses());
+    }
+
+    /** @param array<string, mixed> $fields */
+    private static function posted(string $uri, array $fields): PageContext
+    {
+        // the request is the one an attacker could send: it carries an address, a host and a path as fields and in the headers
+        $request = Request::create($uri, 'POST', $fields, [], [], ['HTTP_HOST' => 'elsewhere.example', 'HTTP_REFERER' => 'https://elsewhere.example/admin/']);
+
+        return new PageContext($request, new SitePage('Idno\Pages\Admin\Home', settingsPage: true, methods: ['POST']));
     }
 
     private static function context(string $uri, bool $xhr = false): PageContext
@@ -145,6 +159,128 @@ final class AdminPagesTest extends TestCase
 
         $this->assertSame(['admin/welcome', ['compose_url' => 'https://example.com/status/edit', 'mail_is_set_up' => true, 'queue_is_on' => false]], $this->drawer->templates[0]);
     }
+    // Catches: a settings form that sends the administrator to the host a request named, or that sets the site's address, host or path from the request
+    public function testTheSiteSettingsReadOnlyTheFormsFieldsAndReturnToTheConfiguredAddress(): void
+    {
+        $pages = $this->pages();
+
+        $response = $pages->saveHome(self::posted('/admin/', ['title' => 'A Title', 'url' => 'https://elsewhere.example/', 'host' => 'elsewhere.example', 'path' => '/tmp/x', 'Location' => 'https://elsewhere.example/']));
+
+        $this->assertSame('https://example.com/admin/', $response->headers->get('Location'));
+        $this->assertSame(
+            ['title', 'homepagetitle', 'hub', 'open_registration', 'walled_garden', 'show_privacy', 'indieweb_citation', 'indieweb_reference', 'user_avatar_favicons', 'share_backup_url', 'single_user'],
+            array_keys($this->site->saved),
+            'the form\'s settings, in the order the page has always set them: no address, host or path among them'
+        );
+    }
+
+    // Catches: a name or summary left empty wiping the site's, a box left out not turning its setting off, and a page size of nothing or less being stored
+    public function testAnEmptyNameAndSummaryAndANumberThatIsNoCountKeepWhatTheSiteHasAndAnUntickedBoxIsOff(): void
+    {
+        $pages = $this->pages();
+
+        $pages->saveHome(self::posted('/admin/', ['title' => '', 'description' => '', 'items_per_page' => '-5', 'homepagetitle' => '  Home  ', 'single_user' => 'true', 'open_registration' => 'yes']));
+
+        $this->assertArrayNotHasKey('title', $this->site->saved);
+        $this->assertArrayNotHasKey('description', $this->site->saved);
+        $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
+        $this->assertSame('Home', $this->site->saved['homepagetitle']);
+        $this->assertTrue($this->site->saved['single_user']);
+        $this->assertFalse($this->site->saved['open_registration'], 'only `true` ticks a box');
+        $this->assertFalse($this->site->saved['show_privacy']);
+    }
+
+    // Catches: a field sent as an array (`title[]=x`) being stored as an array, or a page size of `[]` being read as one
+    public function testAFieldSentAsAnArrayIsAnEmptyField(): void
+    {
+        $pages = $this->pages();
+
+        $pages->saveHome(self::posted('/admin/', ['title' => ['x'], 'hub' => ['y'], 'items_per_page' => ['z'], 'single_user' => ['true']]));
+
+        $this->assertArrayNotHasKey('title', $this->site->saved);
+        $this->assertSame('', $this->site->saved['hub']);
+        $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
+        $this->assertFalse($this->site->saved['single_user']);
+    }
+
+    /** @return array<string, array{bool, bool, bool, bool}> may be made private, is private, ticked, the setting saved */
+    public static function privacyCases(): array
+    {
+        return [
+            'a site that may be made private, ticked' => [true, false, true, true],
+            'a site that may be made private, not ticked' => [true, true, false, false],
+            'a site that may not, ticked: it is not made private' => [false, false, true, false],
+            'a site that may not, not ticked' => [false, false, false, false],
+            'a private site that may not be made so, left ticked: it stays private' => [false, true, true, true],
+            'a private site that may not be made so, unticked: it is opened' => [false, true, false, false],
+        ];
+    }
+
+    // Catches: a plugin that limits the site's privacy making the site private anyway, or any save opening a private site whose box is still ticked
+    /** @dataProvider privacyCases */
+    public function testThePrivacyBoxIsSavedOnlyWhereTheSiteMayBeMadePrivate(bool $may, bool $private, bool $ticked, bool $saved): void
+    {
+        $pages = $this->pages();
+        $this->site->mayBePrivate = $may;
+        $this->site->private = $private;
+
+        $pages->saveHome(self::posted('/admin/', $ticked ? ['walled_garden' => 'true'] : []));
+
+        $this->assertSame($saved, $this->site->saved['walled_garden']);
+    }
+
+    // Catches: a save that fails being answered as if it had worked
+    public function testASaveTheSiteRefusesIsSaidSo(): void
+    {
+        $pages = $this->pages();
+        $this->site->saves = false;
+
+        $pages->saveHome(self::posted('/admin/', ['title' => 'x']));
+
+        $this->assertSame([['Your settings could not be saved.', 'alert-danger']], $this->messages->messages);
+    }
+
+    // Catches: the home page settings being stored with a name that is no content type, a class name, a nested list or a repeat, or in another order
+    public function testTheHomePageKeepsTheContentTypesTheSiteHasEachOnceInTheOrderPosted(): void
+    {
+        $pages = $this->pages();
+        $this->site->names = ['photos', 'posts', 'statusupdates'];
+
+        $response = $pages->saveHomepage(self::posted('/admin/homepage/', ['default_feed_content' => ['posts', 'no-such-type', 'photos', 'posts', 'Idno\\Entities\\User', ['photos']]]));
+
+        $this->assertSame(['posts', 'photos'], $this->site->homepageSaved);
+        $this->assertSame('https://example.com/admin/homepage/', $response->headers->get('Location'));
+        $this->assertSame([['The default homepage content types were saved.', 'alert-info']], $this->messages->messages);
+    }
+
+    // Catches: nothing the site has, or a field that is not a list, being stored as a choice that lists no content type at all
+    public function testNoChoiceIsStoredAsFalseSoTheHomePageListsEveryType(): void
+    {
+        foreach ([['default_feed_content' => 'photos'], ['default_feed_content' => ['nothing']], ['default_feed_content' => []], []] as $fields) {
+            $pages = $this->pages();
+            $this->site->names = ['photos'];
+            $this->site->homepageSaved = ['not saved yet'];
+
+            $pages->saveHomepage(self::posted('/admin/homepage/', $fields));
+
+            $this->assertFalse($this->site->homepageSaved, json_encode($fields));
+        }
+    }
+
+    // Catches: a home page settings form that shows every type as turned off while the home page lists every one
+    public function testTheHomePageFormShowsEveryTypeOnWhileNoneIsChosen(): void
+    {
+        $pages = $this->pages();
+        $this->site->classes = ['Idno\\Entities\\Status', 'Idno\\Entities\\Photo'];
+        $this->site->homepageClasses = [];
+
+        $pages->homepage(self::context('/admin/homepage/'));
+        $this->assertSame(['Idno\\Entities\\Status', 'Idno\\Entities\\Photo'], $this->drawer->templates[0][1]['default_content_types']);
+
+        $this->site->homepageClasses = ['Idno\\Entities\\Photo'];
+        $pages->homepage(self::context('/admin/homepage/'));
+        $this->assertSame(['Idno\\Entities\\Photo'], $this->drawer->templates[1][1]['default_content_types']);
+    }
 }
 
 final class FakeAdministration implements SiteAdministration
@@ -252,6 +388,71 @@ final class FakeAdministration implements SiteAdministration
     public function filterDiagnosticsReport(string $report): string
     {
         return $report . "(a plugin's lines)";
+    }
+
+    public bool $mayBePrivate = true;
+
+    public bool $private = false;
+
+    public bool $saves = true;
+
+    /** @var array<string, string|int|bool> */
+    public array $saved = [];
+
+    /** @var list<string> */
+    public array $names = [];
+
+    /** @var list<string> */
+    public array $classes = [];
+
+    /** @var list<string> */
+    public array $homepageClasses = [];
+
+    /** @var list<string>|false */
+    public array|false $homepageSaved = false;
+
+    public function canMakeSitePrivate(): bool
+    {
+        return $this->mayBePrivate;
+    }
+
+    public function isSitePrivate(): bool
+    {
+        return $this->private;
+    }
+
+    public function saveSiteSettings(array $settings): bool
+    {
+        $this->saved = $settings;
+
+        return $this->saves;
+    }
+
+    public function contentTypes(): array
+    {
+        return [];
+    }
+
+    public function registeredContentTypeClasses(): array
+    {
+        return $this->classes;
+    }
+
+    public function registeredContentTypeNames(): array
+    {
+        return $this->names;
+    }
+
+    public function homepageContentTypeClasses(): array
+    {
+        return $this->homepageClasses;
+    }
+
+    public function saveHomepageContentTypes(array|false $names): bool
+    {
+        $this->homepageSaved = $names;
+
+        return true;
     }
 
     public function version(): string

@@ -191,6 +191,46 @@ final class ChecksSite implements SiteAdministration
     /** @var array<string, mixed>|null what a listener makes of the checks */
     public ?array $add = null;
 
+    public function canMakeSitePrivate(): bool
+    {
+        return true;
+    }
+
+    public function isSitePrivate(): bool
+    {
+        return false;
+    }
+
+    public function saveSiteSettings(array $settings): bool
+    {
+        return true;
+    }
+
+    public function contentTypes(): array
+    {
+        return [];
+    }
+
+    public function registeredContentTypeClasses(): array
+    {
+        return [];
+    }
+
+    public function registeredContentTypeNames(): array
+    {
+        return [];
+    }
+
+    public function homepageContentTypeClasses(): array
+    {
+        return [];
+    }
+
+    public function saveHomepageContentTypes(array|false $names): bool
+    {
+        return true;
+    }
+
     public function firstComposeUrl(): string
     {
         return '';

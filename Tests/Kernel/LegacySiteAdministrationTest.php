@@ -161,4 +161,89 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
         $this->assertTrue($out['ini']);
         $this->assertSame('a value', $out['session']);
     }
+    /** Catches: the privacy box being offered, or saved, on the word of anything but the listeners of the check and the site's own setting. */
+    public function testWhetherTheSiteMayBeMadePrivateAndIsPrivate(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $may = [$admin->canMakeSitePrivate(), $site->config()->canMakeSitePrivate()];
+        $site->events()->addListener('site/walledgarden/check', static function (\Idno\Core\Event $e): void {
+            $e->setResponse(false);
+        });
+        $refused = [$admin->canMakeSitePrivate(), $site->config()->canMakeSitePrivate()];
+        $site->config()->walled_garden = true;
+        $private = [$admin->isSitePrivate(), (bool) $site->config()->walled_garden];
+        $site->config()->walled_garden = false;
+
+        return ['may' => $may, 'refused' => $refused, 'private' => $private, 'open' => $admin->isSitePrivate()];
+        PHP);
+
+        $this->assertSame([true, true], $out['may']);
+        $this->assertSame([false, false], $out['refused']);
+        $this->assertSame([true, true], $out['private']);
+        $this->assertFalse($out['open']);
+    }
+
+    /**
+     * Catches: the site settings being set in another order than the listeners of `admin/home/save` expect, those listeners not being heard before the
+     * document is stored (or being given the posted address), and the settings not being stored.
+     */
+    public function testSavingTheSiteSettingsSetsThemInOrderRunsTheListenersThenStoresThem(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $seen = [];
+        $site->events()->addListener('admin/home/save', static function (\Idno\Core\Event $e) use ($site, &$seen): void {
+            $seen = ['title' => $site->config()->title, 'url' => $site->config()->url, 'data' => $e->data()];
+            $site->config()->listener_setting = 'set by a listener';
+        });
+        $saved = $admin->saveSiteSettings(['title' => 'A Saved Title', 'open_registration' => true, 'items_per_page' => 7]);
+        $url = $site->config()->url;
+        $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config');
+
+        return ['saved' => $saved, 'seen' => $seen, 'url' => $url, 'stored' => [$stored['title'] ?? null, $stored['open_registration'] ?? null, $stored['items_per_page'] ?? null, $stored['listener_setting'] ?? null]];
+        PHP);
+
+        $this->assertTrue($out['saved']);
+        $this->assertSame('A Saved Title', $out['seen']['title'], 'the listeners see the settings as the form set them');
+        $this->assertSame($out['url'], $out['seen']['url'], 'and the site\'s own address');
+        $this->assertSame([], $out['seen']['data'], 'the event carries no data');
+        $this->assertSame(['A Saved Title', true, 7, 'set by a listener'], $out['stored'], 'what a listener set is stored too');
+    }
+
+    /** Catches: the home page settings form drawn from other content types than the site has, or from names it cannot read back. */
+    public function testTheContentTypesTheHomePageSettingsKnow(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $registered = \Idno\Common\ContentType::getRegistered();
+        $names = $admin->registeredContentTypeNames();
+        $before = $admin->homepageContentTypeClasses();
+        $saved = $admin->saveHomepageContentTypes([$names[1], 'no-such-type', $names[0]]);
+        $chosen = $admin->homepageContentTypeClasses();
+        $legacy = $site->config()->getHomepageContentTypes();
+        $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config')['default_feed_content'] ?? 'missing';
+        $cleared = $admin->saveHomepageContentTypes(false);
+
+        return [
+            'types' => $admin->contentTypes() === array_values($registered),
+            'classes' => [$admin->registeredContentTypeClasses(), array_values(array_map(static fn ($t) => $t->getEntityClass(), $registered))],
+            'names' => [$names, array_values(\Idno\Common\ContentType::getRegisteredCategorySlugs())],
+            'before' => $before,
+            'saved' => $saved,
+            'chosen' => [$chosen, array_values($legacy)],
+            'stored' => [$stored],
+            'cleared' => [$cleared, $admin->homepageContentTypeClasses()],
+            'firstTwo' => [$registered[1]->getEntityClass(), $registered[0]->getEntityClass()],
+        ];
+        PHP);
+
+        $this->assertTrue($out['types']);
+        $this->assertSame($out['classes'][1], $out['classes'][0]);
+        $this->assertSame($out['names'][1], $out['names'][0]);
+        $this->assertGreaterThanOrEqual(3, count($out['names'][0]));
+        $this->assertSame([], $out['before'], 'no choice is stored on a new site');
+        $this->assertTrue($out['saved']);
+        $this->assertSame($out['chosen'][1], $out['chosen'][0]);
+        $this->assertSame($out['firstTwo'], $out['chosen'][0], 'the classes of the names saved, a name that is no type having none');
+        $this->assertSame([[$out['names'][0][1], 'no-such-type', $out['names'][0][0]]], $out['stored'], 'the names are stored as given: choosing among them is the page\'s');
+        $this->assertSame([true, []], $out['cleared']);
+    }
 }

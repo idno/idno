@@ -6,14 +6,21 @@ namespace Idno\Http\Controller\Admin;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
 use Idno\Portability\SettingsRedactor;
 use Idno\Templating\TemplateTranslation;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The administration pages that tell the administrator about the site: what Idno is, what it runs on, how to begin, the statistics and the diagnostics.
- * The one implementation `AdminController` calls; each asks for an administrator before it runs, so nothing here checks who is asking.
+ * The administration pages: the ones that tell the administrator about the site (what Idno is, what it runs on, how to begin, the statistics and the
+ * diagnostics) and the two that save its settings (the site settings, and which content types the home page lists). The one implementation
+ * `AdminController` calls; each asks for an administrator, and a save for the form token, before it runs, so nothing here checks who is asking.
+ *
+ * The saves read only the fields of their forms, each as text, and send the administrator back to the site's CONFIGURED address, whatever the request
+ * said: the site's address, path and host are never a setting a form changes. The settings are stored by one call, which writes the whole settings
+ * document as this request loaded it.
  *
  * What the pages ask the site is the interface `SiteAdministration`, so the service is built and tested without the legacy application.
  */
@@ -24,8 +31,98 @@ final class AdminPages
         private readonly SiteAdministration $site,
         private readonly DiagnosticsChecks $checks,
         private readonly TemplateTranslation $translation,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
     )
     {
+    }
+
+    /** The site settings form. */
+    public function home(PageContext $page): Response
+    {
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Administration'),
+            'body' => $this->renderer->template('admin/home', []),
+        ]);
+    }
+
+    /**
+     * Saves the site settings and returns to the form. Only what the form sends changes: a name or summary left empty keeps what the site has, a box that
+     * is not ticked turns its setting off, and a number of items that is not above zero is ignored. The site is made private only where the site may be
+     * (a setting that is already on can stay on or be turned off, never be turned on); a site that is private and may not be made so is not opened by a
+     * save that leaves the box ticked.
+     */
+    public function saveHome(PageContext $page): Response
+    {
+        $form = SiteSettingsForm::fromContext($page);
+        $private = $form->walledGarden && ($this->site->canMakeSitePrivate() || $this->site->isSitePrivate());
+
+        $settings = [];
+        if ($form->title !== '') {
+            $settings['title'] = $form->title;
+        }
+        $settings['homepagetitle'] = trim($form->homepageTitle);
+        if ($form->description !== '') {
+            $settings['description'] = $form->description;
+        }
+        $settings['hub'] = $form->hub;
+        if ($form->itemsPerPage > 0) {
+            $settings['items_per_page'] = $form->itemsPerPage;
+        }
+        $settings['open_registration'] = $form->openRegistration;
+        $settings['walled_garden'] = $private;
+        $settings['show_privacy'] = $form->showPrivacy;
+        $settings['indieweb_citation'] = $form->indiewebCitation;
+        $settings['indieweb_reference'] = $form->indiewebReference;
+        $settings['user_avatar_favicons'] = $form->userAvatarFavicons;
+        $settings['share_backup_url'] = $form->shareBackupUrl;
+        $settings['single_user'] = $form->singleUser;
+
+        if (!$this->site->saveSiteSettings($settings)) {
+            $this->messages->addError($this->translation->translate('Your settings could not be saved.'));
+        }
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/');
+    }
+
+    /** The home page settings form: which content types the home page lists (every one while none is chosen). */
+    public function homepage(PageContext $page): Response
+    {
+        $chosen = $this->site->homepageContentTypeClasses();
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Homepage'),
+            'body' => $this->renderer->template('admin/homepage', [
+                'content_types' => $this->site->contentTypes(),
+                'default_content_types' => $chosen !== [] ? $chosen : $this->site->registeredContentTypeClasses(),
+            ]),
+        ]);
+    }
+
+    /**
+     * Saves which content types the home page lists, in the order the form sent them. Only content types the site has are kept (anything else the request
+     * names is dropped), each once; nothing left, or a field that is not a list, is no choice at all, and the home page lists every type.
+     */
+    public function saveHomepage(PageContext $page): Response
+    {
+        $posted = $page->input('default_feed_content');
+        $names = false;
+        if (is_array($posted)) {
+            $known = $this->site->registeredContentTypeNames();
+            $kept = [];
+            foreach ($posted as $name) {
+                if (is_string($name) && in_array($name, $known, true) && !in_array($name, $kept, true)) {
+                    $kept[] = $name;
+                }
+            }
+            $names = $kept === [] ? false : $kept;
+        }
+
+        if ($this->site->saveHomepageContentTypes($names)) {
+            $this->messages->add($this->translation->translate('The default homepage content types were saved.'));
+        }
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/homepage/');
     }
 
     /** What Idno is, and which release this is. */

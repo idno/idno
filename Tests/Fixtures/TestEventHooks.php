@@ -205,6 +205,15 @@ final class TestEventHooks
                 $event->setResponse(false);
             });
         }
+        // With IDNO_TEST_RECORD_ADMIN_SAVE=<file> a listener of `admin/home/save` (fired by the site settings save) that appends to the file one JSON line of the
+        // site's address, host and path and its title as the configuration holds them while the event runs. Inert otherwise.
+        $adminSave = getenv('IDNO_TEST_RECORD_ADMIN_SAVE');
+        if (is_string($adminSave) && $adminSave !== '') {
+            $dispatcher->addListener('admin/home/save', static function () use ($adminSave): void {
+                $config = Idno::site()->config();
+                file_put_contents($adminSave, json_encode(['url' => $config->url, 'host' => $config->host, 'path' => $config->path, 'title' => $config->title]) . "\n", FILE_APPEND | LOCK_EX);
+            });
+        }
         // With IDNO_TEST_DRAW_HEADERS=1 a directory of templates that send headers while a page is drawn: an extension of `shell/headers`
         // and a third-party `json` shell (SitePageDrawingHeadersTest). Inert otherwise.
         if (getenv('IDNO_TEST_DRAW_HEADERS') === '1') {
