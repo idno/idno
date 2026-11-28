@@ -12,6 +12,11 @@ namespace IdnoPlugins\Status {
         public $createable = false; // Don't show on new content bar
         public $hide = true;
 
+        function getIconName()
+        {
+            return 'reply';
+        }
+
     }
 
 }
