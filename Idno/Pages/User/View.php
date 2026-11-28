@@ -92,6 +92,10 @@ namespace Idno\Pages\User {
          * member has published something of which the viewer may see. The kind in the
          * address of the page being drawn is always listed.
          *
+         * A content type that is marked hidden (`$hide`: Replies, which are status updates
+         * to somebody) is not a kind of its own here. Its address still works, and its
+         * posts are in the profile's list of everything.
+         *
          * @param  \Idno\Entities\User|null $user    The member
          * @param  mixed                    $current The kinds named in the address of the page being drawn
          * @return array A list of 'url', 'label', 'icon' (a Lucide icon name, or an empty string) and 'active'
@@ -118,6 +122,9 @@ namespace Idno\Pages\User {
                     continue;
                 }
                 $seen[$slug] = true;
+                if (!empty($contentType->hide)) {
+                    continue;
+                }
                 $active = count($current) === 1 && $current[0] === $slug;
                 if (!$active && !\Idno\Common\Entity::countFromX($contentType->getEntityClass(), ['owner' => $user->getUUID(), 'publish_status' => 'published'])) {
                     continue;

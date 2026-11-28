@@ -132,6 +132,34 @@ namespace Tests\Pages\User {
             $this->assertSame(Idno::site()->config()->getDisplayURL() . 'profile/' . $user->getHandle(), $active[0]['url'], '/all is the profile itself.');
         }
 
+        /**
+         * Replies are not offered as a kind of their own, but a member's reply is still on their profile.
+         */
+        public function testRepliesAreNotAKindButStayOnTheProfile()
+        {
+            $user = $this->user();
+            $replies = $this->slugOf('IdnoPlugins\Status\Reply');
+
+            $old = $this->swapUser($user);
+            $reply = new \IdnoPlugins\Status\Reply();
+            $reply->body = 'A reply ' . md5(rand() . microtime(true));
+            $reply->inreplyto = ['https://example.com/a-post'];
+            $reply->setAccess('PUBLIC');
+            $reply->setPublishStatus('published');
+            $this->assertNotEmpty($reply->save());
+            $this->toDelete[] = $reply;
+            $this->swapUser($old);
+
+            $links = View::contentTypeLinks($user);
+            $this->assertNotContains($links[0]['url'] . '/' . $replies, array_column($links, 'url'));
+
+            $profile = Webservice::get($links[0]['url']);
+            $this->assertStringContainsString($reply->body, (string) $profile['content'], 'The profile lists the reply.');
+            $page = Webservice::get($links[0]['url'] . '/' . $replies);
+            $this->assertEquals(200, $page['response'], 'The address of a member\'s replies still loads.');
+            $this->assertStringContainsString($reply->body, (string) $page['content']);
+        }
+
         public function testNoLinksWithoutAMember()
         {
             $this->assertSame([], View::contentTypeLinks(null));
