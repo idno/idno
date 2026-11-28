@@ -14,17 +14,20 @@ namespace Tests\Core {
         private $original = null;
         private $server = [];
         private $folder = '';
+        private $bootSettings = [];
 
         protected function setUp(): void
         {
             $this->original = Idno::site()->db()->getAnyRecord('config');
             $this->server   = $_SERVER;
+            $this->bootSettings = Idno::site()->config()->ini_config;
             $this->folder   = sys_get_temp_dir() . '/idno-extplugins-' . bin2hex(random_bytes(6));
         }
 
         protected function tearDown(): void
         {
             $_SERVER = $this->server;
+            Idno::site()->config()->ini_config = $this->bootSettings;
             if ($this->original) {
                 Idno::site()->db()->saveRecord('config', $this->original);
             }
@@ -52,6 +55,12 @@ namespace Tests\Core {
             mkdir($this->folder . '/IdnoPlugins/' . $name, 0777, true);
             file_put_contents($this->folder . '/IdnoPlugins/' . $name . '/Main.php',
                 "<?php\nnamespace IdnoPlugins\\{$name} { class Main extends \\Idno\\Common\\Plugin {} }\n");
+        }
+
+        private function setBootPath(): void
+        {
+            $_SERVER['IDNO_EXTERNAL_PLUGIN_PATH'] = $this->folder;
+            Idno::site()->config()->ini_config    = [];
         }
 
         private function loadFromExternalPath(string $name): void
@@ -87,7 +96,7 @@ namespace Tests\Core {
         {
             $name = 'ExtBootPlugin' . bin2hex(random_bytes(3));
             $this->makePlugin($name);
-            $_SERVER['IDNO_EXTERNAL_PLUGIN_PATH'] = $this->folder;
+            $this->setBootPath();
             Idno::site()->config()->init();
             $this->assertSame($this->folder, Idno::site()->config()->external_plugin_path);
 
@@ -109,7 +118,7 @@ namespace Tests\Core {
          */
         public function testOddPluginNameLoadsNothing()
         {
-            $_SERVER['IDNO_EXTERNAL_PLUGIN_PATH'] = $this->folder;
+            $this->setBootPath();
             Idno::site()->config()->init();
             mkdir($this->folder . '/IdnoPlugins/a', 0777, true);
             file_put_contents($this->folder . '/IdnoPlugins/a/Main.php', "<?php\nnamespace { define('IDNO_ODD_PLUGIN_LOADED', true); }\n");
