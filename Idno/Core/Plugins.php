@@ -55,6 +55,7 @@ namespace Idno\Core {
                 \Idno\Core\Idno::site()->config()->plugins = self::currentNames(\Idno\Core\Idno::site()->config()->plugins);
                 foreach (\Idno\Core\Idno::site()->config()->plugins as $plugin) {
                     if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins)) {
+                        $this->loadFromExternalPath((string)$plugin);
                         if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                             $class = "IdnoPlugins\\{$plugin}\\Main";
                             if (empty($this->plugins[$plugin])) {
@@ -85,6 +86,25 @@ namespace Idno\Core {
             }
 
             return array_values(array_unique($names));
+        }
+
+        /**
+         * Loads the code of a plugin on the plugin list from the IdnoPlugins directory of the boot-only
+         * `external_plugin_path` (config.ini or the environment, never the stored settings), when the
+         * installation has no such plugin. The folder is derived from that path and the plugin's name.
+         *
+         * @param string $plugin
+         */
+        private function loadFromExternalPath(string $plugin): void
+        {
+            $path = \Idno\Core\Idno::site()->config()->external_plugin_path;
+            if (empty($path) || !is_string($path) || !preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+                return;
+            }
+            if (class_exists("IdnoPlugins\\{$plugin}\\Main", false)) {
+                return;
+            }
+            @include_once $path . '/IdnoPlugins/' . $plugin . '/Main.php';
         }
 
         /**
@@ -299,9 +319,6 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->events()->triggerEvent('plugin/load/' . $plugin);
 
             \Idno\Core\Idno::site()->config()->config['plugins'][] = $plugin;
-            if (!empty(\Idno\Core\Idno::site()->config()->external_plugin_path) && file_exists(\Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin)) {
-                \Idno\Core\Idno::site()->config()->config['directloadplugins'][$plugin] = \Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin;
-            }
 
             \Idno\Core\Idno::site()->config()->config['plugins'] = array_unique(\Idno\Core\Idno::site()->config()->config['plugins']);
             \Idno\Core\Idno::site()->config()->save();
@@ -323,7 +340,6 @@ namespace Idno\Core {
             if (($key = array_search($plugin, \Idno\Core\Idno::site()->config()->config['plugins'])) !== false) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('plugin/unload/' . $plugin);
                 unset(\Idno\Core\Idno::site()->config()->config['plugins'][$key]);
-                unset(\Idno\Core\Idno::site()->config()->config['directloadplugins'][$key]);
 
                 \Idno\Core\Idno::site()->config()->config['plugins'] = array_unique(\Idno\Core\Idno::site()->config()->config['plugins']);
                 \Idno\Core\Idno::site()->config()->save();
