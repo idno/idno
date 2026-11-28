@@ -19,17 +19,28 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
     $extensions = new \Idno\Legacy\LegacyExtensions();
     PHP;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::removeTheme(); // a run that was killed may have left it
+    }
+
     protected function tearDown(): void
     {
         try {
             parent::tearDown();
         } finally {
-            $theme = dirname(__DIR__, 2) . '/Themes/' . self::THEME;
-            foreach (glob($theme . '/*') ?: [] as $file) {
-                is_file($file) && unlink($file);
-            }
-            is_dir($theme) && rmdir($theme);
+            self::removeTheme();
         }
+    }
+
+    private static function removeTheme(): void
+    {
+        $theme = dirname(__DIR__, 2) . '/Themes/' . self::THEME;
+        foreach (glob($theme . '/*') ?: [] as $file) {
+            is_file($file) && unlink($file);
+        }
+        is_dir($theme) && rmdir($theme);
     }
 
     /** Catches: the plugins page listing plugins other than the ones the site finds, or hiding what the configuration does not hide. */
@@ -67,7 +78,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
             $out = $this->runInSite(self::SEED . '$site->config()->external_plugin_path = ' . $this->literal($external) . ';' . <<<'PHP'
         $answers = [];
         foreach (['Status', 'status', 'STATUS', 'Status/', '../IdnoPlugins/Status', 'Status/../Status', '.', '..', '', 'NoSuchPlugin', 'ExternalOne', 'externalone', 'ExternalFile'] as $name) {
-            $answers[$name] = [$extensions->pluginExists($name), $name !== 'Status/' && $name !== '' ? $site->plugins()->exists($name) : false];
+            $answers[$name] = [$extensions->pluginExists($name), $site->plugins()->exists($name)];
         }
 
         return $answers;
@@ -80,9 +91,49 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
         }
 
         $expected = ['Status' => true, 'NoSuchPlugin' => false, 'ExternalOne' => true, 'ExternalFile' => false, 'status' => false, 'STATUS' => false, 'externalone' => false, 'Status/' => false, '../IdnoPlugins/Status' => false, 'Status/../Status' => false, '.' => false, '..' => false, '' => false];
+        // Where the legacy question is asked of the file system by a path, a file system that ignores case answers for another spelling: those names only may differ
+        $caseFolded = ['status', 'STATUS', 'externalone'];
         foreach ($expected as $name => $is) {
             $this->assertSame($is, $out[$name][0], 'pluginExists(' . $name . ')');
+            if (!in_array($name, $caseFolded, true) && $name !== 'ExternalFile') {
+                $this->assertSame($out[$name][1], $out[$name][0], 'the legacy exists() agrees for ' . $name);
+            }
         }
+    }
+
+    /**
+     * What the server's configuration says about a plugin or the theme, and what is stored. Catches: a page that offers to switch off a plugin the server keeps
+     * on, to switch on one it bars, or to choose a theme it pins, and that cannot see an entry it is meant to be able to remove.
+     */
+    public function testWhatTheServersConfigurationSaysAboutExtensions(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $config = $site->config();
+        $config->ini_config = ['alwaysplugins' => ['Status'], 'prerequisiteplugins' => ['Text']];
+        $config->antiplugins = ['Styles', 'Status'];
+        $config->prerequisiteplugins = ['Text'];
+        $config->alwaysplugins = ['Status'];
+        $before = [$extensions->themeIsPinned(), $extensions->pluginIsStored('zz')];
+        $alias = [];
+        foreach (['Twenty26', 'Solo', ''] as $name) {
+            $config->ini_config['theme'] = $name;
+            $alias[] = $extensions->themeIsPinned();
+        }
+        $config->ini_config['theme'] = 'Pinned';
+        $config->config['plugins'] = ['zz', 'Status'];
+
+        return [
+            'always' => [$extensions->pluginIsAlwaysOn('Status'), $extensions->pluginIsAlwaysOn('Text'), $extensions->pluginIsAlwaysOn('Styles')],
+            'barred' => [$extensions->pluginIsBarred('Styles'), $extensions->pluginIsBarred('Status'), $extensions->pluginIsBarred('Photo')],
+            'pinned' => [$before[0], $extensions->themeIsPinned(), $alias],
+            'stored' => [$before[1], $extensions->pluginIsStored('zz'), $extensions->pluginIsStored('ZZ'), $extensions->pluginIsStored('Photo')],
+        ];
+        PHP);
+
+        $this->assertSame([true, true, false], $out['always'], 'always-on plugins and prerequisites');
+        $this->assertSame([true, false, false], $out['barred'], 'a barred plugin that is also always on is not barred');
+        $this->assertSame([false, true, [false, false, false]], $out['pinned'], 'a theme is pinned; the built-in look\'s old name, a retired theme and no theme pin nothing');
+        $this->assertSame([false, true, false, false], $out['stored'], 'an entry of the stored list, exactly');
     }
 
     /** Catches: a plugin that is enabled and not stored, or one that is disabled and still stored, or disabling a plugin that is not enabled saying it was. */

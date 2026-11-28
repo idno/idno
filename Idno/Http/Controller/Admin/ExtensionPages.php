@@ -87,20 +87,40 @@ final class ExtensionPages
         $action = $page->input('plugin_action');
         $action = is_string($action) ? $action : null;
 
-        if (is_string($name) && preg_match(self::NAME, $name) === 1 && $this->extensions->pluginExists($name)) {
-            if ($action === 'install' && $this->extensions->enablePlugin($name)) {
-                if (!$this->extensions->reconcilePluginIndexes($name)) {
-                    $this->messages->addError($this->translation->translate('The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged.'));
+        if (is_string($name) && preg_match(self::NAME, $name) === 1) {
+            // Enabling needs a plugin that is a directory of that exact name; taking one off the list needs only that the list has that exact entry,
+            // so an administrator can always remove what is stored
+            if ($action === 'install' && $this->extensions->pluginExists($name)) {
+                if ($this->extensions->pluginIsBarred($name)) {
+                    return $this->refused($action, $this->translation->translate("This plugin is turned off in the server's configuration, so it cannot be enabled here."));
                 }
+                if ($this->extensions->enablePlugin($name)) {
+                    if (!$this->extensions->reconcilePluginIndexes($name)) {
+                        $this->messages->addError($this->translation->translate('The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged.'));
+                    }
 
-                return $this->answer($action, $this->translation->translate('The plugin was enabled.'));
+                    return $this->answer($action, $this->translation->translate('The plugin was enabled.'));
+                }
             }
-            if ($action === 'uninstall' && $this->extensions->disablePlugin($name)) {
-                return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
+            if ($action === 'uninstall' && ($this->extensions->pluginExists($name) || $this->extensions->pluginIsStored($name))) {
+                if ($this->extensions->pluginIsAlwaysOn($name)) {
+                    return $this->refused($action, $this->translation->translate("This plugin is always on in the server's configuration, so it cannot be disabled here."));
+                }
+                if ($this->extensions->disablePlugin($name)) {
+                    return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
+                }
             }
         }
 
         return new JsonResponse(['action' => $action, 'status' => false], 200, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** A change the server's configuration forbids: nothing is stored, and the answer and the next page say why. */
+    private function refused(?string $action, string $message): JsonResponse
+    {
+        $this->messages->addError($message);
+
+        return new JsonResponse(['action' => $action, 'status' => false, 'message' => $message], 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     private function answer(?string $action, string $message): JsonResponse
@@ -114,14 +134,18 @@ final class ExtensionPages
     public function themes(PageContext $page): Response
     {
         $stored = $this->extensions->storedThemes();
+        $vars = [
+            'themes_stored' => $stored,
+            'theme' => $this->extensions->currentTheme(),
+            'themes_with_preview' => $this->themesWithPreview($stored),
+        ];
+        if ($this->extensions->themeIsPinned()) {
+            $vars['theme_pinned'] = true;
+        }
 
         return $this->renderer->page($page, [
             'title' => $this->translation->translate('Themes'),
-            'body' => $this->renderer->template('admin/themes', [
-                'themes_stored' => $stored,
-                'theme' => $this->extensions->currentTheme(),
-                'themes_with_preview' => $this->themesWithPreview($stored),
-            ]),
+            'body' => $this->renderer->template('admin/themes', $vars),
         ]);
     }
 
@@ -161,7 +185,9 @@ final class ExtensionPages
             $name === '' || $name === 'default'
             || (preg_match(self::NAME, $name) === 1 && $this->extensions->themeExists($name))
         );
-        if ($named) {
+        if ($named && $this->extensions->themeIsPinned()) {
+            $this->messages->addError($this->translation->translate("The theme is set in the server's configuration, so it cannot be changed here."));
+        } elseif ($named) {
             if ($action === 'install') {
                 $this->extensions->setTheme($name);
             } elseif ($action === 'uninstall') {

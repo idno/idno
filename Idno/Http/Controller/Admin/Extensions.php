@@ -33,6 +33,18 @@ interface Extensions
      */
     public function pluginExists(string $name): bool;
 
+    /** Whether the name is exactly an entry of the stored list of enabled plugins (whether or not a directory has that name). */
+    public function pluginIsStored(string $name): bool;
+
+    /** Whether the server's configuration keeps the plugin on (`alwaysplugins`, or a prerequisite plugin): it loads whatever is stored. */
+    public function pluginIsAlwaysOn(string $name): bool;
+
+    /** Whether the server's configuration bars the plugin (`antiplugins`, unless it is also always on or a prerequisite): it is never loaded. */
+    public function pluginIsBarred(string $name): bool;
+
+    /** Whether the server's configuration (`config.ini` or the environment) pins a theme, which overrides the stored one on every load. The built-in look's old name and a retired theme's pin no theme. */
+    public function themeIsPinned(): bool;
+
     /** Adds the plugin to the stored list and saves it; false when it was not added. The plugin runs on the next request. */
     public function enablePlugin(string $name): bool;
 

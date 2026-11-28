@@ -42,7 +42,9 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         'plugins-bad-name' => self::JSON_WHY,
         'plugins-no-action' => self::JSON_WHY,
         'plugins-bad-action' => self::JSON_WHY,
-        'plugins-always-on-disable' => self::JSON_WHY,
+        'plugins-always-on-disable' => 'a plugin the server\'s configuration keeps on is not switched off: the answer is JSON with status false and a message that says so, and nothing is stored (the legacy page answered "The plugin was disabled." and the plugin loaded again at the next request)',
+        'plugins-always-on-disable-next' => 'the next page carries the message that the plugin is set in the server\'s configuration, where the legacy page told the administrator it was disabled',
+        'themes-pinned-install-next' => 'while the server\'s configuration pins a theme the page says so and shows which is in use (the legacy page said nothing)',
     ];
 
     public static function tearDownAfterClass(): void
@@ -211,19 +213,38 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         $this->assertSame($theme, $this->storedTheme());
     }
 
-    /** Each save changes the site, so a capture that is verified records each case on a site of its own: this is the first. */
+
+    /**
+     * An administrator can always remove what the site has stored as enabled: a name that is exactly an entry of the stored list is taken off it although
+     * no directory has that spelling (a name stored in other letters, a plugin whose directory is gone), and the same name is never enabled. Catches: a
+     * plugin that loads on every request and that the plugins page can no longer switch off.
+     */
+    public function testAnEntryOfTheStoredListThatIsNoDirectoryCanBeRemovedButNotAdded(): void
+    {
+        $this->seedPermalinkContent();
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->config["plugins"][] = "gonePlugin"; $config->save(); return true;');
+        $this->assertContains('gonePlugin', $this->storedPlugins());
+
+        $this->assertSame(['action' => 'install', 'status' => false], $this->post('/admin/plugins/', ['plugin' => 'gonePlugin', 'plugin_action' => 'install'])->json(), 'enabling needs a directory');
+        $this->assertSame(['action' => 'uninstall', 'status' => false], $this->post('/admin/plugins/', ['plugin' => 'goneplugin', 'plugin_action' => 'uninstall'])->json(), 'another spelling is not the entry');
+        $removed = $this->post('/admin/plugins/', ['plugin' => 'gonePlugin', 'plugin_action' => 'uninstall'])->json();
+
+        $this->assertTrue($removed['status']);
+        $this->assertNotContains('gonePlugin', $this->storedPlugins());
+    }
+
+    /**
+     * Each save changes the site, so a capture that is verified records each case on a site of its own: the scenario is run once, and when a capture is
+     * verified a second time on a fresh site.
+     */
     public function testPluginsAreEnabledAndDisabledAndThemesAreChosen(): void
     {
         $this->scenario();
-    }
-
-    /** The second recording of each case, on another site: it is run only to verify a capture (compare mode needs the first alone). */
-    public function testTheSameScenarioOnAnotherSiteAnswersTheSame(): void
-    {
-        if (self::captureMode() !== 'verify') {
-            $this->markTestSkipped('only a verified capture records each case twice');
+        if (self::captureMode() === 'verify') {
+            $this->tearDown();
+            $this->setUp();
+            $this->scenario();
         }
-        $this->scenario();
     }
 
     /**
@@ -265,13 +286,9 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
 
         // a plugin that is not there, a name that is no plugin's, no action, an action that is none: nothing changes, and the answer says so
         $this->recordChanged('plugins-unknown', $token() + ['plugin' => 'NoSuchPlugin', 'plugin_action' => 'install']);
-        $this->record('plugins-unknown-next', 'GET', '/admin/plugins/', [], 'admin');
         $this->recordChanged('plugins-bad-name', $token() + ['plugin' => '../Status', 'plugin_action' => 'uninstall']);
-        $this->record('plugins-bad-name-next', 'GET', '/admin/plugins/', [], 'admin');
         $this->recordChanged('plugins-no-action', $token() + ['plugin' => $plugin]);
-        $this->record('plugins-no-action-next', 'GET', '/admin/plugins/', [], 'admin');
         $this->recordChanged('plugins-bad-action', $token() + ['plugin' => $plugin, 'plugin_action' => 'delete']);
-        $this->record('plugins-bad-action-next', 'GET', '/admin/plugins/', [], 'admin');
 
         // choosing a theme, going back to the built-in look (the card of the built-in look posts `default`), and the other way to leave a theme
         $this->record('themes-install', 'POST', '/admin/themes/', [], 'admin', $token() + ['theme' => $theme, 'action' => 'install']);
@@ -284,25 +301,31 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         // a theme that is not there, a name that is no theme's, an action that is none, a request that says nothing: nothing changes
         $this->record('themes-reinstall', 'POST', '/admin/themes/', [], 'admin', $token() + ['theme' => $theme, 'action' => 'install']);
         $this->record('themes-unknown', 'POST', '/admin/themes/', [], 'admin', $token() + ['theme' => 'NoSuchTheme', 'action' => 'install']);
-        $this->record('themes-unknown-next', 'GET', '/admin/themes/', [], 'admin');
         $this->record('themes-bad-name', 'POST', '/admin/themes/', [], 'admin', $token() + ['theme' => '../IdnoPlugins', 'action' => 'install']);
-        $this->record('themes-bad-name-next', 'GET', '/admin/themes/', [], 'admin');
         $this->record('themes-bad-action', 'POST', '/admin/themes/', [], 'admin', $token() + ['theme' => $theme, 'action' => 'delete']);
-        $this->record('themes-bad-action-next', 'GET', '/admin/themes/', [], 'admin');
         $this->record('themes-empty', 'POST', '/admin/themes/', [], 'admin', $token());
-        $this->record('themes-empty-next', 'GET', '/admin/themes/', [], 'admin');
 
         // a theme the configuration pins (served by a second server of the same site that has one): choosing another changes the stored setting, and the pinned one stays
+        $beforePinned = $this->storedTheme();
         $pinned = new HttpSiteClient($this->startExtraServer(['IDNO_THEME' => $theme]));
         foreach (range(1, static::passes()) as $_) {
             $answer = $pinned->request('POST', '/admin/themes/', $this->asViewer('admin'), $token() + ['theme' => 'default', 'action' => 'install']);
             $this->assertRecordedAnswer(static::GROUP, 'themes-pinned-install', $this->rebased($answer, $pinned->baseUrl()));
             $next = $pinned->request('GET', '/admin/themes/', $this->asViewer('admin'));
             $this->assertRecordedAnswer(static::GROUP, 'themes-pinned-install-next', $this->rebased($next, $pinned->baseUrl()));
+            $page = html_entity_decode($next->body, ENT_QUOTES);
+            $this->assertStringContainsString("The theme is set in the server's configuration, so it cannot be changed here.", $page);
+            $this->assertStringContainsString('In use: Zz extension theme', $page);
         }
+        $this->assertSame($beforePinned, $this->storedTheme(), 'the choice was refused: the stored theme is as it was');
 
         // a plugin the configuration keeps on: the page offers no button, and a request that asks for it to be disabled is told it was
-        $this->recordChanged('plugins-always-on-disable', $token() + ['plugin' => 'Status', 'plugin_action' => 'uninstall']);
-        $this->record('plugins-always-on-disable-next', 'GET', '/admin/plugins/', [], 'admin');
+        $refused = $this->record('plugins-always-on-disable', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => 'Status', 'plugin_action' => 'uninstall']);
+        $this->assertSame(200, $refused->status);
+        $this->assertSame(['action' => 'uninstall', 'status' => false, 'message' => "This plugin is always on in the server's configuration, so it cannot be disabled here."], $refused->json());
+        $next = html_entity_decode($this->record('plugins-always-on-disable-next', 'GET', '/admin/plugins/', [], 'admin')->body, ENT_QUOTES);
+        $this->assertStringContainsString("This plugin is always on in the server's configuration", $next);
+        $this->assertStringNotContainsString('The plugin was disabled.', $next);
+        $this->assertStringContainsString('Always on', $next);
     }
 }

@@ -268,9 +268,6 @@ namespace Idno\Core {
          */
         public function disable($plugin)
         {
-            if (!$this->exists($plugin)) {
-                return false;
-            }
             if (($key = array_search($plugin, \Idno\Core\Idno::site()->config()->config['plugins'])) !== false) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('plugin/unload/' . $plugin);
                 unset(\Idno\Core\Idno::site()->config()->config['plugins'][$key]);

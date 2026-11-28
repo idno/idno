@@ -6,6 +6,7 @@ namespace Idno\Legacy;
 
 use Idno\Config\BootConfig;
 use Idno\Core\Idno;
+use Idno\Core\Themes;
 use Idno\Http\Controller\Admin\Extensions;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\IndexedFields;
@@ -40,6 +41,31 @@ final class LegacyExtensions implements Extensions
         }
 
         return self::isDirectoryOf($name, $roots);
+    }
+
+    public function pluginIsStored(string $name): bool
+    {
+        return in_array($name, (array) (Idno::site()->config()->config['plugins'] ?? []), true);
+    }
+
+    public function pluginIsAlwaysOn(string $name): bool
+    {
+        $boot = Idno::site()->config()->ini_config;
+
+        return in_array($name, (array) ($boot['alwaysplugins'] ?? []), true) || in_array($name, (array) ($boot['prerequisiteplugins'] ?? []), true);
+    }
+
+    public function pluginIsBarred(string $name): bool
+    {
+        return !Idno::site()->plugins()->isAllowed($name);
+    }
+
+    public function themeIsPinned(): bool
+    {
+        // The built-in look's old name and a retired theme's are no theme (`Themes::resolve()`): pinning one pins nothing a choice here would change
+        $boot = Idno::site()->config()->ini_config;
+
+        return array_key_exists('theme', $boot) && Themes::resolve((string) $boot['theme']) !== '';
     }
 
     public function enablePlugin(string $name): bool

@@ -24,6 +24,8 @@ final class ExtensionPagesTest extends TestCase
 {
     private FakeExtensions $site;
 
+    private \Tests\Unit\Http\Controller\Discovery\RecordingDrawer $drawer;
+
     private RecordingMessages $messages;
 
     private function pages(): ExtensionPages
@@ -31,7 +33,9 @@ final class ExtensionPagesTest extends TestCase
         $this->site = new FakeExtensions();
         $this->messages = new RecordingMessages();
 
-        return new ExtensionPages(DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()), $this->site, new class implements \Idno\Templating\TemplateTranslation {
+        $this->drawer = DiscoveryDoubles::drawer();
+
+        return new ExtensionPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new class implements \Idno\Templating\TemplateTranslation {
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -183,6 +187,90 @@ final class ExtensionPagesTest extends TestCase
             $this->assertSame('https://example.com/admin/themes/', $answer->headers->get('Location'));
         }
     }
+    /**
+     * A plugin the server's configuration keeps on cannot be switched off from the page: the answer says it is set in the configuration, nothing is stored and
+     * the administrator is told. Catches: a page that says "The plugin was disabled." for a plugin that loads again at the next request.
+     */
+    public function testAPluginTheConfigurationKeepsOnCannotBeDisabled(): void
+    {
+        $pages = $this->pages();
+        $this->site->plugins = ['Status'];
+        $this->site->stored = ['Status'];
+        $this->site->alwaysOn = ['Status'];
+
+        $answer = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'uninstall']));
+
+        $decoded = json_decode((string) $answer->getContent(), true);
+        $this->assertFalse($decoded['status']);
+        $this->assertStringContainsString("server's configuration", $decoded['message']);
+        $this->assertSame([], $this->site->changes, 'nothing was stored');
+        $this->assertSame([[$decoded['message'], 'alert-danger']], $this->messages->messages);
+    }
+
+    /**
+     * A plugin the server's configuration bars cannot be enabled, and its code is not read: no indexes are created for it. Catches: a barred plugin's entity
+     * files being loaded, and its name stored, by a request the operator meant to refuse.
+     */
+    public function testAPluginTheConfigurationBarsCannotBeEnabledNorItsIndexesCreated(): void
+    {
+        $pages = $this->pages();
+        $this->site->plugins = ['Barred'];
+        $this->site->barred = ['Barred'];
+
+        $answer = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Barred', 'plugin_action' => 'install']));
+
+        $decoded = json_decode((string) $answer->getContent(), true);
+        $this->assertFalse($decoded['status']);
+        $this->assertStringContainsString("server's configuration", $decoded['message']);
+        $this->assertSame([], $this->site->changes, 'nothing was stored and no indexes were created');
+    }
+
+    /**
+     * A name that is exactly an entry of the stored list can always be taken off it, even when no directory has that spelling (a name stored in other letters
+     * than its directory's, or a plugin whose directory is gone); enabling keeps the strict rule. Catches: an administrator unable to remove what is stored.
+     */
+    public function testAnExactStoredEntryCanBeRemovedWhetherOrNotItIsADirectory(): void
+    {
+        $pages = $this->pages();
+        $this->site->stored = ['status'];
+
+        $removed = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'status', 'plugin_action' => 'uninstall']));
+        $this->assertSame([['disable', 'status']], $this->site->changes);
+        $this->assertSame(['action' => 'uninstall', 'status' => false], json_decode((string) $removed->getContent(), true), 'the double refuses to disable: the question was asked');
+
+        $this->site->changes = [];
+        $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'status', 'plugin_action' => 'install']));
+        $this->assertSame([], $this->site->changes, 'a name in no directory is never enabled');
+
+        $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'other', 'plugin_action' => 'uninstall']));
+        $this->assertSame([], $this->site->changes, 'a name that is neither a directory nor stored changes nothing');
+    }
+
+    /**
+     * Choosing a theme while the server's configuration pins one is refused with a message and nothing is stored, and the themes page says which theme is in
+     * use. Catches: a choice that appears to work and is overridden on every load, with nothing on the page to say why.
+     */
+    public function testChoosingAThemeWhileOneIsPinnedIsRefusedAndThePageSaysSo(): void
+    {
+        $pages = $this->pages();
+        $this->site->themes = ['Alpha'];
+        $this->site->pinned = true;
+
+        $answer = $pages->saveTheme(self::posted('/admin/themes/', ['theme' => 'Alpha', 'action' => 'install']));
+
+        $this->assertSame([], $this->site->changes);
+        $this->assertSame('https://example.com/admin/themes/', $answer->headers->get('Location'));
+        $this->assertCount(1, $this->messages->messages);
+        $this->assertStringContainsString("server's configuration", $this->messages->messages[0][0]);
+
+        $pages->themes(self::posted('/admin/themes/', []));
+        $vars = $this->drawer->templates[array_key_last($this->drawer->templates)][1];
+        $this->assertArrayHasKey('theme_pinned', $vars);
+
+        $this->site->pinned = false;
+        $pages->themes(self::posted('/admin/themes/', []));
+        $this->assertArrayNotHasKey('theme_pinned', $this->drawer->templates[array_key_last($this->drawer->templates)][1], 'an unpinned site\'s page is as it was');
+    }
 }
 
 /** What the plugins and themes pages ask the site, kept in memory. */
@@ -201,6 +289,17 @@ final class FakeExtensions implements Extensions
     public array $previews = [];
 
     public bool $indexesWork = true;
+
+    /** @var list<string> */
+    public array $stored = [];
+
+    /** @var list<string> */
+    public array $alwaysOn = [];
+
+    /** @var list<string> */
+    public array $barred = [];
+
+    public bool $pinned = false;
 
     /** @var list<string> every name or directory the site was asked about */
     public array $asked = [];
@@ -228,6 +327,26 @@ final class FakeExtensions implements Extensions
         $this->asked[] = $name;
 
         return in_array($name, $this->plugins, true);
+    }
+
+    public function pluginIsStored(string $name): bool
+    {
+        return in_array($name, $this->stored, true);
+    }
+
+    public function pluginIsAlwaysOn(string $name): bool
+    {
+        return in_array($name, $this->alwaysOn, true);
+    }
+
+    public function pluginIsBarred(string $name): bool
+    {
+        return in_array($name, $this->barred, true);
+    }
+
+    public function themeIsPinned(): bool
+    {
+        return $this->pinned;
     }
 
     public function enablePlugin(string $name): bool

@@ -3,6 +3,14 @@
         {{ t('Themes allow you to change the way your site looks. The following themes are installed.') }}
     </p>
 
+    {% if theme_pinned ?? false %}
+        {% set in_use = themes_stored[theme]['Theme description']['name'] ?? themes_stored['']['Theme description']['name'] ?? '' %}
+        <div class="idno-notice idno-notice-warning" role="status">
+            {{ t("The theme is set in the server's configuration, so it cannot be changed here.") }}
+            {% if in_use %}{{ t('In use: %s', [in_use]) }}{% endif %}
+        </div>
+    {% endif %}
+
     {% if themes_stored and themes_stored is iterable %}
         {% set currentTheme = theme ? theme : false %}
 
