@@ -540,7 +540,6 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     'Saving annotation failed'
                 );
             }
-            $entity->save();
             $this->setResponse(204);
             exit();
         }
