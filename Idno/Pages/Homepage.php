@@ -144,6 +144,14 @@ namespace Idno\Pages {
         }
 
         /**
+         * Only a single-user site passes a mention of its root on; any other has nothing to give it to.
+         */
+        function takesWebmentions(): bool
+        {
+            return !empty(\Idno\Core\Idno::site()->config()->single_user);
+        }
+
+        /**
          * A webmention to the homepage means someone mentioned our site's root.
          */
         function webmentionContent($source, $target, $source_response, $source_mf2)

@@ -165,6 +165,16 @@ namespace Idno\Pages\User {
         }
 
         /**
+         * A mention is taken for a member a visitor may see, and for no other address.
+         */
+        function takesWebmentions(): bool
+        {
+            $user = empty($this->arguments[0]) ? false : User::getByHandle($this->arguments[0]);
+
+            return !empty($user) && !$user->isHiddenByBan() && $user->canRead();
+        }
+
+        /**
          * A webmention to our profile page means someone mentioned us.
          */
         function webmentionContent($source, $target, $source_response, $source_mf2)

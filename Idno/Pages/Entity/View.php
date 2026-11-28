@@ -75,6 +75,22 @@ namespace Idno\Pages\Entity {
             )->drawPage();
         }
 
+        /**
+         * A mention is taken for a post a visitor may read, and for no other address.
+         */
+        function takesWebmentions(): bool
+        {
+            if (empty($this->arguments[0])) {
+                return false;
+            }
+            $object = \Idno\Common\Entity::getByID($this->arguments[0]);
+            if (empty($object)) {
+                $object = \Idno\Common\Entity::getBySlug($this->arguments[0]);
+            }
+
+            return !empty($object) && $object->canRead();
+        }
+
         // Get webmention content and handle it
 
         function webmentionContent($source, $target, $source_response, $source_mf2)

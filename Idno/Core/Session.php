@@ -213,6 +213,18 @@ namespace Idno\Core {
         }
 
         /**
+         * Treat the rest of this request as a visitor's, whoever its cookie names. Only what this
+         * request holds in memory changes: the stored session is not written to, so the member
+         * is still signed in at their next request. For pages that other servers call, such as
+         * the webmention endpoint: the sender is nobody's browser, and what a mention does must
+         * not depend on whose cookie happened to come with it.
+         */
+        function actAsVisitor()
+        {
+            $this->user = null;
+        }
+
+        /**
          * Get the UUID of the currently logged-in user, or false if
          * we're logged out
          *
