@@ -33,9 +33,11 @@ Three habits make translators' work possible:
 ## How Idno picks a language
 
 For each request Idno takes the language from the browser's `Accept-Language` header: the first language in the
-list, and nothing else in it. The header must list more than one language for this to work; with a single
-language, or no header, Idno uses `en_US`. The language is not compared with the translations that are
-installed. On the command line, the `LANGUAGE` or `LANG` environment variable is used instead.
+list, whether the header names one language or several. `fr-FR` becomes `fr_FR`; a language sent without a
+country, such as `fr`, stays `fr`. Quality values (`;q=0.8`) are not used to reorder the list, except that an entry
+with `q=0` is skipped. With no header, or one that names no language, Idno uses `en_US`. The language is not
+compared with the translations that are installed. On the command line, the `LANGUAGE` or `LANG` environment
+variable is used instead.
 
 Idno sets PHP's locale to that language. A gettext translation is then chosen by gettext itself, from the
 locale. A translation given as a PHP array says which language it is for and is used only when that is exactly
