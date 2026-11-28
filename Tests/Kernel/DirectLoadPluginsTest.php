@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Kernel;
+
+use Tests\Support\PrivateSiteTestCase;
+
+/**
+ * Plugin code is loaded only from the checkout, from the directory the server's configuration names as `external_plugin_path`, and from the folders
+ * the server's own configuration lists as `directloadplugins`: a value in the settings the database holds names no folder to load code from.
+ */
+final class DirectLoadPluginsTest extends PrivateSiteTestCase
+{
+    /** @var list<string> */
+    private array $directories = [];
+
+    private string $bootDirectory = '';
+
+    protected function siteEnvironment(): array
+    {
+        if ($this->bootDirectory === '') {
+            $this->bootDirectory = $this->makePluginDirectory('BootLoaded');
+        }
+
+        return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->bootDirectory];
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            foreach ($this->directories as $directory) {
+                foreach (glob($directory . '/IdnoPlugins/*') ?: [] as $plugin) {
+                    @unlink($plugin . '/Main.php');
+                    @rmdir($plugin);
+                }
+                @rmdir($directory . '/IdnoPlugins');
+                @rmdir($directory);
+            }
+        }
+    }
+
+    private function makePluginDirectory(string $plugin): string
+    {
+        $directory = sys_get_temp_dir() . '/idno-direct-' . bin2hex(random_bytes(6));
+        mkdir($directory . '/IdnoPlugins/' . $plugin, 0777, true);
+        file_put_contents(
+            $directory . '/IdnoPlugins/' . $plugin . '/Main.php',
+            "<?php\nnamespace IdnoPlugins\\{$plugin} { class Main extends \\Idno\\Common\\Plugin {} }\n"
+        );
+        $this->directories[] = $directory;
+
+        return $directory;
+    }
+
+    /**
+     * Catches: a `directloadplugins` entry written to the database (a restored backup, an import, a compromised administrator account) making the site
+     * include `Main.php` from any folder it names on the next request.
+     */
+    public function testAFolderNamedInTheStoredSettingsIsNeverLoaded(): void
+    {
+        $stored = $this->makePluginDirectory('StoredLoaded');
+        $this->runInSite('$folder = ' . $this->literal($stored . '/IdnoPlugins/StoredLoaded') . ';' . <<<'PHP'
+        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+        $document = $store->findLatest('config') ?: [];
+        $document['directloadplugins'] = ['StoredLoaded' => $folder];
+        $store->save('config', $document);
+
+        return true;
+        PHP);
+
+        $out = $this->runInSite(<<<'PHP'
+        return [
+            'loaded' => class_exists('IdnoPlugins\StoredLoaded\Main', false),
+            'configured' => \Idno\Core\Idno::site()->config()->directloadplugins,
+        ];
+        PHP);
+
+        $this->assertFalse($out['loaded']);
+        $this->assertEmpty($out['configured']);
+    }
+
+    /**
+     * Catches: an external plugin enabled from the plugins page vanishing on the next request now that no folder is stored for it: it is found again from
+     * the stored plugin list and the server's `external_plugin_path`.
+     */
+    public function testAnExternalPluginOnTheStoredPluginListStillLoadsOnTheNextRequest(): void
+    {
+        $this->runInSite(<<<'PHP'
+        return \Idno\Core\Idno::site()->plugins()->enable('BootLoaded');
+        PHP);
+
+        $out = $this->runInSite(<<<'PHP'
+        return [
+            'loaded' => class_exists('IdnoPlugins\BootLoaded\Main', false),
+            'instantiated' => isset(\Idno\Core\Idno::site()->plugins()->plugins['BootLoaded']),
+        ];
+        PHP);
+
+        $this->assertTrue($out['loaded']);
+        $this->assertTrue($out['instantiated']);
+    }
+
+    /**
+     * Catches: the server's own `directloadplugins` setting (config.ini) no longer working.
+     */
+    public function testAFolderTheServersConfigurationNamesIsStillLoaded(): void
+    {
+        $boot = $this->makePluginDirectory('ServerLoaded');
+        $out = $this->runInSite('$folder = ' . $this->literal($boot . '/IdnoPlugins/ServerLoaded') . ';' . <<<'PHP'
+        $config = \Idno\Core\Idno::site()->config();
+        $config->config['directloadplugins'] = ['ServerLoaded' => $folder];
+        \Idno\Core\Idno::site()->plugins()->init();
+
+        return class_exists('IdnoPlugins\ServerLoaded\Main', false);
+        PHP);
+
+        $this->assertTrue($out);
+    }
+}

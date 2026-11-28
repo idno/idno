@@ -142,6 +142,7 @@ namespace Idno\Core {
                 unset($config['proxy_type']);
                 unset($config['http_allow_private']);
                 unset($config['external_plugin_path']);
+                unset($config['directloadplugins']);
                 unset($config['trusted_proxies']);
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
