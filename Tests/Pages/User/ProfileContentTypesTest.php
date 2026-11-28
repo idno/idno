@@ -132,6 +132,41 @@ namespace Tests\Pages\User {
             $this->assertSame(Idno::site()->config()->getDisplayURL() . 'profile/' . $user->getHandle(), $active[0]['url'], '/all is the profile itself.');
         }
 
+        /**
+         * Replies are not offered as a kind of their own: a member's reply is listed with their status updates
+         * on their profile, even when a reply is all they have posted.
+         */
+        public function testAReplyIsListedWithTheMembersStatusUpdates()
+        {
+            $user = $this->user();
+            $replies = $this->slugOf('IdnoPlugins\Status\Reply');
+            $statuses = $this->slugOf('IdnoPlugins\Status\Status');
+
+            $old = $this->swapUser($user);
+            $reply = new \IdnoPlugins\Status\Reply();
+            $reply->body = 'A reply ' . md5(rand() . microtime(true));
+            $reply->inreplyto = ['https://example.com/a-post'];
+            $reply->setAccess('PUBLIC');
+            $reply->setPublishStatus('published');
+            $this->assertNotEmpty($reply->save());
+            $this->toDelete[] = $reply;
+            $this->swapUser($old);
+
+            $links = View::contentTypeLinks($user);
+            $this->assertNotContains($links[0]['url'] . '/' . $replies, array_column($links, 'url'));
+            $this->assertContains($links[0]['url'] . '/' . $statuses, array_column($links, 'url'), 'A member with only a reply has status updates to show.');
+
+            $page = Webservice::get($links[0]['url'] . '/' . $statuses);
+            $this->assertEquals(200, $page['response']);
+            $this->assertStringContainsString($reply->body, (string) $page['content'], 'The status updates of a member include their replies.');
+
+            $profile = Webservice::get($links[0]['url']);
+            $this->assertStringContainsString($reply->body, (string) $profile['content'], 'The profile lists the reply.');
+            $page = Webservice::get($links[0]['url'] . '/' . $replies);
+            $this->assertEquals(200, $page['response'], 'The address of a member\'s replies still loads.');
+            $this->assertStringContainsString($reply->body, (string) $page['content']);
+        }
+
         public function testNoLinksWithoutAMember()
         {
             $this->assertSame([], View::contentTypeLinks(null));

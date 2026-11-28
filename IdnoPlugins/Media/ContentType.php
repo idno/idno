@@ -10,6 +10,11 @@ namespace IdnoPlugins\Media {
         public $entity_class = 'IdnoPlugins\\Media\\Media';
         public $indieWebContentType = array('media','audio','video');
 
+        function getIconName()
+        {
+            return 'music';
+        }
+
     }
 
 }

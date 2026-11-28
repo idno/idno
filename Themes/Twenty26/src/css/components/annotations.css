@@ -111,39 +111,6 @@
     margin-top: 0.5rem;
   }
 
-  /* Content type filter bar */
-  .idno-content-type-bar {
-    display: flex;
-    gap: 0.25rem;
-    margin-bottom: var(--spacing-section);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .idno-content-type-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .idno-content-type-tab:hover {
-    background: rgba(0, 0, 0, 0.04);
-    color: var(--color-text-strong);
-  }
-
-  .idno-content-type-tab.active {
-    background: var(--color-primary);
-    color: var(--color-primary-text);
-  }
-
   /* Syndication links */
   .idno-syndication-links {
     width: 100%;

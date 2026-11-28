@@ -67,4 +67,66 @@
   .idno-profile-links a:hover {
     color: var(--color-text-strong);
   }
+
+  /*
+   * The kinds of post a profile lists (All, Status updates, Photos...): one row of
+   * links of the same shape, which wraps on a narrow screen. The current one is marked
+   * as the side navigation marks the current page: darker, bolder, a heavier icon.
+   *
+   * A card's border is nearly the colour of the page, so what the eye takes for a
+   * card's edge is 1px inside its box. The row is inset by that much, so that the
+   * first link of every line starts where the cards above and below do.
+   */
+  .idno-content-type-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-inline: 1px;
+    margin-bottom: var(--spacing-gap);
+  }
+
+  .idno-content-type-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .idno-content-type-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  .idno-content-type-tab:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text-strong);
+  }
+
+  .idno-content-type-tab:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-content-type-tab[aria-current="page"] {
+    border-color: var(--color-text-strong);
+    box-shadow: inset 0 0 0 1px var(--color-text-strong);
+    color: var(--color-text-strong);
+    font-weight: 600;
+  }
+
+  .idno-content-type-tab[aria-current="page"] .idno-content-type-icon {
+    stroke-width: 2.5;
+  }
 }
