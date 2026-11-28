@@ -35,8 +35,8 @@ namespace Idno\Core {
         function registerPages()
         {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', '\Idno\Pages\Admin\Plugins');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', '\Idno\Pages\Admin\Themes');
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', \Idno\Legacy\ControllerRoute::class);
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/dependencies/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/homepage/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', '\Idno\Pages\Admin\Email');

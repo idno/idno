@@ -420,6 +420,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The administration pages that tell the administrator about the site: what they ask of the legacy application
     $services->set(\Idno\Legacy\LegacySiteAdministration::class);
     $services->alias(\Idno\Http\Controller\Admin\SiteAdministration::class, \Idno\Legacy\LegacySiteAdministration::class);
+    // The plugins and themes pages, over the legacy plugin and theme registries; the page service is public so that a test can ask it what it lists
+    $services->set(\Idno\Legacy\LegacyExtensions::class);
+    $services->alias(\Idno\Http\Controller\Admin\Extensions::class, \Idno\Legacy\LegacyExtensions::class);
+    $services->set(\Idno\Http\Controller\Admin\ExtensionPages::class)->public();
     // The login page and the logout, over the legacy session and finders
     $services->set(\Idno\Legacy\LegacySignIn::class);
     $services->alias(\Idno\Http\Controller\Session\SignIn::class, \Idno\Legacy\LegacySignIn::class);

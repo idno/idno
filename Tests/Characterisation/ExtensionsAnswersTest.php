@@ -29,6 +29,22 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
 
     private const THEME = 'ZzExtensionTheme';
 
+    private const JSON_WHY = 'the answer to the plugins page\'s script is JSON sent as `application/json` with `nosniff` (it was sent as `text/html`), and is never followed by a redirect home (a refused request was the JSON and then a `Location`, which the script cannot read)';
+
+    /**
+     * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
+     * were, and the scenario holds each answer to its recording but for what changed (`recordChanged()`).
+     */
+    private const CHANGED = [
+        'plugins-enable' => self::JSON_WHY,
+        'plugins-disable' => self::JSON_WHY,
+        'plugins-unknown' => self::JSON_WHY,
+        'plugins-bad-name' => self::JSON_WHY,
+        'plugins-no-action' => self::JSON_WHY,
+        'plugins-bad-action' => self::JSON_WHY,
+        'plugins-always-on-disable' => self::JSON_WHY,
+    ];
+
     public static function tearDownAfterClass(): void
     {
         try {
@@ -80,6 +96,121 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         }
     }
 
+    /** The plugins the site stores as enabled. @return list<string> */
+    private function storedPlugins(): array
+    {
+        $document = $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest("config");');
+        $this->assertIsArray($document);
+
+        return array_values((array) ($document['plugins'] ?? []));
+    }
+
+    /** The theme the site stores. */
+    private function storedTheme(): string
+    {
+        $document = $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest("config");');
+        $this->assertIsArray($document);
+
+        return (string) ($document['theme'] ?? '');
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function post(string $path, array $fields, string $viewer = 'admin'): SiteResponse
+    {
+        return $this->site()->request('POST', $path, $this->asViewer($viewer), ['__bTk' => $this->tokenOf($viewer)] + $fields);
+    }
+
+    /**
+     * The page's script reads the answer of its POST as JSON (`response.json()`), so enabling a plugin answers JSON with no redirect, and the plugin is
+     * stored. Catches: the plugins page's Enable button doing nothing because the script was sent a redirect to the home page or an HTML page.
+     */
+    public function testEnablingAPluginFromThePageAnswersJsonTheScriptReads(): void
+    {
+        $this->seedPermalinkContent();
+
+        $answer = $this->post('/admin/plugins/', ['plugin' => self::PLUGIN, 'plugin_action' => 'install']);
+
+        $this->assertSame(200, $answer->status);
+        $this->assertSame([], $answer->lines('location'), 'the script\'s request is not redirected');
+        $this->assertStringStartsWith('application/json', (string) $answer->header('content-type'));
+        $this->assertSame('nosniff', $answer->header('x-content-type-options'));
+        $this->assertSame(['action' => 'install', 'status' => true, 'message' => 'The plugin was enabled.'], $answer->json());
+        $this->assertContains(self::PLUGIN, $this->storedPlugins());
+    }
+
+    /**
+     * A request the page refuses (a plugin that is not there, a name that is no plugin's, no action, an action that is none) is answered with the same
+     * JSON and status false, and nothing is redirected or stored: the script reads the answer. Catches: the script given a redirect to the home page's
+     * HTML, which it cannot read, when a plugin is gone from the disk.
+     */
+    public function testARefusedPluginRequestAnswersJsonStatusFalseAndChangesNothing(): void
+    {
+        $this->seedPermalinkContent();
+        $before = $this->storedPlugins();
+
+        foreach ([
+            'a plugin that is not there' => [['plugin' => 'NoSuchPlugin', 'plugin_action' => 'install'], 'install'],
+            'a name with a path in it' => [['plugin' => '../Status', 'plugin_action' => 'install'], 'install'],
+            'no action' => [['plugin' => self::PLUGIN], null],
+            'an action that is none' => [['plugin' => self::PLUGIN, 'plugin_action' => 'delete'], 'delete'],
+            'a plugin that was never enabled, disabled' => [['plugin' => self::PLUGIN, 'plugin_action' => 'uninstall'], 'uninstall'],
+        ] as $what => [$fields, $action]) {
+            $answer = $this->post('/admin/plugins/', $fields);
+            $this->assertSame(200, $answer->status, $what);
+            $this->assertSame([], $answer->lines('location'), $what);
+            $this->assertSame(['action' => $action, 'status' => false], $answer->json(), $what);
+        }
+        $this->assertSame($before, $this->storedPlugins());
+    }
+
+    /**
+     * A plugin or theme name is read as text and checked against the directory's own listing: a name in other letters than the directory's, a name that
+     * is a list, and a name with a trailing line break are refused and nothing is stored (a case-insensitive file system answers for a spelling the
+     * directory does not have, and a request that is not text is no request). Catches: a stored plugin name that is not the plugin's, and a malformed
+     * request answered with the 500 page and a mail to the administrator.
+     */
+    public function testANameThatIsNotExactlyAnExtensionsNameIsRefusedAndNeverAnError(): void
+    {
+        $this->seedPermalinkContent();
+        $plugins = $this->storedPlugins();
+        $theme = $this->storedTheme();
+
+        foreach ([strtolower(self::PLUGIN), strtoupper(self::PLUGIN), self::PLUGIN . "\n"] as $name) {
+            $answer = $this->post('/admin/plugins/', ['plugin' => $name, 'plugin_action' => 'install']);
+            $this->assertSame(['action' => 'install', 'status' => false], $answer->json(), json_encode($name) . ' is no plugin');
+        }
+        $answer = $this->post('/admin/plugins/', ['plugin' => [self::PLUGIN], 'plugin_action' => ['install']]);
+        $this->assertSame(200, $answer->status, 'a list is no name, and no 500 page');
+        $this->assertSame(['action' => null, 'status' => false], $answer->json());
+        $this->assertSame($plugins, $this->storedPlugins(), 'no plugin was stored');
+
+        foreach ([strtolower(self::THEME), self::THEME . "\n", [self::THEME]] as $name) {
+            $answer = $this->post('/admin/themes/', ['theme' => $name, 'action' => 'install']);
+            $this->assertSame(302, $answer->status, json_encode($name) . ': back to the themes page, with nothing chosen');
+        }
+        $this->assertSame($theme, $this->storedTheme(), 'no theme was chosen: a name that is no theme\'s, and a list, which is not the built-in look');
+    }
+
+    /**
+     * Only an administrator's browser session switches code on and off: a member with a valid form token, and a signed request of the administrator (an
+     * API key is never an administrator), are refused and nothing changes. Catches: a member or an API client enabling a plugin, which runs its code
+     * on every request the site serves from then on.
+     */
+    public function testNoOneButAnAdministratorsSessionEnablesAPluginOrChoosesATheme(): void
+    {
+        $this->seedPermalinkContent();
+        $plugins = $this->storedPlugins();
+        $theme = $this->storedTheme();
+        $adaKey = $this->storedKeyOf('ada');
+
+        foreach (['/admin/plugins/' => ['plugin' => self::PLUGIN, 'plugin_action' => 'install'], '/admin/themes/' => ['theme' => self::THEME, 'action' => 'install']] as $path => $fields) {
+            $this->assertSame(403, $this->post($path, $fields, 'member')->status, $path . ': a member');
+            $this->assertSame(403, $this->site()->request('POST', $path, self::signedHeadersFor('ada', $adaKey, $path), $fields)->status, $path . ': a signed request of the administrator');
+        }
+        $this->assertSame($plugins, $this->storedPlugins());
+        $this->assertSame($theme, $this->storedTheme());
+    }
+
     /** Each save changes the site, so a capture that is verified records each case on a site of its own: this is the first. */
     public function testPluginsAreEnabledAndDisabledAndThemesAreChosen(): void
     {
@@ -93,6 +224,24 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
             $this->markTestSkipped('only a verified capture records each case twice');
         }
         $this->scenario();
+    }
+
+    /**
+     * A POST to the plugins page whose recording is the legacy page's: the answer is held to that recording but for what changed on purpose (the status
+     * of a refused request, the type of the JSON, `nosniff`, and no `Location`).
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function recordChanged(string $case, array $fields): void
+    {
+        $answer = $this->record($case, 'POST', '/admin/plugins/', [], 'admin', $fields);
+        $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
+        $expected = str_replace(
+            ["status 302\n", "content-type: text/html; charset=UTF-8\n", "x-clacks-overhead: GNU Terry Pratchett\n"],
+            ["status 200\n", "content-type: application/json\n", "x-clacks-overhead: GNU Terry Pratchett\nx-content-type-options: nosniff\n"],
+            preg_replace('/^location: .*\n/m', '', $recorded) ?? '',
+        );
+        $this->assertSame($expected, self::normalise($answer, $this->baseUrl()), $case . ': what the legacy page answered, but for the status, the type, nosniff and no redirect');
     }
 
     /** The scenario is run once for each recording (twice when a capture is verified, each on a site of its own): a request is never repeated on one site. */
@@ -109,19 +258,19 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         $theme = self::THEME;
 
         // enabling a plugin, and the page the browser loads next (the script re-reads it), then disabling it again
-        $this->record('plugins-enable', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => $plugin, 'plugin_action' => 'install']);
+        $this->recordChanged('plugins-enable', $token() + ['plugin' => $plugin, 'plugin_action' => 'install']);
         $this->record('plugins-enable-next', 'GET', '/admin/plugins/', [], 'admin');
-        $this->record('plugins-disable', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => $plugin, 'plugin_action' => 'uninstall']);
+        $this->recordChanged('plugins-disable', $token() + ['plugin' => $plugin, 'plugin_action' => 'uninstall']);
         $this->record('plugins-disable-next', 'GET', '/admin/plugins/', [], 'admin');
 
         // a plugin that is not there, a name that is no plugin's, no action, an action that is none: nothing changes, and the answer says so
-        $this->record('plugins-unknown', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => 'NoSuchPlugin', 'plugin_action' => 'install']);
+        $this->recordChanged('plugins-unknown', $token() + ['plugin' => 'NoSuchPlugin', 'plugin_action' => 'install']);
         $this->record('plugins-unknown-next', 'GET', '/admin/plugins/', [], 'admin');
-        $this->record('plugins-bad-name', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => '../Status', 'plugin_action' => 'uninstall']);
+        $this->recordChanged('plugins-bad-name', $token() + ['plugin' => '../Status', 'plugin_action' => 'uninstall']);
         $this->record('plugins-bad-name-next', 'GET', '/admin/plugins/', [], 'admin');
-        $this->record('plugins-no-action', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => $plugin]);
+        $this->recordChanged('plugins-no-action', $token() + ['plugin' => $plugin]);
         $this->record('plugins-no-action-next', 'GET', '/admin/plugins/', [], 'admin');
-        $this->record('plugins-bad-action', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => $plugin, 'plugin_action' => 'delete']);
+        $this->recordChanged('plugins-bad-action', $token() + ['plugin' => $plugin, 'plugin_action' => 'delete']);
         $this->record('plugins-bad-action-next', 'GET', '/admin/plugins/', [], 'admin');
 
         // choosing a theme, going back to the built-in look (the card of the built-in look posts `default`), and the other way to leave a theme
@@ -153,7 +302,7 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
         }
 
         // a plugin the configuration keeps on: the page offers no button, and a request that asks for it to be disabled is told it was
-        $this->record('plugins-always-on-disable', 'POST', '/admin/plugins/', [], 'admin', $token() + ['plugin' => 'Status', 'plugin_action' => 'uninstall']);
+        $this->recordChanged('plugins-always-on-disable', $token() + ['plugin' => 'Status', 'plugin_action' => 'uninstall']);
         $this->record('plugins-always-on-disable-next', 'GET', '/admin/plugins/', [], 'admin');
     }
 }

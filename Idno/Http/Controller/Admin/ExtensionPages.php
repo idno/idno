@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Http\Controller\Admin;
+
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
+use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * The pages that switch code on and off: the plugins (each can be enabled or disabled) and the themes (one is chosen). The one implementation
+ * `ExtensionsController` calls; each asks for an administrator, and a save for the form token, before it runs, so nothing here checks who is asking.
+ *
+ * What a save may name is checked here before anything is stored: a plugin or theme name is letters and digits only and must be a directory the site
+ * has (`Extensions::pluginExists()`, `themeExists()`: found in the directory's own listing, never by building a path from the name), and anything else is
+ * a request that changes nothing: a name that is not text is no name. Enabling a plugin stores it, and its code runs from the next request; the indexes
+ * it declares are created now, and a failure to create them is shown and never stops the plugin from being enabled. The stored settings are one
+ * document, written whole by a save: a save made while another changed them can write the older version back.
+ *
+ * What the pages ask the site is the interface `Extensions`, so the service is built and tested without the legacy application.
+ */
+final class ExtensionPages
+{
+    /** What a plugin or theme name is made of. */
+    private const NAME = '/\A[a-zA-Z0-9]+\z/';
+
+    public function __construct(
+        private readonly PageRenderer $renderer,
+        private readonly Extensions $extensions,
+        private readonly TemplateTranslation $translation,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
+    )
+    {
+    }
+
+    /** The plugins: each with its description and a button that enables or disables it (a plugin the configuration keeps on has none). */
+    public function plugins(PageContext $page): Response
+    {
+        $stored = $this->extensions->storedPlugins();
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Plugins'),
+            'body' => $this->renderer->template('admin/plugins', [
+                'plugins_stored' => $stored,
+                'plugins_loaded' => $this->extensions->loadedPlugins(),
+                'plugins_visible' => $this->visiblePlugins($stored),
+            ]),
+        ]);
+    }
+
+    /**
+     * The plugins the page lists, in the order it lists them: the ones the site does not hide, each with its `shortname`, by name (two plugins of one
+     * name are listed once: the later one).
+     *
+     * @param array<string, array<string, mixed>> $stored what `Extensions::storedPlugins()` gave
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function visiblePlugins(array $stored): array
+    {
+        $listed = [];
+        foreach ($stored as $shortname => $plugin) {
+            if (!$this->extensions->pluginIsHidden((string) $shortname)) {
+                $plugin['shortname'] = $shortname;
+                $listed[(string) ($plugin['Plugin description']['name'] ?? $shortname)] = $plugin;
+            }
+        }
+        ksort($listed);
+
+        return array_values($listed);
+    }
+
+    /**
+     * Enables or disables a plugin for the page's script, which reads the answer: JSON `{"action", "status"[, "message"]}`, always a 200, with status
+     * true when the plugin was switched and false when nothing was (a name that is no plugin's, an action that is none, a plugin that was not enabled).
+     * The administrator is told on the next page. The script's own request is never redirected.
+     */
+    public function savePlugin(PageContext $page): Response
+    {
+        $name = $page->input('plugin');
+        $action = $page->input('plugin_action');
+        $action = is_string($action) ? $action : null;
+
+        if (is_string($name) && preg_match(self::NAME, $name) === 1 && $this->extensions->pluginExists($name)) {
+            if ($action === 'install' && $this->extensions->enablePlugin($name)) {
+                if (!$this->extensions->reconcilePluginIndexes($name)) {
+                    $this->messages->addError($this->translation->translate('The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged.'));
+                }
+
+                return $this->answer($action, $this->translation->translate('The plugin was enabled.'));
+            }
+            if ($action === 'uninstall' && $this->extensions->disablePlugin($name)) {
+                return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
+            }
+        }
+
+        return new JsonResponse(['action' => $action, 'status' => false], 200, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    private function answer(?string $action, string $message): JsonResponse
+    {
+        $this->messages->add($message);
+
+        return new JsonResponse(['action' => $action, 'status' => true, 'message' => $message], 200, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** The themes: the active one first, each with a button that chooses it. */
+    public function themes(PageContext $page): Response
+    {
+        $stored = $this->extensions->storedThemes();
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Themes'),
+            'body' => $this->renderer->template('admin/themes', [
+                'themes_stored' => $stored,
+                'theme' => $this->extensions->currentTheme(),
+                'themes_with_preview' => $this->themesWithPreview($stored),
+            ]),
+        ]);
+    }
+
+    /**
+     * The themes that have a `preview.png` in their directory (the built-in look, `default`, has its own picture).
+     *
+     * @param array<string, array<string, mixed>> $stored what `Extensions::storedThemes()` gave
+     *
+     * @return list<string>
+     */
+    public function themesWithPreview(array $stored): array
+    {
+        $themes = [];
+        foreach ($stored as $shortname => $theme) {
+            // As the card names it: the built-in look (no folder) is `default`
+            $name = empty($shortname) ? 'default' : (string) $shortname;
+            $path = $theme['Theme description']['path'] ?? '';
+            if ($name !== 'default' && is_string($path) && $path !== '' && $this->extensions->themeHasPreview($path)) {
+                $themes[] = $name;
+            }
+        }
+
+        return $themes;
+    }
+
+    /**
+     * Chooses a theme and returns to the themes page. `install` chooses the named theme (`default`, or no name at all, is the built-in look) and
+     * `uninstall` goes back to the built-in look; a name that is no theme's, a name that is not text and an action that is none change nothing. A theme
+     * the configuration pins stays in force whatever is chosen here: the choice is stored and the pinned theme wins on every load.
+     */
+    public function saveTheme(PageContext $page): Response
+    {
+        $name = $page->input('theme') ?? '';
+        $action = $page->input('action');
+
+        $named = is_string($name) && (
+            $name === '' || $name === 'default'
+            || (preg_match(self::NAME, $name) === 1 && $this->extensions->themeExists($name))
+        );
+        if ($named) {
+            if ($action === 'install') {
+                $this->extensions->setTheme($name);
+            } elseif ($action === 'uninstall') {
+                $this->extensions->setTheme('');
+            }
+        }
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/themes/');
+    }
+}

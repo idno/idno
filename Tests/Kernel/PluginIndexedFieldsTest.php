@@ -7,7 +7,7 @@ namespace Tests\Kernel;
 use Idno\Config\BootConfig;
 use Idno\Core\Idno;
 use Idno\Core\Logging;
-use Idno\Pages\Admin\Plugins;
+use Idno\Legacy\LegacyExtensions;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\IndexedFields;
 use Idno\Storage\SchemaCatalog;
@@ -17,11 +17,11 @@ use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Tests\Storage\PrivateDatabase;
 
 /**
- * Enabling a plugin in the admin page (Idno\Pages\Admin\Plugins) creates the indexes its entity
- * classes declare, through the container's IndexedFields. Its method is called directly (on a page
- * built without its constructor, which would change the response headers and the exception
- * handler), with the fixture classes' directories as the plugin's directory. The indexes are made
- * in private databases, never on the site's tables.
+ * Enabling a plugin in the admin page creates the indexes its entity classes declare, through the
+ * container's IndexedFields: the adapter's `reconcilePluginIndexes()` is called directly, with the
+ * fixture classes' directories as the plugin's directory. The indexes are made in private databases,
+ * never on the site's tables. A failure is logged and answered false (the page shows the message:
+ * `ExtensionPagesTest`).
  */
 final class PluginIndexedFieldsTest extends TestCase
 {
@@ -57,10 +57,9 @@ final class PluginIndexedFieldsTest extends TestCase
         parent::tearDown();
     }
 
-    private static function reconcile(string $plugin, string $directory): void
+    private static function reconcile(string $plugin, string $directory): bool
     {
-        $page = (new \ReflectionClass(Plugins::class))->newInstanceWithoutConstructor();
-        (new \ReflectionMethod(Plugins::class, 'reconcileIndexedFields'))->invoke($page, $plugin, $directory);
+        return (new LegacyExtensions())->reconcilePluginIndexes($plugin, $directory);
     }
 
     /**
@@ -87,7 +86,6 @@ final class PluginIndexedFieldsTest extends TestCase
             $catalog->forget();
             self::assertSame([], array_values(array_diff(['actor_id', 'code', 'f'], $catalog->indexedFields('entities'))), 'the plugin\'s indexes exist');
             self::assertContains('child_field', $catalog->indexedFields('reader'));
-            self::assertSame([], Idno::site()->session()->getMessages());
             $site->forget();
             self::assertSame($siteIndexes, $site->indexedFields('entities'), 'the site\'s own tables are untouched');
         } finally {
@@ -97,7 +95,7 @@ final class PluginIndexedFieldsTest extends TestCase
 
     /**
      * A site without the tables of the schema (a 1.x site not yet upgraded) gets nothing, and no
-     * message: here an IndexedFields on a private empty database.
+     * log line: here an IndexedFields on a private empty database.
      */
     public function testASiteWithoutTheNewTablesGetsNothingAndNoMessage(): void
     {
@@ -112,21 +110,18 @@ final class PluginIndexedFieldsTest extends TestCase
 
             $catalog->forget();
             self::assertSame([], $catalog->tables());
-            self::assertSame([], Idno::site()->session()->getMessages());
             self::assertSame('', (string) file_get_contents($this->logFile));
         } finally {
             PrivateDatabase::drop($private);
         }
     }
 
-    public function testAFailureIsLoggedAndShown(): void
+    /** Catches: a plugin whose declared indexes cannot be created being enabled in silence, or the failure stopping it from being enabled. */
+    public function testAFailureIsLoggedAndReported(): void
     {
         // The fixture declares an invalid field name: reconcile() throws before any DDL.
-        self::reconcile('Broken', dirname(__DIR__) . '/Storage/Fixtures/IndexedFieldsInvalid');
+        self::assertFalse(self::reconcile('Broken', dirname(__DIR__) . '/Storage/Fixtures/IndexedFieldsInvalid'));
 
-        $messages = Idno::site()->session()->getMessages();
-        self::assertCount(1, $messages);
-        self::assertStringContainsString('could not be created', (string) json_encode($messages));
         $log = (string) file_get_contents($this->logFile);
         self::assertStringContainsString('Could not create the indexes of plugin Broken: InvalidArgumentException', $log);
     }
@@ -166,28 +161,34 @@ final class PluginIndexedFieldsTest extends TestCase
         }
     }
 
-    public function testAMissingServiceIsLoggedAndShown(): void
+    public function testAMissingServiceIsLoggedAndReported(): void
     {
+        $answer = null;
         self::withContainer(
             [IndexedFields::class => static fn () => throw new ServiceNotFoundException(IndexedFields::class)],
-            static fn () => self::reconcile('Missing', dirname(__DIR__) . '/Storage/Fixtures/IndexedFields'),
+            static function () use (&$answer): void {
+                $answer = self::reconcile('Missing', dirname(__DIR__) . '/Storage/Fixtures/IndexedFields');
+            },
         );
 
-        self::assertCount(1, Idno::site()->session()->getMessages());
+        self::assertFalse($answer);
         self::assertStringContainsString('Could not create the indexes of plugin Missing: ' . ServiceNotFoundException::class, (string) file_get_contents($this->logFile));
     }
 
     public function testASiteWhoseDatabaseIsNotSqlIsSkippedSilently(): void
     {
+        $answer = null;
         self::withContainer(
             [
                 BootConfig::class => static fn (): BootConfig => new BootConfig(['database' => \Tests\Unit\Storage\PluginBackendFixture::class], false),
                 IndexedFields::class => static fn () => throw new \RuntimeException('IndexedFields was fetched on a site whose database is not SQL'),
             ],
-            static fn () => self::reconcile('Fixtures', dirname(__DIR__) . '/Storage/Fixtures/IndexedFields'),
+            static function () use (&$answer): void {
+                $answer = self::reconcile('Fixtures', dirname(__DIR__) . '/Storage/Fixtures/IndexedFields');
+            },
         );
 
-        self::assertSame([], Idno::site()->session()->getMessages());
+        self::assertTrue($answer, 'a site with no indexed fields has nothing to fail');
         self::assertSame('', (string) file_get_contents($this->logFile));
     }
 }

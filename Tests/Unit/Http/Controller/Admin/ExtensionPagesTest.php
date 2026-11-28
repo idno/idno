@@ -1,0 +1,282 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Controller\Admin;
+
+use Idno\Http\Controller\Admin\ExtensionPages;
+use Idno\Http\Controller\Admin\Extensions;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\SitePage;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
+
+require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
+
+/**
+ * The plugins and themes pages on a double of what they ask the site: what a save may name, what it tells the administrator and what the lists hold.
+ */
+final class ExtensionPagesTest extends TestCase
+{
+    private FakeExtensions $site;
+
+    private RecordingMessages $messages;
+
+    private function pages(): ExtensionPages
+    {
+        $this->site = new FakeExtensions();
+        $this->messages = new RecordingMessages();
+
+        return new ExtensionPages(DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()), $this->site, new class implements \Idno\Templating\TemplateTranslation {
+            public function translate(string $text, array $subs = []): string
+            {
+                return $text;
+            }
+        }, $this->messages, new FixedAddresses());
+    }
+
+    /** @param array<string, mixed> $fields */
+    private static function posted(string $uri, array $fields): PageContext
+    {
+        return new PageContext(Request::create($uri, 'POST', $fields), new SitePage('Idno\Pages\Admin\Plugins', settingsPage: true, methods: ['POST']));
+    }
+
+    /**
+     * A name that is not letters and digits, that has a line break after it or that is not text is never looked for on the disk or stored. Catches: a
+     * plugin name with a path in it, or a request that sends a list, reaching the file system or the stored list of the plugins that run on every request.
+     */
+    public function testANameThatIsNotLettersAndDigitsIsNeverAskedAbout(): void
+    {
+        $pages = $this->pages();
+        foreach (['../Status', 'Status/../Text', "Status\n", 'Sta tus', '', 'Status.php', ['Status'], null] as $name) {
+            $answer = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => $name, 'plugin_action' => 'install']));
+
+            $this->assertInstanceOf(JsonResponse::class, $answer);
+            $this->assertSame(['action' => 'install', 'status' => false], json_decode((string) $answer->getContent(), true), json_encode($name));
+        }
+        $this->assertSame([], $this->site->asked, 'the site was never asked about any of them');
+        $this->assertSame([], $this->site->changes);
+        $this->assertSame([], $this->messages->messages);
+    }
+
+    /**
+     * What the page's script is sent is JSON that a browser never runs, whatever the request called its action. Catches: an action name with markup in it
+     * reflected into an answer a browser could be made to open as a page.
+     */
+    public function testTheActionIsNeverMarkupInTheAnswer(): void
+    {
+        $answer = $this->pages()->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => '<script>alert(1)</script>']));
+
+        $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+        $this->assertStringNotContainsString('<script>', (string) $answer->getContent());
+        $this->assertSame('<script>alert(1)</script>', json_decode((string) $answer->getContent(), true)['action']);
+        $this->assertSame([], $this->site->changes, 'an action that is none changes nothing');
+    }
+
+    /**
+     * Enabling a plugin whose declared indexes cannot be created enables it, says so and says what failed, and the administrator is told once each. Catches:
+     * a plugin that is switched on being reported as not switched on, or its index failure passing without a word.
+     */
+    public function testAFailureToCreateTheIndexesIsShownAndThePluginIsStillEnabled(): void
+    {
+        $pages = $this->pages();
+        $this->site->plugins = ['Status'];
+        $this->site->indexesWork = false;
+
+        $answer = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'install']));
+
+        $this->assertSame(['action' => 'install', 'status' => true, 'message' => 'The plugin was enabled.'], json_decode((string) $answer->getContent(), true));
+        $this->assertSame([['enable', 'Status'], ['indexes', 'Status']], $this->site->changes);
+        $this->assertSame(
+            [
+                ['The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged.', 'alert-danger'],
+                ['The plugin was enabled.', 'alert-info'],
+            ],
+            $this->messages->messages,
+        );
+    }
+
+    /** Catches: a plugin that was not enabled being disabled in silence, or the indexes of a plugin being created when it was disabled. */
+    public function testDisablingAPluginThatIsNotEnabledSaysSoAndTellsNoOne(): void
+    {
+        $pages = $this->pages();
+        $this->site->plugins = ['Status'];
+
+        $answer = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'uninstall']));
+
+        $this->assertSame(['action' => 'uninstall', 'status' => false], json_decode((string) $answer->getContent(), true));
+        $this->assertSame([], $this->messages->messages);
+        $this->assertSame([['disable', 'Status']], $this->site->changes);
+    }
+
+    /**
+     * The plugins page lists the plugins the site does not hide, by name and once for a name (the later plugin of two with one name). Catches: a hidden
+     * plugin offered to the administrator, a list in the order of the directories, and two plugins of one name drawn as one card twice.
+     */
+    public function testThePluginsListedAreTheVisibleOnesByNameOnceEach(): void
+    {
+        $pages = $this->pages();
+        $this->site->hidden = ['Hidden'];
+        $stored = [
+            'Zed' => ['Plugin description' => ['name' => 'Zed']],
+            'Hidden' => ['Plugin description' => ['name' => 'Aaa']],
+            'Mid' => ['Plugin description' => ['name' => 'Mid', 'version' => '1']],
+            'Twin' => ['Plugin description' => ['name' => 'Mid', 'version' => '9']],
+            'Bare' => ['Other' => []],
+        ];
+
+        $listed = $pages->visiblePlugins($stored);
+
+        $this->assertSame(['Bare', 'Twin', 'Zed'], array_column($listed, 'shortname'), 'a plugin with no description is listed by its folder, and the later of two of one name is listed');
+        $this->assertSame('9', $listed[1]['Plugin description']['version']);
+    }
+
+    /**
+     * Catches: a theme card that offers a preview picture that is not there, the built-in look being asked for one, and a theme with no directory being looked
+     * for in whatever directory the server happens to run in.
+     */
+    public function testOnlyThemesWithAPreviewPictureAreListedAsHavingOne(): void
+    {
+        $pages = $this->pages();
+        $this->site->previews = ['/themes/Alpha/'];
+        $stored = [
+            '' => ['Theme description' => ['name' => 'Idno 2026 (built in)', 'path' => '/themes/Alpha/']],
+            'Alpha' => ['Theme description' => ['path' => '/themes/Alpha/']],
+            'Beta' => ['Theme description' => ['path' => '/themes/Beta/']],
+            'Gone' => ['Theme description' => []],
+        ];
+
+        $this->assertSame(['Alpha'], $pages->themesWithPreview($stored));
+        $this->assertSame(['/themes/Alpha/', '/themes/Beta/'], $this->site->asked, 'a theme with no directory and the built-in look are never asked about');
+    }
+
+    /**
+     * Choosing a theme stores the name the card posts (`default` for the built-in look), uninstalling goes back to the built-in look, and a name that is
+     * no theme's, a list or an action that is none stores nothing. Catches: a request that is no theme's name switching the site to the built-in look.
+     *
+     * @return void
+     */
+    public function testChoosingATheme(): void
+    {
+        $pages = $this->pages();
+        $this->site->themes = ['Alpha'];
+
+        foreach ([
+            [['theme' => 'Alpha', 'action' => 'install'], 'Alpha'],
+            [['theme' => 'default', 'action' => 'install'], 'default'],
+            [['action' => 'install'], ''],
+            [['theme' => 'Alpha', 'action' => 'uninstall'], ''],
+        ] as [$fields, $stored]) {
+            $this->site->changes = [];
+            $answer = $pages->saveTheme(self::posted('/admin/themes/', $fields));
+            $this->assertSame([['theme', $stored]], $this->site->changes, json_encode($fields));
+            $this->assertSame('https://example.com/admin/themes/', $answer->headers->get('Location'));
+        }
+        foreach ([['theme' => 'Beta', 'action' => 'install'], ['theme' => ['Alpha'], 'action' => 'install'], ['theme' => '../Alpha', 'action' => 'install'], ['theme' => "Alpha\n", 'action' => 'install'], ['theme' => 'Alpha', 'action' => 'delete'], ['theme' => 'Alpha']] as $fields) {
+            $this->site->changes = [];
+            $answer = $pages->saveTheme(self::posted('/admin/themes/', $fields));
+            $this->assertSame([], $this->site->changes, json_encode($fields));
+            $this->assertSame('https://example.com/admin/themes/', $answer->headers->get('Location'));
+        }
+    }
+}
+
+/** What the plugins and themes pages ask the site, kept in memory. */
+final class FakeExtensions implements Extensions
+{
+    /** @var list<string> */
+    public array $plugins = [];
+
+    /** @var list<string> */
+    public array $themes = [];
+
+    /** @var list<string> */
+    public array $hidden = [];
+
+    /** @var list<string> */
+    public array $previews = [];
+
+    public bool $indexesWork = true;
+
+    /** @var list<string> every name or directory the site was asked about */
+    public array $asked = [];
+
+    /** @var list<array{string, string}> */
+    public array $changes = [];
+
+    public function storedPlugins(): array
+    {
+        return [];
+    }
+
+    public function loadedPlugins(): array
+    {
+        return [];
+    }
+
+    public function pluginIsHidden(string $name): bool
+    {
+        return in_array($name, $this->hidden, true);
+    }
+
+    public function pluginExists(string $name): bool
+    {
+        $this->asked[] = $name;
+
+        return in_array($name, $this->plugins, true);
+    }
+
+    public function enablePlugin(string $name): bool
+    {
+        $this->changes[] = ['enable', $name];
+
+        return true;
+    }
+
+    public function disablePlugin(string $name): bool
+    {
+        $this->changes[] = ['disable', $name];
+
+        return false;
+    }
+
+    public function reconcilePluginIndexes(string $name, ?string $directory = null): bool
+    {
+        $this->changes[] = ['indexes', $name];
+
+        return $this->indexesWork;
+    }
+
+    public function storedThemes(): array
+    {
+        return [];
+    }
+
+    public function currentTheme(): string
+    {
+        return '';
+    }
+
+    public function themeExists(string $name): bool
+    {
+        $this->asked[] = $name;
+
+        return in_array($name, $this->themes, true);
+    }
+
+    public function themeHasPreview(string $directory): bool
+    {
+        $this->asked[] = $directory;
+
+        return in_array($directory, $this->previews, true);
+    }
+
+    public function setTheme(string $name): void
+    {
+        $this->changes[] = ['theme', $name];
+    }
+}

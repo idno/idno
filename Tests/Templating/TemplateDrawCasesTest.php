@@ -1592,11 +1592,8 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $config->config = $saved;
         $out['menu'] = $draw('admin/menu');
 
-        $visible = static function (array $stored) use ($site) {
-            $method = new \ReflectionMethod(\Idno\Pages\Admin\Plugins::class, 'visiblePlugins');
-
-            return $method->invoke(new \Idno\Pages\Admin\Plugins(), $stored);
-        };
+        $pages = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\Admin\ExtensionPages::class);
+        $visible = static fn (array $stored): array => $pages->visiblePlugins($stored);
         $first = array_key_first($loaded);
         $other = array_key_last($stored);
         $listings = [
@@ -1615,11 +1612,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out['plugins, made up'] = $draw('admin/plugins', ['plugins_stored' => $named, 'plugins_loaded' => ['Zed' => new \stdClass(), 'Twin' => new \stdClass()], 'plugins_visible' => $visible($named)]);
         $out['plugins, none'] = $draw('admin/plugins', ['plugins_stored' => [], 'plugins_loaded' => [], 'plugins_visible' => $visible([])]);
 
-        $previews = static function (array $stored) {
-            $method = new \ReflectionMethod(\Idno\Pages\Admin\Themes::class, 'themesWithPreview');
-
-            return $method->invoke(new \Idno\Pages\Admin\Themes(), $stored);
-        };
+        $previews = static fn (array $stored): array => $pages->themesWithPreview($stored);
         $themes = $site->themes()->getStored();
         $themes['Alpha'] = ['Theme description' => ['name' => 'Alpha', 'version' => '1.0', 'author' => 'A', 'author_url' => 'https://example.org/a', 'description' => 'A theme', 'path' => $dir, 'url' => 'https://example.org/themes/alpha/']];
         $themes['Beta'] = ['Theme description' => ['name' => $hostile, 'version' => '2', 'author' => $hostile, 'author_url' => 'javascript:alert(1)', 'path' => $dir . 'nowhere/', 'url' => 'https://example.org/themes/beta/']];
