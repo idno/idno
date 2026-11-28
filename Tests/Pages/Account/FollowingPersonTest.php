@@ -9,8 +9,7 @@ namespace Tests\Pages\Account {
 
     /**
      * Following a person: the settings page with its bookmarklet, the page the bookmarklet
-     * opens, the follow itself, and the WebSub subscription to the followed person's hub with
-     * the callback that confirms it.
+     * opens, the follow itself, and the callback with which a hub confirms a subscription.
      *
      * The person followed is a page of Tests\LocalHttpServer, and so are their feed and their
      * hub: nothing leaves the machine. The requests to the site are made over HTTP, so these
@@ -64,14 +63,32 @@ namespace Tests\Pages\Account {
             $this->assertStringNotContainsString('bookmarklet?u=', $page['body']);
         }
 
-        public function testBookmarkletPageShowsThePersonFound()
+        /**
+         * The bookmarklet reads the page of the address it is given. The test server is on this
+         * machine, which the site refuses to read for a member (see MemberSuppliedFetchTest for
+         * the fetches that do go out), so the page is not drawn and nothing is requested.
+         */
+        public function testBookmarkletDoesNotReadAPageOnTheSitesOwnMachine()
         {
+            static::$server->reset();
+
             $page = $this->get(self::BOOKMARKLET . '?u=' . rawurlencode($this->person()), static::$member);
 
-            $this->assertSame(200, $page['status']);
-            $this->assertStringContainsString('Fixture Person', $page['body']);
-            $this->assertStringContainsString('name="uuid"', $page['body'], 'The page should hold the form that follows the person.');
-            $this->assertStringContainsString(htmlspecialchars($this->person()), $page['body']);
+            $this->assertNotSame(200, $page['status']);
+            $this->assertStringNotContainsString('Fixture Person', $page['body']);
+            $this->assertSame([], static::$server->requests(), 'The address must not be requested.');
+        }
+
+        /**
+         * The share page also reads the page it is given, to see what kind of post it is
+         */
+        public function testSharePageDoesNotReadAPageOnTheSitesOwnMachine()
+        {
+            static::$server->reset();
+
+            $this->get('/share/?share_url=' . rawurlencode($this->person()), static::$member);
+
+            $this->assertSame([], static::$server->requests(), 'The address must not be requested.');
         }
 
         public function testFollowingAPersonThroughTheBookmarklet()
@@ -102,27 +119,14 @@ namespace Tests\Pages\Account {
         /**
          * @depends testFollowingAPersonThroughTheBookmarklet
          */
-        public function testFollowingSubscribesAtThePersonsHub($uuid)
-        {
-            $requests = static::$server->requests();
-            $this->assertContains('GET /person/feed', $requests, 'The site should have read the feed the person\'s page names.');
-            $this->assertContains('POST /hub', $requests, 'The site should have asked the person\'s hub for a subscription.');
-
-            $person = RemoteUser::getByUUID($uuid, false);
-            $this->assertSame(static::$server->url('/hub'), $person->pubsub_hub);
-            $this->assertSame(static::$server->url('/person/feed'), $person->pubsub_self);
-
-            $pending = unserialize(static::fresh(static::$member)->pubsub_pending);
-            $this->assertContains($uuid, $pending->subscribe, 'The subscription should be waiting for the hub to confirm it.');
-
-            return $uuid;
-        }
-
-        /**
-         * @depends testFollowingSubscribesAtThePersonsHub
-         */
         public function testHubConfirmsTheSubscriptionAtTheCallback($uuid)
         {
+            // The subscription the hub is confirming (the site asks the hub when it follows a
+            // person with a public address, which this machine is not)
+            $member = static::fresh(static::$member);
+            $member->pubsub_pending = serialize((object) ['subscribe' => [$uuid]]);
+            $member->save(true);
+
             $person = RemoteUser::getByUUID($uuid, false);
             $callback = WebSub::callbackUrl(static::fresh(static::$member), $person);
             $this->assertStringContainsString(WebSub::CALLBACK_PATH, $callback);

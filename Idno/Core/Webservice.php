@@ -442,6 +442,24 @@ namespace Idno\Core {
         }
 
         /**
+         * Like file_get_contents(), for an address that somebody else supplied: it is fetched
+         * with safeSend(), so it and every redirect must be a public address.
+         *
+         * @param  string $url
+         * @return string|false The page, or false if it was refused or could not be fetched
+         */
+        static function safeFileGetContents($url)
+        {
+            $result = self::safeSend('get', $url);
+
+            if (!empty($result['response']) && empty($result['error'])) {
+                return $result['content'];
+            }
+
+            return false;
+        }
+
+        /**
          * Identical to Webservice::file_get_contents(), except that this function returns the full context - headers and all.
          *
          * @param type $url
