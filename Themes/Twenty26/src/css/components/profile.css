@@ -73,15 +73,15 @@
    * links of the same shape, which wraps on a narrow screen. The current one is marked
    * as the side navigation marks the current page: darker, bolder, a heavier icon.
    *
-   * A card's border is nearly the colour of the page, so what the eye takes for a
-   * card's edge is 1px inside its box. The row is inset by that much, so that the
-   * first link of every line starts where the cards above and below do.
+   * The row is inset by a card's border and padding, so that the first link of every
+   * line starts where the text inside the cards above and below starts, and no line
+   * runs past where that text ends.
    */
   .idno-content-type-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    padding-inline: 1px;
+    padding-inline: calc(var(--spacing-card) + 1px);
     margin-bottom: var(--spacing-gap);
   }
 
