@@ -728,6 +728,17 @@ namespace Idno\Common {
         }
 
         /**
+         * What a PUT or a DELETE with no valid form token does: the site's 403 page, in the request's template type.
+         * It is a refusal, not a failure of the page: anybody can send one, so it is neither logged as critical nor
+         * mailed to the administrator, and the handler never runs. deniedContent() ends the request.
+         */
+        protected function refuseWithoutToken()
+        {
+            $this->debugLogToken();
+            $this->deniedContent(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+        }
+
+        /**
          * Internal function used to handle PUT requests.
          * Performs some administration functions, checks for the
          * presence of a form token, and hands off to postContent().
@@ -750,9 +761,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->putContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
@@ -841,9 +850,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->deleteContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
