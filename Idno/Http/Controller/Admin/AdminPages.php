@@ -22,6 +22,7 @@ final class AdminPages
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteAdministration $site,
+        private readonly DiagnosticsChecks $checks,
         private readonly TemplateTranslation $translation,
     )
     {
@@ -59,18 +60,18 @@ final class AdminPages
     }
 
     /**
-     * The statistics: the page, or for a script's request (`X-Requested-With`) the JSON of the report. A report nothing answers to is a failure
-     * (`\RuntimeException`, which the page's error handling reports and draws as the site's 500 page): it is reached only by naming one that is not there.
+     * The statistics: the page, or for a script's request (`X-Requested-With`) the JSON of the report. A report nothing answers to (a name that is no
+     * report, only ever typed or linked) is the site's 404 page: it is no failure of the site, so nothing is logged or mailed.
      */
     public function statistics(PageContext $page): Response
     {
         $report = $page->text('report');
         $statistics = $this->site->statistics($report);
         if ($statistics === []) {
-            throw new \RuntimeException($this->translation->translate("Something went wrong, either no statistics were returned or it wasn't in the correct format."));
+            return $this->renderer->notFound($page);
         }
         if ($page->isXhr()) {
-            return new JsonResponse($statistics);
+            return new JsonResponse($statistics, 200, ['X-Content-Type-Options' => 'nosniff']);
         }
         $tab = $page->text('tab');
 
@@ -91,7 +92,7 @@ final class AdminPages
     public function diagnostics(PageContext $page): Response
     {
         $page->setCaching(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma' => 'no-cache']);
-        $basics = $this->site->diagnosticsBasics();
+        $basics = $this->checks->basics();
 
         if (!$page->isXhr()) {
             return $this->renderer->page($page, [
@@ -115,17 +116,17 @@ final class AdminPages
             $report .= "Basic checks on installation discovered no problems.\n\n";
         }
 
-        $configuration = $this->site->runningConfiguration();
+        $configuration = $this->site->configurationForDiagnosticsReport();
         $shown = [
             'config' => SettingsRedactor::redact($configuration['config']),
             'ini_config' => SettingsRedactor::redact($configuration['ini_config']),
         ];
         $report .= "\nRunning config:\n---------------\n" . json_encode($shown, JSON_PRETTY_PRINT) . "\n\n";
         // Both dumps hold secrets (the database password among the server's variables, a session's own keys): the same rule marks them
-        $report .= "\$_SESSION:\n----------\n" . json_encode(SettingsRedactor::redact($this->site->sessionData()), JSON_PRETTY_PRINT) . "\n\n";
+        $report .= "\$_SESSION:\n----------\n" . json_encode(SettingsRedactor::redact($this->site->sessionForDiagnosticsReport()), JSON_PRETTY_PRINT) . "\n\n";
         $report .= "\$_SERVER:\n---------\n" . json_encode(SettingsRedactor::redact($page->request()->server->all()), JSON_PRETTY_PRINT) . "\n\n";
 
         // Plugins and subsystems add their own data to the report
-        return new Response($this->site->filterDiagnosticsReport($report), 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        return new Response($this->site->filterDiagnosticsReport($report), 200, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

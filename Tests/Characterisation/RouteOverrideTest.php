@@ -758,7 +758,7 @@ final class RouteOverrideTest extends PrivateSiteTestCase
 
     /**
      * A plugin that took a core administration address with an exact key serves it (to a visitor too: its page has its own rules), in every
-     * method the router gives it, and the page core serves for the same address under another spelling is still core's. Catches: an administration
+     * method the router gives it, and the page core serves for the same address without its trailing slash is still core's. Catches: an administration
      * page that moved to a controller and shadows a plugin's page that took its address.
      */
     public function testAPluginThatTookACoreAdminAddressServesIt(): void
@@ -771,6 +771,7 @@ final class RouteOverrideTest extends PrivateSiteTestCase
         $this->assertSame([ClaimingPage::class], $this->raw($base, 'HEAD', '/admin/about/')['pages'], 'HEAD');
         $this->assertSame([ClaimingPage::class], $this->raw($base, 'OPTIONS', '/admin/about/')['pages'], 'OPTIONS');
         $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/dependencies/')['body'], 'another administration address is core\'s');
+        $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/about')['body'], 'the same address without its slash is core\'s: the plugin\'s key is the exact path');
     }
 
     public function testAHijackOfTheRootTakesTheHomePageOfASiteInASubdirectory(): void

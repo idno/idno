@@ -34,7 +34,7 @@ use Tests\Templating\PageNormaliser;
  * replaced before the hash, so the rest of the page is still compared.
  *
  * Globs (CHANGED, ENVIRONMENT, MASKS) are matched against a cell's key, `<form> <path> as <caller>`: `*` matches within one segment (it does not cross a
- * `/`), `**` matches anything, `?` one character but a `/`, and `{a,b}` either text (no nesting), so one entry names the routes and callers of a change. So `put **` is every PUT, `* /admin/about/ as admin` is every form of that cell and
+ * `/`), `**` matches anything, `?` one character but a `/`, and `{a,b}` either text (no nesting), so one entry names the routes and callers of a change (each alternative must match a cell, or the entry fails the test: a misspelt one is never silently dead). So `put **` is every PUT, `* /admin/about/ as admin` is every form of that cell and
  * `get /admin/* as admin` matches no page (the path has a `/` after its name). An entry that matches no cell fails the test, and so does a GOLDEN path
  * that is no route.
  *
@@ -92,9 +92,10 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'host /admin/{about,dependencies,diagnostics,statistics,welcome}/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
         'host /admin/diagnostics/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'cache-control' => 'no-store, no-cache, must-revalidate', 'vary' => '-']],
         'xhr /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
-        'xhr /admin/{about,dependencies,statistics,welcome}/ as admin' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/{about,dependencies,welcome}/ as admin' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/statistics/ as admin' => [self::XHR_WHY . ', and the JSON the page builds is sent with nosniff', ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead', 'x-content-type-options' => 'nosniff']],
         'xhr /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'xhr /admin/diagnostics/ as admin' => [self::XHR_WHY, ['type' => 'text/plain; charset=utf-8', 'shell' => 'none', 'cache-control' => 'no-store, no-cache, must-revalidate, max-age=0', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/diagnostics/ as admin' => [self::XHR_WHY . ', the report is plain text, and what the page builds itself is sent with nosniff', ['type' => 'text/plain; charset=utf-8', 'shell' => 'none', 'cache-control' => 'no-store, no-cache, must-revalidate, max-age=0', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
         'get /admin/diagnostics/ as {admin-signed,admin-signed@private,member,member-signed,member-signed@private,member@private,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
         'get /admin/diagnostics/ as {admin,admin@private}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
         'json /admin/diagnostics/ as {admin-signed,member,member-signed,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
@@ -381,8 +382,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         $unused = [];
         foreach ([['CHANGED', self::CHANGED], ['ENVIRONMENT', self::ENVIRONMENT], ['MASKS', self::MASKS]] as [$name, $entries]) {
             foreach (array_keys($entries) as $glob) {
-                if (array_filter($keys, static fn (string $key): bool => self::globMatches($glob, $key)) === []) {
-                    $unused[] = $name . ': ' . $glob;
+                // every alternative of a `{a,b}` must match a cell: a misspelt one would be dead while its siblings matched
+                foreach (self::expandBraces($glob) as $alternative) {
+                    if (array_filter($keys, static fn (string $key): bool => self::globMatchesOne($alternative, $key)) === []) {
+                        $unused[] = $name . ': ' . $glob . ($alternative === $glob ? '' : ' (' . $alternative . ')');
+                    }
                 }
             }
         }

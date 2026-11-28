@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http\Controller\Admin;
 
 use Idno\Http\Controller\Admin\AdminPages;
+use Idno\Http\Controller\Admin\DiagnosticsChecks;
 use Idno\Http\Controller\Admin\SiteAdministration;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
@@ -30,7 +31,7 @@ final class AdminPagesTest extends TestCase
         $this->drawer = DiscoveryDoubles::drawer();
         $this->site = new FakeAdministration();
 
-        return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new class implements \Idno\Templating\TemplateTranslation {
+        return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site), new class implements \Idno\Templating\TemplateTranslation {
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -79,11 +80,22 @@ final class AdminPagesTest extends TestCase
     public function testWithoutAScriptsRequestTheDiagnosticsAreThePageWithTheQuickChecks(): void
     {
         $pages = $this->pages();
-        $this->site->basics = ['status' => 'Failure', 'report' => ['package' => ['status' => 'Warning', 'message' => 'a checkout']]];
+        $this->site->packaged = false;
 
         $pages->diagnostics(self::context('/admin/diagnostics/'));
 
-        $this->assertSame(['admin/diagnostics', ['basics' => $this->site->basics]], $this->drawer->templates[0]);
+        $this->assertSame('admin/diagnostics', $this->drawer->templates[0][0]);
+        $this->assertSame('Warning', $this->drawer->templates[0][1]['basics']['report']['package']['status']);
+    }
+
+    // Catches: the plain-text report, which holds the server's variables, being sniffed as something a browser runs
+    public function testTheReportIsPlainTextThatABrowserIsToldNotToSniff(): void
+    {
+        $pages = $this->pages();
+
+        $response = $pages->diagnostics(self::context('/admin/diagnostics/', true));
+
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
     }
 
     // Catches: a script that asks for the statistics being sent a page, or an administrator who names no report being sent none
@@ -96,6 +108,7 @@ final class AdminPagesTest extends TestCase
 
         $this->assertInstanceOf(JsonResponse::class, $response);
         $this->assertSame('{"Basic":{"Users":3}}', $response->getContent());
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'), 'JSON a script reads is not sniffed either');
         $this->assertSame(['Basic'], $this->site->reportsAsked);
     }
 
@@ -110,16 +123,15 @@ final class AdminPagesTest extends TestCase
         $this->assertSame([''], $this->site->reportsAsked);
     }
 
-    // Catches: an empty statistics page drawn as a blank page with a 200
-    public function testStatisticsThatNothingAnswersToAreAFailureTheVisitorIsToldInWords(): void
+    // Catches: a report name that is no report (typed, or linked) being logged as a failure of the site and mailed to the administrator: it is a 404
+    public function testAReportNothingAnswersToIsTheNotFoundPageAndNoFailure(): void
     {
         $pages = $this->pages();
         $this->site->statistics = [];
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('no statistics were returned');
+        $response = $pages->statistics(self::context('/admin/statistics/?report=NoSuchReport'));
 
-        $pages->statistics(self::context('/admin/statistics/?report=NoSuchReport'));
+        $this->assertSame(404, $response->getStatusCode());
     }
 
     // Catches: the welcome page's links being drawn from nothing (the first post to write, mail, the queue)
@@ -143,8 +155,7 @@ final class FakeAdministration implements SiteAdministration
     /** @var array<mixed> */
     public array $session = [];
 
-    /** @var array<string, mixed> */
-    public array $basics = ['status' => 'Ok', 'report' => []];
+    public bool $packaged = true;
 
     /** @var array<mixed> */
     public array $statistics = [];
@@ -178,17 +189,62 @@ final class FakeAdministration implements SiteAdministration
         return $this->statistics;
     }
 
-    public function diagnosticsBasics(): array
+    public function latestBuild(): ?string
     {
-        return $this->basics;
+        return null;
     }
 
-    public function runningConfiguration(): array
+    public function build(): string
+    {
+        return '2026010100';
+    }
+
+    public function isPackaged(): bool
+    {
+        return $this->packaged;
+    }
+
+    public function isSecure(): bool
+    {
+        return true;
+    }
+
+    public function phpVersion(): string
+    {
+        return PHP_VERSION;
+    }
+
+    public function isExtensionLoaded(string $extension): bool
+    {
+        return true;
+    }
+
+    public function configRecordCount(): int
+    {
+        return 1;
+    }
+
+    public function filesystem(): string
+    {
+        return '';
+    }
+
+    public function uploadFolder(): array
+    {
+        return ['configured' => false, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
+    }
+
+    public function filterBasics(array $basics): array
+    {
+        return $basics;
+    }
+
+    public function configurationForDiagnosticsReport(): array
     {
         return $this->configuration;
     }
 
-    public function sessionData(): array
+    public function sessionForDiagnosticsReport(): array
     {
         return $this->session;
     }

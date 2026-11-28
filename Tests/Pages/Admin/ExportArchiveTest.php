@@ -302,11 +302,6 @@ namespace Tests\Pages\Admin {
             $this->assertEquals(SettingsRedactor::MARKER, $redacted['empty_password'], 'A secret is hidden whether or not it is set.');
             $this->assertEquals(3600, $redacted['form_token_expiry'], 'How long a token lasts is not a secret.');
             $this->assertArrayNotHasKey('dbpass', SettingsRedactor::redact($settings, null), 'The archive removes the key.');
-
-            // The diagnostics report and the export are both made with this one rule
-            foreach (['/Idno/Http/Controller/Admin/AdminPages.php', '/Idno/Portability/ArchiveExporter.php'] as $file) {
-                $this->assertStringContainsString('SettingsRedactor::redact(', file_get_contents(dirname(__DIR__, 3) . $file));
-            }
         }
 
         public function testRecordDumpIsACompleteCopyOfTheSite()

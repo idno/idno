@@ -1,0 +1,283 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Controller\Admin;
+
+use Idno\Http\Controller\Admin\DiagnosticsChecks;
+use Idno\Http\Controller\Admin\SiteAdministration;
+use Idno\Install\ServerChecks;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The rules of the diagnostics page's quick checks, each on a site that has exactly one thing wrong. Each test names what an administrator would be
+ * told wrongly (or not told) if the rule broke.
+ */
+final class DiagnosticsChecksTest extends TestCase
+{
+    private function site(): ChecksSite
+    {
+        return new ChecksSite();
+    }
+
+    /** @return array<string, mixed> */
+    private static function basics(ChecksSite $site): array
+    {
+        return (new DiagnosticsChecks($site))->basics();
+    }
+
+    // A healthy site must be told it is healthy: a false alarm on every page load teaches an administrator to ignore the page
+    public function testASiteWithNothingWrongHasNoProblem(): void
+    {
+        $basics = self::basics($this->site());
+
+        $this->assertSame('Ok', $basics['status']);
+        foreach ($basics['report'] as $name => $check) {
+            $this->assertSame('Ok', $check['status'], $name);
+        }
+    }
+
+    // An upload folder the web server cannot write to must be reported: uploads would fail for members with no explanation
+    public function testAnUnwritableUploadFolderIsReportedWithItsPath(): void
+    {
+        $site = $this->site();
+        $site->folder = ['configured' => true, 'resolved' => '/srv/uploads/', 'directory' => true, 'readable' => true, 'writable' => false];
+
+        $basics = self::basics($site);
+
+        $this->assertSame('Failure', $basics['status']);
+        $this->assertSame('Failure', $basics['report']['upload-path']['status']);
+        $this->assertStringContainsString('write data to /srv/uploads/', $basics['report']['upload-path']['message']);
+        $this->assertStringNotContainsString('read data', $basics['report']['upload-path']['message']);
+    }
+
+    // An unreadable upload folder is reported as unreadable (and a folder that is neither is told both)
+    public function testAnUnreadableUploadFolderIsReported(): void
+    {
+        $site = $this->site();
+        $site->folder = ['configured' => true, 'resolved' => '/srv/uploads/', 'directory' => true, 'readable' => false, 'writable' => false];
+
+        $message = self::basics($site)['report']['upload-path']['message'];
+
+        $this->assertStringContainsString('read data from /srv/uploads/', $message);
+        $this->assertStringContainsString('write data to /srv/uploads/', $message);
+    }
+
+    // A configured upload path that is missing, or is a file, must say so, escaped (the message is printed as markup)
+    public function testAnUploadPathThatIsNotADirectoryIsReportedAndEscaped(): void
+    {
+        $site = $this->site();
+        $site->folder = ['configured' => true, 'resolved' => '/srv/<b>up</b>/', 'directory' => false, 'readable' => false, 'writable' => false];
+
+        $message = self::basics($site)['report']['upload-path']['message'];
+
+        $this->assertStringContainsString('doesn\'t exist or isn\'t a directory', $message);
+        $this->assertStringContainsString('&lt;b&gt;', $message);
+        $this->assertStringNotContainsString('<b>', $message);
+    }
+
+    // A site that keeps its files locally with no upload path configured must be told to set one; one that does not keep them locally must not
+    public function testNoUploadPathIsAProblemOnlyForALocalFileSystem(): void
+    {
+        $local = $this->site();
+        $local->filesystem = 'local';
+        $other = $this->site();
+        $other->filesystem = 's3';
+
+        $this->assertSame('Failure', self::basics($local)['report']['upload-path']['status']);
+        $this->assertSame('Ok', self::basics($other)['report']['upload-path']['status']);
+    }
+
+    // A missing PHP extension reported as fine would send an administrator hunting for the cause of an error elsewhere
+    public function testAMissingExtensionIsReportedByName(): void
+    {
+        $site = $this->site();
+        $site->missing = [ServerChecks::EXTENSIONS[0]];
+
+        $basics = self::basics($site);
+
+        $this->assertSame('Failure', $basics['status']);
+        $this->assertSame('Failure', $basics['report']['php-extensions']['status']);
+        $this->assertStringContainsString(ServerChecks::EXTENSIONS[0], $basics['report']['php-extensions']['message']);
+    }
+
+    // A PHP too old for Idno is a failure that names the version it has
+    public function testAPhpThatIsTooOldIsAFailureThatNamesTheVersion(): void
+    {
+        $site = $this->site();
+        $site->php = '8.1.0';
+
+        $check = self::basics($site)['report']['php-version'];
+
+        $this->assertSame('Failure', $check['status']);
+        $this->assertStringContainsString('8.1.0', $check['message']);
+    }
+
+    // A build behind GitHub's is a warning with the update link; a build that is current, or a GitHub that could not be asked, says nothing wrong
+    public function testABuildBehindTheLatestIsAWarningAndAnUnreachableGithubIsNot(): void
+    {
+        $behind = $this->site();
+        $behind->latest = '2099010100';
+        $silent = $this->site();
+        $silent->latest = null;
+        $current = $this->site();
+        $current->latest = '2026010100';
+
+        $this->assertSame('Warning', self::basics($behind)['report']['version']['status']);
+        $this->assertSame('Failure', self::basics($behind)['status']);
+        $this->assertArrayNotHasKey('version', self::basics($silent)['report']);
+        $this->assertSame('Ok', self::basics($current)['report']['version']['status']);
+    }
+
+    // A site run from a git checkout, or over plain HTTP, is told so (a warning, not a failure of the report's other checks)
+    public function testAGitCheckoutAndPlainHttpAreWarnings(): void
+    {
+        $site = $this->site();
+        $site->packaged = false;
+        $site->secure = false;
+
+        $basics = self::basics($site);
+
+        $this->assertSame('Warning', $basics['report']['package']['status']);
+        $this->assertSame('Warning', $basics['report']['security']['status']);
+        $this->assertSame('Failure', $basics['status']);
+    }
+
+    // Two settings records are almost certainly nothing, but the administrator is told how many were found
+    public function testMoreThanOneConfigRecordIsAWarningWithTheCount(): void
+    {
+        $site = $this->site();
+        $site->configs = 3;
+
+        $check = self::basics($site)['report']['configuration'];
+
+        $this->assertSame('Warning', $check['status']);
+        $this->assertStringStartsWith('3 Config entries', $check['message']);
+    }
+
+    // What a plugin's `diagnostics/basics` listener adds must reach the page
+    public function testTheListenersOfTheChecksHaveTheLastWord(): void
+    {
+        $site = $this->site();
+        $site->add = ['status' => 'Failure', 'report' => ['plugin' => ['status' => 'Failure', 'message' => 'a plugin\'s check']]];
+
+        $basics = self::basics($site);
+
+        $this->assertSame('Failure', $basics['status']);
+        $this->assertArrayHasKey('plugin', $basics['report']);
+    }
+}
+
+final class ChecksSite implements SiteAdministration
+{
+    public ?string $latest = null;
+
+    public bool $packaged = true;
+
+    public bool $secure = true;
+
+    public string $php = PHP_VERSION;
+
+    /** @var list<string> */
+    public array $missing = [];
+
+    public int $configs = 1;
+
+    public string $filesystem = '';
+
+    /** @var array{configured: bool, resolved: ?string, directory: bool, readable: bool, writable: bool} */
+    public array $folder = ['configured' => false, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
+
+    /** @var array<string, mixed>|null what a listener makes of the checks */
+    public ?array $add = null;
+
+    public function firstComposeUrl(): string
+    {
+        return '';
+    }
+
+    public function mailIsSetUp(): bool
+    {
+        return false;
+    }
+
+    public function queueIsAsynchronous(): bool
+    {
+        return false;
+    }
+
+    public function statistics(string $report): array
+    {
+        return [];
+    }
+
+    public function latestBuild(): ?string
+    {
+        return $this->latest;
+    }
+
+    public function build(): string
+    {
+        return '2026010100';
+    }
+
+    public function isPackaged(): bool
+    {
+        return $this->packaged;
+    }
+
+    public function isSecure(): bool
+    {
+        return $this->secure;
+    }
+
+    public function phpVersion(): string
+    {
+        return $this->php;
+    }
+
+    public function isExtensionLoaded(string $extension): bool
+    {
+        return !in_array($extension, $this->missing, true);
+    }
+
+    public function configRecordCount(): int
+    {
+        return $this->configs;
+    }
+
+    public function filesystem(): string
+    {
+        return $this->filesystem;
+    }
+
+    public function uploadFolder(): array
+    {
+        return $this->folder;
+    }
+
+    public function filterBasics(array $basics): array
+    {
+        return $this->add ?? $basics;
+    }
+
+    public function configurationForDiagnosticsReport(): array
+    {
+        return ['config' => [], 'ini_config' => []];
+    }
+
+    public function sessionForDiagnosticsReport(): array
+    {
+        return [];
+    }
+
+    public function filterDiagnosticsReport(string $report): string
+    {
+        return $report;
+    }
+
+    public function version(): string
+    {
+        return '2.0.0+1';
+    }
+}

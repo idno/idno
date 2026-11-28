@@ -7,13 +7,13 @@ namespace Tests\Characterisation;
 use Tests\Support\RecordedAnswers;
 
 /**
- * What the administrator's information pages do that the matrix does not hold (`SettingsPagesMatrixTest` holds who is let in and what the page
- * looks like): the statistics a script asks for, the welcome page's links, and the diagnostics report an administrator pastes into a support thread.
- * The answers are `Tests/Characterisation/fixtures/answers/admin-info/`, kept as the status, the headers and the page's `<main>` (`RECORD_MAIN_ONLY`);
- * each case is a literal, in the call. The viewer is `admin` (Ada).
+ * What the administrator's information pages do that the matrix does not hold (`SettingsPagesMatrixTest` holds who is let in, the headers and a hash
+ * of the page): the statistics the page draws and a script asks for, what the welcome page asks of other sites, and the diagnostics report an
+ * administrator pastes into a support thread. The answers are `Tests/Characterisation/fixtures/answers/admin-info/`, kept as the status, the headers
+ * and the page's `<main>` (`RECORD_MAIN_ONLY`); each case is a literal, in the call. The viewer is `admin` (Ada).
  *
- * The site holds a stored mail password (`STORED_SECRET`), so that what the diagnostics report prints of the stored settings can be checked: the
- * report is never recorded (it names the machine), only its headers are.
+ * The site holds secrets in its stored settings (`SECRETS`), so that what the diagnostics report prints of them can be checked: the report itself is
+ * never recorded (it names the machine).
  */
 final class AdminInfoAnswersTest extends PermalinkSiteCase
 {
@@ -25,24 +25,22 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
 
     protected const RECORD_MAIN_ONLY = true;
 
-    /** A mail password that is stored in the settings of the site this test serves. */
-    private const STORED_SECRET = 'stored-mail-secret-4f1c9e';
-
-    private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line and a date in 1997); the body is what it was';
-
-    /**
-     * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
-     * were, and a test asserts what the page answers now.
-     */
-    private const CHANGED = [
-        'statistics-xhr-admin' => self::XHR_WHY,
-        'statistics-report-xhr-admin' => self::XHR_WHY,
-        'diagnostics-xhr-admin' => 'the report is plain text, not JSON, and its caching lines are the page\'s own, no-cache lines the page asks for (the legacy router added a second Cache-Control line)',
-        'statistics-report-unknown-admin' => 'the failure page of an address under /admin is drawn in the administration shell (a legacy page\'s error was drawn in the account shell: it was drawn after the request had left the stack)',
+    /** Secrets stored in the settings of the site this test serves: what each is, and its value. */
+    private const SECRETS = [
+        'the stored mail password' => 'stored-mail-secret-4f1c9e',
+        'the password of a database address' => 'url-password-8c2f51',
+        'the site secret' => 'site-secret-3d9a77e1',
     ];
 
-    /** What a recording holds of a diagnostics report: the report itself names the machine and the date. */
-    private const REPORT_STAND_IN = '(the diagnostics report)';
+    private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line and a date in 1997), and the JSON is not sniffed; the body is what it was';
+
+    /**
+     * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recording is the legacy page's and is kept as it was,
+     * and a test asserts what the page answers now.
+     */
+    private const CHANGED = [
+        'statistics-report-xhr-admin' => self::XHR_WHY,
+    ];
 
     public static function tearDownAfterClass(): void
     {
@@ -65,31 +63,15 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         $config = \Idno\Core\Idno::site()->config();
         $config->smtp_username = 'mailer-account';
         $config->smtp_password = 'stored-mail-secret-4f1c9e';
+        $config->site_secret = 'site-secret-3d9a77e1';
+        $config->external_database_address = 'mysql://dbuser:url-password-8c2f51@db.example/idno';
         $config->save();
 
         return true;
         PHP);
         $this->assertTrue($seeded);
-    }
-
-    /** The answer with its body replaced, and a `Content-Length` that was the body's length the stand-in's. */
-    private static function withBody(SiteResponse $r, string $body): SiteResponse
-    {
-        $lines = [];
-        foreach ($r->lines as $line) {
-            if (str_starts_with(strtolower($line), 'content-length:') && trim(substr($line, 15)) === (string) strlen($r->body)) {
-                $line = 'Content-Length: ' . strlen($body);
-            }
-            $lines[] = $line;
-        }
-        $headers = $r->headers;
-        foreach ($headers as $name => $value) {
-            if (strtolower((string) $name) === 'content-length' && (string) $value === (string) strlen($r->body)) {
-                $headers[$name] = (string) strlen($body);
-            }
-        }
-
-        return new SiteResponse($r->status, $headers, $body, $lines);
+        // the administrator's API key is made now, so that asking for it later changes nothing
+        $this->storedKeyOf('ada');
     }
 
     /** The answer without its `Last-Modified`: the legacy router's lines for an XHR request hold the time of the request. */
@@ -103,69 +85,6 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         );
     }
 
-    /** The error page without its technical details: they hold the server's paths and a stack trace. */
-    private static function withoutTechnicalDetails(SiteResponse $r): SiteResponse
-    {
-        $body = (string) preg_replace('~(<div id="details"[^>]*>\s*)<pre>.*?</pre>~s', '$1<pre>(the exception and its trace)</pre>', $r->body);
-
-        return self::withBody($r, $body);
-    }
-
-    /** The statistics a script asks for: JSON, whatever the report. */
-    public function testTheStatisticsAnswerAScriptsRequestAsJson(): void
-    {
-        $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $this->record('statistics-xhr-admin', 'GET', '/admin/statistics/', $xhr, 'admin', null, self::withoutLastModified(...));
-        $this->record('statistics-report-xhr-admin', 'GET', '/admin/statistics/?report=Basic', $xhr, 'admin', null, self::withoutLastModified(...));
-        $this->addToAssertionCount(1);
-    }
-
-    /** A named report draws its tab; a report nothing answers to is a failure the visitor is told in words (and the administrator is mailed). */
-    public function testTheStatisticsPageDrawsTheReportAskedFor(): void
-    {
-        $this->record('statistics-report-admin', 'GET', '/admin/statistics/?report=Basic', [], 'admin');
-        $this->record('statistics-report-unknown-admin', 'GET', '/admin/statistics/?report=NoSuchReport', [], 'admin', null, self::withoutTechnicalDetails(...));
-        $this->addToAssertionCount(1);
-    }
-
-    /** The links of the page the person who installed the site lands on: the first thing to write, and whether mail and the queue are set up. */
-    public function testTheWelcomePageForTheAdministratorWhenTheQueueIsOff(): void
-    {
-        $this->record('welcome-admin-queue-off', 'GET', '/admin/welcome/', [], 'admin');
-        $this->addToAssertionCount(1);
-    }
-
-    /** The report's headers are recorded and its body is not: a script's request for the report is plain text that is never cached. */
-    public function testTheDiagnosticsReportIsPlainTextThatIsNeverCached(): void
-    {
-        $answer = $this->site()->request('GET', '/admin/diagnostics/', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']));
-        $this->assertSame(200, $answer->status);
-        $this->assertStringContainsString('Idno Diagnostics', $answer->body);
-        $this->record('diagnostics-xhr-admin', 'GET', '/admin/diagnostics/', ['X-Requested-With' => 'XMLHttpRequest'], 'admin', null, static fn (SiteResponse $r): SiteResponse => self::withBody(self::withoutLastModified($r), self::REPORT_STAND_IN));
-    }
-
-    /**
-     * Catches: a stored mail password in the report an administrator pastes into a support thread (it asks them to be careful, and a password in it is
-     * one thing more to be careful about). The stored settings are shown with their secrets marked, the session and the server's variables likewise,
-     * and neither the administrator's session id nor their form token is in it.
-     */
-    public function testTheDiagnosticsReportRedactsTheStoredMailPassword(): void
-    {
-        $headers = $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']);
-        $report = $this->site()->request('GET', '/admin/diagnostics/', $headers)->body;
-
-        $this->assertStringContainsString('Running config:', $report);
-        $this->assertStringContainsString('smtp_password', $report, 'the setting is named, so a person can tell it is set');
-        $this->assertStringNotContainsString(self::STORED_SECRET, $report);
-        $this->assertStringContainsString('$_SESSION:', $report);
-        $this->assertStringContainsString('$_SERVER:', $report);
-        $cookie = (string) ($headers['Cookie'] ?? '');
-        $sessionId = substr($cookie, (int) strpos($cookie, '=') + 1);
-        $this->assertGreaterThan(16, strlen($sessionId));
-        $this->assertStringNotContainsString($sessionId, $report, 'the administrator\'s session id is not in the report');
-        $this->assertStringNotContainsString($this->tokenOf('admin'), $report, 'the administrator\'s form token is not in the report');
-    }
-
     /** The body of a recording: what follows its headers. */
     private function recordedBody(string $case): string
     {
@@ -174,66 +93,115 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         return explode("\n\n", $recorded, 2)[1];
     }
 
+    /** The statistics page draws the report asked for as a tab (what the matrix hashes as `env`: the counts are the site's). */
+    public function testTheStatisticsPageDrawsTheReportAskedFor(): void
+    {
+        $this->record('statistics-report-admin', 'GET', '/admin/statistics/?report=Basic', [], 'admin');
+        $this->addToAssertionCount(1);
+    }
+
     /**
-     * An XHR GET of the statistics gets the headers of the same request that is not XHR, and the JSON it always gave. Catches: a script that reads the
-     * statistics being sent the legacy router's second Cache-Control line, or an HTML page where it asked for JSON.
+     * An XHR GET of the statistics gets the headers of the same request that is not XHR, and the JSON it always gave, which a browser is told not to
+     * sniff. Catches: a script that reads the statistics being sent the legacy router's second Cache-Control line, or an HTML page where it asked for JSON.
      */
     public function testAnXhrRequestForTheStatisticsGetsTheHeadersOfThePlainRequestAndTheJson(): void
     {
         $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        foreach (['statistics-xhr-admin' => '/admin/statistics/', 'statistics-report-xhr-admin' => '/admin/statistics/?report=Basic'] as $case => $path) {
-            $answer = $this->site()->request('GET', $path, $this->asViewer('admin', $xhr));
-            $plain = $this->site()->request('GET', $path, $this->asViewer('admin'));
+        $this->record('statistics-report-xhr-admin', 'GET', '/admin/statistics/?report=Basic', $xhr, 'admin', null, self::withoutLastModified(...));
+        $answer = $this->site()->request('GET', '/admin/statistics/?report=Basic', $this->asViewer('admin', $xhr));
+        $plain = $this->site()->request('GET', '/admin/statistics/?report=Basic', $this->asViewer('admin'));
 
-            $this->assertSame(200, $answer->status, $case);
-            $this->assertStringStartsWith('application/json', (string) $answer->header('Content-Type'), $case);
-            foreach (['Cache-Control', 'Pragma', 'Expires', 'Vary'] as $name) {
-                $this->assertSame($plain->lines($name), $answer->lines($name), $case . ': ' . $name . ' is the plain request\'s');
+        $this->assertSame(200, $answer->status);
+        $this->assertStringStartsWith('application/json', (string) $answer->header('Content-Type'));
+        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'));
+        foreach (['Cache-Control', 'Pragma', 'Expires', 'Vary'] as $name) {
+            $this->assertSame($plain->lines($name), $answer->lines($name), $name . ' is the plain request\'s');
+        }
+        $this->assertCount(1, $answer->lines('Cache-Control'));
+        $this->assertSame($this->recordedBody('statistics-report-xhr-admin'), $answer->body, 'the body is what it was');
+    }
+
+    /**
+     * A report name that is no report (typed, or in a link) is the site's 404 page. Catches: a bad parameter being logged as a failure of the site and
+     * mailed to its administrator, or answered with a blank statistics page.
+     */
+    public function testAReportNothingAnswersToIsTheNotFoundPage(): void
+    {
+        foreach (['/admin/statistics/?report=NoSuchReport', '/admin/statistics/?report=NoSuchReport&_t=json'] as $path) {
+            $from = $this->logOffset();
+            $answer = $this->site()->request('GET', $path, $this->asViewer('admin'));
+
+            $this->assertSame(404, $answer->status, $path);
+            if (!str_contains($path, '_t=json')) {
+                $this->assertStringContainsString("couldn't find it", html_entity_decode($answer->body, ENT_QUOTES), $path);
             }
-            $this->assertCount(1, $answer->lines('Cache-Control'), $case);
-            $this->assertSame($this->recordedBody($case), $answer->body, $case . ': the body is what it was');
+            $this->assertStringNotContainsString('critical', $this->logSince($from), $path . ': nothing is reported as a failure');
         }
     }
 
     /**
-     * The report is plain text and is never cached, by the page's own lines. Catches: a diagnostics report, which holds the running configuration, left
-     * in a shared cache, or served as a type a browser may run.
+     * The page the person who installed the site lands on does not ask a third party for text, and nothing a third party says is put into the
+     * administrator's session or page. The site refuses and logs any request to another site (the test client allows only its own origin).
      */
-    public function testTheDiagnosticsReportIsPlainTextWithNoCachingLines(): void
+    public function testTheWelcomePageMakesNoRequestToAnotherSite(): void
+    {
+        $from = $this->logOffset();
+
+        $answer = $this->site()->request('GET', '/admin/welcome/', $this->asViewer('admin'));
+
+        $this->assertSame(200, $answer->status);
+        $this->assertDoesNotMatchRegularExpression('/Webservice request failed|No network in tests/', $this->logSince($from), 'Finishing the installation must not contact any other site.');
+    }
+
+    /**
+     * The report is plain text that a browser is told not to sniff and that is never cached, by the page's own lines. Catches: a diagnostics report, which
+     * holds the running configuration, left in a shared cache, or served as a type a browser may run.
+     */
+    public function testTheDiagnosticsReportIsPlainTextThatIsNeitherSniffedNorCached(): void
     {
         $answer = $this->site()->request('GET', '/admin/diagnostics/', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']));
 
         $this->assertSame(200, $answer->status);
+        $this->assertStringContainsString('Idno Diagnostics', $answer->body);
         $this->assertSame('text/plain; charset=utf-8', $answer->header('Content-Type'));
+        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'));
         $this->assertSame(['no-store, no-cache, must-revalidate, max-age=0'], $answer->lines('Cache-Control'));
         $this->assertSame(['no-cache'], $answer->lines('Pragma'));
     }
 
-    /**
-     * A report nothing answers to is the site's 500 page in the administration shell, with the message the legacy page gave and nothing of the
-     * exception's trace for the page's visitors: the recorded page, but for its shell's names.
-     */
-    public function testAReportNothingAnswersToIsTheFailurePageOfTheAdministrationShell(): void
+    /** @return list<string> every spelling a secret may be printed in: as it is, URL-encoded, escaped for JSON, and in base64 */
+    private static function spellings(string $secret): array
     {
-        $answer = $this->site()->request('GET', '/admin/statistics/?report=NoSuchReport', $this->asViewer('admin'));
-
-        $this->assertSame(500, $answer->status);
-        $this->assertStringContainsString('— Admin</title>', $answer->body);
-        $this->assertStringContainsString('Something went wrong, either no statistics were returned', $answer->body);
-        $recorded = $this->recordedBody('statistics-report-unknown-admin');
-        $this->assertStringContainsString('Something went wrong, either no statistics were returned', $recorded);
-        $now = explode("\n\n", self::normalise(self::withoutTechnicalDetails($answer), $this->baseUrl()), 2)[1];
-        $this->assertSame(
-            str_replace(['— Account</title>', 'idno-account-main', 'idno-account-content'], ['— Admin</title>', 'idno-admin-main', 'idno-admin-content'], $recorded),
-            $now
-        );
+        return array_values(array_unique([$secret, rawurlencode($secret), urlencode($secret), trim((string) json_encode($secret, JSON_UNESCAPED_SLASHES), '"'), trim((string) json_encode($secret), '"'), base64_encode($secret)]));
     }
 
-    public function testEveryCaseThatDiffersOnPurposeIsARecordedCase(): void
+    /**
+     * The report an administrator pastes into a support thread holds no secret in any form. Each catches a leak the report once had or could have:
+     * the stored mail password and the site secret (the settings dump), the password inside a database address (a value that is no secret by its name),
+     * the administrator's session id (the cookie in the server's variables), their form token (the session dump) and their API key (any dump). The
+     * stored settings are shown with the secret marked, so a person can tell it is set.
+     */
+    public function testTheDiagnosticsReportRedactsEverySecretInEveryForm(): void
     {
-        foreach (self::CHANGED as $case => $why) {
-            $this->assertNotSame('', $why, $case);
-            $this->assertFileExists(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt', $case);
+        $headers = $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']);
+        $report = $this->site()->request('GET', '/admin/diagnostics/', $headers)->body;
+
+        $this->assertStringContainsString('Running config:', $report);
+        $this->assertStringContainsString('smtp_password', $report, 'the setting is named, so a person can tell it is set');
+        $this->assertStringContainsString('$_SESSION:', $report);
+        $this->assertStringContainsString('$_SERVER:', $report);
+        $cookie = (string) ($headers['Cookie'] ?? '');
+        $secrets = self::SECRETS + [
+            'the administrator\'s session id' => substr($cookie, (int) strpos($cookie, '=') + 1),
+            'the administrator\'s form token' => $this->tokenOf('admin'),
+            'the administrator\'s API key' => $this->storedKeyOf('ada'),
+        ];
+        foreach ($secrets as $what => $secret) {
+            $this->assertGreaterThan(8, strlen($secret), $what . ' is seeded');
+            foreach (self::spellings($secret) as $spelling) {
+                $this->assertStringNotContainsString($spelling, $report, $what . ' is in the report as ' . $spelling);
+            }
         }
+        $this->assertStringContainsString('db.example', $report, 'a database address keeps its host, and loses its user and password');
     }
 }

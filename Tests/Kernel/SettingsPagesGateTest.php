@@ -12,6 +12,22 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/** A plain controller (no `#[SitePage]`) the synthetic routes point at. */
+#[IsGranted('ROLE_ADMIN')]
+final class SettingsPagesGatePlainGuardedController
+{
+    public function page(): void
+    {
+    }
+}
+
+final class SettingsPagesGatePlainOpenController
+{
+    public function page(): void
+    {
+    }
+}
+
 #[SitePage('Fixture\GateAdmin', settingsPage: true)]
 final class SettingsPagesGateAdminController
 {
@@ -54,14 +70,22 @@ final class SettingsPagesGateAccountController
 }
 
 /**
- * The gate of every settings page is declared on its action and held here, so that a page, or the action that saves it, cannot be added with no one
- * asked for: every site page under `/admin` and the user search ask for an administrator, and every one under `/account` but the three a visitor uses
- * asks for a member (or for a member who may write). The refusal is the page's own 403, drawn by the lifecycle after the page's events.
+ * The gate of every page under `/admin` and `/account` is declared on its controller (the class, or the action when it asks for more) and held here, so
+ * that a page, or the action that saves it, cannot be added with no one asked for: EVERY route of the container's collection under `/admin` (and the
+ * user search) asks for an administrator, and every one under `/account` but the three a visitor uses asks for a member (or for a member who may
+ * write), whether it is a site page or a plain controller. The refusal of a site page is the page's own 403, drawn by the lifecycle after the page's
+ * events. Not seen: an action routed by the legacy table (`#[RoutedByLegacyTable]`) has no route of its own; none is under these addresses.
  */
 final class SettingsPagesGateTest extends TestCase
 {
-    /** The pages under `/account/` that a visitor uses: the registration and the two steps of a password reset. */
-    private const VISITOR_PAGES = ['idno_register', 'idno_password', 'idno_password_reset'];
+    /**
+     * The pages under `/account/` that a visitor uses, with why.
+     */
+    private const VISITOR_PAGES = [
+        'idno_register' => 'a visitor registers (with an invitation, or on an open site)',
+        'idno_password' => 'a visitor who forgot their password asks for a link',
+        'idno_password_reset' => 'a visitor sets a new password with the code in the link',
+    ];
 
     /** The page outside `/admin/` that only an administrator may use. */
     private const ADMIN_PAGES = ['idno_search_users'];
@@ -107,21 +131,20 @@ final class SettingsPagesGateTest extends TestCase
     }
 
     /**
-     * @return list<string> the site pages under `/admin` (and the user search) that do not ask for an administrator
+     * @return list<string> the routes under `/admin` (and the user search), site pages or not, that do not ask for an administrator
      */
     private static function ungatedAdminPages(RouteCollection $routes): array
     {
         $found = [];
         foreach ($routes as $name => $route) {
-            $controller = $route->getDefault('_controller');
-            if ((!is_string($controller) && !is_array($controller)) || SitePage::of($controller) === null || self::isFixture($route)) {
+            if (self::isFixture($route)) {
                 continue;
             }
             if (preg_match('~^admin(?:/|$)~i', self::addressOf($route)) !== 1 && !in_array($name, self::ADMIN_PAGES, true)) {
                 continue;
             }
             if (!in_array('ROLE_ADMIN', self::gatesOf($route), true)) {
-                $found[] = $name . ' (' . $route->getPath() . '): an administration page that does not ask for an administrator';
+                $found[] = $name . ' (' . $route->getPath() . '): an administration route that does not ask for an administrator';
             }
         }
 
@@ -129,21 +152,17 @@ final class SettingsPagesGateTest extends TestCase
     }
 
     /**
-     * @return list<string> the site pages under `/account` (but the visitor's) that ask for no member
+     * @return list<string> the routes under `/account` (but the visitor's), site pages or not, that ask for no member
      */
     private static function ungatedAccountPages(RouteCollection $routes): array
     {
         $found = [];
         foreach ($routes as $name => $route) {
-            $controller = $route->getDefault('_controller');
-            if ((!is_string($controller) && !is_array($controller)) || SitePage::of($controller) === null || self::isFixture($route)) {
-                continue;
-            }
-            if (preg_match('~^account(?:/|$)~i', self::addressOf($route)) !== 1 || in_array($name, self::VISITOR_PAGES, true)) {
+            if (self::isFixture($route) || preg_match('~^account(?:/|$)~i', self::addressOf($route)) !== 1 || array_key_exists($name, self::VISITOR_PAGES)) {
                 continue;
             }
             if (array_intersect(self::gatesOf($route), self::MEMBER_GATES) === []) {
-                $found[] = $name . ' (' . $route->getPath() . '): an account page that asks for no member';
+                $found[] = $name . ' (' . $route->getPath() . '): an account route that asks for no member';
             }
         }
 
@@ -171,6 +190,35 @@ final class SettingsPagesGateTest extends TestCase
         $this->assertStringStartsWith('open_admin ', $found[0]);
         $this->assertStringStartsWith('member_admin ', $found[1]);
         $this->assertStringStartsWith('idno_search_users ', $found[2]);
+    }
+
+    // Catches: a plain controller written "the new way" under /admin with no gate: it is served to anyone, and only a site page was looked at
+    public function testAnUngatedPlainControllerUnderAdminIsFound(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('plain_guarded', self::route('/{lead}admin/feed{slash}', SettingsPagesGatePlainGuardedController::class . '::page'));
+        $routes->add('plain_open', self::route('/{lead}admin/feed{slash}', SettingsPagesGatePlainOpenController::class . '::page'));
+        $routes->add('plain_open_in_a_subdirectory', self::route('/{subdirectory}/{lead}admin/x{slash}', SettingsPagesGatePlainOpenController::class . '::page'));
+
+        $found = self::ungatedAdminPages($routes);
+
+        $this->assertCount(2, $found, implode("\n", $found));
+        $this->assertStringStartsWith('plain_open ', $found[0]);
+        $this->assertStringStartsWith('plain_open_in_a_subdirectory ', $found[1]);
+    }
+
+    // Catches: a site page under /account that is open to a visitor, and a plain controller there that is
+    public function testAnUngatedSitePageAndAnUngatedPlainControllerUnderAccountAreFound(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('open_site_page', self::route('/{lead}account/e{slash}', SettingsPagesGateAccountController::class . '::open'));
+        $routes->add('open_plain', self::route('/{lead}account/f{slash}', SettingsPagesGatePlainOpenController::class . '::page'));
+        $routes->add('guarded_plain', self::route('/{lead}account/g{slash}', SettingsPagesGatePlainGuardedController::class . '::page'));
+
+        $found = self::ungatedAccountPages($routes);
+
+        $this->assertCount(3, $found, 'a plain controller guarded for an administrator is no member\'s gate: ' . implode("\n", $found));
+        $this->assertStringStartsWith('open_site_page ', $found[0]);
     }
 
     // Catches: an account page a visitor reaches, or one whose gate is an administrator's
