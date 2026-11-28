@@ -25,6 +25,9 @@ namespace Idno\Common {
         // Optional entity cache
         private static $entity_cache = [];
 
+        // Whether the save in progress changes nothing but the annotations (see saveAnnotations()); never stored
+        private $annotationsOnlySave = false;
+
         // Store the entity's attributes
         private $attributes = array(
             'access' => 'PUBLIC' // All entites are public by default
@@ -942,13 +945,33 @@ namespace Idno\Common {
                     \Idno\Core\Idno::site()->events()->triggerEvent('saved', ['object' => $this]);
                 } else {
                     $this->linkAttachedFiles();
-                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this]);
+                    // `annotations_only`: the save changed nothing but the annotations (see saveAnnotations()); the listeners that tell
+                    // other servers about the post's content have nothing to tell
+                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave]);
                 }
 
                 self::invalidateCache($this->uuid);
                 return $this->_id;
             } else {
                 return false;
+            }
+        }
+
+        /**
+         * Saves a change that only added, updated or removed annotations (a like, a reply, a webmention): the `updated` event it fires says so
+         * (`annotations_only`), and the listeners that tell other servers about the post's content (federation, the sync to a PDS) do nothing
+         * for it. The flag lasts for this one save.
+         *
+         * @param bool $overrideAccess As save()
+         * @return mixed What save() returns
+         */
+        function saveAnnotations($overrideAccess = true)
+        {
+            $this->annotationsOnlySave = true;
+            try {
+                return $this->save($overrideAccess);
+            } finally {
+                $this->annotationsOnlySave = false;
             }
         }
 
@@ -2660,8 +2683,10 @@ namespace Idno\Common {
         function addWebmentions($source, $target, $source_response, $source_mf2)
         {
             if ($source_response['response'] == 410) {
-                $this->removeWebmentionAnnotations($source);
-                $this->save(true);
+                // A source that has gone withdraws its mention; one that was never stored changes nothing, and nothing is saved for it
+                if ($this->removeWebmentionAnnotations($source)) {
+                    $this->saveAnnotations();
+                }
 
                 return true;
             }
@@ -2710,6 +2735,7 @@ namespace Idno\Common {
                     }
 
                     $kept = [];
+                    $before = is_array($this->annotations) ? $this->annotations : [];
                     foreach ($mentions['mentions'] as $mention) {
                         // The annotation is known by the address the page gives for itself,
                         // which is what a reader should be linked to...
@@ -2731,9 +2757,14 @@ namespace Idno\Common {
                             $permalink = $clean($source);
                         }
 
+                        // A source that gives no date is dated by the first time it was stored: sending it again is not a change
+                        $created = $mention['created'] ?? null;
+                        if (empty($created)) {
+                            $created = $this->storedWebmentionTime($before, $permalink);
+                        }
                         $fields = (array) $mention['fields'];
                         $fields['webmention_source'] = $source;
-                        if (!$this->addAnnotation($mention['type'], $mentions['owner']['name'], $mentions['owner']['url'], $mentions['owner']['photo'], $mention['content'], $permalink, $mention['created'], $mention['title'], $fields)) {
+                        if (!$this->addAnnotation($mention['type'], $mentions['owner']['name'], $mentions['owner']['url'], $mentions['owner']['photo'], $mention['content'], $permalink, $created, $mention['title'], $fields, true, false)) {
                             $return = false;
                         } else {
                             $kept[] = $mention['type'] . ' ' . $permalink;
@@ -2741,7 +2772,21 @@ namespace Idno\Common {
                     }
                     // What this page sent before and does not say any more
                     $this->removeWebmentionAnnotations($source, $kept);
-                    $this->save(true);
+                    $after = is_array($this->annotations) ? $this->annotations : [];
+                    if (self::annotationValues($before) === self::annotationValues($after)) {
+                        // What the source says is what is stored: nothing is saved or sent on
+                        $this->annotations = $before;
+
+                        return $return;
+                    }
+                    $this->saveAnnotations();
+                    foreach ($after as $subtype => $list) {
+                        foreach (is_array($list) ? $list : [] as $key => $annotation) {
+                            if (!isset($before[$subtype][$key]) || $before[$subtype][$key] !== $annotation) {
+                                \Idno\Core\Idno::site()->events()->triggerEvent('annotation/add/' . $subtype, array('annotation' => $annotation, 'object' => $this));
+                            }
+                        }
+                    }
 
                     if ($return && $this->isReply()) {
                         if ($reply_urls = $this->getReplyToURLs()) {
@@ -2949,6 +2994,50 @@ namespace Idno\Common {
         }
 
         /**
+         * The annotations as values that can be compared whatever their keys: for each type, the sorted encodings of its annotations.
+         *
+         * @param array $annotations
+         * @return array
+         */
+        private static function annotationValues($annotations)
+        {
+            $values = [];
+            foreach (is_array($annotations) ? $annotations : [] as $subtype => $list) {
+                $each = [];
+                foreach (is_array($list) ? $list : [] as $annotation) {
+                    $each[] = (string) json_encode($annotation);
+                }
+                sort($each);
+                if ($each !== []) {
+                    $values[(string) $subtype] = $each;
+                }
+            }
+            ksort($values);
+
+            return $values;
+        }
+
+        /**
+         * The time of the annotation a webmention stored for this address, null when there is none.
+         *
+         * @param array  $annotations
+         * @param string $permalink
+         * @return int|null
+         */
+        private function storedWebmentionTime($annotations, $permalink)
+        {
+            foreach (is_array($annotations) ? $annotations : [] as $list) {
+                foreach (is_array($list) ? $list : [] as $key => $annotation) {
+                    if (is_array($annotation) && ($annotation['permalink'] ?? null) === $permalink && !self::isLocalAnnotation($key, $annotation)) {
+                        return (int) ($annotation['time'] ?? 0) ?: null;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /**
          * Removes the annotation with the URL $annotation_url from this entity
          * @param string $annotation_url Annotation URL to remove
          */
@@ -3032,9 +3121,6 @@ namespace Idno\Common {
                     }
                     if (!empty($item['properties']['published'])) {
                         $mention['created'] = strtotime($item['properties']['published'][0]);
-                    }
-                    if (empty($mention['created'])) {
-                        $mention['created'] = time();
                     }
                     if (!empty($item['properties']['url'])) {
                         $urls = static::getStringURLs($item['properties']['url'], false);
@@ -3128,9 +3214,10 @@ namespace Idno\Common {
          * @param string $title The title associated with this annotation (blank by default)
          * @param array $extra_fields Any extra fields and values that should be stored on the annotation object
          * @param bool $send_notification Should this call trigger a notifiation? (Default: yes)
+         * @param bool $persist Save the entity now (Default: yes). A caller that sets several annotations passes false, saves once with saveAnnotations() and announces what it changed
          * @return bool Depending on success
          */
-        function addAnnotation($subtype, $owner_name, $owner_url, $owner_image, $content, $annotation_url = null, $time = null, $title = '', $extra_fields = [], $send_notification = true)
+        function addAnnotation($subtype, $owner_name, $owner_url, $owner_image, $content, $annotation_url = null, $time = null, $title = '', $extra_fields = [], $send_notification = true, $persist = true)
         {
             // These are printed as the addresses of links and images, and may come from
             // another site: keep them only if they are http or https addresses.
@@ -3215,7 +3302,10 @@ namespace Idno\Common {
 
             $annotations[$subtype][$local_url] = $annotation;
             $this->annotations = $annotations;
-            $this->save(true);
+            if (!$persist) {
+                return true;
+            }
+            $this->saveAnnotations();
 
             \Idno\Core\Idno::site()->events()->triggerEvent('annotation/add/' . $subtype, array('annotation' => $annotation, 'object' => $this));
 

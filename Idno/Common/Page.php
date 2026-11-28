@@ -722,6 +722,17 @@ namespace Idno\Common {
         }
 
         /**
+         * What a PUT or a DELETE with no valid form token does: the site's 403 page, in the request's template type.
+         * It is a refusal, not a failure of the page: anybody can send one, so it is neither logged as critical nor
+         * mailed to the administrator, and the handler never runs. deniedContent() ends the request.
+         */
+        protected function refuseWithoutToken()
+        {
+            $this->debugLogToken();
+            $this->deniedContent(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+        }
+
+        /**
          * Internal function used to handle PUT requests.
          * Performs some administration functions, checks for the
          * presence of a form token, and hands off to postContent().
@@ -744,9 +755,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->putContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
@@ -835,9 +844,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->deleteContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
@@ -1046,6 +1053,30 @@ namespace Idno\Common {
             } else if (!$object->canEdit()) {
                 $this->deniedContent();
             }
+        }
+
+        /**
+         * For the delete page of a post: the post the request names, once it is known that the
+         * requester may delete it. Something that is not there and something the requester may
+         * not read are answered the same way (back to the home page, and the request ends: the
+         * caller never sees an empty value), and anybody else who may not delete it gets the 403
+         * page. A page that deletes or asks "delete this?" goes through here before it uses the
+         * post.
+         *
+         * @param \Idno\Common\Entity|false|null $object What the lookup found
+         * @return \Idno\Common\Entity
+         */
+        function deletableEntity($object)
+        {
+            $this->gatekeeper();
+            if (empty($object) || !$object->canRead()) {
+                $this->forward(); // TODO: 404
+
+                exit; // forward() ends the request; this is for a page that does not forward
+            }
+            $this->deleteGatekeeper($object);
+
+            return $object;
         }
 
         /**

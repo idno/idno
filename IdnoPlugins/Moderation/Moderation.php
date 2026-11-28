@@ -1052,7 +1052,7 @@ namespace IdnoPlugins\Moderation {
                     return false;
                 }
                 $subtype = $entity->getAnnotationSubtype($local);
-                if (!$entity->removeAnnotation($local) || !$entity->save(true)) {
+                if (!$entity->removeAnnotation($local) || !$entity->saveAnnotations()) {
                     return false;
                 }
                 $case->kept_comment = ['subtype' => $subtype ?: 'reply', 'local' => $local, 'annotation' => $annotation];
@@ -1079,7 +1079,7 @@ namespace IdnoPlugins\Moderation {
             if (!$entity->restoreAnnotation($kept['subtype'], $kept['local'], (array) $kept['annotation'])) {
                 return false;
             }
-            if (!$entity->save(true)) {
+            if (!$entity->saveAnnotations()) {
                 return false;
             }
             $case->kept_comment = null;

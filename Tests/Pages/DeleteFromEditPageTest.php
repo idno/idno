@@ -321,6 +321,72 @@ namespace Tests\Pages {
             $this->assertStringNotContainsString(basename($post->getURL()), $location, 'The member should not be sent to the permalink of the post that was just deleted.');
         }
 
+        /// Every delete page of a content type, by the address the member's browser uses
+        public static function deletePages(): array
+        {
+            $pages = [];
+            foreach (['status', 'reply', 'entry', 'photo', 'media', 'checkin', 'video', 'like', 'event', 'rsvp', 'staticpages'] as $prefix) {
+                $pages[$prefix] = [$prefix];
+            }
+
+            return $pages;
+        }
+
+        /**
+         * A stale tab or a double click asks to delete a post that is already gone: the member
+         * must be sent on, not shown the error page (and the administrators mailed).
+         *
+         * @dataProvider deletePages
+         */
+        public function testDeletePageForAPostThatIsGoneIsNotAnErrorPage($prefix)
+        {
+            $path = $prefix . '/delete/' . md5(rand() . microtime(true));
+            $bystander = $this->savePost(static::types()['status'][1], $this->marker());
+
+            $get = $this->request('owner', 'GET', $path);
+            if ($get['status'] == 404) {
+                $this->markTestSkipped("There is no $prefix delete page on this site.");
+            }
+            // (a content type with no page to ask on answers a GET with 501, which is no error page)
+            $this->assertContains($get['status'], [301, 302, 303, 501], 'Asking to delete a post that is not there should send the member on.');
+
+            $post = $this->request('owner', 'POST', $path, $this->tokenFor('owner', Idno::site()->config()->getDisplayURL() . $path));
+            $this->assertContains($post['status'], [301, 302, 303], 'Deleting a post that is not there should send the member on.');
+            $this->assertNotNull($this->reload($bystander), 'Nothing else is deleted.');
+        }
+
+        /**
+         * A member who cannot read a post (another member's draft) is answered as if it were
+         * not there, so the page does not tell them it exists, and nothing is deleted.
+         */
+        public function testDeletePageForAPostTheMemberCannotReadIsAnsweredAsMissing()
+        {
+            $draft = $this->saveDraft(static::types()['status'][1], $this->marker());
+
+            $get = $this->request('other', 'GET', $this->path($draft->getDeleteURL()));
+            $this->assertContains($get['status'], [301, 302, 303]);
+
+            $post = $this->request('other', 'POST', $this->path($draft->getDeleteURL()), $this->tokenFor('other', $draft->getDeleteURL()));
+            $this->assertContains($post['status'], [301, 302, 303]);
+            $this->assertNotNull($this->reload($draft));
+        }
+
+        /**
+         * Another member who can read a post is refused with the 403 page, for every content type.
+         */
+        public function testAnotherMemberCannotDeleteAPublishedPost()
+        {
+            foreach (static::types() as $name => [$selector, $make]) {
+                $this->requirePluginFor($selector);
+                $post = $this->savePost($make, $this->marker());
+
+                $result = $this->request('other', 'POST', $this->path($post->getDeleteURL()), $this->tokenFor('other', $post->getDeleteURL()));
+
+                $this->assertEquals(403, $result['status'], "Another member must be refused the delete page of a $name.");
+                $this->assertNotNull($this->reload($post), "Another member must not delete a $name.");
+            }
+        }
+
         // -----------------------------------------------------------------
         // Helpers
         // -----------------------------------------------------------------
