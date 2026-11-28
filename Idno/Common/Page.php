@@ -1034,6 +1034,30 @@ namespace Idno\Common {
         }
 
         /**
+         * For the delete page of a post: the post the request names, once it is known that the
+         * requester may delete it. Something that is not there and something the requester may
+         * not read are answered the same way (back to the home page, and the request ends: the
+         * caller never sees an empty value), and anybody else who may not delete it gets the 403
+         * page. A page that deletes or asks "delete this?" goes through here before it uses the
+         * post.
+         *
+         * @param \Idno\Common\Entity|false|null $object What the lookup found
+         * @return \Idno\Common\Entity
+         */
+        function deletableEntity($object)
+        {
+            $this->gatekeeper();
+            if (empty($object) || !$object->canRead()) {
+                $this->forward(); // TODO: 404
+
+                exit; // forward() ends the request; this is for a page that does not forward
+            }
+            $this->deleteGatekeeper($object);
+
+            return $object;
+        }
+
+        /**
          * What a DELETE to the address of an entity does. Only a logged-in requester who may
          * edit it deletes it, and something they may not read is answered as something missing
          * is, for a script's request too. An account is deleted only by an administrator's
@@ -1606,18 +1630,16 @@ namespace Idno\Common {
 
         /**
          * Simplify if modified since checks.
-         * Set a 304 not modified if If-Modified-Since header is less than the given timestamp.
+         * Set a 304 not modified if the client's copy (If-Modified-Since) is not older than the given timestamp.
+         * Call this only after the page's own access checks.
          *
          * @param type $timestamp Timestamp to check
          */
         public function lastModifiedGatekeeper($timestamp)
         {
-            $headers = self::getallheaders();
-            if (isset($headers['If-Modified-Since'])) {
-                if (strtotime($headers['If-Modified-Since']) <= $timestamp) {
-                    header('HTTP/1.1 304 Not Modified');
-                    exit;
-                }
+            if (\Idno\Core\ConditionalRequest::notModified($_SERVER['REQUEST_METHOD'] ?? 'GET', self::getallheaders(), $timestamp)) {
+                header('HTTP/1.1 304 Not Modified');
+                exit;
             }
         }
 
