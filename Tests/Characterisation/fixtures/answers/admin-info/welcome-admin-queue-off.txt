@@ -1,0 +1,50 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/admin/welcome/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Fixture Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+</div>
+<h1 class="idno-admin-page-title">Your site is ready</h1>
+<p>You are signed in as ada, the administrator of this site.</p>
+<h2>What to do next</h2>
+<ul class="idno-welcome-next">
+<li>
+<a href="{site}/status/edit">Write your first post</a><br>
+Opens the new post form. What you publish appears on your home page.
+</li>
+<li>
+<a href="{site}/admin/">Review your site settings</a><br>
+The description of the site, and who can sign up.
+</li>
+<li>
+<a href="{site}/admin/email/">Set up email</a><br>
+Until a mail server is entered there, the site cannot send mail, including password reset messages.
+</li>
+<li>
+<strong>Background tasks</strong><br>
+Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:
+<pre><code>event_queue = 'AsynchronousQueue'</code></pre>
+and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):
+<pre><code>php bin/console service-event-queue</code></pre>
+</li>
+</ul>
+<p><a href="{site}/" class="idno-btn idno-btn-primary">Go to your site</a></p>
+</div>
+</main>

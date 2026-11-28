@@ -1,0 +1,112 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/admin/statistics/?report=Basic>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Fixture Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+</div>
+<h1 class="idno-admin-page-title">Statistics</h1>
+<p class="idno-admin-description">
+This page provides you with information and statistics about your Idno site.
+</p>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Basic</h2>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">Users</label>
+</div>
+<div class="col-md-9">
+<pre>3</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Status\Status</label>
+</div>
+<div class="col-md-9">
+<pre>13</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Status\Reply</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Text\Entry</label>
+</div>
+<div class="col-md-9">
+<pre>2</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Photo\Photo</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Like\Like</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Checkin\Checkin</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Media\Media</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Event\Event</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+<div class="form-group">
+<div class="col-md-3">
+<label class="control-label" for="inputName">IdnoPlugins\Event\RSVP</label>
+</div>
+<div class="col-md-9">
+<pre>1</pre>
+</div>
+</div>
+</div>
+</div>
+</main>

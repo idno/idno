@@ -756,6 +756,23 @@ final class RouteOverrideTest extends PrivateSiteTestCase
         $this->assertSame('claimed', $this->raw($base, 'GET', '/feed.xml')['body'], 'an exact, unescaped key');
     }
 
+    /**
+     * A plugin that took a core administration address with an exact key serves it (to a visitor too: its page has its own rules), in every
+     * method the router gives it, and the page core serves for the same address under another spelling is still core's. Catches: an administration
+     * page that moved to a controller and shadows a plugin's page that took its address.
+     */
+    public function testAPluginThatTookACoreAdminAddressServesIt(): void
+    {
+        $base = $this->server('admin-hijack');
+
+        $get = $this->raw($base, 'GET', '/admin/about/');
+        $this->assertSame('claimed', $get['body']);
+        $this->assertSame([ClaimingPage::class], $get['pages']);
+        $this->assertSame([ClaimingPage::class], $this->raw($base, 'HEAD', '/admin/about/')['pages'], 'HEAD');
+        $this->assertSame([ClaimingPage::class], $this->raw($base, 'OPTIONS', '/admin/about/')['pages'], 'OPTIONS');
+        $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/dependencies/')['body'], 'another administration address is core\'s');
+    }
+
     public function testAHijackOfTheRootTakesTheHomePageOfASiteInASubdirectory(): void
     {
         foreach ([false, true] as $noPathInfo) {

@@ -100,6 +100,8 @@ final class TestEventHooks
         //             hijackRoute(), an exact unescaped key, a broad pattern, a hijack made before core's later registration, a hijack of the root
         //   routed-hijack  a plugin's hijackRoute() of the pattern of the page routed by the legacy table (for ClaimingPage) and of its shell's (for a subclass of it)
         //   hijackbroad    a plugin's hijackRoute() of a pattern that matches the feed paths and others, a different pattern from core's
+        //   admin-hijack   a plugin's hijackRoute() of an administration page's address, as an exact key (core's registration of the key, which `Admin`
+        //                  makes after the plugins, would replace a hijack of the same pattern: only a key core does not write exactly takes the address)
         $claim = getenv('IDNO_TEST_CLAIM_ROUTES');
         if (is_string($claim) && $claim !== '') {
             $dispatcher->addListener('plugins/loaded', static function () use ($claim): void {
@@ -129,6 +131,7 @@ final class TestEventHooks
                     'coreidentical' => array_map(static fn (string $pattern) => $routes->addRoute($pattern, ClaimingPage::class), $coreHome),
                     'feedhijack' => $routes->hijackRoute('/feed\.xml', ClaimingPage::class),
                     'hijackbroad' => $routes->hijackRoute('/(?:feed|search)(.*)', ClaimingPage::class),
+                    'admin-hijack' => $routes->hijackRoute('/admin/about/', ClaimingPage::class),
                     'routed-hijack' => [$routes->hijackRoute('/_test/routed/word/:id/?', ClaimingPage::class), $routes->hijackRoute('/_test/routed-shell/:id/.*', \Tests\Fixtures\SubclassedRoutedShell::class)],
                     'feeds' => array_map(static fn (string $pattern) => $routes->addRoute($pattern, ClaimingPage::class), ['/feed\.xml', '/search/?', '/tag/([^\s]+)\/?']),
                     default => null,
