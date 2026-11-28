@@ -993,6 +993,15 @@ lower case) in `registerTranslations()`.
   `GetTextTranslation::forCore()` returns: the `idno` domain, then the `known` one
   (`EARLIER_CORE_DOMAIN`), which is reached only for a string `idno` has no translation of. Keep the second
   registration and its place after the first. A domain with no catalogue returns every string unchanged.
+- **The language of a request** is chosen in `Language::__construct()`: the language the caller names, else the
+  `language` property of the member who is signed in, else `Language::detectBrowserLanguage()` (the first entry of
+  `Accept-Language` that names a language and is not `q=0`; on the command line `LANGUAGE` or `LANG`), else `en_US`.
+  Every one of those goes through `Language::normalise()`, which gives `xx_YY`, `xx`, or an empty string for
+  anything else, because the value goes into `putenv()` and `setlocale()` and may be a visitor's: don't put a
+  language there any other way. Nothing is compared with the installed translations. The site's own language
+  object is built in `Idno::init()`, before the session knows its member, and nothing stores `language` on a
+  member, so the member's preference applies only to a `Language` made later. `Tests/Core/LanguageTest.php`
+  checks this.
 - `Tests/Core/CoreTranslationCatalogueTest.php` compiles catalogues of its own and reads them through gettext; it
   is skipped on a machine without the gettext extension or the `en_US.UTF-8` locale.
 
