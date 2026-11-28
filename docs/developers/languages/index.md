@@ -155,8 +155,9 @@ Core's text is collected into `languages/source/idno.pot` in the same way. If yo
 code or templates, run `php idno.php build-lang core` and include the updated file in your pull request.
 (`npm run grunt -- build-lang` runs `build-lang all`.)
 
-Core's gettext domain is `known`, which is not the name of the template file. A translation of core therefore
-goes in `languages/<locale>/LC_MESSAGES/known.po` and `known.mo`.
+Core's gettext domain is `idno`, the name of the template file. A translation of core goes in
+`languages/<locale>/LC_MESSAGES/idno.po` and `idno.mo`. A catalogue compiled under the earlier name, `known.mo`,
+is still read, for any text that `idno.mo` does not translate.
 
 ## Where next
 
