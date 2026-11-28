@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Portability;
 
+use Idno\Core\QueryRedactor;
+
 /**
  * The one rule for which settings are secrets: the admin diagnostics page and the export archive both
  * apply it, so what one hides the other hides. It works on any tree of values (the settings, the server's
@@ -17,7 +19,9 @@ namespace Idno\Portability;
  *    a Slack or Discord webhook is its secret);
  *  - a value that is a payment provider's secret key (`sk_live_...`, `rk_test_...`) is removed whatever its key;
  *  - anywhere else, a string that is an address with a user name or password in it (`https://user:pass@host/`)
- *    has them taken out.
+ *    has them taken out, and a query string (`QUERY_STRING`) or an address with a query (`REQUEST_URI`, `HTTP_REFERER`, a setting that is an address)
+ *    loses the values of the parameters that carry a credential (`QueryRedactor`: `access_token`, `code`, `token`, `key`, `sig`, `signature`, `__bTk`);
+ *  - a `KEY=value` string in a list is redacted by its key, and an object is reduced to its class name (its properties are not looked at).
  *
  * It is a denylist of key names: a secret kept under a name that does not look like one is not found, so
  * whoever shares an archive reviews `config.json` first.
@@ -80,10 +84,94 @@ final class SettingsRedactor
 
                 continue;
             }
-            $result[$key] = is_array($value) ? self::redact($value, $replacement) : (is_string($value) ? self::withoutUserInfo($value) : $value);
+            if (is_object($value)) {
+                $result[$key] = '[object ' . explode("\0", $value::class)[0] . ']';
+
+                continue;
+            }
+            if (is_int($key) && is_string($value) && preg_match('~^([A-Za-z0-9_.\-]+)(\s*=\s*)~', $value, $pair) === 1 && self::isSecretKey($pair[1])) {
+                if ($replacement !== null) {
+                    $result[$key] = $pair[1] . $pair[2] . $replacement;
+                }
+
+                continue;
+            }
+            $result[$key] = is_array($value) ? self::redact($value, $replacement) : (is_string($value) ? self::withoutQueryTokens(self::withoutUserInfo($value), is_string($key) ? $key : '') : $value);
         }
 
         return $result;
+    }
+
+    /**
+     * The values of the secrets in the tree: the strings under a secret key (an array under one gives each string in it) and payment provider keys, as they
+     * are, for taking out of text that was not made from the tree (what a plugin adds to a report). A value shorter than six characters is left out: it
+     * cannot be told from the words around it.
+     *
+     * @param array<array-key, mixed> $tree
+     *
+     * @return list<string>
+     */
+    public static function secretValues(array $tree): array
+    {
+        $found = [];
+        $collect = static function (mixed $value) use (&$collect, &$found): void {
+            if (is_array($value)) {
+                foreach ($value as $inner) {
+                    $collect($inner);
+                }
+            } elseif (is_string($value) && strlen($value) >= 6) {
+                $found[$value] = true;
+            }
+        };
+        foreach ($tree as $key => $value) {
+            if ((is_string($key) && self::isSecretKey($key, $value)) || (is_string($value) && preg_match(self::SECRET_VALUE, $value) === 1)) {
+                $collect($value);
+                if (is_string($key) && is_string($value) && preg_match('/cookie$/i', $key) === 1) {
+                    // a cookie header is `name=value; name=value`: the session's id is a value of its own, which text may repeat on its own
+                    foreach (explode(';', $value) as $pair) {
+                        $collect(trim(substr($pair, (int) strpos($pair, '=') + 1)));
+                    }
+                }
+            } elseif (is_array($value)) {
+                foreach (self::secretValues($value) as $inner) {
+                    $found[$inner] = true;
+                }
+            }
+        }
+
+        return array_map('strval', array_keys($found));
+    }
+
+    /**
+     * The text with each of the values replaced by the marker, the longest first.
+     *
+     * @param list<string> $values
+     */
+    public static function withoutValues(string $text, array $values): string
+    {
+        usort($values, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+        foreach ($values as $value) {
+            if ($value !== '') {
+                $text = str_replace($value, self::MARKER, $text);
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * A query string, or an address that has a query, without the values of the parameters that carry a credential.
+     */
+    private static function withoutQueryTokens(string $value, string $key): string
+    {
+        if (preg_match('/query_string$/i', $key) === 1) {
+            return QueryRedactor::query($value);
+        }
+        if (str_contains($value, '?') && preg_match('~^(?:/|[a-z][a-z0-9+.\-]*://)~i', $value) === 1) {
+            return QueryRedactor::uri($value);
+        }
+
+        return $value;
     }
 
     /**

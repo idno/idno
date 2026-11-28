@@ -83,6 +83,21 @@ PATTERN;
     }
 
     /**
+     * The address of a WebSub hub, which is written into a `Link` header and asked by the server: an http(s) address as httpUrl() accepts it, written
+     * with its scheme (not "//host"), with nothing in it a header's `<...>` could not hold (no white space or control character, `<`, `>` or `"`),
+     * and with no white space around it; '' for any other.
+     *
+     * @param mixed $url The address
+     * @return string The address, or ''
+     */
+    public static function hubUrl($url): string
+    {
+        $checked = self::httpUrl($url);
+
+        return $checked !== '' && $checked === $url && preg_match('~^https?://~i', $checked) === 1 ? $checked : '';
+    }
+
+    /**
      * The address of an action link: an http(s) address as httpUrl() accepts it, or one relative to the site (no scheme, not
      * "//", none of the characters that end an attribute or start a tag, no backslash); '' for any other. The one rule of
      * `forms/link` (both looks) and of the `action_link()` Twig function.

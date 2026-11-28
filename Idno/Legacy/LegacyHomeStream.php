@@ -103,7 +103,7 @@ final class LegacyHomeStream implements HomeStream
         $search['publish_status'] = 'published';
 
         $count = Entity::countFromX($types, $search);
-        $items = Entity::getFromX($types, $search, [], Idno::site()->config()->items_per_page, $offset);
+        $items = Entity::getFromX($types, $search, [], Idno::site()->config()->getItemsPerPage(), $offset);
 
         return ['items' => $items, 'count' => $count];
     }

@@ -78,6 +78,46 @@ final class AdminPagesTest extends TestCase
         $this->assertSame([], $this->drawer->templates, 'the report is no variable of a page: a JSON request prints those');
     }
 
+    // Catches: a report that prints the server's credentials (an `Authorization` header, `PHP_AUTH_PW`, `APP_SECRET`) or the tokens in the query string, the address
+    // and the referrer of the administrator's own request: each is in the report's input (named and marked) and none of its values is printed
+    public function testTheServersVariablesAreRedactedForCredentialsAndTokensInAddresses(): void
+    {
+        $pages = $this->pages();
+        $request = Request::create('/admin/diagnostics/?access_token=seed-q-token-1&code=seed-q-code-2&page=1', 'GET', [], [], [], [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            'HTTP_AUTHORIZATION' => 'Bearer seed-bearer-3',
+            'PHP_AUTH_PW' => 'seed-basic-pw-4',
+            'APP_SECRET' => 'seed-app-secret-5',
+            'HTTP_REFERER' => 'https://site.example/reset?code=seed-ref-code-6&page=2',
+        ]);
+        $context = new PageContext($request, new SitePage('Idno\Pages\Admin\Diagnostics', settingsPage: true));
+
+        $report = (string) $pages->diagnostics($context)->getContent();
+
+        foreach (['seed-q-token-1', 'seed-q-code-2', 'seed-bearer-3', 'seed-basic-pw-4', 'seed-app-secret-5', 'seed-ref-code-6'] as $seed) {
+            $this->assertStringNotContainsString($seed, $report, $seed);
+        }
+        foreach (['"HTTP_AUTHORIZATION": "** REDACTED **"', '"PHP_AUTH_PW": "** REDACTED **"', '"APP_SECRET": "** REDACTED **"', 'access_token=[redacted]', 'code=[redacted]'] as $shown) {
+            $this->assertStringContainsString($shown, $report, 'the input is in the report, marked: ' . $shown);
+        }
+        $this->assertStringContainsString('page=1', $report);
+        $this->assertStringContainsString('page=2', $report);
+    }
+
+    // Catches: a plugin that prints a secret it read (its own copy of the configuration) in the text it adds to the report an administrator pastes into a support thread
+    public function testTextAPluginAddsToTheReportHasTheSecretsTakenOut(): void
+    {
+        $pages = $this->pages();
+        $this->site->configuration = ['config' => ['smtp_password' => 'seed-plugin-secret-1'], 'ini_config' => []];
+        $this->site->addedToTheReport = ' [plugin: smtp seed-plugin-secret-1, session the-session-id-of-the-administrator]';
+
+        $report = (string) $pages->diagnostics(self::context('/admin/diagnostics/', true))->getContent();
+
+        $this->assertStringContainsString('[plugin: smtp ' . \Idno\Portability\SettingsRedactor::MARKER, $report, 'the plugin\'s text is in the report');
+        $this->assertStringNotContainsString('seed-plugin-secret-1', $report);
+        $this->assertStringNotContainsString('the-session-id-of-the-administrator', $report);
+    }
+
     // Catches: a plugin's `diagnostics/report` listener that never sees the finished text, or whose text is cut from the report
     public function testTheListenersOfTheReportHaveTheLastWordAndTheReportIsNeverCached(): void
     {
@@ -190,6 +230,80 @@ final class AdminPagesTest extends TestCase
         $this->assertFalse($this->site->saved['show_privacy']);
     }
 
+    /** @return array<string, array{string, string}> what is typed, what is stored ('' for nothing stored, null for refused) */
+    public static function hubs(): array
+    {
+        return [
+            'an https address' => ['https://hub.example/websub', 'https://hub.example/websub'],
+            'an address with spaces around it' => ['  https://hub.example/  ', 'https://hub.example/'],
+            'no hub at all' => ['', ''],
+            'an address that closes the header\'s brackets and adds a link' => ['https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', null],
+            'an address with a line break' => ["https://hub.example/\r\nSet-Cookie: a=b", null],
+            'an address with a bracket' => ['https://hub.example/<x', null],
+            'a script address' => ['javascript:alert(1)', null],
+            'an address with no scheme' => ['//hub.example/', null],
+            'text' => ['a hub', null],
+        ];
+    }
+
+    /**
+     * Catches: a hub that is written into a `Link` header on every page, and asked by the server when a post is published, being stored as typed: one
+     * with a `>` forges other links, one with a line break makes every page fail. A refused hub leaves the stored one and says so; the rest is saved.
+     *
+     * @dataProvider hubs
+     */
+    public function testTheHubIsStoredOnlyWhenItIsAPlainWebAddress(string $typed, ?string $stored): void
+    {
+        $pages = $this->pages();
+
+        $pages->saveHome(self::posted('/admin/', ['hub' => $typed, 'title' => 'Still Saved']));
+
+        $this->assertSame('Still Saved', $this->site->saved['title']);
+        if ($stored === null) {
+            $this->assertArrayNotHasKey('hub', $this->site->saved, 'the stored hub is unchanged');
+            $this->assertCount(1, $this->messages->messages);
+            $this->assertSame('alert-danger', $this->messages->messages[0][1]);
+            $this->assertStringNotContainsString('evil', $this->messages->messages[0][0], 'what was typed is not repeated');
+        } else {
+            $this->assertSame($stored, $this->site->saved['hub']);
+            $this->assertSame([], $this->messages->messages);
+        }
+    }
+
+    /** @return array<string, array{string, ?int}> */
+    public static function pageSizes(): array
+    {
+        return [
+            'one' => ['1', 1], 'a hundred' => ['100', 100], 'ten' => [' 10 ', 10], 'left empty' => ['', 0],
+            'above the largest' => ['101', null], 'a huge number' => ['99999999999999999999', null], 'zero' => ['0', null],
+            'negative' => ['-5', null], 'text' => ['many', null], 'exponent' => ['1e9', null], 'decimal' => ['2.5', null],
+        ];
+    }
+
+    /**
+     * Catches: an items-per-page number that makes the home page load every post (a denial of service on the home page), or that is no number. Left
+     * empty it keeps what the site has, without a message; anything outside 1 to 100 keeps it and says so.
+     *
+     * @dataProvider pageSizes
+     */
+    public function testItemsPerPageIsFromOneToAHundred(string $typed, ?int $stored): void
+    {
+        $pages = $this->pages();
+
+        $pages->saveHome(self::posted('/admin/', ['items_per_page' => $typed]));
+
+        if ($stored === null) {
+            $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
+            $this->assertCount(1, $this->messages->messages);
+        } elseif ($stored === 0) {
+            $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
+            $this->assertSame([], $this->messages->messages);
+        } else {
+            $this->assertSame($stored, $this->site->saved['items_per_page']);
+            $this->assertSame([], $this->messages->messages);
+        }
+    }
+
     // Catches: a field sent as an array (`title[]=x`) being stored as an array, or a page size of `[]` being read as one
     public function testAFieldSentAsAnArrayIsAnEmptyField(): void
     {
@@ -293,6 +407,8 @@ final class FakeAdministration implements SiteAdministration
 
     public bool $packaged = true;
 
+    public string $addedToTheReport = "(a plugin's lines)";
+
     /** @var array<mixed> */
     public array $statistics = [];
 
@@ -387,7 +503,7 @@ final class FakeAdministration implements SiteAdministration
 
     public function filterDiagnosticsReport(string $report): string
     {
-        return $report . "(a plugin's lines)";
+        return $report . $this->addedToTheReport;
     }
 
     public bool $mayBePrivate = true;

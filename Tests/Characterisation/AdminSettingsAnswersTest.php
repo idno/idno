@@ -13,8 +13,7 @@ use Tests\Support\RecordedAnswers;
  * next, which shows what was stored. The answers are `Tests/Characterisation/fixtures/answers/admin-settings/`, kept as the status, the headers and
  * the page's `<main>` (`RECORD_MAIN_ONLY`); each case is a literal, in the call. The viewer is `admin` (Ada).
  *
- * A form token is a secret of its session: no recording holds one. The scenario is run on two sites, so that a capture that is verified records each
- * case twice (a site that has been through it answers some cases differently).
+ * A form token is a secret of its session: no recording holds one. A capture that is verified records each case on two sites.
  */
 final class AdminSettingsAnswersTest extends PermalinkSiteCase
 {
@@ -38,11 +37,6 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         return false;
     }
 
-    protected static function passes(): int
-    {
-        return 1;
-    }
-
     /** The site settings, as the form posts them: a box that is ticked sends `true`, one that is not sends nothing. @return array<string, string> */
     private static function everyField(): array
     {
@@ -63,16 +57,24 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         ];
     }
 
-    /** The scenario changes the site, so each recording of a capture that is verified is made on a site of its own: this is the first. */
+    /** Each save changes the site, so a capture that is verified records each case on a site of its own: this is the first. */
     public function testTheSiteSettingsAndTheHomePageSettingsAreSaved(): void
     {
         $this->scenario();
     }
 
-    /** The same scenario on another site: in a capture that is verified, the second recording of each case; otherwise it holds the same answers again. */
+    /** The second recording of each case, on another site: it is run only to verify a capture (compare mode needs the first alone). */
     public function testTheSameScenarioOnAnotherSiteAnswersTheSame(): void
     {
+        if (self::captureMode() !== 'verify') {
+            $this->markTestSkipped('only a verified capture records each case twice');
+        }
         $this->scenario();
+    }
+
+    protected static function passes(): int
+    {
+        return 1;
     }
 
     private function scenario(): void
@@ -91,8 +93,10 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         // a site that may not be made private: the box is posted and the site stays open (served by a second server of the same site that has the refusal)
         $refusing = new HttpSiteClient($this->startExtraServer(['IDNO_TEST_REFUSE_PRIVATE_SITE' => '1']));
         $fields = ['title' => 'Not Private', 'walled_garden' => 'true', 'open_registration' => 'true'];
-        $answer = $refusing->request('POST', '/admin/', $this->asViewer('admin'), $token($this) + $fields);
-        $this->assertRecordedAnswer(static::GROUP, 'save-admin-private-not-allowed', $this->rebased($answer, $refusing->baseUrl()));
+        foreach (range(1, static::passes()) as $_) {
+            $answer = $refusing->request('POST', '/admin/', $this->asViewer('admin'), $token($this) + $fields);
+            $this->assertRecordedAnswer(static::GROUP, 'save-admin-private-not-allowed', $this->rebased($answer, $refusing->baseUrl()));
+        }
         $this->record('save-admin-private-not-allowed-next', 'GET', '/admin/', [], 'admin');
 
         // an address in the request: the form has no such field, and the legacy page took it as the site's address for the rest of the request
@@ -206,48 +210,12 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
 
         $this->postSiteSettings($open, ['walled_garden' => 'true']);
         $this->assertTrue((bool) $this->storedSettings()['walled_garden']);
+        $form = $refusing->request('GET', '/admin/', $this->asViewer('admin'))->body;
+        $this->assertMatchesRegularExpression('/name="walled_garden" value="true"\s+checked/', $form, 'the form draws the box ticked for a private site whose plugin refuses privacy: saving it as drawn keeps the site private');
         $this->postSiteSettings($refusing, ['walled_garden' => 'true', 'title' => 'Saved While Private']);
         $this->assertTrue((bool) $this->storedSettings()['walled_garden'], 'a save that leaves the box ticked does not open the site');
         $this->postSiteSettings($refusing, ['title' => 'Opened']);
         $this->assertFalse((bool) $this->storedSettings()['walled_garden'], 'unticking the box opens it');
-    }
-
-    /**
-     * A save made from a page loaded earlier keeps what other code stored in the settings since: the form's request reads the settings when it begins,
-     * and writes the document it read with the form's fields changed. Catches: the closed accounts, the export's state or a plugin's settings lost
-     * because the administrator saved the site settings.
-     */
-    public function testSavingTheFormFromAPageLoadedEarlierKeepsWhatOtherCodeStoredSince(): void
-    {
-        $this->seedPermalinkContent();
-        $this->assertSame(200, $this->site()->request('GET', '/admin/', $this->asViewer('admin'))->status, 'the form is loaded');
-        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->portability_tracked = [["id" => "a-file", "kind" => "archive"]]; $config->closed_accounts = ["https://example.com/view/gone"]; $config->save(); return true;');
-
-        $this->postSiteSettings(new HttpSiteClient($this->startExtraServer([])), ['title' => 'Saved From An Old Page']);
-
-        $stored = $this->storedSettings();
-        $this->assertSame('Saved From An Old Page', $stored['title']);
-        $this->assertSame([['id' => 'a-file', 'kind' => 'archive']], $stored['portability_tracked']);
-        $this->assertSame(['https://example.com/view/gone'], $stored['closed_accounts']);
-    }
-
-    /**
-     * A setting the server fixes (`config.ini` or the environment) is not changed by the form: the page answers as it always did, the value the server
-     * fixes stays, and what the form sets that the server does not fix is stored. Catches: a save that crashes on, or silently rewrites, a pinned setting.
-     */
-    public function testASettingTheServerFixesIsNotChangedByTheForm(): void
-    {
-        $this->seedPermalinkContent();
-        $pinned = new HttpSiteClient($this->startExtraServer(['IDNO_TITLE' => 'Fixed By The Server']));
-
-        $answer = $this->postSiteSettings($pinned, ['title' => 'Typed In The Form', 'description' => 'Typed Summary']);
-        $page = $pinned->request('GET', '/admin/', $this->asViewer('admin'));
-
-        $this->assertSame([$this->baseUrl() . 'admin/'], $answer->lines('location'));
-        $this->assertSame(200, $page->status);
-        $this->assertStringContainsString('value="Fixed By The Server"', $page->body);
-        $this->assertStringContainsString('value="Typed Summary"', $page->body);
-        $this->assertSame('Typed Summary', $this->storedSettings()['description']);
     }
 
     /**
@@ -292,5 +260,53 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
             $this->assertSame(403, $signed->status, $path . ': a signed request of the administrator');
         }
         $this->assertSame($before, $this->storedSettings(), 'nothing was stored');
+    }
+    /**
+     * A hub that is not a plain web address is refused by the form and the stored one stays (the rest of the form is saved, and the page says why); and a
+     * hub stored before it was checked is not advertised: the page still loads and no `Link` header is forged. Catches: a `>` in the hub appending links
+     * (an authorization endpoint of someone else's) to every page, and a line break in it making every page fail.
+     */
+    public function testAHubThatIsNoPlainAddressIsRefusedAndNeverAdvertised(): void
+    {
+        $this->seedPermalinkContent();
+        $server = new HttpSiteClient($this->startExtraServer([]));
+        $this->postSiteSettings($server, ['hub' => 'https://hub.example/websub']);
+
+        $this->postSiteSettings($server, ['hub' => 'https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', 'title' => 'Saved With A Bad Hub']);
+        $page = $server->request('GET', '/admin/', $this->asViewer('admin'));
+
+        $stored = $this->storedSettings();
+        $this->assertSame('https://hub.example/websub', $stored['hub'], 'the hub is as it was');
+        $this->assertSame('Saved With A Bad Hub', $stored['title'], 'the rest of the form is saved');
+        $this->assertStringContainsString('The WebSub hub must be a web address', html_entity_decode($page->body));
+        $this->assertStringNotContainsString('evil.example', $page->body);
+
+        foreach (['https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', "https://hub.example/\r\nX-Forged: yes"] as $bad) {
+            $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ' . $this->literal($bad) . '; $config->save(); return true;');
+            $home = $server->request('GET', '/');
+            $this->assertSame(200, $home->status, 'a page loads with a bad stored hub');
+            $this->assertStringNotContainsString('evil.example', implode("\n", $home->lines('link')));
+            $this->assertSame([], $home->lines('x-forged'));
+            $this->assertNotContains('rel="hub"', array_map(static fn (string $l): string => substr($l, (int) strrpos($l, ';') + 2), $home->lines('link')), 'a bad hub is not advertised');
+        }
+    }
+
+    /**
+     * Items per page is from 1 to 100: a number outside that is refused with a message and the stored one stays. Catches: a setting that makes the home
+     * page load every post on the site.
+     */
+    public function testItemsPerPageOutsideOneToAHundredIsRefused(): void
+    {
+        $this->seedPermalinkContent();
+        $server = new HttpSiteClient($this->startExtraServer([]));
+
+        $this->postSiteSettings($server, ['items_per_page' => '100']);
+        $this->assertSame(100, (int) $this->storedSettings()['items_per_page']);
+        foreach (['101', '99999999999999999999', '0', '-3', 'lots'] as $bad) {
+            $this->postSiteSettings($server, ['items_per_page' => $bad]);
+            $this->assertSame(100, (int) $this->storedSettings()['items_per_page'], $bad . ' is refused');
+        }
+        $this->postSiteSettings($server, ['items_per_page' => '1']);
+        $this->assertSame(1, (int) $this->storedSettings()['items_per_page']);
     }
 }

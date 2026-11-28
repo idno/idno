@@ -204,4 +204,62 @@ final class SettingsRedactorTest extends TestCase
             $this->assertSame($value, SettingsRedactor::withoutUserInfo($value));
         }
     }
+    /**
+     * Catches: a token or code that travels in an address (a reset link's `code`, an `access_token`) printed by the diagnostics report in the server's
+     * query string, request address or referrer, or in a setting whose name says nothing (`SENTRY_URL`).
+     */
+    public function testATokenCarriedInAnAddressOrAQueryStringIsRemoved(): void
+    {
+        $shown = SettingsRedactor::redact([
+            'QUERY_STRING' => 'a=1&access_token=seed-token-1&code=seed-code-2',
+            'REDIRECT_QUERY_STRING' => 'key=seed-key-3',
+            'REQUEST_URI' => '/admin/diagnostics/?sig=seed-sig-4&x=1',
+            'HTTP_REFERER' => 'https://site.example/reset?code=seed-code-5&__bTk=seed-form-6',
+            'SENTRY_URL' => 'https://sentry.example/ingest?token=seed-token-7',
+            'nested' => ['callback' => '/cb?signature=seed-sig-8'],
+            'PATH_INFO' => '/admin/diagnostics/',
+        ]);
+
+        $text = json_encode($shown);
+        foreach (['seed-token-1', 'seed-code-2', 'seed-key-3', 'seed-sig-4', 'seed-code-5', 'seed-form-6', 'seed-token-7', 'seed-sig-8'] as $seed) {
+            $this->assertStringNotContainsString($seed, $text, $seed);
+        }
+        $this->assertSame('a=1&access_token=[redacted]&code=[redacted]', $shown['QUERY_STRING'], 'what is no secret is kept');
+        $this->assertSame('/admin/diagnostics/?sig=[redacted]&x=1', $shown['REQUEST_URI']);
+        $this->assertSame('/admin/diagnostics/', $shown['PATH_INFO']);
+    }
+
+    /** Catches: a `KEY=value` string in a list (the environment as `argv`, a list of settings) printed whole when its key names a secret. */
+    public function testAKeyValueStringInAListIsRedactedByItsKey(): void
+    {
+        $shown = SettingsRedactor::redact(['argv' => ['run', 'API_TOKEN=seed-list-1', 'MODE=fast', 'smtp_password = seed-list-2']]);
+
+        $this->assertSame(['run', 'API_TOKEN=' . SettingsRedactor::MARKER, 'MODE=fast', 'smtp_password = ' . SettingsRedactor::MARKER], $shown['argv']);
+    }
+
+    /** Catches: an object nested in a setting printing its properties, which hold what the redactor never looked at. */
+    public function testAnObjectInASettingIsReducedToItsClass(): void
+    {
+        $object = new class {
+            public string $note = 'seed-object-1';
+        };
+
+        $shown = SettingsRedactor::redact(['client' => $object, 'inner' => ['again' => $object]]);
+
+        $this->assertStringNotContainsString('seed-object-1', json_encode($shown));
+        $this->assertStringContainsString('class@anonymous', (string) $shown['client']);
+    }
+
+    /**
+     * Catches: text a plugin adds to a report repeating a secret the report itself had redacted (the listener reads the configuration too): every known
+     * secret value is taken out of it, wherever it stands.
+     */
+    public function testKnownSecretValuesAreRemovedFromText(): void
+    {
+        $values = SettingsRedactor::secretValues(['smtp_password' => 'seed-text-secret-1', 'nested' => ['site_secret' => 'seed-text-secret-2', 'title' => 'A site'], 'short' => ['pw' => 'ab'], 'HTTP_AUTHORIZATION' => 'Bearer seed-text-secret-3']);
+
+        $scrubbed = SettingsRedactor::withoutValues("plugin: seed-text-secret-1 and seed-text-secret-2, A site, Bearer seed-text-secret-3, ab", $values);
+
+        $this->assertSame('plugin: ' . SettingsRedactor::MARKER . ' and ' . SettingsRedactor::MARKER . ', A site, ' . SettingsRedactor::MARKER . ', ab', $scrubbed, 'a value too short to tell from text is left');
+    }
 }

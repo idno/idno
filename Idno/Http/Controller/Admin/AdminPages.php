@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller\Admin;
 
+use Idno\Core\UrlValidator;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
@@ -26,6 +27,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AdminPages
 {
+    /** The most posts a page may be set to list: a page that lists more is a denial of service on the home page. */
+    public const MAX_ITEMS_PER_PAGE = 100;
+
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteAdministration $site,
@@ -48,7 +52,8 @@ final class AdminPages
 
     /**
      * Saves the site settings and returns to the form. Only what the form sends changes: a name or summary left empty keeps what the site has, a box that
-     * is not ticked turns its setting off, and a number of items that is not above zero is ignored. The site is made private only where the site may be
+     * is not ticked turns its setting off, a hub that is not a plain web address and a number of items outside 1 to 100 are refused with a message and the stored
+     * value stays. The site is made private only where the site may be
      * (a setting that is already on can stay on or be turned off, never be turned on); a site that is private and may not be made so is not opened by a
      * save that leaves the box ticked.
      */
@@ -65,9 +70,18 @@ final class AdminPages
         if ($form->description !== '') {
             $settings['description'] = $form->description;
         }
-        $settings['hub'] = $form->hub;
-        if ($form->itemsPerPage > 0) {
-            $settings['items_per_page'] = $form->itemsPerPage;
+        $hub = trim($form->hub);
+        if ($hub === '' || UrlValidator::hubUrl($hub) !== '') {
+            $settings['hub'] = $hub;
+        } else {
+            $this->messages->addError($this->translation->translate('The WebSub hub must be a web address that starts with http:// or https://, and was not saved.'));
+        }
+        if ($form->itemsPerPage !== '') {
+            if (preg_match('/\A[0-9]{1,3}\z/', $form->itemsPerPage) === 1 && (int) $form->itemsPerPage >= 1 && (int) $form->itemsPerPage <= self::MAX_ITEMS_PER_PAGE) {
+                $settings['items_per_page'] = (int) $form->itemsPerPage;
+            } else {
+                $this->messages->addError($this->translation->translate('Items per page must be a number from 1 to 100, and was not saved.'));
+            }
         }
         $settings['open_registration'] = $form->openRegistration;
         $settings['walled_garden'] = $private;
@@ -214,16 +228,21 @@ final class AdminPages
         }
 
         $configuration = $this->site->configurationForDiagnosticsReport();
+        $session = $this->site->sessionForDiagnosticsReport();
+        $server = $page->request()->server->all();
         $shown = [
             'config' => SettingsRedactor::redact($configuration['config']),
             'ini_config' => SettingsRedactor::redact($configuration['ini_config']),
         ];
         $report .= "\nRunning config:\n---------------\n" . json_encode($shown, JSON_PRETTY_PRINT) . "\n\n";
         // Both dumps hold secrets (the database password among the server's variables, a session's own keys): the same rule marks them
-        $report .= "\$_SESSION:\n----------\n" . json_encode(SettingsRedactor::redact($this->site->sessionForDiagnosticsReport()), JSON_PRETTY_PRINT) . "\n\n";
-        $report .= "\$_SERVER:\n---------\n" . json_encode(SettingsRedactor::redact($page->request()->server->all()), JSON_PRETTY_PRINT) . "\n\n";
+        $report .= "\$_SESSION:\n----------\n" . json_encode(SettingsRedactor::redact($session), JSON_PRETTY_PRINT) . "\n\n";
+        $report .= "\$_SERVER:\n---------\n" . json_encode(SettingsRedactor::redact($server), JSON_PRETTY_PRINT) . "\n\n";
 
-        // Plugins and subsystems add their own data to the report
-        return new Response($this->site->filterDiagnosticsReport($report), 200, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Content-Type-Options' => 'nosniff']);
+        // Plugins and subsystems add their own data to the report, and what they add is no more trusted than the rest: a plugin that reads the configuration may print a secret, so every value the report knows to
+        // be one is taken out of the text as it is finished
+        $secrets = SettingsRedactor::secretValues([$configuration['config'], $configuration['ini_config'], $session, $server]);
+
+        return new Response(SettingsRedactor::withoutValues($this->site->filterDiagnosticsReport($report), $secrets), 200, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

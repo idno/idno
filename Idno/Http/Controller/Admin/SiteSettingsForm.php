@@ -25,7 +25,7 @@ final class SiteSettingsForm
         public readonly bool $indiewebReference,
         public readonly bool $userAvatarFavicons,
         public readonly bool $singleUser,
-        public readonly int $itemsPerPage,
+        public readonly string $itemsPerPage,
     )
     {
     }
@@ -47,7 +47,7 @@ final class SiteSettingsForm
             indiewebReference: $ticked('indieweb_reference'),
             userAvatarFavicons: $ticked('user_avatar_favicons'),
             singleUser: $ticked('single_user'),
-            itemsPerPage: (int) $page->text('items_per_page'),
+            itemsPerPage: trim($page->text('items_per_page')),
         );
     }
 }

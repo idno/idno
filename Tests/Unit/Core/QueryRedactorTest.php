@@ -37,11 +37,17 @@ final class QueryRedactorTest extends TestCase
             'an unclosed bracket makes another name' => ['access_token[=abc', 'access_token[=abc'],
             'brackets and more name' => ['access[]token=abc', 'access[]token=abc'],
             'an index and more name' => ['access_token[a]x=abc', 'access_token[a]x=[redacted]'],
+            'a reset code' => ['code=123456&a=1', 'code=[redacted]&a=1'],
+            'a token' => ['a=1&token=abc', 'a=1&token=[redacted]'],
+            'a key' => ['key=abc&b=2', 'key=[redacted]&b=2'],
+            'a signature, by either name' => ['sig=abc&Signature=def', 'sig=[redacted]&Signature=[redacted]'],
+            'the form token' => ['__bTk=0123abc&x=y', '__bTk=[redacted]&x=y'],
+            'names that only start like one' => ['codes=1&tokens=2&keyboard=3&signed=4', 'codes=1&tokens=2&keyboard=3&signed=4'],
         ];
     }
 
     /**
-     * What PHP itself reads as the `access_token` parameter decides, never this class's own idea of it: every
+     * What PHP itself reads as a parameter named like a credential (`QueryRedactor::NAMES`) decides, never this class's own idea of it: every
      * query in the table above is run through parse_str(), and the value is redacted exactly when PHP found a
      * parameter named access_token (in any letter case) in it.
      *
@@ -58,7 +64,7 @@ final class QueryRedactorTest extends TestCase
             parse_str($pair, $parsed);
             $phpReadsIt = false;
             foreach (array_keys($parsed) as $name) {
-                $phpReadsIt = $phpReadsIt || strtolower((string) $name) === 'access_token';
+                $phpReadsIt = $phpReadsIt || in_array(strtolower((string) $name), QueryRedactor::NAMES, true);
             }
             $this->assertSame($phpReadsIt, str_ends_with($redacted[$i], '=' . QueryRedactor::REPLACEMENT), $pair);
         }

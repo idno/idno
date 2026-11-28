@@ -78,9 +78,11 @@ namespace Idno\Core {
             Idno::site()->events()->addListener(
                 'page/head', function (Event $event) {
 
-                    if (!empty(site()->config()->hub)) {
+                    // A hub stored before the settings checked it may hold what a header cannot: it is not advertised
+                    $hub = \Idno\Core\UrlValidator::hubUrl(site()->config()->hub);
+                    if ($hub !== '') {
                         $eventdata = $event->data();
-                        header('Link: <' . site()->config()->hub . '>; rel="hub"', false);
+                        header('Link: <' . $hub . '>; rel="hub"', false);
                         $self = site()->template()->getCurrentURL();
                         // The WebSub callback is asked with a challenge in its query, which is answered once and is no part of the page's address
                         $page = Idno::site()->currentPage();
@@ -343,7 +345,7 @@ namespace Idno\Core {
                 return false;
             }
 
-            if ($hub = Idno::site()->config()->hub) {
+            if ($hub = UrlValidator::hubUrl(Idno::site()->config()->hub)) {
 
                 $base   = Idno::site()->config()->getDisplayURL();
                 $feeds  = array();

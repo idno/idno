@@ -184,10 +184,10 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches: the site settings being set in another order than the listeners of `admin/home/save` expect, those listeners not being heard before the
-     * document is stored (or being given the posted address), and the settings not being stored.
+     * Catches: the listeners of `admin/home/save` not seeing the settings the form set (or being given data), and what they set not being stored with
+     * the rest.
      */
-    public function testSavingTheSiteSettingsSetsThemInOrderRunsTheListenersThenStoresThem(): void
+    public function testTheListenersOfTheSaveSeeTheFormsSettingsAndWhatTheySetIsStored(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'
         $seen = [];

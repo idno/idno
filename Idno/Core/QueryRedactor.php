@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Idno\Core;
 
 /**
- * Takes the value of the `access_token` parameter out of a request's query string or address before it is written
- * into an error report (PHP's error log, the administrator's error mail, a debug page): a token given in the query
- * is a credential. The name is matched as PHP reads it (URL-decoded, cut at a NUL byte, `.`, space and `+` read as `_`, `[` handled as PHP does, in any letter case,
+ * Takes the value of the parameters that carry a credential (`NAMES`: `access_token`, and the names a code, a token, a key or a signature travels under in
+ * this site's own addresses) out of a request's query string or address before it is written into a report (PHP's error log, the administrator's error
+ * mail, a debug page, the diagnostics report): a token given in the query is a credential. The name is matched as PHP reads it (URL-decoded, cut at a NUL byte, `.`, space and `+` read as `_`, `[` handled as PHP does, in any letter case,
  * `access_token[]` included) and written back as it was sent. Pure, and loadable on its own: the fatal-error page calls it.
  */
 final class QueryRedactor
 {
     public const REPLACEMENT = '[redacted]';
+
+    /** The parameter names whose values are credentials, in lower case (a name is compared in any letter case). */
+    public const NAMES = ['access_token', 'code', 'token', 'key', 'sig', 'signature', '__btk'];
 
     /**
      * A query string (`a=1&access_token=x`).
@@ -37,7 +40,7 @@ final class QueryRedactor
     }
 
     /**
-     * Whether PHP would read the parameter name as `access_token`, as php_register_variable_ex() builds the name: the
+     * Whether PHP would read the parameter name as one of `NAMES` (`access_token`, `code`, ...), as php_register_variable_ex() builds the name: the
      * name URL-decoded once (`+` is a space) and cut at the first NUL byte, leading spaces stripped, `.` and space before
      * the first `[` turned into `_`; then at that `[`, when a `]` follows it anywhere the name is what came before it
      * (the array form), and when none does the `[` becomes `_` and the rest is kept as it is. Compared in any letter
@@ -53,13 +56,13 @@ final class QueryRedactor
         $name = ltrim($name, ' ');
         $bracket = strpos($name, '[');
         if ($bracket === false) {
-            return strtolower(strtr($name, '. ', '__')) === 'access_token';
+            return in_array(strtolower(strtr($name, '. ', '__')), self::NAMES, true);
         }
         $head = strtr(substr($name, 0, $bracket), '. ', '__');
         $rest = substr($name, $bracket + 1);
         $name = str_contains($rest, ']') ? $head : $head . '_' . $rest;
 
-        return strtolower($name) === 'access_token';
+        return in_array(strtolower($name), self::NAMES, true);
     }
 
     /**

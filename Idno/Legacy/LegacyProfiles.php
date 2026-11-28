@@ -51,7 +51,7 @@ final class LegacyProfiles implements Profiles
     {
         $criteria = ['owner' => $user->getUUID(), 'publish_status' => 'published'];
         $count = Entity::countFromX($types, $criteria);
-        $items = Entity::getFromX($types, $criteria, [], Idno::site()->config()->items_per_page, $offset);
+        $items = Entity::getFromX($types, $criteria, [], Idno::site()->config()->getItemsPerPage(), $offset);
 
         return ['items' => $items, 'count' => (int) $count];
     }

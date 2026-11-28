@@ -457,7 +457,7 @@ namespace Idno\Core {
                 $vars = [];
             }
             if ($items_per_page == null) {
-                $items_per_page = \Idno\Core\Idno::site()->config()->items_per_page;
+                $items_per_page = \Idno\Core\Idno::site()->config()->getItemsPerPage();
             }
             $page   = \Idno\Core\Idno::site()->currentPage();
             $offset = (int)$page->getInput('offset');

@@ -44,6 +44,21 @@ final class SettingsPagesGateAdminController
     public function open(): void
     {
     }
+
+    #[IsGranted('ROLE_ADMIN', methods: ['POST'])]
+    public function onlyForPost(): void
+    {
+    }
+
+    #[IsGranted('ROLE_ADMIN', statusCode: 403)]
+    public function withAStatusCode(): void
+    {
+    }
+
+    #[IsGranted('ROLE_ADMIN', message: 'No.', exceptionCode: 7)]
+    public function withAMessage(): void
+    {
+    }
 }
 
 #[SitePage('Fixture\GateAccount', accountPage: true)]
@@ -110,7 +125,11 @@ final class SettingsPagesGateTest extends TestCase
             $attributes = [...$attributes, ...$reflection->getMethod($method)->getAttributes(IsGranted::class, \ReflectionAttribute::IS_INSTANCEOF)];
         }
 
-        return array_values(array_filter(array_map(static fn (\ReflectionAttribute $a): mixed => $a->newInstance()->attribute, $attributes), 'is_string'));
+        // An `#[IsGranted]` that carries an option is no sufficient gate: `methods` leaves the other methods open, `statusCode` replaces the page's own 403 with
+        // Symfony's, and a subject, message or exception code are not what the pattern asks for
+        $plain = array_filter(array_map(static fn (\ReflectionAttribute $a): IsGranted => $a->newInstance(), $attributes), static fn (IsGranted $g): bool => $g->subject === null && $g->message === null && $g->statusCode === null && $g->exceptionCode === null && $g->methods === []);
+
+        return array_values(array_filter(array_map(static fn (IsGranted $g): mixed => $g->attribute, $plain), 'is_string'));
     }
 
     /** Whether the route is a test fixture's (`Tests\Fixtures\`: they prove the page lifecycle on addresses under `/account` and are no page of the site). */
@@ -144,7 +163,7 @@ final class SettingsPagesGateTest extends TestCase
                 continue;
             }
             if (!in_array('ROLE_ADMIN', self::gatesOf($route), true)) {
-                $found[] = $name . ' (' . $route->getPath() . '): an administration route that does not ask for an administrator';
+                $found[] = $name . ' (' . $route->getPath() . '): an administration route that does not ask for an administrator (an #[IsGranted] that carries options does not count)';
             }
         }
 
@@ -190,6 +209,23 @@ final class SettingsPagesGateTest extends TestCase
         $this->assertStringStartsWith('open_admin ', $found[0]);
         $this->assertStringStartsWith('member_admin ', $found[1]);
         $this->assertStringStartsWith('idno_search_users ', $found[2]);
+    }
+
+    // Catches: an admin action gated with an option (`methods:` leaves GET open, `statusCode:` replaces the page's own 403): it is not a sufficient gate
+    public function testAGateThatCarriesOptionsIsNotASufficientGate(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('plain_gate', self::route('/{lead}admin/a{slash}', SettingsPagesGateAdminController::class . '::guarded'));
+        $routes->add('post_only_gate', self::route('/{lead}admin/b{slash}', SettingsPagesGateAdminController::class . '::onlyForPost'));
+        $routes->add('status_code_gate', self::route('/{lead}admin/c{slash}', SettingsPagesGateAdminController::class . '::withAStatusCode'));
+        $routes->add('message_gate', self::route('/{lead}admin/d{slash}', SettingsPagesGateAdminController::class . '::withAMessage'));
+
+        $found = self::ungatedAdminPages($routes);
+
+        $this->assertCount(3, $found, implode("\n", $found));
+        foreach (['post_only_gate', 'status_code_gate', 'message_gate'] as $i => $name) {
+            $this->assertStringStartsWith($name . ' ', $found[$i]);
+        }
     }
 
     // Catches: a plain controller written "the new way" under /admin with no gate: it is served to anyone, and only a site page was looked at

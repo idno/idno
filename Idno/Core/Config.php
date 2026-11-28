@@ -712,6 +712,23 @@ namespace Idno\Core {
         }
 
         /**
+         * The most posts a page lists at once: a larger `items_per_page` (a setting stored before it was limited) is read as this.
+         */
+        const MAX_ITEMS_PER_PAGE = 100;
+
+        /**
+         * How many posts a page lists: the `items_per_page` setting, from 1 to MAX_ITEMS_PER_PAGE (a setting that is no number above zero is the default, 10).
+         *
+         * @return int
+         */
+        function getItemsPerPage()
+        {
+            $items = (int)$this->items_per_page;
+
+            return $items < 1 ? 10 : min($items, self::MAX_ITEMS_PER_PAGE);
+        }
+
+        /**
          * Attempt to get a temporary folder suitable for writing in.
          *
          * @return string

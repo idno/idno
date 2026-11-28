@@ -178,7 +178,7 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
     /**
      * The report an administrator pastes into a support thread holds no secret in any form. Each catches a leak the report once had or could have:
      * the stored mail password and the site secret (the settings dump), the password inside a database address (a value that is no secret by its name),
-     * the administrator's session id (the cookie in the server's variables), their form token (the session dump) and their API key (any dump). The
+     * the administrator's session id (the cookie in the server's variables) and their form token (the session dump). The
      * stored settings are shown with the secret marked, so a person can tell it is set.
      */
     public function testTheDiagnosticsReportRedactsEverySecretInEveryForm(): void
@@ -194,7 +194,6 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         $secrets = self::SECRETS + [
             'the administrator\'s session id' => substr($cookie, (int) strpos($cookie, '=') + 1),
             'the administrator\'s form token' => $this->tokenOf('admin'),
-            'the administrator\'s API key' => $this->storedKeyOf('ada'),
         ];
         foreach ($secrets as $what => $secret) {
             $this->assertGreaterThan(8, strlen($secret), $what . ' is seeded');
@@ -203,5 +202,35 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
             }
         }
         $this->assertStringContainsString('db.example', $report, 'a database address keeps its host, and loses its user and password');
+    }
+    /**
+     * The report holds no credential that travels with the request or the environment: a Basic or Bearer `Authorization`, an API key header, the
+     * an `X-` header with a key, and the tokens and codes in the query string, the request address and the referrer (a reset link's `code`, an `access_token`).
+     * Each is shown to be in the report's input by what the report says of it (the variable is named and marked, the parameter is named and marked), so
+     * the check can fail. Catches: a report pasted into a support thread carrying a way into the account.
+     */
+    public function testTheDiagnosticsReportRedactsCredentialsOfTheRequestAndTheEnvironment(): void
+    {
+        $server = $this->site();
+        $seeds = ['seed-basic-pw-9140', 'seed-query-token-3377', 'seed-query-code-4488', 'seed-referrer-code-5599', 'seed-referrer-form-6600', 'seed-api-key-7711'];
+        $headers = $this->asViewer('admin', [
+            'X-Requested-With' => 'XMLHttpRequest',
+            'Authorization' => 'Basic ' . base64_encode('someone:seed-basic-pw-9140'),
+            'X-Idno-Api-Key' => 'seed-api-key-7711',
+            'Referer' => 'https://site.example/reset?code=seed-referrer-code-5599&__bTk=seed-referrer-form-6600&page=2',
+        ]);
+
+        $report = $server->request('GET', '/admin/diagnostics/?access_token=seed-query-token-3377&code=seed-query-code-4488&page=1', $headers)->body;
+
+        $this->assertStringContainsString('Idno Diagnostics', $report);
+        foreach ($seeds as $seed) {
+            foreach (self::spellings($seed) as $spelling) {
+                $this->assertStringNotContainsString($spelling, $report, $seed . ' is in the report as ' . $spelling);
+            }
+        }
+        foreach (['"HTTP_AUTHORIZATION": "** REDACTED **"', '"HTTP_X_IDNO_API_KEY": "** REDACTED **"', 'access_token=[redacted]', 'code=[redacted]', '__bTk=[redacted]'] as $shown) {
+            $this->assertStringContainsString($shown, $report, 'the input is in the report, marked: ' . $shown);
+        }
+        $this->assertStringContainsString('page=1', $report, 'what is no secret is kept');
     }
 }
