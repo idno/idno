@@ -53,8 +53,8 @@ namespace Tests\Core {
         private function makePlugin(string $name): void
         {
             mkdir($this->folder . '/IdnoPlugins/' . $name, 0777, true);
-            file_put_contents($this->folder . '/IdnoPlugins/' . $name . '/Main.php',
-                "<?php\nnamespace IdnoPlugins\\{$name} { class Main extends \\Idno\\Common\\Plugin {} }\n");
+            $code = "<?php\nnamespace IdnoPlugins\\{$name} { class Main extends \\Idno\\Common\\Plugin {} }\n";
+            file_put_contents($this->folder . '/IdnoPlugins/' . $name . '/Main.php', $code);
         }
 
         private function setBootPath(): void
