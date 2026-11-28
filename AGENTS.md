@@ -1497,6 +1497,17 @@ lower case) in `registerTranslations()`.
   diagnostics report (`Idno\Pages\Admin\Diagnostics::report()`) is the one place that prints
   them. It prints the session through `redactSecrets()` too: a plugin may keep a key there
   while a member connects an account. `Tests/Pages/Admin/DiagnosticsReportTest.php` checks this.
+- The webmention endpoint (`Idno\Pages\Webmentions\Endpoint`) checks in this order, and a refusal is a 400 whose body
+  is JSON (`Content-Type: application/json`, `X-Content-Type-Options: nosniff`, written with the `JSON_HEX_*`
+  flags, because it repeats what the sender wrote): `source` and `target` are text, non-empty, different, at most
+  2048 bytes and without white space or control characters (`unknown_error`); the target is on the site's own host
+  (compared exactly, ignoring case; no user information; an explicit port must be the site's) and its page
+  answers `Page::takesWebmentions()` (`target_not_found`); a page of the site is not its own source
+  (`target_not_supported`); only then `UrlValidator::isSafeUrl()` (`source_not_allowed`) and the fetch. A page takes
+  mentions when it overrides `webmentionContent()`; one that stands for something that may not exist (a post,
+  a member) overrides `takesWebmentions()` to check that it does and that a visitor may read it. The request is a
+  visitor's whatever cookie it carries (`Session::actAsVisitor()`, in memory only: the stored session is left
+  alone). `Tests/Pages/Webmentions/EndpointRefusalTest.php` checks this over HTTP.
 - Annotations (replies, likes, shares, mentions and RSVPs, most of which arrive as
   webmentions): `Entity::addAnnotation()` keeps the owner's address, the owner's image and
   the annotation's address only when `UrlValidator::httpUrl()` accepts them, and stores an

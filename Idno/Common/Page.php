@@ -919,6 +919,21 @@ namespace Idno\Common {
         }
 
         /**
+         * Whether this page, as routed for the address it was found for (see $arguments), is
+         * one a webmention can be received for. The webmention endpoint asks before it fetches
+         * the source, so a mention of an address that names nothing costs no request. By
+         * default a page takes mentions when it overrides webmentionContent(); a page that
+         * stands for something that may not exist (a post, a member) also checks that it does.
+         * To be extended by developers.
+         *
+         * @return bool
+         */
+        function takesWebmentions(): bool
+        {
+            return (new \ReflectionMethod($this, 'webmentionContent'))->getDeclaringClass()->getName() !== self::class;
+        }
+
+        /**
          * Page handler for when a resource has disappeared.
          */
         function goneContent()
