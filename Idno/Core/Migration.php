@@ -554,12 +554,10 @@ namespace Idno\Core {
                                 }
                                 foreach ($item['wp:comment'] as $comment_obj) {
                                     $comment = (array) $comment_obj;
-                                    if ($object->addAnnotation(
+                                    // addAnnotation() saves the post
+                                    $object->addAnnotation(
                                         'reply', $comment['comment_author'], $comment['comment_author_url'], '', $comment['comment_content'], null, strtotime($comment['comment_date_gmt']), null, [], false
-                                    )
-                                    ) {
-                                        $object->save();
-                                    }
+                                    );
                                 }
                             }
                         }

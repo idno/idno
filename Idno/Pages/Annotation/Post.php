@@ -47,7 +47,7 @@ namespace Idno\Pages\Annotation {
                         foreach ($like_annotations as $like) {
                             if ($like['owner_url'] == \Idno\Core\Idno::site()->session()->currentUser()->getURL()) {
                                 $object->removeAnnotation($like['permalink']);
-                                $object->save();
+                                $object->saveAnnotations();
                                 $has_liked = true;
                             }
                         }
@@ -55,9 +55,8 @@ namespace Idno\Pages\Annotation {
                 }
 
                 if (!$has_liked) {
-                    if ($object->addAnnotation($type, $user->getTitle(), $user->getURL(), $user->getIcon(), $body)) {
-                        $object->save();
-                    }
+                    // addAnnotation() saves the post, once
+                    $object->addAnnotation($type, $user->getTitle(), $user->getURL(), $user->getIcon(), $body);
                 }
 
                 if ($this->xhr) {

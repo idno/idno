@@ -128,6 +128,9 @@ class Main extends Plugin
             $eventdata = $event->data();
             $object = $eventdata['object'];
 
+            // A like, a reply or a webmention changes nothing the activity carries
+            if (!empty($eventdata['annotations_only'])) return;
+
             if ($object instanceof User) return;
             if ($object instanceof ActivityPubFollower) return;
             if ($object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;

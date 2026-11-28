@@ -223,6 +223,13 @@ service sends for a member who signed up there themselves still arrive as ordina
 
 ### Federation flow
 
+An annotation-only change (a member's like or reply, a webmention received, an annotation deleted) is saved
+once with `Entity::saveAnnotations()`, never `save()`: the `updated` event it fires has `annotations_only` set,
+and the listeners that tell other servers about a post's content (ActivityPub's `Update`, Atmosphere's sync)
+return early on it; other listeners still run. `addAnnotation()` saves for its caller (`$persist` false lets a
+caller set several and save once), so its callers don't save again. `addWebmentions()` saves nothing when what the
+source says is what is stored. `IdnoPlugins/ActivityPub/Tests/AnnotationFederationTest.php` checks this.
+
 1. **Outgoing**: When an entity is saved/updated/deleted, `Main.php` hooks build
    the activity via `ActivityBuilder` and call `Delivery::deliverToFollowers()`
    which enqueues signed POSTs to each follower's inbox.

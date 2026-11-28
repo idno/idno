@@ -103,7 +103,12 @@ class Main extends Plugin
             }
         };
         $events->addListener('saved', $saved);
-        $events->addListener('updated', $saved);
+        $events->addListener('updated', function (\Idno\Core\Event $event) use ($saved) {
+            // A like, a reply or a webmention changes nothing the record holds
+            if (empty($event->data()['annotations_only'])) {
+                $saved($event);
+            }
+        });
 
         // A post is being deleted: delete its record (via the queue)
         $events->addListener('delete', function (\Idno\Core\Event $event) {
