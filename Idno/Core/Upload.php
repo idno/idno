@@ -107,6 +107,14 @@ namespace Idno\Core {
         }
 
         /**
+         * What a script (a signed API request) is answered, with the status 413, when its body was thrown away whole.
+         */
+        public static function requestTooLargeJson(): string
+        {
+            return (string) json_encode(['error' => 'request_too_large', 'message' => static::requestTooLargeMessage()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        }
+
+        /**
          * What to tell a person whose request was thrown away whole.
          */
         public static function requestTooLargeMessage(): string

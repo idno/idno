@@ -403,17 +403,26 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
             \Idno\Core\Idno::site()->events()->triggerEvent('page/post', array('page_class' => get_called_class(), 'arguments' => $arguments));
 
-            // PHP threw the whole body away (post_max_size), form token included: say that, rather than "Invalid token.", and act on nothing
-            // (a signed API request is judged as it always was)
-            $too_large = !\Idno\Core\Idno::site()->session()->isAPIRequest() && \Idno\Core\Upload::requestWasTooLarge();
+            // PHP threw the whole body away (post_max_size), form token included: say that, rather than "Invalid token.", and act on nothing,
+            // for a signed API request too (it is answered 413 with JSON, a browser is sent back to its form with the message)
+            $too_large = \Idno\Core\Upload::requestWasTooLarge();
 
-            if (!$too_large && (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false))) {
-                $this->parseJSONPayload();
-                $return = $this->postContent();
-            } else if ($too_large) {
+            if ($too_large) {
 
                 \Idno\Core\Idno::site()->logging()->warning('A POST of ' . (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes was larger than post_max_size and was discarded by PHP.');
+                if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
+                    $this->setResponse(413);
+                    header('Content-Type: application/json');
+                    echo \Idno\Core\Upload::requestTooLargeJson();
+
+                    return;
+                }
                 \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Upload::requestTooLargeMessage());
+                // back to the form it came from (this site's address when the referrer names none, or another site)
+                $this->forward(\Idno\Http\RedirectTarget::sanitize((string) ($_SERVER['HTTP_REFERER'] ?? ''), \Idno\Core\Idno::site()->config()->getDisplayURL(), \Idno\Core\Idno::site()->config()->getURL()), empty($this->xhr));
+            } else if (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false)) {
+                $this->parseJSONPayload();
+                $return = $this->postContent();
             } else {
 
                 \Idno\Core\Idno::site()->logging()->error(\Idno\Core\Idno::site()->language()->_('Invalid token.'));

@@ -5571,9 +5571,11 @@ no installer writes one.
   stated there (no input selects what it does, nothing while the schema gate is open, bounded and
   serialised work, `no-store`, a same-origin path redirect, encoded output)
 - A form POST over `post_max_size` is refused as that, not as "Invalid token.": PHP throws such a body away whole, form token included, so it arrives with no fields and no files. A POST of a form (multipart or urlencoded) that holds no field and no
-  file whose declared `Content-Length` is over the limit (`Idno\Core\Upload::wasDropped()`; the limit is read in that legacy class, never in `Idno/Http`) is answered with a message that names the limit ("What you sent was larger than this site accepts at once (8 MB)...")
-  by `Page::post()` and by `LegacyPageLifecycle::requireFormToken()`, before the token is looked at (a token carried in the address does not make the page act on the empty body). It is a refusal, handled as the invalid-token one is (the same redirect, an XHR request refused with the 403),
-  and a signed API request is unaffected. A request with no `Content-Length` is not recognised. Pinned by `Tests/Characterisation/DroppedUploadBodyTest` and `Tests/Unit/Core/UploadDroppedTest`.
+  file whose declared `Content-Length` is over the limit (`Idno\Core\Upload::wasDropped()`, judged by the REAL method: a POST with `X-HTTP-Method-Override` is still that POST, and PHP parses no PUT, PATCH or DELETE body, so none of those is ever "dropped"; the limit is read in that
+  legacy class, never in `Idno/Http`) is refused by `Page::post()` and by `LegacyPageLifecycle::requireFormToken()` before the token is looked at (a token carried in the address does not make the page act on the empty body), and the page's handler never runs. A browser gets the
+  message that names the limit ("What you sent was larger than this site accepts at once (8 MB)...") and is sent back to its form (the `Referer` through `RedirectTarget::sanitize()`, the site's address when it names none). A signed API request, and any request that
+  takes no form token (`formTokenReplacedBy`), is answered 413 with JSON (`{"error": "request_too_large", "message": ...}`) and no session message. A script's (XHR) request is refused as the invalid-token refusal is: a controller page draws the 403 page with the message; a legacy page
+  cannot redirect it and answers an empty 200 with the message left in the session. A request with no `Content-Length` is not recognised. Pinned by `Tests/Characterisation/DroppedUploadBodyTest` and `Tests/Unit/Core/UploadDroppedTest`.
 - Pages that override `post()`: `Page::post()` is what checks the form token, so a page
   that overrides it has no CSRF protection of its own and must not act on a session
   cookie alone. The same holds for a site page with `formTokenReplacedBy`: its

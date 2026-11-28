@@ -8,6 +8,8 @@ use Idno\Core\Idno;
 use Idno\Core\Logging;
 use Idno\Core\TokenProvider;
 use Idno\Core\Upload;
+use Idno\Http\Page\PageRedirect;
+use Idno\Http\RedirectTarget;
 use Idno\Core\Version;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageLifecycle;
@@ -151,13 +153,24 @@ final class LegacyPageLifecycle implements PageLifecycle
     private function requireFormToken(string $method, mixed $page, Request $request): void
     {
         $site = Idno::site();
-        if ($site->session()->isAPIRequest()) {
-            return;
+        // PHP threw the body away for its size (post_max_size), the token and the fields with it: the page acts on nothing, whoever asks (a signed
+        // request too), and is told so rather than "Invalid token.", even when the token came in the address. Judged by the REAL method: a POST
+        // that asks to be served as a PUT is still the POST whose body was dropped (PHP parses no PUT, PATCH or DELETE body, so none of those is ever "dropped").
+        if (Upload::wasDropped($request->getRealMethod(), $request->request->count() > 0 || $request->files->count() > 0, (string) $request->headers->get('Content-Type'), $request->server->get('CONTENT_LENGTH'))) {
+            $site->logging()->warning('A POST of ' . (int) $request->server->get('CONTENT_LENGTH') . ' bytes was larger than post_max_size and was discarded by PHP.');
+            if ($site->session()->isAPIRequest()) {
+                // a script is told with the status 413 and JSON (no session message: the request may be nobody's)
+                throw new PageRedirect('', Upload::requestTooLargeJson(), 413);
+            }
+            $site->session()->addErrorMessage(Upload::requestTooLargeMessage());
+            if (!$page->xhr()) {
+                // back to the form it came from
+                $page->forward(RedirectTarget::sanitize((string) $request->headers->get('Referer'), (string) $site->config()->getDisplayURL(), (string) $site->config()->getURL()));
+            }
+            // an XHR page cannot forward (it would end, empty): it is refused
+            throw new AccessDeniedException();
         }
-        // PHP threw the body away for its size (post_max_size), the token with it (and the fields a page would act on): say so,
-        // rather than "Invalid token.", and let the page act on nothing even when the token came in the address
-        $tooLarge = $method === 'POST' && Upload::wasDropped($request->getRealMethod(), $request->request->count() > 0 || $request->files->count() > 0, (string) $request->headers->get('Content-Type'), $request->server->get('CONTENT_LENGTH'));
-        if (!$tooLarge && ($site->actions()->validateToken((string) $page->currentUrl(), false) || $site->actions()->validateToken('', false))) {
+        if ($site->session()->isAPIRequest() || $site->actions()->validateToken((string) $page->currentUrl(), false) || $site->actions()->validateToken('', false)) {
             return;
         }
         if ($method !== 'POST') {
@@ -165,13 +178,8 @@ final class LegacyPageLifecycle implements PageLifecycle
             // administrator for every stranger's request).
             throw new AccessDeniedHttpException($site->language()->_('The page you were on timed out.'));
         }
-        if ($tooLarge) {
-            $site->logging()->warning('A POST of ' . (int) $request->server->get('CONTENT_LENGTH') . ' bytes was larger than post_max_size and was discarded by PHP.');
-            $site->session()->addErrorMessage(Upload::requestTooLargeMessage());
-        } else {
-            $site->logging()->error($site->language()->_('Invalid token.'));
-            $site->session()->addErrorMessage($site->language()->_('Invalid token.'));
-        }
+        $site->logging()->error($site->language()->_('Invalid token.'));
+        $site->session()->addErrorMessage($site->language()->_('Invalid token.'));
         if (!$page->xhr()) {
             $page->forward();
         }
