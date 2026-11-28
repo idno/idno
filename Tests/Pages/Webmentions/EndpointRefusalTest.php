@@ -154,7 +154,13 @@ namespace Tests\Pages\Webmentions {
         public function testTheHostIsComparedIgnoringCase()
         {
             $post = $this->post(static::$member);
-            $url = preg_replace_callback('#^(https?://)([^/:]+)#', function ($m) { return $m[1] . strtoupper($m[2]); }, $this->address($post));
+            $url = preg_replace_callback(
+                '#^(https?://)([^/:]+)#',
+                function ($m) {
+                    return $m[1] . strtoupper($m[2]);
+                },
+                $this->address($post)
+            );
             $this->assertSame('source_not_allowed', $this->error(self::SOURCE, $url)['json']['error']);
         }
 
