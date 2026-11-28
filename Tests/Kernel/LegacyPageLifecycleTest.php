@@ -98,7 +98,7 @@ final class LegacyPageLifecycleTest extends TestCase
         try {
             // (PUT is refused with no token whatever the page declared: the check does not read the attribute)
             try {
-                $check->invoke($lifecycle, 'PUT', $page);
+                $check->invoke($lifecycle, 'PUT', $page, \Symfony\Component\HttpFoundation\Request::create('/', 'PUT'));
                 $this->fail('a request that is not stateless needs the token');
             } catch (AccessDeniedHttpException) {
                 $this->addToAssertionCount(1);
@@ -106,7 +106,7 @@ final class LegacyPageLifecycleTest extends TestCase
             // (the flag `beginStatelessRequest()` sets, set alone: the real call lets go of the process's session and its user, which no later test may find gone)
             $flag = new \ReflectionProperty($session, 'apiRequest');
             $flag->setValue($session, true);
-            $check->invoke($lifecycle, 'PUT', $page);
+            $check->invoke($lifecycle, 'PUT', $page, \Symfony\Component\HttpFoundation\Request::create('/', 'PUT'));
             $this->assertTrue($session->isAPIRequest());
         } finally {
             $session->resetStatelessAuthentication();

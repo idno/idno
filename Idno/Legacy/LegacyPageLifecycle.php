@@ -7,10 +7,12 @@ namespace Idno\Legacy;
 use Idno\Core\Idno;
 use Idno\Core\Logging;
 use Idno\Core\TokenProvider;
+use Idno\Core\Upload;
 use Idno\Core\Version;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageLifecycle;
 use Idno\Templating\TypeChain;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -141,15 +143,21 @@ final class LegacyPageLifecycle implements PageLifecycle
         if ($method !== 'GET') {
             // A method that changes state is answered only with the session's form token, as Page::post() and put() asked for it:
             // before the page hears of it. A request that is an API request needs none: a signed one, and one made stateless for a page that authenticates its requests itself (`formTokenReplacedBy`).
-            $this->requireFormToken($method, $page);
+            $this->requireFormToken($method, $page, $context->request());
         }
         $site->events()->triggerEvent('page/' . strtolower($method), $data);
     }
 
-    private function requireFormToken(string $method, mixed $page): void
+    private function requireFormToken(string $method, mixed $page, Request $request): void
     {
         $site = Idno::site();
-        if ($site->session()->isAPIRequest() || $site->actions()->validateToken((string) $page->currentUrl(), false) || $site->actions()->validateToken('', false)) {
+        if ($site->session()->isAPIRequest()) {
+            return;
+        }
+        // PHP threw the body away for its size (post_max_size), the token with it (and the fields a page would act on): say so,
+        // rather than "Invalid token.", and let the page act on nothing even when the token came in the address
+        $tooLarge = $method === 'POST' && Upload::wasDropped($request->getRealMethod(), $request->request->count() > 0 || $request->files->count() > 0, (string) $request->headers->get('Content-Type'), $request->server->get('CONTENT_LENGTH'));
+        if (!$tooLarge && ($site->actions()->validateToken((string) $page->currentUrl(), false) || $site->actions()->validateToken('', false))) {
             return;
         }
         if ($method !== 'POST') {
@@ -157,8 +165,13 @@ final class LegacyPageLifecycle implements PageLifecycle
             // administrator for every stranger's request).
             throw new AccessDeniedHttpException($site->language()->_('The page you were on timed out.'));
         }
-        $site->logging()->error($site->language()->_('Invalid token.'));
-        $site->session()->addErrorMessage($site->language()->_('Invalid token.'));
+        if ($tooLarge) {
+            $site->logging()->warning('A POST of ' . (int) $request->server->get('CONTENT_LENGTH') . ' bytes was larger than post_max_size and was discarded by PHP.');
+            $site->session()->addErrorMessage(Upload::requestTooLargeMessage());
+        } else {
+            $site->logging()->error($site->language()->_('Invalid token.'));
+            $site->session()->addErrorMessage($site->language()->_('Invalid token.'));
+        }
         if (!$page->xhr()) {
             $page->forward();
         }

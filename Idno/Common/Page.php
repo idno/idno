@@ -403,9 +403,17 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
             \Idno\Core\Idno::site()->events()->triggerEvent('page/post', array('page_class' => get_called_class(), 'arguments' => $arguments));
 
-            if (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false)) {
+            // PHP threw the whole body away (post_max_size), form token included: say that, rather than "Invalid token.", and act on nothing
+            // (a signed API request is judged as it always was)
+            $too_large = !\Idno\Core\Idno::site()->session()->isAPIRequest() && \Idno\Core\Upload::requestWasTooLarge();
+
+            if (!$too_large && (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false))) {
                 $this->parseJSONPayload();
                 $return = $this->postContent();
+            } else if ($too_large) {
+
+                \Idno\Core\Idno::site()->logging()->warning('A POST of ' . (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes was larger than post_max_size and was discarded by PHP.');
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Upload::requestTooLargeMessage());
             } else {
 
                 \Idno\Core\Idno::site()->logging()->error(\Idno\Core\Idno::site()->language()->_('Invalid token.'));

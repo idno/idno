@@ -5561,6 +5561,10 @@ no installer writes one.
   `#[IsCsrfTokenValid]` (see "Adding a route"); the upgrade step `POST /_upgrade/step` changes state without either, under the conditions
   stated there (no input selects what it does, nothing while the schema gate is open, bounded and
   serialised work, `no-store`, a same-origin path redirect, encoded output)
+- A form POST over `post_max_size` is refused as that, not as "Invalid token.": PHP throws such a body away whole, form token included, so it arrives with no fields and no files. A POST of a form (multipart or urlencoded) that holds no field and no
+  file whose declared `Content-Length` is over the limit (`Idno\Core\Upload::wasDropped()`; the limit is read in that legacy class, never in `Idno/Http`) is answered with a message that names the limit ("What you sent was larger than this site accepts at once (8 MB)...")
+  by `Page::post()` and by `LegacyPageLifecycle::requireFormToken()`, before the token is looked at (a token carried in the address does not make the page act on the empty body). It is a refusal, handled as the invalid-token one is (the same redirect, an XHR request refused with the 403),
+  and a signed API request is unaffected. A request with no `Content-Length` is not recognised. Pinned by `Tests/Characterisation/DroppedUploadBodyTest` and `Tests/Unit/Core/UploadDroppedTest`.
 - Pages that override `post()`: `Page::post()` is what checks the form token, so a page
   that overrides it has no CSRF protection of its own and must not act on a session
   cookie alone. The same holds for a site page with `formTokenReplacedBy`: its
