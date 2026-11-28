@@ -199,6 +199,13 @@ a `socks5` proxy (names resolved by the server) or no proxy, the address checked
 A prefix length of 0 (`0.0.0.0/0`, `::/0`) is refused as an invalid entry: `*` is the way to switch the check off.
 Set `http_allow_private = *` if the server cannot resolve external names at all.
 
+**external_plugin_path**<br>
+A directory outside the Idno folder that holds an `IdnoPlugins/` folder of more plugins, which the plugins page can then
+enable. Like `http_allow_private`, it is read from `config.ini` or the environment (`IDNO_EXTERNAL_PLUGIN_PATH`) only, never
+from the settings saved in the database, because it decides which code the site loads.
+
+    external_plugin_path = '/srv/idno-plugins'
+
 **trusted_proxies**<br>
 The reverse proxies (a load balancer, nginx, Caddy, a CDN) whose `X-Forwarded-Proto` and `X-Forwarded-Port` headers Idno
 believes. IP addresses or CIDR ranges (IPv4 or IPv6; a prefix length of 0 is refused), or the words `REMOTE_ADDR` (the

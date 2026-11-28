@@ -539,7 +539,8 @@ Themes/                        Third-party themes only (a directory of template 
                                saved as no theme, and the admin told, when an admin next loads a page
                                (Themes::announceRetiredTheme()); `Twenty26` is never saved or announced; a theme pinned in
                                config.ini or the environment is never saved or announced, only resolved. Plugins and themes
-                               are discovered only in IdnoPlugins/ and Themes/ under the project root
+                               are discovered only in IdnoPlugins/ and Themes/ under the project root (and, for plugins, in the
+                               IdnoPlugins/ of the directory the boot-only `external_plugin_path` names)
                                (no per-host directories)
 Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), Support (Tests/Support: PrivateSiteTestCase),
                                Templating (Tests/Templating: the golden pages), storage (Tests/Storage,
@@ -5507,6 +5508,8 @@ Boot config precedence, highest first (pinned by `Tests/Kernel/LegacyConfigLoade
 
 `BootConfig::isDefault()` (the site is not installed: see "Installation") is true when no
 configuration file was read AND the merged configuration names no `database`.
+
+`external_plugin_path` (boot only, never stored, like `http_allow_private`: `Idno\Core\Config` drops it from the stored settings in both places; `IDNO_EXTERNAL_PLUGIN_PATH`) names a directory whose `IdnoPlugins/` the plugins page may enable plugins from (`Plugins::exists()`, `LegacyExtensions`): a value in the database cannot make the site load code from another directory (`Tests/Kernel/ExternalPluginPathTest`).
 
 `trusted_proxies` (boot only, never stored: `Idno\Core\Config` drops it from the stored settings in both places it drops `http_allow_private`; `IDNO_TRUSTED_PROXIES` is one comma-separated string) names the reverse proxies whose
 `X-Forwarded-Proto` and `X-Forwarded-Port` are believed (never `X-Forwarded-Host` or `-Prefix`: the configured `url` decides the site's address): IP addresses, CIDR ranges with a prefix above 0, `REMOTE_ADDR` or
