@@ -67,6 +67,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
 <span>Export</span>
 </a>
+<a href="{site}/admin/diagnostics/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+<span>Diagnostics</span>
+</a>
+<a href="{site}/admin/about/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+<span>About</span>
+</a>
 </nav>
 <h1>Diagnostics</h1>
 <p>Version: 1.6.4+2026022801</p>
@@ -77,6 +87,19 @@ This page provides you with information that may help you or others diagnose any
 </div>
 <div id="diagnostics-basic">
 <div class="alert alert-danger">The upload path /a&amp;b either doesn't exist.</div>
+</div>
+<div id="diagnostics-requirements">
+<h2>What Idno needs from this server</h2>
+<p>
+Version 8.4 or greater<br />
+<span class="label label-success">8.4.1 installed</span>
+</p>
+<p>
+PHP extensions required<br />
+<small>These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.</small><br />
+<span class="label label-success"><a href="https://php.net/curl" target="_blank" style="color: #fff">curl</a></span>
+<span class="label label-success"><a href="https://php.net/gd" target="_blank" style="color: #fff">gd</a></span>
+</p>
 </div>
 <div id="diagnostics-report" hidden>
 <small><pre id="diagnostics-report-text" style="overflow: auto; height: 500px;"></pre></small>

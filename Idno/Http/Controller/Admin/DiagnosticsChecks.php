@@ -81,6 +81,29 @@ final class DiagnosticsChecks
     }
 
     /**
+     * What Idno needs of the server and whether this one has it: the PHP version and each required PHP extension. The facts are the interface's; the
+     * rule (a version at or above `ServerChecks::PHP_VERSION`, every extension loaded) is here.
+     *
+     * @return array{php: array{required: string, installed: string, met: bool}, extensions: list<array{name: string, loaded: bool}>}
+     */
+    public function requirements(): array
+    {
+        $extensions = [];
+        foreach (ServerChecks::EXTENSIONS as $extension) {
+            $extensions[] = ['name' => $extension, 'loaded' => $this->site->isExtensionLoaded($extension)];
+        }
+
+        return [
+            'php' => [
+                'required' => ServerChecks::PHP_VERSION,
+                'installed' => $this->site->phpVersion(),
+                'met' => version_compare($this->site->phpVersion(), ServerChecks::PHP_VERSION, '>='),
+            ],
+            'extensions' => $extensions,
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $basics
      */
     private function uploadPath(array &$basics): void

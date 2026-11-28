@@ -37,7 +37,6 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/dependencies/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/homepage/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', '\Idno\Pages\Admin\Email');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', '\Idno\Pages\Admin\EmailTest');

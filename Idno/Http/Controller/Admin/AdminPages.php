@@ -171,15 +171,6 @@ final class AdminPages
         return new JsonResponse($this->release->answer($this->site->installedVersion(), $this->site->build()), 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
-    /** The PHP extensions Idno needs and whether this server has them. */
-    public function dependencies(PageContext $page): Response
-    {
-        return $this->renderer->page($page, [
-            'title' => $this->translation->translate('Dependencies'),
-            'body' => $this->renderer->template('admin/dependencies', []),
-        ]);
-    }
-
     /** The page the person who installed the site lands on: the site is ready, and what to do next. It changes nothing. */
     public function welcome(PageContext $page): Response
     {
@@ -227,11 +218,12 @@ final class AdminPages
     {
         $page->setCaching(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma' => 'no-cache']);
         $basics = $this->checks->basics();
+        $requirements = $this->checks->requirements();
 
         if (!$page->isXhr()) {
             return $this->renderer->page($page, [
                 'title' => $this->translation->translate('Diagnostics'),
-                'body' => $this->renderer->template('admin/diagnostics', ['basics' => $basics]),
+                'body' => $this->renderer->template('admin/diagnostics', ['basics' => $basics, 'requirements' => $requirements]),
             ]);
         }
 
@@ -249,6 +241,14 @@ final class AdminPages
         } else {
             $report .= "Basic checks on installation discovered no problems.\n\n";
         }
+
+        $report .= "Requirements:\n-------------\n\n";
+        $php = $requirements['php'];
+        $report .= 'PHP ' . $php['required'] . ' or later : ' . ($php['met'] ? 'Ok' : 'missing') . ' (' . $php['installed'] . " installed)\n";
+        foreach ($requirements['extensions'] as $extension) {
+            $report .= 'PHP extension ' . $extension['name'] . ' : ' . ($extension['loaded'] ? 'Ok' : 'missing') . "\n";
+        }
+        $report .= "\n";
 
         $configuration = $this->site->configurationForDiagnosticsReport();
         $session = $this->site->sessionForDiagnosticsReport();

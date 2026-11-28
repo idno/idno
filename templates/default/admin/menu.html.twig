@@ -51,4 +51,14 @@
         {{ idno_include('shell/icon', {icon: 'download'}) }}
         <span>{{ t('Export') }}</span>
     </a>
+    <a href="{{ site_url() }}admin/diagnostics/"
+       class="idno-admin-nav-item{% if path_matches('/admin/diagnostics/') %} active{% endif %}">
+        {{ idno_include('shell/icon', {icon: 'activity'}) }}
+        <span>{{ t('Diagnostics') }}</span>
+    </a>
+    <a href="{{ site_url() }}admin/about/"
+       class="idno-admin-nav-item{% if path_matches('/admin/about/') %} active{% endif %}">
+        {{ idno_include('shell/icon', {icon: 'info'}) }}
+        <span>{{ t('About') }}</span>
+    </a>
 </nav>

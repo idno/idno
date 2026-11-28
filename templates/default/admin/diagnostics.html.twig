@@ -25,6 +25,19 @@
         {% endif %}
         </div>
     
+        <div id="diagnostics-requirements">
+            <h2>{{ t('What Idno needs from this server') }}</h2>
+            <p>
+                {{ t('Version %s or greater', [requirements.php.required]) }}<br />
+                <span class="label {{ requirements.php.met ? 'label-success' : 'label-danger' }}">{{ t('%s installed', [requirements.php.installed]) }}</span>
+            </p>
+            <p>
+                {{ t('PHP extensions required') }}<br />
+                <small>{{ t('These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.') }}</small><br />
+                {% for extension in requirements.extensions %}<span class="label {{ extension.loaded ? 'label-success' : 'label-danger' }}"><a href="https://php.net/{{ extension.name|form_urlencode }}" target="_blank" style="color: #fff">{{ extension.name }}</a></span> {% endfor %}
+            </p>
+        </div>
+
         <div id="diagnostics-report" hidden>
             <small><pre id="diagnostics-report-text" style="overflow: auto; height: 500px;"></pre></small>
         </div>

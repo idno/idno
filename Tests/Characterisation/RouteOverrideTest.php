@@ -770,7 +770,7 @@ final class RouteOverrideTest extends PrivateSiteTestCase
         $this->assertSame([ClaimingPage::class], $get['pages']);
         $this->assertSame([ClaimingPage::class], $this->raw($base, 'HEAD', '/admin/about/')['pages'], 'HEAD');
         $this->assertSame([ClaimingPage::class], $this->raw($base, 'OPTIONS', '/admin/about/')['pages'], 'OPTIONS');
-        $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/dependencies/')['body'], 'another administration address is core\'s');
+        $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/diagnostics/')['body'], 'another administration address is core\'s');
         $this->assertNotSame('claimed', $this->raw($base, 'GET', '/admin/about')['body'], 'the same address without its slash is core\'s: the plugin\'s key is the exact path');
     }
 

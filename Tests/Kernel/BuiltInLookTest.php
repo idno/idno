@@ -473,7 +473,12 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         };
 
         $before = $links();
-        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'statistics', 'import', 'export'], $before);
+        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'statistics', 'import', 'export', 'diagnostics', 'about'], $before);
+
+        // An administrator must be able to reach the two information pages from the menu: a link that does not open is as bad as none
+        foreach (['diagnostics', 'about'] as $name) {
+            $this->assertSame(200, $this->site()->request('GET', 'admin/' . $name . '/', ['Cookie' => $cookie])->status, $name);
+        }
 
         $this->runInSite(<<<'PHP'
         \Idno\Core\Idno::site()->plugins()->enable('Styles');
@@ -481,7 +486,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         return true;
         PHP);
 
-        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'styles', 'statistics', 'import', 'export'], $links());
+        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'styles', 'statistics', 'import', 'export', 'diagnostics', 'about'], $links());
     }
 
     public function testDraftsPageIsServedFromCore(): void

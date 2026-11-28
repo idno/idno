@@ -128,7 +128,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'admin/about/'],
         ['admin', 'admin/welcome/'],
         ['member', 'admin/welcome/'],
-        ['admin', 'admin/dependencies/'],
         ['admin', 'admin/diagnostics/'],
         ['admin', 'admin/email/'],
         ['admin', 'admin/export/'],
@@ -1478,7 +1477,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         touch($dir . 'preview.png');
 
         $out['the about page'] = $draw('admin/about');
-        $out['dependencies'] = $draw('admin/dependencies');
         foreach (['0.1', '99999.0', '1.0-DEV', ''] as $version) {
             $out['idno version ' . $version] = $draw('admin/dependencies/idno', ['version' => $version]);
         }
@@ -1506,14 +1504,17 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
 
         $report = ['Basic' => ['status' => 'Ok']];
         $ok = ['status' => 'Ok'];
+        $met = ['php' => ['required' => '8.4', 'installed' => '8.4.1', 'met' => true], 'extensions' => [['name' => 'curl', 'loaded' => true], ['name' => 'gd', 'loaded' => true]]];
         foreach ([
             'ok' => ['status' => 'Ok', 'report' => ['version' => $ok]],
             'a failure' => ['status' => 'Failure', 'report' => ['version' => ['status' => 'Warning', 'message' => 'Behind. <a href="https://example.org">Update</a>'], 'php' => ['status' => 'Failure', 'message' => 'Too old'], 'fine' => $ok]],
             'every status' => ['status' => 'Failure', 'report' => ['a' => ['status' => 'fail', 'message' => 'A'], 'b' => ['status' => 'FAILURE', 'message' => 'B'], 'c' => ['status' => 'danger', 'message' => 'C'], 'd' => ['status' => 'Error', 'message' => 'D'], 'e' => ['status' => 'warn', 'message' => 'E'], 'f' => ['status' => 'Warning', 'message' => 'F'], 'g' => ['status' => 'OK', 'message' => 'G'], 'h' => ['status' => 'whatever', 'message' => 'H']]],
             'a path already escaped' => ['status' => 'Failure', 'report' => ['u' => ['status' => 'Failure', 'message' => 'The upload path /a&amp;b either doesn\'t exist.']]],
         ] as $label => $basics) {
-            $out['diagnostics, ' . $label] = $draw('admin/diagnostics', ['basics' => $basics]);
+            $out['diagnostics, ' . $label] = $draw('admin/diagnostics', ['basics' => $basics, 'requirements' => $met]);
         }
+        // The requirements section when the server falls short: an old PHP and a missing extension are marked, a loaded one is not
+        $out['diagnostics, requirements not met'] = $draw('admin/diagnostics', ['basics' => ['status' => 'Ok', 'report' => []], 'requirements' => ['php' => ['required' => '8.4', 'installed' => '8.1.0', 'met' => false], 'extensions' => [['name' => 'curl', 'loaded' => true], ['name' => 'gd', 'loaded' => false]]]]);
 
         // The email form's variables, as the page makes them: the values of the fields, never the password (only whether one is stored)
         $emailVars = static fn (array $mail, bool $password, array $errors = [], array $fixed = []): array => [

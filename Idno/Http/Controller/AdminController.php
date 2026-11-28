@@ -68,13 +68,6 @@ final class AdminController
         return $this->pages->version($page);
     }
 
-    #[Route('/{lead}admin/dependencies{slash}', name: 'idno_admin_dependencies', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: 'Idno\Pages\Admin\Dependencies', settingsPage: true)]
-    public function dependencies(PageContext $page): Response
-    {
-        return $this->pages->dependencies($page);
-    }
-
     #[Route('/{lead}admin/welcome{slash}', name: 'idno_admin_welcome', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Welcome', settingsPage: true)]
     public function welcome(PageContext $page): Response

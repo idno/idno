@@ -101,6 +101,21 @@ final class DiagnosticsChecksTest extends TestCase
         $this->assertStringContainsString(ServerChecks::EXTENSIONS[0], $basics['report']['php-extensions']['message']);
     }
 
+    // The requirements list must say, for each extension Idno needs, whether this server has it: a missing one shown as present hides the cause of errors elsewhere
+    public function testTheRequirementsSayWhichExtensionsAreMissingAndWhetherPhpIsNewEnough(): void
+    {
+        $site = $this->site();
+        $site->missing = [ServerChecks::EXTENSIONS[1]];
+        $site->php = '8.1.0';
+
+        $requirements = (new DiagnosticsChecks($site))->requirements();
+
+        $this->assertFalse($requirements['php']['met']);
+        $this->assertSame('8.1.0', $requirements['php']['installed']);
+        $this->assertSame(ServerChecks::PHP_VERSION, $requirements['php']['required']);
+        $this->assertSame(array_map(static fn (string $name): array => ['name' => $name, 'loaded' => $name !== ServerChecks::EXTENSIONS[1]], ServerChecks::EXTENSIONS), $requirements['extensions']);
+    }
+
     // A PHP too old for Idno is a failure that names the version it has
     public function testAPhpThatIsTooOldIsAFailureThatNamesTheVersion(): void
     {

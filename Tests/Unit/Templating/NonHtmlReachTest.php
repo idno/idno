@@ -133,7 +133,7 @@ final class NonHtmlReachTest extends TestCase
      * publishes nothing on the page's template: `idno_include()` draws on a copy, so JSON, which prints every variable of the page's
      * template, never sees a key a Twig body set. A body whose pre-Twig version left a variable on the page (`__()`, `$this->name =`)
      * has a `classic` copy, which is found first and so never appears here (`entity/wrapper`, `pages/home/blurb`, `entity/User/profile`,
-     * the account menu, login, settings, tools and export, the admin `dependencies` and `statistics/report`, the media, RSVP and static
+     * the account menu, login, settings, tools and export, the admin `statistics/report`, the media, RSVP and static
      * page edit templates). What is listed is every other body such a request reaches, so that one added later is a decision: a
      * `classic` copy where JSON needs what it left, a place in this list where it leaves nothing.
      */

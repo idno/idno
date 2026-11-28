@@ -229,7 +229,6 @@ return [
         ['account/settings/tools', 'templates/classic/account/settings/tools.tpl.php'],
         ['activitypub/admin', 'IdnoPlugins/ActivityPub/templates/classic/activitypub/admin.tpl.php'],
         ['activitypub/admin/menu', 'IdnoPlugins/ActivityPub/templates/classic/activitypub/admin/menu.tpl.php'],
-        ['admin/dependencies', 'templates/classic/admin/dependencies.tpl.php'],
         ['admin/email', 'templates/classic/admin/email.tpl.php'],
         ['admin/export', 'templates/classic/admin/export.tpl.php'],
         ['admin/home', 'templates/classic/admin/home.tpl.php'],

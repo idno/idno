@@ -1,6 +1,5 @@
 <div class="row">
 <div class="col-md-10 col-md-offset-1">
-<h1>Dependencies</h1>
 <nav class="idno-admin-nav">
 <a href="{site}/admin/"
        class="idno-admin-nav-item active">
@@ -68,38 +67,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
 <span>Export</span>
 </a>
+<a href="{site}/admin/diagnostics/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+<span>Diagnostics</span>
+</a>
+<a href="{site}/admin/about/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+<span>About</span>
+</a>
 </nav>
+<h1>Diagnostics</h1>
+<p>Version: 1.6.4+2026022801</p>
 <div class="explanation">
 <p>
-The following are system components that are required for Idno to fully run. It&#039;s worth checking to make sure that they&#039;re all installed. If you need help installing any required packages, ask your web host or system administrator.
+This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install.
 </p>
 </div>
+<div id="diagnostics-basic">
+<div class="alert alert-success">Basic checks on installation discovered no problems.</div>
 </div>
-</div>
-<div class="row">
-<div class="col-md-5 col-md-offset-1">
-<h3>PHP</h3>
+<div id="diagnostics-requirements">
+<h2>What Idno needs from this server</h2>
 <p>
-Version 7.0 or greater<br />
-<span class="label label-success">8.5.3 installed</span>
+Version 8.4 or greater<br />
+<span class="label label-danger">8.1.0 installed</span>
 </p>
 <p>
 PHP extensions required<br />
 <small>These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.</small><br />
 <span class="label label-success"><a href="https://php.net/curl" target="_blank" style="color: #fff">curl</a></span>
-<span class="label label-success"><a href="https://php.net/date" target="_blank" style="color: #fff">date</a></span>
-<span class="label label-success"><a href="https://php.net/dom" target="_blank" style="color: #fff">dom</a></span>
-<span class="label label-success"><a href="https://php.net/gd" target="_blank" style="color: #fff">gd</a></span>
-<span class="label label-success"><a href="https://php.net/json" target="_blank" style="color: #fff">json</a></span>
-<span class="label label-success"><a href="https://php.net/libxml" target="_blank" style="color: #fff">libxml</a></span>
-<span class="label label-success"><a href="https://php.net/mbstring" target="_blank" style="color: #fff">mbstring</a></span>
-<span class="label label-success"><a href="https://php.net/pdo" target="_blank" style="color: #fff">pdo</a></span>
-<span class="label label-success"><a href="https://php.net/reflection" target="_blank" style="color: #fff">reflection</a></span>
-<span class="label label-success"><a href="https://php.net/session" target="_blank" style="color: #fff">session</a></span>
-<span class="label label-success"><a href="https://php.net/simplexml" target="_blank" style="color: #fff">simplexml</a></span>
-<span class="label label-success"><a href="https://php.net/openssl" target="_blank" style="color: #fff">openssl</a></span>
+<span class="label label-danger"><a href="https://php.net/gd" target="_blank" style="color: #fff">gd</a></span>
 </p>
 </div>
-<div class="col-md-5">
+<div id="diagnostics-report" hidden>
+<small><pre id="diagnostics-report-text" style="overflow: auto; height: 500px;"></pre></small>
+</div>
+<button type="button" class="btn btn-primary" id="diagnostics-report-run">Generate detailed report</button>
 </div>
 </div>
+<script>
+    (function () {
+        var button = document.getElementById('diagnostics-report-run');
+        var report = document.getElementById('diagnostics-report');
+        var text = document.getElementById('diagnostics-report-text');
+        if (!button || !report || !text) {
+            return;
+        }
+        button.addEventListener('click', function () {
+            button.textContent = 'Generating...';
+            button.disabled = true;
+            // The page answers an XMLHttpRequest with the report as plain text.
+            fetch('{site}\/admin\/', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error(String(response.status));
+                    }
+                    return response.text();
+                })
+                .then(function (body) {
+                    text.textContent = body;
+                    button.hidden = true;
+                    report.hidden = false;
+                })
+                .catch(function () {
+                    button.textContent = 'Generate\u0020detailed\u0020report';
+                    button.disabled = false;
+                });
+        });
+    })();
+</script>

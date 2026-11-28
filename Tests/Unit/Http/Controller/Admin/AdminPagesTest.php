@@ -174,6 +174,21 @@ final class AdminPagesTest extends TestCase
         $this->assertSame('Warning', $this->drawer->templates[0][1]['basics']['report']['package']['status']);
     }
 
+    // Catches: a missing PHP extension that the page's requirements section shows but the report an administrator sends for help leaves out
+    public function testTheReportAndThePageBothListWhichRequiredExtensionIsMissing(): void
+    {
+        $pages = $this->pages();
+        $this->site->missingExtension = \Idno\Install\ServerChecks::EXTENSIONS[2];
+
+        $pages->diagnostics(self::context('/admin/diagnostics/'));
+        $report = (string) $pages->diagnostics(self::context('/admin/diagnostics/', true))->getContent();
+
+        $extensions = array_column($this->drawer->templates[0][1]['requirements']['extensions'], 'loaded', 'name');
+        $this->assertFalse($extensions[\Idno\Install\ServerChecks::EXTENSIONS[2]]);
+        $this->assertTrue($extensions[\Idno\Install\ServerChecks::EXTENSIONS[0]]);
+        $this->assertMatchesRegularExpression('/' . preg_quote(\Idno\Install\ServerChecks::EXTENSIONS[2], '/') . ' *: *missing/i', $report);
+    }
+
     // Catches: the Diagnostics page or its report holding up an administrator while the site asks GitHub whether a newer version exists (the check belongs to the About page and the admin home, after they have drawn)
     public function testDiagnosticsMakesNoRequestAndStatesTheInstalledVersion(): void
     {
@@ -541,9 +556,11 @@ final class FakeAdministration implements SiteAdministration
         return PHP_VERSION;
     }
 
+    public ?string $missingExtension = null;
+
     public function isExtensionLoaded(string $extension): bool
     {
-        return true;
+        return $extension !== $this->missingExtension;
     }
 
     public function configRecordCount(): int
