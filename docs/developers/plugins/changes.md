@@ -135,5 +135,10 @@ For plugins and themes, the earlier names still work but are deprecated, and wil
 * The two event names are one event. A listener added for either name is called when either is triggered, and a
   listener added for both is called once. Events that were waiting in the queue under the earlier name when the
   site was upgraded are still delivered.
+* A hub's delivery of content to the callback is the event `websub/received` (`Idno\Core\WebSub::RECEIVED_EVENT`), with the
+  data `subscriber` and `subscription` (the members) and `data` (the body the hub sent). It used to trigger `websub/ping`,
+  which is the site telling its own hub about a post, and a plugin that listened to it for what a hub delivers must listen
+  to `websub/received`. It is triggered only for a member who follows the person, and, when the subscription was made
+  with a secret, only for a delivery that carries a valid `X-Hub-Signature`.
 * No template was named after the protocol, so there is nothing for a theme to rename. The labels of the hub
   setting changed ("WebSub hub"), so a translation of the earlier labels needs the new ones.

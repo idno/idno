@@ -961,8 +961,8 @@ was: a page that fetches an address a member types must use `Webservice::safeSen
 
 The protocol is WebSub (the W3C's name), and nothing new is named after what it was called before:
 `Idno\Core\WebSub`, `Idno\Pages\WebSub\Callback`, the event `websub/ping` (`WebSub::PING_EVENT`: queued
-when a public post is published, to ping the site's hub, and triggered by the callback when a hub delivers
-something). What existing sites, hubs and plugins hold was kept, and must stay:
+when a public post is published, to ping the site's hub) and `websub/received` (`WebSub::RECEIVED_EVENT`: what the
+callback triggers when a hub delivers content, never `websub/ping`). What existing sites, hubs and plugins hold was kept, and must stay:
 
 - **The callback address** is `/pubsub/callback/<subscriber id>/<subscription id>` (`WebSub::CALLBACK_PATH`,
   `WebSub::callbackUrl()`). Hubs hold it for every subscription already made; there is one address, not two.
@@ -976,6 +976,18 @@ something). What existing sites, hubs and plugins hold was kept, and must stay:
   a listener for an earlier name to the event's name of today, triggers that event when the earlier name is
   triggered (plugins do, and so does an event that was queued before the upgrade), and keeps a listener that is
   added under both names once. Rename an event by adding it there, never by triggering two events.
+- **The callback** (`Idno\Pages\WebSub\Callback`) is a page for another server, with no session and no form token. A GET
+  verifies only what the site asked the hub for: `hub.mode` is `subscribe` or `unsubscribe`, the subscription is in the
+  subscriber's `pubsub_pending` list for that mode (by its uuid or its id), `hub.topic` is the subscription's `pubsub_self`
+  (`hash_equals()`), and the challenge is at most `WebSub::MAX_CHALLENGE` bytes; it is answered as `text/plain` with
+  `nosniff`. A subscriber that is no member or a subscription that is no entity is the 410 page, never an error.
+  `pubsub_pending` is an object of the lists `subscribe` and `unsubscribe` of uuids, read only through
+  `WebSub::readPending()` (any stored shape, no class but `stdClass`) and changed through `addPending()` and
+  `removePending()`: a verification removes its own entry and nothing else. A POST (a delivery) counts only when the
+  subscriber follows the subscription and it has a hub, reads at most `webservice_max_download` bytes, and, for a
+  subscription with a secret (`pubsub_secrets` on the subscriber, by the subscription's uuid, made for an https hub only,
+  never logged), requires a valid `X-Hub-Signature` (`sha256`, `sha384` or `sha512`); a subscription made before secrets
+  has none. It triggers `websub/received`. `Tests/Pages/WebSub/CallbackTest.php` checks this.
 - `docs/developers/plugins/changes.md` ("Names that changed") is the one place that tells the history and lists the
   deprecated names. `Tests/Core/WebSubCompatibilityTest.php` checks that the earlier class names, event name
   and the callback address still work, and `Tests/Pages/WebSub/CallbackTest.php` asks the callback over HTTP.
