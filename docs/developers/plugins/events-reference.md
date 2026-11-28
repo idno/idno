@@ -141,6 +141,7 @@ These are triggered later by the [queue](queue.md). Core listens for them itself
 | `webmention/sendall` | `source` (the address of your post), `text` (HTML to look for links in) | Sends a webmention to every link in the text |
 | `webmention/send` | `source`, `target` | Sends one webmention |
 | `websub/ping` | The data of `published` | Tells the site's WebSub hub that something new was published |
+| `websub/received` | `subscriber`, `subscription` (members), `data` (the body) | Triggered when a hub delivers content of a feed a member follows; core does nothing with it |
 | `linkpreview/fetch` | `entity_id`, `url` | Fetches the preview card for a link in a post |
 | `account/remove` | `uuid` | Continues deleting a closed account |
 

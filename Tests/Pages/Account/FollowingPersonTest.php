@@ -127,6 +127,10 @@ namespace Tests\Pages\Account {
             $member->pubsub_pending = serialize((object) ['subscribe' => [$uuid]]);
             $member->save(true);
 
+            // ... and the feed it subscribed to, which the follow listener stores with it
+            $person = RemoteUser::getByUUID($uuid, false);
+            $person->pubsub_self = static::$server->url('/person/feed');
+            $person->save(true);
             $person = RemoteUser::getByUUID($uuid, false);
             $callback = WebSub::callbackUrl(static::fresh(static::$member), $person);
             $this->assertStringContainsString(WebSub::CALLBACK_PATH, $callback);
