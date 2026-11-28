@@ -417,6 +417,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The member's drafts and following pages, over the legacy finders and session
     $services->set(\Idno\Legacy\LegacyMemberLists::class);
     $services->alias(\Idno\Http\Controller\Member\MemberLists::class, \Idno\Legacy\LegacyMemberLists::class);
+    // The administration pages that tell the administrator about the site: what they ask of the legacy application
+    $services->set(\Idno\Legacy\LegacySiteAdministration::class);
+    $services->alias(\Idno\Http\Controller\Admin\SiteAdministration::class, \Idno\Legacy\LegacySiteAdministration::class);
     // The login page and the logout, over the legacy session and finders
     $services->set(\Idno\Legacy\LegacySignIn::class);
     $services->alias(\Idno\Http\Controller\Session\SignIn::class, \Idno\Legacy\LegacySignIn::class);

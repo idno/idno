@@ -304,7 +304,7 @@ namespace Tests\Pages\Admin {
             $this->assertArrayNotHasKey('dbpass', SettingsRedactor::redact($settings, null), 'The archive removes the key.');
 
             // The diagnostics report and the export are both made with this one rule
-            foreach (['/Idno/Pages/Admin/Diagnostics.php', '/Idno/Portability/ArchiveExporter.php'] as $file) {
+            foreach (['/Idno/Http/Controller/Admin/AdminPages.php', '/Idno/Portability/ArchiveExporter.php'] as $file) {
                 $this->assertStringContainsString('SettingsRedactor::redact(', file_get_contents(dirname(__DIR__, 3) . $file));
             }
         }

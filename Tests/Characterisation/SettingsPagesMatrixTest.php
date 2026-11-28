@@ -34,7 +34,7 @@ use Tests\Templating\PageNormaliser;
  * replaced before the hash, so the rest of the page is still compared.
  *
  * Globs (CHANGED, ENVIRONMENT, MASKS) are matched against a cell's key, `<form> <path> as <caller>`: `*` matches within one segment (it does not cross a
- * `/`), `**` matches anything, `?` one character but a `/`. So `put **` is every PUT, `* /admin/about/ as admin` is every form of that cell and
+ * `/`), `**` matches anything, `?` one character but a `/`, and `{a,b}` either text (no nesting), so one entry names the routes and callers of a change. So `put **` is every PUT, `* /admin/about/ as admin` is every form of that cell and
  * `get /admin/* as admin` matches no page (the path has a `/` after its name). An entry that matches no cell fails the test, and so does a GOLDEN path
  * that is no route.
  *
@@ -67,13 +67,41 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const PASSWORD = 'matrix-passphrase-7';
 
+    private const METHOD_WHY = 'a method the page does not declare is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the form token\'s refusal, or its own 501 or 403)';
+
+    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the answer for the request)';
+
+    private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line, a time of the request as Last-Modified)';
+
+    private const DIAGNOSTICS_WHY = 'a refusal of a site page carries the session\'s caching lines (the legacy page set its no-cache lines before its gatekeeper); the administrator\'s answers keep the page\'s own no-cache lines, less the obsolete `post-check=0, pre-check=0` line';
+
     /**
      * Cells that answer differently ON PURPOSE, by glob of the cell's key (see the class's comment) with the reason and the fields of the line that
      * hold now (`field => value`). Only those fields are replaced: every other field is compared with the recording.
      *
      * @var array<string, array{0: string, 1: array<string, string>}>
      */
-    public const CHANGED = [];
+    public const CHANGED = [
+        'post /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'admin-template', 'title' => 'The Matrix Site — Admin', 'main' => '855e8484ba9b350c', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
+        'post /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
+        'post /admin/{about,dependencies,diagnostics,statistics,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'put /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
+        'put /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
+        'put /admin/{about,dependencies,diagnostics,statistics,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'host /admin/{about,dependencies,statistics,welcome}/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
+        'host /admin/{about,dependencies,diagnostics,statistics,welcome}/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'host /admin/diagnostics/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'cache-control' => 'no-store, no-cache, must-revalidate', 'vary' => '-']],
+        'xhr /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/{about,dependencies,statistics,welcome}/ as admin' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/{about,dependencies,diagnostics,statistics,welcome}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'xhr /admin/diagnostics/ as admin' => [self::XHR_WHY, ['type' => 'text/plain; charset=utf-8', 'shell' => 'none', 'cache-control' => 'no-store, no-cache, must-revalidate, max-age=0', 'other' => 'link,x-clacks-overhead']],
+        'get /admin/diagnostics/ as {admin-signed,admin-signed@private,member,member-signed,member-signed@private,member@private,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
+        'get /admin/diagnostics/ as {admin,admin@private}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
+        'json /admin/diagnostics/ as {admin-signed,member,member-signed,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
+        'json /admin/diagnostics/ as admin' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
+        'jsonp /admin/diagnostics/ as {admin-signed,member,member-signed,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
+        'jsonp /admin/diagnostics/ as admin' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
+    ];
 
     /**
      * The cells whose answer shows the server or the release in a way no fragment can name, by glob of the key, with what varies: their `main` is
@@ -430,6 +458,31 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     /** Whether a glob matches a key: `*` within a segment, `**` anything, `?` one character but a `/`. */
     private static function globMatches(string $glob, string $key): bool
+    {
+        foreach (self::expandBraces($glob) as $alternative) {
+            if (self::globMatchesOne($alternative, $key)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> the glob with each `{a,b}` replaced by each of its texts in turn */
+    private static function expandBraces(string $glob): array
+    {
+        if (preg_match('/\{([^{}]*)\}/', $glob, $found, PREG_OFFSET_CAPTURE) !== 1) {
+            return [$glob];
+        }
+        $expanded = [];
+        foreach (explode(',', $found[1][0]) as $text) {
+            $expanded = [...$expanded, ...self::expandBraces(substr($glob, 0, $found[0][1]) . $text . substr($glob, $found[0][1] + strlen($found[0][0])))];
+        }
+
+        return $expanded;
+    }
+
+    private static function globMatchesOne(string $glob, string $key): bool
     {
         $pattern = preg_replace_callback('/\*\*|\*|\?|[^*?]+/', static fn (array $m): string => match ($m[0]) {
             '**' => '.*',
