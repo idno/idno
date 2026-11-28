@@ -1352,8 +1352,10 @@ lower case) in `registerTranslations()`.
   things that are no text. A new content type calls `Tags::clean()`; a theme that draws tags
   itself uses `Tags::texts()` and escapes. `Tests/Core/TagOutputTest.php` and
   `Tests/Pages/PostTagsTest.php` (over HTTP) check this.
-- SSRF protection: fetch a URL supplied by a remote party (webmention sources and
-  endpoints, ActivityPub actors and inboxes, Micropub media URLs, link previews) with
+- SSRF protection: fetch a URL supplied by a remote party or typed by a member (webmention
+  sources and endpoints, ActivityPub actors and inboxes, Micropub media URLs, link previews,
+  the person the follow bookmarklet reads, the page the share page and a bookmark's title read,
+  a reply target's syndication links, a followed person's feed and the hub it names) with
   `\Idno\Core\Webservice::safeSend($verb, $url, $params, $headers)`, never with
   `Webservice::get()` / `post()`, `file_get_contents()` or `fopen()`. `safeSend()` requests
   the URL only if `\Idno\Core\UrlValidator::isSafeUrl($url)` accepts it (HTTP or HTTPS, and
@@ -1362,11 +1364,14 @@ lower case) in `registerTranslations()`.
   and it connects to the addresses it checked. A request it refuses returns
   `'response' => 0`, empty `'content'` and a message in `'error'`. `isSafeUrl()` on its own
   is not enough: it checks one URL, and `Webservice::get()` and the other verbs follow
-  redirects from it to anywhere. Those are for URLs chosen by the site's admin or users.
+  redirects from it to anywhere. Those are for URLs chosen by the site's admin, such as the
+  `hub` the site pings and the endpoints of the Webhooks plugin. `Webservice::safeFileGetContents()`
+  is `safeSend()` for a caller that wants only the page (false when refused).
   One gap is known: when `proxy_string` is set, the proxy resolves host names, so it may
   connect to an address other than the ones checked. `Tests/Core/WebserviceTest.php`
-  checks all this; tests of code that fetches URLs extend `Tests\OutboundHttpTestCase`,
-  which runs a local server so that nothing leaves the machine.
+  checks all this, and `Tests/Core/MemberSuppliedFetchTest.php` the callers named above;
+  tests of code that fetches URLs extend `Tests\OutboundHttpTestCase`, which runs a local
+  server so that nothing leaves the machine.
 - Link previews: `LinkPreview::buildPreviewFromData()` keeps the link and the image
   (`og:image` of the fetched page) only when `UrlValidator::httpUrl()` accepts them, and
   `templates/default/entity/LinkPreviewCard.tpl.php`, which both looks use, checks them

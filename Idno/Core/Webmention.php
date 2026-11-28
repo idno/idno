@@ -99,7 +99,7 @@ namespace Idno\Core {
             $inreplyto = (array) $inreplyto;
 
             if (!$response) {
-                $response = \Idno\Core\Webservice::get($url);
+                $response = \Idno\Core\Webservice::safeSend('get', $url);
             }
 
             if ($response && $response['response'] >= 200 && $response['response'] < 300) {
@@ -316,7 +316,7 @@ namespace Idno\Core {
          */
         static function getIconFromURL($url)
         {
-            if ($content = Webservice::get($url)) {
+            if ($content = Webservice::safeSend('get', $url)) {
                 return self::getIconFromWebsiteContent($content['content'], $url);
             }
 

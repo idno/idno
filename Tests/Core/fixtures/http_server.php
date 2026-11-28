@@ -114,6 +114,10 @@ while (time() < $stopAt) {
         stream_get_contents($connection, (int) $length[1]);
     }
 
+    // Pages name themselves by the host they were asked for, so one fetched through the proxy
+    // setting as http://203.0.113.10/... points at that address, not at this machine
+    $origin = ($tls ? 'https' : 'http') . '://' . (preg_match('/^Host:\s*(\S+)/mi', $head, $host) ? $host[1] : '127.0.0.1:' . $port);
+
     $path = (string) parse_url($target, PHP_URL_PATH);
     parse_str((string) parse_url($target, PHP_URL_QUERY), $query);
 
