@@ -24,6 +24,10 @@ Thanks to [Chris Aldich](http://stream.boffosocko.com/2015/upgrading-withknown-o
 !!! warning "MongoDB Users"
     * Previous releases of Idno (<0.9.5) used a now deprecated mongo driver. If you are running your site on Mongo, you will first need to make sure that you have installed the new [PHP MongoDB driver](https://secure.php.net/manual/en/set.mongodb.php).
 
+## Web server configuration copied from a sample
+
+If your site runs on a copy of one of the sample web server configurations (`.htaccess`, `warmup/webserver-configs/nginx.conf` or `docker/caddy/Caddyfile`), copy the new rules in from the current sample: they refuse `configuration/`, `Uploads/`, `Tests/`, `docs/`, the command-line scripts and the PHP files under `vendor/` in any letter case. Without them, on nginx, an uploaded picture can be downloaded directly from `Uploads/`, skipping the access rules of the post it belongs to.
+
 ## Upgrading from 1.6.4 or earlier
 
 Check these before you replace the files:

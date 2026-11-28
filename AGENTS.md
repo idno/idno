@@ -1407,6 +1407,16 @@ lower case) in `registerTranslations()`.
 - TLS: `Webservice` verifies the certificate and host name of every HTTPS request, unless
   the site sets `disable_ssl_verify`. Don't set `CURLOPT_SSL_VERIFYPEER` or
   `CURLOPT_SSL_VERIFYHOST` anywhere else.
+- Paths no web server may serve: every configuration the project ships (`.htaccess` and
+  `warmup/webserver-configs/htaccess*.dist`, `warmup/webserver-configs/nginx.conf`, `docker/caddy/Caddyfile`, the
+  test router `Tests/build/router.php`) refuses `configuration/`, `Uploads/` (stored files reached by path skip the
+  file page's access rules), `Tests/`, `docs/`, `warmup/CLI/`, `idno.php`, `known.php` and the `.php` files under
+  `vendor/`, in any letter case; `vendor/`'s assets are served, so it is never refused whole. The command-line scripts
+  also answer 404 under any SAPI but `cli`/`phpdbg`, as their first statement. In nginx a deny rule must be a `^~`
+  prefix location or a regex location placed before the static-asset and `.php` locations, or an uploaded `.png`
+  is served by the static one. A new shipped configuration gets the same rules.
+  `Tests/Core/ShippedServerConfigurationTest.php` reads each configuration and checks them, and
+  `Tests/Core/CommandLineScriptsTest.php` requests the scripts from `php -S`.
 - File access control: `Entity::save()` records the entity's UUID on each of its stored
   files (`attached_entity` in file metadata, via `FileSystem::updateMetadata()`), and
   `Idno\Pages\File\View` enforces the entity's `canRead()`. Entities that own extra
