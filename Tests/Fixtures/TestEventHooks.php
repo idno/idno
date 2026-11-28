@@ -198,6 +198,13 @@ final class TestEventHooks
                 }
             });
         }
+        // With IDNO_TEST_REFUSE_PRIVATE_SITE=1 a listener of `site/walledgarden/check` that says the site may not be made private (what a plugin that
+        // limits the site's privacy does): the site settings page then does not save the setting. Inert otherwise.
+        if (getenv('IDNO_TEST_REFUSE_PRIVATE_SITE') === '1') {
+            $dispatcher->addListener('site/walledgarden/check', static function (\Idno\Core\Event $event): void {
+                $event->setResponse(false);
+            });
+        }
         // With IDNO_TEST_DRAW_HEADERS=1 a directory of templates that send headers while a page is drawn: an extension of `shell/headers`
         // and a third-party `json` shell (SitePageDrawingHeadersTest). Inert otherwise.
         if (getenv('IDNO_TEST_DRAW_HEADERS') === '1') {
