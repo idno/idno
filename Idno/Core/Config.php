@@ -696,24 +696,27 @@ namespace Idno\Core {
         }
 
         /**
-         * Get the content types that this site should display on its homepage.
+         * The content types the site's home page lists: every registered content type, unless a listener of the event `homepage/types` narrows
+         * the list. The event's value is the list of registered classes; a listener leaves a list of them (fewer, or in another order). Only
+         * registered content type classes are kept, each once; an answer that is not a list, or leaves none, is ignored and every type is listed.
          *
-         * @return array
+         * @return array<int, string> entity classes
          */
         function getHomepageContentTypes()
         {
-            $friendly_types = array();
-            if ($temp_types = $this->default_feed_content) {
-                if (is_array($temp_types)) {
-                    foreach ($temp_types as $temp_type) {
-                        if ($content_type_class = \Idno\Common\ContentType::categoryTitleToClass($temp_type)) {
-                            $friendly_types[] = $content_type_class;
-                        }
-                    }
+            $registered = \Idno\Common\ContentType::getRegisteredClasses();
+            $answer     = \Idno\Core\Idno::site()->events()->triggerEvent('homepage/types', ['registered' => $registered], $registered);
+            if (!is_array($answer)) {
+                return $registered;
+            }
+            $types = array();
+            foreach ($answer as $class) {
+                if (is_string($class) && in_array($class, $registered, true) && !in_array($class, $types, true)) {
+                    $types[] = $class;
                 }
             }
 
-            return $friendly_types;
+            return $types === array() ? $registered : $types;
         }
 
         /** @var bool whether this process has said that the stored hub is not used */

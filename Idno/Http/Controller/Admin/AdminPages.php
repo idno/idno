@@ -108,46 +108,6 @@ final class AdminPages
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/');
     }
 
-    /** The home page settings form: which content types the home page lists (every one while none is chosen). */
-    public function homepage(PageContext $page): Response
-    {
-        $chosen = $this->site->homepageContentTypeClasses();
-
-        return $this->renderer->page($page, [
-            'title' => $this->translation->translate('Homepage'),
-            'body' => $this->renderer->template('admin/homepage', [
-                'content_types' => $this->site->contentTypes(),
-                'default_content_types' => $chosen !== [] ? $chosen : $this->site->registeredContentTypeClasses(),
-            ]),
-        ]);
-    }
-
-    /**
-     * Saves which content types the home page lists, in the order the form sent them. Only content types the site has are kept (anything else the request
-     * names is dropped), each once; nothing left, or a field that is not a list, is no choice at all, and the home page lists every type.
-     */
-    public function saveHomepage(PageContext $page): Response
-    {
-        $posted = $page->input('default_feed_content');
-        $names = false;
-        if (is_array($posted)) {
-            $known = $this->site->registeredContentTypeNames();
-            $kept = [];
-            foreach ($posted as $name) {
-                if (is_string($name) && in_array($name, $known, true) && !in_array($name, $kept, true)) {
-                    $kept[] = $name;
-                }
-            }
-            $names = $kept === [] ? false : $kept;
-        }
-
-        if ($this->site->saveHomepageContentTypes($names)) {
-            $this->messages->add($this->translation->translate('The default homepage content types were saved.'));
-        }
-
-        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/homepage/');
-    }
-
     /** What Idno is, and which release this is. */
     public function about(PageContext $page): Response
     {

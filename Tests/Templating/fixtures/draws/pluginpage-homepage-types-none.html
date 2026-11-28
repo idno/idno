@@ -1,0 +1,14 @@
+<h1 class="idno-admin-page-title">Homepage content</h1>
+<p class="idno-admin-description">
+Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below.</p>
+<form action="{site}/admin/homepage/" method="post">
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Content types</h2>
+<p>Turn off content types to hide them from the homepage of your site.</p>
+</div>
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/homepage" />
+</form>

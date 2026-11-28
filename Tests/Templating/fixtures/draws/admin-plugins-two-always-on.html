@@ -205,6 +205,35 @@ A lightweight way to post or reply to events.
 </div>
 </div>
 </div>
+<div class="idno-admin-card" id="plugin-homepagetypes">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Homepage content
+<span class="idno-plugin-version">1.0.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://idno.co">Idno</a>
+</div>
+<div class="idno-plugin-description">
+Choose which content types your home page lists. Without it, the home page lists every content type.
+</div>
+</div>
+<div class="idno-plugin-action">
+<form action="{site}/admin/plugins/" method="post">
+<input type="hidden" name="plugin" value="HomepageTypes">
+<input type="hidden" name="container" value="plugin-homepagetypes">
+<input type="hidden" name="plugin_action" value="uninstall">
+<button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">Disable</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
+</form>
+</div>
+</div>
+</div>
 <div class="idno-admin-card" id="plugin-indiepub">
 <div class="idno-plugin-row">
 <div class="idno-plugin-info">

@@ -1,0 +1,67 @@
+<?php
+
+namespace IdnoPlugins\HomepageTypes {
+
+    use Idno\Common\ContentType;
+    use Idno\Core\Event;
+
+    /**
+     * Lets an administrator choose which content types the home page lists. The choice is the stored setting `default_feed_content`: a list of
+     * category title slugs (`statusupdates`, `photos`). Core lists every content type unless a listener of `homepage/types` narrows the list.
+     */
+    class Main extends \Idno\Common\Plugin
+    {
+        function registerPages()
+        {
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/homepage/?', 'IdnoPlugins\HomepageTypes\Pages\Admin');
+
+            \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'homepagetypes/admin/menu');
+        }
+
+        function registerEventHooks()
+        {
+            \Idno\Core\Idno::site()->events()->addListener('homepage/types', function (Event $event) {
+                $chosen = self::chosenClasses(\Idno\Core\Idno::site()->config()->default_feed_content);
+                if ($chosen !== []) {
+                    $event->setResponse($chosen);
+                }
+            });
+        }
+
+        function registerTranslations()
+        {
+            \Idno\Core\Idno::site()->language()->register(
+                new \Idno\Core\GetTextTranslation(
+                    'homepagetypes', dirname(__FILE__) . '/languages/'
+                )
+            );
+        }
+
+        function getAdminIcon()
+        {
+            return 'home';
+        }
+
+        /**
+         * The content type classes a stored choice names, in the order it names them. A name that is no content type's slug, and a stored value
+         * that is not a list, are left out; nothing left means no choice.
+         *
+         * @param  mixed $stored
+         * @return array<int, string>
+         */
+        static function chosenClasses($stored): array
+        {
+            $classes = [];
+            if (is_array($stored)) {
+                foreach ($stored as $name) {
+                    if (is_string($name) && ($class = ContentType::categoryTitleToClass($name)) && !in_array($class, $classes, true)) {
+                        $classes[] = $class;
+                    }
+                }
+            }
+
+            return $classes;
+        }
+    }
+
+}

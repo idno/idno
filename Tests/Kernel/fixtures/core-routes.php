@@ -78,7 +78,6 @@ return [
         '/admin/?',
         '/admin/plugins/?',
         '/admin/themes/?',
-        '/admin/homepage/?',
         '/admin/email/?',
         '/admin/emailtest/?',
         '/admin/about/?',
@@ -96,6 +95,7 @@ return [
         '/pubsub/callback/([A-Za-z0-9\\-]+)/([A-Za-z0-9\\-]+)/?',
     ],
     'omitted' => [
+        '/admin/homepage/?' => 'registered by the HomepageTypes plugin, not core: the choice of which content types the home page lists left core, which lists every content type, and the plugin narrows it through the homepage/types event',
         '/admin/dependencies/?' => 'removed outright: the PHP version and the required extensions it listed are a section of the Diagnostics page (and its report), which the admin menu links; nothing registers the address, so a plugin\'s broader pattern, or the 404 page, answers it',
         '/following/?' => 'removed with the feed reader: a feed could not be followed on a supported PHP (the feed parser called DOMDocument::loadHTML() statically, an error on PHP 8, so the pages answered the 500 page), the records it saved were saved to one collection and read from another, and nothing linked the address; nothing registers it, so a plugin\'s broader pattern, or the 404 page, answers it',
         '/following/add/?' => 'removed with the feed reader: a feed could not be followed on a supported PHP (the feed parser called DOMDocument::loadHTML() statically, an error on PHP 8, so the pages answered the 500 page), the records it saved were saved to one collection and read from another, and nothing linked the address; nothing registers it, so a plugin\'s broader pattern, or the 404 page, answers it',

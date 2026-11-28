@@ -15,6 +15,7 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
 * **Checkin** – An easy way to check into a geographic location.
 * **Bookmark** – Bookmark a page (the `Like` plugin).
 * **Static pages** – Host static pages in Idno.
+* **Homepage content** – Choose which content types the home page lists (the `HomepageTypes` plugin). Without it, the home page lists every type.
 
 ### Federation, syndication and APIs
 

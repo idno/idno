@@ -7,10 +7,9 @@ namespace Tests\Characterisation;
 use Tests\Support\RecordedAnswers;
 
 /**
- * What the two pages that save the site's settings answer, recorded from the legacy pages over HTTP on a site of the test's own (a save changes it):
- * the site settings (`/admin/`: every field set, every box unticked, the privacy box on a site that may not be made private, a posted address) and the
- * content types of the home page (`/admin/homepage/`: two types, none, a value that is not a list), each followed by the page the browser loads
- * next, which shows what was stored. The answers are `Tests/Characterisation/fixtures/answers/admin-settings/`, kept as the status, the headers and
+ * What the page that saves the site's settings answers, recorded from the legacy pages over HTTP on a site of the test's own (a save changes it):
+ * the site settings (`/admin/`: every field set, every box unticked, the privacy box on a site that may not be made private, a posted address), each
+ * followed by the page the browser loads next, which shows what was stored. The answers are `Tests/Characterisation/fixtures/answers/admin-settings/`, kept as the status, the headers and
  * the page's `<main>` (`RECORD_MAIN_ONLY`); each case is a literal, in the call. The viewer is `admin` (Ada).
  *
  * A form token is a secret of its session: no recording holds one. A capture that is verified records each case on two sites.
@@ -100,18 +99,8 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         // an address in the request: the form has no such field, and the legacy page took it as the site's address for the rest of the request
         $this->record('save-admin-posted-url', 'POST', '/admin/', [], 'admin', $token($this) + ['title' => 'Posted Address Site', 'url' => 'https://elsewhere.example/']);
         $this->record('save-admin-posted-url-next', 'GET', '/admin/', [], 'admin');
-
-        // the content types of the home page
-        $slugs = $this->runInSite('return \Idno\Common\ContentType::getRegisteredCategorySlugs();');
-        $this->assertIsArray($slugs);
-        $this->assertGreaterThanOrEqual(3, count($slugs));
-        $this->record('homepage-save-admin', 'POST', '/admin/homepage/', [], 'admin', $token($this) + ['default_feed_content' => [$slugs[1], $slugs[0]]]);
-        $this->record('homepage-save-admin-next', 'GET', '/admin/homepage/', [], 'admin');
-        $this->record('homepage-save-admin-text', 'POST', '/admin/homepage/', [], 'admin', $token($this) + ['default_feed_content' => 'x']);
-        $this->record('homepage-save-admin-text-next', 'GET', '/admin/homepage/', [], 'admin');
-        $this->record('homepage-save-admin-none', 'POST', '/admin/homepage/', [], 'admin', $token($this));
-        $this->record('homepage-save-admin-none-next', 'GET', '/admin/homepage/', [], 'admin');
     }
+
     /** The settings document as stored, or one setting of it. @return array<string, mixed> */
     private function storedSettings(): array
     {
@@ -217,32 +206,8 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
     }
 
     /**
-     * Which content types the home page lists is stored for the types the site has only, in the order the form sent them, each once; anything else the
-     * request names is dropped, and what is left of nothing is every type. The administrator is told once, on the next page. Catches: a request that fills
-     * the settings with names that are no content type (they are read at every home page), and a save that says nothing.
-     */
-    public function testTheHomePageKeepsOnlyContentTypesTheSiteHasInTheOrderPosted(): void
-    {
-        $this->seedPermalinkContent();
-        $slugs = $this->runInSite('return \Idno\Common\ContentType::getRegisteredCategorySlugs();');
-        $this->assertIsArray($slugs);
-        $server = new HttpSiteClient($this->startExtraServer([]));
-        $post = fn (array $fields): SiteResponse => $server->request('POST', '/admin/homepage/', $this->asViewer('admin'), ['__bTk' => $this->tokenOf('admin')] + $fields);
-
-        $this->assertSame(302, $post(['default_feed_content' => [$slugs[2], 'no-such-type', $slugs[0], $slugs[2], 'Idno\\Entities\\User', ['nested']]])->status);
-        $this->assertSame([$slugs[2], $slugs[0]], $this->storedSettings()['default_feed_content']);
-        $next = $server->request('GET', '/admin/homepage/', $this->asViewer('admin'));
-        $this->assertStringContainsString('The default homepage content types were saved.', $next->body);
-        $again = $server->request('GET', '/admin/homepage/', $this->asViewer('admin'));
-        $this->assertStringNotContainsString('The default homepage content types were saved.', $again->body, 'a message is shown once');
-
-        $post(['default_feed_content' => ['no-such-type']]);
-        $this->assertFalse($this->storedSettings()['default_feed_content'], 'no content type the site has is no choice');
-    }
-    /**
      * Only an administrator's browser session saves the settings: a member with a valid form token and a signed request of the administrator (an API
-     * key is never an administrator) are refused, for both pages, and nothing changes. Catches: a member or an API client renaming the site, opening
-     * registration or changing which types the home page lists.
+     * key is never an administrator) are refused, and nothing changes. Catches: a member or an API client renaming the site or opening registration.
      */
     public function testNoOneButAnAdministratorsSessionSavesTheSettings(): void
     {
@@ -250,7 +215,7 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         $before = $this->storedSettings();
         $adaKey = $this->storedKeyOf('ada');
 
-        foreach (['/admin/' => ['title' => 'Taken Over', 'open_registration' => 'true'], '/admin/homepage/' => ['default_feed_content' => ['photos']]] as $path => $fields) {
+        foreach (['/admin/' => ['title' => 'Taken Over', 'open_registration' => 'true']] as $path => $fields) {
             $member = $this->site()->request('POST', $path, $this->asViewer('member'), ['__bTk' => $this->tokenOf('member')] + $fields);
             $signed = $this->site()->request('POST', $path, self::signedHeadersFor('ada', $adaKey, $path), $fields);
 

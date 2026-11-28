@@ -1,0 +1,12 @@
+{
+    "name": "idno/homepagetypes",
+    "description": "Choose which content types your home page lists.",
+    "type": "idno-plugin",
+    "version": "1.0.0",
+    "require": {
+        "composer/installers": "~1.0"
+    },
+    "extra": {
+        "installer-name": "HomepageTypes"
+    }
+}

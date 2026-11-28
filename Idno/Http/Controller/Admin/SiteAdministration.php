@@ -111,42 +111,6 @@ interface SiteAdministration
      */
     public function saveSiteSettings(array $settings): bool;
 
-    /**
-     * The content types the site has, as the home page settings form draws them (each a `ContentType`: the form reads its category title and entity class).
-     *
-     * @return list<object>
-     */
-    public function contentTypes(): array;
-
-    /**
-     * The entity class of each content type the site has.
-     *
-     * @return list<string>
-     */
-    public function registeredContentTypeClasses(): array;
-
-    /**
-     * The name the form gives each content type (its category title as a slug: `photos`, `statusupdates`), which is what a home page setting holds.
-     *
-     * @return list<string>
-     */
-    public function registeredContentTypeNames(): array;
-
-    /**
-     * The entity classes the home page lists, as the stored setting names them: a name that is no registered content type has no class, so the list
-     * is empty when none is set (or none is a content type).
-     *
-     * @return list<string>
-     */
-    public function homepageContentTypeClasses(): array;
-
-    /**
-     * Stores the names of the content types the home page lists (`false`: all of them) and says whether they were stored.
-     *
-     * @param list<string>|false $names
-     */
-    public function saveHomepageContentTypes(array|false $names): bool;
-
     /** The release's version and build (`2.0.0+2026112801`). */
     public function version(): string;
 }

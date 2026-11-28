@@ -224,43 +224,6 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
         $this->assertSame(['A Saved Title', true, 7, 'set by a listener'], $out['stored'], 'what a listener set is stored too');
     }
 
-    /** Catches: the home page settings form drawn from other content types than the site has, or from names it cannot read back. */
-    public function testTheContentTypesTheHomePageSettingsKnow(): void
-    {
-        $out = $this->runInSite(self::SEED . <<<'PHP'
-        $registered = \Idno\Common\ContentType::getRegistered();
-        $names = $admin->registeredContentTypeNames();
-        $before = $admin->homepageContentTypeClasses();
-        $saved = $admin->saveHomepageContentTypes([$names[1], 'no-such-type', $names[0]]);
-        $chosen = $admin->homepageContentTypeClasses();
-        $legacy = $site->config()->getHomepageContentTypes();
-        $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config')['default_feed_content'] ?? 'missing';
-        $cleared = $admin->saveHomepageContentTypes(false);
-
-        return [
-            'types' => $admin->contentTypes() === array_values($registered),
-            'classes' => [$admin->registeredContentTypeClasses(), array_values(array_map(static fn ($t) => $t->getEntityClass(), $registered))],
-            'names' => [$names, array_values(\Idno\Common\ContentType::getRegisteredCategorySlugs())],
-            'before' => $before,
-            'saved' => $saved,
-            'chosen' => [$chosen, array_values($legacy)],
-            'stored' => [$stored],
-            'cleared' => [$cleared, $admin->homepageContentTypeClasses()],
-            'firstTwo' => [$registered[1]->getEntityClass(), $registered[0]->getEntityClass()],
-        ];
-        PHP);
-
-        $this->assertTrue($out['types']);
-        $this->assertSame($out['classes'][1], $out['classes'][0]);
-        $this->assertSame($out['names'][1], $out['names'][0]);
-        $this->assertGreaterThanOrEqual(3, count($out['names'][0]));
-        $this->assertSame([], $out['before'], 'no choice is stored on a new site');
-        $this->assertTrue($out['saved']);
-        $this->assertSame($out['chosen'][1], $out['chosen'][0]);
-        $this->assertSame($out['firstTwo'], $out['chosen'][0], 'the classes of the names saved, a name that is no type having none');
-        $this->assertSame([[$out['names'][0][1], 'no-such-type', $out['names'][0][0]]], $out['stored'], 'the names are stored as given: choosing among them is the page\'s');
-        $this->assertSame([true, []], $out['cleared']);
-    }
     /**
      * Catches: the settings page saying nothing about a hub the site does not use because it is shown the checked value, and the report's text scrub
      * missing the real session id.

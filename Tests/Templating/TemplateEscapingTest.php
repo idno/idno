@@ -1037,26 +1037,6 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
-     * The homepage settings page drew the icon of each content type inside an HTML comment, and a whole copy of its form inside another: neither
-     * shows, and neither is drawn now.
-     */
-    public function testTheHomepageSettingsHoldNoCommentedOutMarkup(): void
-    {
-        $this->seedSite();
-
-        $drawn = (string) $this->runInSite($this->pageCode('/admin/homepage/') . <<<'PHP'
-        $template = clone \Idno\Core\Idno::site()->template();
-        $types = \Idno\Common\ContentType::getRegistered();
-
-        return $template->__(['content_types' => $types, 'default_content_types' => [$types[0]->getEntityClass()]])->draw('admin/homepage');
-        PHP);
-
-        $this->assertStringContainsString('name="default_feed_content[]"', $drawn, 'the page is drawn: the test is looking at it');
-        $this->assertStringContainsString('checked="checked"', $drawn);
-        $this->assertStringNotContainsString('<!--', $drawn);
-    }
-
-    /**
      * The email form never prints the stored SMTP password (an empty field means "keep it") and prints the user name only in its own
      * field: neither is a variable of the page, which the JSON and JSONP output of a page prints (JSONP is readable by another site).
      */

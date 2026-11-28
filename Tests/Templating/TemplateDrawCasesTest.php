@@ -131,7 +131,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'admin/diagnostics/'],
         ['admin', 'admin/email/'],
         ['admin', 'admin/export/'],
-        ['admin', 'admin/homepage/'],
         ['admin', 'admin/import/'],
         ['admin', 'admin/legacytables/'],
         ['admin', 'admin/plugins/'],
@@ -1316,7 +1315,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     }
 
     /**
-     * Styles and StandardSiteSync are not on in the rig or in CI: the pages and the head and menu templates they add are compared with
+     * Styles, StandardSiteSync and HomepageTypes are not on in the rig or in CI: the pages and the head and menu templates they add are compared with
      * them enabled (Styles with a stylesheet, which is what makes it add its link to the head), and one post carries the address a
      * sync records, so that the head of its page holds the link.
      */
@@ -1336,6 +1335,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site->config()->save();
         $site->plugins()->enable('Styles');
         $site->plugins()->enable('StandardSiteSync');
+        $site->plugins()->enable('HomepageTypes');
 
         return true;
         PHP;
@@ -1441,6 +1441,12 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         foreach (['' => '', 'some' => "body {\n  color: #123;\n}", 'hostile' => '</textarea><script>alert(1)</script>'] as $label => $css) {
             $out['styles admin, ' . ($label === '' ? 'empty' : $label)] = $draw('styles/admin', ['css' => $css]);
         }
+
+        $types = \Idno\Common\ContentType::getRegistered();
+        $every = array_map(static fn ($type) => $type->getEntityClass(), $types);
+        $out['homepage types, all on'] = $draw('homepagetypes/admin', ['content_types' => $types, 'default_content_types' => $every]);
+        $out['homepage types, some off'] = $draw('homepagetypes/admin', ['content_types' => $types, 'default_content_types' => array_slice($every, 0, 2)]);
+        $out['homepage types, none'] = $draw('homepagetypes/admin', ['content_types' => [], 'default_content_types' => []]);
 
         $stored = [['title' => 'Chat', 'url' => 'https://hooks.example/services/T000/B000/secret'], ['title' => '', 'url' => 'https://hooks.example/two'], ['title' => 'No address', 'url' => ''], ['title' => '', 'url' => ''], ['title' => $hostile, 'url' => $hostile], ['url' => 'https://hooks.example/untitled']];
         $was = $config->webhook_syndication;
@@ -1565,12 +1571,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             $out['settings, ' . $n] = $draw('admin/home');
             $config->config = $saved;
         }
-
-        $types = \Idno\Common\ContentType::getRegistered();
-        $every = array_map(static fn ($type) => $type->getEntityClass(), $types);
-        $out['homepage, all on'] = $draw('admin/homepage', ['content_types' => $types, 'default_content_types' => $every]);
-        $out['homepage, some off'] = $draw('admin/homepage', ['content_types' => $types, 'default_content_types' => array_slice($every, 0, 2)]);
-        $out['homepage, none'] = $draw('admin/homepage', ['content_types' => [], 'default_content_types' => []]);
 
         $rejects = [['collection' => 'entities', 'legacy_uuid' => 'https://example.org/a', 'reason' => 'not JSON'], ['collection' => $hostile, 'legacy_uuid' => $hostile, 'reason' => $hostile]];
         $tables = ['legacy_entities' => 1200, 'legacy_config' => '3', $hostile => 1];

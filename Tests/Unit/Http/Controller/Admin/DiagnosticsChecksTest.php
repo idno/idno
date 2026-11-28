@@ -217,31 +217,6 @@ final class ChecksSite implements SiteAdministration
         return true;
     }
 
-    public function contentTypes(): array
-    {
-        return [];
-    }
-
-    public function registeredContentTypeClasses(): array
-    {
-        return [];
-    }
-
-    public function registeredContentTypeNames(): array
-    {
-        return [];
-    }
-
-    public function homepageContentTypeClasses(): array
-    {
-        return [];
-    }
-
-    public function saveHomepageContentTypes(array|false $names): bool
-    {
-        return true;
-    }
-
     public function firstComposeUrl(): string
     {
         return '';

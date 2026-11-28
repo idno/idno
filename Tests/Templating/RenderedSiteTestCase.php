@@ -399,7 +399,6 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
             $in('admin-import', 'admin/import/'),
             $in('admin-export', 'admin/export/'),
             $in('admin-legacytables', 'admin/legacytables/'),
-            $in('admin-homepage', 'admin/homepage/'),
             $in('admin-activitypub', 'admin/activitypub/'),
             $in('admin-staticpages', 'admin/staticpages/'),
             $in('admin-webhooks', 'admin/webhooks/'),

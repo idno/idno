@@ -438,48 +438,6 @@ final class AdminPagesTest extends TestCase
 
         $this->assertSame([['Your settings could not be saved.', 'alert-danger']], $this->messages->messages);
     }
-
-    // Catches: the home page settings being stored with a name that is no content type, a class name, a nested list or a repeat, or in another order
-    public function testTheHomePageKeepsTheContentTypesTheSiteHasEachOnceInTheOrderPosted(): void
-    {
-        $pages = $this->pages();
-        $this->site->names = ['photos', 'posts', 'statusupdates'];
-
-        $response = $pages->saveHomepage(self::posted('/admin/homepage/', ['default_feed_content' => ['posts', 'no-such-type', 'photos', 'posts', 'Idno\\Entities\\User', ['photos']]]));
-
-        $this->assertSame(['posts', 'photos'], $this->site->homepageSaved);
-        $this->assertSame('https://example.com/admin/homepage/', $response->headers->get('Location'));
-        $this->assertSame([['The default homepage content types were saved.', 'alert-info']], $this->messages->messages);
-    }
-
-    // Catches: nothing the site has, or a field that is not a list, being stored as a choice that lists no content type at all
-    public function testNoChoiceIsStoredAsFalseSoTheHomePageListsEveryType(): void
-    {
-        foreach ([['default_feed_content' => 'photos'], ['default_feed_content' => ['nothing']], ['default_feed_content' => []], []] as $fields) {
-            $pages = $this->pages();
-            $this->site->names = ['photos'];
-            $this->site->homepageSaved = ['not saved yet'];
-
-            $pages->saveHomepage(self::posted('/admin/homepage/', $fields));
-
-            $this->assertFalse($this->site->homepageSaved, json_encode($fields));
-        }
-    }
-
-    // Catches: a home page settings form that shows every type as turned off while the home page lists every one
-    public function testTheHomePageFormShowsEveryTypeOnWhileNoneIsChosen(): void
-    {
-        $pages = $this->pages();
-        $this->site->classes = ['Idno\\Entities\\Status', 'Idno\\Entities\\Photo'];
-        $this->site->homepageClasses = [];
-
-        $pages->homepage(self::context('/admin/homepage/'));
-        $this->assertSame(['Idno\\Entities\\Status', 'Idno\\Entities\\Photo'], $this->drawer->templates[0][1]['default_content_types']);
-
-        $this->site->homepageClasses = ['Idno\\Entities\\Photo'];
-        $pages->homepage(self::context('/admin/homepage/'));
-        $this->assertSame(['Idno\\Entities\\Photo'], $this->drawer->templates[1][1]['default_content_types']);
-    }
 }
 
 final class FakeAdministration implements SiteAdministration
@@ -611,18 +569,6 @@ final class FakeAdministration implements SiteAdministration
     /** @var array<string, string|int|bool> */
     public array $saved = [];
 
-    /** @var list<string> */
-    public array $names = [];
-
-    /** @var list<string> */
-    public array $classes = [];
-
-    /** @var list<string> */
-    public array $homepageClasses = [];
-
-    /** @var list<string>|false */
-    public array|false $homepageSaved = false;
-
     public function storedHub(): string
     {
         return $this->hub;
@@ -648,33 +594,6 @@ final class FakeAdministration implements SiteAdministration
         $this->saved = $settings;
 
         return $this->saves;
-    }
-
-    public function contentTypes(): array
-    {
-        return [];
-    }
-
-    public function registeredContentTypeClasses(): array
-    {
-        return $this->classes;
-    }
-
-    public function registeredContentTypeNames(): array
-    {
-        return $this->names;
-    }
-
-    public function homepageContentTypeClasses(): array
-    {
-        return $this->homepageClasses;
-    }
-
-    public function saveHomepageContentTypes(array|false $names): bool
-    {
-        $this->homepageSaved = $names;
-
-        return true;
     }
 
     public function version(): string

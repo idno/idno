@@ -40,20 +40,6 @@ final class AdminController
         return $this->pages->saveHome($page);
     }
 
-    #[Route('/{lead}admin/homepage{slash}', name: 'idno_admin_homepage', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: 'Idno\Pages\Admin\Homepage', settingsPage: true)]
-    public function homepage(PageContext $page): Response
-    {
-        return $this->pages->homepage($page);
-    }
-
-    #[Route('/{lead}admin/homepage{slash}', name: 'idno_admin_homepage_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
-    #[SitePage(name: 'Idno\Pages\Admin\Homepage', settingsPage: true, methods: ['POST'])]
-    public function saveHomepage(PageContext $page): Response
-    {
-        return $this->pages->saveHomepage($page);
-    }
-
     #[Route('/{lead}admin/about{slash}', name: 'idno_admin_about', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\About', settingsPage: true)]
     public function about(PageContext $page): Response

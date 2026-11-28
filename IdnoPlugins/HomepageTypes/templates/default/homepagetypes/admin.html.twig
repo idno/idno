@@ -1,0 +1,25 @@
+<h1 class="idno-admin-page-title">{{ t('Homepage content') }}</h1>
+<p class="idno-admin-description">
+    {{ t('Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below.') -}}
+</p>
+
+<form action="{{ site_url() }}admin/homepage/" method="post">
+    <div class="idno-admin-card">
+        <h2 class="idno-admin-card-title">{{ t('Content types') }}</h2>
+        <p>{{ t('Turn off content types to hide them from the homepage of your site.') }}</p>
+
+        {% for content_type in content_types ?? [] %}
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" id="homepage_toggle_{{ content_type.getCategoryTitleSlug() }}" name="default_feed_content[]"
+                           value="{{ content_type.getCategoryTitleSlug() }}"
+                           {% if content_type.getEntityClass() in default_content_types %}checked="checked"{% endif %}>
+                    <label for="homepage_toggle_{{ content_type.getCategoryTitleSlug() }}">{{ content_type.getCategoryTitle() }}</label>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+    {{ form_token('/admin/homepage') }}
+</form>

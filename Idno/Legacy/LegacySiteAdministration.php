@@ -171,37 +171,6 @@ final class LegacySiteAdministration implements SiteAdministration
         return (bool) $config->save();
     }
 
-    public function contentTypes(): array
-    {
-        return array_values((array) ContentType::getRegistered());
-    }
-
-    public function registeredContentTypeClasses(): array
-    {
-        return array_values(array_map(static fn (ContentType $type): string => (string) $type->getEntityClass(), array_filter(
-            (array) ContentType::getRegistered(),
-            static fn ($type): bool => $type instanceof ContentType
-        )));
-    }
-
-    public function registeredContentTypeNames(): array
-    {
-        return array_values(array_map('strval', ContentType::getRegisteredCategorySlugs()));
-    }
-
-    public function homepageContentTypeClasses(): array
-    {
-        return array_values(array_map('strval', (array) Idno::site()->config()->getHomepageContentTypes()));
-    }
-
-    public function saveHomepageContentTypes(array|false $names): bool
-    {
-        $config = Idno::site()->config();
-        $config->default_feed_content = $names;
-
-        return (bool) $config->save();
-    }
-
     public function version(): string
     {
         return Version::version() . '+' . Version::build();

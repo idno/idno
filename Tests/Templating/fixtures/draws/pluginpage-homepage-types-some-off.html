@@ -1,0 +1,86 @@
+<h1 class="idno-admin-page-title">Homepage content</h1>
+<p class="idno-admin-description">
+Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below.</p>
+<form action="{site}/admin/homepage/" method="post">
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Content types</h2>
+<p>Turn off content types to hide them from the homepage of your site.</p>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_statusupdates" name="default_feed_content[]"
+                           value="statusupdates"
+                           checked="checked">
+<label for="homepage_toggle_statusupdates">Status updates</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_replies" name="default_feed_content[]"
+                           value="replies"
+                           checked="checked">
+<label for="homepage_toggle_replies">Replies</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_posts" name="default_feed_content[]"
+                           value="posts"
+                           >
+<label for="homepage_toggle_posts">Posts</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_photos" name="default_feed_content[]"
+                           value="photos"
+                           >
+<label for="homepage_toggle_photos">Photos</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_bookmarkedpages" name="default_feed_content[]"
+                           value="bookmarkedpages"
+                           >
+<label for="homepage_toggle_bookmarkedpages">Bookmarked pages</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_locations" name="default_feed_content[]"
+                           value="locations"
+                           >
+<label for="homepage_toggle_locations">Locations</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_audio" name="default_feed_content[]"
+                           value="audio"
+                           >
+<label for="homepage_toggle_audio">Audio</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_events" name="default_feed_content[]"
+                           value="events"
+                           >
+<label for="homepage_toggle_events">Events</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_rsvp" name="default_feed_content[]"
+                           value="rsvp"
+                           >
+<label for="homepage_toggle_rsvp">RSVP</label>
+</div>
+</div>
+</div>
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/homepage" />
+</form>

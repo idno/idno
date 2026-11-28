@@ -316,6 +316,7 @@ return [
         ['forms/output/timezones', 'templates/classic/forms/output/timezones.tpl.php'],
         ['forms/token', 'templates/classic/forms/token.tpl.php'],
         ['forms/usersearch', 'templates/classic/forms/usersearch.tpl.php'],
+        ['homepagetypes/admin/menu', 'IdnoPlugins/HomepageTypes/templates/classic/homepagetypes/admin/menu.tpl.php'],
         ['pages/home', 'templates/classic/pages/home.tpl.php'],
         ['pages/home/blurb', 'templates/classic/pages/home/blurb.tpl.php'],
         ['pages/home/nocontent', 'templates/classic/pages/home/nocontent.tpl.php'],

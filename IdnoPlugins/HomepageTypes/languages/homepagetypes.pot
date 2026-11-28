@@ -1,0 +1,38 @@
+# Translation template for homepagetypes.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: homepagetypes\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ./Pages/Admin.php:20
+msgid "Homepage content"
+msgstr ""
+
+#: ./Pages/Admin.php:56
+msgid "The default homepage content types were saved."
+msgstr ""
+
+#: ./templates/default/homepagetypes/admin.html.twig:2
+msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
+msgstr ""
+
+#: ./templates/default/homepagetypes/admin.html.twig:8
+msgid "Content types"
+msgstr ""
+
+#: ./templates/default/homepagetypes/admin.html.twig:9
+msgid "Turn off content types to hide them from the homepage of your site."
+msgstr ""
+
+#: ./templates/default/homepagetypes/admin.html.twig:26
+msgid "Save"
+msgstr ""

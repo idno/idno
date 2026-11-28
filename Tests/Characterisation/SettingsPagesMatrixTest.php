@@ -96,13 +96,13 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'xhr /admin/statistics/ as admin' => [self::XHR_WHY . ', and the JSON the page builds is sent with nosniff', ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead', 'x-content-type-options' => 'nosniff']],
         'xhr /admin/{about,diagnostics,plugins,statistics,themes,welcome}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'xhr /admin/diagnostics/ as admin' => [self::XHR_WHY . ', the report is plain text, and what the page builds itself is sent with nosniff', ['type' => 'text/plain; charset=utf-8', 'shell' => 'none', 'cache-control' => 'no-store, no-cache, must-revalidate, max-age=0', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
-        'put {/admin/,/admin/homepage/} as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'put {/admin/,/admin/homepage/} as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        'put {/admin/,/admin/homepage/} as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'host {/admin/,/admin/homepage/} as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'host {/admin/,/admin/homepage/} as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'xhr {/admin/,/admin/homepage/} as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
-        'xhr {/admin/,/admin/homepage/} as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'put /admin/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
+        'put /admin/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
+        'put /admin/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'host /admin/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
+        'host /admin/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'xhr /admin/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'get /admin/diagnostics/ as {admin-signed,admin-signed@private,member,member-signed,member-signed@private,member@private,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
         'get /admin/diagnostics/ as {admin,admin@private}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
         'json /admin/diagnostics/ as {admin-signed,member,member-signed,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
@@ -164,7 +164,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     /** The administrator's GET of these is checked by the golden page of the same address. */
     private const GOLDEN = [
-        '/admin/', '/admin/plugins/', '/admin/themes/', '/admin/homepage/', '/admin/email/', '/admin/users/', '/admin/import/', '/admin/legacytables/',
+        '/admin/', '/admin/plugins/', '/admin/themes/', '/admin/email/', '/admin/users/', '/admin/import/', '/admin/legacytables/',
         '/account/export/', '/account/settings/', '/account/settings/tools/', '/account/settings/following/',
     ];
 
