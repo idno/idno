@@ -50,8 +50,30 @@ final class ExtensionPages
                 'plugins_stored' => $stored,
                 'plugins_loaded' => $this->extensions->loadedPlugins(),
                 'plugins_visible' => $this->visiblePlugins($stored),
+                'plugins_always_on' => $this->pluginsWhere($stored, $this->extensions->pluginIsAlwaysOn(...)),
+                'plugins_barred' => $this->pluginsWhere($stored, $this->extensions->pluginIsBarred(...)),
             ]),
         ]);
+    }
+
+    /**
+     * The names of the listed plugins for which `$fact` is true: the page shows those with a note in place of a button.
+     *
+     * @param array<string, array<string, mixed>> $stored what `Extensions::storedPlugins()` gave
+     * @param \Closure(string): bool $fact
+     *
+     * @return list<string>
+     */
+    private function pluginsWhere(array $stored, \Closure $fact): array
+    {
+        $names = [];
+        foreach (array_keys($stored) as $shortname) {
+            if (!$this->extensions->pluginIsHidden((string) $shortname) && $fact((string) $shortname)) {
+                $names[] = (string) $shortname;
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -87,10 +109,19 @@ final class ExtensionPages
         $action = $page->input('plugin_action');
         $action = is_string($action) ? $action : null;
 
-        if (is_string($name) && preg_match(self::NAME, $name) === 1) {
-            // Enabling needs a plugin that is a directory of that exact name; taking one off the list needs only that the list has that exact entry,
-            // so an administrator can always remove what is stored
-            if ($action === 'install' && $this->extensions->pluginExists($name)) {
+        if (is_string($name)) {
+            // Taking a name off the stored list needs only that the list has that exact entry, whatever its spelling: the name then reaches nothing
+            // but that comparison, so an administrator can always remove what is stored. Enabling needs a plugin that is a directory of that exact name.
+            $mayRemove = $action === 'uninstall' && ($this->extensions->pluginIsStored($name) || (preg_match(self::NAME, $name) === 1 && $this->extensions->pluginExists($name)));
+            if ($mayRemove) {
+                if ($this->extensions->pluginIsAlwaysOn($name)) {
+                    return $this->refused($action, $this->translation->translate("This plugin is always on in the server's configuration, so it cannot be disabled here."));
+                }
+                if ($this->extensions->disablePlugin($name)) {
+                    return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
+                }
+            }
+            if ($action === 'install' && preg_match(self::NAME, $name) === 1 && $this->extensions->pluginExists($name)) {
                 if ($this->extensions->pluginIsBarred($name)) {
                     return $this->refused($action, $this->translation->translate("This plugin is turned off in the server's configuration, so it cannot be enabled here."));
                 }
@@ -100,14 +131,6 @@ final class ExtensionPages
                     }
 
                     return $this->answer($action, $this->translation->translate('The plugin was enabled.'));
-                }
-            }
-            if ($action === 'uninstall' && ($this->extensions->pluginExists($name) || $this->extensions->pluginIsStored($name))) {
-                if ($this->extensions->pluginIsAlwaysOn($name)) {
-                    return $this->refused($action, $this->translation->translate("This plugin is always on in the server's configuration, so it cannot be disabled here."));
-                }
-                if ($this->extensions->disablePlugin($name)) {
-                    return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
                 }
             }
         }

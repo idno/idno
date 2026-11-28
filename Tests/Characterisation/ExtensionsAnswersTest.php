@@ -231,6 +231,32 @@ final class ExtensionsAnswersTest extends PermalinkSiteCase
 
         $this->assertTrue($removed['status']);
         $this->assertNotContains('gonePlugin', $this->storedPlugins());
+
+        // a stored entry outside letters and digits (a name an operator or an import wrote) can be removed too
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->config["plugins"][] = "My_Plugin"; $config->save(); return true;');
+        $this->assertContains('My_Plugin', $this->storedPlugins());
+        $this->assertTrue($this->post('/admin/plugins/', ['plugin' => 'My_Plugin', 'plugin_action' => 'uninstall'])->json()['status']);
+        $this->assertNotContains('My_Plugin', $this->storedPlugins());
+    }
+
+    /**
+     * A theme the server's configuration names is pinned whatever it names: `Twenty26` (the old name of the built-in look) is merged over the stored theme on
+     * every load as much as a third-party theme is. Catches: an administrator choosing a theme that appears to be chosen and is overridden on the next
+     * request, with nothing on the page to say why.
+     */
+    public function testAThemeNamedInTheEnvironmentIsRefusedEvenWhenItIsTheBuiltInLook(): void
+    {
+        $this->seedPermalinkContent();
+        $theme = $this->storedTheme();
+        $pinned = new HttpSiteClient($this->startExtraServer(['IDNO_THEME' => 'Twenty26']));
+
+        $answer = $pinned->request('POST', '/admin/themes/', $this->asViewer('admin'), ['__bTk' => $this->tokenOf('admin')] + ['theme' => self::THEME, 'action' => 'install']);
+        $this->assertSame(302, $answer->status);
+        $page = html_entity_decode($pinned->request('GET', '/admin/themes/', $this->asViewer('admin'))->body, ENT_QUOTES);
+
+        $this->assertSame($theme, $this->storedTheme(), 'nothing was stored');
+        $this->assertStringContainsString("The theme is set in the server's configuration, so it cannot be changed here.", $page);
+        $this->assertStringContainsString('In use: ', $page);
     }
 
     /**

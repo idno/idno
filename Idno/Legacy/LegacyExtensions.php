@@ -6,7 +6,6 @@ namespace Idno\Legacy;
 
 use Idno\Config\BootConfig;
 use Idno\Core\Idno;
-use Idno\Core\Themes;
 use Idno\Http\Controller\Admin\Extensions;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\IndexedFields;
@@ -48,24 +47,44 @@ final class LegacyExtensions implements Extensions
         return in_array($name, (array) (Idno::site()->config()->config['plugins'] ?? []), true);
     }
 
+    /**
+     * Whether the server's configuration keeps the plugin loaded, so a choice here could not take effect: it is a prerequisite, or in `alwaysplugins`, or on
+     * the boot `plugins` list (which is merged over the stored list on every load), and is not barred. Only the boot configuration says so: `Config` drops
+     * the stored `alwaysplugins`, `antiplugins` and `prerequisiteplugins`, and the boot lists are compared as they are written.
+     */
     public function pluginIsAlwaysOn(string $name): bool
     {
-        $boot = Idno::site()->config()->ini_config;
+        if ($this->pluginIsBarred($name)) {
+            return false;
+        }
 
-        return in_array($name, (array) ($boot['alwaysplugins'] ?? []), true) || in_array($name, (array) ($boot['prerequisiteplugins'] ?? []), true);
+        return in_array($name, self::bootList('prerequisiteplugins'), true)
+            || in_array($name, self::bootList('alwaysplugins'), true)
+            || in_array($name, self::bootList('plugins'), true);
     }
 
+    /** Whether `antiplugins` keeps the plugin from loading: only a prerequisite is loaded although it is listed there (`Plugins::init()`). */
     public function pluginIsBarred(string $name): bool
     {
-        return !Idno::site()->plugins()->isAllowed($name);
+        return in_array($name, self::bootList('antiplugins'), true) && !in_array($name, self::bootList('prerequisiteplugins'), true);
     }
 
+    /** Whether the boot configuration has a `theme` at all, whatever its value: it is merged over the stored one on every load, so a choice here never takes effect. */
     public function themeIsPinned(): bool
     {
-        // The built-in look's old name and a retired theme's are no theme (`Themes::resolve()`): pinning one pins nothing a choice here would change
-        $boot = Idno::site()->config()->ini_config;
+        return array_key_exists('theme', Idno::site()->config()->ini_config);
+    }
 
-        return array_key_exists('theme', $boot) && Themes::resolve((string) $boot['theme']) !== '';
+    /**
+     * A list of the boot configuration (`config.ini` or the environment).
+     *
+     * @return list<mixed>
+     */
+    private static function bootList(string $key): array
+    {
+        $value = Idno::site()->config()->ini_config[$key] ?? [];
+
+        return is_array($value) ? array_values($value) : [];
     }
 
     public function enablePlugin(string $name): bool

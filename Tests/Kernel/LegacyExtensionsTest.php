@@ -102,38 +102,93 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
     }
 
     /**
-     * What the server's configuration says about a plugin or the theme, and what is stored. Catches: a page that offers to switch off a plugin the server keeps
-     * on, to switch on one it bars, or to choose a theme it pins, and that cannot see an entry it is meant to be able to remove.
+     * What the server's configuration says about a plugin, as the plugin loader reads it. Catches: the page offering to switch off a plugin the server keeps
+     * on (a prerequisite, an `alwaysplugins` entry or one on the boot `plugins` list), saying a plugin the server bars is "always on", or letting
+     * "Enable" store a plugin that will never load.
      */
-    public function testWhatTheServersConfigurationSaysAboutExtensions(): void
+    public function testWhatTheServersConfigurationSaysAboutAPlugin(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'
-        $config = $site->config();
-        $config->ini_config = ['alwaysplugins' => ['Status'], 'prerequisiteplugins' => ['Text']];
-        $config->antiplugins = ['Styles', 'Status'];
-        $config->prerequisiteplugins = ['Text'];
-        $config->alwaysplugins = ['Status'];
-        $before = [$extensions->themeIsPinned(), $extensions->pluginIsStored('zz')];
-        $alias = [];
-        foreach (['Twenty26', 'Solo', ''] as $name) {
-            $config->ini_config['theme'] = $name;
-            $alias[] = $extensions->themeIsPinned();
-        }
-        $config->ini_config['theme'] = 'Pinned';
-        $config->config['plugins'] = ['zz', 'Status'];
+        $site->config()->ini_config = [
+            'alwaysplugins' => ['Always', 'Both'], 'prerequisiteplugins' => ['Needed', 'NeededAndBarred'],
+            'antiplugins' => ['Barred', 'Both', 'NeededAndBarred'], 'plugins' => ['Listed'],
+        ];
+        $names = ['Always', 'Needed', 'Listed', 'Barred', 'Both', 'NeededAndBarred', 'Other'];
 
         return [
-            'always' => [$extensions->pluginIsAlwaysOn('Status'), $extensions->pluginIsAlwaysOn('Text'), $extensions->pluginIsAlwaysOn('Styles')],
-            'barred' => [$extensions->pluginIsBarred('Styles'), $extensions->pluginIsBarred('Status'), $extensions->pluginIsBarred('Photo')],
-            'pinned' => [$before[0], $extensions->themeIsPinned(), $alias],
-            'stored' => [$before[1], $extensions->pluginIsStored('zz'), $extensions->pluginIsStored('ZZ'), $extensions->pluginIsStored('Photo')],
+            'always' => array_map([$extensions, 'pluginIsAlwaysOn'], $names),
+            'barred' => array_map([$extensions, 'pluginIsBarred'], $names),
         ];
         PHP);
 
-        $this->assertSame([true, true, false], $out['always'], 'always-on plugins and prerequisites');
-        $this->assertSame([true, false, false], $out['barred'], 'a barred plugin that is also always on is not barred');
-        $this->assertSame([false, true, [false, false, false]], $out['pinned'], 'a theme is pinned; the built-in look\'s old name, a retired theme and no theme pin nothing');
-        $this->assertSame([false, true, false, false], $out['stored'], 'an entry of the stored list, exactly');
+        // Always, Needed, Listed, Barred, Both, NeededAndBarred, Other
+        $this->assertSame([true, true, true, false, false, true, false], $out['always'], 'on: always, a prerequisite (even when listed as barred), the boot list; not what is barred or merely stored');
+        $this->assertSame([false, false, false, true, true, false, false], $out['barred'], 'barred: listed in antiplugins and not a prerequisite, even when also in alwaysplugins (it never loads)');
+    }
+
+    /**
+     * Catches: a theme choice that seems to work and never does, because the boot configuration has a `theme` at all (the old name of the built-in look, a
+     * retired theme, or an empty value included): it is merged over the stored one on every load.
+     */
+    public function testAThemeTheBootConfigurationNamesIsPinnedWhateverItsValue(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $config = $site->config();
+        $config->ini_config = [];
+        $out = ['none' => $extensions->themeIsPinned()];
+        foreach (['Twenty26', 'Solo', '', 'Zz'] as $value) {
+            $config->ini_config = ['theme' => $value];
+            $out[$value] = $extensions->themeIsPinned();
+        }
+
+        return $out;
+        PHP);
+
+        $this->assertSame(['none' => false, 'Twenty26' => true, 'Solo' => true, '' => true, 'Zz' => true], $out);
+    }
+
+    /**
+     * Catches: a plugin list a restored backup or an old site stored as `prerequisiteplugins` being loaded on every request, and the page showing it as
+     * always on although the server's configuration does not say so: only the boot configuration decides.
+     */
+    public function testAStoredPrerequisiteListIsNeitherLoadedNorShownAsAlwaysOn(): void
+    {
+        $this->runInSite(<<<'PHP'
+        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+        $document = $store->findLatest('config') ?: [];
+        $document['prerequisiteplugins'] = ['Styles'];
+        $store->save('config', $document);
+
+        return true;
+        PHP);
+
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $config = $site->config();
+        $extensions->enablePlugin('Photo');
+        $config->save();
+
+        return [
+            'loaded' => $config->prerequisiteplugins,
+            'always' => $extensions->pluginIsAlwaysOn('Styles'),
+            'stillStored' => array_key_exists('prerequisiteplugins', (array) \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config')),
+        ];
+        PHP);
+
+        $this->assertEmpty($out['loaded']);
+        $this->assertFalse($out['always']);
+        $this->assertFalse($out['stillStored'], 'a settings save drops it');
+    }
+
+    /** Catches: a stored plugin entry not seen as stored (other letters, or an underscore), so it cannot be removed from the page. */
+    public function testAStoredEntryIsFoundExactly(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $site->config()->config['plugins'] = ['zz', 'My_Plugin', 'Status'];
+
+        return [$extensions->pluginIsStored('zz'), $extensions->pluginIsStored('ZZ'), $extensions->pluginIsStored('My_Plugin'), $extensions->pluginIsStored('Photo')];
+        PHP);
+
+        $this->assertSame([true, false, true, false], $out);
     }
 
     /** Catches: a plugin that is enabled and not stored, or one that is disabled and still stored, or disabling a plugin that is not enabled saying it was. */

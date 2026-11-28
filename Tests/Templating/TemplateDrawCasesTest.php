@@ -1600,12 +1600,23 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'plugins' => [[], []],
             'plugins, one hidden' => [['hiddenplugins' => [$other]], []],
             'plugins, two always on' => [[], ['alwaysplugins' => [$first, $other]]],
+            'plugins, one barred' => [[], ['antiplugins' => [$other]]],
         ];
+        $extensions = new \Idno\Legacy\LegacyExtensions();
+        $bootSaved = $config->ini_config;
         foreach ($listings as $label => [$hide, $always]) {
             foreach ($hide + $always as $key => $value) {
                 $config->config[$key] = $value;
+                $config->ini_config[$key] = $value;
             }
-            $out[$label] = $draw('admin/plugins', ['plugins_stored' => $stored, 'plugins_loaded' => $loaded, 'plugins_visible' => $visible($stored)]);
+            // what the page asks the site about each plugin, as the service puts it
+            $names = array_map('strval', array_keys($stored));
+            $out[$label] = $draw('admin/plugins', [
+                'plugins_stored' => $stored, 'plugins_loaded' => $loaded, 'plugins_visible' => $visible($stored),
+                'plugins_always_on' => array_values(array_filter($names, $extensions->pluginIsAlwaysOn(...))),
+                'plugins_barred' => array_values(array_filter($names, $extensions->pluginIsBarred(...))),
+            ]);
+            $config->ini_config = $bootSaved;
             $config->config = $saved;
         }
         $named = ['Zed' => ['Plugin description' => ['name' => 'Zed', 'version' => '1.0', 'author' => $hostile, 'author_url' => 'https://example.org/z', 'description' => $hostile]], 'Ab' => ['Plugin description' => ['name' => 'Ab', 'version' => '2.0']], 'Mid' => ['Plugin description' => ['name' => 'Mid', 'version' => '1', 'author' => 'Someone', 'description' => 'Does things']], 'Twin' => ['Plugin description' => ['name' => 'Mid', 'version' => '9']]];

@@ -45,12 +45,13 @@ final class EnabledPluginsTest extends TestCase
         self::assertSame(['Status', 'Text'], (new EnabledPlugins(new BootConfig(['plugins' => []], false), $connection))->names());
     }
 
-    public function testStoredPrerequisitesCountToo(): void
+    /** Catches: the upgrade creating indexes for a plugin the running site never loads, because only the stored settings name it a prerequisite. */
+    public function testAStoredPrerequisiteIsNotLoaded(): void
     {
         $connection = PrivateDatabase::sqliteMemory();
         $connection->insert('idno_settings', ['name' => 'prerequisiteplugins', 'value' => '["Styles"]', 'position' => 0]);
 
-        self::assertSame(['Styles', 'Status'], (new EnabledPlugins(new BootConfig(['alwaysplugins' => ['Status']], false), $connection))->names());
+        self::assertSame(['Status'], (new EnabledPlugins(new BootConfig(['alwaysplugins' => ['Status']], false), $connection))->names());
     }
 
     public function testWithoutTheSettingsOnlyTheAlwaysLoadedOnes(): void

@@ -14,13 +14,13 @@ use Idno\Storage\SettingsRecordStore;
  *
  *  - Config merges the boot configuration over the stored settings with array_replace_recursive():
  *    a boot `plugins` list replaces the stored `plugins` list index by index (`[IndiePub]` over
- *    `[Status, Text, Photo]` is `[IndiePub, Text, Photo]`; an empty boot list leaves the stored one),
- *    and the same for `prerequisiteplugins`; `alwaysplugins` and `antiplugins` are never read from
- *    the settings (Config drops them);
+ *    `[Status, Text, Photo]` is `[IndiePub, Text, Photo]`; an empty boot list leaves the stored one);
+ *    `prerequisiteplugins`, `alwaysplugins` and `antiplugins` are never read from the settings
+ *    (Config drops them);
  *  - Plugins loads the prerequisites first, then the plugins plus `alwaysplugins`, less
  *    `antiplugins` (not from the prerequisites).
  *
- * The stored lists are the `plugins` and `prerequisiteplugins` rows of `idno_settings`: none when the
+ * The stored list is the `plugins` row of `idno_settings`: none when the
  * table or a row is not there (legacy would then fall back to its defaults for a site with no saved
  * settings at all; the upgrade reconciles only what is recorded or pinned). Any other database error
  * is thrown. Names are plugin directory names (`[A-Za-z0-9_]+`; anything else is left out), each once,
@@ -45,7 +45,7 @@ final class EnabledPlugins
     {
         $stored = $this->stored();
         $plugins = self::list(array_replace_recursive($stored['plugins'] ?? [], self::array($this->config->get('plugins'))));
-        $prerequisites = self::list(array_replace_recursive($stored['prerequisiteplugins'] ?? [], self::array($this->config->get('prerequisiteplugins'))));
+        $prerequisites = self::list($this->config->get('prerequisiteplugins'));
         $anti = self::list($this->config->get('antiplugins'));
         $names = $prerequisites;
         foreach ([...$plugins, ...self::list($this->config->get('alwaysplugins'))] as $name) {
@@ -58,7 +58,7 @@ final class EnabledPlugins
     }
 
     /**
-     * The stored `plugins` and `prerequisiteplugins` settings (decoded), by name; [] when the table
+     * The stored `plugins` setting (decoded), by name; [] when the table
      * is not there.
      *
      * @return array<string, mixed>
@@ -67,8 +67,8 @@ final class EnabledPlugins
     {
         try {
             $rows = $this->connection->fetchAllKeyValue(
-                'select name, value from ' . SettingsRecordStore::TABLE . ' where name in (?, ?)',
-                ['plugins', 'prerequisiteplugins'],
+                'select name, value from ' . SettingsRecordStore::TABLE . ' where name = ?',
+                ['plugins'],
             );
         } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
             return [];

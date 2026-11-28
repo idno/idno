@@ -155,7 +155,8 @@ by default.
 
 **prerequisiteplugins[]**<br>
 A list of plugins that must be loaded before all other plugins. Like alwaysplugins, these will always be loaded, and
-will not show up in the plugin list.
+will not show up in the plugin list. Like `alwaysplugins` and `antiplugins`, this is read from `config.ini` or the
+environment only; a value in the settings saved in the database is ignored.
 
     prerequisiteplugins[] = 'FrameworkPlugin'
     prerequisiteplugins[] = 'AnotherLibraryPlugin'

@@ -395,7 +395,6 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
             $in('account-bridgy', 'account/bridgy/'),
             $in('account-indiepub', 'account/indiepub/'),
             $in('admin-plugins', 'admin/plugins/'),
-            $in('admin-themes', 'admin/themes/'),
             $in('admin-users', 'admin/users/'),
             $in('admin-email', 'admin/email/'),
             $in('admin-import', 'admin/import/'),
@@ -406,6 +405,11 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
             $in('admin-staticpages', 'admin/staticpages/'),
             $in('admin-webhooks', 'admin/webhooks/'),
         ];
+        // The themes page says which theme the server's configuration pins, so a site that pins one (the environment's IDNO_THEME) draws a page the site that
+        // pins none does not: it is a golden of the unpinned site only, and the pinned page is held by ExtensionsAnswersTest
+        if (!array_key_exists('IDNO_THEME', $this->siteEnvironment())) {
+            $pages[] = $in('admin-themes', 'admin/themes/');
+        }
         if ($drafts) {
             $pages[] = $in('drafts', 'drafts/');
         }

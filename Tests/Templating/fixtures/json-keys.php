@@ -25,7 +25,7 @@ return [
     'admin /admin/homepage/' => ['content_types', 'default_content_types', 'messages', 'title'],
     'admin /admin/import/' => ['messages', 'title'],
     'admin /admin/legacytables/' => ['available', 'deletable', 'messages', 'offset', 'page_size', 'reappeared', 'reject_count', 'rejects', 'restored', 'restored_message', 'tables', 'title'],
-    'admin /admin/plugins/' => ['messages', 'plugin', 'plugins_loaded', 'plugins_stored', 'plugins_visible', 'title'],
+    'admin /admin/plugins/' => ['messages', 'plugin', 'plugins_always_on', 'plugins_barred', 'plugins_loaded', 'plugins_stored', 'plugins_visible', 'title'],
     'admin /admin/standardsitesync/' => ['#status 404'],
     'admin /admin/staticpages/' => ['categories', 'messages', 'pages', 'title'],
     'admin /admin/staticpages/categories/' => ['#status 302'],

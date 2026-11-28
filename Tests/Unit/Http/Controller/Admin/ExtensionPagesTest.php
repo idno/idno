@@ -232,7 +232,14 @@ final class ExtensionPagesTest extends TestCase
     public function testAnExactStoredEntryCanBeRemovedWhetherOrNotItIsADirectory(): void
     {
         $pages = $this->pages();
-        $this->site->stored = ['status'];
+        $this->site->stored = ['status', 'My_Plugin', '../x'];
+
+        foreach (['My_Plugin', '../x'] as $odd) {
+            $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => $odd, 'plugin_action' => 'uninstall']));
+            $this->assertSame([['disable', $odd]], $this->site->changes, 'a stored entry in any spelling can be removed');
+            $this->site->changes = [];
+        }
+        $this->assertSame([], array_intersect(['My_Plugin', '../x'], $this->site->asked), 'and it is never asked of the file system');
 
         $removed = $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'status', 'plugin_action' => 'uninstall']));
         $this->assertSame([['disable', 'status']], $this->site->changes);
@@ -244,6 +251,25 @@ final class ExtensionPagesTest extends TestCase
 
         $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'other', 'plugin_action' => 'uninstall']));
         $this->assertSame([], $this->site->changes, 'a name that is neither a directory nor stored changes nothing');
+    }
+
+    /**
+     * The plugins page hands the template which plugins the server keeps on and which it bars, so the page says so in place of a button. Catches: a barred
+     * plugin shown as always on (or with an Enable button), and a hidden plugin's name in the lists.
+     */
+    public function testThePluginsPageNamesTheOnesTheConfigurationKeepsOnAndBars(): void
+    {
+        $pages = $this->pages();
+        $this->site->storedPlugins = ['On' => [], 'Off' => [], 'Free' => [], 'Hid' => []];
+        $this->site->alwaysOn = ['On', 'Hid'];
+        $this->site->barred = ['Off'];
+        $this->site->hidden = ['Hid'];
+
+        $pages->plugins(self::posted('/admin/plugins/', []));
+
+        $vars = $this->drawer->templates[array_key_last($this->drawer->templates)][1];
+        $this->assertSame(['On'], $vars['plugins_always_on']);
+        $this->assertSame(['Off'], $vars['plugins_barred']);
     }
 
     /**
@@ -307,9 +333,12 @@ final class FakeExtensions implements Extensions
     /** @var list<array{string, string}> */
     public array $changes = [];
 
+    /** @var array<string, array<string, mixed>> */
+    public array $storedPlugins = [];
+
     public function storedPlugins(): array
     {
-        return [];
+        return $this->storedPlugins;
     }
 
     public function loadedPlugins(): array

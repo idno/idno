@@ -133,6 +133,7 @@ namespace Idno\Core {
                 unset($config['uploadpath']);
                 unset($config['antiplugins']);
                 unset($config['alwaysplugins']);
+                unset($config['prerequisiteplugins']);
                 unset($config['session_path']);
                 unset($config['session_hash_function']);
                 unset($config['sessions_database']);
@@ -233,6 +234,7 @@ namespace Idno\Core {
             unset($array['proxy_type']);
             unset($array['http_allow_private']);
             unset($array['external_plugin_path']);
+            unset($array['prerequisiteplugins']);
             unset($array['trusted_proxies']);
             unset($array['disable_ssl_verify']);
             unset($array['directloadplugins']);
