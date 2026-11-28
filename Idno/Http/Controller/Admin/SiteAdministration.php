@@ -87,6 +87,15 @@ interface SiteAdministration
     /** Whether the administrator may make the site private (the listeners of `site/walledgarden/check` decide; the answer is yes when none says no). */
     public function canMakeSitePrivate(): bool;
 
+    /** The `hub` setting as it is stored (the form shows whether the site uses it: `Config::getHub()` is what it advertises). */
+    public function storedHub(): string;
+
+    /**
+     * The id of the session the request carries, as it is: only the diagnostics report asks for it, to take it out of the text a plugin adds to the
+     * report. It is printed nowhere. '' when there is no session.
+     */
+    public function sessionIdForDiagnosticsReport(): string;
+
     /** Whether the site is private now (`walled_garden`). */
     public function isSitePrivate(): bool;
 

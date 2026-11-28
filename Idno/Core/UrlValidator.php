@@ -83,9 +83,12 @@ PATTERN;
     }
 
     /**
-     * The address of a WebSub hub, which is written into a `Link` header and asked by the server: an http(s) address as httpUrl() accepts it, written
-     * with its scheme (not "//host"), with nothing in it a header's `<...>` could not hold (no white space or control character, `<`, `>` or `"`),
-     * and with no white space around it; '' for any other.
+     * The address of a WebSub hub, which is written into a `Link` header and into the head of every page and feed, and asked by the server when a post is
+     * published. Accepted: an http(s) address as httpUrl() accepts it, written with its scheme (not "//host"), with no white space around it and nothing in it
+     * that a header's `<...>` or an attribute could not hold (white space, a control character, `<`, `>`, `"` or a backtick), of at most
+     * `HUB_MAX_LENGTH` bytes. Refused: user information (`https://user:password@hub/` would be printed to every visitor), and any other value. A private
+     * or local address (`http://127.0.0.1:8000/`, `https://192.168.1.10/`) IS accepted, on purpose: the hub is an address the administrator configured, and
+     * the site's own client pings it (see "SSRF protection" in AGENTS.md); only an address a remote party supplied goes through the remote client.
      *
      * @param mixed $url The address
      * @return string The address, or ''
@@ -94,8 +97,15 @@ PATTERN;
     {
         $checked = self::httpUrl($url);
 
-        return $checked !== '' && $checked === $url && preg_match('~^https?://~i', $checked) === 1 ? $checked : '';
+        return $checked !== ''
+            && $checked === $url
+            && strlen($checked) <= self::HUB_MAX_LENGTH
+            && preg_match('~^https?://~i', $checked) === 1
+            && preg_match('~^https?://[^/?#]*@~i', $checked) !== 1 ? $checked : '';
     }
+
+    /** The longest hub address accepted, in bytes. */
+    public const HUB_MAX_LENGTH = 2000;
 
     /**
      * The address of an action link: an http(s) address as httpUrl() accepts it, or one relative to the site (no scheme, not

@@ -165,7 +165,7 @@ foreach ($items as $item) {
 // The newer and older pages of the list, as Markdown too
 $offset = max(0, (int) ($vars['offset'] ?? 0));
 $count = (int) ($vars['count'] ?? 0);
-$limit = max(1, (int) $site->config()->items_per_page);
+$limit = $site->config()->getItemsPerPage();
 $pages = [];
 if ($offset > 0) {
     $pages[] = '<a href="' . htmlspecialchars($this->getURLWithVar('offset', max(0, $offset - $limit))) . '">' . $site->language()->esc_('Newer') . '</a>';

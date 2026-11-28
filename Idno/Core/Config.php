@@ -711,6 +711,31 @@ namespace Idno\Core {
             return $friendly_types;
         }
 
+        /** @var bool whether this process has said that the stored hub is not used */
+        private static $hubRefusalLogged = false;
+
+        /**
+         * The WebSub hub the site advertises (in the `Link` header, the head of every page, the feeds) and pings: the `hub` setting when it is a plain web
+         * address (`UrlValidator::hubUrl()`), else ''. A value stored before the settings checked it is not used, and one warning a process says so
+         * (it names the setting, never the value).
+         *
+         * @return string
+         */
+        function getHub()
+        {
+            $stored = $this->hub;
+            if (!is_string($stored) || $stored === '') {
+                return '';
+            }
+            $hub = UrlValidator::hubUrl($stored);
+            if ($hub === '' && !self::$hubRefusalLogged) {
+                self::$hubRefusalLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('The hub setting is not a plain web address, so no WebSub hub is advertised or pinged: change it on the site settings page');
+            }
+
+            return $hub;
+        }
+
         /**
          * The most posts a page lists at once: a larger `items_per_page` (a setting stored before it was limited) is read as this.
          */

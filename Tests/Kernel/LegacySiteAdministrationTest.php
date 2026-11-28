@@ -246,4 +246,28 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
         $this->assertSame([[$out['names'][0][1], 'no-such-type', $out['names'][0][0]]], $out['stored'], 'the names are stored as given: choosing among them is the page\'s');
         $this->assertSame([true, []], $out['cleared']);
     }
+    /**
+     * Catches: the settings page saying nothing about a hub the site does not use because it is shown the checked value, and the report's text scrub
+     * missing the real session id.
+     */
+    public function testTheStoredHubAndTheSessionIdAreAsTheSiteHoldsThem(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $site->config()->hub = "https://hub.example/\r\nbad";
+        $bad = [$admin->storedHub(), $site->config()->getHub(), (new \Idno\Legacy\LegacyTemplateHelpers())->setting('hub')];
+        $site->config()->hub = 'https://hub.example/ok';
+        $site->config()->items_per_page = 5000;
+        $helpers = new \Idno\Legacy\LegacyTemplateHelpers();
+
+        return [
+            'bad' => $bad,
+            'good' => [$admin->storedHub(), $helpers->setting('hub')],
+            'session' => [$admin->sessionIdForDiagnosticsReport(), \Idno\Core\Idno::container()->get(\Idno\Security\NativeSession::class)->id()],
+        ];
+        PHP);
+
+        $this->assertSame(["https://hub.example/\r\nbad", '', ''], $out['bad'], 'stored as it is, used as nothing');
+        $this->assertSame(['https://hub.example/ok', 'https://hub.example/ok'], $out['good']);
+        $this->assertSame($out['session'][1], $out['session'][0]);
+    }
 }

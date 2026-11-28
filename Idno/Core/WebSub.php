@@ -79,7 +79,7 @@ namespace Idno\Core {
                 'page/head', function (Event $event) {
 
                     // A hub stored before the settings checked it may hold what a header cannot: it is not advertised
-                    $hub = \Idno\Core\UrlValidator::hubUrl(site()->config()->hub);
+                    $hub = site()->config()->getHub();
                     if ($hub !== '') {
                         $eventdata = $event->data();
                         header('Link: <' . $hub . '>; rel="hub"', false);
@@ -345,7 +345,7 @@ namespace Idno\Core {
                 return false;
             }
 
-            if ($hub = UrlValidator::hubUrl(Idno::site()->config()->hub)) {
+            if ($hub = Idno::site()->config()->getHub()) {
 
                 $base   = Idno::site()->config()->getDisplayURL();
                 $feeds  = array();

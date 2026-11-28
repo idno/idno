@@ -28,11 +28,11 @@ if (!empty(\Idno\Core\Idno::site()->config()->description)) {
     $json['description'] = \Idno\Core\Idno::site()->config()->getDescription();
 }
 
-if (!empty(\Idno\Core\Idno::site()->config()->hub)) {
+if (\Idno\Core\Idno::site()->config()->getHub() !== '') {
     $json['hubs'] = array();
     $hub = array();
     $hub['type'] = 'WebSub';
-    $hub['url'] = \Idno\Core\Idno::site()->config()->hub;
+    $hub['url'] = \Idno\Core\Idno::site()->config()->getHub();
     array_push($json['hubs'], $hub);
 }
 

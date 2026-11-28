@@ -6,7 +6,7 @@
 if (isset($vars['offset']) && !empty($vars['count'])) {
 
     if (empty($vars['items_per_page'])) {
-        $items_per_page = \Idno\Core\Idno::site()->config()->items_per_page;
+        $items_per_page = \Idno\Core\Idno::site()->config()->getItemsPerPage();
     } else {
         $items_per_page = $vars['items_per_page'];
     }

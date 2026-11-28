@@ -126,12 +126,6 @@ final class SettingsRedactor
         foreach ($tree as $key => $value) {
             if ((is_string($key) && self::isSecretKey($key, $value)) || (is_string($value) && preg_match(self::SECRET_VALUE, $value) === 1)) {
                 $collect($value);
-                if (is_string($key) && is_string($value) && preg_match('/cookie$/i', $key) === 1) {
-                    // a cookie header is `name=value; name=value`: the session's id is a value of its own, which text may repeat on its own
-                    foreach (explode(';', $value) as $pair) {
-                        $collect(trim(substr($pair, (int) strpos($pair, '=') + 1)));
-                    }
-                }
             } elseif (is_array($value)) {
                 foreach (self::secretValues($value) as $inner) {
                     $found[$inner] = true;

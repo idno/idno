@@ -46,8 +46,16 @@ final class AdminPages
     {
         return $this->renderer->page($page, [
             'title' => $this->translation->translate('Administration'),
-            'body' => $this->renderer->template('admin/home', []),
+            'body' => $this->renderer->templateOnACopy('admin/home', ['hub_refused' => $this->hubIsRefused(), 'hub_stored' => $this->site->storedHub()]),
         ]);
+    }
+
+    /** Whether the stored hub is one the site does not use (it is no plain web address: it was stored before the form checked it). */
+    private function hubIsRefused(): bool
+    {
+        $stored = trim($this->site->storedHub());
+
+        return $stored !== '' && UrlValidator::hubUrl($this->site->storedHub()) === '';
     }
 
     /**
@@ -241,7 +249,7 @@ final class AdminPages
 
         // Plugins and subsystems add their own data to the report, and what they add is no more trusted than the rest: a plugin that reads the configuration may print a secret, so every value the report knows to
         // be one is taken out of the text as it is finished
-        $secrets = SettingsRedactor::secretValues([$configuration['config'], $configuration['ini_config'], $session, $server]);
+        $secrets = array_merge(SettingsRedactor::secretValues([$configuration['config'], $configuration['ini_config'], $session, $server]), [$this->site->sessionIdForDiagnosticsReport()]);
 
         return new Response(SettingsRedactor::withoutValues($this->site->filterDiagnosticsReport($report), $secrets), 200, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Content-Type-Options' => 'nosniff']);
     }

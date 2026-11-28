@@ -88,7 +88,10 @@
             <div class="idno-form-group">
                 <label class="idno-label" for="hub">{{ t('WebSub hub') }}</label>
                 <input type="url" id="hub" name="hub" class="idno-input"
-                       value="{{ setting('hub') }}">
+                       value="{{ hub_stored ?? setting('hub') }}"{% if hub_refused %} aria-invalid="true" aria-describedby="error-hub"{% endif %}>
+                {% if hub_refused %}
+                <p class="idno-form-error" id="error-hub" role="alert">{{ t('The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub.') }}</p>
+                {% endif %}
             </div>
 
             <div class="idno-form-group">

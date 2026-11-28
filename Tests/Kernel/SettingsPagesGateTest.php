@@ -55,6 +55,11 @@ final class SettingsPagesGateAdminController
     {
     }
 
+    #[IsGranted('ROLE_ADMIN', subject: 'post')]
+    public function withASubject(): void
+    {
+    }
+
     #[IsGranted('ROLE_ADMIN', message: 'No.', exceptionCode: 7)]
     public function withAMessage(): void
     {
@@ -219,11 +224,12 @@ final class SettingsPagesGateTest extends TestCase
         $routes->add('post_only_gate', self::route('/{lead}admin/b{slash}', SettingsPagesGateAdminController::class . '::onlyForPost'));
         $routes->add('status_code_gate', self::route('/{lead}admin/c{slash}', SettingsPagesGateAdminController::class . '::withAStatusCode'));
         $routes->add('message_gate', self::route('/{lead}admin/d{slash}', SettingsPagesGateAdminController::class . '::withAMessage'));
+        $routes->add('subject_gate', self::route('/{lead}admin/e{slash}', SettingsPagesGateAdminController::class . '::withASubject'));
 
         $found = self::ungatedAdminPages($routes);
 
-        $this->assertCount(3, $found, implode("\n", $found));
-        foreach (['post_only_gate', 'status_code_gate', 'message_gate'] as $i => $name) {
+        $this->assertCount(4, $found, implode("\n", $found));
+        foreach (['post_only_gate', 'status_code_gate', 'message_gate', 'subject_gate'] as $i => $name) {
             $this->assertStringStartsWith($name . ' ', $found[$i]);
         }
     }

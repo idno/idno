@@ -115,6 +115,10 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         if (!$this->settingAllowed($name)) {
             return null;
         }
+        // What the site uses, which is not always what is stored: a hub that is no plain address is not advertised
+        if ($name === 'hub') {
+            return Idno::site()->config()->getHub();
+        }
         $settings = Idno::site()->config()->config;
 
         return is_array($settings) ? ($settings[$name] ?? null) : null;

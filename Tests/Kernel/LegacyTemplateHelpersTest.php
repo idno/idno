@@ -105,7 +105,10 @@ final class LegacyTemplateHelpersTest extends TestCase
         try {
             foreach ($names as $name) {
                 $config->config[$name] = 'value of ' . $name;
-                $this->assertSame('value of ' . $name, $this->helpers()->setting($name), $name . ' is read by a template of core or a bundled plugin: add it to LegacyTemplateHelpers::TEMPLATE_SETTINGS');
+                // the site advertises a checked hub, whatever is stored (`LegacySiteAdministrationTest` holds it)
+                $expected = $name === 'hub' ? $this->helpers()->setting($name) : 'value of ' . $name;
+                $this->assertNotNull($expected, $name);
+                $this->assertSame($expected, $this->helpers()->setting($name), $name . ' is read by a template of core or a bundled plugin: add it to LegacyTemplateHelpers::TEMPLATE_SETTINGS');
                 $this->assertSame([$name => 'x'], \Idno\Portability\SettingsRedactor::redact([$name => 'x'], null), $name . ' is a secret by the redactor\'s rule: that template must get the value another way');
             }
         } finally {

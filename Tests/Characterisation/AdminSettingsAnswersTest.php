@@ -57,21 +57,21 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         ];
     }
 
-    /** Each save changes the site, so a capture that is verified records each case on a site of its own: this is the first. */
+    /**
+     * Each save changes the site, so a capture that is verified records each case on a site of its own: it runs the scenario on a second, new site and the
+     * answers must be the same. An ordinary run compares the recordings once, as every other class does.
+     */
     public function testTheSiteSettingsAndTheHomePageSettingsAreSaved(): void
     {
         $this->scenario();
-    }
-
-    /** The second recording of each case, on another site: it is run only to verify a capture (compare mode needs the first alone). */
-    public function testTheSameScenarioOnAnotherSiteAnswersTheSame(): void
-    {
-        if (self::captureMode() !== 'verify') {
-            $this->markTestSkipped('only a verified capture records each case twice');
+        if (self::captureMode() === 'verify') {
+            $this->tearDown();
+            $this->setUp();
+            $this->scenario();
         }
-        $this->scenario();
     }
 
+    /** One pass of a request: the scenario above runs on two sites to verify a capture, so a request is never repeated on one. */
     protected static function passes(): int
     {
         return 1;
@@ -93,10 +93,8 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         // a site that may not be made private: the box is posted and the site stays open (served by a second server of the same site that has the refusal)
         $refusing = new HttpSiteClient($this->startExtraServer(['IDNO_TEST_REFUSE_PRIVATE_SITE' => '1']));
         $fields = ['title' => 'Not Private', 'walled_garden' => 'true', 'open_registration' => 'true'];
-        foreach (range(1, static::passes()) as $_) {
-            $answer = $refusing->request('POST', '/admin/', $this->asViewer('admin'), $token($this) + $fields);
-            $this->assertRecordedAnswer(static::GROUP, 'save-admin-private-not-allowed', $this->rebased($answer, $refusing->baseUrl()));
-        }
+        $answer = $refusing->request('POST', '/admin/', $this->asViewer('admin'), $token($this) + $fields);
+        $this->assertRecordedAnswer(static::GROUP, 'save-admin-private-not-allowed', $this->rebased($answer, $refusing->baseUrl()));
         $this->record('save-admin-private-not-allowed-next', 'GET', '/admin/', [], 'admin');
 
         // an address in the request: the form has no such field, and the legacy page took it as the site's address for the rest of the request
@@ -281,14 +279,30 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         $this->assertStringContainsString('The WebSub hub must be a web address', html_entity_decode($page->body));
         $this->assertStringNotContainsString('evil.example', $page->body);
 
-        foreach (['https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', "https://hub.example/\r\nX-Forged: yes"] as $bad) {
-            $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ' . $this->literal($bad) . '; $config->save(); return true;');
+        foreach (['https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', "https://hub.example/\r\nX-Forged: yes", 'https://user:seed-hub-password@hub.example/'] as $bad) {
+            $this->runInSite('$config = \\Idno\\Core\\Idno::site()->config(); $config->hub = ' . $this->literal($bad) . '; $config->save(); return true;');
             $home = $server->request('GET', '/');
             $this->assertSame(200, $home->status, 'a page loads with a bad stored hub');
             $this->assertStringNotContainsString('evil.example', implode("\n", $home->lines('link')));
             $this->assertSame([], $home->lines('x-forged'));
-            $this->assertNotContains('rel="hub"', array_map(static fn (string $l): string => substr($l, (int) strrpos($l, ';') + 2), $home->lines('link')), 'a bad hub is not advertised');
+            $this->assertNotContains('rel="hub"', array_map(static fn (string $l): string => substr($l, (int) strrpos($l, ';') + 2), $home->lines('link')), 'a bad hub is not advertised in a header');
+            // nor in the page's head, nor in a feed
+            $feeds = [$home->body, $server->request('GET', '/?_t=rss')->body, $server->request('GET', '/?_t=jsonfeed')->body];
+            foreach ($feeds as $i => $body) {
+                $this->assertStringNotContainsString('rel="hub"', $body, 'feed ' . $i);
+                $this->assertStringNotContainsString('rel=\'hub\'', $body);
+                $this->assertStringNotContainsString('evil.example', $body, 'feed ' . $i);
+                $this->assertStringNotContainsString('seed-hub-password', $body, 'feed ' . $i);
+                $this->assertStringNotContainsString('"hubs"', $body, 'feed ' . $i);
+            }
+            $form = $server->request('GET', '/admin/', $this->asViewer('admin'))->body;
+            $this->assertStringContainsString('id="error-hub"', $form, 'the administrator is told the stored hub is not used (the field shows it, escaped, so it can be corrected)');
         }
+
+        $this->runInSite('$config = \\Idno\\Core\\Idno::site()->config(); $config->hub = "https://hub.example/ok"; $config->save(); return true;');
+        $good = $server->request('GET', '/');
+        $this->assertStringContainsString('<link href="https://hub.example/ok" rel="hub"/>', $good->body, 'a plain hub is advertised in the head');
+        $this->assertStringNotContainsString('id="error-hub"', $server->request('GET', '/admin/', $this->asViewer('admin'))->body);
     }
 
     /**

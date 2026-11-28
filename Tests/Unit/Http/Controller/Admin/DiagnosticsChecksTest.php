@@ -170,6 +170,10 @@ final class DiagnosticsChecksTest extends TestCase
 
 final class ChecksSite implements SiteAdministration
 {
+    public string $hub = '';
+
+    public string $sessionId = '';
+
     public ?string $latest = null;
 
     public bool $packaged = true;
@@ -190,6 +194,16 @@ final class ChecksSite implements SiteAdministration
 
     /** @var array<string, mixed>|null what a listener makes of the checks */
     public ?array $add = null;
+
+    public function storedHub(): string
+    {
+        return $this->hub;
+    }
+
+    public function sessionIdForDiagnosticsReport(): string
+    {
+        return $this->sessionId;
+    }
 
     public function canMakeSitePrivate(): bool
     {

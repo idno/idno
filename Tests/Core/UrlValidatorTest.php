@@ -251,6 +251,40 @@ namespace Tests\Core {
         {
             $this->assertSame('', UrlValidator::httpUrl($url));
         }
+
+        public static function hubs(): array
+        {
+            return [
+                'an https address'                      => ['https://hub.example/websub', 'https://hub.example/websub'],
+                'an http address with a port'           => ['http://hub.example:8080/', 'http://hub.example:8080/'],
+                'a local address, on purpose'           => ['http://127.0.0.1:8000/hub', 'http://127.0.0.1:8000/hub'],
+                'a private address, on purpose'         => ['https://192.168.1.10/hub', 'https://192.168.1.10/hub'],
+                'user information'                      => ['https://user:secret@hub.example/', ''],
+                'a user name alone'                     => ['https://user@hub.example/', ''],
+                'an @ later in the address'             => ['https://hub.example/a@b', 'https://hub.example/a@b'],
+                'a scheme-relative address'             => ['//hub.example/', ''],
+                'a script'                              => ['javascript:alert(1)', ''],
+                'a bracket'                             => ['https://hub.example/>x', ''],
+                'a quote'                               => ['https://hub.example/"x', ''],
+                'a line break'                          => ["https://hub.example/\r\nX: y", ''],
+                'white space around it'                 => [' https://hub.example/', ''],
+                'not a string'                          => [['https://hub.example/'], ''],
+                'exactly 2000 bytes'                    => ['https://hub.example/' . str_repeat('a', 1980), 'https://hub.example/' . str_repeat('a', 1980)],
+                'over 2000 bytes'                       => ['https://hub.example/' . str_repeat('a', 1981), ''],
+            ];
+        }
+
+        /**
+         * A hub is written into a `Link` header on every page and printed in the page, so it must hold nothing that ends a header or an attribute, no
+         * user name or password (they would be public), and nothing absurdly long. A private or local address IS accepted on purpose: the hub is an address
+         * the administrator configured, which the site's own client pings.
+         *
+         * @dataProvider hubs
+         */
+        public function testHubUrlAcceptsAPlainWebAddressOnly($url, string $expected)
+        {
+            $this->assertSame($expected, UrlValidator::hubUrl($url));
+        }
     }
 
 }

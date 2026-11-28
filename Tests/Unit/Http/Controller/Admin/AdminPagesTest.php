@@ -55,7 +55,7 @@ final class AdminPagesTest extends TestCase
 
     private static function context(string $uri, bool $xhr = false): PageContext
     {
-        $request = Request::create($uri, 'GET', [], [], [], ['HTTP_COOKIE' => 'PHPSESSID=the-session-id-of-the-administrator', 'HTTP_X_REQUESTED_WITH' => $xhr ? 'XMLHttpRequest' : '']);
+        $request = Request::create($uri, 'GET', [], [], [], ['HTTP_COOKIE' => 'theme=default; PHPSESSID=the-session-id-of-the-administrator', 'HTTP_X_REQUESTED_WITH' => $xhr ? 'XMLHttpRequest' : '']);
 
         return new PageContext($request, new SitePage('Idno\Pages\Admin\Diagnostics', settingsPage: true));
     }
@@ -109,13 +109,15 @@ final class AdminPagesTest extends TestCase
     {
         $pages = $this->pages();
         $this->site->configuration = ['config' => ['smtp_password' => 'seed-plugin-secret-1'], 'ini_config' => []];
-        $this->site->addedToTheReport = ' [plugin: smtp seed-plugin-secret-1, session the-session-id-of-the-administrator]';
+        $this->site->sessionId = 'the-session-id-of-the-administrator';
+        $this->site->addedToTheReport = ' [plugin: smtp seed-plugin-secret-1, session the-session-id-of-the-administrator, theme default]';
 
         $report = (string) $pages->diagnostics(self::context('/admin/diagnostics/', true))->getContent();
 
         $this->assertStringContainsString('[plugin: smtp ' . \Idno\Portability\SettingsRedactor::MARKER, $report, 'the plugin\'s text is in the report');
         $this->assertStringNotContainsString('seed-plugin-secret-1', $report);
         $this->assertStringNotContainsString('the-session-id-of-the-administrator', $report);
+        $this->assertStringContainsString('theme default]', $report, 'another cookie\'s value (`theme=default`) is no secret: the word stays');
     }
 
     // Catches: a plugin's `diagnostics/report` listener that never sees the finished text, or whose text is cut from the report
@@ -506,6 +508,10 @@ final class FakeAdministration implements SiteAdministration
         return $report . $this->addedToTheReport;
     }
 
+    public string $hub = '';
+
+    public string $sessionId = '';
+
     public bool $mayBePrivate = true;
 
     public bool $private = false;
@@ -526,6 +532,16 @@ final class FakeAdministration implements SiteAdministration
 
     /** @var list<string>|false */
     public array|false $homepageSaved = false;
+
+    public function storedHub(): string
+    {
+        return $this->hub;
+    }
+
+    public function sessionIdForDiagnosticsReport(): string
+    {
+        return $this->sessionId;
+    }
 
     public function canMakeSitePrivate(): bool
     {

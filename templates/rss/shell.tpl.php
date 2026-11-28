@@ -64,9 +64,9 @@ if (!empty(\Idno\Core\Idno::site()->config()->itunes_explicit)) {
     $channel->appendChild($page->createElement('itunes:explicit', 'No'));
 }
 
-if (!empty(\Idno\Core\Idno::site()->config()->hub)) {
+if (\Idno\Core\Idno::site()->config()->getHub() !== '') {
     $hub = $page->createElement('atom:link');
-    $hub->setAttribute('href', \Idno\Core\Idno::site()->config()->hub);
+    $hub->setAttribute('href', \Idno\Core\Idno::site()->config()->getHub());
     $hub->setAttribute('rel', 'hub');
     $channel->appendChild($hub);
 }

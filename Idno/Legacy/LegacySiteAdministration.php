@@ -141,6 +141,18 @@ final class LegacySiteAdministration implements SiteAdministration
         return (bool) Idno::site()->config()->canMakeSitePrivate();
     }
 
+    public function storedHub(): string
+    {
+        $hub = Idno::site()->config()->hub;
+
+        return is_string($hub) ? $hub : '';
+    }
+
+    public function sessionIdForDiagnosticsReport(): string
+    {
+        return Idno::container()->get(\Idno\Security\NativeSession::class)->id();
+    }
+
     public function isSitePrivate(): bool
     {
         return (bool) Idno::site()->config()->walled_garden;
