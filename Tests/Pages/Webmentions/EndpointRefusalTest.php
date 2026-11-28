@@ -23,6 +23,26 @@ namespace Tests\Pages\Webmentions {
             static::$member = static::member('wmrefuse');
         }
 
+        /**
+         * The address of a post as the running site writes it. The site takes its own address from
+         * its server, which may name itself differently from this process (0.0.0.0 against localhost),
+         * and a target must be written the way the site writes its own addresses.
+         */
+        protected function base()
+        {
+            $home = $this->get('/');
+            if (preg_match('#^Link:\s*<(https?://[^/>]+)/#mi', $home['headers'], $match)) {
+                return $match[1];
+            }
+
+            return rtrim(Idno::site()->config()->getURL(), '/');
+        }
+
+        protected function address($post)
+        {
+            return $this->base() . parse_url($post->getURL(), PHP_URL_PATH);
+        }
+
         protected function mention($body, $as = null)
         {
             $response = $this->request('POST', '/webmention/', $body, $as);
@@ -41,7 +61,7 @@ namespace Tests\Pages\Webmentions {
          */
         public function testARefusalIsJsonThatCannotBeRunAsAPage()
         {
-            $target = rtrim(Idno::site()->config()->getURL(), '/') . '/<script>alert(1)</script>';
+            $target = $this->base() . '/<script>alert(1)</script>';
             $response = $this->error(self::SOURCE, $target);
             $this->assertSame(400, $response['status']);
             $this->assertMatchesRegularExpression('#^Content-Type:\s*application/json#mi', $response['headers']);
@@ -105,7 +125,7 @@ namespace Tests\Pages\Webmentions {
         public function testAPostThatIsThereIsAcceptedAsATarget()
         {
             $post = $this->post(static::$member);
-            $this->assertSame('source_not_allowed', $this->error(self::SOURCE, $post->getURL())['json']['error']);
+            $this->assertSame('source_not_allowed', $this->error(self::SOURCE, $this->address($post))['json']['error']);
         }
 
         public static function strangers()
@@ -134,7 +154,7 @@ namespace Tests\Pages\Webmentions {
         public function testTheHostIsComparedIgnoringCase()
         {
             $post = $this->post(static::$member);
-            $url = str_replace('localhost', 'LocalHost', $post->getURL());
+            $url = preg_replace_callback('#^(https?://)([^/:]+)#', function ($m) { return $m[1] . strtoupper($m[2]); }, $this->address($post));
             $this->assertSame('source_not_allowed', $this->error(self::SOURCE, $url)['json']['error']);
         }
 
@@ -143,7 +163,7 @@ namespace Tests\Pages\Webmentions {
          */
         public function testATargetThatNamesNothingIsRefusedBeforeTheSource()
         {
-            $base = rtrim(Idno::site()->config()->getURL(), '/');
+            $base = $this->base();
             foreach ([$base . '/view/nothing-here-' . static::marker(), $base . '/session/login', $base . '/nothing/at/all'] as $target) {
                 $this->assertSame('target_not_found', $this->error(self::SOURCE, $target)['json']['error'], $target);
             }
@@ -152,7 +172,7 @@ namespace Tests\Pages\Webmentions {
         public function testAPostThatOnlyItsOwnerMayReadIsNoTarget()
         {
             $private = $this->post(static::$member, null, 'PRIVATE');
-            $this->assertSame('target_not_found', $this->error(self::SOURCE, $private->getURL())['json']['error']);
+            $this->assertSame('target_not_found', $this->error(self::SOURCE, $this->address($private))['json']['error']);
         }
 
         /**
@@ -162,13 +182,13 @@ namespace Tests\Pages\Webmentions {
         public function testAMembersCookieDoesNotMakeAPrivatePostATarget()
         {
             $private = $this->post(static::$member, null, 'PRIVATE');
-            $this->assertSame('target_not_found', $this->error(self::SOURCE, $private->getURL(), static::$member)['json']['error']);
+            $this->assertSame('target_not_found', $this->error(self::SOURCE, $this->address($private), static::$member)['json']['error']);
         }
 
         public function testAPageCannotMentionItself()
         {
             $post = $this->post(static::$member);
-            $this->assertSame('target_not_supported', $this->error($post->getURL() . '/', $post->getURL())['json']['error']);
+            $this->assertSame('target_not_supported', $this->error($this->address($post) . '/', $this->address($post))['json']['error']);
         }
     }
 
