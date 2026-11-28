@@ -360,11 +360,11 @@ namespace Idno\Core {
                         }
 
                         if (!empty($_SERVER['QUERY_STRING'])) {
-                            $vars['qs'] = $_SERVER['QUERY_STRING'];
+                            $vars['qs'] = QueryRedactor::query($_SERVER['QUERY_STRING']);
                         }
 
                         if (!empty($_SERVER['HTTP_REFERER'])) {
-                            $vars['referrer'] = $_SERVER['HTTP_REFERER'];
+                            $vars['referrer'] = QueryRedactor::uri($_SERVER['HTTP_REFERER']);
                         }
 
                         $email = new Email();

@@ -13,7 +13,7 @@ namespace Tests\Core {
 
         /// The error message and page address used by the helper script
         const MESSAGE = 'Could not open <script>alert(1)</script> for \'dbuser\'@"dbhost"';
-        const URI = '/probe?q=<script>alert(2)</script>';
+        const URI = '/probe?q=<script>alert(2)</script>&access_token=secret-token-5';
 
         /**
          * Run Tests/Core/fixtures/fatal_error.php in its own PHP process.
@@ -70,7 +70,9 @@ namespace Tests\Core {
             $this->assertStringContainsString('RuntimeException', $logged);
             $this->assertStringContainsString('Stack trace', $logged);
             $this->assertStringContainsString($helper, $logged);
-            $this->assertStringContainsString('on page probe.test' . self::URI, $logged);
+            // Catches: an access token in the address of the failing request reaching the log (and the mail)
+            $this->assertStringContainsString('on page probe.test' . str_replace('secret-token-5', '[redacted]', self::URI), $logged);
+            $this->assertStringNotContainsString('secret-token-5', $logged);
         }
 
         public function testProductionPageShowsNoDetails()
