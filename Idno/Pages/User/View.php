@@ -53,9 +53,10 @@ namespace Idno\Pages\User {
                             break;
                         }
                         if ($content_type_class = \Idno\Common\ContentType::categoryTitleToClass($friendly_type)) {
-                            $types[] = $content_type_class;
+                            $types = array_merge($types, self::classesOfKind($content_type_class));
                         }
                     }
+                    $types = array_values(array_unique($types));
                 }
             } else {
                 // The profile lists everything the member has published
@@ -86,6 +87,30 @@ namespace Idno\Pages\User {
         }
 
         /**
+         * The entity classes a member's posts of one kind are made of, on their profile: the
+         * kind's own class, and the class of each hidden content type whose posts are a form
+         * of it. A reply is a status update, and Replies are hidden, so a member's status
+         * updates are their notes and their replies. Only the profile reads a kind this way;
+         * the site's /content/<category>/ pages list a kind's own class.
+         *
+         * @param  string $class The entity class of the kind
+         * @return array Entity classes
+         */
+        static function classesOfKind($class): array
+        {
+            $classes = [$class];
+            $own = ltrim((string) $class, '\\');
+            foreach (\Idno\Common\ContentType::getRegistered() as $contentType) {
+                $hidden = ltrim((string) $contentType->getEntityClass(), '\\');
+                if (!empty($contentType->hide) && $hidden !== $own && is_subclass_of($hidden, $own)) {
+                    $classes[] = $contentType->getEntityClass();
+                }
+            }
+
+            return $classes;
+        }
+
+        /**
          * The links from a member's profile to their posts of one kind: the profile itself,
          * which lists everything (as /profile/<handle>/all does), and one for each registered content type
          * (/profile/<handle>/<category>, for example /profile/<handle>/videos) that the
@@ -93,8 +118,8 @@ namespace Idno\Pages\User {
          * address of the page being drawn is always listed.
          *
          * A content type that is marked hidden (`$hide`: Replies, which are status updates
-         * to somebody) is not a kind of its own here. Its address still works, and its
-         * posts are in the profile's list of everything.
+         * to somebody) is not a kind of its own here: its posts are listed with the kind
+         * they are a form of (see classesOfKind()), and its own address still works.
          *
          * @param  \Idno\Entities\User|null $user    The member
          * @param  mixed                    $current The kinds named in the address of the page being drawn
@@ -126,7 +151,7 @@ namespace Idno\Pages\User {
                     continue;
                 }
                 $active = count($current) === 1 && $current[0] === $slug;
-                if (!$active && !\Idno\Common\Entity::countFromX($contentType->getEntityClass(), ['owner' => $user->getUUID(), 'publish_status' => 'published'])) {
+                if (!$active && !\Idno\Common\Entity::countFromX(self::classesOfKind($contentType->getEntityClass()), ['owner' => $user->getUUID(), 'publish_status' => 'published'])) {
                     continue;
                 }
                 $links[] = [

@@ -1684,8 +1684,10 @@ lower case) in `registerTranslations()`.
   `\Idno\Pages\User\View::contentTypeLinks()` gives the links a profile shows (the kinds
   the member has published, which costs one count per content type), and
   `entity/User/profile/types` draws them in both looks. A content type marked `$hide` (Replies)
-  gets no link: a reply is a status update to somebody, its address (`/profile/<handle>/replies`)
-  still works, and the profile's own list has it. The status updates page does not list replies.
+  gets no link: a reply is a status update to somebody, so on a profile its posts are listed with the
+  kind whose class it extends (`View::classesOfKind()`: `/profile/<handle>/statusupdates` lists notes and
+  replies), and its own address (`/profile/<handle>/replies`) still works. Only the profile does this;
+  `/content/<category>/` lists a kind's own class.
   `Tests/Pages/User/ProfileContentTypesTest.php` checks this.
 - Open Graph description: `templates/default/shell/opengraph.tpl.php` prints its values as they
   are, so each is escaped where it is put into the list, the page's `description` included
