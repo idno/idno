@@ -1163,7 +1163,7 @@ lower case) in `registerTranslations()`.
   refusal is `deniedContent()` (the 403 page), as `Idno\Pages\Entity\Delete` gives; something
   the requester may not read is answered as something missing is. Every page that deletes
   (`Idno\Pages\Entity\Delete` and each plugin's `Pages\Delete`) calls
-  `deleteGatekeeper($object)`, which refuses the same way. An entity whose `saveDataFromInput()` removes something before saving asks
+  `deleteGatekeeper($object)`, which refuses the same way. A content type's delete page gets its post through `Page::deletableEntity($object)`, which answers a post that is missing or that the requester may not read with a redirect home (the same answer for both, and the request ends: no page dereferences an empty lookup), then applies `deleteGatekeeper()`. The Micropub `delete` action refuses an account (a `User`) by what it is, whoever owns it, and a post that is not the token holder's with `forbidden`; read the owner with `getOwnerID()`, which is not in `attributes`. An entity whose `saveDataFromInput()` removes something before saving asks
   `canEdit()` first as well (`Media`, which replaces its file). A new content type's edit page
   calls `editGatekeeper()`. `Tests/Pages/PermalinkWriteAccessTest.php` and
   `IdnoPlugins/Media/Tests/MediaReplaceAccessTest.php` check this over HTTP.
