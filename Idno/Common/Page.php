@@ -1606,18 +1606,16 @@ namespace Idno\Common {
 
         /**
          * Simplify if modified since checks.
-         * Set a 304 not modified if If-Modified-Since header is less than the given timestamp.
+         * Set a 304 not modified if the client's copy (If-Modified-Since) is not older than the given timestamp.
+         * Call this only after the page's own access checks.
          *
          * @param type $timestamp Timestamp to check
          */
         public function lastModifiedGatekeeper($timestamp)
         {
-            $headers = self::getallheaders();
-            if (isset($headers['If-Modified-Since'])) {
-                if (strtotime($headers['If-Modified-Since']) <= $timestamp) {
-                    header('HTTP/1.1 304 Not Modified');
-                    exit;
-                }
+            if (\Idno\Core\ConditionalRequest::notModified($_SERVER['REQUEST_METHOD'] ?? 'GET', self::getallheaders(), $timestamp)) {
+                header('HTTP/1.1 304 Not Modified');
+                exit;
             }
         }
 
