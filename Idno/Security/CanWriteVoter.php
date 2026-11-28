@@ -17,6 +17,10 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * `canWrite/site`; a read-only member and a remote user cannot write). A request authenticated by a stateless credential is refused earlier by the account
  * pages' own rule, so for such a member the voter asks the site as it does for any other.
  *
+ * The member asked about is the one the firewall found when the request began (the user the legacy session held then), because the permission is decided before
+ * the page runs. A plugin that logs another member on or off during a page event (`page/ready`, `page/head`) is not seen by it: the voter still asks about the
+ * first member, where the legacy gate asked about whoever was signed in when the handler ran.
+ *
  * @extends Voter<string, null>
  */
 final class CanWriteVoter extends Voter

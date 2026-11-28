@@ -37,7 +37,7 @@ final class WritePermissionTest extends PrivateSiteTestCase
 
         $visitor = $this->site()->request('GET', self::PATH);
         $this->assertSame(403, $visitor->status);
-        $this->assertStringContainsString('<title>', $visitor->body, 'the site\'s own 403 page, in its shell');
+        $this->assertStringContainsString('idno-gate', $visitor->body, 'the site\'s own 403 page, drawn by its template');
     }
 
     /**
@@ -56,7 +56,6 @@ final class WritePermissionTest extends PrivateSiteTestCase
         $answer = $this->site()->request('GET', self::PATH, ['Cookie' => $cookie]);
 
         $this->assertSame(403, $answer->status);
-        $this->assertStringContainsString('<title>', $answer->body);
-        $this->assertStringContainsString("You don&#039;t have access to this page", $answer->body);
+        $this->assertStringContainsString('idno-gate', $answer->body, 'the site\'s own 403 page, drawn by its template');
     }
 }

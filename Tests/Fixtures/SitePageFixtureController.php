@@ -8,6 +8,7 @@ use Idno\Core\Idno;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SitePage;
+use Idno\Security\SitePermission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,6 @@ use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
-use Idno\Security\SitePermission;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**

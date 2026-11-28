@@ -12,8 +12,6 @@ use Idno\Http\Page\ExactShellDrawer;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
 use Idno\Http\Page\PageRenderer;
-use Tests\Unit\Http\Page\FixedAddresses;
-use Tests\Unit\Http\Page\RecordingMessages;
 use Idno\Http\Page\SitePage;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
@@ -22,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 
 /**
  * How the password-reset service works on the inside, which the recorded answers over HTTP do not show: the passwords are never looked at while the code is
@@ -149,7 +149,6 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
         return null;
     }
 
-
     public function displayUrl(): string
     {
         return 'https://example.com/';
@@ -263,6 +262,5 @@ final class PasswordResetsDouble implements PasswordResets
     {
         return $this->mailConfigured;
     }
-
 
 }

@@ -159,13 +159,10 @@ final class SignInDouble implements SignIn
     {
     }
 
-
     public function templateType(): string
     {
         return 'default';
     }
-
-
 
     public function siteTitle(): string
     {

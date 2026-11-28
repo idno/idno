@@ -15,12 +15,12 @@ use Idno\Http\Page\ExactShellDrawer;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
 use Idno\Http\Page\PageRenderer;
-use Tests\Unit\Http\Page\FixedAddresses;
-use Tests\Unit\Http\Page\RecordingMessages;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
 
 /**
  * The registration page's rules that the recorded answers over HTTP do not show: a handle of `0` and what a refused form's variables hold.
@@ -117,7 +117,6 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
     {
         return null;
     }
-
 
     public function displayUrl(): string
     {
@@ -232,8 +231,5 @@ final class RegistrationsDouble implements Registrations
     public function logOn(User $user): void
     {
     }
-
-
-
 
 }

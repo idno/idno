@@ -27,7 +27,7 @@ final class PasswordResetAnswersTest extends SignInSiteCase
 
     protected const GROUP = 'password-reset';
 
-    private const SIGNED_IN_WHY = 'a member who is signed in is sent to the home page with a message (the pages answered the 403 page saying the account lacks permissions); the page the browser lands on is the home page, which shows the message, and the one after it does not';
+    private const SIGNED_IN_WHY = 'a member who is signed in is sent to the home page with a message (the pages answered the 403 page saying the account lacks permissions); the page the browser lands on is the home page, which shows the message once (a JSON request keeps its type in the address it is sent to)';
 
     private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the form)';
 
@@ -404,24 +404,33 @@ final class PasswordResetAnswersTest extends SignInSiteCase
 
     /**
      * Catches: a member (or an administrator) who follows a reset link while signed in being shown "you don't have access" and told nothing of why, and a
-     * page that acts for them anyway: a reset, a mailed code or a changed password for somebody who is already in. Each of the four pages, each viewer.
+     * page that acts for them anyway: a reset, a mailed code or a changed password, for themselves or for another account. Each of the four pages, each
+     * viewer, in the web page and the JSON types (the redirect keeps a type other than the default, as the registration page's does).
      */
     public function testAMemberWhoIsSignedInIsSentHomeFromThePasswordResetPages(): void
     {
         $this->seedReset();
         $valid = '/account/password/reset?email=bob%40example.com&code=' . self::CODE_BOB;
-        $this->arm();
-        $before = $this->recoveryOf('bob');
+        $carols = self::reset(['email' => 'carol@example.com', 'code' => self::CODE_CAROL]);
+        $this->arm(true);
+        $bob = $this->recoveryOf('bob');
+        $carol = $this->recoveryOf('carol');
+        $home = $this->baseUrl();
 
         foreach (['bob', 'ada'] as $handle) {
+            // what: [method, path, fields, where the browser is sent]
             $requests = [
-                'the request page' => ['GET', '/account/password', []],
-                'the page that says a link was sent' => ['GET', '/account/password?sent=true', []],
-                'the request for a link' => ['POST', '/account/password', ['email' => 'bob@example.com']],
-                'the reset form' => ['GET', $valid, []],
-                'the reset' => ['POST', '/account/password/reset', self::reset()],
+                'the request page' => ['GET', '/account/password', [], $home],
+                'the request page, as JSON' => ['GET', '/account/password?_t=json', [], $home . '?_t=json'],
+                'the page that says a link was sent' => ['GET', '/account/password?sent=true', [], $home],
+                'the request for a link' => ['POST', '/account/password', ['email' => 'bob@example.com'], $home],
+                'the request for a link for another member' => ['POST', '/account/password', ['email' => 'carol@example.com'], $home],
+                'the reset form' => ['GET', $valid, [], $home],
+                'the reset' => ['POST', '/account/password/reset', self::reset(), $home],
+                'the reset of another member' => ['POST', '/account/password/reset', $carols, $home],
+                'the reset with a wrong code' => ['POST', '/account/password/reset', self::reset(['code' => self::WRONG_CODE]), $home],
             ];
-            foreach ($requests as $what => [$method, $path, $fields]) {
+            foreach ($requests as $what => [$method, $path, $fields, $to]) {
                 $cookie = $this->loginCookie($handle, self::PASSWORD);
                 $headers = ['Cookie' => $cookie];
                 if ($method === 'POST') {
@@ -430,15 +439,43 @@ final class PasswordResetAnswersTest extends SignInSiteCase
                 $answer = $this->site()->request($method, $path, $headers, $fields);
                 $name = $handle . ': ' . $what;
                 $this->assertSame(302, $answer->status, $name);
-                $this->assertSame($this->baseUrl(), $answer->header('Location'), $name . ' goes to the home page');
-                $home = $this->site()->request('GET', '/', ['Cookie' => self::sessionCookieOrNull($answer) ?? $cookie]);
-                $this->assertStringContainsString('Sign out first to reset a password.', $home->body, $name . ': the home page says why');
+                $this->assertSame($to, $answer->header('Location'), $name . ' goes to the home page');
+                $cookie = self::sessionCookieOrNull($answer) ?? $cookie;
+                $landing = $this->site()->request('GET', '/', ['Cookie' => $cookie]);
+                $this->assertStringContainsString('Sign out first to reset a password.', $landing->body, $name . ': the home page says why');
+                $cookie = self::sessionCookieOrNull($landing) ?? $cookie;
+                $after = $this->site()->request('GET', '/', ['Cookie' => $cookie]);
+                $this->assertStringNotContainsString('Sign out first to reset a password.', $after->body, $name . ': the message is shown once');
             }
         }
 
-        $this->assertSame($before, $this->recoveryOf('bob'), 'no code was issued or used');
-        $this->assertTrue($this->signsIn('bob', self::PASSWORD), 'no password was changed');
+        $this->assertSame($bob, $this->recoveryOf('bob'), 'Bob was issued no code and his was not used');
+        $this->assertSame($carol, $this->recoveryOf('carol'), "Carol's code is untouched");
+        $this->assertTrue($this->signsIn('bob', self::PASSWORD), "Bob's password is as it was");
+        $this->assertTrue($this->signsIn('carol', self::PASSWORD), "Carol's password is as it was");
         $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json(), 'no mail was sent');
+    }
+
+    /**
+     * Catches: the two pages that are for visitors answering a signed-in member's script differently. A script's POST cannot be redirected, so the site ends
+     * it with an empty answer at the page's status (the lifecycle's rule for a forward, which the registration page follows too); it was the 403 page.
+     */
+    public function testAScriptsPostBySomeoneSignedInIsAnsweredAsTheRegistrationPageAnswersIt(): void
+    {
+        $this->seedReset();
+        $this->arm();
+        $answers = [];
+        foreach (['/account/password', '/account/password/reset', '/account/register'] as $path) {
+            $cookie = $this->bobsSession();
+            $answer = $this->site()->request('POST', $path, ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest'], ['__bTk' => $this->tokenWith(['Cookie' => $cookie])] + self::reset());
+            $answers[$path] = [$answer->status, $answer->header('Location'), $answer->body];
+        }
+
+        $this->assertSame(200, $answers['/account/register'][0], 'the registration page ends it with an empty 200');
+        $this->assertSame($answers['/account/register'], $answers['/account/password'], 'the request page agrees');
+        $this->assertSame($answers['/account/register'], $answers['/account/password/reset'], 'the reset page agrees');
+        $this->assertSame('', $answers['/account/register'][2]);
+        $this->assertTrue($this->signsIn('bob', self::PASSWORD), 'nothing was changed');
     }
 
     public function testRequestingAReset(): void
