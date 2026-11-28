@@ -111,24 +111,27 @@ after a successful `publish()`:
 
 ```php
 if ($this->getAccess() == 'PUBLIC') {
-    \Idno\Core\Idno::site()->queue()->enqueue('default', 'webmention/sendall', [
-        'source' => $this->getURL(),
-        'text'   => \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()),
-    ]);
+    \Idno\Core\Webmention::queueMentions(
+        $this->getURL(),
+        \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription())
+    );
 }
 ```
 
-`source` is the address of your post, and `text` is HTML to look for links in. Core listens for
-`webmention/sendall` and sends a webmention to every link that accepts them. The Status plugin does exactly this.
+The first argument is the address of your post, and the second is HTML to look for links in. `queueMentions()`
+puts the sending on the queue (the event `webmention/sendall`), so saving a post that links to many pages
+does not wait for each of them. It queues nothing on a private site or when the request asks for no webmentions
+(`nomention`). With the asynchronous queue the worker sends them; without it they are sent at once. Every
+bundled content type works this way.
 
-Do the same from `deleteData()`, so that sites you mentioned learn the post is gone. There you can call it
-directly:
+Do the same from `deleteData()`, so that sites you mentioned learn the post is gone, but only for a post that
+was public and published: `announcesMentions()` says so, and a draft's address was never public.
 
 ```php
 function deleteData()
 {
-    if ($this->getAccess() == 'PUBLIC') {
-        \Idno\Core\Webmention::pingMentions(
+    if ($this->announcesMentions()) {
+        \Idno\Core\Webmention::queueMentions(
             $this->getURL(),
             \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription())
         );
