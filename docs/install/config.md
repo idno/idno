@@ -85,10 +85,10 @@ From weakest to strongest:
 
 So a setting in the file or the environment always wins over what an administrator saves. When it does, a change made on the administration pages appears to be saved but has no effect. The mail settings page (`/admin/email`) names the mail settings that the file or the environment fixes.
 
-Some settings describe the server rather than the site, and are never read from the database, whatever is stored there: `dbname`, `dbpass`, `dbhost`, `dbstring`, `url`, `uploadpath`, `alwaysplugins`, `antiplugins`, `session_path`, `sessions_database`, `sessions_storage`, `cookie_jar`, `proxy_string`, `proxy_type`, `disable_ssl_verify` and `bypass_fulltext_search`. Set these in the file or the environment.
+Some settings describe the server rather than the site, and are never read from the database, whatever is stored there: `dbname`, `dbpass`, `dbhost`, `dbstring`, `url`, `uploadpath`, `alwaysplugins`, `antiplugins`, `session_path`, `sessions_database`, `sessions_storage`, `cookie_jar`, `proxy_string`, `proxy_type`, `disable_ssl_verify`, `bypass_fulltext_search`, `external_plugin_path` and `directloadplugins`. Set these in the file or the environment.
 
 !!! note "Settings are copied into the database"
-    When an administrator saves a page of settings, Idno writes the whole running configuration to the database, including most values that came from the file. It leaves out the database name, host and password, the MongoDB connection string, the site address, the upload folder, the session, cookie, proxy and certificate settings, `directloadplugins`, `idno_hub`, `bypass_fulltext_search` and `filter_shell`. Anything else you put in the file, such as `smtp_password`, ends up in the database too.
+    When an administrator saves a page of settings, Idno writes the whole running configuration to the database, including most values that came from the file. It leaves out the database name, host and password, the MongoDB connection string, the site address, the upload folder, the session, cookie, proxy and certificate settings, `external_plugin_path`, `directloadplugins`, `idno_hub`, `bypass_fulltext_search` and `filter_shell`. Anything else you put in the file, such as `smtp_password`, ends up in the database too.
 
 ## Keeping secrets safe
 
@@ -222,7 +222,8 @@ antiplugins[] = "Webhooks"
 
 - **`hiddenthemes[]`** (none): Themes left off the Themes page.
 
-- **`directloadplugins[]`** (none): Plugins kept outside the installation, as `name = folder` pairs. Idno loads each folder's `Main.php`. List the plugin in `alwaysplugins[]` too, so that it is switched on. The path has no slash at the end. File only.
+- **`directloadplugins[]`** (none): Plugins kept outside the installation, as `name = folder` pairs. Idno loads each folder's `Main.php`. List the plugin in `alwaysplugins[]` too, so that it is switched on. The path has no slash at the end. File only: a value stored in the database is ignored.
+- **`external_plugin_path`** (none): A folder that holds an `IdnoPlugins/` folder of more plugins. A plugin on the plugins list that is not in the installation is loaded from there, and the plugins page can switch such plugins on. File or environment (`IDNO_EXTERNAL_PLUGIN_PATH`) only: a value stored in the database is ignored.
 
 ```ini
 directloadplugins[MyPlugin] = "/srv/idno-plugins/MyPlugin"
@@ -339,7 +340,6 @@ The code still reads or stores these, but setting them changes nothing you can s
 - **`indieweb_reference`**: saved by "Include permalinks" on the Site settings page. Nothing uses it.
 - **`force_ssl`**, **`ignore_ssl_gatekeeper`**: read only by a check that no page calls.
 - **`multi_syndication`**: read by `Config::multipleSyndicationAccounts()`, which nothing calls.
-- **`external_plugin_path`**: meant for plugins kept in another folder; use `directloadplugins[]` instead.
 
 ## Set by Idno itself
 

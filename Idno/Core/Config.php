@@ -294,6 +294,8 @@ PATTERN;
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
                 unset($config['bypass_fulltext_search']);
+                unset($config['external_plugin_path']); // Boot-only: decides which code the site loads
+                unset($config['directloadplugins']);
                 $this->config = array_replace_recursive($this->config, $config);
 
                 // Crufty hack to allow plugins to be toggled - loaded plugins ALWAYS take precidence (#1427)
@@ -530,6 +532,7 @@ PATTERN;
             unset($array['known_hub']);
             unset($array['known_hubs']);
             unset($array['directloadplugins']);
+            unset($array['external_plugin_path']);
             unset($array['bypass_fulltext_search']);
             unset($array['filter_shell']);
 

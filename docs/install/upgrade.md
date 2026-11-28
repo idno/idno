@@ -35,6 +35,7 @@ Check these before you replace the files:
 * **PHP 8.3 or later is required.** See the [requirements](requirements.md).
 * **MongoDB:** the `mongodb/mongodb` Composer package is no longer installed with Idno. After replacing the files,
   run `composer require mongodb/mongodb` in your Idno directory. The PHP `mongodb` extension is needed, as before.
+* **`external_plugin_path` is read from the configuration file only.** If you set it through the database, put `external_plugin_path = "/path"` in `configuration/config.ini` (or set `IDNO_EXTERNAL_PLUGIN_PATH`); a stored value, and a stored `directloadplugins`, are ignored.
 * **The S3 and Cloudcube variables are no longer read.** If your site's environment sets `CLOUDCUBE_URL` (with
   `CLOUDCUBE_ACCESS_KEY_ID` and `CLOUDCUBE_SECRET_ACCESS_KEY`), or `IDNO_AWS_S3_BUCKET` or `KNOWN_AWS_S3_BUCKET` (with
   the matching `..._ACCESS_KEY_ID`, `..._SECRET_ACCESS_KEY`, `..._REGION` and `..._PATH_PREFIX`), Idno used to set
