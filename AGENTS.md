@@ -102,6 +102,17 @@ Tests/                         Core unit tests
   `AsynchronousQueuedEvent` entities. Without it (the default `SynchronousQueue`) `enqueue()`
   runs the event at once, inside the request. ActivityPub federates either way (see
   "With and without the queue worker").
+- **Webmentions are sent through the queue**, for every bundled content type, by one helper:
+  `Webmention::queueMentions($pageURL, $text)` enqueues the event `webmention/sendall` (run as the user who saved),
+  and `Webmention::pingMentions()` sends when the event runs. Status, Text, Photo, Media, Video, Like, Event, RSVP and
+  Checkin call it from their save and, where they have one, `deleteData()`; no bundled code calls `pingMentions()`
+  directly (it still works, and sends at once). The caller builds `$text` in the request (`parseURLs()` of the
+  title and description), and the helper checks what only the request knows: nothing is queued on a site that is not
+  public, when the request carries `nomention`, or when `IDNO_NOMENTION` is defined. When each type sends is
+  unchanged (a public, published post; Checkin only for a new one). A delete announces only a post that
+  `Entity::announcesMentions()` says was public and published, so deleting a draft tells nobody its address.
+  `pingMentions()` sends to each link on its own: a link that throws is logged and the next is tried.
+  `Tests/Core/ContentTypeWebmentionsTest.php` checks this.
 
 ### Database
 
@@ -222,6 +233,13 @@ service sends for a member who signed up there themselves still arrive as ordina
 ```
 
 ### Federation flow
+
+An annotation-only change (a member's like or reply, a webmention received, an annotation deleted) is saved
+once with `Entity::saveAnnotations()`, never `save()`: the `updated` event it fires has `annotations_only` set,
+and the listeners that tell other servers about a post's content (ActivityPub's `Update`, Atmosphere's sync)
+return early on it; other listeners still run. `addAnnotation()` saves for its caller (`$persist` false lets a
+caller set several and save once), so its callers don't save again. `addWebmentions()` saves nothing when what the
+source says is what is stored. `IdnoPlugins/ActivityPub/Tests/AnnotationFederationTest.php` checks this.
 
 1. **Outgoing**: When an entity is saved/updated/deleted, `Main.php` hooks build
    the activity via `ActivityBuilder` and call `Delivery::deliverToFollowers()`
@@ -1153,7 +1171,7 @@ lower case) in `registerTranslations()`.
   refusal is `deniedContent()` (the 403 page), as `Idno\Pages\Entity\Delete` gives; something
   the requester may not read is answered as something missing is. Every page that deletes
   (`Idno\Pages\Entity\Delete` and each plugin's `Pages\Delete`) calls
-  `deleteGatekeeper($object)`, which refuses the same way. An entity whose `saveDataFromInput()` removes something before saving asks
+  `deleteGatekeeper($object)`, which refuses the same way. A content type's delete page gets its post through `Page::deletableEntity($object)`, which answers a post that is missing or that the requester may not read with a redirect home (the same answer for both, and the request ends: no page dereferences an empty lookup), then applies `deleteGatekeeper()`. The Micropub `delete` action refuses an account (a `User`) by what it is, whoever owns it, and a post that is not the token holder's with `forbidden`; read the owner with `getOwnerID()`, which is not in `attributes`. An entity whose `saveDataFromInput()` removes something before saving asks
   `canEdit()` first as well (`Media`, which replaces its file). A new content type's edit page
   calls `editGatekeeper()`. `Tests/Pages/PermalinkWriteAccessTest.php` and
   `IdnoPlugins/Media/Tests/MediaReplaceAccessTest.php` check this over HTTP.

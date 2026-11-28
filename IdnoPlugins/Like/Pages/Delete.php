@@ -13,10 +13,8 @@ namespace IdnoPlugins\Like\Pages {
             // Are we loading an entity?
             if (!empty($this->arguments)) {
                 $object = \IdnoPlugins\Like\Like::getByID($this->arguments[0]);
-            } else {
-                // TODO 404
-                $this->forward();
             }
+            $object = $this->deletableEntity($object ?? false);
 
             $t = \Idno\Core\Idno::site()->template();
             $body = $t->__(array(
@@ -37,13 +35,8 @@ namespace IdnoPlugins\Like\Pages {
             if (!empty($this->arguments)) {
                 $object = \IdnoPlugins\Like\Like::getByID($this->arguments[0]);
             }
-            if (empty($object)) {
-                $this->forward();
-
-                return; // A script's request is not forwarded
-            }
-            // Ends the request for anybody who may not delete this
-            $this->deleteGatekeeper($object);
+            // Ends the request for something missing, unreadable or not the requester's to delete
+            $object = $this->deletableEntity($object ?? false);
 
             if ($object->delete()) {
                 \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your bookmark was deleted.'));

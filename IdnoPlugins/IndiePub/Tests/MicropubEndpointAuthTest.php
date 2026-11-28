@@ -245,6 +245,76 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertTrue($this->statusExists($marker));
         }
 
+        // A client that deletes something that is not there, is not its own, or is an account,
+        // must be told so in Micropub's own error, not given an error page, and nothing is deleted.
+        public function testBearerTokenDeleteOfAMissingPostIsAMicropubError()
+        {
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => Idno::site()->config()->getURL() . 'status/' . md5(rand() . microtime(true))], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(400, $result['status']);
+            $this->assertEquals('not_found', json_decode($result['body'], true)['error'] ?? null);
+        }
+
+        public function testBearerTokenCannotDeleteAnAccount()
+        {
+            $other = new User();
+            $other->handle = 'micropubother' . substr(md5(rand() . microtime(true)), 0, 8);
+            $other->email = $other->handle . '@example.com';
+            $other->setPassword(bin2hex(random_bytes(12)));
+            $other->save(true);
+
+            try {
+                foreach ([static::$member, $other] as $account) {
+                    $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $account->getUUID()], ['Authorization: Bearer ' . static::$token], false);
+
+                    $this->assertEquals(403, $result['status'], 'A token must not delete an account.');
+                    $this->assertEquals('forbidden', json_decode($result['body'], true)['error'] ?? null);
+                    $this->assertNotEmpty(User::getByUUID($account->getUUID()), 'The account must still exist.');
+                }
+            } finally {
+                $other->delete();
+            }
+        }
+
+        public function testBearerTokenCannotDeleteSomeoneElsesPost()
+        {
+            $other = new User();
+            $other->handle = 'micropubother' . substr(md5(rand() . microtime(true)), 0, 8);
+            $other->email = $other->handle . '@example.com';
+            $other->setPassword(bin2hex(random_bytes(12)));
+            $other->save(true);
+
+            $old = $this->swapUser($other);
+            $status = new \IdnoPlugins\Status\Status();
+            $status->body = $this->marker();
+            $status->setAccess('PUBLIC');
+            $status->save();
+            $this->swapUser($old);
+
+            try {
+                $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $status->getUUID()], ['Authorization: Bearer ' . static::$token], false);
+
+                $this->assertEquals(403, $result['status']);
+                $this->assertEquals('forbidden', json_decode($result['body'], true)['error'] ?? null);
+                $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()), 'Someone else\'s post must not be deleted.');
+            } finally {
+                Idno::site()->db()->setIgnoreAccess(true);
+                $status->delete();
+                Idno::site()->db()->setIgnoreAccess(false);
+                $other->delete();
+            }
+        }
+
+        public function testBearerTokenDeletesItsOwnersPost()
+        {
+            $status = $this->createStatus();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $status->getUUID()], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(204, $result['status']);
+            $this->assertEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
+        }
+
         // -----------------------------------------------------------------
         // Helpers
         // -----------------------------------------------------------------
