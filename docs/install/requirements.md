@@ -52,7 +52,7 @@ The `configuration/` folder has an `.htaccess` file of its own (`deny from all`)
 
 ## nginx
 
-`warmup/webserver-configs/nginx.conf` is a complete sample configuration. Change the `root` to your installation's folder and the `upstream` to your PHP-FPM address or socket. It sends addresses to `index.php`, refuses `.ini`, `.json` and similar files, and closes the `configuration/` and `Uploads/` folders.
+`warmup/webserver-configs/nginx.conf` is a complete sample configuration. Change the `root` to your installation's folder and the `upstream` to your PHP-FPM address or socket. It sends addresses to `index.php`, refuses `.ini`, `.json` and similar files, and closes the `configuration/`, `Uploads/`, `Tests/` and `docs/` folders, the command-line scripts and the PHP files under `vendor/`, in any letter case. The Caddyfile in `docker/caddy/` and the `.htaccess` files close the same paths.
 
 ## MongoDB
 

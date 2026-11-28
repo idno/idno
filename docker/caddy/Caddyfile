@@ -5,6 +5,13 @@
 	# our root is in /srv
 	root * /app
 
+	# Never serve, or run, the site's configuration, the stored uploads (Idno serves them, after
+	# checking who may see them), tests, docs, the command-line installer, PHP files of installed
+	# libraries, the command-line scripts or git metadata, in any letter case. The same rules as
+	# .htaccess; this must stay before php_fastcgi and file_server.
+	@denied path_regexp denied (?i)^/+((configuration|uploads|tests|docs|warmup/cli|\.git|\.github)(/|$)|vendor/.*\.php$|(idno|known)\.php$)
+	respond @denied 404
+
         # Rewrites
         rewrite /js/canary.js /js/known.min.js
         @css path_regexp css ^/css/[0-9]+/(.*)$

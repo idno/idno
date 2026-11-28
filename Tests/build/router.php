@@ -16,7 +16,9 @@ $root = dirname(__DIR__, 2);
 $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
 
 // Never expose things the .htaccess file denies
-if (preg_match('#^/(\.git|\.github|Uploads|configuration)(/|$)#', $path)
+if (preg_match('#^/+(\.git|\.github|Uploads|configuration|Tests|docs|warmup/CLI)(/|$)#i', $path)
+    || preg_match('#^/+vendor/.*\.php$#i', $path)
+    || preg_match('#^/+(idno|known)\.php$#i', $path)
     || preg_match('#\.(dist|ini|yml|bak|lock)$#', $path)
     || (preg_match('#(\.xml|/composer\.json|/package\.json)$#', $path) && is_file($root . $path))
     || strpos($path, '..') !== false
