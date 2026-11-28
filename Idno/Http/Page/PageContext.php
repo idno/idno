@@ -121,22 +121,19 @@ final class PageContext
      * received: a path a request names in a field is never an upload. A field that holds a list of files, or no file, is missing.
      * PHP's size refusals are `TooLarge` and its other refusals `Failed`.
      *
-     * A POST whose body is over `post_max_size` reaches PHP with no fields and no files, which looks like nothing chosen; a POST of a form (multipart or
-     * urlencoded) that holds no field and no file, whose declared `Content-Length` is over the limit, is `TooLarge` (`$postMaxBytes` is the limit; when null, the smaller of PHP's
-     * `post_max_size` and `upload_max_filesize`, as Symfony reads them; 0 or less is no limit).
+     * A request body over `post_max_size` is thrown away whole by PHP (fields and files), so it looks like nothing chosen; the page's lifecycle
+     * refuses a state-changing request like that before any controller runs (`Idno\Core\Upload::wasDropped()`), and only a request that
+     * takes no form token (a signed one, a page with `formTokenReplacedBy`) can reach a controller with such a body: it is `Missing`.
+     * The same for a chunked request that declares no `Content-Length`. A file the server did not accept at all (`file_uploads` off) is `Missing`.
      */
-    public function file(string $name, ?int $postMaxBytes = null): Upload
+    public function file(string $name): Upload
     {
         $file = $name === '' ? null : $this->request->files->all()[$name] ?? null;
-
         if (!$file instanceof UploadedFile) {
-            return $this->bodyRefused($postMaxBytes) ? new Upload(UploadState::TooLarge) : Upload::missing();
+            return Upload::missing();
         }
 
         $error = $file->getError();
-        if ($error === UPLOAD_ERR_NO_FILE) {
-            return Upload::missing();
-        }
         if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
             return new Upload(UploadState::TooLarge);
         }
@@ -150,25 +147,26 @@ final class PageContext
             return new Upload(UploadState::Failed);
         }
 
-        $base = basename(str_replace('\\', '/', $file->getClientOriginalName()));
-
-        return new Upload(UploadState::Received, $path, preg_replace('/[\x00-\x1f\x7f]/', '', $base) ?? '', $size);
+        return new Upload(UploadState::Received, $path, self::cleanName($file->getClientOriginalName()), $size);
     }
 
-    private function bodyRefused(?int $limit): bool
+    /**
+     * What the client called its file, kept as a label: no control character (C0, C1, NUL), no line or paragraph separator, no
+     * direction override or isolate, only the part after the last `/` or `\`, nothing when that is empty or only dots or spaces, at
+     * most 255 bytes cut on a character boundary.
+     */
+    private static function cleanName(string $name): string
     {
-        if ($this->request->getRealMethod() !== 'POST' || $this->request->request->count() > 0 || $this->request->files->count() > 0) {
-            return false;
-        }
-        // (only a form body is parsed into fields and files: a JSON or other body is never "refused" by PHP)
-        $type = strtolower((string) $this->request->headers->get('Content-Type'));
-        if (!str_starts_with($type, 'multipart/form-data') && !str_starts_with($type, 'application/x-www-form-urlencoded')) {
-            return false;
-        }
-        $limit ??= UploadedFile::getMaxFilesize();
-        $length = $this->request->server->get('CONTENT_LENGTH');
+        $name = mb_convert_encoding($name, 'UTF-8', 'UTF-8');
+        $name = preg_replace('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{2028}\x{2029}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $name) ?? '';
+        $parts = preg_split('#[/\\\\]#', $name) ?: [''];
+        $base = (string) end($parts);
 
-        return $limit > 0 && is_numeric($length) && (int) $length > $limit;
+        if (trim($base, '. ') === '') {
+            return '';
+        }
+
+        return mb_strcut($base, 0, 255, 'UTF-8');
     }
 
     /**

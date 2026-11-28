@@ -38,9 +38,9 @@ final class PageContextUploadTest extends TestCase
     }
 
     /** @param array<string, mixed> $files */
-    private function context(array $files, string $method = 'POST', array $server = []): PageContext
+    private function context(array $files, string $method = 'POST'): PageContext
     {
-        return new PageContext(Request::create('/x', $method, [], [], $files, $server), new SitePage('Fixture\Page'));
+        return new PageContext(Request::create('/x', $method, [], [], $files), new SitePage('Fixture\Page'));
     }
 
     // An import with nothing chosen must say so, not fail
@@ -50,14 +50,6 @@ final class PageContextUploadTest extends TestCase
 
         $this->assertSame(UploadState::Missing, $upload->state);
         $this->assertFalse($upload->received());
-    }
-
-    // A form posted with the file input left empty (PHP reports UPLOAD_ERR_NO_FILE) is "nothing chosen", not "failed"
-    public function testAnEmptyFileInputIsMissing(): void
-    {
-        $empty = new UploadedFile($this->stored(), '', null, UPLOAD_ERR_NO_FILE, true);
-
-        $this->assertSame(UploadState::Missing, $this->context(['import' => $empty])->file('import')->state);
     }
 
     // The "larger than this server accepts" message must be shown for both of PHP's size refusals
@@ -78,23 +70,6 @@ final class PageContextUploadTest extends TestCase
 
             $this->assertSame(UploadState::Failed, $this->context(['import' => $file])->file('import')->state, 'error ' . $code);
         }
-    }
-
-    // A body over post_max_size arrives with no files and no fields: a person must be told it was too large, not that nothing was chosen
-    public function testABodyOverPostMaxSizeIsTooLarge(): void
-    {
-        $context = $this->context([], 'POST', ['CONTENT_LENGTH' => '9000000', 'CONTENT_TYPE' => 'multipart/form-data; boundary=x']);
-
-        $this->assertSame(UploadState::TooLarge, $context->file('import', 8 * 1048576)->state);
-        $this->assertSame(UploadState::Missing, $context->file('import', 16 * 1048576)->state);
-    }
-
-    // A form that was posted and read normally (fields present) with a big Content-Length is not a refused body
-    public function testAPostThatPhpReadAndHoldsNoFileIsMissingWhateverItsLength(): void
-    {
-        $context = new PageContext(Request::create('/x', 'POST', ['import_type' => 'wordpress'], [], [], ['CONTENT_LENGTH' => '9000000', 'CONTENT_TYPE' => 'multipart/form-data; boundary=x']), new SitePage('Fixture\Page'));
-
-        $this->assertSame(UploadState::Missing, $context->file('import', 8 * 1048576)->state);
     }
 
     // A path a request names in a field must never be read as an upload (it would read any file the server can)
@@ -131,16 +106,6 @@ final class PageContextUploadTest extends TestCase
         $this->assertSame('export.xml', $upload->name);
     }
 
-    // An upload stored under ../x, or a name with a line break in a log or a header
-    public function testTheNameKeptIsABaseNameWithoutControlCharacters(): void
-    {
-        $file = new UploadedFile($this->stored(), "../../etc/pa\r\nss\x00wd", null, UPLOAD_ERR_OK, true);
-
-        $upload = $this->context(['import' => $file])->file('import');
-
-        $this->assertSame('passwd', $upload->name);
-    }
-
     // A file that vanished between PHP receiving it and the page reading it is a failure, not a size of 0 received
     public function testAReceivedFileThatCannotBeReadFails(): void
     {
@@ -151,11 +116,77 @@ final class PageContextUploadTest extends TestCase
         $this->assertSame(UploadState::Failed, $this->context(['import' => $file])->file('import')->state);
     }
 
-    // A large JSON POST that PHP never parses into fields must not be reported as an upload that was too large
-    public function testALargeBodyThatIsNotAFormIsNotTooLarge(): void
-    {
-        $context = $this->context([], 'POST', ['CONTENT_LENGTH' => '9000000', 'CONTENT_TYPE' => 'application/json']);
 
-        $this->assertSame(UploadState::Missing, $context->file('import', 8 * 1048576)->state);
+    // A form posted with the file input left empty: PHP sends the raw entry, which Symfony turns into no file. "Nothing chosen", not "failed"
+    public function testAnEmptyFileInputAsPhpSendsItIsMissing(): void
+    {
+        $raw = ['import' => ['name' => '', 'type' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE, 'size' => 0]];
+
+        $this->assertSame(UploadState::Missing, $this->context($raw)->file('import')->state);
+    }
+
+    // A GET or PUT carries no files, whatever its Content-Length
+    public function testARequestThatIsNotAFormPostHasNoFile(): void
+    {
+        foreach (['GET', 'PUT'] as $method) {
+            $this->assertSame(UploadState::Missing, $this->context([], $method)->file('import')->state, $method);
+        }
+    }
+
+    // An empty file is received with size 0: the page decides what it means
+    public function testAZeroByteFileIsReceivedWithSizeZero(): void
+    {
+        $file = new UploadedFile($this->stored(''), 'empty.xml', null, UPLOAD_ERR_OK, true);
+
+        $upload = $this->context(['import' => $file])->file('import');
+
+        $this->assertTrue($upload->received());
+        $this->assertSame(0, $upload->size);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function names(): array
+    {
+        return [
+            'a plain name' => ['export.xml', 'export.xml'],
+            'a path up the tree' => ['../../etc/passwd', 'passwd'],
+            'a windows path' => ['C:\\Users\\me\\export.xml', 'export.xml'],
+            'a mixed path' => ['a/b\\c.xml', 'c.xml'],
+            'a line break and NUL' => ["pa\r\nss\x00wd", 'passwd'],
+            'controls that make dots of a name' => [".\x01.", ''],
+            'only dots' => ['..', ''],
+            'only spaces' => ['   ', ''],
+            'nothing' => ['', ''],
+            'a C1 control' => ["a\u{0085}b.xml", 'ab.xml'],
+            'a direction override' => ["a\u{202E}b.xml", 'ab.xml'],
+            'a direction isolate' => ["a\u{2066}b.xml", 'ab.xml'],
+            'a line separator' => ["a\u{2028}b.xml", 'ab.xml'],
+            'invalid UTF-8' => ["a\xFFb.xml", 'a?b.xml'],
+        ];
+    }
+
+    // An upload stored under ../x, a name that is a path, or one with a line break or a text-reversing character in a message
+    /**
+     * @dataProvider names
+     */
+    public function testTheNameKeptIsALabelAndNeverAPath(string $sent, string $kept): void
+    {
+        // (a name Symfony itself would cut at a slash is given through a subclass-free route: the client name is what PHP sent)
+        $file = new UploadedFile($this->stored(), $sent, null, UPLOAD_ERR_OK, true);
+
+        $this->assertSame($kept, $this->context(['import' => $file])->file('import')->name);
+    }
+
+    // A name of a thousand characters in a log line, a header or a column
+    public function testALongNameIsCutOnACharacterBoundary(): void
+    {
+        $file = new UploadedFile($this->stored(), str_repeat("\u{00E9}", 1000) . '.xml', null, UPLOAD_ERR_OK, true);
+
+        $name = $this->context(['import' => $file])->file('import')->name;
+
+        $this->assertLessThanOrEqual(255, strlen($name));
+        $this->assertTrue(mb_check_encoding($name, 'UTF-8'));
     }
 }
