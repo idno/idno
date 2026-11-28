@@ -91,10 +91,9 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         {
             \Idno\Core\Idno::site()->template()->setTemplateType('json');
 
-            \Idno\Core\Idno::site()->logging()->debug("MicroPub endpoint pinged", $_REQUEST);
-            if (isset($_SERVER['CONTENT_TYPE']) && $_SERVER['CONTENT_TYPE'] == 'application/json') {
-                \Idno\Core\Idno::site()->logging()->debug("JSON Payload", json_decode(file_get_contents('php://input'), true));
-            }
+            // What the request carries is not logged: it holds the access token (a field, or in
+            // the Authorization header), and the content of a post that may not be public yet.
+            \Idno\Core\Idno::site()->logging()->debug("MicroPub endpoint pinged");
 
             //fail-by-default in case of unhandled errors
             $this->setResponse(500);

@@ -726,6 +726,20 @@ namespace Idno\Common {
             return $this->publish_status;
         }
 
+        /**
+         * Does this entity tell other sites about itself by webmention? Only a post that is public and
+         * published does: a draft, or a post only some people may see, was never announced, so deleting
+         * it announces nothing either (an empty publish status counts as published).
+         *
+         * @return bool
+         */
+        public function announcesMentions()
+        {
+            $status = $this->getPublishStatus();
+
+            return $this->getAccess() == 'PUBLIC' && (empty($status) || $status == 'published');
+        }
+
         /// Publish status of a post the moderators took down
         const MODERATION_REMOVED = 'removed';
 
