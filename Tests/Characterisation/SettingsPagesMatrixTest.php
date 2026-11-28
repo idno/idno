@@ -98,8 +98,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     public const MASKS = [
         '* /admin/about/ as admin' => [['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release']],
         '* /admin/about/ as admin@private' => [['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release']],
-        '* /admin/dependencies/ as admin' => [['/>[0-9][0-9.]*[A-Za-z0-9.+-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
-        '* /admin/dependencies/ as admin@private' => [['/>[0-9][0-9.]*[A-Za-z0-9.+-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
+        '* /admin/dependencies/ as admin' => [['/>[0-9][0-9.]*[A-Za-z0-9.+~-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
+        '* /admin/dependencies/ as admin@private' => [['/>[0-9][0-9.]*[A-Za-z0-9.+~-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
         '* /admin/export/ as admin' => [
             ['~(<strong>Keep it as carefully as a database backup\.</strong>.*?</p>\n).*?(</div>\n</div>\n</main>)~s', "$1{the archive: a form where this PHP has the zip extension, a notice where it has not}\n$2", 'whether this PHP has the zip extension'],
             ['/"zip_available": (?:true|false)/', '"zip_available": {zip}', 'whether this PHP has the zip extension'],
@@ -119,10 +119,22 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /** The pages a visitor of a site open to everybody may load: the three of the registration and the password reset are not this matrix's. */
     private const NOT_HERE = ['/account/register/?', '/account/password/?', '/account/password/reset/?'];
 
-    private const FIELDS = ['status', 'type', 'location', 'shell', 'title', 'main', 'keys', 'cache-control', 'pragma', 'expires', 'vary', 'x-robots-tag', 'x-content-type-options', 'referrer-policy', 'access-control-allow-origin', 'other'];
+    private const FIELDS = ['status', 'type', 'location', 'shell', 'title', 'main', 'keys', 'token', 'cache-control', 'pragma', 'expires', 'vary', 'x-robots-tag', 'x-content-type-options', 'referrer-policy', 'access-control-allow-origin', 'other'];
 
     /** @var array<string, array<string, string>> the session cookies by test class and handle */
     private static array $cookies = [];
+
+    /** @var array<string, array<string, string>> the form token of each handle's session, by test class */
+    private static array $tokens = [];
+
+    /** @var array<string, string> the message the site adds when a POST has no valid form token, by test class: read from a page known to refuse one */
+    private static array $refusals = [];
+
+    /** @var array<string, true> the mask patterns that changed some cell's content in this run */
+    private array $maskUsed = [];
+
+    /** @var list<string> the seeded secrets found in a response */
+    private array $leaks = [];
 
     protected function siteEnvironment(): array
     {
@@ -173,15 +185,42 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         $this->assertTrue($seeded);
         $class = static::class;
         self::$cookies[$class] = ['ada' => $this->loginCookie('ada', self::PASSWORD), 'bob' => $this->loginCookie('bob', self::PASSWORD)];
+        foreach (['ada', 'bob'] as $handle) {
+            $page = $this->site()->request('GET', 'account/settings/', ['Cookie' => self::$cookies[$class][$handle]]);
+            $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $page->body, $found), $handle . '\'s form carries a token');
+            self::$tokens[$class][$handle] = $found[1];
+        }
+        // the message the site adds for a POST with no form token, as it makes it: from a page known to refuse one (the account settings), so the cells
+        // compare with what the site says and no wording is kept here
+        $this->site()->request('POST', 'account/settings/', ['Cookie' => self::$cookies[$class]['bob']], '');
+        $refusal = $this->messagesAfter(self::$cookies[$class]['bob']);
+        $this->assertCount(1, $refusal, 'a POST with no form token leaves one message in the session');
+        self::$refusals[$class] = $refusal[0];
         // what a page writes the first time it is loaded (the time of a sweep) is written now, so that no cell writes
         foreach ($this->routes() as $path) {
             $this->site()->request('GET', $path, ['Cookie' => self::$cookies[$class]['ada']]);
         }
     }
 
+    /**
+     * The messages waiting in a session, read (and so used up) by a request for the home page as JSON, which prints them.
+     *
+     * @return list<string>
+     */
+    private function messagesAfter(string $cookie, ?SiteClient $client = null): array
+    {
+        $page = ($client ?? $this->site())->request('GET', '/?_t=json', ['Cookie' => $cookie]);
+        $messages = [];
+        foreach ((json_decode($page->body, true)['messages'] ?? []) as $message) {
+            $messages[] = is_array($message) ? (string) ($message['message'] ?? '') : (string) $message;
+        }
+
+        return $messages;
+    }
+
     public static function tearDownAfterClass(): void
     {
-        unset(self::$cookies[static::class]);
+        unset(self::$cookies[static::class], self::$tokens[static::class], self::$refusals[static::class]);
         parent::tearDownAfterClass();
     }
 
@@ -274,6 +313,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
                 $contents[$pass][$key] = $answer['content'];
             }
         }
+        $this->assertSame([], array_keys($this->leaks), 'an answer holds a seeded secret');
+        $unusedMasks = array_diff(array_unique(array_map(static fn (array $mask): string => $mask[0], array_merge(...array_values(self::MASKS)))), array_keys($this->maskUsed));
+        $this->assertSame([], array_values($unusedMasks), 'a mask matched nothing in any cell: the page changed, or the pattern is wrong');
         $fields = $runs[0];
         $differences = [];
         if ($passes === 2) {
@@ -349,6 +391,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
             } elseif ($changed !== null) {
                 $now = self::parse($line);
                 $was = self::parse($recorded[$key]);
+                foreach (array_keys($changed[1]) as $field) {
+                    if (!array_key_exists($field, $now) && !array_key_exists($field, $was)) {
+                        $differences[] = $key . ': is listed in CHANGED with ' . $field . ', which neither the recording nor the answer has';
+                    }
+                }
                 foreach (array_unique([...array_keys($now), ...array_keys($was)]) as $field) {
                     if (array_key_exists($field, $changed[1])) {
                         if (($now[$field] ?? null) !== $changed[1][$field]) {
@@ -452,12 +499,21 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
             default => 'GET',
         };
         $response = $client->request($method, $path . $query, $headers, $method === 'GET' ? null : '');
-        if (in_array($form, ['post', 'put'], true) && isset($headers['Cookie'])) {
-            // a refusal leaves a message in the session, which the next page would show: the next cell must not depend on this one
-            $client->request('GET', '/', ['Cookie' => $headers['Cookie']]);
+        foreach ($this->leaksIn($response, $caller) as $what) {
+            $this->leaks[$key . ': ' . $what] = $what;
+        }
+        $token = null;
+        if (in_array($form, ['post', 'put'], true)) {
+            // A POST with no form token is refused by the site, which leaves its message in the session. A page that ACCEPTED the POST and then sent the same
+            // redirect would leave none, so the session is read afterwards (the read uses the message up, so the next cell does not depend on this one).
+            $cookie = $headers['Cookie'] ?? self::sessionCookieOrNull($response);
+            $messages = $cookie === null ? [] : $this->messagesAfter($cookie, $client);
+            if ($form === 'post') {
+                $token = str_ends_with($caller, '-signed') ? 'signed' : ($messages === [] ? 'none' : (in_array(self::$refusals[static::class], $messages, true) ? 'refused' : 'other'));
+            }
         }
 
-        return $this->describe($response, $base, $key, $caller, $form, $path);
+        return $this->describe($response, $base, $key, $caller, $form, $path, $token);
     }
 
     /**
@@ -499,7 +555,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /**
      * @return array{line: string, content: string, secret: bool, defect: string}
      */
-    private function describe(SiteResponse $r, string $base, string $key, string $caller, string $form, string $path): array
+    private function describe(SiteResponse $r, string $base, string $key, string $caller, string $form, string $path, ?string $token): array
     {
         $type = (string) ($r->lines('content-type')[0] ?? '');
         $html = str_contains(strtolower($type), 'text/html');
@@ -540,7 +596,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         foreach (self::MASKS as $glob => $masks) {
             if (self::globMatches($glob, $key)) {
                 foreach ($masks as [$pattern, $replacement]) {
-                    $content = preg_replace($pattern, $replacement, $content) ?? $content;
+                    $masked = preg_replace($pattern, $replacement, $content) ?? $content;
+                    if ($masked !== $content) {
+                        $this->maskUsed[$pattern] = true;
+                    }
+                    $content = $masked;
                 }
             }
         }
@@ -548,7 +608,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
             $mainField = '-';
         } elseif (self::environmentFor($key)) {
             $mainField = 'env';
-        } elseif ($html && $caller === 'admin' && $form === 'get' && in_array($path, self::GOLDEN, true)) {
+        } elseif ($html && $caller === 'admin' && $form === 'get' && in_array($path, self::GOLDEN, true) && !str_ends_with($key, '@private')) {
             $mainField = 'golden';
         } else {
             $mainField = ($hasMain ? '' : 'body:') . substr(hash('sha256', $content), 0, 16);
@@ -584,11 +644,38 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         $other = array_values(array_diff(array_keys($values), $listed));
         sort($other);
         $line = 'status=' . $r->status . ' type=' . ($type === '' ? '-' : PageNormaliser::normalise($type, $base)) . ' location=' . $location . ' shell=' . $shell . ' title=' . $title
-            . ' main=' . $mainField . ($keys === null ? '' : ' keys=' . $keys) . ' cache-control=' . $get('cache-control') . ' pragma=' . $get('pragma') . ' expires=' . $get('expires') . ' vary=' . $get('vary')
+            . ' main=' . $mainField . ($keys === null ? '' : ' keys=' . $keys) . ($token === null ? '' : ' token=' . $token) . ' cache-control=' . $get('cache-control') . ' pragma=' . $get('pragma') . ' expires=' . $get('expires') . ' vary=' . $get('vary')
             . ' x-robots-tag=' . $get('x-robots-tag') . ' x-content-type-options=' . $get('x-content-type-options') . ' referrer-policy=' . $get('referrer-policy')
             . ' access-control-allow-origin=' . $get('access-control-allow-origin') . ' other=' . ($other === [] ? '-' : implode(',', $other));
 
         return ['line' => $line, 'content' => $content, 'secret' => $secret, 'defect' => self::defectIn($r)];
+    }
+
+    /**
+     * The seeded secrets an answer holds anywhere (status, every header, the body): both members' API keys, the password, a password hash, the form token and
+     * the session id of the other member's session (a visitor's or a signed caller's answer may hold neither member's).
+     *
+     * @return list<string>
+     */
+    private function leaksIn(SiteResponse $r, string $caller): array
+    {
+        $own = $caller === 'visitor' || str_ends_with($caller, '-signed') ? null : (str_starts_with($caller, 'admin') ? 'ada' : 'bob');
+        $secrets = ['the API key of ada' => self::ADA_KEY, 'the API key of bob' => self::BOB_KEY, 'the seeded password' => self::PASSWORD, 'a password hash' => '$2y$'];
+        foreach (['ada', 'bob'] as $handle) {
+            if ($handle !== $own) {
+                $secrets['the form token of ' . $handle . '\'s session'] = self::$tokens[static::class][$handle];
+                $secrets['the session id of ' . $handle] = substr(self::$cookies[static::class][$handle], (int) strpos(self::$cookies[static::class][$handle], '=') + 1);
+            }
+        }
+        $haystack = $r->status . "\n" . implode("\n", $r->lines) . "\n" . $r->body;
+        $found = [];
+        foreach ($secrets as $what => $secret) {
+            if (str_contains($haystack, $secret)) {
+                $found[] = $what;
+            }
+        }
+
+        return $found;
     }
 
     /** What looks like a defect in an answer, looked for in the body as sent: reported by a capture, never asserted. */
