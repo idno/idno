@@ -45,6 +45,11 @@ final class LegacySiteAdministration implements SiteAdministration
         return is_array($statistics) ? $statistics : [];
     }
 
+    public function releaseSession(): void
+    {
+        Idno::site()->session()->finishEarly();
+    }
+
     public function installedVersion(): string
     {
         return (string) Version::version();

@@ -140,7 +140,7 @@ as follows:
     directloadplugins[MyPlugin] = '/path/to/MyPlugin'
     directloadplugins[AnotherPlugin] = '/path/to/AnotherPlugin'
 
-Note that paths should not have a trailing slash. Plugins must have been designed to be loaded in this way.
+Note that paths should not have a trailing slash. Plugins must have been designed to be loaded in this way. This setting is read from `config.ini` or the environment only; a value saved in the database is ignored.
 
 **experimental**<br>
 Triggers experimental, hidden functionality to be enabled. This is false by default.

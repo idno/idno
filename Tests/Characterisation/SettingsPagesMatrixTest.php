@@ -135,20 +135,20 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         '* /admin/about/ as admin' => [
             ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
             ['~\n?<p id="idno-latest-version"[^>]*></p>~', '', 'the line the About page fills in after it has drawn'],
-            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+            ['~\n?<script>(?:(?!</script>).)*?idno-(?:latest|newer)-version(?:(?!</script>).)*</script>~s', '', 'the script that asks whether a newer version exists (found by the element it fills in: any other script still changes the cell)'],
         ],
         '* /admin/about/ as admin@private' => [
             ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
             ['~\n?<p id="idno-latest-version"[^>]*></p>~', '', 'the line the About page fills in after it has drawn'],
-            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+            ['~\n?<script>(?:(?!</script>).)*?idno-(?:latest|newer)-version(?:(?!</script>).)*</script>~s', '', 'the script that asks whether a newer version exists (found by the element it fills in: any other script still changes the cell)'],
         ],
         '* /admin/ as admin' => [
             ['~\n?<div id="idno-newer-version"[^>]*></div>~', '', 'the notice the admin home fills in after it has drawn'],
-            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+            ['~\n?<script>(?:(?!</script>).)*?idno-(?:latest|newer)-version(?:(?!</script>).)*</script>~s', '', 'the script that asks whether a newer version exists (found by the element it fills in: any other script still changes the cell)'],
         ],
         '* /admin/ as admin@private' => [
             ['~\n?<div id="idno-newer-version"[^>]*></div>~', '', 'the notice the admin home fills in after it has drawn'],
-            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+            ['~\n?<script>(?:(?!</script>).)*?idno-(?:latest|newer)-version(?:(?!</script>).)*</script>~s', '', 'the script that asks whether a newer version exists (found by the element it fills in: any other script still changes the cell)'],
         ],
         '* /admin/version/ as admin' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],
         '* /admin/version/ as admin@private' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],

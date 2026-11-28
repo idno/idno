@@ -17,6 +17,21 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
     $admin = new \Idno\Legacy\LegacySiteAdministration();
     PHP;
 
+    /** Catches: the version check's request keeping the administrator's PHP session open (and its lock) while it waits for the project. */
+    public function testReleasingTheSessionClosesIt(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $session = \Idno\Core\Idno::container()->get(\Idno\Security\NativeSession::class);
+        $session->start(null);
+        $before = $session->isActive();
+        $admin->releaseSession();
+
+        return [$before, $session->isActive()];
+        PHP);
+
+        $this->assertSame([true, false], $out);
+    }
+
     /** Catches: the welcome page's links drawn from something other than the site's content types, mail setting and queue. */
     public function testWhatTheWelcomePageNeeds(): void
     {

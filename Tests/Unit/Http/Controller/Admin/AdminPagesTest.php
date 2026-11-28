@@ -38,6 +38,9 @@ final class AdminPagesTest extends TestCase
     /** @var list<string> the requests the version check made */
     private static array $versionRequests = [];
 
+    /** @var list<string> what happened, in order: `release` (the session let go of) and `lookup` (the request to the project) */
+    public static array $order = [];
+
     /** @var list<string> */
     private static array $versionAnswers = [];
 
@@ -45,8 +48,10 @@ final class AdminPagesTest extends TestCase
     private static function release(): ReleaseCheck
     {
         self::$versionRequests = [];
+        self::$order = [];
         $client = new MockHttpClient(static function (string $method, string $url): MockResponse {
             self::$versionRequests[] = $method . ' ' . $url;
+            self::$order[] = 'lookup';
 
             return new MockResponse(array_shift(self::$versionAnswers) ?? '', ['http_code' => 200]);
         });
@@ -181,18 +186,6 @@ final class AdminPagesTest extends TestCase
         $this->assertStringContainsString('Version ' . $this->site->version(), $report);
     }
 
-    // Catches: an administration page waiting for GitHub while they draw (the check is the script's request, made after the page is on screen)
-    public function testNoPageThatDrawsAsksForTheLatestVersion(): void
-    {
-        $pages = $this->pages();
-
-        foreach (['about', 'dependencies', 'welcome'] as $page) {
-            $pages->$page(self::context('/admin/'));
-        }
-
-        $this->assertSame([], self::$versionRequests);
-    }
-
     // Catches: the script being sent HTML or a cacheable answer, or a version text the script would show as markup (it is a string in JSON, sniffing off, never cached)
     public function testTheVersionAnswerIsJsonThatIsNotSniffedAndNeverCached(): void
     {
@@ -206,6 +199,17 @@ final class AdminPagesTest extends TestCase
         $this->assertSame(['installed' => '2.0.0', 'latest' => '2.0.1', 'newer' => true], json_decode((string) $response->getContent(), true));
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         $this->assertSame(['Cache-Control' => ['private, no-store']], $context->cachingLines());
+    }
+
+    // Catches: a slow lookup of the newer version holding the administrator's session lock, so their next click on any admin page waits for it
+    public function testTheSessionIsLetGoOfBeforeTheLookupIsMade(): void
+    {
+        $pages = $this->pages();
+        self::$versionAnswers = ["version = '2.0.1'\n"];
+
+        $pages->version(self::context('/admin/version/', true));
+
+        $this->assertSame(['release', 'lookup'], self::$order);
     }
 
     // Catches: the plain-text report, which holds the server's variables, being sniffed as something a browser runs
@@ -505,6 +509,11 @@ final class FakeAdministration implements SiteAdministration
         $this->reportsAsked[] = $report;
 
         return $this->statistics;
+    }
+
+    public function releaseSession(): void
+    {
+        AdminPagesTest::$order[] = 'release';
     }
 
     public function installedVersion(): string

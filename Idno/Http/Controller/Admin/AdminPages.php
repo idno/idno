@@ -165,6 +165,8 @@ final class AdminPages
     public function version(PageContext $page): Response
     {
         $page->setCaching(['Cache-Control' => 'private, no-store']);
+        // the answer reads nothing of the session, and the lookup can take seconds: another request of the administrator must not wait for it
+        $this->site->releaseSession();
 
         return new JsonResponse($this->release->answer($this->site->installedVersion(), $this->site->build()), 200, ['X-Content-Type-Options' => 'nosniff']);
     }

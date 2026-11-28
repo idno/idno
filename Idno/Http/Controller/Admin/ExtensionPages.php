@@ -197,7 +197,7 @@ final class ExtensionPages
     /**
      * Chooses a theme and returns to the themes page. `install` chooses the named theme (`default`, or no name at all, is the built-in look) and
      * `uninstall` goes back to the built-in look; a name that is no theme's, a name that is not text and an action that is none change nothing. A theme
-     * the configuration pins stays in force whatever is chosen here: the choice is stored and the pinned theme wins on every load.
+     * the configuration pins cannot be chosen from the page: the request is refused with a message and nothing is stored.
      */
     public function saveTheme(PageContext $page): Response
     {

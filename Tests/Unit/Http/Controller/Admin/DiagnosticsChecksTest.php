@@ -247,6 +247,10 @@ final class ChecksSite implements SiteAdministration
         return [];
     }
 
+    public function releaseSession(): void
+    {
+    }
+
     public function installedVersion(): string
     {
         return '2.0.0';

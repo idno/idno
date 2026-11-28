@@ -285,7 +285,14 @@ namespace Idno\Core {
          */
         public function disable($plugin)
         {
-            if (($key = array_search($plugin, \Idno\Core\Idno::site()->config()->config['plugins'])) !== false) {
+            $key = false;
+            foreach ((array) (\Idno\Core\Idno::site()->config()->config['plugins'] ?? []) as $index => $stored) {
+                if (is_scalar($stored) && (string) $stored === (string) $plugin) {
+                    $key = $index;
+                    break;
+                }
+            }
+            if ($key !== false) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('plugin/unload/' . $plugin);
                 unset(\Idno\Core\Idno::site()->config()->config['plugins'][$key]);
 

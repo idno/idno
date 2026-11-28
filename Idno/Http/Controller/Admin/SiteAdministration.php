@@ -26,6 +26,9 @@ interface SiteAdministration
      */
     public function statistics(string $report): array;
 
+    /** Lets go of the PHP session (a request that has been let in and reads nothing of it afterwards must not hold the session's lock while it waits on something slow). */
+    public function releaseSession(): void;
+
     /** The version of this release (`2.0.0`), without its build. */
     public function installedVersion(): string;
 
