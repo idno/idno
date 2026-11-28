@@ -127,5 +127,24 @@ Site configuration</h1>
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/" />
 </form>
+<div id="idno-newer-version" class="idno-notice idno-notice-warning" role="status" hidden></div>
+<script>
+        (function () {
+            var notice = document.getElementById('idno-newer-version');
+            if (!notice || !window.fetch) { return; }
+            var newer = 'A\u0020newer\u0020version\u0020of\u0020Idno\u0020is\u0020available\u003A\u0020\u0025s';
+            fetch('{site}\/admin\/version\/', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (answer) {
+                if (!answer || answer.newer !== true) { return; }
+                notice.textContent = newer.replace('%s', String(answer.latest));
+                notice.hidden = false;
+            })
+            .catch(function () {});
+        })();
+    </script>
 </div>
 </main>

@@ -131,3 +131,23 @@
         {{ idno_include('admin/home/footer/settings') }}
 
     </form>
+
+    <div id="idno-newer-version" class="idno-notice idno-notice-warning" role="status" hidden></div>
+    <script>
+        (function () {
+            var notice = document.getElementById('idno-newer-version');
+            if (!notice || !window.fetch) { return; }
+            var newer = '{{ t('A newer version of Idno is available: %s', ['%s'])|e('js') }}';
+            fetch('{{ (site_url() ~ 'admin/version/')|e('js') }}', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (answer) {
+                if (!answer || answer.newer !== true) { return; }
+                notice.textContent = newer.replace('%s', String(answer.latest));
+                notice.hidden = false;
+            })
+            .catch(function () {});
+        })();
+    </script>

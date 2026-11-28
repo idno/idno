@@ -26,8 +26,8 @@ interface SiteAdministration
      */
     public function statistics(string $report): array;
 
-    /** The newest build of Idno GitHub reports, or null when it could not be asked (this asks GitHub, once for the process). */
-    public function latestBuild(): ?string;
+    /** The version of this release (`2.0.0`), without its build. */
+    public function installedVersion(): string;
 
     /** The build of this release. */
     public function build(): string;

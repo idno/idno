@@ -37,6 +37,7 @@ final class AdminPages
         private readonly TemplateTranslation $translation,
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
+        private readonly ReleaseCheck $release,
     )
     {
     }
@@ -154,6 +155,18 @@ final class AdminPages
             'title' => $this->translation->translate('About Idno'),
             'body' => $this->renderer->template('admin/about', []),
         ]);
+    }
+
+    /**
+     * Whether a newer Idno exists, as JSON for the script of the About page and the admin home, which ask after the page has drawn (the lookup, kept for
+     * twelve hours, is never part of drawing a page). `latest` and `newer` are null when it could not be found out. Never cached by anything but the site's
+     * own pool.
+     */
+    public function version(PageContext $page): Response
+    {
+        $page->setCaching(['Cache-Control' => 'private, no-store']);
+
+        return new JsonResponse($this->release->answer($this->site->installedVersion(), $this->site->build()), 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     /** The PHP extensions Idno needs and whether this server has them. */

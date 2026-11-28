@@ -84,5 +84,25 @@ is a social publishing platform for groups and individuals.</p>
 <p>
 Version: 1.6.4+2026022801
 </p>
+<p id="idno-latest-version" role="status" hidden></p>
 </div>
 </div>
+<script>
+    (function () {
+        var line = document.getElementById('idno-latest-version');
+        if (!line || !window.fetch) { return; }
+        var newer = 'A\u0020newer\u0020version\u0020of\u0020Idno\u0020is\u0020available\u003A\u0020\u0025s';
+        var current = 'You\u0020are\u0020running\u0020the\u0020newest\u0020version\u0020of\u0020Idno.';
+        fetch('{site}\/admin\/version\/', {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (answer) {
+            if (!answer || typeof answer.newer !== 'boolean') { return; }
+            line.textContent = answer.newer ? newer.replace('%s', String(answer.latest)) : current;
+            line.hidden = false;
+        })
+        .catch(function () {});
+    })();
+</script>

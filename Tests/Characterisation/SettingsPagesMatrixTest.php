@@ -132,8 +132,26 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      * @var array<string, list<array{0: string, 1: string, 2: string}>>
      */
     public const MASKS = [
-        '* /admin/about/ as admin' => [['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release']],
-        '* /admin/about/ as admin@private' => [['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release']],
+        '* /admin/about/ as admin' => [
+            ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
+            ['~\n?<p id="idno-latest-version"[^>]*></p>~', '', 'the line the About page fills in after it has drawn'],
+            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+        ],
+        '* /admin/about/ as admin@private' => [
+            ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
+            ['~\n?<p id="idno-latest-version"[^>]*></p>~', '', 'the line the About page fills in after it has drawn'],
+            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+        ],
+        '* /admin/ as admin' => [
+            ['~\n?<div id="idno-newer-version"[^>]*></div>~', '', 'the notice the admin home fills in after it has drawn'],
+            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+        ],
+        '* /admin/ as admin@private' => [
+            ['~\n?<div id="idno-newer-version"[^>]*></div>~', '', 'the notice the admin home fills in after it has drawn'],
+            ['~\n?<script>.*?</script>~s', '', 'the script that asks whether a newer version exists'],
+        ],
+        '* /admin/version/ as admin' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],
+        '* /admin/version/ as admin@private' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],
         '* /admin/dependencies/ as admin' => [['/>[0-9][0-9.]*[A-Za-z0-9.+~-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
         '* /admin/dependencies/ as admin@private' => [['/>[0-9][0-9.]*[A-Za-z0-9.+~-]* installed</', '>{php version} installed<', 'the PHP version of this server']],
         '* /admin/export/ as admin' => [
@@ -270,7 +288,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     private function routes(): array
     {
         $core = require dirname(__DIR__) . '/Kernel/fixtures/core-routes.php';
-        $keys = ['/admin/welcome/?'];
+        $keys = ['/admin/welcome/?', '/admin/version/?'];
         foreach ($core['routes'] as $key) {
             if ((str_starts_with($key, '/account') || str_starts_with($key, '/admin') || $key === '/search/users/?') && !in_array($key, self::NOT_HERE, true) && !isset($core['omitted'][$key])) {
                 $keys[] = $key;

@@ -6,10 +6,15 @@ namespace Tests\Unit\Http\Controller\Admin;
 
 use Idno\Http\Controller\Admin\AdminPages;
 use Idno\Http\Controller\Admin\DiagnosticsChecks;
+use Idno\Http\Controller\Admin\ReleaseCheck;
 use Idno\Http\Controller\Admin\SiteAdministration;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
@@ -30,6 +35,26 @@ final class AdminPagesTest extends TestCase
 
     private RecordingMessages $messages;
 
+    /** @var list<string> the requests the version check made */
+    private static array $versionRequests = [];
+
+    /** @var list<string> */
+    private static array $versionAnswers = [];
+
+    /** A version check on a client that answers what the test queues and records every request, over a cache of its own (nothing is kept between tests). */
+    private static function release(): ReleaseCheck
+    {
+        self::$versionRequests = [];
+        $client = new MockHttpClient(static function (string $method, string $url): MockResponse {
+            self::$versionRequests[] = $method . ' ' . $url;
+
+            return new MockResponse(array_shift(self::$versionAnswers) ?? '', ['http_code' => 200]);
+        });
+        $pool = new ArrayAdapter();
+
+        return new ReleaseCheck(static fn () => $client, static fn () => $pool, static fn () => new NullLogger());
+    }
+
     private function pages(): AdminPages
     {
         $this->drawer = DiscoveryDoubles::drawer();
@@ -41,7 +66,7 @@ final class AdminPagesTest extends TestCase
             {
                 return $text;
             }
-        }, $this->messages, new FixedAddresses());
+        }, $this->messages, new FixedAddresses(), self::release());
     }
 
     /** @param array<string, mixed> $fields */
@@ -142,6 +167,45 @@ final class AdminPagesTest extends TestCase
 
         $this->assertSame('admin/diagnostics', $this->drawer->templates[0][0]);
         $this->assertSame('Warning', $this->drawer->templates[0][1]['basics']['report']['package']['status']);
+    }
+
+    // Catches: the Diagnostics page or its report holding up an administrator while the site asks GitHub whether a newer version exists (the check belongs to the About page and the admin home, after they have drawn)
+    public function testDiagnosticsMakesNoRequestAndStatesTheInstalledVersion(): void
+    {
+        $pages = $this->pages();
+
+        $pages->diagnostics(self::context('/admin/diagnostics/'));
+        $report = (string) $pages->diagnostics(self::context('/admin/diagnostics/', true))->getContent();
+
+        $this->assertSame([], self::$versionRequests);
+        $this->assertStringContainsString('Version ' . $this->site->version(), $report);
+    }
+
+    // Catches: an administration page waiting for GitHub while they draw (the check is the script's request, made after the page is on screen)
+    public function testNoPageThatDrawsAsksForTheLatestVersion(): void
+    {
+        $pages = $this->pages();
+
+        foreach (['about', 'dependencies', 'welcome'] as $page) {
+            $pages->$page(self::context('/admin/'));
+        }
+
+        $this->assertSame([], self::$versionRequests);
+    }
+
+    // Catches: the script being sent HTML or a cacheable answer, or a version text the script would show as markup (it is a string in JSON, sniffing off, never cached)
+    public function testTheVersionAnswerIsJsonThatIsNotSniffedAndNeverCached(): void
+    {
+        $pages = $this->pages();
+        self::$versionAnswers = ["version = '2.0.1'\nbuild = 2999010101\n"];
+        $context = self::context('/admin/version/', true);
+
+        $response = $pages->version($context);
+
+        $this->assertInstanceOf(JsonResponse::class, $response);
+        $this->assertSame(['installed' => '2.0.0', 'latest' => '2.0.1', 'newer' => true], json_decode((string) $response->getContent(), true));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->assertSame(['Cache-Control' => ['private, no-store']], $context->cachingLines());
     }
 
     // Catches: the plain-text report, which holds the server's variables, being sniffed as something a browser runs
@@ -443,9 +507,9 @@ final class FakeAdministration implements SiteAdministration
         return $this->statistics;
     }
 
-    public function latestBuild(): ?string
+    public function installedVersion(): string
     {
-        return null;
+        return '2.0.0';
     }
 
     public function build(): string

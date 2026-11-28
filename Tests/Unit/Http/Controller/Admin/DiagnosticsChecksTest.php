@@ -113,22 +113,6 @@ final class DiagnosticsChecksTest extends TestCase
         $this->assertStringContainsString('8.1.0', $check['message']);
     }
 
-    // A build behind GitHub's is a warning with the update link; a build that is current, or a GitHub that could not be asked, says nothing wrong
-    public function testABuildBehindTheLatestIsAWarningAndAnUnreachableGithubIsNot(): void
-    {
-        $behind = $this->site();
-        $behind->latest = '2099010100';
-        $silent = $this->site();
-        $silent->latest = null;
-        $current = $this->site();
-        $current->latest = '2026010100';
-
-        $this->assertSame('Warning', self::basics($behind)['report']['version']['status']);
-        $this->assertSame('Failure', self::basics($behind)['status']);
-        $this->assertArrayNotHasKey('version', self::basics($silent)['report']);
-        $this->assertSame('Ok', self::basics($current)['report']['version']['status']);
-    }
-
     // A site run from a git checkout, or over plain HTTP, is told so (a warning, not a failure of the report's other checks)
     public function testAGitCheckoutAndPlainHttpAreWarnings(): void
     {
@@ -173,8 +157,6 @@ final class ChecksSite implements SiteAdministration
     public string $hub = '';
 
     public string $sessionId = '';
-
-    public ?string $latest = null;
 
     public bool $packaged = true;
 
@@ -265,9 +247,9 @@ final class ChecksSite implements SiteAdministration
         return [];
     }
 
-    public function latestBuild(): ?string
+    public function installedVersion(): string
     {
-        return $this->latest;
+        return '2.0.0';
     }
 
     public function build(): string

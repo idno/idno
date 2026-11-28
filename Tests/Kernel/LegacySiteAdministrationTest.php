@@ -96,7 +96,7 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
             'missing' => $missing,
             'none' => $none,
             'version' => $admin->version(),
-            'latest' => $admin->latestBuild(),
+            'installed' => [$admin->installedVersion(), \Idno\Core\Version::version()],
         ];
         PHP);
 
@@ -111,7 +111,7 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
         $this->assertSame(['configured' => true, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false], $out['missing']);
         $this->assertSame(['configured' => false, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false], $out['none']);
         $this->assertMatchesRegularExpression('/\A\S+\+\S+\z/', $out['version']);
-        $this->assertNull($out['latest'], 'the test client refuses a request to GitHub, so nothing is reported');
+        $this->assertSame($out['installed'][1], $out['installed'][0]);
     }
 
     /** Catches: a plugin's check or report text never reaching the page, and a listener that answers nonsense taking the whole page down. */

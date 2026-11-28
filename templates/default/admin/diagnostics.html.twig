@@ -2,6 +2,7 @@
     <div class="col-md-10 col-md-offset-1">
         {{ idno_include('admin/menu') }}
         <h1>{{ t('Diagnostics') }}</h1>
+        <p>{{ t('Version: %s+%s', [system_info().idno, system_info().build]) }}</p>
 
 
         <div class="explanation">

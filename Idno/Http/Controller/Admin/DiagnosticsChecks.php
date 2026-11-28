@@ -26,20 +26,6 @@ final class DiagnosticsChecks
     {
         $basics = ['status' => 'Ok', 'report' => []];
 
-        // The release against the newest build GitHub reports (nothing is reported when it could not be asked)
-        $latest = $this->site->latestBuild();
-        if ($latest !== null && $latest !== '' && $latest !== '0') {
-            if ($this->site->build() < $latest) {
-                $basics['status'] = 'Failure';
-                $basics['report']['version'] = [
-                    'status' => 'Warning',
-                    'message' => 'Your build of Idno is behind the latest version from Github, if you\'re having problems you might try updating to the latest version!<br /> <a href="https://github.com/idno/idno" target="_blank">Update now.</a>',
-                ];
-            } else {
-                $basics['report']['version'] = ['status' => 'Ok'];
-            }
-        }
-
         // An official package, or a git checkout
         if ($this->site->isPackaged()) {
             $basics['report']['package'] = ['status' => 'Ok'];

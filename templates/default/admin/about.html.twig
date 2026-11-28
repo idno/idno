@@ -19,5 +19,25 @@
         <p>
             {{ t('Version: %s+%s', [system_info().idno, system_info().build]) }}
         </p>
+        <p id="idno-latest-version" role="status" hidden></p>
     </div>
 </div>
+<script>
+    (function () {
+        var line = document.getElementById('idno-latest-version');
+        if (!line || !window.fetch) { return; }
+        var newer = '{{ t('A newer version of Idno is available: %s', ['%s'])|e('js') }}';
+        var current = '{{ t('You are running the newest version of Idno.')|e('js') }}';
+        fetch('{{ (site_url() ~ 'admin/version/')|e('js') }}', {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (answer) {
+            if (!answer || typeof answer.newer !== 'boolean') { return; }
+            line.textContent = answer.newer ? newer.replace('%s', String(answer.latest)) : current;
+            line.hidden = false;
+        })
+        .catch(function () {});
+    })();
+</script>

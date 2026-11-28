@@ -7,7 +7,6 @@ namespace Idno\Legacy;
 use Idno\Common\ContentType;
 use Idno\Common\Page;
 use Idno\Core\Idno;
-use Idno\Core\RemoteVersion;
 use Idno\Core\Statistics;
 use Idno\Core\Version;
 use Idno\Http\Controller\Admin\SiteAdministration;
@@ -46,11 +45,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return is_array($statistics) ? $statistics : [];
     }
 
-    public function latestBuild(): ?string
+    public function installedVersion(): string
     {
-        $build = RemoteVersion::build();
-
-        return $build ? (string) $build : null;
+        return (string) Version::version();
     }
 
     public function build(): string
