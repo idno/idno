@@ -86,6 +86,24 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         );
     }
 
+    public function testAFollowBookmarkletPageIsFetchedThroughTheRemoteClient(): void
+    {
+        $this->useClients(fn() => new MockResponse('<div class="h-card">x</div>', ['http_code' => 200]));
+
+        $follows = new \Idno\Legacy\LegacyFollows();
+
+        $this->assertSame('<div class="h-card">x</div>', $follows->fetch('https://friend.example/'));
+        $this->assertOnlyTheRemoteClientWasUsed();
+    }
+
+    public function testAFollowBookmarkletPageThatAnswersNothingIsNoPage(): void
+    {
+        $this->useClients(fn() => new MockResponse('', ['http_code' => 404]));
+
+        $this->assertNull(new \Idno\Legacy\LegacyFollows()->fetch('https://friend.example/'));
+        $this->assertOnlyTheRemoteClientWasUsed();
+    }
+
     public function testAWebmentionsSourceIsFetchedThroughTheRemoteClient(): void
     {
         $this->useClients(fn() => new MockResponse('<a href="https://example.test/t">t</a>', ['http_code' => 200]));

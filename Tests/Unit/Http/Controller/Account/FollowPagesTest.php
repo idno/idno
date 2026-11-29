@@ -1,0 +1,436 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Controller\Account;
+
+use Idno\Entities\User;
+use Idno\Http\Controller\Account\FollowOutcome;
+use Idno\Http\Controller\Account\FollowPages;
+use Idno\Http\Controller\Account\Follows;
+use Idno\Http\Controller\Account\MemberSettings;
+use Idno\Http\Page\DrawnPage;
+use Idno\Http\Page\ExactShellDrawer;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageDrawer;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SitePage;
+use Idno\Templating\TemplateTranslation;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\Unit\Http\Page\RecordingMessages;
+
+/**
+ * What a member who uses the follow bookmarklet is told when what they sent cannot be used: each is a message on the following settings page at status 400,
+ * with nothing fetched, made or followed that should not be, and never an exception (an exception is the 500 page, reported and mailed to the
+ * administrator: a member's request must not make the site report one).
+ */
+final class FollowPagesTest extends TestCase
+{
+    private FollowsDouble $follows;
+
+    private FollowDrawer $drawer;
+
+    private RecordingMessages $messages;
+
+    protected function setUp(): void
+    {
+        $this->follows = new FollowsDouble();
+        $this->drawer = new FollowDrawer();
+        $this->messages = new RecordingMessages();
+    }
+
+    private function pages(): FollowPages
+    {
+        $translation = new class implements TemplateTranslation {
+            public function translate(string $text, array $subs = []): string
+            {
+                return $subs === [] ? $text : vsprintf($text, $subs);
+            }
+        };
+        $drawer = $this->drawer;
+
+        return new FollowPages(new PageRenderer($drawer, $translation, $drawer), $this->follows, new FollowMemberDouble(), $this->messages, $translation);
+    }
+
+    private function page(string $method, array $fields): PageContext
+    {
+        $request = $method === 'POST' ? Request::create('/account/settings/following/bookmarklet/', 'POST', $fields) : Request::create('/account/settings/following/bookmarklet/', 'GET', $fields);
+
+        return new PageContext($request, new SitePage('Idno\Pages\Account\Settings\Following\Bookmarklet', accountPage: true, methods: ['POST']));
+    }
+
+    private function profiles(array $query): Response
+    {
+        return $this->pages()->profiles($this->page('GET', $query));
+    }
+
+    private function follow(array $form): Response
+    {
+        return $this->pages()->follow($this->page('POST', $form));
+    }
+
+    /** @return list<string> */
+    private function errors(): array
+    {
+        return array_values(array_map(static fn (array $m): string => $m[0], array_filter($this->messages->messages, static fn (array $m): bool => $m[1] === 'alert-danger')));
+    }
+
+    /** Catches: the page with no address answering a server error (reported and mailed) when a member opens the bookmarklet's address by hand. */
+    public function testNoAddressIsAMessageAndNothingIsFetched(): void
+    {
+        $answer = $this->profiles([]);
+
+        $this->assertSame(400, $answer->getStatusCode());
+        $this->assertCount(1, $this->errors());
+        $this->assertSame([], $this->follows->fetched, 'nothing was fetched');
+    }
+
+    /**
+     * Catches: the site fetching a `file:`, `ftp:` or `javascript:` address a member typed, or keeping one as a link: only http and https addresses
+     * are fetched.
+     */
+    public function testAnAddressThatIsNotHttpIsNeverFetched(): void
+    {
+        foreach (['ftp://example.com/x', 'file:///etc/passwd', 'javascript:alert(1)', 'example.com/no-scheme'] as $address) {
+            $answer = $this->profiles(['u' => $address]);
+            $this->assertSame(400, $answer->getStatusCode(), $address);
+        }
+        $this->assertSame([], $this->follows->fetched);
+    }
+
+    /** Catches: a page that cannot be fetched (unreachable, refused as a private address, empty) being a server error: it is a message at 400. */
+    public function testAPageThatCannotBeFetchedIsAMessage(): void
+    {
+        $this->follows->page = null;
+
+        $answer = $this->profiles(['u' => 'http://10.0.0.5/profile']);
+
+        $this->assertSame(400, $answer->getStatusCode());
+        $this->assertCount(1, $this->errors());
+        $this->assertStringContainsString('http://10.0.0.5/profile', $this->errors()[0]);
+        $this->assertSame(['http://10.0.0.5/profile'], $this->follows->fetched);
+    }
+
+    /** Catches: a page's address, which a member typed, becoming markup in the message that repeats it. */
+    public function testAnAddressInAMessageIsText(): void
+    {
+        $this->follows->page = null;
+
+        $this->profiles(['u' => 'http://example.com/<script>x()</script>"']);
+
+        $this->assertStringNotContainsString('<script>', $this->errors()[0]);
+        $this->assertStringContainsString('&lt;script&gt;', $this->errors()[0]);
+    }
+
+    /** Catches: a page the markup parser cannot read ending the request with an exception. */
+    public function testAPageThatCannotBeReadIsAMessage(): void
+    {
+        $this->follows->page = '<html>';
+        $this->follows->items = null;
+
+        $answer = $this->profiles(['u' => 'http://example.com/']);
+
+        $this->assertSame(400, $answer->getStatusCode());
+        $this->assertSame(['Sorry, there was a problem parsing the page!'], $this->errors());
+    }
+
+    /** Catches: a page that marks up nobody offering the member nothing: the page itself is offered, with a warning, so a person can still be followed. */
+    public function testAPageThatDescribesNobodyIsOfferedAsItself(): void
+    {
+        $this->follows->page = '<html><title>A Plain Page</title>';
+        $this->follows->items = [];
+
+        $answer = $this->profiles(['u' => 'http://example.com/plain']);
+
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertCount(1, $this->errors(), 'the warning');
+        $this->assertSame([['account/settings/following/mf2user', ['mf2' => ['properties' => ['name' => ['A Plain Page'], 'photo' => [], 'email' => [], 'nickname' => [], 'url' => ['http://example.com/plain']]]]]], $this->drawer->templates);
+    }
+
+    /** Catches: a form being drawn for a person only once: each person the page describes is offered. */
+    public function testEachPersonThePageDescribesIsOffered(): void
+    {
+        $this->follows->page = '<html>';
+        $this->follows->items = [
+            ['type' => ['h-card'], 'properties' => ['name' => ['One'], 'url' => ['https://one.example/']]],
+            ['type' => ['h-card'], 'properties' => ['name' => ['Two'], 'url' => ['https://two.example/']]],
+        ];
+
+        $answer = $this->profiles(['u' => 'http://example.com/']);
+
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertSame([], $this->errors());
+        $this->assertCount(2, $this->drawer->templates);
+    }
+
+    /** Catches: the form posted with no address being a server error, or following nobody. */
+    public function testNoAddressToFollowIsAMessageAndNobodyIsMade(): void
+    {
+        foreach ([[], ['uuid' => ''], ['uuid' => '0'], ['uuid' => '   ']] as $form) {
+            $answer = $this->follow($form + ['name' => 'N']);
+            $this->assertSame(400, $answer->getStatusCode());
+        }
+
+        $this->assertSame(['No UUID, please try that again!', 'No UUID, please try that again!', 'No UUID, please try that again!', 'No UUID, please try that again!'], $this->errors());
+        $this->assertSame([], $this->follows->created);
+        $this->assertSame([], $this->follows->followed);
+    }
+
+    /**
+     * Catches: a person of THIS site being made from a posted address (a second account for a member who does not exist), and a `javascript:` address being
+     * stored as a person's profile link.
+     */
+    public function testAnAddressThatNamesNobodyIsNotMadeIntoAPerson(): void
+    {
+        $this->follows->onThisSite = ['https://example.com/profile/nobody'];
+        foreach (['https://example.com/profile/nobody', 'javascript:alert(1)', 'mailto:a@example.com'] as $address) {
+            $answer = $this->follow(['uuid' => $address, 'name' => 'N', 'nickname' => 'n', 'email' => 'n@example.com']);
+            $this->assertSame(400, $answer->getStatusCode(), $address);
+        }
+
+        $this->assertSame([], $this->follows->created, 'no one was made');
+        $this->assertSame([], $this->follows->followed);
+        $this->assertCount(3, $this->errors());
+    }
+
+    /** Catches: a person of another site who is not followed yet not being made from what the form carries, or being made twice for one follow. */
+    public function testAPersonOfAnotherSiteIsMadeAndFollowed(): void
+    {
+        $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => 'Remote Friend', 'nickname' => 'rfriend', 'email' => 'f@example.com']);
+
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertSame([['https://friend.example/', 'Remote Friend', 'rfriend', 'f@example.com']], $this->follows->created);
+        $this->assertCount(1, $this->follows->followed);
+        $this->assertSame([['You are now following Remote Friend', 'alert-info']], $this->messages->messages);
+    }
+
+    /** Catches: a person the site already knows being made again, so a member follows two copies of one person. */
+    public function testAPersonTheSiteKnowsIsFollowedAsTheyAre(): void
+    {
+        $this->follows->known = ['https://friend.example/' => $this->follows->person('Known Friend')];
+
+        $this->follow(['uuid' => 'https://friend.example/', 'name' => 'Typed Name']);
+
+        $this->assertSame([], $this->follows->created);
+        $this->assertCount(1, $this->follows->followed);
+        $this->assertSame([['You are now following Known Friend', 'alert-info']], $this->messages->messages);
+    }
+
+    /** Catches: the person who could not be stored being a thrown exception (a server error, mailed) rather than a message. */
+    public function testAPersonWhoCannotBeStoredIsAMessage(): void
+    {
+        $this->follows->canCreate = false;
+
+        $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => 'N']);
+
+        $this->assertSame(400, $answer->getStatusCode());
+        $this->assertSame(['There was a problem saving the new remote user.'], $this->errors());
+        $this->assertSame([], $this->follows->followed);
+    }
+
+    /** Catches: a person followed twice, and the name a member typed becoming markup in the message that says so. */
+    public function testFollowingAgainSaysSoWithTheNameAsText(): void
+    {
+        $this->follows->outcome = FollowOutcome::AlreadyFollowing;
+        $this->follows->known = ['https://friend.example/' => $this->follows->person('Known')];
+
+        $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => '<b>Bob</b>']);
+
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertSame([['You&#039;re already following &lt;b&gt;Bob&lt;/b&gt;', 'alert-danger']], $this->messages->messages);
+    }
+}
+
+final class FollowsDouble implements Follows
+{
+    public ?string $page = '<html>';
+
+    /** @var list<array<string, mixed>>|null */
+    public ?array $items = [];
+
+    /** @var list<string> */
+    public array $fetched = [];
+
+    /** @var array<string, User> */
+    public array $known = [];
+
+    /** @var list<string> */
+    public array $onThisSite = [];
+
+    public bool $canCreate = true;
+
+    /** @var list<array{string, string, string, string}> */
+    public array $created = [];
+
+    /** @var list<User> */
+    public array $followed = [];
+
+    public FollowOutcome $outcome = FollowOutcome::Followed;
+
+    public function person(string $name): User
+    {
+        $person = (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
+        $person->name = $name;
+
+        return $person;
+    }
+
+    public function fetch(string $url): ?string
+    {
+        $this->fetched[] = $url;
+
+        return $this->page;
+    }
+
+    public function items(string $content, string $url): ?array
+    {
+        return $this->items;
+    }
+
+    public function known(string $address): ?User
+    {
+        return $this->known[$address] ?? null;
+    }
+
+    public function isOnThisSite(string $address): bool
+    {
+        return in_array($address, $this->onThisSite, true);
+    }
+
+    public function createRemote(string $address, string $name, string $nickname, string $email): ?User
+    {
+        if (!$this->canCreate) {
+            return null;
+        }
+        $this->created[] = [$address, $name, $nickname, $email];
+
+        return $this->person($name);
+    }
+
+    public function follow(User $member, User $person): FollowOutcome
+    {
+        $this->followed[] = $person;
+
+        return $this->outcome;
+    }
+
+    public function nameOf(User $person): string
+    {
+        return (string) $person->name;
+    }
+}
+
+final class FollowMemberDouble implements MemberSettings
+{
+    public function currentMember(): User
+    {
+        return (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
+    }
+
+    public function accountId(User $member): string
+    {
+        return '';
+    }
+
+    public function emailOf(User $member): string
+    {
+        return '';
+    }
+
+    public function handleOf(User $member): string
+    {
+        return '';
+    }
+
+    public function checkPassword(User $member, #[\SensitiveParameter] string $password): bool
+    {
+        return false;
+    }
+
+    public function emailTaken(string $email): bool
+    {
+        return false;
+    }
+
+    public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
+    {
+        return false;
+    }
+
+    public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void
+    {
+    }
+
+    public function apiKeyForToolsPage(User $member): string
+    {
+        return '';
+    }
+
+    public function revokeApiKey(User $member): void
+    {
+    }
+
+    public function save(User $member): bool
+    {
+        return false;
+    }
+}
+
+final class FollowDrawer implements PageDrawer, ExactShellDrawer
+{
+    /** @var list<array{string, array<string, mixed>}> the templates drawn, with their variables */
+    public array $templates = [];
+
+    public function templateType(): string
+    {
+        return 'default';
+    }
+
+    public function isApiRequest(): bool
+    {
+        return false;
+    }
+
+    public function finishSession(): void
+    {
+    }
+
+    public function forwardTrace(?array $frames): ?string
+    {
+        return null;
+    }
+
+    public function displayUrl(): string
+    {
+        return 'https://example.com/';
+    }
+
+    public function urlWithVar(string $name, string $value, string $url): string
+    {
+        return $url;
+    }
+
+    public function drawTemplate(string $name, array $vars): string
+    {
+        $this->templates[] = [$name, $vars];
+
+        return '[' . $name . ']';
+    }
+
+    public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
+    {
+        return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
+    }
+
+    public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
+    {
+        return $this->drawPage($vars, $status, $shell);
+    }
+
+    public function drawTemplateOnACopy(string $name, array $vars): string
+    {
+        return '[' . $name . ']';
+    }
+}

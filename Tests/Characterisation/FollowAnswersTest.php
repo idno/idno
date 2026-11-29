@@ -26,7 +26,38 @@ final class FollowAnswersTest extends PermalinkSiteCase
     /** The address the pages are fetched from. */
     private const REMOTE = 'http://93.184.216.34/';
 
-    private const CHANGED = [];
+    private const REFUSED_WHY = 'what a member sent that cannot be used is a message on the following settings page at status 400, nothing reported and nobody mailed (the legacy page threw an exception: the 500 page, logged as a failure and mailed to the administrator)';
+
+    private const CHANGED = [
+        'bookmarklet-unreachable' => self::REFUSED_WHY,
+        'bookmarklet-private-address' => self::REFUSED_WHY,
+        'bookmarklet-empty-page' => self::REFUSED_WHY,
+        'bookmarklet-no-address' => self::REFUSED_WHY,
+        'follow-no-address' => self::REFUSED_WHY,
+        'follow-no-such-local-member' => self::REFUSED_WHY,
+    ];
+
+    /** What the refused cases say, as the page shows it (the answer of the page that replaced the legacy one). */
+    private const SAYS = [
+        'bookmarklet-unreachable' => 'Sorry, http://93.184.216.35/nothing-here could not be retrieved!',
+        'bookmarklet-private-address' => 'Sorry, http://10.0.0.5/profile could not be retrieved!',
+        'bookmarklet-empty-page' => 'Sorry, http://93.184.216.34/empty-page could not be retrieved!',
+        'bookmarklet-no-address' => 'could not be retrieved!',
+        'follow-no-address' => 'No UUID, please try that again!',
+        'follow-no-such-local-member' => 'Sorry, that user doesn&#039;t exist!',
+    ];
+
+    /** A case the page that replaced the legacy one answers differently on purpose is held to what `SAYS` holds: a 400 that tells the member, on the following settings page. */
+    private function assertRefusedWithAMessage(string $case, SiteResponse $answer): void
+    {
+        if (!isset(self::CHANGED[$case]) || static::captureMode() !== 'compare') {
+            return;
+        }
+        $this->assertSame(400, $answer->status, $case);
+        $this->assertStringContainsString(self::SAYS[$case], $answer->body, $case);
+        $this->assertStringContainsString('Following...', $answer->body, $case . ': the following settings page');
+        $this->assertStringNotContainsString('Something went wrong', $answer->body, $case . ' is not the 500 page');
+    }
 
     protected function seedsOwnedPosts(): bool
     {
@@ -64,7 +95,10 @@ final class FollowAnswersTest extends PermalinkSiteCase
 
     private function bookmarklet(string $case, string $address): SiteResponse
     {
-        return $this->record($case, 'GET', '/account/settings/following/bookmarklet/?u=' . rawurlencode($address), [], 'member');
+        $answer = $this->record($case, 'GET', '/account/settings/following/bookmarklet/?u=' . rawurlencode($address), [], 'member');
+        $this->assertRefusedWithAMessage($case, $answer);
+
+        return $answer;
     }
 
     /**
@@ -75,15 +109,16 @@ final class FollowAnswersTest extends PermalinkSiteCase
     private function follow(string $case, string $nextCase, array $fields, string $viewer = 'member'): SiteResponse
     {
         $answer = $this->record($case, 'POST', '/account/settings/following/bookmarklet/', ['Referer' => $this->baseUrl() . 'account/settings/following/'], $viewer, ['__bTk' => $this->tokenOf($viewer)] + $fields);
+        $this->assertRefusedWithAMessage($case, $answer);
         $this->record($nextCase, 'GET', '/account/settings/following/', [], $viewer);
 
         return $answer;
     }
 
-    /** @return list<string> the addresses of the members Carol follows, by uuid */
+    /** @return list<string> the uuids of the people Carol follows */
     private function following(): array
     {
-        $uuids = $this->runInSite('$u = \Idno\Entities\User::getByHandle(\'carol\'); return array_keys($u->getFollowingUUIDs());');
+        $uuids = $this->runInSite('$u = \Idno\Entities\User::getByHandle(\'carol\'); return $u->getFollowingUUIDs();');
         $this->assertIsArray($uuids);
 
         return array_values($uuids);
@@ -121,7 +156,7 @@ final class FollowAnswersTest extends PermalinkSiteCase
         $this->bookmarklet('bookmarklet-unreachable', 'http://93.184.216.35/nothing-here');
         $this->bookmarklet('bookmarklet-private-address', 'http://10.0.0.5/profile');
         $this->bookmarklet('bookmarklet-empty-page', $this->remotePage('empty-page', '', 404));
-        $this->record('bookmarklet-no-address', 'GET', '/account/settings/following/bookmarklet/', [], 'member');
+        $this->assertRefusedWithAMessage('bookmarklet-no-address', $this->record('bookmarklet-no-address', 'GET', '/account/settings/following/bookmarklet/', [], 'member'));
 
         // following a person the page described (a remote one: a member of the site is not made again), then again, then a member of this site
         $this->assertSame([], $this->following());

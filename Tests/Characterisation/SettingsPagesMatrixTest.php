@@ -73,6 +73,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const KEY_WHY = 'a script\'s request for the API key carries the page\'s form token, and without a valid one it is the site\'s 403 page, the rule of every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200); the answer with the key is held by the tools recordings, not the matrix';
 
+    private const FOLLOW_WHY = 'the follow bookmarklet\'s page with no address to fetch is a message on the following settings page at status 400 (the legacy page threw an exception: the 500 page, reported as a failure and mailed to the administrator)';
+
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line, a time of the request as Last-Modified)';
 
     private const GENERATE_WHY = 'the address the full archive is started from asks for an administrator for every method, like every administration page (a GET of it was a redirect to the export page for anyone, a signed request included)';
@@ -223,6 +225,18 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'post /account/settings/following/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
         'put /account/settings/{tools,following}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
         'host /account/settings/{tools,following}/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'xhr /account/settings/following/bookmarklet/ as {visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /account/settings/following/bookmarklet/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'get /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => '85486d7475436691']],
+        'xhr /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY . '; ' . self::XHR_WHY, ['status' => '400', 'main' => '85486d7475436691', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'get /account/settings/following/bookmarklet/ as {admin@private,member@private}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => '85486d7475436691']],
+        'jsonp /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => 'e7550429c62740e8']],
+        'json /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'keys' => 'messages,title', 'main' => 'body:ac2211efa7eee9c0', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'put /account/settings/following/bookmarklet/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
+        'put /account/settings/following/bookmarklet/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'put /account/settings/following/bookmarklet/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'host /account/settings/following/bookmarklet/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
+        'host /account/settings/following/bookmarklet/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
         'xhr /account/export/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'post /account/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
         'put /account/{export,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],

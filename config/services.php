@@ -44,7 +44,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         'Config' => ['BootConfig.php'],
         // FrontController: static methods only, used by index.php before the container exists. Client/: the
         // HTTP client factory and the bounded body reader, static helpers (the clients are wired below).
-        'Http' => ['Client', 'FrontController.php', 'Page/AddedHeaders.php', 'Page/ConditionalRequest.php', 'Page/DrawnPage.php', 'Page/HttpDate.php', 'Page/SitePage.php', 'Page/PageContext.php', 'Page/PageError.php', 'Page/PageNotModified.php', 'Page/PageRedirect.php', 'Page/RoutedByLegacyTable.php', 'Page/Upload.php', 'Page/UploadState.php', 'RedirectTarget.php', 'TrustedProxies.php', 'Controller/Account/NewAccount.php', 'Controller/Admin/SiteSettingsForm.php', 'Controller/Account/RegistrationAdmission.php', 'Controller/Account/RegistrationInvitation.php', 'Controller/File/ByteRange.php', 'Controller/File/FileCaching.php', 'Controller/File/FileLookup.php', 'Controller/File/FileOutcome.php', 'Controller/File/FileStream.php', 'Controller/File/ServedFile.php', 'Controller/WebSub/PendingList.php', 'Webmention/ReceivedWebmention.php', 'Webmention/TargetHosts.php', 'Webmention/WebmentionTarget.php'],
+        'Http' => ['Client', 'FrontController.php', 'Page/AddedHeaders.php', 'Page/ConditionalRequest.php', 'Page/DrawnPage.php', 'Page/HttpDate.php', 'Page/SitePage.php', 'Page/PageContext.php', 'Page/PageError.php', 'Page/PageNotModified.php', 'Page/PageRedirect.php', 'Page/RoutedByLegacyTable.php', 'Page/Upload.php', 'Page/UploadState.php', 'RedirectTarget.php', 'TrustedProxies.php', 'Controller/Account/NewAccount.php', 'Controller/Account/FollowOutcome.php', 'Controller/Account/ProfileCards.php', 'Controller/Admin/SiteSettingsForm.php', 'Controller/Account/RegistrationAdmission.php', 'Controller/Account/RegistrationInvitation.php', 'Controller/File/ByteRange.php', 'Controller/File/FileCaching.php', 'Controller/File/FileLookup.php', 'Controller/File/FileOutcome.php', 'Controller/File/FileStream.php', 'Controller/File/ServedFile.php', 'Controller/WebSub/PendingList.php', 'Webmention/ReceivedWebmention.php', 'Webmention/TargetHosts.php', 'Webmention/WebmentionTarget.php'],
         // Takes the kernel (so cannot be a container service); functions.php is not a class.
         'Console' => ['Application.php', 'functions.php'],
         // Value and helper classes (a query tree and its nodes, an entity query, the record index
@@ -446,6 +446,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The member's account settings, over the legacy session and entities
     $services->set(\Idno\Legacy\LegacyMemberSettings::class);
     $services->alias(\Idno\Http\Controller\Account\MemberSettings::class, \Idno\Legacy\LegacyMemberSettings::class);
+    // The follow bookmarklet, over the legacy remote client, finders and entities
+    $services->set(\Idno\Legacy\LegacyFollows::class);
+    $services->alias(\Idno\Http\Controller\Account\Follows::class, \Idno\Legacy\LegacyFollows::class);
     // What every account and admin page shares: the messages left for the next page, the site's addresses, and whether a member may write
     $services->set(\Idno\Legacy\LegacySessionMessages::class);
     $services->alias(\Idno\Http\Page\SessionMessages::class, \Idno\Legacy\LegacySessionMessages::class);

@@ -19,7 +19,7 @@ namespace Idno\Core {
             Idno::site()->routes()->addRoute('/account/settings/?', \Idno\Legacy\ControllerRoute::class);
             Idno::site()->routes()->addRoute('/account/settings/tools/?', \Idno\Legacy\ControllerRoute::class);
             Idno::site()->routes()->addRoute('/account/settings/following/?', \Idno\Legacy\ControllerRoute::class);
-            Idno::site()->routes()->addRoute('/account/settings/following/bookmarklet/?', '\Idno\Pages\Account\Settings\Following\Bookmarklet');
+            Idno::site()->routes()->addRoute('/account/settings/following/bookmarklet/?', \Idno\Legacy\ControllerRoute::class);
 
             // Basic registration; this is now always present, but the page will reject the user if registration
             // is closed and a valid invitation code hasn't been provided
