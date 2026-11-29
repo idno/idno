@@ -16,9 +16,10 @@ use Symfony\Component\HttpFoundation\Response;
  * The pages that switch code on and off: the plugins (each can be enabled or disabled) and the themes (one is chosen). The one implementation
  * `ExtensionsController` calls; each asks for an administrator, and a save for the form token, before it runs, so nothing here checks who is asking.
  *
- * What a save may name is checked here before anything is stored: a plugin or theme name is letters and digits only and must be a directory the site
- * has (`Extensions::pluginExists()`, `themeExists()`: found in the directory's own listing, never by building a path from the name), and anything else is
- * a request that changes nothing: a name that is not text is no name. Enabling a plugin stores it, and its code runs from the next request; the indexes
+ * What a save may name is checked here before anything is stored: to enable a plugin or choose a theme the name is letters and digits only and must be a directory
+ * the site has (`Extensions::pluginExists()`, `themeExists()`: found in the directory's own listing, never by building a path from the name); to disable a plugin
+ * it must be exactly an entry of the stored list (`Extensions::pluginIsStored()`), so a name stored in other letters or of a plugin whose directory is gone can be taken
+ * off. Anything else is a request that changes nothing: a name that is not text is no name. Enabling a plugin stores it, and its code runs from the next request; the indexes
  * it declares are created now, and a failure to create them is shown and never stops the plugin from being enabled. The stored settings are one
  * document, written whole by a save: a save made while another changed them can write the older version back.
  *

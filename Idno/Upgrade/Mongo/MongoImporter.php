@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  *     config.ini names MongoDB until the command has exited 0 (touchedTarget() tells the command to
  *     say so after a failure).
  *
- * The settings are the loaded configuration document as it was, but for the addition HomepageTypesPlugin::added() makes to the stored `plugins`; the
+ * The settings are the loaded configuration document as it was, but for what HomepageTypesPlugin::added() does to the stored `plugins` (it appends the home page plugin for a site that had chosen its content types); the
  * read-back compares with the document including it.
  *
  * Every other collection is named in the result (`notImported`) and not imported. A \RuntimeException

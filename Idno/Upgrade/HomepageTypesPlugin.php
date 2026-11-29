@@ -19,8 +19,8 @@ final class HomepageTypesPlugin
 
     /**
      * The settings, with the plugin appended to the list of plugins (once) when a home page choice is stored: the setting
-     * `default_feed_content` holds a non-empty list. Anything else comes back as it was. Entries of the stored list of plugins that are not
-     * strings (a number, a nested list) are dropped; the strings keep their order.
+     * `default_feed_content` holds a non-empty list. A settings document with no such choice comes back as it was. When the plugin is added,
+     * entries of the stored list of plugins that are not strings (a number, a nested list) are dropped and the list is numbered from 0; the strings keep their order.
      *
      * @param array<int|string, mixed> $settings
      *

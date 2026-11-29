@@ -340,7 +340,8 @@ final class LegacyDataCopierTest extends TestCase
 
     /**
      * A site that had chosen its home page content has the HomepageTypes plugin on the stored list of plugins after the copy (once, appended), the verify
-     * pass's recompute from `legacy_config` agrees with the copy, and a site that never chose, or already lists the plugin, is copied as it was.
+     * pass's recompute from `legacy_config` agrees with the copy (the copy completes). The rule's other cases (no choice, the plugin already listed) are
+     * `Tests\Unit\Upgrade\HomepageTypesPluginTest`'s.
      * Catches: an upgraded site whose home page suddenly lists every type, a plugin listed twice, and a copy that fails its own verification.
      */
     public function testASiteThatHadChosenItsHomePageContentHasThePluginOnItsList(): void

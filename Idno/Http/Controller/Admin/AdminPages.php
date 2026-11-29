@@ -16,10 +16,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The administration pages: the ones that tell the administrator about the site (what Idno is, what it runs on, how to begin, the statistics and the
- * diagnostics) and the two that save its settings (the site settings, and which content types the home page lists). The one implementation
+ * diagnostics) and the one that saves its settings (the site settings). The one implementation
  * `AdminController` calls; each asks for an administrator, and a save for the form token, before it runs, so nothing here checks who is asking.
  *
- * The saves read only the fields of their forms, each as text, and send the administrator back to the site's CONFIGURED address, whatever the request
+ * The save reads only the fields of its form, each as text, and send the administrator back to the site's CONFIGURED address, whatever the request
  * said: the site's address, path and host are never a setting a form changes. The settings are stored by one call, which writes the whole settings
  * document as this request loaded it.
  *

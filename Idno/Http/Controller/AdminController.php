@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The administration pages under `/admin/` that core serves from a controller (the site settings and the home page settings save by POST). The class asks for an administrator, so every action does (a browser session:
+ * The administration pages under `/admin/` that core serves from a controller (the site settings save by POST). The class asks for an administrator, so every action does (a browser session:
  * a signed API request is never one; an action that asks for more says so itself), and each is a settings page, so its Markdown form is a title and one line and a JSONP request is answered as HTML. A page that
  * reads and a page that saves are two actions on one address, the one that reads declared first. Core still registers each legacy pattern, held by
  * `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.

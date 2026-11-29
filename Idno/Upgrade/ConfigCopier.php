@@ -20,8 +20,8 @@ use Idno\Storage\SettingsRecordStore;
  * reject: `superseded configuration` when it is valid, else its reason (`cannot be the settings:
  * ...` for a key the settings table refuses). With none usable the settings stay empty.
  *
- * The settings are the 1.x document as it was, but for one addition: HomepageTypesPlugin::added() appends the home page plugin to the stored `plugins`
- * when `default_feed_content` is a non-empty list; the read-back holds the document with it.
+ * The settings are the 1.x document as it was, but for what HomepageTypesPlugin::added() does: when `default_feed_content` is a non-empty list it appends
+ * the home page plugin to the stored `plugins` (leaving only the names in that list); the read-back holds the document with it.
  *
  * A config table holds a handful of rows; one with more than MAX_ROWS stops the upgrade with a message.
  *
