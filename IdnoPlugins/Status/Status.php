@@ -16,7 +16,9 @@ namespace IdnoPlugins\Status {
             $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
             $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
 
-            if (!empty($inreplyto)) {
+            // The status form always posts an empty `inreplyto[]` field: only an address makes a post a reply
+            $addresses = array_filter(array_map(static fn ($v): string => is_string($v) ? trim($v) : '', (array) $inreplyto), static fn (string $v): bool => $v !== '');
+            if ($addresses !== []) {
                 return new Reply();
             }
 

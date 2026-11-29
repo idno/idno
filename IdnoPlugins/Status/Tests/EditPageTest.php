@@ -102,6 +102,11 @@ namespace IdnoPlugins\Status\Tests {
                 'body'            => [['body' => 'Hello there'], Status::class],
                 'mention'         => [['body' => '@someone hello'], Reply::class],
                 'in reply to'     => [['body' => '', 'inreplyto' => 'https://example.com/post'], Reply::class],
+                // The form always posts an empty inreplyto[] field: a plain note must not be stored as a Reply
+                'blank reply field'        => [['body' => 'Hello there', 'inreplyto' => ['']], Status::class],
+                'blank text reply field'   => [['body' => 'Hello there', 'inreplyto' => '  '], Status::class],
+                'only blank reply fields'  => [['body' => 'Hello there', 'inreplyto' => ['', ' ']], Status::class],
+                'reply field with address' => [['body' => 'Hello there', 'inreplyto' => ['', 'https://example.com/post']], Reply::class],
             ];
         }
 
