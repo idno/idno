@@ -45,7 +45,7 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/wxr/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/import/?', '\Idno\Pages\Admin\Import');
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/import/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/diagnostics/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/statistics/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/legacytables/?', \Idno\Legacy\ControllerRoute::class);

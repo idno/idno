@@ -12,7 +12,10 @@ use Idno\Http\Page\SiteAddresses;
 use Idno\Portability\ArchiveExporter;
 use Idno\Portability\FeedExporter;
 use Idno\Portability\PortabilityJobs;
+use Idno\Portability\WordPressImporter;
+use Idno\Http\Page\UploadState;
 use Idno\Templating\TemplateTranslation;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +34,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Starting a full archive asks, in order: whether the server can make a zip, whether another export is running (one at a time), and then, with the
  * asynchronous queue, hands the job to the worker, or, without it, makes the archive after the answer has been sent. Either way the administrator is
  * sent to the export page, which shows the archive when it is made.
+ *
+ * The import page takes a WordPress or Blogger export as an upload. Nothing starts unless there is a source to read the file as and a file PHP received,
+ * that can be opened, is not empty and is not more than an import reads: each refusal is a message and a redirect back to the page, with nothing stored. The
+ * upload waits in the file store, where only administrators can fetch it, until the import has run, which is the worker's (the asynchronous queue) or is done
+ * after the answer has been sent.
  */
 final class PortabilityPages
 {
@@ -38,6 +46,7 @@ final class PortabilityPages
      * @param \Closure(): PortabilityJobs  $jobs
      * @param \Closure(): ArchiveExporter  $archives
      * @param \Closure(): FeedExporter     $feeds
+     * @param \Closure(): LoggerInterface $logger
      */
     public function __construct(
         private readonly PageRenderer $renderer,
@@ -52,6 +61,8 @@ final class PortabilityPages
         private readonly \Closure $archives,
         #[AutowireServiceClosure(FeedExporter::class)]
         private readonly \Closure $feeds,
+        #[AutowireServiceClosure(LoggerInterface::class)]
+        private readonly \Closure $logger,
     )
     {
     }
@@ -167,5 +178,78 @@ final class PortabilityPages
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
+    }
+
+    /** The import page: the forms for a WordPress and a Blogger file. Leftovers of an import that was killed are removed when it is loaded. */
+    public function import(PageContext $page): Response
+    {
+        ($this->jobs)()->sweep();
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Import data'),
+            'body' => $this->renderer->template('admin/import', []),
+        ]);
+    }
+
+    /** Takes an uploaded export and starts its import; the answer is the redirect to the import page, with the message that says what happened. */
+    public function upload(PageContext $page): Response
+    {
+        $back = $this->addresses->displayUrl() . 'admin/import/';
+        $refuse = fn (string $message): Response => $this->refused($page, $back, $message);
+
+        // Nothing starts unless there is a file to import and a source to read it as: the importers are never called without one.
+        $type = strtolower(trim($page->text('import_type')));
+        if (!in_array($type, PortabilityJobs::IMPORT_TYPES, true)) {
+            return $refuse($this->translation->translate('Choose where your file comes from: WordPress or Blogger.'));
+        }
+
+        $upload = $page->file('import');
+        if ($upload->state === UploadState::Missing) {
+            return $refuse($this->translation->translate('You need to upload an import file to continue.'));
+        }
+        if ($upload->state === UploadState::TooLarge) {
+            return $refuse($this->translation->translate('That file is larger than this server accepts for uploads. Export a shorter period, and import the files one after another.'));
+        }
+        if (!$upload->received() || $upload->size === 0 || !is_readable($upload->path)) {
+            return $refuse($this->translation->translate("We couldn't open the file you uploaded. Please try again."));
+        }
+        if ($upload->size > WordPressImporter::MAX_BYTES) {
+            return $refuse($this->translation->translate('That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another.', [WordPressImporter::MAX_BYTES / 1048576]));
+        }
+
+        // The upload waits in the file store (where only administrators can fetch it) until the import has run.
+        $jobs = ($this->jobs)();
+        try {
+            $staged = $jobs->stageUpload($upload->path, $upload->name);
+        } catch (\Throwable $e) {
+            ($this->logger)()->error('An import upload could not be kept: ' . get_class($e));
+
+            return $refuse($this->translation->translate("We couldn't keep the file you uploaded. Please try again."));
+        }
+
+        $user = (string) $this->security->getUser()?->getUserIdentifier();
+
+        // With the asynchronous queue the worker does the import; without it, it is done after this answer.
+        if ($this->queue->isAsynchronous()) {
+            if (!$this->queue->enqueue(PortabilityJobs::IMPORT_EVENT, ['user' => $user, 'file' => $staged, 'type' => $type], $user)) {
+                $jobs->discardUpload($staged);
+
+                return $refuse($this->translation->translate("We couldn't start your import. Please try again."));
+            }
+        } else {
+            $page->afterResponse(static function () use ($jobs, $user, $staged, $type): void {
+                $jobs->runImport($user, $staged, $type);
+            });
+        }
+        $this->messages->add($this->translation->translate("Your import has started. We'll email you when it's done."));
+
+        return $this->renderer->redirect($page, $back);
+    }
+
+    private function refused(PageContext $page, string $back, string $message): Response
+    {
+        $this->messages->addError($message);
+
+        return $this->renderer->redirect($page, $back);
     }
 }

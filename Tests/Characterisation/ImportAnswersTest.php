@@ -27,7 +27,10 @@ final class ImportAnswersTest extends PermalinkSiteCase
     protected const RECORD_MAIN_ONLY = true;
 
     /** The answers the controller gives differently from the legacy page, on purpose, each with why. */
-    private const CHANGED = [];
+    private const CHANGED = [
+        'upload-list-of-files' => 'a file field sent as a list is no file: the page says to upload a file (it said the file was larger than the server accepts)',
+        'upload-list-of-files-next' => 'the message after it is the one for no file',
+    ];
 
     private const WORDPRESS = '<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Inline</title>'
         . '<item><title>Recorded import: one post</title><wp:post_date>2024-02-10 08:30:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type><content:encoded><![CDATA[<p>The only post.</p>]]></content:encoded></item>'
@@ -140,9 +143,9 @@ final class ImportAnswersTest extends PermalinkSiteCase
         return $answer;
     }
 
-    private function next(string $case): void
+    private function next(string $case): SiteResponse
     {
-        $this->record($case . '-next', 'GET', '/admin/import/', [], 'admin');
+        return $this->record($case . '-next', 'GET', '/admin/import/', [], 'admin');
     }
 
     private function scenario(): void
@@ -164,7 +167,17 @@ final class ImportAnswersTest extends PermalinkSiteCase
         $this->upload('upload-empty-file', 'WordPress', 'import', 'empty.xml', '');
         $this->next('upload-empty-file');
         $this->upload('upload-list-of-files', 'WordPress', 'import[]', 'export.xml', self::WORDPRESS);
-        $this->next('upload-list-of-files');
+        $page = $this->next('upload-list-of-files');
+        $this->assertStringContainsString('You need to upload an import file to continue.', html_entity_decode($page->body, ENT_QUOTES), 'a file field sent as a list is answered as no file');
+
+        // a file larger than the most an import reads, from a server that takes uploads that large. The legacy page answered this with a server
+        // error (its message was handed to the translator without the number it holds), so there is no answer to record: the page's own is asserted.
+        $large = $this->startExtraServer([], ['upload_max_filesize' => '64M', 'post_max_size' => '80M', 'memory_limit' => '256M']);
+        $answer = $this->upload('upload-over-max', 'WordPress', 'import', 'huge.xml', str_repeat('x', 33 * 1048576), $large, false);
+        $this->assertSame(302, $answer->status, 'a file over the most an import reads sends the administrator back to the page');
+        $page = html_entity_decode($this->site()->request('GET', '/admin/import/', $this->asViewer('admin'))->body, ENT_QUOTES);
+        $this->assertStringContainsString('larger than 32 MB', $page, 'the page tells the administrator the file is too large for an import');
+        $this->assertSame($staged, $this->stagedUploads(), 'nothing was stored for a refused upload');
 
         // a good file, the synchronous queue: the redirect is the answer, the import runs after it and the administrator is mailed
         $this->upload('upload-sync', 'WordPress', 'import', 'export.xml', self::WORDPRESS);
