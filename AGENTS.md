@@ -1448,7 +1448,8 @@ lower case) in `registerTranslations()`.
   test router `Tests/build/router.php`) refuses `configuration/`, `Uploads/` (stored files reached by path skip the
   file page's access rules), `Tests/`, `docs/`, `warmup/CLI/`, `idno.php`, `known.php` and the `.php` files under
   `vendor/`, in any letter case; `vendor/`'s assets are served, so it is never refused whole. The command-line scripts
-  also answer 404 under any SAPI but `cli`/`phpdbg`, as their first statement. In nginx a deny rule must be a `^~`
+  also answer 404 to a web request (a SAPI other than `cli`/`phpdbg`, with `REQUEST_METHOD` set), as their first
+  statement; `php-cgi` run from a shell or cron, which some hosts install as `php`, sets none and runs them. In nginx a deny rule must be a `^~`
   prefix location or a regex location placed before the static-asset and `.php` locations, or an uploaded `.png`
   is served by the static one. A new shipped configuration gets the same rules.
   `Tests/Core/ShippedServerConfigurationTest.php` reads each configuration and checks them, and
