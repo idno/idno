@@ -68,10 +68,18 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
     public function testWhichAddressesAreThisSites(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'
-        return [$follows->isOnThisSite($site . 'profile/nobody'), $follows->isOnThisSite('https://friend.example/'), $follows->isOnThisSite('javascript:alert(1)')];
+        $host = (string) parse_url($site, PHP_URL_HOST);
+
+        return [
+            $follows->isOnThisSite($site . 'profile/nobody'),
+            $follows->isOnThisSite('https://friend.example/'),
+            $follows->isOnThisSite('javascript:alert(1)'),
+            $follows->isOnThisSite('https://' . strtoupper($host) . '/profile/bob'),
+            $follows->isOnThisSite('https://' . $host . './profile/bob'),
+        ];
         PHP);
 
-        $this->assertSame([true, false, false], $out);
+        $this->assertSame([true, false, false, true, true], $out);
     }
 
     /** Catches: a person of another site being stored with the wrong name, handle, email or address, or not being found again by that address. */
