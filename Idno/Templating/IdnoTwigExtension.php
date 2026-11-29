@@ -1010,13 +1010,16 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The number that makes the id of a form control unique on the page: the site's one counter, which every control that gives itself an id counts on.
+     * What a form that takes files says and checks about the server's limits (`TemplateHelpers::uploadLimits()`).
      */
     public function uploadLimits(mixed $several = false): array
     {
         return $this->helpers->uploadLimits((bool) $several);
     }
 
+    /**
+     * The number that makes the id of a form control unique on the page: the site's one counter, which every control that gives itself an id counts on.
+     */
     public function nextInputId(): int
     {
         return $this->helpers->nextInputId();

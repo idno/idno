@@ -179,6 +179,9 @@ namespace IdnoPlugins\Photo {
                 return false;
             }
 
+            // The files this save stores: removed again if a later one cannot be stored, as the post is then not saved
+            $stored = [];
+
             foreach ($chosen as $_file) {
 
                 // Extract exif data so we can rotate
@@ -195,6 +198,7 @@ namespace IdnoPlugins\Photo {
                 }
 
                 if ($photo = \Idno\Entities\File::createFromFile($_file->path, $_file->name, $_file->type, true, true)) {
+                    $stored[] = (string) $photo->file['_id'];
                     $this->attachFile($photo, true);
 
                     // Now get some smaller thumbnails, with the option to override sizes
@@ -206,6 +210,7 @@ namespace IdnoPlugins\Photo {
 
                         if ($_file->type != 'image/gif') {
                             if ($thumbnail = \Idno\Entities\File::createThumbnailFromFile($_file->path, "{$filename}_{$label}", $size, false)) {
+                                $stored[] = substr($thumbnail, 0, strpos($thumbnail, '/'));
                                 // New style thumbnails
                                 $varname = "thumbs_{$label}";
                                 if (empty($this->$varname)) {
@@ -221,6 +226,15 @@ namespace IdnoPlugins\Photo {
                     }
 
                 } else {
+                    foreach ($stored as $id) {
+                        try {
+                            if ($file = \Idno\Entities\File::getByID($id)) {
+                                $file->delete();
+                            }
+                        } catch (\Throwable $e) {
+                            \Idno\Core\Idno::site()->logging()->warning('Could not remove a photo of a post that was not saved: ' . get_class($e));
+                        }
+                    }
                     $session->addErrorMessage($language->esc_('This site could not store "%s", so nothing was saved. Please try again.', [$_file->name]));
 
                     return false;

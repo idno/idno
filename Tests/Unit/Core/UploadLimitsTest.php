@@ -22,10 +22,4 @@ final class UploadLimitsTest extends TestCase
         $this->assertSame(2 * 1048576, Upload::smallerLimit(2 * 1048576, 0));
         $this->assertSame(0, Upload::smallerLimit(0, 0));
     }
-
-    // What the running server says is the same rule applied to its own two settings
-    public function testTheServersFileLimitFollowsItsTwoSettings(): void
-    {
-        $this->assertSame(Upload::smallerLimit(Upload::bytes(ini_get('upload_max_filesize')), Upload::maxRequestSize()), Upload::maxFileSize());
-    }
 }

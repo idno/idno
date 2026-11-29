@@ -419,7 +419,7 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
             var files = input.files || [];
             for (var i = 0; i < files.length; i++) {
                 if (max && files[i].size > max) {
-                    say(input.form, limits.getAttribute('data-message-file').replace('{name}', files[i].name).replace('{size}', size(files[i].size)));
+                    say(input.form, limits.getAttribute('data-message-file').replace('{name}', function () { return files[i].name; }).replace('{size}', function () { return size(files[i].size); }));
                     input.value = '';
                     var holder = input.closest('.image-file-input');
                     var preview = holder ? holder.querySelector('img.preview') : null;

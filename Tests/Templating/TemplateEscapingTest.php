@@ -1646,6 +1646,45 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
+     * The edit page's Delete control names the post in its confirmation, a JavaScript string in an attribute: a title with quotes and
+     * `</script>` stays inside that string, and starts no element or attribute of the page.
+     */
+    public function testAPostTitleWithQuotesAndAScriptEndStaysInsideTheDeleteConfirmation(): void
+    {
+        $this->seedSite();
+
+        $drawn = (string) $this->runInSite($this->pageCode('/entry/edit') . <<<'PHP'
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        $site = \Idno\Core\Idno::site();
+        $site->session()->logUserOn($ada);
+        $entry = new \IdnoPlugins\Text\Entry();
+        $entry->setOwner($ada);
+        // written as character references, which the control decodes after it takes the tags out: what reaches the script is the text
+        $entry->title = 'It&#39;s &quot;x&quot; &lt;/script&gt;&lt;x-canary a=&#39;1&#39;&gt; ok';
+        $entry->body = '<p>x</p>';
+        $entry->save(true);
+        $template = clone $site->template();
+        $out = $template->__(['object' => $entry])->draw('entity/edit/delete');
+        $entry->delete();
+
+        return $out;
+        PHP);
+
+        $this->assertStringContainsString('idno-edit-delete', $drawn, 'the control is drawn for the post\'s owner');
+        $dom = \Dom\HTMLDocument::createFromString('<body>' . $drawn, LIBXML_NOERROR);
+        $this->assertNull($dom->querySelector('x-canary'), 'the title starts no element');
+        foreach ($dom->querySelectorAll('*') as $element) {
+            foreach ($element->attributes as $attribute) {
+                $this->assertNotContains($attribute->name, ['a', 'ok', 'x'], 'the title starts no attribute');
+            }
+        }
+        $link = $dom->querySelector('a.idno-edit-delete');
+        $this->assertNotNull($link);
+        $handler = (string) ($link->getAttribute('onclick') ?? '');
+        $this->assertStringContainsString("</script><x-canary a=", $handler, 'the title, as text, is in the confirmation\'s script');
+    }
+
+    /**
      * A control of a compose or edit form is drawn with the attributes it was given and no others: the old forms passed the attributes
      * of an earlier control (its class, whether it was required, its placeholder, its id) to the hidden field that follows and to the
      * spinner of the footer, through the page's template object.
