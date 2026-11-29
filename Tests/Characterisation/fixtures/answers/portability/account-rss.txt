@@ -1,0 +1,242 @@
+status 200
+cache-control: no-store, no-cache, must-revalidate
+content-disposition: attachment; filename=user_export.rss
+content-length: <the length of the body>
+content-type: text/rss;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/account/export/rss/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<?xml version="1.0"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Bob Member</title>
+    <itunes:author>Bob Member</itunes:author>
+    <description><![CDATA[A social website powered by Idno]]></description>
+    <itunes:summary><![CDATA[A social website powered by Idno]]></itunes:summary>
+    <link>https://fixture.example/view/00000000-0000-4000-8000-000000000002</link>
+    <language>en</language>
+    <itunes:explicit>No</itunes:explicit>
+    <atom:link href="https://hub.example/" rel="hub"/>
+    <atom:link href="{site}/account/export/rss/" rel="self" type="application/rss+xml"/>
+    <generator>Idno https://idno.co</generator>
+    <!--##KNOWNFEEDITEMS##-->
+<item>
+  <title>Bob publishes a note anyone can read.</title>
+  <link>{site}/2026/bob-publishes-a-note-anyone-can-read</link>
+  <guid>{site}/view/00000000000040008000000000000041</guid>
+  <pubDate>Sat, 14 Mar 2026 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-entry-content">
+<p class="p-name e-content entry-content">Bob publishes a note anyone can read.</p>
+</div>
+]]></description>
+</item>
+<item>
+  <title>Bob says hello from the other account.</title>
+  <link>{site}/2026/bob-says-hello-from-the-other-account</link>
+  <guid>{site}/view/00000000-0000-4000-8000-000000000018</guid>
+  <pubDate>Sun, 08 Mar 2026 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-entry-content">
+<p class="p-name e-content entry-content">Bob says hello from the other account.</p>
+</div>
+]]></description>
+</item>
+<item>
+  <title>Bob's note that people reacted to.</title>
+  <link>{site}/2025/bobs-note-that-people-reacted-to</link>
+  <guid>{site}/view/0000000000004000800000000000006b</guid>
+  <pubDate>Thu, 11 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-entry-content">
+<p class="p-name e-content entry-content">Bob&#039;s note that people reacted to.</p>
+</div>
+]]></description>
+</item>
+<item>
+  <title>Yes: Bob will be there.</title>
+  <link>{site}/2025/bob-will-be-there</link>
+  <guid>{site}/view/00000000000040008000000000000068</guid>
+  <pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<p class="p-name e-content entry-content"><data class="p-rsvp" value="yes"><strong>Yes:</strong> Bob will be there.</data></p>
+
+]]></description>
+</item>
+<item>
+  <title>Bob's party</title>
+  <link>{site}/2025/bobs-party</link>
+  <guid>{site}/view/00000000000040008000000000000067</guid>
+  <pubDate>Sun, 07 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-event-details">
+        <p class="p-summary">
+        <strong>A party</strong>
+    </p>
+            <p>
+        Location: <span
+                class="p-location">Bob&#039;s house</span>
+    </p>
+                <p>
+            <time class="dt-start"
+                  datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 06:00 PM</time>
+            - <time class="dt-end"
+                  datetime="2026-05-10T20:00:00+00:00">08:00 PM</time>        </p>
+                <p>
+        Time Zone:
+        <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC 
+    
+                        </span>
+    </p>
+    </div>
+<div class="idno-entry-body e-content">
+    
+<p>Bob has a party.</p>
+
+</div>
+]]></description>
+</item>
+<item>
+  <title>Checked into The Cafe</title>
+  <link>{site}/2025/bob-checked-into-the-cafe</link>
+  <guid>{site}/view/00000000000040008000000000000066</guid>
+  <pubDate>Sat, 06 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[
+<div>
+
+    <h2 class="idno-entry-title p-name">
+            </h2>
+
+    <span class="p-location u-checkin h-card">
+        <data class="p-name" value="The Cafe"></data>        <data class="p-latitude" value="51.5033"></data>
+        <data class="p-longitude" value="-0.1195"></data>
+    </span>
+
+    
+    <div class="idno-entry-body e-content entry-content">
+        
+<p>Coffee with Bob.</p>
+        <i class="fa fa-tag"></i><a href="{site}/tag/%23coffee" class="p-category" rel="tag">#coffee</a>
+            </div>
+
+</div>
+]]></description>
+  <geo:lat>51.5033</geo:lat>
+  <geo:long>-0.1195</geo:long>
+  <category>#coffee</category>
+</item>
+<item>
+  <title>Bob's find</title>
+  <link>{site}/2025/bobs-find</link>
+  <guid>{site}/view/00000000000040008000000000000065</guid>
+  <pubDate>Fri, 05 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-bookmark">
+    <div class="idno-entry-body e-content">
+<p>Bob found this.</p>
+</div></div>
+
+]]></description>
+</item>
+<item>
+  <title>Bob's recording</title>
+  <link>{site}/2025/bobs-recording</link>
+  <guid>{site}/view/00000000000040008000000000000064</guid>
+  <pubDate>Thu, 04 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="e-content">
+
+<p>Bob talks.</p>
+
+</div>
+]]></description>
+  <enclosure url="{site}/file/00000000000040008000000000000022/sound.mp3" type="audio/mpeg" length="19"/>
+</item>
+<item>
+  <title>Bob's photo</title>
+  <link>{site}/2025/bobs-photo</link>
+  <guid>{site}/view/00000000000040008000000000000063</guid>
+  <pubDate>Wed, 03 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[
+<div class="idno-entry-body e-content entry-content "
+     data-num-pics="1">
+
+                <div class="idno-photo-view">
+                <a href="{site}/file/00000000000040008000000000000013/photo.png"
+                   data-gallery="Bob&#039;s photo"
+                   data-original-img="{site}/file/00000000000040008000000000000013/photo.png"
+                   data-title="Bob&#039;s photo"
+                   data-footer="The caption of Bob&#039;s photo."><img
+                loading="lazy"
+                            src="{site}/file/00000000000040008000000000000013/photo.png" class="u-photo"
+                            alt="Bob&#039;s photo"/></a>
+            </div>
+                
+<p>The caption of Bob's photo.</p>
+
+
+</div>
+]]></description>
+  <enclosure url="{site}/file/00000000000040008000000000000013/photo.png" type="image/png" length="1234"/>
+</item>
+<item>
+  <title>Bob on writing at length</title>
+  <link>{site}/2025/bob-on-writing-at-length</link>
+  <guid>{site}/view/00000000000040008000000000000062</guid>
+  <pubDate>Tue, 02 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[
+<div class="idno-entry-body e-content entry-content">
+<p>Bob writes at length, and <strong>says</strong> so.</p>        <i class="fa fa-tag"></i><a href="{site}/tag/%23bob+%23length" class="p-category" rel="tag">#bob #length</a>
+        </div>
+]]></description>
+  <category>#bob</category>
+  <category>#length</category>
+</item>
+<item>
+  <title>Bob replies to something elsewhere.</title>
+  <link>{site}/2025/bob-replies-to-something-elsewhere</link>
+  <guid>{site}/view/00000000000040008000000000000061</guid>
+  <pubDate>Mon, 01 Dec 2025 12:00:00 +0000</pubDate>
+  <wp:post_type>post</wp:post_type>
+  <wp:status>publish</wp:status>
+  <dc:creator>Bob Member</dc:creator>
+  <description><![CDATA[<div class="idno-entry-content">
+<p class="p-name e-content entry-content">Bob replies to something elsewhere.</p>
+</div>
+]]></description>
+</item>
+  </channel>
+</rss>
