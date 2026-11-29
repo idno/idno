@@ -15,8 +15,12 @@ namespace IdnoPlugins\Status {
             $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
             $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
 
-            if (!empty($inreplyto)) {
-                return new Reply();
+            // A reply names at least one address. The built-in look's form always sends its "Reply to a
+            // site" field, empty when the member leaves it alone, so a list of blanks is no reply.
+            foreach ((array) $inreplyto as $address) {
+                if (is_string($address) && trim($address) !== '') {
+                    return new Reply();
+                }
             }
 
             // An empty or missing body is an ordinary new status
