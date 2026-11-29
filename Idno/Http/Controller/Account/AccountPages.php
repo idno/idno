@@ -85,13 +85,27 @@ final class AccountPages
         }
 
         $newName = self::filled($name) ? $name : '';
-        $newHandle = self::filled($handle) && $handle != $this->settings->handleOf($member) ? $handle : '';
+        $refused = false;
+
+        $newHandle = '';
+        if (self::filled($handle) && $handle != $this->settings->handleOf($member)) {
+            if ($this->settings->handleIsUsable($handle)) {
+                $newHandle = $handle;
+            } else {
+                $refused = true;
+                $this->messages->addError($this->translation->translate('That username is taken, reserved, or not made of letters and numbers, so it was not changed.'));
+            }
+        }
 
         $newEmail = '';
-        if ($changesEmail && filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
-            if (!$this->settings->emailTaken($email)) {
+        if ($changesEmail) {
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $refused = true;
+                $this->messages->addError($this->translation->translate("That doesn't look like an email address, so it was not changed."));
+            } elseif (!$this->settings->emailTaken($email)) {
                 $newEmail = $email;
             } else {
+                $refused = true;
                 // a message is markup: the address is what the member typed
                 $this->messages->addError(htmlentities($this->translation->translate('Someone is already using %s as their email address.', [$email]), ENT_QUOTES, 'UTF-8'));
             }
@@ -108,7 +122,8 @@ final class AccountPages
         }
 
         $this->settings->apply($member, $newName, $newHandle, $newEmail, $newPassword, $timezone);
-        if ($this->settings->save($member)) {
+        $savedSomething = $newName !== '' || $newHandle !== '' || $newEmail !== '' || $newPassword !== '';
+        if ($this->settings->save($member) && ($savedSomething || !$refused)) {
             $this->messages->add($this->translation->translate('Your details were saved.'));
         }
 

@@ -88,6 +88,16 @@ final class LegacyMemberSettingsTest extends PrivateSiteTestCase
         $this->assertSame(['taken' => true, 'free' => false], $out);
     }
 
+    /** Catches: a handle another member has, or one with odd characters, being offered as usable, and a free one being refused. */
+    public function testWhetherAHandleIsUsable(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        return ['taken' => $settings->handleIsUsable('ada'), 'taken in capitals' => $settings->handleIsUsable(' ADA '), 'odd' => $settings->handleIsUsable('a b!'), 'empty' => $settings->handleIsUsable(''), 'free' => $settings->handleIsUsable('newcomer')];
+        PHP);
+
+        $this->assertSame(['taken' => false, 'taken in capitals' => false, 'odd' => false, 'empty' => false, 'free' => true], $out);
+    }
+
     /** Catches: the site's password rule (seven characters, the listeners' veto, the limit of what can be stored) not being the one asked. */
     public function testWhetherAPasswordIsStrongEnough(): void
     {

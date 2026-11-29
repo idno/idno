@@ -372,6 +372,11 @@ final class FollowMemberDouble implements MemberSettings
         return false;
     }
 
+    public function handleIsUsable(string $handle): bool
+    {
+        return true;
+    }
+
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return false;

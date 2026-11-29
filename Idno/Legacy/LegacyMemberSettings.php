@@ -49,6 +49,13 @@ final class LegacyMemberSettings implements MemberSettings
         return (bool) User::getByEmail($email);
     }
 
+    public function handleIsUsable(string $handle): bool
+    {
+        $handle = strtolower(trim($handle));
+
+        return $handle !== '' && ctype_alnum($handle) && !User::getByHandle($handle) && !\Idno\Core\AccountRegistry::handleIsReserved($handle);
+    }
+
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return (bool) User::checkNewPasswordStrength($password);

@@ -43,6 +43,7 @@ final class AccountAnswersTest extends PermalinkSiteCase
         'tools-key-xhr' => 'a script\'s request for the key carries the form token, and its answer is JSON sent `no-store` and `nosniff`: the one Cache-Control line the page asks for, and none of the legacy router\'s own lines for a script\'s request (the rule of every XHR GET)',
         'tools-key-xhr-no-token' => self::NO_KEY_WHY,
         'tools-key-xhr-wrong-token' => self::NO_KEY_WHY,
+        'save-email-invalid-next' => 'an address that is no address is said to be refused (the legacy page dropped it without a word and only said the details were saved)',
         'tools-revoke-next' => 'the script that fetches the key adds the form token to the address with `URL.searchParams`, so a page opened with a query of its own still sends the token (the legacy script appended `?` and the token to whatever the address was)',
     ];
 
@@ -68,6 +69,8 @@ final class AccountAnswersTest extends PermalinkSiteCase
     }
 
     /** What a member changes, as the form posts it, and the page the browser loads next (each case a literal, in the call). @param array<string, string> $fields */
+    private ?SiteResponse $lastNext = null;
+
     private function save(string $case, string $nextCase, string $viewer, array $fields): SiteResponse
     {
         $headers = ['Referer' => $this->baseUrl() . 'account/settings/'];
@@ -76,6 +79,7 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $this->assertNoPassword($answer, $case);
         $next = $this->record($nextCase, 'GET', '/account/settings/', [], $viewer);
         $this->assertNoPassword($next, $nextCase);
+        $this->lastNext = $next;
 
         return $answer;
     }
@@ -140,6 +144,8 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
         $this->assertSame('Carol Taken', $this->stored('caroltwo', 'title'));
         $this->save('save-email-invalid', 'save-email-invalid-next', 'member', ['name' => 'Carol Invalid', 'email' => 'not an address', 'current_password' => $own]);
+        $this->assertStringContainsString('look like an email address', (string) $this->lastNext?->body, 'the refused address is said to be refused');
+        $this->assertStringContainsString('Your details were saved.', (string) $this->lastNext?->body, 'the name was saved');
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
 
         // a password: too short, too long to store, then a good one (the session that changes it stays signed in)

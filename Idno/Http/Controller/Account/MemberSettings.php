@@ -34,6 +34,9 @@ interface MemberSettings
     /** Whether a member already has the address. */
     public function emailTaken(string $email): bool;
 
+    /** Whether the site would take the handle for an account: letters and numbers only, nobody else's, not one reserved for a deleted account. */
+    public function handleIsUsable(string $handle): bool;
+
     /** Whether the site accepts the password for a new one. */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool;
 

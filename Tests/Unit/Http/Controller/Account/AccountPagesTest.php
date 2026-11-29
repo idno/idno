@@ -126,6 +126,29 @@ final class AccountPagesTest extends TestCase
         $this->assertSame(0, $this->errors(), 'and the member was not told their own address is taken');
     }
 
+    /**
+     * Catches: an address that is not an address, or a handle that is taken, being dropped without a word (the member believes the change was made), and
+     * "Your details were saved." claiming a refused field when it was the only one asked for.
+     */
+    public function testARefusedAddressOrHandleIsSaidSoAndNeverCalledSaved(): void
+    {
+        $this->site->unusableHandles = ['taken'];
+
+        $this->save(['email' => 'not an address', 'handle' => 'taken', 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame('', $this->site->applied[0]['email']);
+        $this->assertSame('', $this->site->applied[0]['handle']);
+        $this->assertSame(2, $this->errors(), 'each refused field has its message');
+        $this->assertCount(2, $this->messages->messages, 'and nothing says the details were saved');
+
+        // the other fields still save, and then the member is told so
+        $this->save(['name' => 'Kept Name', 'handle' => 'taken']);
+
+        $this->assertSame('Kept Name', $this->site->applied[1]['name']);
+        $this->assertSame(3, $this->errors());
+        $this->assertCount(4, $this->messages->messages, 'the refused handle is said, and the saved name is too');
+    }
+
     /** Catches: a missing current password being accepted as an empty one that happens to match. */
     public function testNoCurrentPasswordAtAllIsRefusedToo(): void
     {
@@ -197,15 +220,6 @@ final class AccountPagesTest extends TestCase
         $this->assertStringContainsString('o&#039;brien@example.com', $this->messages->messages[0][0]);
         $this->assertStringNotContainsString("o'brien", $this->messages->messages[0][0]);
         $this->assertSame(1, $this->site->saves);
-    }
-
-    /** Catches: a text that is no address being stored. */
-    public function testAnAddressThatIsNoAddressIsNotStored(): void
-    {
-        $this->save(['email' => 'not an address', 'current_password' => MemberSettingsDouble::PASSWORD]);
-
-        $this->assertSame('', $this->site->applied[0]['email']);
-        $this->assertSame(0, $this->errors());
     }
 
     /** Catches: a password the site refuses being set, or the refusal ending the save (the other fields still apply). */
@@ -422,6 +436,14 @@ final class MemberSettingsDouble implements MemberSettings
     public function emailTaken(string $email): bool
     {
         return in_array($email, $this->taken, true);
+    }
+
+    /** @var list<string> */
+    public array $unusableHandles = [];
+
+    public function handleIsUsable(string $handle): bool
+    {
+        return !in_array($handle, $this->unusableHandles, true);
     }
 
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
