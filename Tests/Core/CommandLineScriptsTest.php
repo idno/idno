@@ -72,9 +72,10 @@ namespace Tests\Core {
             }
             $output = shell_exec(
                 'cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && env -u REQUEST_METHOD -u GATEWAY_INTERFACE '
-                . escapeshellarg($cgi) . ' -q -d display_errors=0 idno.php version 2>/dev/null'
+                . escapeshellarg($cgi) . ' -q -d display_errors=0 idno.php list 2>/dev/null'
             );
-            $this->assertStringContainsString('version = ', (string) $output);
+            // The console started (php-cgi before PHP 8.5 passes no arguments, and the console then lists its commands too)
+            $this->assertStringContainsString('Idno Console', (string) $output);
         }
     }
 }
