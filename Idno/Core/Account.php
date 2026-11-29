@@ -30,9 +30,9 @@ namespace Idno\Core {
             Idno::site()->routes()->addRoute('/account/password/reset/?', \Idno\Legacy\ControllerRoute::class, true);
 
             // Per-user export
-            Idno::site()->routes()->addRoute('/account/export/?', '\Idno\Pages\Account\Export');
-            Idno::site()->routes()->addRoute('/account/export/rss/?', '\Idno\Pages\Account\Export\RSS');
-            Idno::site()->routes()->addRoute('/account/export/wxr/?', '\Idno\Pages\Account\Export\WXR');
+            Idno::site()->routes()->addRoute('/account/export/?', \Idno\Legacy\ControllerRoute::class);
+            Idno::site()->routes()->addRoute('/account/export/rss/?', \Idno\Legacy\ControllerRoute::class);
+            Idno::site()->routes()->addRoute('/account/export/wxr/?', \Idno\Legacy\ControllerRoute::class);
 
             // Override the page shell
             Idno::site()->template()->addUrlShellOverride('account', 'settings-shell');

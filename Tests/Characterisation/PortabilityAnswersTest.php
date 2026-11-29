@@ -27,8 +27,14 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
 
     protected const RECORD_MAIN_ONLY = true;
 
+    private const FEED_WHY = 'a download is sent with `X-Content-Type-Options: nosniff` (the legacy page sent none)';
+
     /** The answers the controllers give differently from the legacy pages, on purpose, each with why. */
-    private const CHANGED = [];
+    private const CHANGED = [
+        'account-rss' => self::FEED_WHY,
+        'account-rss-allposts' => self::FEED_WHY,
+        'account-wxr' => self::FEED_WHY,
+    ];
 
     public static function tearDownAfterClass(): void
     {
@@ -110,15 +116,32 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
         return $answer;
     }
 
+    /**
+     * One download, held to what the legacy page answered but for what changed on purpose: `nosniff` is sent. The answer is made into what the legacy page
+     * would have sent (the header taken off) and compared with the recording.
+     *
+     * @param array<string, string> $fields
+     */
+    private function download(string $case, string $path, string $viewer, array $fields = []): void
+    {
+        $answer = $this->site()->request('POST', $path, $this->asViewer($viewer), ['__bTk' => $this->tokenOf($viewer)] + $fields);
+        $this->assertSame(200, $answer->status, $case);
+        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'), $case);
+        $headers = array_filter($answer->headers, static fn ($name): bool => strcasecmp((string) $name, 'x-content-type-options') !== 0, ARRAY_FILTER_USE_KEY);
+        $lines = array_values(array_filter($answer->lines, static fn (string $line): bool => stripos($line, 'x-content-type-options:') !== 0));
+        $legacy = new SiteResponse($answer->status, $headers, $answer->body, $lines);
+        $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
+        $this->assertSame($recorded, self::normalise($legacy, $this->baseUrl()), $case . ': what the legacy page answered, but for `nosniff`');
+    }
+
     private function scenario(): void
     {
         $this->seedPermalinkContent();
 
         // the four downloads: the member's (Bob's own posts) and the administrator's (every member's), with the box for private posts ticked and not
-        $token = $this->tokenOf('owner');
-        $this->record('account-rss', 'POST', '/account/export/rss/', [], 'owner', ['__bTk' => $token]);
-        $this->record('account-rss-allposts', 'POST', '/account/export/rss/', [], 'owner', ['__bTk' => $token, 'allposts' => '1']);
-        $this->record('account-wxr', 'POST', '/account/export/wxr/', [], 'owner', ['__bTk' => $token]);
+        $this->download('account-rss', '/account/export/rss/', 'owner');
+        $this->download('account-rss-allposts', '/account/export/rss/', 'owner', ['allposts' => '1']);
+        $this->download('account-wxr', '/account/export/wxr/', 'owner');
         $token = $this->tokenOf('admin');
         $this->record('admin-rss', 'POST', '/admin/export/rss/', [], 'admin', ['__bTk' => $token]);
         $this->record('admin-wxr', 'POST', '/admin/export/wxr/', [], 'admin', ['__bTk' => $token]);

@@ -431,6 +431,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The Users page and the user search, over the legacy members, invitations and blocked addresses
     $services->set(\Idno\Legacy\LegacyMembers::class);
     $services->alias(\Idno\Http\Controller\Admin\Members::class, \Idno\Legacy\LegacyMembers::class);
+    // The export pages, over the legacy queue of events
+    $services->set(\Idno\Legacy\LegacyJobQueue::class);
+    $services->alias(\Idno\Http\Controller\Portability\JobQueue::class, \Idno\Legacy\LegacyJobQueue::class);
     // The login page and the logout, over the legacy session and finders
     $services->set(\Idno\Legacy\LegacySignIn::class);
     $services->alias(\Idno\Http\Controller\Session\SignIn::class, \Idno\Legacy\LegacySignIn::class);
