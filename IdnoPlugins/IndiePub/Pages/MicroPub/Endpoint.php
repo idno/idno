@@ -513,15 +513,16 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             }
 
             $entity = \Idno\Common\Entity::getByUUID($url);
-            if ($entity === false) {
+            // A post that is not there and one the token's member may not read are the same answer
+            if (empty($entity) || !$entity->canRead()) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this]);
                 $this->error(400, 'not_found', 'Post not found');
             }
 
             $owner       = $entity->attributes['owner'] ?? false;
             $currentUser = \Idno\Core\Idno::site()->session()->currentUserUUID();
-            // (an account is no post: it has no owner, which is no accident to rely on, so it is refused by what it is)
-            if ($entity instanceof \Idno\Entities\User || $owner !== $currentUser) {
+            // (an account is no post: it has no owner, which is no accident to rely on, so it is refused by what it is; and the member must be allowed to edit it)
+            if ($entity instanceof \Idno\Entities\User || $owner !== $currentUser || !$entity->canEdit()) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this, 'object' => $entity]);
                 $this->error(403, 'forbidden', 'Only the owner of a post can delete it');
             }

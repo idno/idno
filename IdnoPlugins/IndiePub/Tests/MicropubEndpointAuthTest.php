@@ -258,6 +258,23 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
         }
 
+        // A token's member whom the site no longer lets write (read only) must not delete even their own post: the endpoint asks the post, not just who owns it
+        public function testBearerTokenOfAReadOnlyMemberCannotDeleteTheirOwnPost()
+        {
+            $status = $this->createStatus();
+            static::$member->read_only = true;
+            static::$member->save(true);
+            try {
+                $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $status->getUUID()], ['Authorization: Bearer ' . static::$token], false);
+
+                $this->assertEquals(403, $result['status'], substr($result['body'], 0, 300));
+                $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()), 'The post is still there.');
+            } finally {
+                static::$member->read_only = false;
+                static::$member->save(true);
+            }
+        }
+
         public function testBearerTokenDeleteOfAPostThatIsNotThereIsAMicropubError()
         {
             $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => 'https://nowhere.example/view/none'], ['Authorization: Bearer ' . static::$token], false);
