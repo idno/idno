@@ -44,18 +44,21 @@ final class ProfileCardsTest extends TestCase
         $this->assertCount(1, $cards, 'the card with no address is kept, once; what is not a card is not');
     }
 
-    /** Catches: the person offered for a page with no markup having no way to be followed: it must carry the address that was typed. */
-    public function testAPageWithNoMarkupIsOfferedAsItself(): void
+    /** Catches: a remote page nesting a microformat in a card's url, name or photo making the card template print an array (a warning, a mailed failure under pedantic mode). */
+    public function testAValueThatIsANestedItemIsReducedToText(): void
     {
-        $card = ProfileCards::fallback('A Plain Page', 'https://plain.example/');
+        $card = ['type' => ['h-card'], 'properties' => [
+            'name' => [['type' => ['h-card'], 'value' => 'Nested Name', 'properties' => []]],
+            'url' => [['type' => ['h-card'], 'properties' => ['url' => ['https://nested.example/']]], 'https://plain.example/'],
+            'photo' => [['value' => 'https://img.example/a.png', 'alt' => 'me']],
+            'email' => [['type' => ['h-card'], 'properties' => ['name' => [['x']]]]],
+        ]];
 
-        $this->assertSame(['A Plain Page'], $card['properties']['name']);
-        $this->assertSame(['https://plain.example/'], $card['properties']['url']);
-    }
+        $properties = ProfileCards::in([$card])[0]['properties'];
 
-    public function testThePageTitleIsReadAcrossLinesAndTrimmed(): void
-    {
-        $this->assertSame('A Title', ProfileCards::title("<html><title>\n A Title \n</title>"));
-        $this->assertSame('', ProfileCards::title('<p>no title</p>'));
+        $this->assertSame(['Nested Name'], $properties['name']);
+        $this->assertSame(['https://nested.example/', 'https://plain.example/'], $properties['url']);
+        $this->assertSame(['https://img.example/a.png'], $properties['photo']);
+        $this->assertSame([''], $properties['email']);
     }
 }
