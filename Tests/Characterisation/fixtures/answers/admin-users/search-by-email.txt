@@ -1,0 +1,37 @@
+status 200
+cache-control: no-store, no-cache, must-revalidate
+content-type: text/html; charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/search/users/?query=bob%40example.com>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+{"count":1,"rendered":"\n
+<div class=\"idno-user-row idno-entities-user\">\n
+<div class=\"idno-user-info\">\n
+<img src=\"{site}\/gfx\/users\/default-01.png\" alt=\"\" class=\"idno-user-avatar\">\n
+<div class=\"idno-user-details\">\n
+<a href=\"{site}\/profile\/bob\" class=\"idno-user-name\">Bob Member<\/a>\n
+<span class=\"idno-user-handle\">bob<\/span>\n
+<span class=\"idno-user-email\">bob@example.com<\/span>\n            <\/div>\n        <\/div>\n
+<div class=\"idno-user-meta\">\n
+<div class=\"idno-user-meta-item\">\n
+<strong>Joined<\/strong>\n
+<time datetime=\"2026-01-02T09:00:00+00:00\">Jan 2, 2026<\/time>\n            <\/div>\n
+<div class=\"idno-user-meta-item\">\n
+<strong>Last post<\/strong>\n
+<time datetime=\"2026-03-20T12:00:00+00:00\">Mar 20, 2026<\/time>\n                            <\/div>\n
+<div class=\"idno-user-meta-item\">\n
+<span>Member<\/span>            <\/div>\n        <\/div>\n
+<div class=\"idno-user-actions\">\n
+<a data-form-id=\"{form-id:1}\"  class=\"idno-user-action-link\"   href=\"{site}\/admin\/users\" onclick=\"$('#{form-id:1}').submit(); return false; \">Make admin<\/a>\n\n
+<a data-form-id=\"{form-id:2}\"  class=\"idno-user-action-link idno-user-action-danger\"   href=\"{site}\/admin\/users\" onclick=\"if (confirm('Are you sure? The user will be logged out and will no longer be able to log in or post.')) { $('#{form-id:2}').submit(); return false; } else { return false; } \">Block<\/a>\n\n
+<a data-form-id=\"{form-id:3}\"  class=\"idno-user-action-link idno-user-action-danger\"   href=\"{site}\/admin\/users\" onclick=\"if (confirm('Are you sure? This will delete this user and all their content.')) { $('#{form-id:3}').submit(); return false; } else { return false; } \">Delete<\/a>\n\n                    <\/div>\n    <\/div>\n\n        "}
