@@ -149,12 +149,13 @@ final class LegacyTemplateHelpers implements TemplateHelpers
      */
     public function legacyTablesInMenu(): bool
     {
-        if ($this->legacyTablesInMenu !== null) {
-            return $this->legacyTablesInMenu;
-        }
+        // Who is viewing is asked on every call: the memo is only the answer about the tables, never about the viewer
         $session = Idno::site()->session();
         if (!$session->isLoggedIn() || !$session->currentUser()->isAdmin()) {
             return false;
+        }
+        if ($this->legacyTablesInMenu !== null) {
+            return $this->legacyTablesInMenu;
         }
         try {
             $this->legacyTablesInMenu = Idno::container()->get(\Idno\Upgrade\LegacyTables::class)->worthShowing();

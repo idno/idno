@@ -656,7 +656,7 @@ final class UpgradeEndToEndTest extends TestCase
 
         $deleted = $this->request('POST', '/admin/legacytables/', [...$html, 'Content-Type: application/x-www-form-urlencoded'], http_build_query($token + ['confirm' => 'delete']));
         $this->assertSame(302, $deleted['status'], $deleted['body'] . $this->log());
-        $this->assertStringStartsWith($this->url . 'admin/legacytables/', $deleted['headers']['location'] ?? '', 'back to the page (the legacy forward() keeps the template type)');
+        $this->assertStringStartsWith($this->url . 'admin/legacytables/', $deleted['headers']['location'] ?? '', 'back to the page (the page keeps the template type)');
         $tables = $this->tables();
         foreach (LegacyDataCopier::LEGACY_TABLES as $table) {
             $this->assertNotContains('legacy_' . $table, $tables);

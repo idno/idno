@@ -72,12 +72,12 @@ namespace Tests\Characterisation {
             $post = $this->site()->request('POST', 'admin/legacytables/', ['Cookie' => $cookie], ['confirm' => 'delete']);
             $this->assertContains($post->status, [200, 302, 303], substr($post->body, 0, 2000));
 
-            $this->assertStringNotContainsString('There were no legacy tables to delete.', $post->body, 'postContent() was not reached');
+            $this->assertStringNotContainsString('There were no legacy tables to delete.', $post->body, 'the delete did not run');
 
             $page = $this->site()->request('GET', 'admin/legacytables/', ['Cookie' => $cookie]);
             $this->assertSame(200, $page->status);
             $this->assertStringContainsString('Invalid token.', $page->body);
-            $this->assertStringNotContainsString('There were no legacy tables to delete.', $page->body, 'postContent() was not reached');
+            $this->assertStringNotContainsString('There were no legacy tables to delete.', $page->body, 'the delete did not run');
             $this->assertStringContainsString('id="legacytables-empty"', $page->body);
         }
 
@@ -85,7 +85,7 @@ namespace Tests\Characterisation {
         {
             $cookie = $this->logIn($this->admin());
             // The empty page has no form; a CSRF token is the session's, valid for any form's action
-            // (Page::post() accepts the one the form names), so the plugins page's is used.
+            // (the lifecycle accepts the one any form names), so the plugins page's is used.
             $token  = $this->formToken($this->site()->request('GET', 'admin/plugins/', ['Cookie' => $cookie])->body, 'admin/plugins/');
 
             $post = $this->site()->request('POST', 'admin/legacytables/', ['Cookie' => $cookie], $token + ['confirm' => 'yes']);
