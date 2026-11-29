@@ -19,7 +19,7 @@ return [
         ['expression' => 'shell.body', 'reason' => 'the page\'s body: HTML the page (or the templates it drew) already built and escaped; the shell only places it'],
     ],
     'templates/default/admin/diagnostics.html.twig' => [
-        ['expression' => 'details.message', 'reason' => 'a diagnostic message is HTML the page class (`Pages\\Admin\\Diagnostics`) and the listeners of `diagnostics/basics` write: a link to the update, a path already passed through `htmlspecialchars()`; the administrator\'s own page only places it'],
+        ['expression' => 'details.message', 'reason' => 'a diagnostic message is HTML the diagnostics page service (`Admin\\AdminPages`) and the listeners of `diagnostics/basics` write: a link to the update, a path already passed through `htmlspecialchars()`; the administrator\'s own page only places it'],
     ],
     'templates/email/shell.html.twig' => [
         ['expression' => 'body', 'reason' => 'the mail\'s body: HTML the mail template (or a third-party `.tpl.php` mail template) already drew and escaped; the shell only places it'],

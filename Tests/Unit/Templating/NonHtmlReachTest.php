@@ -36,7 +36,7 @@ final class NonHtmlReachTest extends TestCase
      * `forms/usersearch` hands it on as `render-template`.
      */
     private const DRAWN_BY_A_NAME_HELD_ELSEWHERE = [
-        'forms/components/usersearch/user' => 'Idno/Pages/Search/User.php: getInput(\'template\', ...) default; forms/usersearch: render-template',
+        'forms/components/usersearch/user' => 'Idno/Http/Controller/Admin/UserPages.php: the default of the template parameter; forms/usersearch: render-template',
     ];
 
     /**
