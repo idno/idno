@@ -17,6 +17,8 @@ namespace Tests\Pages\Search {
     class UserSearchAccessTest extends \Tests\IdnoTestCase
     {
 
+        use \Tests\ModernLook;
+
         /// @var User A site administrator
         private static $admin;
 
@@ -123,6 +125,31 @@ namespace Tests\Pages\Search {
             $this->assertGreaterThanOrEqual(1, $json['count']);
             $this->assertStringContainsString(static::$other->email, $json['rendered'], 'An administrator should see the email address.');
             $this->assertStringContainsString('Make admin', $json['rendered'], 'An administrator should see the controls.');
+        }
+
+        /**
+         * Catches: in the modern look, "Make admin", "Block" and "Delete" on the Users page doing
+         * nothing, because the rows came back in the default look's markup (links that call jQuery,
+         * which the look does not load) and without the hidden forms those links submit.
+         */
+        public function testInTheModernLookEachActionLinkComesWithItsFormAndNeedsNoJQuery()
+        {
+            static::useModernLook();
+            try {
+                // As the look's own script asks: a plain fetch(), with no X-Requested-With header
+                $result = $this->search(static::$admin, static::$other->email, 'template=forms/components/usersearch/user');
+            } finally {
+                static::restoreLook();
+            }
+
+            $this->assertEquals(200, $result['status']);
+            $rendered = (string) json_decode($result['body'], true)['rendered'];
+            $this->assertStringNotContainsString('$(', $rendered, 'The rows should not call jQuery.');
+            preg_match_all('/data-form-id="([^"]+)"/', $rendered, $links);
+            $this->assertNotEmpty($links[1], 'An administrator should get action links.');
+            foreach ($links[1] as $id) {
+                $this->assertMatchesRegularExpression('/<form[^>]*id="' . preg_quote($id, '/') . '"/', $rendered, 'Each action link should come with the form it submits.');
+            }
         }
 
         public function testAdministratorCanSearchByEmailAddress()
