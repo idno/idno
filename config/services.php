@@ -304,7 +304,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
     $services->set(\Idno\Upgrade\SchemaGate::class)->public();
     // What a completed upgrade left behind (the legacy tables, the rejects), for the admin page
-    // /admin/legacytables (a legacy page, which fetches it with Idno::container()->get(), so it is
+    // /admin/legacytables (the page service takes it as a service closure; the template helper that
+    // decides whether the admin menu lists the page fetches it with Idno::container()->get(), so it is
     // public) and `idno:upgrade --drop-legacy`. It fetches the connection, the catalog (the shared
     // instance the gate has read), the copier and the dialect only when needed, and nothing at all on
     // a site whose database is not SQL.

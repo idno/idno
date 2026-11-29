@@ -101,6 +101,25 @@ namespace Tests\Characterisation {
             $this->assertStringContainsString('There were no legacy tables to delete.', $page->body);
         }
 
+        /**
+         * An `offset` or `confirm` sent as a list, or an offset below zero, is an ordinary request: the first page, and "type delete to confirm". Catches an administrator's
+         * mistyped address or a script's odd field becoming a server error (which is logged as a failure and mailed).
+         */
+        public function testAnOddOffsetOrConfirmIsAnOrdinaryRequest(): void
+        {
+            $cookie = $this->logIn($this->admin());
+
+            foreach (['admin/legacytables/?offset[]=x', 'admin/legacytables/?offset=-3', 'admin/legacytables/?offset=abc'] as $address) {
+                $this->assertSame(200, $this->site()->request('GET', $address, ['Cookie' => $cookie])->status, $address);
+            }
+
+            $token = $this->formToken($this->site()->request('GET', 'admin/plugins/', ['Cookie' => $cookie])->body, 'admin/plugins/');
+            $post  = $this->site()->request('POST', 'admin/legacytables/', ['Cookie' => $cookie], $token + ['confirm' => ['delete']]);
+            $this->assertSame(302, $post->status);
+            $page = $this->site()->request('GET', 'admin/legacytables/', ['Cookie' => $cookie]);
+            $this->assertStringContainsString('Nothing was deleted: type delete in the box to confirm.', $page->body);
+        }
+
     }
 
 }

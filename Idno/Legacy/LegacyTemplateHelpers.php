@@ -43,6 +43,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
     /** @var array<string, true> the names a plugin allowed for its own settings, for this helper */
     private array $pluginSettings = [];
 
+    /** Whether the admin menu lists the legacy tables, decided once per request (null: not decided yet). */
+    private ?bool $legacyTablesInMenu = null;
+
     public function allowSettings(string ...$names): void
     {
         foreach ($names as $name) {
@@ -139,9 +142,28 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (bool) Idno::site()->config()->canMakeSitePrivate();
     }
 
+    /**
+     * Whether the admin menu lists the page of what an upgrade from Idno 1.x left behind. Only a signed-in administrator is ever shown it, and that
+     * costs no statement for anyone else; for an administrator it is `LegacyTables::worthShowing()` (no statement while legacy tables exist, else at
+     * most one `limit 1` probe of the rejects), decided once per request. A failure is logged and means no entry: the menu must always draw.
+     */
     public function legacyTablesInMenu(): bool
     {
-        return (bool) \Idno\Pages\Admin\LegacyTables::showInMenu();
+        if ($this->legacyTablesInMenu !== null) {
+            return $this->legacyTablesInMenu;
+        }
+        $session = Idno::site()->session();
+        if (!$session->isLoggedIn() || !$session->currentUser()->isAdmin()) {
+            return false;
+        }
+        try {
+            $this->legacyTablesInMenu = Idno::container()->get(\Idno\Upgrade\LegacyTables::class)->worthShowing();
+        } catch (\Throwable $e) {
+            Idno::site()->logging()->error('Could not tell whether there are legacy tables: ' . \Idno\Upgrade\LegacyDataCopier::clean(get_class($e) . ': ' . $e->getMessage()));
+            $this->legacyTablesInMenu = false;
+        }
+
+        return $this->legacyTablesInMenu;
     }
 
     public function contentTypes(): array

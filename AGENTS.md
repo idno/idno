@@ -1200,9 +1200,7 @@ Existing `Idno\Common\Page` classes keep working unchanged: plugins and core sti
 register them with `Idno::site()->routes()->addRoute($pattern, $handlerClass)` (Toro-style
 regex patterns, see `Idno\Core\PageHandler`), and they implement `getContent()` /
 `postContent()` / `putContent()` / `deleteContent()`. They are reached through the
-catch-all described above. Do not add new ones; add a controller instead, except where "Adding a
-route" says an endpoint must stay a legacy page (a logged-in user, a permission check or a
-state-changing browser request): the admin page `/admin/legacytables` is one, for that reason. The administration pages that core has moved are controller actions (see "THE ADMINISTRATION INFORMATION PAGES" below); the rest are legacy pages until they move, and so is every bundled plugin's page.
+catch-all described above. Do not add new ones; add a controller instead. The administration pages that core has moved are controller actions (see "THE ADMINISTRATION INFORMATION PAGES" below); the rest are legacy pages until they move, and so is every bundled plugin's page.
 
 **Pages routed by the legacy table.** `Idno\Http\Page\RoutedByLegacyTable` (`#[\Attribute(TARGET_METHOD)]`, `route`: a name matching `idno_[a-z0-9_]+`, refused otherwise) marks a controller action that has no `#[Route]` and is served for the
 addresses the legacy route table holds for a page class that names it. The class names the action with the public constant `ACTION` (`[Controller::class, 'method']`; `null` where there is none): a kept shell (`PageShell::ACTION`, which
@@ -3498,7 +3496,7 @@ What it guarantees:
 
 A completed upgrade leaves the 1.x tables renamed `legacy_<name>` (the whole old database), the
 rejects (`idno_upgrade_rejects`, with each row's contents) and the progress rows. Nothing deletes
-them automatically. `Idno\Upgrade\LegacyTables` (a public container service: the legacy admin page
+them automatically. `Idno\Upgrade\LegacyTables` (a public container service: the admin menu's template helper
 fetches it with `Idno::container()->get()`; built from the `BootConfig` and service closures of the
 connection, the `SchemaCatalog`, the `LegacyDataCopier` and the `Dialect`, fetched only when needed,
 and nothing at all on a site whose database is not SQL, where every list is empty and `drop()` is 0):
@@ -3532,23 +3530,19 @@ and nothing at all on a site whose database is not SQL, where every list is empt
   the table and the referencing `<table>.<constraint>`s; the page logs it and tells the admin a table
   outside the fourteen refers to a legacy table and must be dealt with first; the console prints it. Never dropped: the rejects, the progress rows, the
   reappeared tables, any other `legacy_` table (`legacy_other`).
-- `/admin/legacytables` (`Idno\Pages\Admin\LegacyTables`, a LEGACY page: it needs the admin
-  gatekeeper and the CSRF check of `Page::post()`, which controllers do not have; route in
-  `Idno\Core\Admin::registerPages()`; templates `templates/default/admin/legacytables.html.twig`,
-  `templates/classic/admin/legacytables.tpl.php` and the shared
-  `admin/legacytables/body`, which escapes every value from the database): GET (admins) changes
-  nothing and lists the tables with their approximate counts (with the 1.x `entities` tables back
-  beside the upgrade: no delete form, and the gate's message instead; the gate is closed then, so the
-  page is reached only in a process whose legacy application booted anyway), the rejects (100 a page, `?offset=`, the total and
-  where the contents are), the reappeared tables with what they are, or an empty state. POST: after
-  `Page::post()`'s token check, `adminGatekeeper()`, then only `confirm` exactly `delete` with a
-  complete upgrade calls `drop()`; every outcome is a session message (what was deleted, or why
-  nothing was) and a redirect to the page. The admin menu entry (both menus:
-  `templates/default/admin/menu.html.twig`, `templates/classic/admin/menu.tpl.php`) is
-  `LegacyTables::showInMenu()`: false without a statement unless a logged-in admin is viewing (the
-  admin shell also draws the menu on the 403 page of an `/admin` URL); else `worthShowing()`, once
-  per request. On an SQLite site (or one whose database is not SQL) the route exists, the entry never appears, and the page
-  shows the empty state.
+- `/admin/legacytables` (`Idno\Http\Controller\LegacyTablesController`, `idno_admin_legacytables` for the GET and `idno_admin_legacytables_delete` for the POST,
+  both `settingsPage: true` under the class's `ROLE_ADMIN`; the form token is the lifecycle's, checked before the gate; the page class `Idno\Pages\Admin\LegacyTables` is deleted and core still registers
+  `/admin/legacytables/?` in `Idno\Core\Admin::registerPages()` with `Idno\Legacy\ControllerRoute`, after the plugins; one service, `Idno\Http\Controller\Admin\LegacyTablesPages`, which takes
+  `Idno\Upgrade\LegacyTables` as a service closure, `SessionMessages`, `SiteAddresses`, `TemplateTranslation` and the logger as a closure; templates
+  `templates/default/admin/legacytables.html.twig`, `templates/classic/admin/legacytables.tpl.php` and the shared `admin/legacytables/body`, which escapes every value from the database): GET (admins)
+  changes nothing and lists the tables with their approximate counts (with the 1.x `entities` tables back beside the upgrade: no delete form, and the gate's message instead; the gate is closed then,
+  so the page is reached only in a process whose legacy application booted anyway), the rejects (`PAGE_SIZE` 100 a page; `?offset=` is read as text and is the first page unless it is a whole number
+  before the last reject), the reappeared tables with what they are, or an empty state. POST: only `confirm` exactly `delete` (read as text: a list is not it) acts, and then the first rule that applies
+  decides: the 1.x `entities` tables back beside the upgrade, no legacy tables, an upgrade that is not complete, or `drop()`; every outcome is a session message (what was deleted, or why nothing was) and
+  a redirect to the page. The admin menu entry (both menus: `templates/default/admin/menu.html.twig` through the function `legacy_tables_in_menu()`, `templates/classic/admin/menu.tpl.php` through the same
+  helper) is `LegacyTemplateHelpers::legacyTablesInMenu()`, which holds the rule and its once-per-request memo: false without a statement unless a signed-in administrator is viewing (the admin shell also draws
+  the menu on the 403 page of an `/admin` URL); else `LegacyTables::worthShowing()`, and a failure is logged and means no entry. On an SQLite site (or one whose database is not SQL) the route exists, the entry
+  never appears, and the page shows the empty state. Held by `AdminLegacyTablesTest`, the golden `admin-legacytables`, and the settings-pages matrix.
 - `idno:upgrade --drop-legacy` (no migration, no copy, no index: only this): the 1.x `entities`
   tables back beside the completed upgrade → the gate's message on stderr, exit 1 (with or without
   `--yes`); nothing there → `Nothing
@@ -6162,8 +6156,8 @@ no installer writes one.
 - No Content Security Policy header is sent by the site: only the upgrade page has one (a strict per-response
   nonce policy, `UpgradePage::contentSecurityPolicy()`), and no template sends one. Output escaping, above, is what
   keeps a value from becoming markup.
-- Deleting a site's data from the web: only `/admin/legacytables`, a legacy page (admin gatekeeper,
-  CSRF token, and the field `confirm` exactly `delete`), and only the `legacy_` tables of a completed
+- Deleting a site's data from the web: only `/admin/legacytables` (an administrator's session,
+  the form token, and the field `confirm` exactly `delete`), and only the `legacy_` tables of a completed
   upgrade; never the rejects. Its template escapes every value read from the database. The console
   equivalent needs `--drop-legacy --yes`
 - Fatal-error page: the shutdown function `Idno\Legacy\FatalErrorPage` registers (`index.php` and

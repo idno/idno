@@ -7,7 +7,7 @@
   <li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/users/')) echo 'class="active"'; ?> role="presentation"><a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>admin/users/" ><?php echo \Idno\Core\Idno::site()->language()->_('Users'); ?></a></li>
   <li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/export/')) echo 'class="active"'; ?> role="presentation"><a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>admin/export/" ><?php echo \Idno\Core\Idno::site()->language()->_('Export'); ?></a></li>
   <li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/import/')) echo 'class="active"'; ?> role="presentation"><a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>admin/import/" ><?php echo \Idno\Core\Idno::site()->language()->_('Import'); ?></a></li>
-    <?php if (\Idno\Pages\Admin\LegacyTables::showInMenu()) { ?>
+    <?php if (\Idno\Core\Idno::container()->get(\Idno\Templating\TemplateHelpers::class)->legacyTablesInMenu()) { ?>
   <li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/legacytables/')) echo 'class="active"'; ?> role="presentation"><a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>admin/legacytables/"><?php echo \Idno\Core\Idno::site()->language()->_('Legacy tables'); ?></a></li>
     <?php } ?>
   <li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/diagnostics/')) echo 'class="active"'; ?> role="presentation"><a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>admin/diagnostics/"><?php echo \Idno\Core\Idno::site()->language()->_('Diagnostics'); ?></a></li>

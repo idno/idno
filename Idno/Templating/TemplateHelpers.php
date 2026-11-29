@@ -64,8 +64,8 @@ interface TemplateHelpers
     public function canMakeSitePrivate(): bool;
 
     /**
-     * Whether the admin menu lists the page of the tables an upgrade from Idno 1.x left (`Idno\Pages\Admin\LegacyTables::showInMenu()`: no
-     * statement unless a logged-in administrator is viewing).
+     * Whether the admin menu lists the page of the tables an upgrade from Idno 1.x left (no statement unless a signed-in
+     * administrator is viewing).
      */
     public function legacyTablesInMenu(): bool;
 
