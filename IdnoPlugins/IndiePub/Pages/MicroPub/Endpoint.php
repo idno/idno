@@ -668,13 +668,12 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         }
 
         /**
-         * Makes the files received (or fetched) under one field name the files of another.
+         * Makes the files received (or fetched) under one field name the files of another, replacing any attached there before: the
+         * last alias wins, so the stored file matches the post's type.
          */
         private function aliasUploads(string $from, string $to): void
         {
-            foreach ($this->uploads($from) as $upload) {
-                $this->attachUpload($to, $upload);
-            }
+            $this->attachedUploads[$to] = $this->uploads($from);
         }
 
         private function getJSONInput($name, $default = null)

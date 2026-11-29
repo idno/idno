@@ -77,14 +77,17 @@ final class UploadedFilesTest extends PrivateSiteTestCase
         $this->assertMatchesRegularExpression('#/file/[a-f0-9]{32}/#', $page->body, 'the picture is attached and shown');
     }
 
-    // A new photo post with no file chosen must say so and publish nothing
+    // A new photo post with no file chosen (the form sends empty photo[] slots) must publish nothing, send the browser back, and tell it why
     public function testANewPhotoPostWithNoFileIsRefused(): void
     {
-        $response = $this->post('photo/edit', ['title' => 'No picture here'], []);
+        $response = $this->post('photo/edit', ['title' => 'No picture here'], ['photo[]' => ['name' => '', 'type' => 'application/octet-stream', 'content' => '']]);
 
         $this->assertSame(302, $response->status, 'the form is drawn again');
-        $this->assertStringNotContainsString('/20', (string) $response->header('Location'), 'and no post was made');
-        $this->assertStringNotContainsString('No picture here', $this->homePage());
+        $location = (string) $response->header('Location');
+        $this->assertStringNotContainsString('/20', $location, 'and no post was made');
+        $back = $this->site()->request('GET', (string) parse_url($location, PHP_URL_PATH), ['Cookie' => $this->cookie]);
+        $this->assertStringContainsString('idno-message', $back->body, 'the member is told why, in a message');
+        $this->assertStringNotContainsString('No picture here', $back->body);
     }
 
     // A file that is not an image must not become a photo
@@ -114,5 +117,31 @@ final class UploadedFilesTest extends PrivateSiteTestCase
 
         $edit(['avatar' => ['name' => 'a.png', 'type' => 'image/png', 'content' => self::png()]]);
         $this->assertNotSame('', $icon());
+    }
+
+    // A valid audio file chosen in the media form must be stored with the post (the refusal paths alone would pass if every file were refused)
+    public function testAnAudioFileIsStoredWithItsMediaPost(): void
+    {
+        $response = $this->post('media/edit', ['title' => 'A recording'], ['media' => ['name' => 'talk.mp3', 'type' => 'audio/mpeg', 'content' => 'ID3' . str_repeat("\0", 600)]]);
+
+        $this->assertSame(302, $response->status, $this->serverLog());
+        $names = $this->runInSite('$m = \\IdnoPlugins\\Media\\Media::get(["title" => "A recording"]); return array_map(fn ($a) => $a["filename"], $m ? $m[0]->getAttachments() : []);');
+        $this->assertSame(['talk.mp3'], $names);
+    }
+
+    // A Micropub request carrying both a video and an audio file is an audio post (the last wins), and its stored file must be the audio, not the video
+    public function testMicropubWithBothVideoAndAudioStoresTheFileOfThePostsType(): void
+    {
+        $key = $this->apiKeyOf('ada');
+        $headers = ['X-IDNO-USERNAME' => 'ada', 'X-IDNO-SIGNATURE' => base64_encode(hash_hmac('sha256', '/micropub/endpoint', $key, true))];
+        [$type, $body] = self::multipart(['name' => 'Both'], [
+            'video' => ['name' => 'clip.mp4', 'type' => 'video/mp4', 'content' => 'ftyp' . str_repeat("\0", 600)],
+            'audio' => ['name' => 'talk.mp3', 'type' => 'audio/mpeg', 'content' => 'ID3' . str_repeat("\0", 600)],
+        ]);
+        $response = $this->site()->request('POST', 'micropub/endpoint', $headers + $type, $body);
+
+        $this->assertContains($response->status, [201, 202], $response->body . $this->serverLog());
+        $names = $this->runInSite('$m = \\IdnoPlugins\\Media\\Media::get(["title" => "Both"]); return array_map(fn ($a) => $a["filename"], $m ? $m[0]->getAttachments() : []);');
+        $this->assertSame(['talk.mp3'], $names);
     }
 }

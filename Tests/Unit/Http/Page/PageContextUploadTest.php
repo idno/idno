@@ -125,6 +125,14 @@ final class PageContextUploadTest extends TestCase
         $this->assertSame(UploadState::Missing, $this->context($raw)->file('import')->state);
     }
 
+    // The photo form sends ten empty photo[] slots: they must be "no files", so a new photo post says a photo is needed instead of failing on a phantom file
+    public function testEmptySlotsOfAFileListAreNoFiles(): void
+    {
+        $slots = ['name' => ['', ''], 'type' => ['', ''], 'tmp_name' => ['', ''], 'error' => [UPLOAD_ERR_NO_FILE, UPLOAD_ERR_NO_FILE], 'size' => [0, 0]];
+
+        $this->assertSame([], $this->context(['photo' => $slots])->files('photo'));
+    }
+
     // A GET or PUT carries no files, whatever its Content-Length
     public function testARequestThatIsNotAFormPostHasNoFile(): void
     {
