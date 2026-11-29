@@ -29,11 +29,6 @@ final class ProfileAnswersTest extends ProfileSiteCase
      * were, and the test of each asserts the answer of the page that serves it now.
      */
     private const CHANGED = [
-        'ada-xhr' => 'an XHR GET gets the headers of the same request that is not XHR',
-        'ada-xhr-head' => 'an XHR HEAD gets the headers of the same request that is not XHR',
-        'ada-xhr-missing' => 'an XHR GET of a profile that is not there gets the headers of the same request that is not XHR',
-        'ada-xhr-json' => 'an XHR GET in the JSON type gets the headers of the same request that is not XHR',
-        'ada-xhr-owner' => 'an XHR GET by the account\'s own member gets the headers of the same request that is not XHR',
     ];
 
     /**
@@ -293,13 +288,6 @@ final class ProfileAnswersTest extends ProfileSiteCase
         $this->record('ada-options', 'OPTIONS', '/profile/ada');
         $this->record('ada-options-missing', 'OPTIONS', '/profile/nobody-has-this-handle');
         $this->record('ada-options-friendly', 'OPTIONS', '/profile/ada/all');
-        $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $this->record('ada-xhr', 'GET', '/profile/ada', $xhr);
-        $this->record('ada-xhr-head', 'HEAD', '/profile/ada', $xhr);
-        // (the legacy router's lines for an XHR request hold the time of the request as `Last-Modified`)
-        $this->record('ada-xhr-missing', 'GET', '/profile/nobody-has-this-handle', $xhr, 'visitor', null, self::withoutLastModified(...));
-        $this->record('ada-xhr-json', 'GET', '/profile/ada?_t=json', $xhr);
-        $this->record('ada-xhr-owner', 'GET', '/profile/bob', $xhr, 'owner');
         // a signed API request acts as its member
         $this->record('ada-signed-api', 'GET', '/profile/ada', self::signedHeadersFor('bob', $this->bobsKey(), '/profile/ada'));
         $this->record('ada-signed-api-json', 'GET', '/profile/ada?_t=json', self::signedHeadersFor('bob', $this->bobsKey(), '/profile/ada?_t=json'));
@@ -346,8 +334,8 @@ final class ProfileAnswersTest extends ProfileSiteCase
 
     /**
      * An XHR GET or HEAD of a profile gets the headers of the same request that is not XHR: the legacy router's own lines for it (a JSON type, a date in
-     * 1997, two `Cache-Control` lines and the time of the request as `Last-Modified`) are no longer sent. Its status and body are what they were: the
-     * legacy page's recording (the forms an XHR response does not carry are not in it). The recordings of the cases are the legacy page's and are kept.
+     * 1997, two `Cache-Control` lines and the time of the request as `Last-Modified`) are no longer sent. Its status and body are those of the same request
+     * that is not XHR, which its own recording holds (the forms an XHR response carries beside each link are left out of the comparison).
      */
     public function testAnXhrRequestGetsTheHeadersOfTheSameRequestThatIsNotXhr(): void
     {

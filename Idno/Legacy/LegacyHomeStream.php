@@ -124,7 +124,8 @@ final class LegacyHomeStream implements HomeStream
             }
         }
 
-        return $create;
+        // A list, whether or not a type is hidden, so the JSON of the page has one shape
+        return array_values($create);
     }
 
     public function titles(): array
