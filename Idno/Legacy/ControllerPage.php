@@ -112,6 +112,16 @@ final class ControllerPage extends Page
     }
 
     /**
+     * The files of the request from the context (the request's files, never `$_FILES`), then the ones code attached.
+     *
+     * @return \Idno\Http\Page\Upload[]
+     */
+    public function uploads(string $name): array
+    {
+        return array_merge($this->context->files($name), $this->attachedUploads[$name] ?? []);
+    }
+
+    /**
      * A legacy page parsed a JSON payload into this array. The context reads one on demand (input()), so there is nothing here.
      */
     public function &data(): array

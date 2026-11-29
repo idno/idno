@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* Photo, Media, profile pictures, the custom CSS import and Micropub read uploaded files through the page being served instead of PHP's `$_FILES`; plugin authors should do the same (`currentPage()->uploads('name')`, see the plugin upgrade notes). A file type a browser or client sends is handled as before, except that a declared type with a parameter or a line break is cleaned. A photo post made with a `photo[]` field and no file chosen now says no file was sent instead of publishing an empty post.
 * The home page lists every content type. Choosing which types it lists (the page at Admin, Homepage) is now the bundled `HomepageTypes` plugin, which is off unless you switch it on; a site that had made a choice has it switched on once, automatically (see the upgrade notes). A plugin can narrow the list with the new event `homepage/types`
 * PHP 8.4 or later is now required
 * The member search behind the Users page (`/search/users/`) now sorts by name or by date, ascending or descending, as it is asked to (it checked the sort and ignored it)

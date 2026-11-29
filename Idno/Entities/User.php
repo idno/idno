@@ -1246,12 +1246,13 @@ namespace Idno\Entities {
             if ($name = \Idno\Core\Idno::site()->currentPage()->getInput('name')) {
                 $this->setName($name);
             }
-            if (!empty($_FILES['avatar'])) {
-                if (in_array($_FILES['avatar']['type'], array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
-                    if (getimagesize($_FILES['avatar']['tmp_name'])) {
-                        if ($icon = \Idno\Entities\File::createThumbnailFromFile($_FILES['avatar']['tmp_name'], $_FILES['avatar']['name'], 300, true)) {
+            $avatar = \Idno\Core\Idno::site()->currentPage()->uploads('avatar')[0] ?? null;
+            if ($avatar !== null && $avatar->received()) {
+                if (in_array($avatar->type, array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
+                    if (getimagesize($avatar->path)) {
+                        if ($icon = \Idno\Entities\File::createThumbnailFromFile($avatar->path, $avatar->name, 300, true)) {
                             $this->icon = (string)$icon;
-                        } else if ($icon = \Idno\Entities\File::createFromFile($_FILES['avatar']['tmp_name'], $_FILES['avatar']['name'])) {
+                        } else if ($icon = \Idno\Entities\File::createFromFile($avatar->path, $avatar->name)) {
                             $this->icon = (string)$icon;
                         }
                     }

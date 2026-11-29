@@ -26,6 +26,9 @@ namespace Idno\Common {
         // other pages. True by default.
         private $forward = true;
 
+        /** @var array<string, \Idno\Http\Page\Upload[]> files code attached to this request, by field name */
+        protected array $attachedUploads = [];
+
         // Where was this page forwarded from
         private $referrer = '';
 
@@ -1291,6 +1294,33 @@ namespace Idno\Common {
             if (!empty($name)) {
                 $this->data[$name] = $value;
             }
+        }
+
+        /**
+         * The files uploaded under a field name of this request, one `\Idno\Http\Page\Upload` for each file (a field that is one file is
+         * a list of one; a slot with no file is left out), then the files code attached with attachUpload(). Entities read the files of a
+         * request here, never from $_FILES.
+         *
+         * @param string $name
+         * @return \Idno\Http\Page\Upload[]
+         */
+        function uploads(string $name): array
+        {
+            $files = new \Symfony\Component\HttpFoundation\FileBag(is_array($_FILES) ? $_FILES : []);
+
+            return array_merge(\Idno\Http\Page\Upload::listFrom($files->all()[$name] ?? null), $this->attachedUploads[$name] ?? []);
+        }
+
+        /**
+         * Adds a file the site itself obtained (one fetched from an address, a file known by another name) to the files of this request,
+         * so uploads() returns it. A file named in a request is never made an upload this way: build it with `Upload::serverFile()`.
+         *
+         * @param string $name
+         * @param \Idno\Http\Page\Upload $upload
+         */
+        function attachUpload(string $name, \Idno\Http\Page\Upload $upload): void
+        {
+            $this->attachedUploads[$name][] = $upload;
         }
 
         /**

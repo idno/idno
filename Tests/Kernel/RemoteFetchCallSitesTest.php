@@ -202,19 +202,17 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     }
 
     /**
-     * Runs the Micropub download of $url into $_FILES and returns the result, restoring $_FILES.
+     * Runs the Micropub download of $url and returns the result, removing the file it attached.
      */
     private function uploadFromUrl(string $url): mixed
     {
         $endpoint = (new \ReflectionClass(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::class))->newInstanceWithoutConstructor();
-        $files = $_FILES;
         try {
             return (new \ReflectionMethod($endpoint, 'uploadFromUrl'))->invoke($endpoint, 'photo', [$url]);
         } finally {
-            foreach ($_FILES['photo'] ?? [] as $file) {
-                @unlink($file['tmp_name']);
+            foreach ($endpoint->uploads('photo') as $upload) {
+                @unlink($upload->path);
             }
-            $_FILES = $files;
         }
     }
 
@@ -236,19 +234,19 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
 
-        $_FILES = [];
         $endpoint = (new \ReflectionClass(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::class))->newInstanceWithoutConstructor();
         try {
             $this->assertNotFalse((new \ReflectionMethod($endpoint, 'uploadFromUrl'))->invoke($endpoint, 'photo', ['http://93.184.216.34/a.jpg']));
-            $this->assertCount(1, $_FILES['photo']);
-            $this->assertSame('IMAGEBYTES', file_get_contents($_FILES['photo'][0]['tmp_name']));
-            $this->assertSame('a.jpg', $_FILES['photo'][0]['name']);
+            $uploads = $endpoint->uploads('photo');
+            $this->assertCount(1, $uploads);
+            $this->assertTrue($uploads[0]->received());
+            $this->assertSame('IMAGEBYTES', file_get_contents($uploads[0]->path));
+            $this->assertSame('a.jpg', $uploads[0]->name);
             $this->assertOnlyTheRemoteClientWasUsed();
         } finally {
-            foreach ($_FILES['photo'] ?? [] as $file) {
-                @unlink($file['tmp_name']);
+            foreach ($endpoint->uploads('photo') as $upload) {
+                @unlink($upload->path);
             }
-            $_FILES = [];
         }
     }
 }

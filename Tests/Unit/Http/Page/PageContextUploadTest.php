@@ -189,4 +189,47 @@ final class PageContextUploadTest extends TestCase
         $this->assertLessThanOrEqual(255, strlen($name));
         $this->assertTrue(mb_check_encoding($name, 'UTF-8'));
     }
+
+    // A photo post with one bad file of three must see each file's own state, not one answer for the lot
+    public function testEachFileOfAListIsItsOwnUploadWithItsOwnState(): void
+    {
+        $good = new UploadedFile($this->stored('abc'), 'a.jpg', 'image/jpeg', UPLOAD_ERR_OK, true);
+        $big = new UploadedFile($this->stored(), 'b.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+        $other = new UploadedFile($this->stored('abcd'), 'c.jpg', 'image/jpeg', UPLOAD_ERR_OK, true);
+
+        $uploads = $this->context(['photo' => [$good, $big, $other]])->files('photo');
+
+        $this->assertSame([UploadState::Received, UploadState::TooLarge, UploadState::Received], array_map(static fn ($u) => $u->state, $uploads));
+        $this->assertSame([3, 0, 4], array_map(static fn ($u) => $u->size, $uploads));
+        $this->assertSame(UPLOAD_ERR_INI_SIZE, $uploads[1]->error);
+    }
+
+    // One file under the name is a list of one, and nothing chosen is an empty list (a new photo post then says no file was sent)
+    public function testASingleFileIsAListOfOneAndNoFileIsAnEmptyList(): void
+    {
+        $file = new UploadedFile($this->stored(), 'a.jpg', null, UPLOAD_ERR_OK, true);
+
+        $this->assertCount(1, $this->context(['photo' => $file])->files('photo'));
+        $this->assertSame([], $this->context([])->files('photo'));
+    }
+
+    // A client's type with a line break, a script or a parameter must not reach a stored file's metadata
+    public function testTheDeclaredTypeIsKeptOnlyWhenItIsAMediaType(): void
+    {
+        $cases = [
+            'image/JPEG' => 'image/jpeg',
+            'image/jpeg; charset=binary' => 'image/jpeg',
+            "image/png\r\nX-Evil: 1" => '',
+            '<script>alert(1)</script>' => '',
+            'noslash' => '',
+            'a/b/c' => '',
+            'audio/x-m4a' => 'audio/x-m4a',
+            'image/' . str_repeat('a', 300) => '',
+        ];
+        foreach ($cases as $sent => $kept) {
+            $file = new UploadedFile($this->stored(), 'x', $sent, UPLOAD_ERR_OK, true);
+
+            $this->assertSame($kept, $this->context(['f' => $file])->file('f')->type, $sent);
+        }
+    }
 }

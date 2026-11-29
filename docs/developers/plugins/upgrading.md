@@ -353,6 +353,10 @@ A request can send an array where a page expects text (`email[]=x`, `email[$gt]=
 
 A page reads a field it means as one text with `$this->getTextInput('name', $default = '')` (`\Idno\Core\Input::text()`): the string or number the request sent, else the default, so an array is an empty field and a validation message and not a server error.
 
+## Reading uploaded files
+
+Read the files of a request with `\Idno\Core\Idno::site()->currentPage()->uploads('photo')`, not `$_FILES` or `\Idno\Core\Input::getFiles()` (now deprecated). It works on a page a controller serves as well as on a legacy page, and returns a list of `\Idno\Http\Page\Upload`, one for each file, each with a `state` (check `received()`), a temporary `path`, a clean `name`, the `size`, the `type` the client declared and, when a file was not received, PHP's `error` code. A file your code fetched or renamed is added with `$page->attachUpload('media', \Idno\Http\Page\Upload::serverFile($path, $name, $type))`, which is how the Micropub endpoint hands a photo it downloaded to the content types. The declared type is now kept only when it is a plain `type/subtype` (lower case, parameters dropped); anything else is empty, and `File::createFromFile()` works the type out itself, as it does for an empty one.
+
 ## Invitations that carry a role
 
 `Idno\Entities\Invitation` has a role (`getRole()`, `setRole()`, `isForAdministrator()`), an expiry (`getExpiry()`, `isExpired()`, `renew()`), a link (`getLink()`) and `send()`, and `Invitation::check($email, $code)` answers `['invitation' => ..., 'problem' => '' | 'expired' | 'invalid']`. `validate()` and `getByEmailAndCode()` return only an invitation that can be used. An invitation is used with `consume()`, which claims it: of two callers at once only one is told true. A plugin must never make an administrator from anything a request says; the only registration that does is one on an invitation an administrator stored as an administrator's.

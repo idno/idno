@@ -69,9 +69,11 @@ namespace IdnoPlugins\Media {
 
             // Get media
             //if ($new) {
-            if (!empty($_FILES['media']['tmp_name'])) {
+            $uploads = \Idno\Core\Idno::site()->currentPage()->uploads('media');
+            $upload  = $uploads[0] ?? null;
+            if ($upload !== null && $upload->received()) {
                 // This is awful, but unfortunately, browsers can't be trusted to send the right mimetype.
-                $ext = pathinfo($_FILES['media']['name'], PATHINFO_EXTENSION);
+                $ext = pathinfo($upload->name, PATHINFO_EXTENSION);
                 if (!empty($ext)) {
                     $ext = strtolower($ext);
                     if (in_array($ext,
@@ -88,7 +90,7 @@ namespace IdnoPlugins\Media {
                         ]
                     )
                     ) {
-                        $media_file = $_FILES['media'];
+                        $media_file = ['tmp_name' => $upload->path, 'name' => $upload->name, 'type' => $upload->type];
                         if ($media_file['type'] == 'application/octet-stream') {
                             switch ($ext) {
                                 case 'mp4':
@@ -132,7 +134,7 @@ namespace IdnoPlugins\Media {
                             \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Media wasn\'t attached.'));
                         }
                     } else {
-                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$_FILES['media']['type']]));
+                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$upload->type]));
                     }
                 } else {
                     \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('We couldn\'t access your media. Please try again.'));
@@ -142,8 +144,10 @@ namespace IdnoPlugins\Media {
             } else if ($new) {
 
                 $errcode = null;
-                if (!empty($_FILES['media']['error']))
-                    $errcode = $_FILES['media']['error'];
+                if ($upload !== null && $upload->error !== UPLOAD_ERR_OK)
+                    $errcode = $upload->error;
+                else if ($upload === null)
+                    $errcode = UPLOAD_ERR_NO_FILE;
 
                 $errmsg = \Idno\Files\FileSystem::getUploadErrorCodeMessage($errcode);
                 if (!empty($errcode) && !empty($errmsg)) {

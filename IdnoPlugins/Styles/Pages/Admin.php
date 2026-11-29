@@ -35,8 +35,9 @@ namespace IdnoPlugins\Styles\Pages {
             $this->adminGatekeeper(); // Admins only
 
             $css = $this->getInput('css');
-            if (!empty($_FILES['import']['tmp_name'])) {
-                $css = @file_get_contents($_FILES['import']['tmp_name']);
+            $import = $this->uploads('import')[0] ?? null;
+            if ($import !== null && $import->received()) {
+                $css = @file_get_contents($import->path);
             }
             $css = trim(strip_tags($css));
 

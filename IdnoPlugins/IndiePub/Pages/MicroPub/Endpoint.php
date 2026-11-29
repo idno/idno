@@ -73,7 +73,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             // are we handling a media endpoint request?
             $action = $this->getInput('action');
             if (empty($action)) {
-                if (isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'multipart/form-data') == 0 && !empty($_FILES['file'])) {
+                if (isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'multipart/form-data') == 0 && !empty($this->uploads('file'))) {
                     $this->postMedia();
                     return;
                 }
@@ -94,7 +94,8 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
         function postMedia()
         {
-            $id = \Idno\Entities\File::createFromFile($_FILES['file']['tmp_name'], $_FILES['file']['name'], $_FILES['file']['type']);
+            $upload = $this->uploads('file')[0];
+            $id = \Idno\Entities\File::createFromFile($upload->path, $upload->name, $upload->type);
 
             if (!empty($id)) {
                 $local_photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
@@ -190,7 +191,8 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
                 if (!empty($photo_url)) {
                     if ($this->uploadFromUrl('photo', $photo_url)) {
-                        $id = \Idno\Entities\File::createFromFile($_FILES['photo']['tmp_name'], $_FILES['photo']['name'], $_FILES['photo']['type']);
+                        $upload = $this->uploads('photo')[0];
+                        $id = \Idno\Entities\File::createFromFile($upload->path, $upload->name, $upload->type);
                         $local_photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
                         //$htmlPhoto = '<p><img style="display: block; margin-left: auto; margin-right: auto;" src="' . $local_photo . '" alt="' . $place_name . '"  /></p>';
                     }
@@ -233,7 +235,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             if ($type == 'entry') {
                 $type = 'note';
 
-                if (!empty($_FILES['photo'])) {
+                if (!empty($this->uploads('photo'))) {
                     $type = 'photo';
                 } else if ($photo_url) {
                     $type      = 'photo';
@@ -247,15 +249,15 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     }
                 }
 
-                if (!empty($_FILES['video'])) {
+                if (!empty($this->uploads('video'))) {
                     $type = 'video';
                     // alias the file because IdnoPlugins/Media/Media.php expects "media"
-                    $_FILES['media'] = $_FILES['video'];
+                    $this->aliasUploads('video', 'media');
                 } else if ($video_url) {
                     $type      = 'video';
                     $success   = $this->uploadFromUrl('video', $video_url);
                     // alias the file because IdnoPlugins/Media/Media.php expects "media"
-                    $_FILES['media'] = $_FILES['video'];
+                    $this->aliasUploads('video', 'media');
                     if (!$success) {
                         \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this]);
                         $this->setResponse(500);
@@ -264,15 +266,15 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     }
                 }
 
-                if (!empty($_FILES['audio'])) {
+                if (!empty($this->uploads('audio'))) {
                     $type = 'audio';
                     // alias the file because IdnoPlugins/Media/Media.php expects "media"
-                        $_FILES['media'] = $_FILES['audio'];
+                    $this->aliasUploads('audio', 'media');
                 } else if ($audio_url) {
                     $type      = 'audio';
                     $success   = $this->uploadFromUrl('audio', $audio_url);
                     // alias the file because IdnoPlugins/Media/Media.php expects "media"
-                    $_FILES['media'] = $_FILES['audio'];
+                    $this->aliasUploads('audio', 'media');
                     if (!$success) {
                         \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this]);
                         $this->setResponse(500);
@@ -298,8 +300,9 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
             }
 
-            if (!empty($_FILES['photo'])) {
-                $id = \Idno\Entities\File::createFromFile($_FILES['photo']['tmp_name'], $_FILES['photo']['name'], $_FILES['photo']['type']);
+            if (!empty($this->uploads('photo'))) {
+                $upload = $this->uploads('photo')[0];
+                $id = \Idno\Entities\File::createFromFile($upload->path, $upload->name, $upload->type);
                 $photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
 
                 if (!empty($photo)) {
@@ -590,8 +593,8 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         /**
          * Micropub optionally allows uploading files from a
          * URL. This method downloads the file at a URL to a
-         * temporary location and puts it in the php $_FILES
-         * array.
+         * temporary location and attaches it to this request's
+         * uploads, where the entities read it.
          *
          * @param string $type "photo", "audio" or "video"
          * @param string $url  File URL
@@ -658,15 +661,20 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                         finfo_close($finfo);
                     }
 
-                    $_FILES[$type][] = [
-                        'tmp_name' => $tmpname,
-                        'name'     => $pathinfo['basename'],
-                        'size'     => filesize($tmpname),
-                        'type'     => $mimetype,
-                    ];
+                    $this->attachUpload($type, \Idno\Http\Page\Upload::serverFile($tmpname, $pathinfo['basename'], (string) $mimetype));
                 }
             }
             return $success;
+        }
+
+        /**
+         * Makes the files received (or fetched) under one field name the files of another.
+         */
+        private function aliasUploads(string $from, string $to): void
+        {
+            foreach ($this->uploads($from) as $upload) {
+                $this->attachUpload($to, $upload);
+            }
         }
 
         private function getJSONInput($name, $default = null)

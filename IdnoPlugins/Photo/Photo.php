@@ -142,32 +142,27 @@ namespace IdnoPlugins\Photo {
             }
 
             // Get photo
-            $files = \Idno\Core\Input::getFiles('photo');
-
-            if (!isset($files['name'])) {
-                $files = array_filter($files, function($var) {
-                    return !empty($var['tmp_name']); // Filter non-filled in elements
-                });
-            } else {
-                $files = [$files]; // Handle situations where we aren't given an array of photos
+            $uploads = \Idno\Core\Idno::site()->currentPage()->uploads('photo');
+            if (empty($uploads) && $new) {
+                $uploads = [new \Idno\Http\Page\Upload(\Idno\Http\Page\UploadState::Missing, error: UPLOAD_ERR_NO_FILE)];
             }
 
-            foreach ($files as $_file) {
+            foreach ($uploads as $_file) {
 
-                if (!empty($_file['tmp_name'])) {
+                if ($_file->received()) {
 
-                    if (\Idno\Entities\File::isImage($_file['tmp_name']) || \Idno\Entities\File::isSVG($_file['tmp_name'], $_file['name'])) {
+                    if (\Idno\Entities\File::isImage($_file->path) || \Idno\Entities\File::isSVG($_file->path, $_file->name)) {
 
-                        if (!\Idno\Entities\File::isFileFreeFromScriptTags($_file['tmp_name'], $_file['name'])) {
+                        if (!\Idno\Entities\File::isFileFreeFromScriptTags($_file->path, $_file->name)) {
                             \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Image seems to contain malicious code and cannot be uploaded.'));
                             return false;
                         }
 
                         // Extract exif data so we can rotate
-                        if (is_callable('exif_read_data') && $_file['type'] == 'image/jpeg') {
+                        if (is_callable('exif_read_data') && $_file->type == 'image/jpeg') {
                             try {
                                 if (function_exists('exif_read_data')) {
-                                    if ($exif = exif_read_data($_file['tmp_name'])) {
+                                    if ($exif = exif_read_data($_file->path)) {
                                         $this->exif = base64_encode(serialize($exif)); // Yes, this is rough, but exif contains binary data that cannot be saved as JSON
                                     }
                                 }
@@ -185,7 +180,7 @@ namespace IdnoPlugins\Photo {
                             }
                         }
 
-                        if ($photo = \Idno\Entities\File::createFromFile($_file['tmp_name'], $_file['name'], $_file['type'], true, true)) {
+                        if ($photo = \Idno\Entities\File::createFromFile($_file->path, $_file->name, $_file->type, true, true)) {
                             $this->attachFile($photo, true);
 
                             // Now get some smaller thumbnails, with the option to override sizes
@@ -193,10 +188,10 @@ namespace IdnoPlugins\Photo {
                             $eventdata = $sizes->data();
                             foreach ($eventdata['sizes'] as $label => $size) {
 
-                                $filename = $_file['name'];
+                                $filename = $_file->name;
 
-                                if ($_file['type'] != 'image/gif') {
-                                    if ($thumbnail = \Idno\Entities\File::createThumbnailFromFile($_file['tmp_name'], "{$filename}_{$label}", $size, false)) {
+                                if ($_file->type != 'image/gif') {
+                                    if ($thumbnail = \Idno\Entities\File::createThumbnailFromFile($_file->path, "{$filename}_{$label}", $size, false)) {
                                         // New style thumbnails
                                         $varname        =   "thumbs_{$label}";
                                         if (empty($this->$varname))
@@ -221,9 +216,7 @@ namespace IdnoPlugins\Photo {
 
                 } else {
 
-                    $errcode = null;
-                    if (!empty($_file['error']))
-                        $errcode = $_file['error'];
+                    $errcode = $_file->error !== UPLOAD_ERR_OK ? $_file->error : null;
 
                     $errmsg = \Idno\Files\FileSystem::getUploadErrorCodeMessage($errcode);
                     if (!empty($errcode) && !empty($errmsg)) {

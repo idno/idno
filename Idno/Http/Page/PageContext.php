@@ -133,40 +133,17 @@ final class PageContext
             return Upload::missing();
         }
 
-        $error = $file->getError();
-        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-            return new Upload(UploadState::TooLarge);
-        }
-        if ($error !== UPLOAD_ERR_OK || !$file->isValid()) {
-            return new Upload(UploadState::Failed);
-        }
-
-        $path = $file->getPathname();
-        $size = is_file($path) && is_readable($path) ? @filesize($path) : false;
-        if ($size === false) {
-            return new Upload(UploadState::Failed);
-        }
-
-        return new Upload(UploadState::Received, $path, self::cleanName($file->getClientOriginalName()), $size);
+        return Upload::fromUploadedFile($file);
     }
 
     /**
-     * What the client called its file, kept as a label: no control character (C0, C1, NUL), no line or paragraph separator, no
-     * direction override or isolate, only the part after the last `/` or `\`, nothing when that is empty or only dots or spaces, at
-     * most 255 bytes cut on a character boundary.
+     * Every file of a field, each with its own state: one file is a list of one, a list is each of its files, and nothing chosen is an empty list.
+     *
+     * @return list<Upload>
      */
-    private static function cleanName(string $name): string
+    public function files(string $name): array
     {
-        $name = mb_convert_encoding($name, 'UTF-8', 'UTF-8');
-        $name = preg_replace('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{2028}\x{2029}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $name) ?? '';
-        $parts = preg_split('#[/\\\\]#', $name) ?: [''];
-        $base = (string) end($parts);
-
-        if (trim($base, '. ') === '') {
-            return '';
-        }
-
-        return mb_strcut($base, 0, 255, 'UTF-8');
+        return $name === '' ? [] : Upload::listFrom($this->request->files->all()[$name] ?? null);
     }
 
     /**

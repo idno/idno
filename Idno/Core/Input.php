@@ -72,6 +72,8 @@ namespace Idno\Core {
          * Retrieve a formatted files array from input, if multiple files are found, this will be turned into
          * a sensible structure.
          *
+         * @deprecated Read files with `Idno::site()->currentPage()->uploads($name)`: it works on a page a controller serves and
+         *             gives each file its own state. Kept for third-party code, which still reads PHP's $_FILES here.
          * @param type $name
          */
         public static function getFiles($name)
