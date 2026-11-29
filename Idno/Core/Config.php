@@ -195,7 +195,7 @@ PATTERN;
             'path', 'url', 'host', 'feed', 'uploadpath', 'upload_tmp_dir',
             'session_path', 'session_hash_function', 'sessions_database', 'sessions_storage',
             'cookie_jar', 'proxy_string', 'proxy_type', 'disable_ssl_verify',
-            'antiplugins', 'alwaysplugins', 'bypass_fulltext_search',
+            'antiplugins', 'alwaysplugins', 'bypass_fulltext_search', 'external_plugin_path', 'directloadplugins',
         ];
 
         /**
