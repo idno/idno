@@ -6,7 +6,6 @@ import Alpine from 'alpinejs';
 import './modules/editor.js';
 import './modules/compose.js';
 import './modules/interactions.js';
-import './modules/media.js';
 import './modules/mentions.js';
 
 window.Alpine = Alpine;

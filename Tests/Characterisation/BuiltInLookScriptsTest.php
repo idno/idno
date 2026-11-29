@@ -90,6 +90,27 @@ namespace Tests\Characterisation {
             $this->assertStringNotContainsString('btn btn-primary', $media->body);
         }
 
+        /**
+         * Catches: choosing a photo showing no preview of it (the look once called a function only another look defined), a script that runs once for each of the ten file fields, or one that shares the form with the upload-limits message, which has to hide it again for a file that is too big.
+         * Not run in a browser: this holds what the page carries, not what a script does with a chosen file.
+         */
+        public function testThePhotoFormCarriesAPreviewForEachChosenPictureAndItsScriptOnce(): void
+        {
+            $cookie = $this->logIn($this->user());
+
+            $page = $this->site()->request('GET', 'photo/edit', ['Cookie' => $cookie]);
+            $this->assertSame(200, $page->status, substr($page->body, 0, 1500));
+            $this->assertSame(10, preg_match_all('~<img id="[^"]*_img" alt="" class="preview" hidden />~', $page->body), 'a hidden preview with no inline style beside each file field');
+            $this->assertStringContainsString('if (window.idnoImagePreview) {', $page->body, 'drawn with each field, and run once: a field a script adds later still gets it');
+            $this->assertStringContainsString('idno-upload-limits" data-upload-limits', $page->body, 'beside the limits message');
+            $this->assertNoJquery($page->body);
+            $this->assertStringNotContainsString('activateImagePreview', $page->body);
+            $this->assertStringContainsString('URL.createObjectURL(file)', $page->body);
+            $this->assertStringContainsString("preview.alt = file.name", $page->body, 'the name is a property, never markup');
+            $this->assertStringContainsString("file.type.indexOf('image/') !== 0", $page->body, 'only pictures are shown');
+            $this->assertStringContainsString('URL.revokeObjectURL', $page->body, 'the picture chosen before is let go of');
+        }
+
         public function testTheMediaEditFormShowsTheChosenFileWithoutJquery(): void
         {
             $cookie = $this->logIn($this->user());

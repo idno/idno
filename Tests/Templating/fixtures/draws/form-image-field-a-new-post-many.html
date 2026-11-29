@@ -2,7 +2,7 @@
 <div class="photo-preview-existing">
 </div>
 <div class="photo-preview" id="mine_preview">
-<img id="mine_img" src="" class="preview" style="display:none; width: 400px;" />
+<img id="mine_img" alt="" class="preview" hidden />
 </div>
 <p>
 <label class="idno-btn idno-btn-ghost" for="mine" style="width:100%;justify-content:center;cursor:pointer">
@@ -17,3 +17,46 @@ type="file" name="photo[]" id="mine" accept="image/jpeg,image/png,image/gif,imag
 </label>
 </p>
 </div>
+<script>
+    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
+    (function () {
+        if (window.idnoImagePreview) {
+            return;
+        }
+        window.idnoImagePreview = true;
+
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file') {
+                return;
+            }
+            var holder = input.closest('.image-file-input');
+            var preview = holder ? holder.querySelector('img.preview') : null;
+            if (!preview) {
+                return;
+            }
+            // The picture chosen before is let go of
+            if (preview.dataset.objectUrl) {
+                URL.revokeObjectURL(preview.dataset.objectUrl);
+                delete preview.dataset.objectUrl;
+            }
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            preview.alt = '';
+            var file = input.files && input.files[0];
+            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
+            if (!file || file.type.indexOf('image/') !== 0) {
+                return;
+            }
+            var url = URL.createObjectURL(file);
+            preview.dataset.objectUrl = url;
+            preview.src = url;
+            preview.alt = file.name;
+            preview.hidden = false;
+            var label = holder.querySelector('.photo-filename');
+            if (label && label.getAttribute('data-nexttext')) {
+                label.textContent = label.getAttribute('data-nexttext');
+            }
+        });
+    })();
+</script>

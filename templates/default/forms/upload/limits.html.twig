@@ -70,13 +70,7 @@
                 if (max && files[i].size > max) {
                     say(input.form, limits.getAttribute('data-message-file').replace('{name}', function () { return files[i].name; }).replace('{size}', function () { return size(files[i].size); }));
                     input.value = '';
-                    var holder = input.closest('.image-file-input');
-                    var preview = holder ? holder.querySelector('img.preview') : null;
-                    if (preview) {
-                        preview.style.display = 'none';
-                        preview.removeAttribute('src');
-                    }
-                    // The event goes on, so that whatever shows the chosen file sees there is none now
+                    // The event goes on, so that whatever shows the chosen file (the picture preview) sees there is none now
                     return;
                 }
             }
