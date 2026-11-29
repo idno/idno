@@ -25,7 +25,7 @@ IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql   # the same, on MariaD
 
 The Composer scripts that run PHPUnit or the rig (`test`, `test:unit`, `test:up`, `test:up:mysql`, `test:down`) have no time limit (`Composer\Config::disableProcessTimeout`): the whole suite on MySQL takes longer than Composer's default of 300 seconds.
 
-How long it takes, roughly, on a laptop: `composer test:unit` a few seconds; `composer test` about twenty minutes on SQLite and about half an hour on MySQL or MariaDB (the characterisation, acceptance and upgrade tests run web servers of their own, and the upgrade tests build private 1.x databases); `composer test:up:mysql` from nothing ten to thirty seconds, most of it waiting for the database server to start (longer the first time, while Docker downloads the image).
+How long it takes, roughly, on a laptop: `composer test:unit` a few seconds; `composer test` about thirty-five minutes on SQLite and about an hour on MySQL or MariaDB (the characterisation, acceptance and upgrade tests run web servers of their own, and the upgrade tests build private 1.x databases); `composer test:up:mysql` from nothing ten to thirty seconds, most of it waiting for the database server to start (longer the first time, while Docker downloads the image).
 
 A test never compares two separately generated timestamps for equality (a time the code under test made against `time()` or `date()` in the test, or two times made at two moments): it asserts against a stored value, an injected clock, or a range.
 
