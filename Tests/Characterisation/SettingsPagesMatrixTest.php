@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Characterisation;
 
+use Tests\Support\AnswerMatrix;
 use Tests\Support\PrivateSiteTestCase;
 use Tests\Support\RecordedAnswers;
-use Tests\Templating\PageNormaliser;
 
 /**
  * What every `/account` and `/admin` address (and the user search) answers to every kind of caller, in every form: one line a cell in
@@ -58,6 +58,7 @@ use Tests\Templating\PageNormaliser;
 final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 {
     use RecordedAnswers;
+    use AnswerMatrix;
 
     protected const SHARED_SITE = true;
 
@@ -99,9 +100,6 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      *
      * @var array<string, array{0: string, 1: array<string, string>}>
      */
-    /** What a CHANGED entry writes for a field the answer no longer has. */
-    private const NONE = '(none)';
-
     public const CHANGED = [
         'post /search/users/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
         'post /search/users/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
@@ -331,8 +329,6 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /** The pages a visitor of a site open to everybody may load: the three of the registration and the password reset are not this matrix's. */
     private const NOT_HERE = ['/account/register/?', '/account/password/?', '/account/password/reset/?'];
 
-    private const FIELDS = ['status', 'type', 'location', 'shell', 'title', 'main', 'keys', 'token', 'cache-control', 'pragma', 'expires', 'vary', 'x-robots-tag', 'x-content-type-options', 'referrer-policy', 'access-control-allow-origin', 'other'];
-
     /** @var array<string, array<string, string>> the session cookies by test class and handle */
     private static array $cookies = [];
 
@@ -342,11 +338,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /** @var array<string, string> the message the site adds when a POST has no valid form token, by test class: read from a page known to refuse one */
     private static array $refusals = [];
 
-    /** @var array<string, true> the mask patterns that changed some cell's content in this run */
-    private array $maskUsed = [];
-
-    /** @var list<string> the seeded secrets found in a response */
-    private array $leaks = [];
+    /** The address of the second server, which serves the same site as a private one. */
+    private string $privateUrl = '';
 
     protected function siteEnvironment(): array
     {
@@ -405,29 +398,13 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         // the message the site adds for a POST with no form token, as it makes it: from a page known to refuse one (the account settings), so the cells
         // compare with what the site says and no wording is kept here
         $this->site()->request('POST', 'account/settings/', ['Cookie' => self::$cookies[$class]['bob']], '');
-        $refusal = $this->messagesAfter(self::$cookies[$class]['bob']);
+        $refusal = $this->matrixMessagesAfter(self::$cookies[$class]['bob'], $this->site());
         $this->assertCount(1, $refusal, 'a POST with no form token leaves one message in the session');
         self::$refusals[$class] = $refusal[0];
         // what a page writes the first time it is loaded (the time of a sweep) is written now, so that no cell writes
         foreach ($this->routes() as $path) {
             $this->site()->request('GET', $path, ['Cookie' => self::$cookies[$class]['ada']]);
         }
-    }
-
-    /**
-     * The messages waiting in a session, read (and so used up) by a request for the home page as JSON, which prints them.
-     *
-     * @return list<string>
-     */
-    private function messagesAfter(string $cookie, ?SiteClient $client = null): array
-    {
-        $page = ($client ?? $this->site())->request('GET', '/?_t=json', ['Cookie' => $cookie]);
-        $messages = [];
-        foreach ((json_decode($page->body, true)['messages'] ?? []) as $message) {
-            $messages[] = is_array($message) ? (string) ($message['message'] ?? '') : (string) $message;
-        }
-
-        return $messages;
     }
 
     public static function tearDownAfterClass(): void
@@ -459,31 +436,32 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     }
 
     /**
-     * The cells: `[site, form, path, caller]`.
+     * The cells: each with its `key`, `site` (`open` or `private`), `form`, `path` and `caller`.
      *
-     * @return list<array{0: string, 1: string, 2: string, 3: string}>
+     * @return list<array<string, string>>
      */
-    private function cells(): array
+    protected function matrixCells(): array
     {
         $cells = [];
+        $cell = static fn (string $site, string $form, string $path, string $caller): array => ['key' => self::keyOf($site, $form, $path, $caller), 'site' => $site, 'form' => $form, 'path' => $path, 'caller' => $caller];
         foreach ($this->routes() as $path) {
             foreach (['visitor', 'member', 'admin', 'member-signed', 'admin-signed'] as $caller) {
                 foreach (['get', 'json', 'jsonp', 'xhr', 'post', 'put'] as $form) {
-                    $cells[] = ['open', $form, $path, $caller];
+                    $cells[] = $cell('open', $form, $path, $caller);
                 }
             }
-            $cells[] = ['open', 'host', $path, 'visitor'];
+            $cells[] = $cell('open', 'host', $path, 'visitor');
         }
         foreach ($this->routes() as $path) {
             foreach (['get', 'json', 'jsonp', 'xhr', 'post', 'put'] as $form) {
-                $cells[] = ['private', $form, $path, 'visitor'];
+                $cells[] = $cell('private', $form, $path, 'visitor');
             }
-            $cells[] = ['private', 'host', $path, 'visitor'];
+            $cells[] = $cell('private', 'host', $path, 'visitor');
             foreach (['member', 'admin', 'member-signed', 'admin-signed'] as $caller) {
-                $cells[] = ['private', 'get', $path, $caller];
+                $cells[] = $cell('private', 'get', $path, $caller);
             }
             foreach (['member', 'member-signed'] as $caller) {
-                $cells[] = ['private', 'post', $path, $caller];
+                $cells[] = $cell('private', 'post', $path, $caller);
             }
         }
 
@@ -501,212 +479,44 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      */
     public function testEveryCallerGetsTheAnswerItGotBefore(): void
     {
-        $mode = static::captureMode();
-        if ($mode !== 'compare' && static::ciRefusesCapture()) {
-            $this->fail('IDNO_TEST_CAPTURE_GOLDENS is refused when CI is set: a recording is captured by a person, on purpose.');
-        }
-        if ($mode !== 'compare' && is_dir(self::scratchDirectory())) {
-            array_map('unlink', glob(self::scratchDirectory() . '/*') ?: []);
-        }
-        $private = $this->startExtraServer(['IDNO_WALLED_GARDEN' => '1']);
-        $cells = $this->cells();
-        $this->assertSame([], $this->unusedEntries($cells), 'every entry of CHANGED, ENVIRONMENT, MASKS and GOLDEN must be used by a cell');
-        $passes = $mode === 'verify' ? 2 : 1;
-        $runs = [];
-        $kept = [];
-        $contents = [];
-        for ($pass = 0; $pass < $passes; $pass++) {
-            $runs[$pass] = [];
-            foreach ($cells as [$site, $form, $path, $caller]) {
-                $key = self::keyOf($site, $form, $path, $caller);
-                $answer = $this->answerOf($site === 'private' ? new HttpSiteClient($private) : $this->site(), $site === 'private' ? $private : $this->baseUrl(), $key, $form, $path, $caller);
-                $runs[$pass][$key] = $answer['line'];
-                $kept[$key] = $answer;
-                $contents[$pass][$key] = $answer['content'];
-            }
-        }
-        $this->assertSame([], array_keys($this->leaks), 'an answer holds a seeded secret');
-        $unusedMasks = array_diff(array_unique(array_map(static fn (array $mask): string => $mask[0], array_merge(...array_values(self::MASKS)))), array_keys($this->maskUsed));
-        $this->assertSame([], array_values($unusedMasks), 'a mask matched nothing in any cell: the page changed, or the pattern is wrong');
-        $fields = $runs[0];
-        $differences = [];
-        if ($passes === 2) {
-            foreach ($runs[0] as $key => $line) {
-                if ($runs[1][$key] !== $line) {
-                    $differences[] = $key . ":\n  " . $line . "\n  " . $runs[1][$key];
-                    $this->writeScratchFile($key . '.pass-1', $contents[0][$key]);
-                    $this->writeScratchFile($key . '.pass-2', $contents[1][$key]);
-                }
-            }
-        }
-        if ($mode !== 'compare') {
-            if ($differences !== []) {
-                $this->fail('IDNO_TEST_CAPTURE_GOLDENS=' . $mode . ': nothing was written; these cells are not the same twice (a defect of the seeding, never listed in ENVIRONMENT):' . "\n" . implode("\n", $differences));
-            }
-            $text = "# What every account and admin address answers to every kind of caller, recorded from the pages as they are: see SettingsPagesMatrixTest.\n" . implode("\n", array_map(static fn (string $key, string $line): string => $key . ': ' . $line, array_keys($fields), $fields)) . "\n";
-            $this->refuseSecrets($text);
-            file_put_contents(self::fixture(), $text);
-            $this->writeScratch($kept);
-            $this->fail('IDNO_TEST_CAPTURE_GOLDENS=' . $mode . ': ' . count($fields) . ' cells were WRITTEN to ' . self::fixture() . ', not compared, so this run proves nothing. Review git diff, then run again without it.');
-        }
-        $this->assertSame([], $this->differencesFromTheRecording($fields));
+        $this->privateUrl = $this->startExtraServer(['IDNO_WALLED_GARDEN' => '1']);
+        $this->runAnswerMatrix();
     }
 
-    /**
-     * The entries of CHANGED, ENVIRONMENT, MASKS and GOLDEN that no cell uses.
-     *
-     * @param list<array{0: string, 1: string, 2: string, 3: string}> $cells
-     *
-     * @return list<string>
-     */
-    private function unusedEntries(array $cells): array
+    /** @return list<string> the GOLDEN paths that are no route */
+    protected function matrixUnusedOwnEntries(): array
     {
-        $keys = array_map(static fn (array $cell): string => self::keyOf(...$cell), $cells);
-        $unused = [];
-        foreach ([['CHANGED', self::CHANGED], ['ENVIRONMENT', self::ENVIRONMENT], ['MASKS', self::MASKS]] as [$name, $entries]) {
-            foreach (array_keys($entries) as $glob) {
-                // every alternative of a `{a,b}` must match a cell: a misspelt one would be dead while its siblings matched
-                foreach (self::expandBraces($glob) as $alternative) {
-                    if (array_filter($keys, static fn (string $key): bool => self::globMatchesOne($alternative, $key)) === []) {
-                        $unused[] = $name . ': ' . $glob . ($alternative === $glob ? '' : ' (' . $alternative . ')');
-                    }
-                }
-            }
-        }
-        foreach (array_diff(self::GOLDEN, $this->routes()) as $path) {
-            $unused[] = 'GOLDEN: ' . $path;
-        }
-
-        return $unused;
+        return array_map(static fn (string $path): string => 'GOLDEN: ' . $path, array_values(array_diff(self::GOLDEN, $this->routes())));
     }
 
-    /**
-     * What the recording says and the answers differ in: the cells that changed, the cells that are new and the recorded cells no route makes any more.
-     *
-     * @param array<string, string> $answers
-     *
-     * @return list<string>
-     */
-    private function differencesFromTheRecording(array $answers): array
-    {
-        $this->assertFileExists(self::fixture(), 'there is no recording: capture it with IDNO_TEST_CAPTURE_GOLDENS=verify on the code that answers today');
-        $recorded = [];
-        foreach (file(self::fixture(), FILE_IGNORE_NEW_LINES) ?: [] as $row) {
-            if ($row === '' || $row[0] === '#') {
-                continue;
-            }
-            [$key, $line] = explode(': ', $row, 2);
-            $recorded[$key] = $line;
-        }
-        $differences = [];
-        foreach ($answers as $key => $line) {
-            $changed = $this->changedFor($key);
-            if (!isset($recorded[$key])) {
-                $differences[] = $key . ': has no recording; answered ' . $line;
-            } elseif ($changed !== null) {
-                $now = self::parse($line);
-                $was = self::parse($recorded[$key]);
-                foreach (array_keys($changed[1]) as $field) {
-                    if (!array_key_exists($field, $now) && !array_key_exists($field, $was)) {
-                        $differences[] = $key . ': is listed in CHANGED with ' . $field . ', which neither the recording nor the answer has';
-                    }
-                }
-                foreach (array_unique([...array_keys($now), ...array_keys($was)]) as $field) {
-                    if (array_key_exists($field, $changed[1])) {
-                        if (($now[$field] ?? self::NONE) !== $changed[1][$field]) {
-                            $differences[] = $key . ': is listed in CHANGED (' . $changed[0] . ') and must have ' . $field . '=' . $changed[1][$field] . ', has ' . ($now[$field] ?? '(none)');
-                        }
-                    } elseif (($now[$field] ?? null) !== ($was[$field] ?? null)) {
-                        $differences[] = $key . ': is listed in CHANGED, which does not list ' . $field . ', recorded ' . $field . '=' . ($was[$field] ?? '(none)') . ', answered ' . ($now[$field] ?? '(none)');
-                    }
-                }
-            } elseif ($recorded[$key] !== $line) {
-                $differences[] = $key . ":\n  recorded " . $recorded[$key] . "\n  answered " . $line;
-            }
-        }
-        foreach (array_diff_key($recorded, $answers) as $key => $line) {
-            $differences[] = $key . ': is recorded and no route makes the cell any more (delete the line with the route\'s key)';
-        }
-
-        return $differences;
-    }
-
-    /** @return array{0: string, 1: array<string, string>}|null */
-    private function changedFor(string $key): ?array
-    {
-        foreach (self::CHANGED as $glob => $change) {
-            if (self::globMatches($glob, $key)) {
-                return $change;
-            }
-        }
-
-        return null;
-    }
-
-    /** Whether a glob matches a key: `*` within a segment, `**` anything, `?` one character but a `/`. */
-    private static function globMatches(string $glob, string $key): bool
-    {
-        foreach (self::expandBraces($glob) as $alternative) {
-            if (self::globMatchesOne($alternative, $key)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /** @return list<string> the glob with each `{a,b}` replaced by each of its texts in turn */
-    private static function expandBraces(string $glob): array
-    {
-        if (preg_match('/\{([^{}]*)\}/', $glob, $found, PREG_OFFSET_CAPTURE) !== 1) {
-            return [$glob];
-        }
-        $expanded = [];
-        foreach (explode(',', $found[1][0]) as $text) {
-            $expanded = [...$expanded, ...self::expandBraces(substr($glob, 0, $found[0][1]) . $text . substr($glob, $found[0][1] + strlen($found[0][0])))];
-        }
-
-        return $expanded;
-    }
-
-    private static function globMatchesOne(string $glob, string $key): bool
-    {
-        $pattern = preg_replace_callback('/\*\*|\*|\?|[^*?]+/', static fn (array $m): string => match ($m[0]) {
-            '**' => '.*',
-            '*' => '[^/]*',
-            '?' => '[^/]',
-            default => preg_quote($m[0], '~'),
-        }, $glob);
-
-        return preg_match('~^' . $pattern . '$~s', $key) === 1;
-    }
-
-    private static function environmentFor(string $key): bool
-    {
-        foreach (array_keys(self::ENVIRONMENT) as $glob) {
-            if (self::globMatches($glob, $key)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /** @return array<string, string> */
-    private static function parse(string $line): array
-    {
-        $fields = [];
-        foreach (preg_split('/ (?=(?:' . implode('|', array_map('preg_quote', self::FIELDS)) . ')=)/', $line) ?: [] as $part) {
-            [$name, $value] = explode('=', $part, 2) + [1 => ''];
-            $fields[$name] = $value;
-        }
-
-        return $fields;
-    }
-
-    private static function fixture(): string
+    protected static function matrixFixture(): string
     {
         return __DIR__ . '/fixtures/settings-pages-matrix.txt';
+    }
+
+    protected static function matrixHeading(): string
+    {
+        return '# What every account and admin address answers to every kind of caller, recorded from the pages as they are: see SettingsPagesMatrixTest.';
+    }
+
+    protected static function matrixScratchPrefix(): string
+    {
+        return 'idno-matrix-';
+    }
+
+    protected function matrixSecrets(): array
+    {
+        return [self::ADA_KEY, self::BOB_KEY, self::PASSWORD, ...array_map(static fn (string $cookie): string => substr($cookie, (int) strpos($cookie, '=') + 1), array_values(self::$cookies[static::class] ?? []))];
+    }
+
+    protected function matrixSecretMasks(): array
+    {
+        return ['{ada-key}' => self::ADA_KEY, '{bob-key}' => self::BOB_KEY];
+    }
+
+    protected function matrixKnownAddresses(): array
+    {
+        return ['ada@example.com', 'bob@example.com'];
     }
 
     /**
@@ -714,8 +524,12 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      *
      * @return array{line: string, content: string, secret: bool, defect: string}
      */
-    private function answerOf(SiteClient $client, string $base, string $key, string $form, string $path, string $caller): array
+    protected function matrixAnswer(array $cell): array
     {
+        ['key' => $key, 'form' => $form, 'path' => $path, 'caller' => $caller] = $cell;
+        $private = $cell['site'] === 'private';
+        $client = $private ? new HttpSiteClient($this->privateUrl) : $this->site();
+        $base = $private ? $this->privateUrl : $this->baseUrl();
         $handle = str_starts_with($caller, 'admin') ? 'ada' : 'bob';
         $headers = [];
         $query = '';
@@ -739,156 +553,21 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
             default => 'GET',
         };
         $response = $client->request($method, $path . $query, $headers, $method === 'GET' ? null : '');
-        foreach ($this->leaksIn($response, $caller) as $what) {
-            $this->leaks[$key . ': ' . $what] = $what;
-        }
+        $this->matrixNoteLeaks($key, $this->leaksIn($response, $caller));
         $token = null;
         if (in_array($form, ['post', 'put'], true)) {
             // A POST with no form token is refused by the site, which leaves its message in the session. A page that ACCEPTED the POST and then sent the same
             // redirect would leave none, so the session is read afterwards (the read uses the message up, so the next cell does not depend on this one).
             $cookie = $headers['Cookie'] ?? self::sessionCookieOrNull($response);
-            $messages = $cookie === null ? [] : $this->messagesAfter($cookie, $client);
+            $messages = $cookie === null ? [] : $this->matrixMessagesAfter($cookie, $client);
             if ($form === 'post') {
                 $token = str_ends_with($caller, '-signed') ? 'signed' : ($messages === [] ? 'none' : (in_array(self::$refusals[static::class], $messages, true) ? 'refused' : 'other'));
             }
         }
 
-        return $this->describe($response, $base, $key, $caller, $form, $path, $token);
-    }
+        $golden = $caller === 'admin' && $form === 'get' && in_array($path, self::GOLDEN, true) && !$private;
 
-    /**
-     * The text of an answer as it is hashed: the site's address, ids and tokens normalised, the seeded keys masked (each by its own marker), the time
-     * zone select reduced to its selected zone.
-     */
-    private function normalised(string $text, string $base, bool $html, bool &$secret): string
-    {
-        $text = PageNormaliser::normalise($text, $base, $html);
-        foreach (['{ada-key}' => self::ADA_KEY, '{bob-key}' => self::BOB_KEY] as $mask => $apiKey) {
-            if (str_contains($text, $apiKey)) {
-                $secret = true;
-                $text = str_replace($apiKey, $mask, $text);
-            }
-        }
-
-        // the ids a link's form is given by uniqid() (`f` and 13 hex digits), also where the markup is a JSON string (`data-form-id=\"f...\"`, which
-        // PageNormaliser does not read): numbered by first appearance
-        if (preg_match_all('/\bdata-form-id=\\\\?"(f[0-9a-f]{13})/', $text, $found) > 0) {
-            $numbers = [];
-            foreach ($found[1] as $id) {
-                $numbers[$id] ??= '{form-' . (count($numbers) + 1) . '}';
-            }
-            $text = strtr($text, $numbers);
-        }
-
-        // the form token and its time, also where the markup is a JSON string (`name=\"__bTk\" value=\"...\"`)
-        $text = preg_replace('/(name=\\\\?"__bTs\\\\?" value=\\\\?")\d{9,12}/', '$1{token-time}', $text) ?? $text;
-        $text = preg_replace('/(name=\\\\?"__bTk\\\\?" value=\\\\?")[0-9a-f]{64}/', '$1{token}', $text) ?? $text;
-
-        // a time zone select: its labels move with the date and its list with the PHP build, so only the zone it has selected is kept
-        return preg_replace_callback('~<select\b[^>]*\bname="timezone"[^>]*>.*?</select>~is', static function (array $m): string {
-            $selected = preg_match('~<option\b[^>]*\bvalue="([^"]*)"[^>]*\bselected\b~i', $m[0], $found) === 1 ? $found[1] : '';
-
-            return '<select name="timezone">{the time zones, selected: ' . $selected . '}</select>';
-        }, $text) ?? $text;
-    }
-
-    /**
-     * @return array{line: string, content: string, secret: bool, defect: string}
-     */
-    private function describe(SiteResponse $r, string $base, string $key, string $caller, string $form, string $path, ?string $token): array
-    {
-        $type = (string) ($r->lines('content-type')[0] ?? '');
-        $html = str_contains(strtolower($type), 'text/html');
-        $json = str_contains(strtolower($type), 'json') && !str_contains(strtolower($type), 'javascript');
-        $secret = false;
-        $body = $this->normalised($r->body, $base, $html, $secret);
-        $content = $body;
-        $shell = 'none';
-        $title = '-';
-        $keys = null;
-        $hasMain = false;
-        if ($html) {
-            if (preg_match('/<title\b[^>]*>(.*?)<\/title>/is', $body, $found) === 1) {
-                $title = trim(preg_replace('/\s+/', ' ', html_entity_decode($found[1], ENT_QUOTES)) ?? '');
-            }
-            if (preg_match('/<body\b[^>]*\bclass="\s*([^"\s]*)/i', $body, $found) === 1) {
-                $shell = $found[1] === '' ? 'none' : $found[1];
-            }
-            if (preg_match('/<main\b.*?<\/main>/is', $body, $found) === 1) {
-                $hasMain = true;
-                $content = $found[0];
-                if (preg_match('/<p class="p-summary">([^<]*)<\/p>/', $content, $found) === 1) {
-                    // the page of an exception holds the server's paths and a trace, which differ with every site: only the exception's message is kept
-                    $content = '[the page of an exception: ' . preg_replace('/ in \S+:\d+$/', '', html_entity_decode($found[1], ENT_QUOTES)) . ']';
-                }
-            }
-        } elseif ($json) {
-            $shell = 'json';
-            $decoded = json_decode($r->body, true);
-            if (is_array($decoded)) {
-                $names = array_map('strval', array_keys($decoded));
-                sort($names);
-                $keys = $names === [] ? '-' : implode(',', $names);
-            }
-        } elseif (str_contains(strtolower($type), 'javascript')) {
-            $shell = 'jsonp';
-        }
-        foreach (self::MASKS as $glob => $masks) {
-            if (self::globMatches($glob, $key)) {
-                foreach ($masks as [$pattern, $replacement]) {
-                    $masked = preg_replace($pattern, $replacement, $content) ?? $content;
-                    if ($masked !== $content) {
-                        $this->maskUsed[$pattern] = true;
-                    }
-                    $content = $masked;
-                }
-            }
-        }
-        if (trim($content) === '') {
-            $mainField = '-';
-        } elseif (self::environmentFor($key)) {
-            $mainField = 'env';
-        } elseif ($html && $caller === 'admin' && $form === 'get' && in_array($path, self::GOLDEN, true) && !str_ends_with($key, '@private')) {
-            $mainField = 'golden';
-        } else {
-            $mainField = ($hasMain ? '' : 'body:') . substr(hash('sha256', $content), 0, 16);
-        }
-        $values = [];
-        foreach ($r->lines as $line) {
-            [$name, $value] = explode(':', $line, 2);
-            $values[strtolower(trim($name))][] = trim($value);
-        }
-        $date = isset($values['date'][0]) ? strtotime($values['date'][0]) : false;
-        $get = static function (string $name) use ($values, $date, $base): string {
-            if (!isset($values[$name])) {
-                return '-';
-            }
-            $out = [];
-            foreach ($values[$name] as $value) {
-                if ($name === 'expires' && ($at = strtotime($value)) !== false) {
-                    $value = $at < 946684800 ? '<past>' : '<future: ' . ($date === false ? '?' : (int) round(($at - $date) / 86400)) . ' days>';
-                }
-                $out[] = PageNormaliser::normalise($value, $base);
-            }
-
-            return implode(' | ', $out);
-        };
-        $location = '-';
-        if (isset($values['location'])) {
-            // the site's address is replaced, and a `fwd` address (base64, the page to go to) is decoded and so replaced; the rest of the query is kept as sent
-            $location = PageNormaliser::normalise($values['location'][0], $base);
-            $location = (string) preg_replace_callback('/(\bfwd=)([A-Za-z0-9_,%-]+)/', static fn (array $m): string => $m[1] . '<' . PageNormaliser::normalise(\Idno\Core\Webservice::base64UrlDecode(urldecode($m[2])), $base) . '>', $location);
-        }
-        $listed = ['content-type', 'location', 'cache-control', 'pragma', 'expires', 'vary', 'x-robots-tag', 'x-content-type-options', 'referrer-policy', 'access-control-allow-origin',
-            'date', 'set-cookie', 'x-idno-build-fingerprint', 'connection', 'keep-alive', 'host', 'content-length', 'transfer-encoding', 'x-powered-by'];
-        $other = array_values(array_diff(array_keys($values), $listed));
-        sort($other);
-        $line = 'status=' . $r->status . ' type=' . ($type === '' ? '-' : PageNormaliser::normalise($type, $base)) . ' location=' . $location . ' shell=' . $shell . ' title=' . $title
-            . ' main=' . $mainField . ($keys === null ? '' : ' keys=' . $keys) . ($token === null ? '' : ' token=' . $token) . ' cache-control=' . $get('cache-control') . ' pragma=' . $get('pragma') . ' expires=' . $get('expires') . ' vary=' . $get('vary')
-            . ' x-robots-tag=' . $get('x-robots-tag') . ' x-content-type-options=' . $get('x-content-type-options') . ' referrer-policy=' . $get('referrer-policy')
-            . ' access-control-allow-origin=' . $get('access-control-allow-origin') . ' other=' . ($other === [] ? '-' : implode(',', $other));
-
-        return ['line' => $line, 'content' => $content, 'secret' => $secret, 'defect' => self::defectIn($r)];
+        return $this->matrixDescribe($response, $base, $key, $token, $golden);
     }
 
     /**
@@ -916,93 +595,5 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         }
 
         return $found;
-    }
-
-    /** What looks like a defect in an answer, looked for in the body as sent: reported by a capture, never asserted. */
-    private static function defectIn(SiteResponse $r): string
-    {
-        $found = [];
-        if ($r->status >= 500 && $r->status !== 501) {
-            $found[] = 'status ' . $r->status . ': ' . self::excerpt($r->body, '/<p class="p-summary">([^<]*)<\/p>|"message":\s*"([^"]*)"/');
-        }
-        $patterns = [
-            'a PHP message' => '/(?:<b>)?(?:Warning|Notice|Deprecated|Fatal error|Parse error)(?:<\/b>)?:\s(?!Access credentials were sent over a non-secured connection)[^\n<]{0,120}/',
-            'a stack trace' => '/Stack trace|(?:^|\n)#0 /',
-            'a filesystem path' => '~(?<![A-Za-z0-9:/.])/(?:Users|home|var|tmp|private|srv|opt|etc)/[A-Za-z0-9_.-]+~',
-            'a password hash' => '/\$2y\$\d\d\$[A-Za-z0-9.\/]{20,}/',
-            'a 64-digit hex run' => '/(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/i',
-        ];
-        // the session's own form token is in every form, and is no finding
-        $scanned = preg_replace('/(name=\\\\?"__bTk\\\\?" value=\\\\?")[0-9a-f]{64}/', '$1{token}', $r->body) ?? $r->body;
-        foreach ($patterns as $what => $pattern) {
-            if (preg_match($pattern, $scanned, $m) === 1) {
-                $found[] = $what . ': ' . substr(trim($m[0]), 0, 100);
-            }
-        }
-        if (preg_match_all('/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/', $r->body, $m) > 0) {
-            $others = array_diff(array_unique($m[0]), ['ada@example.com', 'bob@example.com']);
-            if ($others !== []) {
-                $found[] = 'an address outside the two seeded: ' . implode(', ', array_slice($others, 0, 3));
-            }
-        }
-
-        return implode('; ', $found);
-    }
-
-    private static function excerpt(string $body, string $pattern): string
-    {
-        if (preg_match($pattern, $body, $found) === 1) {
-            return trim(html_entity_decode(implode(' ', array_slice($found, 1))));
-        }
-
-        return substr(trim(strip_tags($body)), 0, 120);
-    }
-
-    private function refuseSecrets(string $text): void
-    {
-        $this->assertSame(0, preg_match('/(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/i', $text), 'The matrix holds a 64-digit hex value: a secret. It is not written.');
-        foreach ([self::ADA_KEY, self::BOB_KEY, self::PASSWORD, ...array_map(static fn (string $cookie): string => substr($cookie, (int) strpos($cookie, '=') + 1), array_values(self::$cookies[static::class] ?? []))] as $secret) {
-            $this->assertStringNotContainsString($secret, $text, 'The matrix holds a secret. It is not written.');
-        }
-    }
-
-    /**
-     * Empties the scratch directory and fills it with the normalised content of each cell and the defect list.
-     *
-     * @param array<string, array{line: string, content: string, secret: bool, defect: string}> $kept
-     */
-    private static function scratchDirectory(): string
-    {
-        return sys_get_temp_dir() . '/idno-matrix-' . substr(hash('sha256', (string) realpath(dirname(__DIR__, 2))), 0, 12);
-    }
-
-    private function writeScratchFile(string $name, string $content): void
-    {
-        $directory = self::scratchDirectory();
-        is_dir($directory) || mkdir($directory, 0700, true);
-        file_put_contents($directory . '/' . preg_replace('/[^A-Za-z0-9._@-]+/', '_', $name) . '.txt', $content);
-    }
-
-    private function writeScratch(array $kept): void
-    {
-        $directory = self::scratchDirectory();
-        if (is_dir($directory)) {
-            array_map('unlink', glob($directory . '/*') ?: []);
-        } else {
-            mkdir($directory, 0700, true);
-        }
-        $defects = [];
-        $secrets = [];
-        foreach ($kept as $key => $answer) {
-            file_put_contents($directory . '/' . preg_replace('/[^A-Za-z0-9._@-]+/', '_', $key) . '.txt', $answer['content']);
-            if ($answer['defect'] !== '') {
-                $defects[] = $key . ': ' . $answer['defect'];
-            }
-            if ($answer['secret']) {
-                $secrets[] = $key;
-            }
-        }
-        file_put_contents($directory . '/secrets.txt', implode("\n", $secrets) . "\n");
-        file_put_contents($directory . '/defects.txt', implode("\n", $defects) . "\n");
     }
 }
