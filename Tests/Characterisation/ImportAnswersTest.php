@@ -145,7 +145,7 @@ final class ImportAnswersTest extends PermalinkSiteCase
 
     private function next(string $case): SiteResponse
     {
-        return $this->record($case . '-next', 'GET', '/admin/import/', [], 'admin');
+        return $this->record($case, 'GET', '/admin/import/', [], 'admin');
     }
 
     private function scenario(): void
@@ -155,19 +155,19 @@ final class ImportAnswersTest extends PermalinkSiteCase
 
         // refused before anything is stored: no source, no file
         $this->upload('upload-no-type', null, 'import', 'export.xml', self::WORDPRESS);
-        $this->next('upload-no-type');
+        $this->next('upload-no-type-next');
         $this->upload('upload-no-file', 'WordPress', null, '', '');
-        $this->next('upload-no-file');
+        $this->next('upload-no-file-next');
 
         // a file PHP refuses for its size (the request still arrives: the limit on the whole request is higher)
         $small = $this->startExtraServer([], ['upload_max_filesize' => '1M', 'post_max_size' => '8M']);
         $this->upload('upload-too-large-for-php', 'WordPress', 'import', 'big.xml', str_repeat('x', 2 * 1048576), $small);
-        $this->next('upload-too-large-for-php');
+        $this->next('upload-too-large-for-php-next');
 
         $this->upload('upload-empty-file', 'WordPress', 'import', 'empty.xml', '');
-        $this->next('upload-empty-file');
+        $this->next('upload-empty-file-next');
         $this->upload('upload-list-of-files', 'WordPress', 'import[]', 'export.xml', self::WORDPRESS);
-        $page = $this->next('upload-list-of-files');
+        $page = $this->next('upload-list-of-files-next');
         $this->assertStringContainsString('You need to upload an import file to continue.', html_entity_decode($page->body, ENT_QUOTES), 'a file field sent as a list is answered as no file');
 
         // a file larger than the most an import reads, from a server that takes uploads that large. The legacy page answered this with a server
@@ -182,7 +182,7 @@ final class ImportAnswersTest extends PermalinkSiteCase
         // a good file, the synchronous queue: the redirect is the answer, the import runs after it and the administrator is mailed
         $this->upload('upload-sync', 'WordPress', 'import', 'export.xml', self::WORDPRESS);
         $this->waitForTheMail();
-        $this->next('upload-sync');
+        $this->next('upload-sync-next');
         $this->assertSame($staged, $this->stagedUploads(), 'the upload is removed when the import ends');
 
         // a good file, the asynchronous queue: the same redirect, and the job waits for a worker, which this test never runs
@@ -190,7 +190,7 @@ final class ImportAnswersTest extends PermalinkSiteCase
         $before = $this->queuedMessages();
         $this->upload('upload-queued', 'Blogger', 'import', 'blog.xml', self::WORDPRESS, $queued);
         $this->assertSame($before + 1, $this->queuedMessages(), 'the import is queued for the worker');
-        $this->next('upload-queued');
+        $this->next('upload-queued-next');
     }
 
     /**

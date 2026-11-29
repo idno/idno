@@ -50,7 +50,7 @@ final class UserPages
     {
         $offset = max(0, (int) $page->text('offset'));
         $limit = (int) $page->text('limit');
-        $limit = $limit > 0 ? $limit : 100;
+        $limit = $limit > 0 ? min($limit, self::MAX_ROWS) : self::MAX_ROWS;
         $reservedOffset = max(0, (int) $page->text('reserved_offset'));
 
         return $this->renderer->page($page, [

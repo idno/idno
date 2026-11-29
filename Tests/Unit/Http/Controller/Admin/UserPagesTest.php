@@ -191,8 +191,9 @@ final class UserPagesTest extends TestCase
         $this->pages->list($get(['limit' => '-5', 'offset' => '-10', 'reserved_offset' => 'x']));
         $this->pages->list($get(['limit' => '20', 'offset' => '40', 'reserved_offset' => '25']));
         $this->pages->list($get(['limit' => ['1'], 'offset' => ['1']]));
+        $this->pages->list($get(['limit' => '1000000']));
 
-        $this->assertSame([['listing', 100, 0, 0], ['listing', 100, 0, 0], ['listing', 20, 40, 25], ['listing', 100, 0, 0]], $this->members->calls);
+        $this->assertSame([['listing', 100, 0, 0], ['listing', 100, 0, 0], ['listing', 20, 40, 25], ['listing', 100, 0, 0], ['listing', 100, 0, 0]], $this->members->calls);
         $this->assertSame('User Management', $this->drawer->pages[0][0]['title']);
         $this->assertSame('admin/users', $this->drawer->templates[0][0]);
         $this->assertSame(['items' => []], $this->drawer->templates[0][1]);

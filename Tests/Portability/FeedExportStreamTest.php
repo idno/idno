@@ -13,7 +13,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class FeedExportStreamTest extends PrivateSiteTestCase
 {
-    private const POSTS = 210;
+    private const POSTS = 300;
 
     private const BODY_BYTES = 100000;
 
@@ -68,7 +68,8 @@ final class FeedExportStreamTest extends PrivateSiteTestCase
         curl_close($curl);
 
         $this->assertSame(200, $status);
-        $this->assertGreaterThan(20 * 1048576, $length, 'every post is in the feed');
+        // about 30 MB of posts: the body is well above the server's 32M memory limit once copied, and above 25 MiB with a few MB to spare
+        $this->assertGreaterThan(25 * 1048576, $length, 'every post is in the feed');
         $this->assertSame((string) $length, $received['content-length'] ?? null, 'the length is the length of the body that arrived');
     }
 }

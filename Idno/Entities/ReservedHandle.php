@@ -113,9 +113,13 @@ namespace Idno\Entities {
             return static::unrestricted(static fn () => static::get([], [], max(1, (int) $limit), max(0, (int) $offset))) ?: [];
         }
 
+        /**
+         * How many handles are reserved, as the viewer may count them: `count()` applies the viewer's access and ignores the ignore-access flag, so this
+         * is the administrators' view (the Users page, which only an administrator reaches); for anyone else it is 0 although `page()` lists rows.
+         */
         static function total(): int
         {
-            return (int) static::unrestricted(static fn () => static::count([]));
+            return (int) static::count([]);
         }
 
         /**
