@@ -110,3 +110,6 @@ configbackup.ini
 
 # Per-host plugin/theme directories are not read any more
 /hosts/
+
+.claude/worktrees/
+.claude/settings.local.json
