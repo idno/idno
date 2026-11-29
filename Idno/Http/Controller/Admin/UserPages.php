@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Http\Controller\Admin;
+
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
+use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * The administrator's Users page: the members of the site, the invitations waiting, the usernames kept back for deleted accounts and the blocked addresses,
+ * and what an administrator does there. The one implementation `UsersController` calls; each asks for an administrator, and a POST for the form token,
+ * before it runs, so nothing here checks who is asking.
+ *
+ * A POST does one thing, named by `action` (an action nobody knows changes nothing), and sends the administrator back to the page, where the message it
+ * left is shown. Every field is read as text: a field sent as an array is an empty one. The refusals that keep the site from being left without an
+ * administrator (nobody takes away or deletes their own account, nobody the last administrator's) are the site's, asked in `Members`; giving rights needs
+ * nothing more than the form token. A message is markup, so whatever a person supplied (a name, a username, an address) is escaped where it is added.
+ *
+ * What the page asks the site is the interface `Members`, so the service is built and tested without the legacy application.
+ */
+final class UserPages
+{
+    public function __construct(
+        private readonly PageRenderer $renderer,
+        private readonly Members $members,
+        private readonly TemplateTranslation $translation,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
+    )
+    {
+    }
+
+    /** The page: a page of the members, and the rest of what an administrator manages. */
+    public function list(PageContext $page): Response
+    {
+        $offset = max(0, (int) $page->text('offset'));
+        $limit = (int) $page->text('limit');
+        $limit = $limit > 0 ? $limit : 100;
+        $reservedOffset = max(0, (int) $page->text('reserved_offset'));
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('User Management'),
+            'body' => $this->renderer->template('admin/users', $this->members->listing($limit, $offset, $reservedOffset)),
+        ]);
+    }
+
+    /** Does what the form asks, and goes back to the page. */
+    public function act(PageContext $page): Response
+    {
+        match ($page->text('action')) {
+            'add_rights' => $this->addRights($page->text('user')),
+            'remove_rights' => $this->removeRights($page->text('user')),
+            'delete' => $this->deleteMember($page->text('user')),
+            'release_handle' => $this->releaseHandle(trim($page->text('handle'))),
+            'invite_users' => $this->members->invite(
+                $page->text('invitation_emails'),
+                $page->text('invitation_role') === Members::ROLE_ADMIN ? Members::ROLE_ADMIN : Members::ROLE_MEMBER,
+                (bool) $page->text('confirm_admin'),
+            ),
+            'remove_invitation' => $this->withdraw($page->text('invitation_id')),
+            'resend_invitation' => $this->resend($page->text('invitation_id')),
+            'add_user' => $this->members->addUser([
+                'name' => $page->text('name'),
+                'handle' => $page->text('handle'),
+                'email' => $page->text('email'),
+                'password1' => $page->text('password1'),
+                'password2' => $page->text('password2'),
+            ]),
+            'block_emails' => $this->blocked($this->members->blockEmails($page->text('blocked_emails')), 'blocked'),
+            'unblock_emails' => $this->blocked($this->members->unblockEmails($page->text('blocked_emails')), 'unblocked'),
+            default => null,
+        };
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/users');
+    }
+
+    private function addRights(string $uuid): void
+    {
+        $name = $this->members->grantAdmin($uuid);
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was given administration rights.', [$name]));
+        }
+    }
+
+    private function removeRights(string $uuid): void
+    {
+        $name = $this->members->revokeAdmin($uuid, $this->members->currentMemberUuid());
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was stripped of their administration rights.', [$name]));
+        }
+    }
+
+    private function deleteMember(string $uuid): void
+    {
+        $name = $this->members->delete($uuid, $this->members->currentMemberUuid());
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was removed from your site.', [$name]));
+        }
+    }
+
+    private function releaseHandle(string $handle): void
+    {
+        if ($handle !== '' && $this->members->releaseHandle($handle)) {
+            $this->messages->add($this->escaped('The username %s can be registered again.', [$handle]));
+        }
+    }
+
+    /** An invitation is named by an id of letters, digits and hyphens: any other value is no invitation. */
+    private function isInvitationId(string $id): bool
+    {
+        return preg_match('/^[A-Za-z0-9-]+$/', $id) === 1;
+    }
+
+    private function withdraw(string $id): void
+    {
+        if (!$this->isInvitationId($id)) {
+            return;
+        }
+        $address = $this->members->withdrawInvitation($id);
+        if ($address !== null) {
+            $this->messages->add($this->escaped('The invitation for %s was withdrawn. Its link no longer works.', [$address]));
+        }
+    }
+
+    private function resend(string $id): void
+    {
+        if ($this->isInvitationId($id)) {
+            $this->members->resendInvitation($id);
+        }
+    }
+
+    /** What a block or an unblock did: how many addresses it found. */
+    private function blocked(int $count, string $what): void
+    {
+        if ($count > 1) {
+            $this->messages->add($this->escaped($what === 'blocked' ? '%d emails were blocked.' : '%d emails were unblocked.', [$count]));
+        } elseif ($count === 1) {
+            $this->messages->add($this->escaped($what === 'blocked' ? 'The email address was blocked.' : 'The email address was unblocked.', []));
+        } else {
+            $this->messages->add($this->translation->translate('No email addresses were found.'));
+        }
+    }
+
+    /**
+     * A translated sentence with values in it, as markup: whatever a person supplied is escaped.
+     *
+     * @param list<string|int> $values
+     */
+    private function escaped(string $text, array $values): string
+    {
+        return htmlentities($this->translation->translate($text, $values), ENT_QUOTES, 'UTF-8');
+    }
+}

@@ -1,0 +1,346 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Controller\Admin;
+
+use Idno\Http\Controller\Admin\Members;
+use Idno\Http\Controller\Admin\UserPages;
+use Idno\Http\Page\DrawnPage;
+use Idno\Http\Page\ExactShellDrawer;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageDrawer;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SitePage;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
+
+/**
+ * The administrator's Users page on a double of what it asks the site: which action a form asks for, what the administrator is told, and that the page
+ * always goes back to itself.
+ */
+final class UserPagesTest extends TestCase
+{
+    private MembersDouble $members;
+
+    private UsersDrawer $drawer;
+
+    private RecordingMessages $messages;
+
+    private function pages(): UserPages
+    {
+        $this->members = new MembersDouble();
+        $this->drawer = new UsersDrawer();
+        $this->messages = new RecordingMessages();
+        $translation = new class implements \Idno\Templating\TemplateTranslation {
+            public function translate(string $text, array $subs = []): string
+            {
+                return vsprintf($text, $subs);
+            }
+        };
+
+        return new UserPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses());
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function act(array $fields): \Symfony\Component\HttpFoundation\Response
+    {
+        $page = new PageContext(Request::create('/admin/users/', 'POST', $fields), new SitePage('Idno\Pages\Admin\Users', settingsPage: true, methods: ['POST']));
+
+        return $this->pages->act($page);
+    }
+
+    private UserPages $pages;
+
+    protected function setUp(): void
+    {
+        $this->pages = $this->pages();
+    }
+
+    /**
+     * Every action goes back to the Users page, where the message it left is shown; one nobody knows (or one sent as a list) changes nothing. Catches: an
+     * unknown action doing something, or the administrator left on a blank page after a save.
+     */
+    public function testEveryActionGoesBackToThePageAndAnUnknownOneChangesNothing(): void
+    {
+        foreach ([['action' => 'frobnicate', 'user' => 'u'], ['action' => ['add_rights'], 'user' => 'u'], []] as $fields) {
+            $answer = $this->act($fields);
+
+            $this->assertSame(302, $answer->getStatusCode());
+            $this->assertSame('https://example.com/admin/users', $answer->headers->get('Location'));
+        }
+        $this->assertSame([], $this->members->calls);
+        $this->assertSame([], $this->messages->messages);
+    }
+
+    /**
+     * Rights and deletion are asked for the member named, as the administrator who is signed in (the refusal that nobody takes away their own rights is the
+     * site's). What a person is called is escaped, and a refused change says nothing here. Catches: a member named `<b>` printing markup to the administrator;
+     * rights taken away as nobody, which would let the refusal for oneself be skipped.
+     */
+    public function testRightsAndDeletionAreAskedAsTheSignedInAdministratorAndTheNameIsEscaped(): void
+    {
+        $this->members->title = '<b>Eve</b> & Co';
+        $this->members->current = 'ada-uuid';
+
+        $this->act(['action' => 'add_rights', 'user' => 'eve-uuid']);
+        $this->act(['action' => 'remove_rights', 'user' => 'eve-uuid']);
+        $this->act(['action' => 'delete', 'user' => 'eve-uuid']);
+
+        $this->assertSame([['grantAdmin', 'eve-uuid'], ['revokeAdmin', 'eve-uuid', 'ada-uuid'], ['delete', 'eve-uuid', 'ada-uuid']], $this->members->calls);
+        $this->assertCount(3, $this->messages->messages);
+        foreach ($this->messages->messages as [$html]) {
+            $this->assertStringNotContainsString('<b>', $html);
+            $this->assertStringContainsString('&lt;b&gt;Eve&lt;/b&gt; &amp; Co', $html);
+        }
+
+        $this->members->title = null;
+        $this->act(['action' => 'remove_rights', 'user' => 'nobody']);
+        $this->assertCount(3, $this->messages->messages, 'no member, or a refusal: no message from the page');
+    }
+
+    /**
+     * An invitation is named by an id of letters, digits and hyphens; anything else is no invitation and nothing is looked up. A username is trimmed and
+     * an empty one is nothing. Catches: odd text reaching the lookup, and a release of the empty username.
+     */
+    public function testAnInvitationIsNamedByASimpleIdAndAUsernameIsTrimmed(): void
+    {
+        foreach (['', '../x', 'a b', "a\0b", 'id;drop'] as $id) {
+            $this->act(['action' => 'remove_invitation', 'invitation_id' => $id]);
+            $this->act(['action' => 'resend_invitation', 'invitation_id' => $id]);
+        }
+        $this->act(['action' => 'release_handle', 'handle' => '   ']);
+        $this->assertSame([], $this->members->calls);
+
+        $this->members->address = 'dana@example.test';
+        $this->act(['action' => 'remove_invitation', 'invitation_id' => 'abc-123']);
+        $this->act(['action' => 'resend_invitation', 'invitation_id' => 'abc-123']);
+        $this->members->released = true;
+        $this->act(['action' => 'release_handle', 'handle' => ' carol ']);
+
+        $this->assertSame([['withdrawInvitation', 'abc-123'], ['resendInvitation', 'abc-123'], ['releaseHandle', 'carol']], $this->members->calls);
+        $this->assertSame(['The invitation for dana@example.test was withdrawn. Its link no longer works.', 'The username carol can be registered again.'], array_column($this->messages->messages, 0));
+    }
+
+    /**
+     * An invitation asks for an administrator only with the exact role, and the box ticked is a value that is not empty or "0". Catches: an ordinary form
+     * making an administrator invitation, and a ticked box that reads as unticked.
+     */
+    public function testOnlyTheAdministratorRoleAsksForAnAdministratorInvitation(): void
+    {
+        $this->act(['action' => 'invite_users', 'invitation_emails' => 'a@example.test', 'invitation_role' => 'admin', 'confirm_admin' => '1']);
+        $this->act(['action' => 'invite_users', 'invitation_emails' => 'a@example.test', 'invitation_role' => 'ADMIN', 'confirm_admin' => '1']);
+        $this->act(['action' => 'invite_users', 'invitation_emails' => 'a@example.test', 'invitation_role' => ['admin'], 'confirm_admin' => '0']);
+        $this->act(['action' => 'invite_users', 'invitation_emails' => ['a@example.test'], 'invitation_role' => 'admin']);
+
+        $this->assertSame([
+            ['invite', 'a@example.test', 'admin', true],
+            ['invite', 'a@example.test', 'member', true],
+            ['invite', 'a@example.test', 'member', false],
+            ['invite', '', 'admin', false],
+        ], $this->members->calls);
+    }
+
+    /** Catches: the passwords of a member added by hand reaching the site cut, or a field sent as a list read as text. */
+    public function testAMemberAddedByHandIsGivenTheFieldsAsTyped(): void
+    {
+        $this->act(['action' => 'add_user', 'name' => ' Fern ', 'handle' => 'fern', 'email' => 'f@example.test', 'password1' => ['x'], 'password2' => 'p']);
+
+        $this->assertSame([['addUser', ['name' => ' Fern ', 'handle' => 'fern', 'email' => 'f@example.test', 'password1' => '', 'password2' => 'p']]], $this->members->calls);
+    }
+
+    /** Blocking says how many addresses it found. Catches: the wrong count or no message ("nothing happened") after a block. */
+    public function testBlockingAndUnblockingSayHowManyAddressesWereFound(): void
+    {
+        foreach ([[0, 'No email addresses were found.'], [1, 'The email address was blocked.'], [3, '3 emails were blocked.']] as [$count, $said]) {
+            $this->pages = $this->pages();
+            $this->members->count = $count;
+            $this->act(['action' => 'block_emails', 'blocked_emails' => 'x']);
+            $this->assertSame([$said], array_column($this->messages->messages, 0));
+        }
+        foreach ([[0, 'No email addresses were found.'], [1, 'The email address was unblocked.'], [2, '2 emails were unblocked.']] as [$count, $said]) {
+            $this->pages = $this->pages();
+            $this->members->count = $count;
+            $this->act(['action' => 'unblock_emails', 'blocked_emails' => 'x']);
+            $this->assertSame([$said], array_column($this->messages->messages, 0));
+        }
+    }
+
+    /**
+     * The page asks for the members a page at a time (100 unless it is told otherwise with a number above nothing), and for the offsets of its lists
+     * from nothing up. Catches: a negative offset or a nonsense limit reaching the lookup, which would list nothing or everything.
+     */
+    public function testThePageAsksForAPageOfMembersAndNeverANegativeOffset(): void
+    {
+        $get = fn (array $query): PageContext => new PageContext(Request::create('/admin/users/', 'GET', $query), new SitePage('Idno\Pages\Admin\Users', settingsPage: true));
+
+        $this->pages->list($get([]));
+        $this->pages->list($get(['limit' => '-5', 'offset' => '-10', 'reserved_offset' => 'x']));
+        $this->pages->list($get(['limit' => '20', 'offset' => '40', 'reserved_offset' => '25']));
+        $this->pages->list($get(['limit' => ['1'], 'offset' => ['1']]));
+
+        $this->assertSame([['listing', 100, 0, 0], ['listing', 100, 0, 0], ['listing', 20, 40, 25], ['listing', 100, 0, 0]], $this->members->calls);
+        $this->assertSame('User Management', $this->drawer->pages[0][0]['title']);
+        $this->assertSame('admin/users', $this->drawer->templates[0][0]);
+        $this->assertSame(['items' => []], $this->drawer->templates[0][1]);
+    }
+}
+
+final class MembersDouble implements Members
+{
+    /** @var list<list<mixed>> */
+    public array $calls = [];
+
+    public ?string $title = 'Fake Member';
+
+    public string $current = 'admin-uuid';
+
+    public ?string $address = null;
+
+    public bool $released = false;
+
+    public int $count = 0;
+
+    public function listing(int $limit, int $offset, int $reservedOffset): array
+    {
+        $this->calls[] = ['listing', $limit, $offset, $reservedOffset];
+
+        return ['items' => []];
+    }
+
+    public function currentMemberUuid(): string
+    {
+        return $this->current;
+    }
+
+    public function grantAdmin(string $uuid): ?string
+    {
+        $this->calls[] = ['grantAdmin', $uuid];
+
+        return $this->title;
+    }
+
+    public function revokeAdmin(string $uuid, string $byUuid): ?string
+    {
+        $this->calls[] = ['revokeAdmin', $uuid, $byUuid];
+
+        return $this->title;
+    }
+
+    public function delete(string $uuid, string $byUuid): ?string
+    {
+        $this->calls[] = ['delete', $uuid, $byUuid];
+
+        return $this->title;
+    }
+
+    public function releaseHandle(string $handle): bool
+    {
+        $this->calls[] = ['releaseHandle', $handle];
+
+        return $this->released;
+    }
+
+    public function withdrawInvitation(string $id): ?string
+    {
+        $this->calls[] = ['withdrawInvitation', $id];
+
+        return $this->address;
+    }
+
+    public function resendInvitation(string $id): void
+    {
+        $this->calls[] = ['resendInvitation', $id];
+    }
+
+    public function invite(string $addresses, string $role, bool $confirmed): void
+    {
+        $this->calls[] = ['invite', $addresses, $role, $confirmed];
+    }
+
+    public function addUser(array $fields): void
+    {
+        $this->calls[] = ['addUser', $fields];
+    }
+
+    public function blockEmails(string $text): int
+    {
+        return $this->count;
+    }
+
+    public function unblockEmails(string $text): int
+    {
+        return $this->count;
+    }
+
+    public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
+    {
+        $this->calls[] = ['search', $query, $limit, $offset, $sort, $order, $template];
+
+        return ['count' => 0, 'rendered' => ''];
+    }
+}
+
+final class UsersDrawer implements PageDrawer, ExactShellDrawer
+{
+    /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
+    public array $pages = [];
+
+    /** @var list<array{0: string, 1: array<string, mixed>}> */
+    public array $templates = [];
+
+    public function templateType(): string
+    {
+        return 'default';
+    }
+
+    public function isApiRequest(): bool
+    {
+        return false;
+    }
+
+    public function finishSession(): void
+    {
+    }
+
+    public function forwardTrace(?array $frames): ?string
+    {
+        return null;
+    }
+
+    public function displayUrl(): string
+    {
+        return 'https://example.com/';
+    }
+
+    public function urlWithVar(string $name, string $value, string $url): string
+    {
+        return $url;
+    }
+
+    public function drawTemplate(string $name, array $vars): string
+    {
+        $this->templates[] = [$name, $vars];
+
+        return '[' . $name . ']';
+    }
+
+    public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
+    {
+        $this->pages[] = [$vars, $status, $shell];
+
+        return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
+    }
+
+    public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
+    {
+        throw new \LogicException('The settings pages are drawn in the page shell.');
+    }
+
+    public function drawTemplateOnACopy(string $name, array $vars): string
+    {
+        throw new \LogicException('The Users page draws on the site\'s template.');
+    }
+}

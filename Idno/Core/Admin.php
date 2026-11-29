@@ -40,7 +40,7 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/about/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', '\Idno\Pages\Admin\Users');
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', '\Idno\Pages\Admin\Export');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', '\Idno\Pages\Admin\Export\Generate');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', '\Idno\Pages\Admin\Export\RSS');

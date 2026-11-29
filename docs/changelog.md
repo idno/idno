@@ -20,6 +20,7 @@ These changes are on the `dev` branch and will be part of the next release.
 * The email settings and the test mail are served by a controller. The addresses, the form and the messages are unchanged; the test mail now answers only to a `POST`.
 * The admin menu links Diagnostics and About. The Dependencies page is gone: the PHP version and the required PHP extensions it listed are now a section of the Diagnostics page and of its detailed report, and `/admin/dependencies/` is the site's 404 page.
 * The page of what an upgrade from Idno 1.x left behind (Admin, Legacy tables) is served by a controller. The address, the page and the deletion are unchanged; an `offset` that is not a whole number shows the first page.
+* The administrator's Users page (Admin, Users) is served by a controller. The address, the page and every action are unchanged. A form field sent as a list is read as an empty field, and an `offset` or `limit` that is not a number shows the first page.
 * The plugins and themes pages are served by controllers. The addresses and what the pages show are unchanged.
 * The plugins page's script is always answered with JSON. A request that changed nothing is no longer redirected to the home page.
 * A plugin or theme must be named exactly as its directory is. `status` no longer enables `Status` on a file system that ignores case.
