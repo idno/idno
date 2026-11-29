@@ -137,7 +137,7 @@ namespace Tests\Pages\Search {
             static::useModernLook();
             try {
                 // As the look's own script asks: a plain fetch(), with no X-Requested-With header
-                $result = $this->search(static::$admin, static::$other->getHandle(), 'template=forms/components/usersearch/user');
+                $result = $this->search(static::$admin, static::$other->email, 'template=forms/components/usersearch/user');
             } finally {
                 static::restoreLook();
             }
