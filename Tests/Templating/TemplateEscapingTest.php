@@ -887,6 +887,36 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
+     * An administrator whose server lacks a PHP extension must be able to see which one: a missing requirement is drawn with another state than a
+     * met one (a `data-state` and a badge the look styles), and says so in words, not by colour alone.
+     */
+    public function testDiagnosticsMarksAMissingRequirementApartFromAMetOne(): void
+    {
+        $this->seedSite();
+
+        $out = $this->runInSite($this->pageCode('/admin/diagnostics/') . <<<'PHP'
+        $template = clone \Idno\Core\Idno::site()->template();
+
+        return (string) $template->__([
+            'basics' => ['status' => 'Ok', 'report' => []],
+            'requirements' => ['php' => ['required' => '8.4', 'installed' => '8.1.0', 'met' => false], 'extensions' => [['name' => 'curl', 'loaded' => true], ['name' => 'gd', 'loaded' => false]]],
+        ])->draw('admin/diagnostics');
+        PHP);
+        $this->assertIsString($out);
+
+        $dom = \Dom\HTMLDocument::createFromString('<body>' . $out, LIBXML_NOERROR);
+        $states = [];
+        foreach ($dom->querySelectorAll('#diagnostics-requirements [data-requirement]') as $row) {
+            $states[$row->getAttribute('data-requirement')] = [$row->getAttribute('data-state'), $row->getAttribute('class')];
+        }
+        $this->assertSame(['php', 'curl', 'gd'], array_keys($states));
+        $this->assertSame(['missing', 'met', 'missing'], array_column($states, 0));
+        $this->assertNotSame($states['curl'][1], $states['gd'][1], 'a missing extension has its own badge class');
+        $this->assertStringNotContainsString('style=', $dom->querySelector('#diagnostics-requirements')->innerHTML, 'no inline style');
+        $this->assertStringContainsString('missing', (string) $dom->querySelector('[data-requirement="gd"]')->textContent, 'the state is said in words');
+    }
+
+    /**
      * The diagnostics page asks for its own address in a script, and the address holds what a visitor typed: it is written as
      * one JavaScript string, so a query with `</script>` in it opens no tag. (The old templates printed it as it was.)
      */

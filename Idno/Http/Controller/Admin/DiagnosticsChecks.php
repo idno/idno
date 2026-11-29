@@ -25,6 +25,7 @@ final class DiagnosticsChecks
     public function basics(): array
     {
         $basics = ['status' => 'Ok', 'report' => []];
+        $requirements = $this->requirements();
 
         // An official package, or a git checkout
         if ($this->site->isPackaged()) {
@@ -45,7 +46,7 @@ final class DiagnosticsChecks
             ];
         }
 
-        if (version_compare($this->site->phpVersion(), ServerChecks::PHP_VERSION, '>=')) {
+        if ($requirements['php']['met']) {
             $basics['report']['php-version'] = ['status' => 'Ok'];
         } else {
             $basics['status'] = 'Failure';
@@ -56,9 +57,9 @@ final class DiagnosticsChecks
         }
 
         $basics['report']['php-extensions'] = ['status' => 'Ok', 'message' => 'PHP Extension(s): '];
-        foreach (ServerChecks::EXTENSIONS as $extension) {
-            if (!$this->site->isExtensionLoaded($extension)) {
-                $basics['report']['php-extensions']['message'] .= $extension . ', ';
+        foreach ($requirements['extensions'] as $extension) {
+            if (!$extension['loaded']) {
+                $basics['report']['php-extensions']['message'] .= $extension['name'] . ', ';
                 $basics['report']['php-extensions']['status'] = 'Failure';
                 $basics['status'] = 'Failure';
             }

@@ -489,6 +489,19 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'styles', 'statistics', 'import', 'export', 'diagnostics', 'about'], $links());
     }
 
+    // A page that draws the admin menu itself as well as the admin shell shows an administrator two menus, each with its own active entry
+    public function testAnAdminPageShowsTheMenuOnce(): void
+    {
+        $this->seedSite();
+        $cookie = $this->loginAsAdmin();
+
+        foreach (['admin/about/', 'admin/diagnostics/', 'admin/users/'] as $path) {
+            $page = $this->site()->request('GET', $path, ['Cookie' => $cookie]);
+            $this->assertSame(200, $page->status, $path);
+            $this->assertSame(1, substr_count($page->body, '<nav class="idno-admin-nav">'), $path);
+        }
+    }
+
     public function testDraftsPageIsServedFromCore(): void
     {
         $this->seedSite();

@@ -295,10 +295,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * What the admin's about and dependencies pages say of the software: `idno` (the version), `build`, `php` (the running PHP's version)
-     * and `extensions` (the PHP extensions Idno requires, by name).
+     * What the admin's about and diagnostics pages and the plugin requirement labels say of the software: `idno` (the version), `build` and `php` (the running PHP's version).
      *
-     * @return array{idno: mixed, build: mixed, php: string, extensions: list<string>}
+     * @return array{idno: mixed, build: mixed, php: string}
      */
     public static function systemInfo(): array
     {
@@ -306,7 +305,6 @@ final class IdnoTwigExtension extends AbstractExtension
             'idno' => \Idno\Core\Version::version(),
             'build' => \Idno\Core\Version::build(),
             'php' => phpversion(),
-            'extensions' => \Idno\Install\ServerChecks::EXTENSIONS,
         ];
     }
 
