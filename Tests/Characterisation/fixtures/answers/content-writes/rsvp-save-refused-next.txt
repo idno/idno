@@ -1,0 +1,734 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+last-modified: Wed, 01 Apr 2026 12:59:00 GMT
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title class="p-name">Fixture Site</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-error-bg, #fef2f2);color:var(--color-error-text, #991b1b);border-color:var(--color-error-border, #fecaca);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">You can't save an RSVP with no status.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<a name="pagecontent"></a>
+<article class="idno-entry h-entry idno-rsvp"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+Replied to
+<a href="https://example.org/event/9" rel="in-reply-to" class="u-in-reply-to">
+example.org
+</a>
+</div>
+<div class="idno-entry-body">
+<p class="p-name e-content entry-content"><data class="p-rsvp" value="yes"><strong>Yes:</strong>
+Bob will come to a first party.</data></p>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:rsvp-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:59:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:rsvp-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:rsvp-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/rsvp/edit/{post-id:rsvp-create}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-3}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/rsvp/delete/{post-id:rsvp-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-event idno-events"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:event-create-signed}"
+           class="u-url">Bob plans a scripted party</a>
+</h2>
+<div class="idno-event-details">
+<p>
+Location:
+<span
+                class="p-location">Bob&#039;s house</span>
+</p>
+<p>
+<time class="dt-start"
+                  datetime="2026-06-01T18:00:00+00:00">Monday, 1st June 2026 06:00 PM</time>
+-
+<time class="dt-end"
+                  datetime="2026-06-01T20:00:00+00:00">08:00 PM</time>
+</p>
+<p>
+Time Zone:
+<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+</span>
+</p>
+</div>
+<div class="idno-entry-body e-content">
+<p>A party.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:event-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:57:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:event-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:event-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/event/edit/{post-id:event-create-signed}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-5}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/event/delete/{post-id:event-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-event idno-events"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:event-edit-missing}"
+           class="u-url">Bob plans a misaddressed party</a>
+</h2>
+<div class="idno-event-details">
+<p>
+Location:
+<span
+                class="p-location">Bob&#039;s house</span>
+</p>
+<p>
+<time class="dt-start"
+                  datetime="2026-06-01T18:00:00+00:00">Monday, 1st June 2026 06:00 PM</time>
+-
+<time class="dt-end"
+                  datetime="2026-06-01T20:00:00+00:00">08:00 PM</time>
+</p>
+<p>
+Time Zone:
+<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+</span>
+</p>
+</div>
+<div class="idno-entry-body e-content">
+<p>A party.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:event-edit-missing}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:56:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:event-edit-missing}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:event-edit-missing}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/event/edit/{post-id:event-edit-missing}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-7}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/event/delete/{post-id:event-edit-missing}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-event idno-events"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:event-create}"
+           class="u-url">Bob plans a first party</a>
+</h2>
+<div class="idno-event-details">
+<p>
+Location:
+<span
+                class="p-location">Bob&#039;s house</span>
+</p>
+<p>
+<time class="dt-start"
+                  datetime="2026-06-01T18:00:00+00:00">Monday, 1st June 2026 06:00 PM</time>
+-
+<time class="dt-end"
+                  datetime="2026-06-01T20:00:00+00:00">08:00 PM</time>
+</p>
+<p>
+Time Zone:
+<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+</span>
+</p>
+</div>
+<div class="idno-entry-body e-content">
+<p>A party.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:event-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:52:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:event-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:event-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/event/edit/{post-id:event-create}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-9}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/event/delete/{post-id:event-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-locations"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div>
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:checkin-create-signed}">Checked into The Scripted Cafe</a>
+</h2>
+<span class="p-location u-checkin h-card">
+<data class="p-name" value="The Scripted Cafe"></data>
+<data class="p-latitude" value="51.5033"></data>
+<data class="p-longitude" value="-0.1195"></data>
+</span>
+<div id="map_{post-id:checkin-create-signed}" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden; margin: var(--spacing-gap) 0;"></div>
+<div class="idno-entry-body e-content entry-content">
+<p>Coffee.</p>
+</div>
+</div>
+<script>
+            (function () {
+                var map = L.map('map_{post-id:checkin-create-signed}', {
+                    touchZoom: false,
+                    scrollWheelZoom: false
+                }).setView([51.5033, -0.1195], 16);
+                var layer = new L.StamenTileLayer("toner-lite");
+                map.addLayer(layer);
+                var marker = L.marker([51.5033, -0.1195]);
+                marker.addTo(map);
+                map.scrollWheelZoom.disable();
+                map.touchZoom.disable();
+                map.doubleClickZoom.disable();
+            })();
+        </script>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:checkin-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:50:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-10}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:checkin-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:checkin-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/checkin/edit/{post-id:checkin-create-signed}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-11}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/checkin/delete/{post-id:checkin-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-11}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-locations"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div>
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:checkin-edit-missing}">Checked into The Misaddressed Cafe</a>
+</h2>
+<span class="p-location u-checkin h-card">
+<data class="p-name" value="The Misaddressed Cafe"></data>
+<data class="p-latitude" value="51.5033"></data>
+<data class="p-longitude" value="-0.1195"></data>
+</span>
+<div id="map_{post-id:checkin-edit-missing}" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden; margin: var(--spacing-gap) 0;"></div>
+<div class="idno-entry-body e-content entry-content">
+<p>Coffee.</p>
+</div>
+</div>
+<script>
+            (function () {
+                var map = L.map('map_{post-id:checkin-edit-missing}', {
+                    touchZoom: false,
+                    scrollWheelZoom: false
+                }).setView([51.5033, -0.1195], 16);
+                var layer = new L.StamenTileLayer("toner-lite");
+                map.addLayer(layer);
+                var marker = L.marker([51.5033, -0.1195]);
+                marker.addTo(map);
+                map.scrollWheelZoom.disable();
+                map.touchZoom.disable();
+                map.doubleClickZoom.disable();
+            })();
+        </script>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:checkin-edit-missing}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:49:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-12}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-12}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:checkin-edit-missing}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:checkin-edit-missing}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/checkin/edit/{post-id:checkin-edit-missing}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-13}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/checkin/delete/{post-id:checkin-edit-missing}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-13}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-locations"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div>
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:checkin-create}">Checked into The First Cafe</a>
+</h2>
+<span class="p-location u-checkin h-card">
+<data class="p-name" value="The First Cafe"></data>
+<data class="p-latitude" value="51.5033"></data>
+<data class="p-longitude" value="-0.1195"></data>
+</span>
+<div id="map_{post-id:checkin-create}" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden; margin: var(--spacing-gap) 0;"></div>
+<div class="idno-entry-body e-content entry-content">
+<p>Coffee.</p>
+</div>
+</div>
+<script>
+            (function () {
+                var map = L.map('map_{post-id:checkin-create}', {
+                    touchZoom: false,
+                    scrollWheelZoom: false
+                }).setView([51.5033, -0.1195], 16);
+                var layer = new L.StamenTileLayer("toner-lite");
+                map.addLayer(layer);
+                var marker = L.marker([51.5033, -0.1195]);
+                marker.addTo(map);
+                map.scrollWheelZoom.disable();
+                map.touchZoom.disable();
+                map.doubleClickZoom.disable();
+            })();
+        </script>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:checkin-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:45:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-14}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-14}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:checkin-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:checkin-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/checkin/edit/{post-id:checkin-create}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-15}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/checkin/delete/{post-id:checkin-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-15}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-bookmarkedpages"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-bookmark">
+<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<a href="https://example.org/bob-scripted-find" class="u-bookmark-of p-name"
+                target="_blank">Bob finds a scripted page</a>
+</h2>
+<div class="idno-entry-body e-content">
+<p>Worth reading.</p>
+</div></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:like-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:43:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-16}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-16}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:like-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:like-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/like/edit/{post-id:like-create-signed}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-17}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/like/delete/{post-id:like-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-17}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-bookmarkedpages"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-bookmark">
+<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<a href="https://example.org/bob-misaddressed-find" class="u-bookmark-of p-name"
+                target="_blank">Bob finds a misaddressed page</a>
+</h2>
+<div class="idno-entry-body e-content">
+<p>Worth reading.</p>
+</div></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:like-edit-missing}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:42:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-18}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-18}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:like-edit-missing}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:like-edit-missing}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/like/edit/{post-id:like-edit-missing}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-19}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/like/delete/{post-id:like-edit-missing}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-19}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-bookmarkedpages"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-bookmark">
+<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<a href="https://example.org/bob-first-find" class="u-bookmark-of p-name"
+                target="_blank">Bob finds a first page</a>
+</h2>
+<div class="idno-entry-body e-content">
+<p>Worth reading.</p>
+</div></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:like-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:38:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-20}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-20}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:like-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:like-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<span class="idno-entry-kebab" x-data="{ open: false }">
+<button type="button" class="idno-entry-action idno-entry-kebab-btn" x-on:click="open = !open" aria-label="More actions">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+</button>
+<div class="idno-entry-kebab-menu" x-show="open" x-on:click.outside="open = false" x-cloak>
+<a href="{site}/like/edit/{post-id:like-create}" class="idno-entry-kebab-item">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+Edit
+</a>
+<a data-form-id="{form-21}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/like/delete/{post-id:like-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-21}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
+</span>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<nav class="idno-pagination " data-count="48" data-limit="10" data-offset="0" data-control-id="" data-source-url="">
+<ul>
+<li class="newer pagination-disabled">
+<a href="{site}/?offset=0" rel="next">
+<span>&laquo; Newer</span>
+</a>
+</li>
+<li class="older ">
+<a href="{site}/?offset=10" rel="prev">
+<span>Older &raquo;</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</main>

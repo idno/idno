@@ -1,0 +1,112 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+last-modified: Fri, 20 Mar 2026 12:00:00 GMT
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/2026/bob-publishes-a-note-anyone-can-read>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Bob publishes a note anyone can read.</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+</div>
+<a name="pagecontent"></a>
+<article class="idno-entry h-entry idno-statusupdates"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-entry-content">
+<p class="p-name e-content entry-content">Bob publishes a note anyone can read.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{site}/2026/bob-publishes-a-note-anyone-can-read" rel="permalink"><time class="dt-published"
+                      datetime="2026-03-14T12:00:00+00:00">14 March 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read#comments">1</a>
+</span>
+<span class="idno-entry-action">
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+</span>
+</div>
+<div class="idno-annotations">
+<a name="comments"></a>
+<div class="idno-annotation">
+<img class="idno-annotation-avatar"
+                 src="{site}/gfx/users/default-02.png"
+                 alt="Carol Member" />
+<div class="idno-annotation-content">
+<span>
+<a href="{site}/profile/carol" rel="nofollow">
+Carol Member
+</a>
+liked this post
+</span>
+<br>
+<span class="idno-entry-meta">
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}" rel="nofollow">Apr 2, 2026</a>
+on
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}" rel="nofollow">127.0.0.1</a>
+</span>
+</div>
+<span class="idno-annotation-delete">
+<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
+</span>
+</div>
+</div>
+<div class="idno-comment-form">
+<a href="{site}/profile/carol" class="u-url">
+<img class="idno-annotation-avatar u-photo"
+                 src="{site}/gfx/users/default-02.png"
+                 alt="Carol Member" />
+</a>
+<form action="{site}/annotation/post" method="post">
+<textarea name="body"
+                      placeholder="Add a comment ..."
+                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="annotation/post" />
+<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000041">
+<input type="hidden" name="type" value="reply">
+<div class="idno-comment-form-actions">
+<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
+Comment
+</button>
+</div>
+</form>
+</div>
+</footer>
+</article>
+</div>
+</main>

@@ -1,0 +1,98 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/drafts/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Drafts</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">Your draft has been saved.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<a name="pagecontent"></a>
+<h1 class="idno-admin-page-title">Your Drafts</h1>
+<div class="idno-grid">
+<div class="idno-entry">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<a href="{site}/status/edit/{post-id:reply-create-draft}" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+Bob replies with a unfinished answer.
+</a>
+<div class="idno-entry-meta">
+Apr 1, 2026 12:10pm                        &middot;
+                        Status updates
+</div>
+</div>
+<a href="{site}/status/edit/{post-id:reply-create-draft}" class="idno-btn idno-btn-ghost idno-btn-sm">
+Edit
+</a>
+</div>
+</div>
+<div class="idno-entry">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<a href="{site}/status/edit/{post-id:status-create-draft}" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+Bob writes a unfinished note.
+</a>
+<div class="idno-entry-meta">
+Apr 1, 2026 12:02pm                        &middot;
+                        Status updates
+</div>
+</div>
+<a href="{site}/status/edit/{post-id:status-create-draft}" class="idno-btn idno-btn-ghost idno-btn-sm">
+Edit
+</a>
+</div>
+</div>
+<div class="idno-entry">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<a href="{site}/status/edit/00000000000040008000000000000044" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+Bob has a draft he has not ...
+</a>
+<div class="idno-entry-meta">
+Mar 20, 2026 12:00pm                        &middot;
+                        Status updates
+</div>
+</div>
+<a href="{site}/status/edit/00000000000040008000000000000044" class="idno-btn idno-btn-ghost idno-btn-sm">
+Edit
+</a>
+</div>
+</div>
+<div class="idno-entry">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div>
+<a href="{site}/entry/edit/00000000000040008000000000000069" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+Bob&#039;s unfinished article
+</a>
+<div class="idno-entry-meta">
+Mar 20, 2026 12:00pm                        &middot;
+                        Posts
+</div>
+</div>
+<a href="{site}/entry/edit/00000000000040008000000000000069" class="idno-btn idno-btn-ghost idno-btn-sm">
+Edit
+</a>
+</div>
+</div>
+</div>
+</div>
+</main>

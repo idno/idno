@@ -1,0 +1,49 @@
+status 410
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/attachment/0000000000004000800000000000fff2/00000000000040008000000000000013/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>This content isn&#039;t here.</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">We couldn't find the post.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<a name="pagecontent"></a>
+<div class="container result-410">
+<div class="row" style="margin-bottom: 2em; margin-top: 6em">
+<div class="col-md-offset-1 col-md-5">
+<h1 class="p-name" style="margin-bottom: 2em;">
+Sorry, this content isn&#039;t here anymore.
+</h1>
+<p>You may be wondering where it went, but we can&#039;t tell you. It&#039;s a secret.</p>
+<p>
+Maybe you'd like to head back to the
+<a href="{site}/">Fixture Site homepage</a>
+instead.
+</p>
+</div>
+<div class="col-md-5">
+<img src="{site}/gfx/robots/aleph_410.png" alt="Robot with a gone sign">
+</div>
+</div>
+</div>
+</div>
+</main>
