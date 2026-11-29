@@ -199,9 +199,9 @@ final class MailSettingsAnswersTest extends PermalinkSiteCase
         $this->storeSettings(['smtp_host' => 'smtp.example.org']);
         $unreachable = new HttpSiteClient($this->startExtraServer([TestMailTransportFactory::DELIVER => '127.0.0.1:1']));
         $answer = $unreachable->request('POST', '/admin/emailtest/', $this->asViewer('admin'), ['__bTk' => $this->tokenOf('admin'), 'to_email' => 'ada@example.net']);
-        $this->assertRecordedAnswer(static::GROUP, 'emailtest-transport-throws', $this->rebased($answer, $unreachable->baseUrl()));
+        $this->assertRecordedAnswer(static::GROUP, 'emailtest-connection-refused', $this->rebased($answer, $unreachable->baseUrl()));
         $next = $unreachable->request('GET', '/admin/email/', $this->asViewer('admin'));
-        $this->assertRecordedAnswer(static::GROUP, 'emailtest-transport-throws-next', $this->rebased($next, $unreachable->baseUrl()));
+        $this->assertRecordedAnswer(static::GROUP, 'emailtest-connection-refused-next', $this->rebased($next, $unreachable->baseUrl()));
         $this->assertStringNotContainsString(self::MAIL_PASSWORD, $next->body);
     }
 }

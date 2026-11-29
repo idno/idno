@@ -110,6 +110,7 @@ final class MailSettingsPagesTest extends TestCase
 
         $pages->form(new PageContext(Request::create('/admin/email/'), new SitePage('Idno\Pages\Admin\Email', settingsPage: true)));
 
+        $this->assertSame(['title', 'body'], array_keys($this->drawer->pages[0][0]), 'the page has no variable but its title and body: the form\'s values are on the copy');
         $this->assertStringNotContainsString('stored-fake-user', serialize($this->drawer->pages));
         $this->assertSame('stored-fake-user', $this->drawer->copies[0][1]['values']['smtp_username']);
         $this->assertTrue($this->drawer->copies[0][1]['has_password']);
