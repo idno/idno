@@ -3451,7 +3451,8 @@ What it guarantees:
   refuse such documents first).
 - `config` (`ConfigCopier`): one transaction recomputes `idno_settings` and the config rejects: the
   newest row (the 1.x `created` column, then the greatest uuid) whose contents are a document
-  `SettingsRecordStore::rowsOf()` can hold becomes the settings (written directly, no defaults); the
+  `SettingsRecordStore::rowsOf()` can hold becomes the settings (written directly, no defaults, but for one addition: `Idno\Upgrade\HomepageTypesPlugin::added()` appends `HomepageTypes`
+  to the stored `plugins` when `default_feed_content` is a non-empty list, and the read-back and the verify pass's recompute hold the document with it); the
   other valid rows are rejects `superseded configuration`, an invalid one gets its reason
   (`cannot be the settings: ...`). With none usable the settings stay empty. The settings are each
   key's value re-encoded by `json_encode()`, as a save writes them; the 1.x row stays in `legacy_config`.
@@ -4830,7 +4831,7 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   1000 documents; the one the backend loaded, as MongoDB answers the backend's own query
   (`MongoSource::loadedConfigurationId()`: `ExtMongoSource` runs `getAnyRecord('config')`'s
   `find({}, sort created -1, limit 1)`), becomes `idno_settings` (written as
-  `SettingsRecordStore::rowsOf()` lays it out, no defaults; read back through a `SettingsRecordStore`);
+  `SettingsRecordStore::rowsOf()` lays it out, no defaults but for `HomepageTypesPlugin::added()`, which appends `HomepageTypes` to the stored `plugins` for a non-empty `default_feed_content`; read back through a `SettingsRecordStore`, compared with the document including that addition);
   every other one is the reject `superseded configuration`; when that one cannot be the settings (no
   plain form, `rowsOf()` refuses it) the import STOPS saying why, never falling back to another; (5) files in `_id` order: `FileStore::storeAs()`
   under the file's own id, streamed through `ChunkStream` (one piece in memory), then checked: the bytes

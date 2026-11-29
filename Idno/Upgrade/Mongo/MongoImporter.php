@@ -16,6 +16,7 @@ use Idno\Storage\QuoteNormaliser;
 use Idno\Storage\SchemaCatalog;
 use Idno\Storage\SchemaMigrator;
 use Idno\Storage\SettingsRecordStore;
+use Idno\Upgrade\HomepageTypesPlugin;
 use Idno\Upgrade\RowWriter;
 use Idno\Upgrade\ServerVersion;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,9 @@ use Psr\Log\LoggerInterface;
  *     page, whose steps run the pending migration, and open on partial data. The protection is that
  *     config.ini names MongoDB until the command has exited 0 (touchedTarget() tells the command to
  *     say so after a failure).
+ *
+ * The settings are the loaded configuration document as it was, but for the addition HomepageTypesPlugin::added() makes to the stored `plugins`; the
+ * read-back compares with the document including it.
  *
  * Every other collection is named in the result (`notImported`) and not imported. A \RuntimeException
  * (its message is for the console) stops the import at the first problem it cannot count: a target
@@ -337,7 +341,7 @@ final class MongoImporter
                     throw new \InvalidArgumentException($item['reason'] ?? 'the document cannot be read');
                 }
                 // a site that had chosen its home page content keeps the choice: the plugin that reads it is on the stored list
-                $document = \Idno\Upgrade\HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document']));
+                $document = HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document']));
                 SettingsRecordStore::rowsOf($document);
             } catch (\UnexpectedValueException | \InvalidArgumentException $e) {
                 throw new \RuntimeException(sprintf(

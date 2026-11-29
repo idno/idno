@@ -46,6 +46,20 @@ final class HomepageTypesPluginTest extends TestCase
     }
 
     /**
+     * Catches: an upgraded site losing a plugin from its list because the stored list had odd keys, or being given a list made of junk.
+     */
+    public function testEveryStoredNameIsKeptWhateverTheShapeOfTheList(): void
+    {
+        $choice = ['default_feed_content' => ['photos']];
+
+        $this->assertSame(['Status', 'Text', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => [3 => 'Status', 7 => 'Text']] + $choice)['plugins']);
+        $this->assertSame(['Status', 'Text', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => ['a' => 'Status', 'b' => 'Text']] + $choice)['plugins']);
+        $this->assertSame(['Status', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => ['Status', ['nested'], 5]] + $choice)['plugins']);
+        $this->assertSame(['HomepageTypes'], HomepageTypesPlugin::added(['plugins' => 'Status'] + $choice)['plugins']);
+        $this->assertSame(['HomepageTypes'], HomepageTypesPlugin::added(['plugins' => true] + $choice)['plugins']);
+    }
+
+    /**
      * Catches: a settings document with no list of plugins having the list made from the one plugin, or a list a plugin already holds changed.
      */
     public function testAListThatIsMissingIsMadeAndOneThatHasThePluginIsKept(): void

@@ -699,6 +699,7 @@ final class UpgradeEndToEndTest extends TestCase
         $off = $this->request('POST', '/admin/plugins/', $html, http_build_query($token + ['plugin' => 'HomepageTypes', 'plugin_action' => 'uninstall']));
         $this->assertSame(['action' => 'uninstall', 'status' => true, 'message' => 'The plugin was disabled.'], json_decode($off['body'], true), $off['body']);
         $this->assertNotContains('HomepageTypes', $stored());
+        $this->assertSame(404, $this->request('GET', '/admin/homepage/', $html)['status'], 'switched off means not loaded: its page is gone');
 
         $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
         $settings = $this->request('POST', '/admin/', $html, http_build_query($token + ['title' => 'Saved after the upgrade']));

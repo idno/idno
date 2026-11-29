@@ -31,7 +31,8 @@ final class HomepageTypesPlugin
         if (!is_array($choice) || $choice === []) {
             return $settings;
         }
-        $plugins = isset($settings['plugins']) && is_array($settings['plugins']) ? array_values($settings['plugins']) : [];
+        // every entry that is a name is kept, in order, whatever the list's keys; anything else in its place (a scalar, a nested value) is no entry
+        $plugins = isset($settings['plugins']) && is_array($settings['plugins']) ? array_values(array_filter($settings['plugins'], 'is_string')) : [];
         if (!in_array(self::PLUGIN, $plugins, true)) {
             $plugins[] = self::PLUGIN;
         }
