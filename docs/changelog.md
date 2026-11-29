@@ -78,6 +78,8 @@ theme authors](developers/plugins/changes.md).
 
 ### Fixed
 
+* A status update posted from the compose form of the built-in theme being stored as a reply, because the form always sends its "Reply to a site" field. Posts already stored that way are left as they are
+* "Make admin", "Block" and "Delete" on the administrators' Users page doing nothing in the built-in theme
 * The administrators' Users page answering with an error page when an action named something that is not a member
 * Posts with emoji and other multi-byte text failing to save or to be found in search on MySQL
 * Addresses of posts whose title has accented letters not working on some servers
