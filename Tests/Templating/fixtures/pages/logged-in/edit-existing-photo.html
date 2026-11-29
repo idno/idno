@@ -165,7 +165,7 @@ Edit Photo
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{1}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{1}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -186,7 +186,7 @@ type="file" name="photo[]" id="photo-{1}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{2}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{2}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -207,7 +207,7 @@ type="file" name="photo[]" id="photo-{2}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{3}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{3}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -228,7 +228,7 @@ type="file" name="photo[]" id="photo-{3}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{4}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{4}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -249,7 +249,7 @@ type="file" name="photo[]" id="photo-{4}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{5}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{5}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -270,7 +270,7 @@ type="file" name="photo[]" id="photo-{5}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{6}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{6}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -291,7 +291,7 @@ type="file" name="photo[]" id="photo-{6}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{7}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{7}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -312,7 +312,7 @@ type="file" name="photo[]" id="photo-{7}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{8}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{8}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -333,7 +333,7 @@ type="file" name="photo[]" id="photo-{8}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{9}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{9}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
@@ -354,13 +354,114 @@ type="file" name="photo[]" id="photo-{9}" accept="image/*"     class="idno-input
 Add photo
 </span>
 <input
-type="file" name="photo[]" id="photo-{10}" accept="image/*"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
     value=""
     />
 </label>
 </p>
 </div>
 </div>
+<p class="idno-form-help idno-upload-limits" data-upload-limits data-max-file="2097152" data-max-total="8388608" data-message-file="&quot;{name}&quot; is {size}, and this site accepts files of up to 2 MB. Please choose a smaller file." data-message-total="Together these files are {size}, and this site accepts 8 MB at once. Please choose smaller files, or fewer of them.">JPEG, PNG, GIF, WebP, AVIF or SVG. Up to 2 MB per file, 8 MB in all.</p>
+<p class="idno-form-error" data-upload-error role="alert" hidden></p>
+<script>
+    (function () {
+        if (window.idnoUploadLimits) {
+            return;
+        }
+        window.idnoUploadLimits = true;
+
+        function size(bytes) {
+            var units = ['bytes', 'KB', 'MB', 'GB'], unit = 0;
+            while (bytes >= 1024 && unit < units.length - 1) {
+                bytes /= 1024;
+                unit++;
+            }
+            return (unit ? Math.round(bytes * 10) / 10 : bytes) + ' ' + units[unit];
+        }
+
+        function limitsOf(form) {
+            return form ? form.querySelector('[data-upload-limits]') : null;
+        }
+
+        function number(limits, name) {
+            return parseInt(limits.getAttribute(name), 10) || 0;
+        }
+
+        // textContent, so a file name is never read as markup
+        function say(form, text) {
+            var box = form.querySelector('[data-upload-error]');
+            if (!box) {
+                return;
+            }
+            box.textContent = text || '';
+            box.hidden = !text;
+            if (text && box.scrollIntoView) {
+                box.scrollIntoView({block: 'center'});
+            }
+        }
+
+        function refuse(event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+
+        // A file larger than the server keeps is refused as soon as it is chosen
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file' || !input.form) {
+                return;
+            }
+            var limits = limitsOf(input.form);
+            if (!limits) {
+                return;
+            }
+            var max = number(limits, 'data-max-file');
+            var files = input.files || [];
+            for (var i = 0; i < files.length; i++) {
+                if (max && files[i].size > max) {
+                    say(input.form, limits.getAttribute('data-message-file').replace('{name}', files[i].name).replace('{size}', size(files[i].size)));
+                    input.value = '';
+                    var holder = input.closest('.image-file-input');
+                    var preview = holder ? holder.querySelector('img.preview') : null;
+                    if (preview) {
+                        preview.style.display = 'none';
+                        preview.removeAttribute('src');
+                    }
+                    // The event goes on, so that whatever shows the chosen file sees there is none now
+                    return;
+                }
+            }
+            say(input.form, '');
+        }, true);
+
+        // Nothing is sent that the server would throw away, or that has no file when one is needed
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var limits = limitsOf(form);
+            if (!limits) {
+                return;
+            }
+            var total = 0, count = 0;
+            form.querySelectorAll('input[type=file]').forEach(function (input) {
+                for (var i = 0; input.files && i < input.files.length; i++) {
+                    total += input.files[i].size;
+                    count++;
+                }
+            });
+            var max = number(limits, 'data-max-total');
+            // The rest of the form travels in the same request: leave room for it
+            if (max && count && total + 65536 > max) {
+                refuse(event);
+                say(form, limits.getAttribute('data-message-total').replace('{size}', size(total)));
+            } else if (!count && limits.hasAttribute('data-message-required')) {
+                refuse(event);
+                say(form, limits.getAttribute('data-message-required'));
+            } else {
+                say(form, '');
+            }
+        }, true);
+    })();
+</script>
 </div>
 <div id="photo-details">
 <div class="idno-form-field">

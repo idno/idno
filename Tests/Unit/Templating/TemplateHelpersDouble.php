@@ -234,6 +234,13 @@ final class TemplateHelpersDouble implements TemplateHelpers
         return $this->xhr ? $html : '';
     }
 
+    public function uploadLimits(bool $several = false): array
+    {
+        $this->note(__FUNCTION__);
+
+        return ['max_file' => 2097152, 'max_total' => 8388608, 'file_size' => '2 MB', 'total_size' => '8 MB', 'text' => $several ? 'Up to 2 MB per file, 8 MB in all.' : 'Up to 2 MB.', 'image_kinds' => ['JPEG', 'PNG'], 'image_accept' => 'image/jpeg,image/png'];
+    }
+
     public function nextInputId(): int
     {
         $this->note(__FUNCTION__);

@@ -1247,6 +1247,15 @@ namespace Idno\Entities {
                 $this->setName($name);
             }
             $avatar = \Idno\Core\Idno::site()->currentPage()->uploads('avatar')[0] ?? null;
+            if ($avatar !== null && !$avatar->received()) {
+                // PHP refused the picture (too large, cut short): the rest of the profile is saved, and the member is told why the picture
+                // did not change
+                \Idno\Core\Idno::site()->session()->addErrorMessage(
+                    \Idno\Core\Upload::messageFor($avatar->state, $avatar->name, $avatar->error) . ' ' . \Idno\Core\Idno::site()->language()->esc_('Your picture was not changed.')
+                );
+            } else if ($avatar !== null && !in_array($avatar->type, array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('Your picture was not changed: a profile picture can be JPEG, PNG or GIF.'));
+            }
             if ($avatar !== null && $avatar->received()) {
                 if (in_array($avatar->type, array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
                     if (getimagesize($avatar->path)) {

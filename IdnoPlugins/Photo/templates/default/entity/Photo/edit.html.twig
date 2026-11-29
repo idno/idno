@@ -19,6 +19,7 @@
                             }) }}
                         </div>
                     {% endfor %}
+                    {{ idno_include('forms/upload/limits', {several: true, required: num_pics ? '' : t('A photo post needs a photo. Choose one before you publish.')}) }}
                 </div>
 
                 <div id="photo-details">

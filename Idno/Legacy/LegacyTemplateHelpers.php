@@ -360,6 +360,11 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return '';
     }
 
+    public function uploadLimits(bool $several = false): array
+    {
+        return \Idno\Core\Upload::limitsForForm($several);
+    }
+
     public function nextInputId(): int
     {
         global $input_id;

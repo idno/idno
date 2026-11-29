@@ -114,6 +114,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('js_string', self::jsString(...), $html),
             new TwigFunction('forget_variables', $this->forgetVariables(...), ['needs_context' => true]),
             new TwigFunction('next_input_id', $this->nextInputId(...)),
+            new TwigFunction('upload_limits', $this->uploadLimits(...)),
             new TwigFunction('security_token', $this->securityToken(...)),
             new TwigFunction('timezone_options', $this->timezoneOptions(...)),
             new TwigFunction('timezone_info', $this->timezoneInfo(...)),
@@ -1011,6 +1012,11 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The number that makes the id of a form control unique on the page: the site's one counter, which every control that gives itself an id counts on.
      */
+    public function uploadLimits(mixed $several = false): array
+    {
+        return $this->helpers->uploadLimits((bool) $several);
+    }
+
     public function nextInputId(): int
     {
         return $this->helpers->nextInputId();

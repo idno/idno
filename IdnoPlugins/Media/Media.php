@@ -141,26 +141,18 @@ namespace IdnoPlugins\Media {
 
                     return false;
                 }
-            } else if ($new) {
+            } else {
 
-                $errcode = null;
-                if ($upload !== null && $upload->error !== UPLOAD_ERR_OK)
-                    $errcode = $upload->error;
-                else if ($upload === null)
-                    $errcode = UPLOAD_ERR_NO_FILE;
+                // No file arrived. PHP may have refused one (too large, cut short): say so, whether the post is new or an existing one whose
+                // file was to be replaced
+                if ($upload !== null) {
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Upload::messageFor($upload->state, $upload->name, $upload->error));
 
-                $errmsg = \Idno\Files\FileSystem::getUploadErrorCodeMessage($errcode);
-                if (!empty($errcode) && !empty($errmsg)) {
-
-                    // No file is ok, if this is not new
-                    if (intval($errcode) == UPLOAD_ERR_NO_FILE && !$new) {
-                        $errmsg = null;
-                    }
-                } else {
-                    $errmsg = \Idno\Core\Idno::site()->language()->_('We couldn\'t access your media for an unknown reason. Please try again.');
+                    return false;
                 }
-                if (!empty($errmsg)) {
-                    \Idno\Core\Idno::site()->session()->addErrorMessage($errmsg);
+                if ($new) {
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again.'));
+
                     return false;
                 }
             }

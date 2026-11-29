@@ -163,6 +163,15 @@ interface TemplateHelpers
     public function nextInputId(): int;
 
     /**
+     * What a form that takes files states and checks, as plain values the template escapes: the server's two limits in bytes and in
+     * words (`max_file`, `max_total`, `file_size`, `total_size`), the sentence that states them (`text`; '' when there is no limit),
+     * and the kinds of picture it takes (`image_kinds`, `image_accept`).
+     *
+     * @return array{max_file: int, max_total: int, file_size: string, total_size: string, text: string, image_kinds: list<string>, image_accept: string}
+     */
+    public function uploadLimits(bool $several = false): array;
+
+    /**
      * The token a form carries for an action at a time.
      */
     public function securityToken(string $action, string $time): string;

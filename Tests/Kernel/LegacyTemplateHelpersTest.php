@@ -355,6 +355,11 @@ final class LegacyTemplateHelpersTest extends TestCase
             $input_id = $previous;
         }
 
+        $limits = $this->helpers()->uploadLimits(true);
+        $this->assertSame(\Idno\Core\Upload::maxFileSize(), $limits['max_file']);
+        $this->assertSame(\Idno\Core\Upload::imageAccept(), $limits['image_accept']);
+        $this->assertSame(\Idno\Core\Upload::limitSentence(true), $limits['text']);
+
         $this->assertSame(\Idno\Core\Bonita\Forms::token('/x', '1773000000'), $this->helpers()->securityToken('/x?y=1', '1773000000'), 'a query string is not part of the token');
         $zones = $this->helpers()->timezoneOptions();
         $this->assertSame('(GMT) UTC', $zones['UTC']);
