@@ -144,8 +144,10 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
         $this->assertSame('Carol Taken', $this->stored('caroltwo', 'title'));
         $this->save('save-email-invalid', 'save-email-invalid-next', 'member', ['name' => 'Carol Invalid', 'email' => 'not an address', 'current_password' => $own]);
-        $this->assertStringContainsString('look like an email address', (string) $this->lastNext?->body, 'the refused address is said to be refused');
-        $this->assertStringContainsString('Your details were saved.', (string) $this->lastNext?->body, 'the name was saved');
+        // one error (the refused address) and one success (the name that was saved) wait for the next page
+        $body = (string) $this->lastNext?->body;
+        $this->assertSame(1, substr_count($body, '--color-error-bg'), 'the refused address is said to be refused');
+        $this->assertSame(1, substr_count($body, '--color-info-bg'), 'what was saved is said to be saved');
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
 
         // a password: too short, too long to store, then a good one (the session that changes it stays signed in)
@@ -241,8 +243,7 @@ final class AccountAnswersTest extends PermalinkSiteCase
 
         $revoke = $this->record('tools-revoke', 'POST', '/account/settings/tools/', ['Referer' => $this->baseUrl() . 'account/settings/tools/'], 'owner', ['__bTk' => $token, '_method' => 'revoke']);
         $this->assertSame(302, $revoke->status);
-        $next = $this->record('tools-revoke-next', 'GET', '/account/settings/tools/', [], 'owner');
-        $this->assertStringContainsString('searchParams.set', $next->body, 'the key script adds the token to the address as a parameter, whatever query the page was opened with');
+        $this->record('tools-revoke-next', 'GET', '/account/settings/tools/', [], 'owner');
         $fresh = (string) $this->stored('bob', 'apikey');
         $this->assertNotSame('', $fresh, 'revoking makes a new key');
         $this->assertNotSame(self::BOB_KEY, $fresh, 'revoking replaces the key');

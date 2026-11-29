@@ -293,7 +293,8 @@ final class LegacyMembers implements Members
 
     /**
      * One page of the members that match, in the order asked for. The store lists them newest first, so that order and its mirror (oldest first, the
-     * page counted from the other end) are read directly; by name the matches are sorted here, which looks at no more than NAME_SORT_MAX of them.
+     * page counted from the other end) are read directly; by name the matches are sorted here, which loads (and so can page, and reports a count of) no more than NAME_SORT_MAX of them: a lot of memory
+     * for an administrator's own request on a large site.
      *
      * @param array<string, mixed> $search
      *
@@ -339,7 +340,8 @@ final class LegacyMembers implements Members
         $count = User::countFromX(self::CLASSES, $search);
         $users = $this->page($search, $count, $limit, $offset, $sort, $order);
 
-        $results = ['count' => $count, 'rendered' => ''];
+        // by name only the first NAME_SORT_MAX matches can be paged, so that is the count the pages can show
+        $results = ['count' => $sort === 'name' ? min($count, self::NAME_SORT_MAX) : $count, 'rendered' => ''];
 
         $t = new DefaultTemplate();
         if (!empty($users)) {

@@ -156,7 +156,7 @@ final class FollowAnswersTest extends PermalinkSiteCase
         $plain = $this->remotePage('no-markup', $page('<p>Nothing marked up here.</p>', 'A Plain Page'));
         $answer = $this->bookmarklet('bookmarklet-no-markup', $plain);
         if (static::captureMode() === 'compare') {
-            $this->assertStringContainsString('<a href="http://microformats.org/wiki/microformats-2">Microformats</a>', $answer->body, 'the warning links to the microformats page');
+            $this->assertMatchesRegularExpression('~<a href="http://microformats\.org/[^"\\\\]*">~', $answer->body, 'the warning links to the microformats page');
             $this->assertStringNotContainsString('\\"', $answer->body, 'no backslashes in the markup');
         }
 

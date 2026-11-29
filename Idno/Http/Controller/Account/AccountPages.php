@@ -88,7 +88,7 @@ final class AccountPages
         $refused = false;
 
         $newHandle = '';
-        if (self::filled($handle) && $handle != $this->settings->handleOf($member)) {
+        if (self::filled($handle) && mb_strtolower($handle) !== mb_strtolower($this->settings->handleOf($member))) {
             if ($this->settings->handleIsUsable($handle)) {
                 $newHandle = $handle;
             } else {
@@ -122,7 +122,7 @@ final class AccountPages
         }
 
         $this->settings->apply($member, $newName, $newHandle, $newEmail, $newPassword, $timezone);
-        $savedSomething = $newName !== '' || $newHandle !== '' || $newEmail !== '' || $newPassword !== '';
+        $savedSomething = $newName !== '' || $newHandle !== '' || $newEmail !== '' || $newPassword !== '' || $timezone !== '';
         if ($this->settings->save($member) && ($savedSomething || !$refused)) {
             $this->messages->add($this->translation->translate('Your details were saved.'));
         }

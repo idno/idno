@@ -160,6 +160,38 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
+     * Catches: a FastCGI server that forwards neither REQUEST_METHOD nor GATEWAY_INTERFACE (a hand-written nginx location without `include fastcgi_params`)
+     * running the console for a web request: any other sign of a web server refuses it.
+     *
+     * @dataProvider webServerVariables
+     */
+    public function testTheConsoleIsRefusedUnderTheCgiBinaryWhenAnyOtherSignOfAWebServerIsSet(string $variable): void
+    {
+        $cgi = self::phpCgi();
+        if ($cgi === null) {
+            $this->markTestSkipped('php-cgi is not installed, so the CGI binary cannot be run.');
+        }
+        foreach (['bin/console', 'idno.php', 'known.php'] as $script) {
+            $output = (string) shell_exec(
+                'cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && env -u REQUEST_METHOD -u GATEWAY_INTERFACE ' . $variable . '=x '
+                . escapeshellarg($cgi) . ' -q -d error_reporting=22527 -d display_errors=0 ' . escapeshellarg($script) . ' list 2>/dev/null'
+            );
+
+            $this->assertStringNotContainsString('Idno Console', $output, $script . ' with only ' . $variable . ' set');
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function webServerVariables(): array
+    {
+        $names = ['FCGI_ROLE', 'HTTP_HOST', 'SERVER_SOFTWARE', 'SERVER_NAME', 'REQUEST_URI', 'REMOTE_ADDR', 'SERVER_PROTOCOL', 'QUERY_STRING'];
+
+        return array_combine($names, array_map(static fn (string $name): array => [$name], $names));
+    }
+
+    /**
      * @return array<string, array{0: string}>
      */
     public static function consoleEntryPoints(): array

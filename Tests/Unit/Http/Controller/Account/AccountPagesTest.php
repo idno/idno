@@ -149,6 +149,29 @@ final class AccountPagesTest extends TestCase
         $this->assertCount(4, $this->messages->messages, 'the refused handle is said, and the saved name is too');
     }
 
+    /** Catches: a member who retypes their own handle in capitals being told it is taken. */
+    public function testTheMembersOwnHandleInOtherLettersIsNoChangeAndNotTaken(): void
+    {
+        $this->site->unusableHandles = ['bob'];
+
+        $this->save(['handle' => 'BOB']);
+
+        $this->assertSame('', $this->site->applied[0]['handle']);
+        $this->assertSame(0, $this->errors());
+    }
+
+    /** Catches: a time zone changed in the same save as a refused field being stored without a word that anything was saved. */
+    public function testATimeZoneSavedBesideARefusedFieldIsSaidToBeSaved(): void
+    {
+        $this->site->unusableHandles = ['taken'];
+
+        $this->save(['handle' => 'taken', 'timezone' => 'Europe/London']);
+
+        $this->assertSame('Europe/London', $this->site->applied[0]['timezone']);
+        $this->assertSame(1, $this->errors());
+        $this->assertCount(2, $this->messages->messages, 'the refusal and the save are both said');
+    }
+
     /** Catches: a missing current password being accepted as an empty one that happens to match. */
     public function testNoCurrentPasswordAtAllIsRefusedToo(): void
     {
