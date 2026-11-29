@@ -281,4 +281,10 @@
     color: var(--color-text-secondary);
     text-align: center;
   }
+
+  /* A long report (the diagnostics) that scrolls inside the page */
+  .idno-report {
+    overflow: auto;
+    height: 500px;
+  }
 }
