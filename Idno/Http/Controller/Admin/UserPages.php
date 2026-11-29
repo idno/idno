@@ -126,13 +126,6 @@ final class UserPages
             ),
             'remove_invitation' => $this->withdraw($page->text('invitation_id')),
             'resend_invitation' => $this->resend($page->text('invitation_id')),
-            'add_user' => $this->members->addUser([
-                'name' => $page->text('name'),
-                'handle' => $page->text('handle'),
-                'email' => $page->text('email'),
-                'password1' => $page->text('password1'),
-                'password2' => $page->text('password2'),
-            ]),
             'block_emails' => $this->blocked($this->members->blockEmails($page->text('blocked_emails')), 'blocked'),
             'unblock_emails' => $this->blocked($this->members->unblockEmails($page->text('blocked_emails')), 'unblocked'),
             default => null,

@@ -38,9 +38,6 @@ final class UsersAnswersTest extends PermalinkSiteCase
 
     private const CHANGED = [
         'add-rights-next' => self::OLDER_WHY,
-        'add-user-mismatched-passwords-next' => self::OLDER_WHY,
-        'add-user-taken-handle-next' => self::OLDER_WHY,
-        'add-user-next' => self::OLDER_WHY,
         'delete-member-next' => self::OLDER_WHY,
         'block-emails-next' => self::OLDER_WHY,
         'delete-self-next' => self::OLDER_WHY,
@@ -377,12 +374,8 @@ JS;
         $this->act('withdraw', 'withdraw-next', ['action' => 'remove_invitation', 'invitation_id' => $this->invitations()['dana']['id']]);
         $this->assertArrayNotHasKey('dana', $this->invitations());
 
-        // a member added by hand: added, with passwords that differ, with a username somebody has
-        $this->act('add-user', 'add-user-next', ['action' => 'add_user', 'name' => 'Fern Added', 'handle' => 'fern', 'email' => 'fern@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $this->assertTrue((bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle("fern");'));
-        $this->act('add-user-mismatched-passwords', 'add-user-mismatched-passwords-next', ['action' => 'add_user', 'name' => 'Gus', 'handle' => 'gus', 'email' => 'gus@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-2']);
-        $this->act('add-user-taken-handle', 'add-user-taken-handle-next', ['action' => 'add_user', 'name' => 'Another Bob', 'handle' => 'bob', 'email' => 'another@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $this->assertFalse((bool) $this->runInSite('return (bool) \Idno\Entities\User::getByEmail("another@example.test");'));
+        // a third member, as the pages after this one count the site's members
+        $this->runInSite('$u = new \\Idno\\Entities\\User(); $u->handle = "fern"; $u->email = "fern@example.test"; $u->setPassword("fake-password-1"); $u->setTitle("Fern Added"); return (bool) $u->save(true);');
 
         // addresses blocked and unblocked
         $this->act('block-emails', 'block-emails-next', ['action' => 'block_emails', 'blocked_emails' => "spam@example.test, junk@example.test"]);

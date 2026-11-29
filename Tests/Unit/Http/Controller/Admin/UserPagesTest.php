@@ -154,14 +154,6 @@ final class UserPagesTest extends TestCase
         ], $this->members->calls);
     }
 
-    /** Catches: the passwords of a member added by hand reaching the site cut, or a field sent as a list read as text. */
-    public function testAMemberAddedByHandIsGivenTheFieldsAsTyped(): void
-    {
-        $this->act(['action' => 'add_user', 'name' => ' Fern ', 'handle' => 'fern', 'email' => 'f@example.test', 'password1' => ['x'], 'password2' => 'p']);
-
-        $this->assertSame([['addUser', ['name' => ' Fern ', 'handle' => 'fern', 'email' => 'f@example.test', 'password1' => '', 'password2' => 'p']]], $this->members->calls);
-    }
-
     /** Blocking says how many addresses it found. Catches: the wrong count or no message ("nothing happened") after a block. */
     public function testBlockingAndUnblockingSayHowManyAddressesWereFound(): void
     {
@@ -320,11 +312,6 @@ final class MembersDouble implements Members
     public function invite(string $addresses, string $role, bool $confirmed): void
     {
         $this->calls[] = ['invite', $addresses, $role, $confirmed];
-    }
-
-    public function addUser(array $fields): void
-    {
-        $this->calls[] = ['addUser', $fields];
     }
 
     public function blockEmails(string $text): int

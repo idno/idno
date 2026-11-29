@@ -237,33 +237,6 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         $this->assertFalse($out['too-many']);
     }
 
-    /**
-     * Catches: a member added with a username somebody has (or a kept-back one), passwords that differ or an address that is no address, and a username
-     * that is not stored in lower case.
-     */
-    public function testAMemberAddedByHandIsStoredAndABadOneIsNot(): void
-    {
-        $this->prepare();
-        $this->addUser('bea');
-        $out = $this->act(<<<'PHP'
-        $has = static fn (string $h): bool => (bool) \Idno\Entities\User::getByHandle($h);
-        $r = [];
-        $members->addUser(['name' => '', 'handle' => ' Fern ', 'email' => 'fern@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $fern = \Idno\Entities\User::getByHandle('fern');
-        $r['fern'] = [$has('fern'), $fern ? $fern->getTitle() : null, $fern ? $fern->checkPassword('fake-password-1') : null];
-        $members->addUser(['name' => 'X', 'handle' => 'gus', 'email' => 'gus@example.test', 'password1' => 'a', 'password2' => 'b']);
-        $members->addUser(['name' => 'X', 'handle' => 'bea', 'email' => 'other@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $members->addUser(['name' => 'X', 'handle' => 'hal', 'email' => 'not an address', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $members->addUser(['name' => 'X', 'handle' => 'ivy', 'email' => 'bea@example.com', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $members->addUser(['name' => 'X', 'handle' => 'a/b', 'email' => 'slash@example.test', 'password1' => 'fake-password-1', 'password2' => 'fake-password-1']);
-        $r['refused'] = [$has('gus'), $has('hal'), $has('ivy'), $has('a/b'), (bool) \Idno\Entities\User::getByEmail('other@example.test')];
-        return $r;
-        PHP);
-
-        $this->assertSame([true, 'fern', true], $out['fern'], 'the username is trimmed and lower case, and the name is the username when none is given');
-        $this->assertSame([false, false, false, false, false], $out['refused']);
-    }
-
     /** Catches: addresses blocked that are not found in the text (or counted twice), a block that is not stored, and an unblock that leaves the address blocked. */
     public function testAddressesAreFoundInTheTextAndBlockedAndUnblocked(): void
     {

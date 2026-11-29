@@ -397,10 +397,6 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->addUser('max');
         $this->deleteThrough('mia');
         $this->assertFalse($this->exists('mia'), 'the account is gone');
-        $add = fn () => $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'add_user', 'name' => 'New', 'handle' => 'Mia', 'email' => 'new-mia@example.com', 'password1' => self::PASSWORD, 'password2' => self::PASSWORD]);
-
-        $add();
-        $this->assertFalse($this->exists('mia'), 'an administrator cannot create it');
         $this->assertTrue((bool) $this->runInSite('return \Idno\Core\AccountRegistry::handleIsReserved("MIA");'), 'compared as handles are');
         $this->assertTrue((bool) $this->runInSite('$u = new \Idno\Install\AdministratorDetails("N", "mia", "n@example.com", "' . self::PASSWORD . '", "' . self::PASSWORD . '"); return isset(\Idno\Core\Idno::container()->get(\Idno\Install\FirstAdministrator::class)->problems($u)["handle"]);'), 'nor the installer\'s administrator step');
 
@@ -415,8 +411,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
 
         $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'release_handle', 'handle' => 'mia']);
         $this->assertDoesNotMatchRegularExpression('~>\s*mia\s*<small>~', $section(), 'released: no longer listed');
-        $add();
-        $this->assertTrue($this->exists('mia'), 'after the release it can be');
+        $this->assertFalse((bool) $this->runInSite('return \Idno\Core\AccountRegistry::handleIsReserved("mia");'), 'after the release it is free');
     }
 
     /**

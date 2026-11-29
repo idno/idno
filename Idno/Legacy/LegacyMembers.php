@@ -12,7 +12,6 @@ use Idno\Entities\Invitation;
 use Idno\Entities\ReservedHandle;
 use Idno\Entities\User;
 use Idno\Http\Controller\Admin\Members;
-use Idno\Security\Passwords;
 
 /**
  * What the Users page and the user search ask the site, over the legacy application: the members, the invitations, the kept-back usernames and the list
@@ -252,70 +251,6 @@ final class LegacyMembers implements Members
         }
         if ($blocked) {
             $session->addErrorMessage($lang->esc_("These addresses are blocked from this site, so they were not invited: %s", [implode(', ', $blocked)]));
-        }
-    }
-
-    public function addUser(array $fields): void
-    {
-        $site = Idno::site();
-        if (!$site->config()->canAddUsers()) {
-            $site->session()->addMessage($site->language()->_("You can't add any more users to your site."));
-
-            return;
-        }
-
-        $name      = $fields['name'];
-        $handle    = trim($fields['handle']);
-        $email     = trim($fields['email']);
-        $password  = trim($fields['password1']);
-        $password2 = trim($fields['password2']);
-
-        $user = new User();
-
-        if (empty($password) || $password != $password2 || strlen($password) > Passwords::MAX_BYTES) {
-            $site->session()->addMessage($site->language()->_("Please make sure your passwords match and aren't empty."));
-        } else if (empty($handle) && empty($email)) {
-            $site->session()->addMessage($site->language()->_("Please enter a username and email address."));
-        } else if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            if (!($emailuser = User::getByEmail($email))
-            && !($handleuser = User::getByHandle($handle) ?: AccountRegistry::handleIsReserved($handle))
-            && !empty($handle) && strlen($handle) <= 32
-            && !substr_count($handle, '/')
-            ) {
-                $user         = new User();
-                $user->email  = $email;
-                $user->handle = strtolower(trim($handle)); // Trim the handle and set it to lowercase
-                $user->setPassword($password);
-                if (empty($name)) {
-                    $name = $user->handle;
-                }
-                $user->setTitle($name);
-                $user->save();
-            } else {
-                if (empty($handle)) {
-                    $site->session()->addMessage($site->language()->_("Please create a username."));
-                }
-                if (strlen($handle) > 32) {
-                    $site->session()->addMessage($site->language()->_("Your username is too long."));
-                }
-                if (substr_count($handle, '/')) {
-                    $site->session()->addMessage($site->language()->_("Usernames can't contain a slash %s character.", ["('/')"]));
-                }
-                if (!empty($handleuser)) {
-                    $site->session()->addMessage($site->language()->_("Unfortunately, someone is already using that username. Please choose another."));
-                }
-                if (!empty($emailuser)) {
-                    $site->session()->addMessage($site->language()->_("Hey, it looks like there's already an account with that email address. Did you forget your login?"));
-                }
-            }
-        } else {
-            $site->session()->addMessage($site->language()->_("That doesn't seem like it's a valid email address."));
-        }
-
-        if (!empty($user->_id)) {
-            $site->session()->addMessage($site->language()->esc_("User %s was created. You may wish to email them to let them know.", [$user->getHandle()]));
-        } else {
-            $site->session()->addMessageAtStart("We couldn't register that user.");
         }
     }
 

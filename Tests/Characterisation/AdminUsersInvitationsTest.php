@@ -204,17 +204,4 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
 
         $this->assertTrue($this->invitationOf('full@example.test')['expired'], 'a full site does not renew it');
     }
-
-    /**
-     * Catches the Users page saving a member with no password when the password typed is too long to store (the member could never sign in): nobody is added.
-     */
-    public function testAMemberWhosePasswordIsTooLongToStoreIsNotAdded(): void
-    {
-        $this->prepare();
-        $long = str_repeat('a', 5000);
-
-        $this->post(['action' => 'add_user', 'name' => 'Long', 'handle' => 'longpass', 'email' => 'long@example.test', 'password1' => $long, 'password2' => $long]);
-
-        $this->assertFalse((bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle("longpass");'));
-    }
 }

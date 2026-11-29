@@ -57,13 +57,6 @@ interface Members
      */
     public function invite(string $addresses, string $role, bool $confirmed): void;
 
-    /**
-     * Adds a member by hand, and says how it went.
-     *
-     * @param array{name: string, handle: string, email: string, password1: string, password2: string} $fields
-     */
-    public function addUser(array $fields): void;
-
     /** Blocks every email address in the text. How many were blocked. */
     public function blockEmails(string $text): int;
 

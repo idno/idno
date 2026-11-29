@@ -186,22 +186,6 @@ namespace IdnoPlugins\IndiePub\Tests {
             }
         }
 
-        public function testTokenDoesNotAddAUser()
-        {
-            $marker = $this->marker();
-            $fields = ['action' => 'add_user', 'handle' => $marker, 'name' => $marker, 'email' => $marker . '@example.com', 'password1' => 'A long passphrase 1 ' . $marker, 'password2' => 'A long passphrase 1 ' . $marker];
-
-            $result = $this->request('POST', 'admin/users', $fields, $this->bearer(), false);
-            $anonymous = $this->request('POST', 'admin/users', $fields, [], false);
-
-            $created = User::getByHandle($marker);
-            if ($created) {
-                $created->delete();
-            }
-            $this->assertEmpty($created, 'An access token must not add a user.');
-            $this->assertSameAnswer($anonymous, $result);
-        }
-
         public function testTokenDoesNotReadAnAccountPage()
         {
             // Not static::$admin: asking for the key saves the user, and that copy has no tokens
