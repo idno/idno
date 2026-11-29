@@ -9,6 +9,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,6 +21,10 @@ use Symfony\Component\HttpFoundation\Response;
  * left is shown. Every field is read as text: a field sent as an array is an empty one. The refusals that keep the site from being left without an
  * administrator (nobody takes away or deletes their own account, nobody the last administrator's) are the site's, asked in `Members`; giving rights needs
  * nothing more than the form token. A message is markup, so whatever a person supplied (a name, a username, an address) is escaped where it is added.
+ *
+ * The search (`search()`, what the page's own script asks for the list it shows) answers JSON: how many members match and their rows, drawn with the controls
+ * of an administrator and each member's email address, so it is for administrators only (the class asks for one). A sort or an order the page does not
+ * have is a 400 with a JSON error, never an exception: nothing about the request is reported as a failure of the site.
  *
  * What the page asks the site is the interface `Members`, so the service is built and tested without the legacy application.
  */
@@ -47,6 +52,52 @@ final class UserPages
             'title' => $this->translation->translate('User Management'),
             'body' => $this->renderer->template('admin/users', $this->members->listing($limit, $offset, $reservedOffset)),
         ]);
+    }
+
+    /** The members that match `query` (a name, or an email address), a page of them, as `{count, rendered}`. */
+    public function search(PageContext $page): Response
+    {
+        $sort = $this->field($page, 'sort', 'created');
+        if ($sort !== 'created' && $sort !== 'name') {
+            return $this->refused($this->translation->translate('Invalid sort type %s', [self::shortened($sort)]));
+        }
+        $order = $this->field($page, 'order', 'desc');
+        if ($order !== 'asc' && $order !== 'desc') {
+            return $this->refused($this->translation->translate('Invalid sort order %s', [self::shortened($order)]));
+        }
+        $limit = (int) $page->text('limit');
+        $limit = $limit > 0 ? $limit : 100;
+
+        // (written as the page always wrote it, with no escapes of `<`, `>`, `&` and quotes: the type is JSON and `nosniff` is sent, so it is never read as markup)
+        return (new JsonResponse(
+            $this->members->search(
+                trim($page->text('query')),
+                $limit,
+                max(0, (int) $page->text('offset')),
+                $sort,
+                $order,
+                $this->field($page, 'template', 'forms/components/usersearch/user'),
+            ),
+            200,
+            ['X-Content-Type-Options' => 'nosniff'],
+        ))->setEncodingOptions(0);
+    }
+
+    /** A field of the request as text, or the default when the request has none. */
+    private function field(PageContext $page, string $name, string $default): string
+    {
+        return $page->input($name) === null ? $default : $page->text($name);
+    }
+
+    private function refused(string $message): JsonResponse
+    {
+        return new JsonResponse(['error' => 'invalid_request', 'message' => $message], 400, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** What a request supplied, cut short for an answer that repeats it. */
+    private static function shortened(string $value): string
+    {
+        return mb_strlen($value) > 40 ? mb_substr($value, 0, 40) . '...' : $value;
     }
 
     /** Does what the form asks, and goes back to the page. */

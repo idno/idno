@@ -186,6 +186,45 @@ final class UserPagesTest extends TestCase
         $this->assertSame('admin/users', $this->drawer->templates[0][0]);
         $this->assertSame(['items' => []], $this->drawer->templates[0][1]);
     }
+
+    /**
+     * A sort or an order the search does not have is a 400 with a JSON error and asks the site nothing; a value sent as a list is no value. Catches: a bad
+     * request answered by a server error that is reported (and mailed) as a failure of the site, or a sort that reaches the lookup.
+     */
+    public function testASortOrOrderTheSearchDoesNotHaveIsA400AndAsksNothing(): void
+    {
+        $get = fn (array $query): PageContext => new PageContext(Request::create('/search/users/', 'GET', $query), new SitePage('Idno\Pages\Search\User', settingsPage: true, defaultType: 'json'));
+
+        foreach ([['sort' => 'weird'], ['sort' => ''], ['sort' => ['created']], ['order' => 'sideways'], ['order' => '']] as $query) {
+            $answer = $this->pages->search($get($query + ['query' => 'bob']));
+
+            $this->assertSame(400, $answer->getStatusCode(), json_encode($query));
+            $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+            $this->assertSame('invalid_request', json_decode((string) $answer->getContent(), true)['error']);
+        }
+        $this->assertSame([], $this->members->calls);
+        $long = json_decode((string) $this->pages->search($get(['sort' => str_repeat('x', 90)]))->getContent(), true)['message'];
+        $this->assertSame('Invalid sort type ' . str_repeat('x', 40) . '...', $long, 'a long value is cut in the answer that repeats it');
+    }
+
+    /**
+     * The search asks for what was typed trimmed, a page of 100 unless told a number above nothing, the sort and order the page has, and the template the
+     * administrator chose; the answer is JSON with `<` left as it is (the type and `nosniff` keep it from being read as markup). Catches: a name with
+     * spaces finding nobody, a negative offset reaching the lookup, and the rows' markup arriving escaped twice.
+     */
+    public function testTheSearchAsksForTrimmedTextAndAPageAndAnswersJson(): void
+    {
+        $get = fn (array $query): PageContext => new PageContext(Request::create('/search/users/', 'GET', $query), new SitePage('Idno\Pages\Search\User', settingsPage: true, defaultType: 'json'));
+        $this->members->found = ['count' => 2, 'rendered' => '<div class="row">x</div>'];
+
+        $answer = $this->pages->search($get(['query' => '  bob  ', 'limit' => '-3', 'offset' => '-9']));
+        $this->pages->search($get(['sort' => 'name', 'order' => 'asc', 'limit' => '5', 'offset' => '10', 'template' => 'forms/other', 'query' => ['x']]));
+
+        $this->assertSame([['search', 'bob', 100, 0, 'created', 'desc', 'forms/components/usersearch/user'], ['search', '', 5, 10, 'name', 'asc', 'forms/other']], $this->members->calls);
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+        $this->assertSame('{"count":2,"rendered":"<div class=\"row\">x<\/div>"}', $answer->getContent());
+    }
 }
 
 final class MembersDouble implements Members
@@ -202,6 +241,9 @@ final class MembersDouble implements Members
     public bool $released = false;
 
     public int $count = 0;
+
+    /** @var array{count: int, rendered: string} */
+    public array $found = ['count' => 0, 'rendered' => ''];
 
     public function listing(int $limit, int $offset, int $reservedOffset): array
     {
@@ -279,7 +321,7 @@ final class MembersDouble implements Members
     {
         $this->calls[] = ['search', $query, $limit, $offset, $sort, $order, $template];
 
-        return ['count' => 0, 'rendered' => ''];
+        return $this->found;
     }
 }
 

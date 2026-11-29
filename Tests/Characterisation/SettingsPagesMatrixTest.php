@@ -38,7 +38,7 @@ use Tests\Templating\PageNormaliser;
  * `get /admin/* as admin` matches no page (the path has a `/` after its name). An entry that matches no cell fails the test, and so does a GOLDEN path
  * that is no route.
  *
- * A CHANGED entry (a cell that answers differently ON PURPOSE) lists the fields that hold now, with the reason: it replaces ONLY those fields; every
+ * A CHANGED entry (a cell that answers differently ON PURPOSE) lists the fields that hold now, with the reason (`(none)` for a field the answer has not): it replaces ONLY those fields; every
  * other field of the cell is still compared with the recording.
  *
  * No cell writes: a POST or PUT is refused for want of a form token, or by the account pages' refusal of an API request, or by the administrator's gate,
@@ -73,6 +73,12 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line, a time of the request as Last-Modified)';
 
+    private const SEARCH_JSON_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`, or, for a request that names a type, the type of the shell)';
+
+    private const SEARCH_JSONP_WHY = 'a JSONP request for a settings page is answered as the HTML settings shell, never as a script (the legacy page drew its refusal as JSONP: a script any site could load); the user search is a settings page for that';
+
+    private const SEARCH_DOOR_WHY = 'a visitor refused at the door of a private site is answered in the page\'s own type, JSON (the legacy page was not asked yet, so the refusal was the HTML page)';
+
     private const TEST_MAIL_WHY = 'the test mail is a POST only: any other method is the legacy router\'s 404 page (the legacy page had no handler for it, and answered its 501 page, or a private site\'s 403 to a visitor)';
 
     private const DIAGNOSTICS_WHY = 'a refusal of a site page carries the session\'s caching lines (the legacy page set its no-cache lines before its gatekeeper); the administrator\'s answers keep the page\'s own no-cache lines, less the obsolete `post-check=0, pre-check=0` line';
@@ -83,7 +89,26 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      *
      * @var array<string, array{0: string, 1: array<string, string>}>
      */
+    /** What a CHANGED entry writes for a field the answer no longer has. */
+    private const NONE = '(none)';
+
     public const CHANGED = [
+        'post /search/users/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
+        'post /search/users/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
+        '{post,put,host} /search/users/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb']],
+        'put /search/users/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'vary' => '-']],
+        'put /search/users/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
+        'host /search/users/ as visitor' => [self::HOST_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'keys' => '(none)', 'vary' => '-', 'other' => 'link,x-clacks-overhead']],
+        'xhr /search/users/ as {member,member-signed,admin-signed,visitor}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'xhr /search/users/ as admin' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
+        'xhr /search/users/ as visitor@private' => [self::SEARCH_DOOR_WHY, ['type' => 'application/json', 'shell' => 'json', 'title' => '-', 'main' => 'body:5023c0104074710c', 'keys' => 'messages,title', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'jsonp /search/users/ as visitor' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => 'c51b95d4a1f6f455', 'keys' => '(none)', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
+        'jsonp /search/users/ as member' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => '9104338a0b74a2db', 'keys' => '(none)', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
+        'jsonp /search/users/ as {admin-signed,member-signed}' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => 'd2005287e3bd9b3b', 'keys' => '(none)', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
+        'jsonp /search/users/ as visitor@private' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => '90577eb890da0a41', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
+        '{get,json,jsonp} /search/users/ as admin' => [self::SEARCH_JSON_WHY, ['type' => 'application/json', 'shell' => 'json', 'main' => 'body:a23c96ff39285d0c', 'keys' => 'count,rendered', 'x-content-type-options' => 'nosniff']],
+        'get /search/users/ as admin@private' => [self::SEARCH_JSON_WHY, ['type' => 'application/json', 'shell' => 'json', 'main' => 'body:a23c96ff39285d0c', 'keys' => 'count,rendered', 'x-content-type-options' => 'nosniff']],
+        'get /search/users/ as visitor@private' => [self::SEARCH_DOOR_WHY, ['type' => 'application/json', 'shell' => 'json', 'title' => '-', 'main' => 'body:5023c0104074710c', 'keys' => 'messages,title', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'post /admin/{about,diagnostics,statistics,welcome}/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'admin-template', 'title' => 'The Matrix Site — Admin', 'main' => '855e8484ba9b350c', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
         'post /admin/{about,diagnostics,statistics,welcome}/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
         'post /admin/{about,diagnostics,statistics,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
@@ -468,7 +493,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
                 }
                 foreach (array_unique([...array_keys($now), ...array_keys($was)]) as $field) {
                     if (array_key_exists($field, $changed[1])) {
-                        if (($now[$field] ?? null) !== $changed[1][$field]) {
+                        if (($now[$field] ?? self::NONE) !== $changed[1][$field]) {
                             $differences[] = $key . ': is listed in CHANGED (' . $changed[0] . ') and must have ' . $field . '=' . $changed[1][$field] . ', has ' . ($now[$field] ?? '(none)');
                         }
                     } elseif (($now[$field] ?? null) !== ($was[$field] ?? null)) {

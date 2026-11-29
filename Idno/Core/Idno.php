@@ -206,7 +206,7 @@ namespace Idno\Core {
             $this->routes()->addRoute('/search/?', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute('/search/mentions\.json', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute('/tag/([^\s]+)\/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/search/users/?', '\Idno\Pages\Search\User');
+            $this->routes()->addRoute('/search/users/?', \Idno\Legacy\ControllerRoute::class);
 
             /**
              * robots.txt

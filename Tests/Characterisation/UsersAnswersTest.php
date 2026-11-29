@@ -28,11 +28,18 @@ final class UsersAnswersTest extends PermalinkSiteCase
 
     protected const RECORD_MAIN_ONLY = true;
 
+    private const SEARCH_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`); an XHR request gets the headers of the same request that is not XHR';
+
     /**
      * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
      * were, and the scenario holds each answer to its recording but for what changed.
      */
-    private const CHANGED = [];
+    private const CHANGED = [
+        'search-admin' => self::SEARCH_WHY,
+        'search-admin-xhr' => self::SEARCH_WHY,
+        'search-by-email' => self::SEARCH_WHY,
+        'search-bad-sort' => 'a sort or an order the search does not have is a 400 with a JSON error (the legacy page threw, and the answer was the 500 page of an exception that was reported and mailed to the administrator)',
+    ];
 
     public static function tearDownAfterClass(): void
     {
@@ -167,6 +174,48 @@ final class UsersAnswersTest extends PermalinkSiteCase
     }
 
     /**
+     * One answer of the search, held to what the legacy page answered but for what changed on purpose: the answer is JSON sent as `application/json` with
+     * `nosniff` (it was the same text sent as `text/html`). The answer is made into what the legacy page would have sent (the type put back) and compared
+     * with the recording.
+     * The forms of the links hold the session's form token, a secret of the session, and ids made from the time of the request: the token is replaced by
+     * a label, the ids are numbered by first appearance, and the `Last-Modified` an XHR answer carries (the time of the request) is left out.
+     *
+     * @param array<string, string> $headers
+     */
+    private function searchAnswer(string $case, string $path, array $headers = []): void
+    {
+        $token = $this->tokenOf('admin');
+        $xhr = isset($headers['X-Requested-With']);
+        $answer = $this->site()->request('GET', $path, $this->asViewer('admin', $headers));
+        $this->assertSame(200, $answer->status);
+        $this->assertSame('application/json', $answer->header('Content-Type'), $case);
+        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'), $case);
+
+        $body = str_replace($token, '{form-token}', $answer->body);
+        $numbers = [];
+        $body = preg_replace_callback('/\bf[0-9a-f]{13}[0-9a-f]?\b/', static function (array $m) use (&$numbers): string {
+            return '{form-id:' . ($numbers[$m[0]] ??= count($numbers) + 1) . '}';
+        }, $body);
+        $body = preg_replace('/(name=\\\\"__bTs\\\\" value=\\\\")\d+/', '$1{time}', $body);
+        $this->assertDoesNotMatchRegularExpression('/[0-9a-f]{64}/', $body);
+
+        $lines = [];
+        foreach ($answer->lines as $line) {
+            if (stripos($line, 'x-content-type-options:') === 0 || stripos($line, 'last-modified:') === 0) {
+                continue;
+            }
+            // (the legacy router sent an XHR request its own caching lines and JSON type, which a site page does not: the stated difference of every XHR GET)
+            $lines[] = stripos($line, 'content-type:') === 0 && !$xhr ? 'Content-Type: text/html; charset=UTF-8' : $line;
+            if ($xhr && stripos($line, 'cache-control:') === 0) {
+                $lines[] = 'Cache-Control: post-check=0, pre-check=0';
+            }
+        }
+        $legacy = new SiteResponse(200, [], $body, $lines);
+        $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
+        $this->assertSame($recorded, self::normalise($legacy, $this->baseUrl()), $case . ': what the legacy page answered, but for the type, nosniff and, for an XHR request, the caching lines');
+    }
+
+    /**
      * Each action changes the site, so a capture that is verified records each case on a site of its own: the scenario is run once, and when a capture
      * is verified a second time on a fresh site.
      */
@@ -185,33 +234,22 @@ final class UsersAnswersTest extends PermalinkSiteCase
         $this->seedPermalinkContent();
         $this->settle();
 
-        // the search, for a name, with the forms of its links (the page's script asks as an XHR request), for an address and for a sort the page does not have.
-        // The forms of the links hold the session's form token, a secret of the session, and ids made from the time of the request: the token is replaced by a
-        // label, the ids are numbered by first appearance, and the `Last-Modified` an XHR answer carries (the time of the request) is left out.
-        $token = $this->tokenOf('admin');
-        $scrubSearch = function (SiteResponse $r) use ($token): SiteResponse {
-            $body = str_replace($token, '{form-token}', $r->body);
-            $numbers = [];
-            $body = preg_replace_callback('/\bf[0-9a-f]{13}[0-9a-f]?\b/', static function (array $m) use (&$numbers): string {
-                return '{form-id:' . ($numbers[$m[0]] ??= count($numbers) + 1) . '}';
-            }, $body);
-            $body = preg_replace('/(name=\\\\"__bTs\\\\" value=\\\\")\d+/', '$1{time}', $body);
-            $this->assertDoesNotMatchRegularExpression('/[0-9a-f]{64}/', $body);
-            $notTime = static fn (string $line): bool => stripos($line, 'last-modified:') !== 0;
-            $headers = array_filter($r->headers, static fn ($v, $k): bool => strcasecmp((string) $k, 'last-modified') !== 0, ARRAY_FILTER_USE_BOTH);
+        // the search, for a name, with the forms of its links (the page's script asks as an XHR request), for an address and for a sort the page does not have
+        $this->searchAnswer('search-admin', '/search/users/?query=bob');
+        $this->searchAnswer('search-admin-xhr', '/search/users/?query=bob', ['X-Requested-With' => 'XMLHttpRequest']);
+        $this->searchAnswer('search-by-email', '/search/users/?query=' . rawurlencode('bob@example.com'));
 
-            return new SiteResponse($r->status, $headers, $body, array_values(array_filter($r->lines, $notTime)));
-        };
-        $this->record('search-admin', 'GET', '/search/users/?query=bob', [], 'admin', null, $scrubSearch);
-        $this->record('search-admin-xhr', 'GET', '/search/users/?query=bob', ['X-Requested-With' => 'XMLHttpRequest'], 'admin', null, $scrubSearch);
-        $this->record('search-by-email', 'GET', '/search/users/?query=' . rawurlencode('bob@example.com'), [], 'admin', null, $scrubSearch);
-        // (the answer of a debug site names the file and line the exception was thrown at: a path of the machine, left out)
-        $this->record('search-bad-sort', 'GET', '/search/users/?query=bob&sort=weird', [], 'admin', null, function (SiteResponse $r) use ($scrubSearch): SiteResponse {
-            $r = $scrubSearch($r);
-            $body = preg_replace(['/"file": "[^"]*"/', '/"line": \d+/'], ['"file": "{path}"', '"line": 0'], $r->body);
-
-            return new SiteResponse($r->status, $r->headers, $body, $r->lines);
-        });
+        // a sort the page does not have: the legacy page threw, and the answer was the 500 page of the exception, reported and mailed as a failure of the site;
+        // now it is a 400 with a JSON error, and nothing is reported
+        $this->record('search-bad-sort', 'GET', '/search/users/?query=bob&sort=weird', [], 'admin');
+        $bad = $this->site()->request('GET', '/search/users/?query=bob&sort=weird', $this->asViewer('admin'));
+        $this->assertSame(400, $bad->status);
+        $this->assertSame('application/json', $bad->header('Content-Type'));
+        $this->assertSame('nosniff', $bad->header('X-Content-Type-Options'));
+        $this->assertSame(['error' => 'invalid_request', 'message' => 'Invalid sort type weird'], $bad->json());
+        $order = $this->site()->request('GET', '/search/users/?query=bob&order=sideways', $this->asViewer('admin'));
+        $this->assertSame([400, 'Invalid sort order sideways'], [$order->status, $order->json()['message'] ?? null]);
+        $this->assertSame(400, $this->site()->request('GET', '/search/users/?sort[]=created', $this->asViewer('admin'))->status, 'a sort sent as a list is no sort');
 
         $bob = $this->uuidOf('bob');
         $carol = $this->uuidOf('carol');

@@ -53,7 +53,7 @@ return [
     'admin /profile/ada/edit' => ['messages', 'title', 'user'],
     'admin /reply/edit/00000000-0000-4000-8000-000000000016' => ['content_type', 'formFields', 'messages', 'object', 'posseLinks', 'services', 'tags', 'title', 'url'],
     'admin /rsvp/edit/00000000-0000-4000-8000-000000000017' => ['content_type', 'formFields', 'id', 'messages', 'object', 'posseLinks', 'services', 'title', 'url'],
-    'admin /search/users/?q=ada' => ['#status 200 text/html'],
+    'admin /search/users/?q=ada' => ['count', 'rendered'],
     'admin /share/?share_url=https%3A%2F%2Fexample.org%2Fshared&share_title=Shared' => ['content_type', 'formFields', 'messages', 'object', 'posseLinks', 'services', 'tags', 'title', 'url'],
     'admin /staticpages/edit/' => ['categories', 'category', 'formFields', 'label', 'messages', 'object', 'title'],
     'admin /staticpages/edit/00000000-0000-4000-8000-000000000023' => ['categories', 'category', 'formFields', 'label', 'messages', 'object', 'title'],
