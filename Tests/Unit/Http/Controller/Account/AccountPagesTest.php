@@ -89,6 +89,28 @@ final class AccountPagesTest extends TestCase
         $this->assertSame(0, $this->site->saves, 'nothing was stored');
         $this->assertSame(1, $this->errors());
         $this->assertCount(1, $this->messages->messages, 'no "saved" message either');
+
+        // a new password alone, with a wrong current one, is refused just the same
+        $this->save(['password' => 'a-new-password-1', 'current_password' => 'wrong']);
+
+        $this->assertSame([], $this->site->applied, 'a new password alone was not assigned either');
+        $this->assertSame(0, $this->site->saves);
+        $this->assertSame(2, $this->errors());
+    }
+
+    /**
+     * Catches: a member who types their own address in other letters being asked for their password and then told that someone is already using their
+     * own address.
+     */
+    public function testTheMembersOwnAddressInOtherLettersIsNoChange(): void
+    {
+        $this->site->taken = ['bob@example.com'];
+
+        $this->save(['name' => 'New Name', 'email' => 'Bob@Example.COM']);
+
+        $this->assertSame(0, $this->site->passwordsChecked, 'no password was asked for');
+        $this->assertSame([['name' => 'New Name', 'handle' => '', 'email' => '', 'password' => '', 'timezone' => '']], $this->site->applied);
+        $this->assertSame(0, $this->errors(), 'and the member was not told their own address is taken');
     }
 
     /** Catches: a missing current password being accepted as an empty one that happens to match. */

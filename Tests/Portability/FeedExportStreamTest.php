@@ -68,7 +68,7 @@ final class FeedExportStreamTest extends PrivateSiteTestCase
         curl_close($curl);
 
         $this->assertSame(200, $status);
-        // about 29 MiB of posts: far more than the 32M server could hold in memory beside its entities if it built the feed whole, and above 25 MiB with a few MB to spare
+        // about 29 MiB of posts, above 25 MiB with a few MB to spare; built whole beside its entities it would not fit a 32M limit
         $this->assertGreaterThan(25 * 1048576, $length, 'every post is in the feed');
         $this->assertSame((string) $length, $received['content-length'] ?? null, 'the length is the length of the body that arrived');
     }

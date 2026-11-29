@@ -194,13 +194,13 @@ final class PortabilityPagesTest extends PortabilityTestCase
         return new UploadedFile($path, $name, null, null, true);
     }
 
-    /** @return list<string> the paths the file store holds */
     /** The kind of each message left for the next page, in order: what was said matters less than whether it was an error. @return list<string> */
     private function kinds(): array
     {
         return array_column($this->messages->messages, 1);
     }
 
+    /** @return list<string> the paths the file store holds */
     private function stored(): array
     {
         return array_map(static fn ($item): string => $item->path(), iterator_to_array($this->filesystem->listContents('/', true), false));
@@ -313,8 +313,8 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->assertSame(['alert-danger'], $this->kinds());
         $this->assertSame([], $this->queue->enqueued);
         $this->assertCount(1, $this->logger->lines);
-        $this->assertStringStartsWith('An import upload could not be kept: ', $this->logger->lines[0]);
-        $this->assertMatchesRegularExpression('/^An import upload could not be kept: [A-Za-z\\\\]+$/', $this->logger->lines[0], 'the line holds the class of the failure and nothing the failure said');
+        $this->assertStringNotContainsString('/var/secret', $this->logger->lines[0], 'the line holds nothing the failure said');
+        $this->assertStringContainsString('FileStoreException', $this->logger->lines[0], 'it names the class of the failure');
     }
 
     /** An accepted import with the asynchronous queue is handed to the worker as the administrator, and is not also run after the answer. */

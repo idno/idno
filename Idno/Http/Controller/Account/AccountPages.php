@@ -59,7 +59,8 @@ final class AccountPages
         $timezone = trim($page->text('timezone'));
         $back = fn (): Response => $this->renderer->redirect($page, $this->addresses->back($page));
 
-        $changesEmail = self::filled($email) && $email != $this->settings->emailOf($member);
+        // the member's own address in other letters is the same address: no change, no password asked, and not "taken"
+        $changesEmail = self::filled($email) && mb_strtolower($email) !== mb_strtolower($this->settings->emailOf($member));
         if ($changesEmail || self::filled($password)) {
             $key = LoginThrottle::keyForAccount($this->settings->accountId($member));
             if (!$this->attempts->attempt($key)) {
