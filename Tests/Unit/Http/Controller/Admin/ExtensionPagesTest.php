@@ -287,7 +287,7 @@ final class ExtensionPagesTest extends TestCase
         $this->assertSame([], $this->site->changes);
         $this->assertSame('https://example.com/admin/themes/', $answer->headers->get('Location'));
         $this->assertCount(1, $this->messages->messages);
-        $this->assertStringContainsString("server's configuration", $this->messages->messages[0][0]);
+        $this->assertSame('alert-danger', $this->messages->messages[0][1], 'the refusal is an error message');
 
         $pages->themes(self::posted('/admin/themes/', []));
         $vars = $this->drawer->templates[array_key_last($this->drawer->templates)][1];

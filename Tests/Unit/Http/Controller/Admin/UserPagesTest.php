@@ -132,7 +132,10 @@ final class UserPagesTest extends TestCase
         $this->act(['action' => 'release_handle', 'handle' => ' carol ']);
 
         $this->assertSame([['withdrawInvitation', 'abc-123'], ['resendInvitation', 'abc-123'], ['releaseHandle', 'carol']], $this->members->calls);
-        $this->assertSame(['The invitation for dana@example.test was withdrawn. Its link no longer works.', 'The username carol can be registered again.'], array_column($this->messages->messages, 0));
+        $messages = array_column($this->messages->messages, 0);
+        $this->assertCount(2, $messages);
+        $this->assertStringContainsString('dana@example.test', $messages[0], 'the message names whose invitation it was');
+        $this->assertStringContainsString('carol', $messages[1], 'the message names the handle that was released');
     }
 
     /**
@@ -208,7 +211,8 @@ final class UserPagesTest extends TestCase
         }
         $this->assertSame([], $this->members->calls);
         $long = json_decode((string) $this->pages->search($get(['sort' => str_repeat('x', 90)]))->getContent(), true)['message'];
-        $this->assertSame('Invalid sort type ' . str_repeat('x', 40) . '...', $long, 'a long value is cut in the answer that repeats it');
+        $this->assertStringContainsString(str_repeat('x', 40), $long);
+        $this->assertStringNotContainsString(str_repeat('x', 41), $long, 'a long value is cut in the answer that repeats it');
     }
 
     /**

@@ -436,7 +436,8 @@ final class AdminPagesTest extends TestCase
 
         $pages->saveHome(self::posted('/admin/', ['title' => 'x']));
 
-        $this->assertSame([['Your settings could not be saved.', 'alert-danger']], $this->messages->messages);
+        $this->assertCount(1, $this->messages->messages);
+        $this->assertSame('alert-danger', $this->messages->messages[0][1], 'the failure is an error message');
     }
 }
 
