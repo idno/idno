@@ -1,0 +1,28 @@
+# The profile page
+
+Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
+
+- THE PROFILE PAGE (`Idno\Pages\User\View`, a kept shell; the route `idno_profile`) is `Idno\Http\Controller\ProfileController::view()` (`#[SitePage(name: 'Idno\Pages\User\View', shell: true)]` and
+  `#[RoutedByLegacyTable(route: 'idno_profile')]`: no `#[Route]`, because core registers `/profile/([^\/]+)/?`, `/profile/([^\/]+)/([A-Za-z\-\/]+)+` and `/actor/([^\/]+)/?` in the legacy table, where a plugin's registration
+  decides what it does to them), which calls `Idno\Http\Controller\Profile\ProfilePages::view()`; the shell's `getContent()` (a subclass's), `postContent()` and `webmentionContent()` call `view()`, `save()` and
+  `receiveWebmention()` of the same service, so the profile has one implementation. The shell takes GET, HEAD and OPTIONS away from the legacy router (the controller serves them) and keeps the profile edit form's POST
+  (`templates/default/entity/User/edit.html.twig` posts, multipart with an avatar, to the profile's own address). `ActivityPub` registers the identical key `/actor/([^\/]+)/?`, which replaces core's handler in place, so
+  with the plugin enabled `/actor/<handle>` is the plugin's page (a legacy class naming no action: the router's choice stands) and without it the profile's; the profile's own address answers an ActivityPub `Accept` with the
+  actor, the page's `autodetectTemplateType()` choosing the `activitypub` type and sending `Vary: Accept`. What the service asks the site is the interface `Profiles` (`Idno\Legacy\LegacyProfiles`: the account by handle, the
+  content types a friendly path names (none: the notes and the articles; `all`; a part that names no type adds none, and no type at all lists every type), one page of the account's published posts (`countFromX()` then `getFromX()`,
+  `items_per_page`), the titles, `updated`, the handle, `saveDataFromInput()`, the address, the referrer through `RedirectTarget::sanitize()`). `view()` does what `getContent()` did, in order: the handle (a missing or `0`
+  handle, and one nobody has: the site's 404 page), the account owns the page, which is a permalink, the friendly path's types, the request's `offset` as an integer, the stream, `Last-Modified` the later of the account's
+  and the newest post's `updated`, the page (`entity/User/profile` in the shell, the description `The %s profile for %s`). The profile asks nothing of `If-Modified-Since`: it never answers 304. `save()` is the edit form: a handle
+  nobody has is the 404 page (also for a script's request), the account's own `canEdit()` is asked by the one call that stores (`User::saveDataFromInput()` returns before it reads or stores anything for a requester who may not
+  edit the account: another member and a visitor are sent back to the `Referer`, an administrator is no editor of another member's account, and nothing is stored), and a saved profile goes to the profile. `receiveWebmention()` takes
+  the route `idno_profile` (`ProfilePages` is the receiver tagged `Idno\Pages\User\View`) and accepts a mention to an account that exists WITHOUT storing it (a profile keeps none; the legacy page worked out a title, the content and the
+  author of the source and used none of them, and that is not computed), true also for a source that did not answer 200; the lines it logs are the legacy page's, with the sender's addresses cleaned and cut. The home page of a
+  single-user site hands its mentions to that receiver (`HomePages` takes the receivers as `#[AutowireLocator('idno.webmention_receiver')]` and calls `receiveWebmention('idno_profile', [$handle], $mention)`;
+  `HomeStream::profilePageWebmention()` is gone, and a plugin's page at the profile's address no longer takes them). A DELETE of the profile address is DROPPED from the shell: the legacy handler looked the handle up as an
+  entity's id and so deleted the account or the post whose id the address held, never the profile of a handle; the page now answers it as a page with no handler does (a valid token: 501 and a forward to the home page,
+  a script's request 501, no token: the site's 403 page, as for every page), and an account is deleted by an administrator's session and no one else's: at `/view/<id>` (`PermalinkPages::delete()`), at `/delete/<id>` or from Admin, Users (a POST to `/admin/users`). Deliberate
+  differences, each in both upgrade documents: an XHR GET or HEAD gets the headers of the same request that is not XHR, a signed request's JSON `{"location": ...}` is `application/json`, and the DELETE above. Pinned by
+  `Tests/Characterisation/ProfileAnswersTest`, `ProfileWalledAnswersTest` and `ProfileWritesTest` (recordings from the legacy page: `fixtures/answers/profile/`, `profile-walled/`, `profile-writes/`, each case that differs on
+  purpose in the class's `CHANGED` with its own assertion), `ProfileSubdirectoryTest`, `Tests/Unit/Http/Controller/Profile/ProfilePagesTest` (on a double of `Profiles`), `Tests/Kernel/LegacyProfilesTest` (each method against the legacy
+  expression it wraps, and the receiver through the container), `LegacyRoutedPagesTest::testTheProfileIsRoutedAndThePluginsActorAddressIsNot`, `WebmentionTargetsTest::testAProfileIsATarget` and `PermalinkDeleteAccessTest`
+  (an account is deleted only by an administrator's session at its `/view/<id>` address). A database statement is not added: `ProfileAnswersTest::testTheStatementsOfAVisitorsGetOfAProfile` records the count.

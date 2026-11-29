@@ -1,0 +1,624 @@
+# Templates, Markdown output and translation
+
+Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
+
+#### Templates
+
+`Idno\Templating` (modern style, a scanned directory) finds and renders templates; `Idno\Core\DefaultTemplate` (over
+`Idno\Core\Bonita\Templates`) is the adapter every page and plugin calls, and delegates to it. The classes:
+
+- Excluded from the scan in `config/services.php` and wired there, public: `TemplateCascade`, `SlotRegistry`, `TemplateRenderer`,
+  `TwigTemplateEngine`, `CascadeTwigLoader`, `TolerantTwigCache`, `TwigCacheWarmer` and `IdnoTwigExtension` (the adapters `Idno\Legacy\LegacyTemplateTranslation` and `Idno\Legacy\LegacyTemplateHelpers` are wired
+  there too, the latter under the interface `Idno\Templating\TemplateHelpers`); `TemplateName`, `TypeChain` and `LocatedTemplate` are value objects and static helpers.
+- `TemplateName::normalise($name)`: a leading `_` followed by letters, digits and slashes is removed, then a name that
+  holds `..`, a character outside `[a-zA-Z0-9/_-]` or is empty is `null` (refused); a template type is checked the same way
+  (`TemplateName::isSafe()` is the check without the strip). The pattern ends in `$`, so a trailing newline passes (it names no file).
+  A template TYPE is stricter: exactly one segment, `/\A[a-zA-Z0-9_-]+\z/` (`TemplateName::isType()`, `normaliseType()`), because a type is a
+  directory name and `classic/` is the directory `classic` once the path is built. It is enforced wherever a type is accepted:
+  `Templates::setTemplateType()` and `templateTypeExists()`, `TemplateLocator::locate()` and `typeExists()`, `TypeChain::for()` (empty
+  for a non-type) and `selectable()`; a slash in a `?_t=` value (`classic/`, `CLASSIC/`, `/classic`, `default/`, `rss/`) asks for no type.
+- `TypeChain::for($type)`: `default` and `modern` (in any letter case) are `['modern', 'default']`; any other type is `[$type, 'classic',
+  'default']`. No core or bundled directory has a `modern` type: it is there so that a third-party plugin's or theme's `templates/modern/`
+  files (written for the Twenty26 theme, whose `modern` type Idno 2026 replaced) still win on web pages for one release; the first
+  `modern` file a process draws logs ONE `warning` line, `Deprecated: the template <path> is in a `modern` template directory...`
+  (`TemplateRenderer`, with the logger as a closure: the site's logger needs the legacy application; the "already logged" state is
+  shared by the copies `withSlots()` makes), so one line a request; removed in 3.0 (the registration line below has a flag of its own, so neither
+  hides the other). `classic` holds the entity templates of the look
+  Idno 2026 replaced (the old Bootstrap-era `default` ones): feeds, JSON, JSONP, JSON Feed, Markdown, ActivityPub, KML and mail reach them by falling back
+  from their own type, before `default`, so what they contain is what it was; a web page never draws `classic`. `classic` also holds a
+  copy of every `default` file those types reach by name from there (the syndication buttons, `forms/token`, `forms/action`, the annotation
+  and profile partials, `pages/home/nocontent`, the output of a few form controls, the entity templates of Media and StaticPages): the
+  original in `default` is the web page's (a Twig file) and may be changed, the copy is what a feed draws.
+  `Tests/Unit/Templating/NonHtmlReachTest` works out, from the file system, the closure of template names each non-HTML type reaches:
+  it starts from the type's own directory, `entity/<Class>` for each `#[AsEntity]` class, `entity/default` and the helper methods'
+  names, follows the string literals passed to `draw()` (a literal prefix followed by `.`, as in `draw('content/syndication/icon/' . $service)`,
+  stands for every template of any type under it) and resolves each name through the type's chain. It asserts that no file under a
+  `default` directory is reached (so a bundled plugin that adds a `default` file under such a prefix fails it until the file is copied),
+  and, starting also from the string literals passed to `extendTemplate()`, `prependTemplate()`, `replaceTemplate()`,
+  `extendTemplateWithContent()` and `drawPage()` in PHP outside the templates (and from the one name listed in the test as drawn through
+  a `template` input), that every `classic` file is reached. The URL shell overrides (`/admin/` and `/account/` draw `settings-shell`)
+  apply to web pages (the `default` type) and to `jsonp`, in any letter case: a JSONP page is a script any site can load, and these
+  pages hold the account's and the site's settings, so they stay the HTML settings shell. Any other type, `?_t=json` included, draws the shell
+  of its own type (`Tests/Characterisation/SettingsPagesJsonTest`). `selectable($type)` is
+  false for `classic` (in any letter case: `CLASSIC` is the directory `classic` on a file system that ignores case, and
+  `Templates::setTemplateType()` and the `?_t=` check both refuse it) and for anything that is not one segment; `requestable($type)` is
+  `selectable()` less `email` and `email-text` (any letter case): a REQUEST (`?_t=`, in `Page::init()` and
+  `DefaultTemplate::autodetectTemplateType()`) never selects a mail type, because a plain-text mail is not escaped and a web page drawn from it
+  would print text as markup, while code (the mail sender's `setTemplateType('email')`) still can (`BuiltInLookTest::testAMailTypeCannotBeRequested`); `setTemplateType()` of `default` or `modern` in any letter case stores `default`
+  (`getTemplateType()` never returns `modern`: a plugin that tested for it tests for `default`), so `?_t=modern` is the default type. What a
+  third-party plugin registered for the type `modern` (`extendTemplate(..., 'modern')`, `replaceTemplate(..., 'modern')`) is applied to a web page
+  draw too, INSTEAD of the `default` ones for a name that has any `modern` registration (a page applied the registrations of `*` and `modern`
+  or of `*` and `default`, never both: `TemplateRenderer::slotTypes()`), with one deprecation line of its own a process, logged only when a
+  registration for `modern` was applied (not by a draw without replacements that ignored a replacement, nor for a name with none); `Tests/Kernel/TemplateTypeNameTest`. A third-party plugin's `default/<entity template>` override no longer changes a feed or a mail for a name `classic` has: `classic` is
+  tried before every directory's `default`.
+- `TemplateCascade` (container service, public, shared; core's directory is `%kernel.project_dir%`): `addBase($dir)`
+  puts an existing directory that is not listed yet FIRST, `bases()` lists them with core always last, `coreDir()`,
+  `generation()` (changes with each directory added), `isFile($path)`: whether a path is a file, asked of the disk ONCE and remembered (the
+  locator and the Twig loader ask about the same paths, and each answer is a system call: a page drew about 702 of them for its 26 Twig
+  templates, 26 for each, before the answers were shared; the extension set-up that the first function call forced cost 135 us and 117 more classes before the functions became methods), until a directory is added (`addBase()`) or `forgetFiles()` is called (which also changes `forgotten()`, the number the Twig loader reads to drop its resolved names) (the locator
+  calls it when it empties its own answers, so a forgotten answer is looked up on the disk again); it holds at most
+  `TemplateCascade::REMEMBER_LIMIT` paths and is emptied when it passes. A file created after its path was asked about is not seen until then,
+  as for the locator's answers (`Tests/Unit/Templating/EngineCostTest`).
+  Filled at run time by the plugins and the theme (`Bonita\Main::additionalPath()` forwards to it), never from the
+  container's configuration. A command-line process has core's directory too (it is the cascade's, not added at boot).
+- `TemplateLocator::locate($name, $type, $fallbackToDefault = true)`: the order is the type, then the base, then the format:
+  for each type of the chain, for each base, `<base>/templates/<type>/<name>.html.twig` (`.txt.twig` for `email-text`; only
+  the types `default`, `email` and `email-text` have Twig files, `TemplateLocator::TWIG_EXTENSIONS`; the feed, JSON, JSONP, JSON Feed,
+  Markdown, ActivityPub and KML types are `.tpl.php` only, whatever Twig file of their name exists) and then `<name>.tpl.php`, as a `LocatedTemplate`
+  (`path`, `engine` `php` or `twig`, `type`, `base`, `logicalName` `<type>/<name>.<ext>`), or null. So a third-party
+  `.tpl.php` override in a plugin or theme still beats a Twig file of the same name and type in core, and within one directory
+  Twig wins. Every file it looks for is asked of `TemplateCascade::isFile()`. The answers are remembered (type, name, fallback) until the cascade's `generation()` changes: the files of a directory do not
+  change while a request is served, and an ordinary page draws the same names again and again, each look-up a file-system check per directory,
+  type and format (measured: the Twig check alone made a locate about twice as slow; remembered, a repeat costs a fraction of a microsecond).
+  The Twig candidate is offered only when `CascadeTwigLoader::isLogicalName()` (the one predicate) accepts its logical name: a name with a
+  leading or doubled slash (`TemplateName` accepts it, the file system resolves it) is a `.tpl.php` name only, and a Twig file of it alone is not found.
+  The memo holds at most `TemplateLocator::REMEMBER_LIMIT` answers and is emptied when it passes (names come from requests). Whether
+  `<base>/templates/<type>` is a directory is asked once per directory and type (`is_dir`) and remembered the same way (every web page's
+  chain includes `modern`, which no bundled directory has, so each name would otherwise cost a failed file check per directory), and a
+  directory without the type's folder is not probed for files; the trade-off: a `templates/<type>/` folder created while a process runs is
+  seen only after the cascade changes or the process restarts. A plain-text mail
+  (`email-text`) looks for `.txt.twig` in EVERY directory of its chain (its own, `classic`, `default`) and never for `.html.twig`, which would
+  escape its text as HTML: it draws `.txt.twig` or `.tpl.php` files only (`TemplateLocatorTest::testEmailTextNeverDrawsAnHtmlTwigFile`). The
+  feed, JSON, Markdown and KML types still find a `default/<name>.html.twig` by fallback (they never draw one: `NonHtmlReachTest` pins that every `default` file they reach has a `classic` copy, or is a page body that leaves nothing on the page); a template of those types that
+  is Twig must be a `.tpl.php` file in the type's own directory or in `classic`.
+  `typeExists($type)`: some base has a `templates/<type>/` directory (a type is one segment: `classic/` is no type).
+- `SlotRegistry`: what `extendTemplate()`, `prependTemplate()`, `replaceTemplate()` and `extendTemplateWithContent()`
+  record (`extend`, `prepend`, `replace`, `extendWithContent`; `extensions()`, `prepends()`, `replacement()`, `content()`
+  and the `*Map()` readers). The container has one (the site's template object keeps its registrations in it:
+  `DefaultTemplate::useSlots()`, called by `LegacyServiceFactory::template()`), but every other `DefaultTemplate` (`new
+  DefaultTemplate()` for the feed shell or a user search) has a registry of its own, empty, and a `clone` of a template object
+  copies its registry: what is registered on a copy does not reach the original (pinned by `TemplateContractTest`). The public
+  properties `extensions`, `prepends`, `replacements` and `rendered_extensions` are read-only views (`DefaultTemplate::__get()`, and `__isset()`, always true for them; a write is an ordinary template variable). The registry is made when first needed (`DefaultTemplate::slots()`), so a subclass that skips the parent constructor works.
+- `TemplateRenderer` (container service): `draw($name, $vars, $type, $context, $contributions = true, $fallbackToDefault = true,
+  $replacements = true)` is `DefaultTemplate::draw()`'s order (prepends; for `*` then the type the replacement and the extensions;
+  the template unless replaced; the added content) and returns null when nothing was rendered; without `$contributions` it draws the
+  one file (the plain `Bonita\Templates::draw()`);
+  `withSlots()` reads another registry. `$vars`, `$type` and `$fallbackToDefault` may be closures (`DefaultTemplate` passes them), called each time a file is drawn: an extension that sets a variable, or a prepend that changes the type or turns the fallback off, changes what the later files and the template itself see (the type that picks the `*` and type registrations is read once, after the prepends), as `Bonita\Templates::draw()` read `$this` for each contribution. Each file drawn calls the trace hook `TemplateRenderer::$trace` (type, name, path or `-`)
+  before it is rendered, except a refused name (a Twig file is traced like any other). `drawSlot($name, $vars, $type, $context,
+  $fallbackToDefault = true)` draws only the registrations of a name (prepends, then the `*` and the type's extensions, then the added
+  content: no replacement, not the template itself), for `slot()`. A located Twig file with no Twig engine is a `\LogicException`, never
+  `include`d as PHP. `$vars` is untyped on purpose: an object whose `vars` were replaced by a non-array
+  through `__(['vars' => ...])` fails in the render, as it always did (in a Twig render: an `\UnexpectedValueException`).
+- `PhpTemplateContext` has, beside `withVars()` and `phpTemplateScope()`, `draw($templateName, $returnBlank = true)` and
+  `drawSlot($name)`: what `idno_include()` and `slot()` of a Twig template draw through (`Bonita\Templates` implements both).
+- `PhpTemplateEngine` (`TemplateEngine`): `include`s the file in a function bound to the `PhpTemplateContext` (`$this` and `$t`;
+  `DefaultTemplate` is one, `withVars()` gives a copy with other variables; the file is bound with the scope `phpTemplateScope()` names, `Bonita\Templates`, so no private member of a subclass is reachable from a template and a variable may be named `slots`) with the variables extracted into its scope, inside an
+  output buffer. The file included is the file the locator found, whatever the variables are called: its name is kept on a static stack
+  (one entry for each draw in progress, popped in a `finally`, so a nested draw includes its own file and an exception leaves nothing
+  behind; `PhpTemplateEngine::currentFile()` is read by the including function after the variables are in scope), where extracting cannot
+  write it. In scope of the file are the variables, `$vars` (the variables as an array, which templates use) and `$t` (the context); a
+  variable named `vars` or `t` replaces them; the loop's own variables have names no template can write (`${' k'}`), so a variable named
+  `path`, `k` or `v` is the caller's (`TemplateContractTest::testAVariableNamedPathDoesNotReplaceTheFileIncluded`,
+  `testTheEnginesOwnNamesAreOrdinaryVariables`; no core or bundled template relied on the engine's `$path`: those that use `$path` assign it
+  first); a variable named `this` is an Error; an exception in a template propagates after the
+  engine has ended the buffer(s) its render opened (what they held is discarded; buffers opened before the render are left
+  alone), so a draw nested any depth leaves the buffer level as it found it
+  (`TemplateContractTest::testAnExceptionInATemplateLeavesNoOutputBufferOpen`, `testAnExceptionThreeDrawsDeepLeavesNoOutputBufferOpen`).
+  `Idno\Templating\OutputBuffers::endDownTo($level)` does the closing (the engine and `Logging::oopsAlert()`, which stays as a defence, use it): a buffer PHP cannot remove (one opened without the flag `PHP_OUTPUT_HANDLER_REMOVABLE`, which is all `ob_end_clean()` needs: a removable buffer that is not cleanable is ended) stops it, with what is below it left as it is, and nothing is thrown or raised, so the exception being handled is never replaced and nothing loops (`Tests/Unit/Templating/OutputBuffersTest`, `TemplateContractTest::testAnExceptionWithABufferThatCannotBeRemovedPropagatesTheOriginalAndStops`). `FileStream::endOutputBuffers()` already stops at a buffer it cannot end.
+- **Twig** (`symfony/twig-bundle`, `config/packages/twig.php`) is the second engine. Twig's cache is `%kernel.cache_dir%/twig` (compiled
+  templates are PHP files that get included: they are trusted exactly as the compiled container is, and never go in the upload path or a
+  shared temporary directory; `TemplateCachesTest`, `TwigEngineTest::testCompiledTemplatesLiveInTheKernelCacheDir`); `strict_variables` is
+  off (legacy templates pass sparse variables); the autoescape strategy is the bundle's `name`: HTML for `.html.twig`, none for `.txt.twig`.
+  There are no `paths` and no globals from the configuration (the bundle's `app` global stays); `auto_reload` is on in every environment (one `filemtime` for each Twig file loaded), because the compiled files are kept per build and the
+  code fingerprint does not cover `IdnoPlugins/` or `Themes/`: a plugin or theme template updated in place is compiled again
+  (`Tests/Kernel/TwigAutoReloadTest`, a production kernel in a process for each render: Twig declares a compiled class once a process). `translator` stays OFF in FrameworkBundle: `t()` is Idno's own.
+  - `CascadeTwigLoader` (`Twig\Loader\LoaderInterface`, tagged `twig.loader` priority 100): `<type>/<name>.html.twig` or `.txt.twig` is the
+    file in the first directory of the cascade that has it, `@core/<type>/<name>...twig` is core's alone; any other name is not its own
+    (`exists()` false). A name reaches the file system only after it is at least two segments of `[a-zA-Z0-9_-]` joined by single slashes, that
+    `TemplateName::normalise()` leaves as they are, with the suffix (`isLogicalName()`): `..`, a backslash, NUL, a trailing newline, a leading or
+    doubled slash, an absolute path and `@Twig/...` are refused before any file is looked for, so `{% include %}`, `{% extends %}` and `source()` of
+    any name reach only a file of a `templates/` directory of the cascade (`CascadeTwigLoaderTest`, `TwigEngineTest::testATemplateCanLoadOnlyAFileOfTheCascade`).
+    `getCacheKey()` is the resolved file and its CONTENT VERSION (path, `stat()` modification time and size; a real `stat()` each call, with PHP's stat
+    cache cleared for the path first), and Twig names a compiled class after the key, so a file whose content changes always gets a class of its own, whatever
+    its date: a rollback to an artifact built earlier, an archive that keeps the build's dates (`rsync -a`, `tar`) and a `git checkout` of an older commit give a
+    file OLDER than the compiled copy of the one it replaced, which a check on dates alone would keep serving until `var/cache` was cleared (pinned by
+    `TwigAutoReloadTest`, a fresh process each render, and `CascadeTwigLoaderTest`). `isFresh()` therefore only asks whether the name still resolves (a compiled class
+    under a key is for exactly that version: no further `stat()`); a file deleted under a long-lived process has no key (`getCacheKey()` and `getSourceContext()`
+    throw `LoaderError`). The key's equal size and equal modification time with different content (two saves in one second of the same length) is not told apart.
+    Compiled classes of superseded versions stay in the cache directory until it is cleared; nothing reads them again. `TwigCacheWarmer` warms under the same keys
+    (the class is named after the key, not the name asked for), so a warmed template is a cache hit at run time (`TwigCacheWarmerTest`). A name is resolved once and
+    the answer kept (until the cascade's `generation()` changes, at most 2000 names), and the paths it looks at are `TemplateCascade::isFile()`'s, which the locator has asked
+    about already, so loading a template the locator found costs one `stat()` of the source (and Twig's of the compiled file under `auto_reload`, which is on) and no
+    search of the directories (`EngineCostTest::testATemplateIsStatedAtMostOnceWhenFirstLoadedAndNeverAgainInTheSameProcess`). The loader drops its names when a directory is
+    added or `forgetFiles()` is called. What a long-lived queue worker sees: the NAMES are remembered, the version is not (each `getCacheKey()` asks the disk), but
+    `TwigTemplateEngine` keeps every template it has loaded (at most 2000) for the life of the process, so a worker keeps the version of a template it first drew until it
+    restarts (it stops itself after an hour), whether the file changes or is deleted under it; a web request is a process of its own and always sees the file as it is. `Idno\Kernel\TwigTrimPass` (priority 9: after the bundle's
+    extension pass, which tags what this removes, and before its loader and environment passes) removes the bundle's own filesystem loader from the chain (it would answer any file under `templates/`, `.tpl.php` source
+    included), so this is the only loader, and removes `twig.error_renderer.html` (which would draw Symfony's production error page of a
+    new-style controller from the bundle's `@Twig` templates: the page is what it was; the CLI never used it), `twig.mailer.message_listener` and
+    `twig.mime_body_renderer` (mail is `Idno\Mail`, whose mailer has no dispatcher), and the bundle's HttpKernel extension and runtime
+    (`twig.extension.httpkernel`, `twig.runtime.httpkernel`: `render()`, `controller()`, `render_esi()`, `render_hinclude()`, `fragment_uri()`: a
+    template draws no other request, and a legacy page's templates have no controller; routing's `path()` stays) and its template cache warmer
+    (`twig.template_cache_warmer`), and sets the environment's cache to `Idno\Templating\TolerantTwigCache`. The bundle's `lint:twig` and `debug:twig` stay, and so does
+    the `kernel.view` listener for `#[Template]`, which only acts when a controller returns no response; the others it registers do not run on a
+    legacy request. `Tests/Kernel/TwigTrimTest` (test and freshly compiled prod containers, no legacy application: `debug:twig` runs too).
+  - The compiled-template cache (the bundle's directory, `%kernel.cache_dir%/twig`) is `Idno\Templating\TolerantTwigCache` over Twig's
+    `FilesystemCache`: when it cannot create or write its directory (a deploy run as another user, a read-only file system) it logs ONE warning
+    a process (`Twig could not write its compiled template cache: <directory>`, through a logger closure, and nothing if the logger is not available
+    because the legacy application did not boot) and goes on, so Twig evaluates the compiled code in memory: slower, otherwise the same, and no page
+    fails (`Tests/Unit/Templating/TolerantTwigCacheTest`). `Idno\Templating\TwigCacheWarmer` (a `kernel.cache_warmer`, OPTIONAL, so it runs in
+    `php bin/console cache:warmup` and not at a boot) compiles every `.html.twig` and `.txt.twig` file under `templates/` of the project (by its
+    `@core/` name), of each `IdnoPlugins/<name>/` and of each `Themes/<name>/` (by its logical name, through the cascade, to which it adds those
+    directories for the life of the process; a name an earlier file already has resolves to that file). A core file that does not compile is an
+    error; a plugin's or theme's is skipped (the page that draws it shows the error; `lint:twig` checks them). Run it as the web server's user after
+    an update (`docs/install/upgrade.md`). It warns (the site's logger when there is one, and standard error: the warmer interface has no output of its own) about each plugin or theme
+    template it skipped, naming the logical name and the error's class, and when the cache directory could not be written (it still returns normally). `Tests/Kernel/TwigCacheWarmerTest`.
+  - `TwigTemplateEngine` (`TemplateEngine`): holds a CLOSURE to the `twig` service, so the environment is built when the first Twig file is
+    drawn and a page that draws none never builds it (`TwigEngineTest::testTheEnvironmentIsBuiltWhenAFirstTwigFileIsDrawnAndNotBefore`,
+    `TwigTrimTest`). It loads `$located->logicalName` through the loader (the file the locator found) and renders it with the variables
+    plus `_idno_type` (the type folder the file was found in) and `_idno_context` (the template object), in an output buffer of its own, which
+    it ends, with any the template left open, when the render throws (it does not use Twig's `render()`, whose own cleanup fails on a buffer PHP cannot
+    remove). An exception thrown by something a Twig template called (a `.tpl.php` file drawn by `idno_include()`) leaves as itself, not as Twig's
+    `RuntimeError` wrapper; a Twig error (syntax, a missing template) is thrown as it is, never swallowed (`HybridTwigTemplate` caught every exception).
+    The variables are a snapshot for the whole render: a Twig template does not see a variable an included template sets afterwards (a `.tpl.php`
+    file reads them from the object at each draw); they must be an array, else an `\UnexpectedValueException`.
+  - Every function and filter of `IdnoTwigExtension` is a METHOD of the extension (`siteUrl()`, `autop()`, ...; they pass on to the helpers), never a closure
+    over the helpers or of the extension's own code: Twig compiles a call of a method of an extension to `$this->extensions[...]->method()`, and any other
+    callable to `$this->env->getFunction(name)->getCallable()()`, whose first use in a request makes Twig build every function, filter, test, token parser and
+    operator of every extension (about 0.14 ms and 60 classes a request: the largest part of what a page drawn from Twig cost over the same page from the
+    old engine, with the Symfony bridge's extensions loaded too). A new function is a method of the extension, passed as `$this->name(...)`
+    (`EngineCostTest::testEveryFunctionAndFilterIsAMethodOfTheExtension` and `testATemplateIsDrawnWithoutBuildingTheExtensions`).
+  - `object.method(...)` in a Twig template (a method called by a name written in the template: no `?.`, no `is defined`, not a property) is compiled by
+    `Idno\Templating\MethodCallNodeVisitor` and `MethodCallExpression` (not services: in `config/services.php`'s excludes; the extension's `getNodeVisitors()`)
+    to `$this->extensions[...]->callMethod(object, name, arguments, ...)`, which calls a public method of the object and for anything else (another letter
+    case or the shorthand `name` for `getName()`, `__call()`, a value that is not an object, a missing method) is `CoreExtension::getAttribute()`, as Twig
+    answers it. Twig's own attribute access builds, once for each class a request touches, a table of the class's methods (about 40 microseconds for an
+    entity class: `get_class_methods()`, a sort and a lower-casing of 150 to 200 names) and then spends about a microsecond a call; a home page made 230 such
+    calls and Twig's share of them was about 0.4 ms a request. The call is rewritten only for a PUBLIC method whose declared name is EXACTLY the name in the template (decided once for each class and name by reflection, kept in a static array); a name in another letter case, a getter's shorthand, a protected or private method (even with `__call()`), `?.`, `is defined` and a property are Twig's. The rewrite stands down when a `SandboxExtension` is registered (checked when the template is compiled; the extension set is part of the compiled class's name), so a sandbox's method policy still applies. Pinned by `EngineCostTest` (compiled form, and the same
+    answer as `getAttribute()` for a public method, a name in another case, `__call()`, a private or protected method, null, an array, a string and a closure).
+  - `TwigTemplateEngine` keeps the compiled template of each (logical name, file) it has drawn (at most 2000), so a template drawn again in the request (a
+    partial in a loop) is not looked up in Twig again; it is a property of a container service, so it lives as long as the container: one request on the web, the worker's life in the queue worker (where Twig itself keeps every loaded template).
+  - `IdnoTwigExtension`: `idno_include(name, vars)` draws as `$this->draw()` does (type then `default`, either engine, contributions) through
+    a COPY of the template object (`withVars()`) holding the including template's variables, less Twig's globals (`app`, ...: only a value identical to the global) and bookkeeping (`_idno_type`, `_idno_context`, `_parent`, `_seq`, `_key`, `_iterated`, `loop`; any other `_foo` variable is kept), and
+    the given ones over them; `slot(name)` is `drawSlot()`; both are `is_safe: html` and need `_idno_context`; `t(text, subs)` is
+    `TemplateTranslation::translate()` (`Idno\Legacy\LegacyTemplateTranslation` over `Language::_()`, fetched when a string is first translated, so
+    the environment can be built without the legacy application) and is escaped as any string.
+  - The helper surface of Twig templates (named functions and filters, no `site`/`idno` object and no lookup of a service or class by name;
+    `IdnoTwigExtension`, with the interface `Idno\Templating\TemplateHelpers`, one method for each name that needs the site, implemented by
+    `Idno\Legacy\LegacyTemplateHelpers` over `Idno::site()`; the adapter holds nothing and reads the application only when a method is called, so
+    the environment is built without it). Functions: `t_html`, `site_url`, `static_url`, `site_title`, `site_icons`, `setting`, `can_write`,
+    `content_types`, `content_type_for_post_type`, `current_user`, `is_logged_in`, `is_admin`, `current_url`, `current_url_parts`, `current_path`, `referrer`, `input`,
+    `path_matches`, `is_permalink`, `is_xhr`, `is_secure`, `page_assets`, `page_owner`, `page_icon`, `leaked_user`, `http_status`, `login_url_for`, `url_with_var`, `url_without_var`,
+    `current_url_without_var`, `body_classes`, `form_token`, `action_link`, `form_data`, `shell_variables`, `pagination`, `syndication_services`,
+    `syndication_selected`, `share_types`, `expand_urls`, `local_entity`, `local_file`, `access_groups_of`, `latest_post_of`, `entity_value`, `twitter_account_of`, `is_user`;
+    filters: `sanitize_html`, `autop`, `parse_urls`, `parse_hashtags`, `parse_users`, `http_url`, `identity_url`, `to_int`, `to_timestamp`, `ucfirst`, `decode_entities`, `display_url`, `fix_url`, `proxied_image`,
+    `sample_text`. `current_url()`, `current_path()` and `referrer()` come from the `RequestStack` ('' with no request: a legacy page's request is
+    not on the stack, so they answer '' there until it is put on it); `setting()` is an ALLOW-LIST (`LegacyTemplateHelpers::TEMPLATE_SETTINGS`, in groups with a reason each: exactly the names core's and the bundled plugins'
+    Twig templates read; any other name is null, so the database settings, `uploadpath`, `oops_notify` and every secret are never readable by a third-party template; a plugin
+    adds its own names with `TemplateHelpers::allowSettings()` from `registerPages()`, which refuses a name `SettingsRedactor` calls a secret; `LegacyTemplateHelpersTest` derives
+    the names the templates use from the file system, so a new `setting('x')` with no entry fails), and the extension still answers null for a secret by `SettingsRedactor`'s rule (name or
+    value); `http_url` is `UrlValidator::httpUrl()`; `entity_value(object, name)` reads a stored attribute (an array by key) and never calls a method.
+    `current_url_parts()` is `Page::currentUrl(true)` (`parse_url()` of the configured address with the request URI as `path`; `[]` with no request),
+    `is_secure()` is `Page::isSSL()` (the adapter calls it), `page_icon()` is `Page::getIcon()`, and `leaked_user()` is the `user` variable of the SITE's
+    template object when the template that asks is that object, else null: icon lookups (`Page::getIcon()`, `Entity::getIcon()` through
+    `User::getIcon()`) draw a default avatar on the site's template object, which keeps the user there, and the old page shell drew everything after
+    its icons with the user the LAST lookup left as the page's `user` (the object's owner when the page has an object, else the page's owner; the HTML
+    goldens pin it and the JSON pages print the same leaked `user`: do not change `User::getIcon()` without changing both). A Twig template cannot see
+    what another template set on the object, so `shell.html.twig` merges `leaked_user()` into `shell` before the structured data and the ActivityPub
+    link (the head's partials make the same icon calls in the same order: `TemplateDrawCasesTest::drawIconLeakCases()`); a shell drawn on a copy of
+    the site's template saw none of it, and gets none. `is_user(v)` is `instanceof \Idno\Entities\User`, `to_int` is `(int)`, `identity_url` is
+    `UrlValidator::httpUrl()` or a `mailto:`, `sms:` or `tel:` address (any case, trimmed) with no white space or control character, else ''; all pure.
+    `twitter_account_of(person)` is pure (it needs nothing of the site) and the old Open Graph partial's search of a profile for a Twitter account.
+    SAFE for HTML, exactly (pinned by `IdnoTwigExtensionTest::testOnlyTheListedFunctionsAreSafe`): the functions `idno_include`, `slot`, `t_html`
+    (the translated text is trusted; each string sub is escaped, a `Twig\Markup` one kept; `|raw` output is not `Markup`), `form_token`, `action_link`, `form_data` and
+    `pagination`, and the filters `sanitize_html` (HTMLPurifier through the `text/filter` event) and `autop`, `parse_urls`, `parse_hashtags` and
+    `parse_users`, which have `pre_escape: html` (raw text is escaped first, sanitized HTML and `Markup` are kept). `action_link`'s label and
+    `form_data`'s argument are markup only when they are `Twig\Markup` (a `{% set %}` capture or the output of a safe function: the safe functions
+    return `Markup`; a plain string, and `|raw` output, which is a plain string at run time, are escaped); `action_link` draws nothing for an address that
+    is neither relative to the site nor http(s) (`UrlValidator::httpUrl()` or a relative address: no scheme, backslash, white space or control character).
+    The text linkers are fixed in the LEGACY methods, so the `.tpl.php` templates, the `classic` copies and the filters share one implementation:
+    `DefaultTemplate::parseURLs()`, `parseHashtags()` and `parseUsers()` transform only the TEXT of their input (`Parsing::mapText()`: not the inside of a
+    tag, a comment, an `<a>` element, `<script>`, `<style>` or `<textarea>`; a tag that is never closed ends the transformed part) and `parseHashtags()` never
+    decodes an entity whose character is `<`, `>`, `&`, `"`, `'` or a backtick, in any spelling (`&auml;` still decodes). Before, an address in an `alt` or
+    `title` of sanitized HTML became a link that ended the attribute (a stored XSS), and `&quot;` was decoded to a quote. `Actions::createLink()` still
+    prints the url, class, title and confirmation text unescaped, so `actionLink()` escapes them, percent-encodes a character that ends an attribute in
+    the url and takes only the options the link template reads.
+    `form_data()` registers with `shell/form-data` (nothing returned) or, in an XHR request, returns the markup to the template that is drawing
+    (the legacy link template appended it to a global that only the user search page read). `shell_variables()` computes what
+    `formatShellVariables()` does on a copy of the template object with no variables and returns them (the site's template object is untouched);
+    `pagination()` draws on a copy too and uses only the `control-id` and `source-url` of its variables; `shell/pagination` escapes what it prints (the
+    count, offset and limit as integers, the control, the address of the links). Tests: `IdnoTwigExtensionTest` (a `TemplateHelpersDouble`, no legacy application),
+    `Tests/Kernel/LegacyTemplateHelpersTest` (each adapter method on the rig's site), `Tests/Kernel/TemplateLinkersTest` (the three linkers against the HTML5 parser) and `RawUsageTest` (the first argument of `t_html(` in a core or bundled Twig file is a string literal). `Idno\Core\PotGenerator` also reads `.twig` files: the first
+    argument of `t(` and `t_html(` when it is a string literal (Twig's lexer; `PotGeneratorTest::testTwigTranslationCallsAreExtracted`). It reads the string literals of `$title` and `$category_title` in a class that extends a `ContentType` too (`ContentType` translates them with `language()->get($this->title)` when asked, so no call names them; `PotGeneratorTest::testAContentTypesTitlesAreExtractedFromItsPropertyDeclarations`). A string that reaches `t()`/`_()` only through a variable (`t(label)` in `entity/edit/header`, `forms/input/form-list`) is extracted only where the caller writes it as a literal.
+  - Tests: `Tests/Kernel/CascadeTest` and `TwigEngineTest` run cases of `Tests/Kernel/template_twig.php` (one subprocess each, on the fixture
+    bases, whose Twig files are the `tw-*`, `mix-*`, `inc-*`, `slot-*` and `esc*` files), `Tests/Unit/Templating/CascadeTwigLoaderTest`,
+    `IdnoTwigExtensionTest`, `TemplateLocatorTest`, `TemplateRendererTest`, `Tests/Kernel/TwigTrimTest`, `LegacyTemplateTranslationTest`, `LegacyTemplateHelpersTest`.
+    The `@core` real-container case writes a probe file in `templates/default/` (`zz-core-probe-*`, gitignored) and removes any left by a killed
+    run when it starts.
+  - The page shells are Twig (`templates/default/{shell,account-shell,admin-shell,settings-shell}.html.twig`, `shell/**`, `js/*`, `assets/*`,
+    `txt/robots`). `shell`, `account-shell` and `admin-shell` have the blocks `head`, `nav`, `content` and
+    `footer` (the same names in all three), so a theme can `{% extends '@core/default/shell.html.twig' %}` and replace one
+    (`BuiltInLookTest::testAThemeExtendingTheCoreShellReplacesOneBlock`); they do not extend one another and use no `slot()`. Each reads
+    `{% set shell = shell_variables() %}` and draws every partial with `idno_include(name, shell)` (the partials see the formatted variables, as they
+    did on the one template object), `shell/headers` included: it has no core file, a plugin extends it, and its output is discarded. The page's
+    `body` is printed with `|raw` (the one place that may). Two things to know: (1) a draw of a name keeps the order `TemplateRenderer::draw()`
+    gives it (the prepends, then the replacement and the extensions, then the template itself, then the added content); (2) the site's template
+    object is what code like `User::getIcon()` and a link's form registration reach, so a Twig partial must not expect to see what they leave
+    there (above). `shell/icon` is one `{% if iconName == ... %}` chain of literal SVG. Values from outside are escaped where the old templates
+    printed them as they were: the path in the body's classes, the Open Graph description and address, the Dublin Core and structured data
+    values; `shell/identities` links only http(s) addresses; `js/idno` and the service worker script use JSON_HEX_* / `|e('js')`
+    (`Tests/Templating/TemplateEscapingTest`). The service worker branch of `shell/webapp`
+    (HTTPS and a member) is not drawn by the golden pages (the rig is http); `TemplateEscapingTest::testTheServiceWorkerScriptIsWrittenForAScript` draws it.
+  - Entities, content, streams, pages and files are Twig too (`templates/default/{entity,content,pages,file}/**` and
+    `drafts`). They draw every other template with `idno_include()`, which draws on a COPY: a variable a `.tpl.php` template (the old look's, or a third party's) left on the page's template object
+    by `__()` is gone for the Twig ones, and an HTML page that showed one changed by it, on purpose (below); the JSON keys they left stay, because (the JSON, JSONP, Markdown, feed and KML pages draw `templates/classic/` copies of the
+    page-body templates `entity/wrapper`, `entity/User/profile` and `pages/home/blurb`, which still draw on the page's object, so those pages are byte for byte what they were:
+    `fixtures/fallback-trace.php`; `NonHtmlReachTest::testAPageBodyANonHtmlTypeCanReachIsAClassicFileOrAListedTwigFile` lists the other
+    page bodies a non-HTML request can reach from a Twig file (which publish nothing on the page: a Twig body draws on a copy), and fails for a new one, which needs a `classic` copy if JSON needs what the old template left on the page; `non-html/json-profile-ada.txt` pins the profile page's JSON), and a user's profile page's Open Graph and Dublin Core describe the profile, not the last note of its feed
+    (`entity/feed` drew each note with `object` left on the template, which the permalink page's head used). Helpers added for them:
+    `is_entity`, `random_id` (`md5(mt_rand())`, for the ids the normaliser numbers), `default_avatar(uuid)`, `visitor_message(exception)`
+    (`ExceptionMessage::forVisitor()`), `profile_link(address)` (`Idno\Templating\ProfileLink`: the icon, class and text of a profile address; the address
+    is `fix_url`'s, which never leaves a script address), `embeds(text)` (`Idno\Templating\EmbedFinder`: what a text embeds; the `content/embed` template
+    only draws what it finds), `syndication_has(service)`, `syndication_accounts(service)` (helpers: the viewer's services and their accounts) and the
+    filters `url_host`, `url_scheme`, `url_basename`, `alnum_only`, `base64_url` (`Webservice::base64UrlEncode()`), `attachment_url`
+    (`Config::sanitizeAttachmentURL()`), and `parse_urls(attributes)` (the attribute text a template writes for each link, `rel="nofollow"` on a comment).
+    The annotation lists sort in the template with the old comparison (`|sort((a, b) => a.time < b.time ? -1 : 1)`, PHP's `uasort()` as before, so
+    equal times come out in the same order); RSVPs are renumbered after the sort, as `usort()` did, so the delete link of an RSVP names its place in
+    the list (an old defect, kept). A `|raw` is the HTML an entity's own `draw()` or `drawEdit()` produced, or the page's body (`raw-allowlist.php`).
+    On purpose different from the look they replaced (each pinned by a `TemplateEscapingTest` method): `entity/shell` links an
+    in-reply-to address only if it is http(s); `content/syndication/links` escapes the identifier and links only http(s); `entity/annotations/rsvps`
+    lists an unknown answer as "Other responses" (the old one stopped); `file/picker/image` and `file/picker/donejs` write their words and the file
+    address for a script; `entity/User/profile/contact` draws only the schemes it has an icon for. The htmlentities() of the old templates (`é` as
+    `&eacute;`) is Twig's escape (`é`): the same text. `Tests/Fixtures/HostilePageController`
+    (`/_test/hostile/hcard`, test environment only) serves another site's page whose h-card names itself with a script.
+  - The form templates are Twig too (`templates/default/forms/**`: 28 files). Things to know when you change one.
+    (1) A control is drawn on the PAGE's template object by a `.tpl.php` page (`$this->__(['name' => ...])->draw('forms/input/text')`), and the old
+    control took its variables off that object again (`unset($this->vars[...])`, "prevent bonita pollution"); a Twig file draws its includes on a copy,
+    so each top-level control ends with `{% do forget_variables([...]) %}` (a function of the extension, over `PhpTemplateContext::forgetVariables()`:
+    it acts on the object the file was drawn on and does nothing on the copy another Twig file made), with the names the original unset
+    (`Tests/Templating/FormControlsTest`; without it a spinner took the `id` of an earlier input and an icon its `class`: the golden pages caught it).
+    (2) The counter that gives an input its id (`global $input_id`) is the site's one, `next_input_id()` (`TemplateHelpers::nextInputId()`), so the
+    `classic` copies and a third-party `.tpl.php` that count on it stay in step. (3) The JSON look documents the form fields of a page
+    (`formFields`: `documentFormControl()` writes to the page's template), which a Twig control drawn on a copy cannot do: the controls a JSON request
+    can reach (`forms/input/{text,email,url,hidden,password,file,datetime-local,timezones}`, with `input`, `select`, `longtext`, `richtext`,
+    `image-file`, `forms/token`, `forms/link`, `forms/action`, `forms/output/{richtext,tags,timezones}` and `forms/usersearch` already there) have
+    byte-identical `classic` copies of their originals (`NonHtmlReachTest` names what is reached; `captcha` leaves nothing and is in its list); the
+    ones no page of core can reach from JSON (`button`, `submit`, `form-list`, the outputs `text`, `email`, `url`) have none, and a third-party page
+    that draws one for JSON loses that field's documentation. (4) `forms/token`, Twig and `classic` alike, prints the three hidden inputs and keeps no `csrf` list: the JSON of a page
+    prints every variable of the template, so the token is never recorded there (nothing read the list; a signed API request needs no token and a browser has it
+    from the HTML form or `/service/security/csrftoken/`). The token itself is `security_token(action, time)` (`Forms::token()`: the session's one token, the arguments ignored), so the Twig file neither calls `form_token()`
+    nor `signForm()`: no recursion, and `form_token()` is `signForm()`, which draws this file. (5) `forms/link` registers its form with `form_data()`:
+    in an XHR response (no shell draws the registered forms) the form is printed after the link, which fixes a link in content a script inserts
+    (`BuiltInLookTest::testALinkActionInAnXhrResponseCarriesItsForm`); the old template kept it in a global (`$template_postponed_link_actions`) that only the admin user search's page, `LegacyMembers::search()`, read and appended to its results. That page draws its rows on the JSON type, whose `forms/link` is the `classic` copy, which still fills the global, so its read stays; the search's script sends `X-Requested-With` so that the page's request is an XHR one and the forms arrive (without the header they never did: `UserSearchActionLinksTest`).
+    The address is `|link_url` (`UrlValidator::linkUrl()`), the confirmation is `js_string()` (the same single-quoted JavaScript string, escaped for the
+    attribute, as `action_link()` prints), and the label is `|raw` because `Actions::createLink()` callers pass markup (`raw-allowlist.php`); `forms/action` prints its
+    `body` the same way. (6) Values printed from a variable are escaped: every attribute of `input` and `select`, a `textarea`'s name, the editor's id
+    (`js_string()` in `x-data`, escaped elsewhere), a tag, the user search's id, class, name, address and template (`js_string()`), the label and help of
+    `form-list` (`TemplateEscapingTest::testFormValuesAreEscaped`); the `value` and placeholder were escaped before. Differences
+    that are not about a value from outside: non-ASCII text in a value is printed as itself, not by `htmlentities()` as named entities; a text area whose
+    value is `0` keeps it; `forms/output/url` links only http(s) (`FILTER_SANITIZE_URL` kept `javascript:`); a field of `form-list` that is not required
+    has no `required` attribute (the old one printed `required="Array"` and a PHP warning). A boolean attribute (`autofocus`, `checked`, `disabled`, `multiple`, `readonly`, `required`) of `input` and `select` is printed only when set: `false`, `0`, `'0'`, `''` and `null` print none (the old template wrote `required=""`, which a browser reads as set), and any attribute given `false` is not printed; a flag or default the original tested with `empty()` is tested by plain Twig truthiness (`{% if x %}`), never `is empty`, which differs for `0` and `'0'`; a text area's height is `|to_int`. `forms/input/timezones` takes its `class` from the caller as it
+    did (the template's own default was assigned to a local variable and never used). Helpers added: `js_string`, `next_input_id`, `security_token`,
+    `timezone_options`, `timezone_info`, `email_is_blocked`, `forget_variables` and the filters `link_url`, `email_address` (`FILTER_SANITIZE_EMAIL`) and
+  - The account pages are Twig too (`templates/default/account/**`; the onboarding pages that were converted with them are gone: see "Installation" (docs/agents/installation.md)). The
+    follow bookmarklet's card (`account/settings/following/mf2user`) prints a REMOTE page's h-card: the name, nickname and addresses are escaped, the
+    photo and the profile link go through `|http_url`, a photo with an alt text (the parser gives a list with a `value`) is its `value`, and an email
+    loses `mailto:` only when it starts with it (the old template cut the first seven characters of every address). Scripts write the page's address
+    and the site's address with `e('js')` (the tools page's request for the API key, the follow bookmarklet) and the profile page's words likewise
+    (`TemplateEscapingTest::testTheAccountScriptsWriteTheirValuesForAScript`; `PageNormaliser` reads the site's
+    address in that escaped form). The password reset form escapes the email address and the code a request supplied. The tools page prints no secret
+    (the API key is fetched by a script that carries the form token, `AccountPages::tools()`, and only whether there is one is read, with `entity_value()`); `account/login` reads the forwarding address the
+    page gives it (`Login::sanitizeRedirectUrl()` is applied by the page and its POST, not by the template) and the referrer with `referrer()`, and asks
+    `can_add_users()` for the Register link. The JSON of these pages is unchanged: `classic` copies of `account/{menu,login,settings,export}` and
+    `account/settings/tools` exist, and the other bodies a JSON request can reach left nothing on the page's template (`NonHtmlReachTest`). The golden pages
+    of `account/settings/tools` and `account/settings/following` changed only in how the site's address is written inside their scripts.
+    `form_urlencode` (`urlencode()`: a tag link writes a space as `+`, as it always did).
+  - The admin pages are Twig too (`templates/default/admin/**`: 25 files). A page that needs a lookup only its templates
+    use computes it and passes it as a variable: `ExtensionPages` passes `plugins_visible` (the plugins the site does not hide, each with its
+    `shortname`, by name: what the page listed after `isVisible()` and `ksort()`) and `themes_with_preview` (the themes with a
+    `preview.png`: a template does not touch the file system) and `LegacyTables` passes `restored_message`; the JSON of those pages gains those keys. New
+    functions: `system_info()` (`idno`, `build` and `php`), `extension_loaded(name)`, `version_compare(a, b)`,
+    `can_make_site_private()` and `legacy_tables_in_menu()` (the admin menu's entry for the tables an upgrade left). The settings page and the menu read
+    stored settings with `setting()`. The email form never prints the stored SMTP password (an empty password field keeps the stored one, a typed one replaces it, `smtp_password_remove` or an empty user name clears it;
+    the form has only `has_password`), and prints the stored user name only in its own field: `Admin\MailSettingsPages` draws the body on a COPY of the page's template (`PageRenderer::templateOnACopy()`)
+    that holds the form's values, so none is a variable of the page, which the JSON and JSONP output of a page prints (`TemplateEscapingTest::testTheEmailFormNeverPrintsTheStoredPasswordAndPrintsTheUserNameOnlyInItsField`).
+    The form checks what was typed (`Idno\Mail\MailSettingsInput`: a host name or an IP address with no scheme, path or port; a port from 1 to 65535, filled in from the security
+    when empty; a From address once a host is set; valid addresses; a From name under 100 characters): a form with a wrong value is not saved, is answered 400 and drawn again with a message
+    beside each field (`AdminEmailSettingsTest`). The page names the mail settings that `config.ini` or the environment pins (`fixed`), which win over what the form stores; the test mail
+    shows `Email::explanation()`, and the help block `admin/email/services` lists the values of the common mail services. The styles for the page (notices, badges, field errors, the help block,
+    the invitation rows and the gate panel) are `frontend/src/css/components/settings.css`, appended to `css/idno-2026.min.css` as one `@layer components` block (the file was not rebuilt, so a rebuild is not byte-identical).
+    `admin/legacytables/body` escapes every database value by autoescape, as its `$e` did (`AdminLegacyTablesTest` is unchanged). A diagnostics message is
+    HTML written by the page and by the listeners of `diagnostics/basics`, so it is the one value printed with `|raw` (`raw-allowlist.php`). Values an
+    administrator or a plugin supplied (a plugin's name in a dependency label, statistics labels and values, an invitation's address, a blocked address) are
+    escaped, and the diagnostics and logs scripts write the page's address with `e('js')` (`TemplateEscapingTest::testTheAdminPagesEscapeWhatTheyPrint`,
+    `testTheAdminScriptsWriteThePagesAddressForAScript`). The JSON of these pages is unchanged but for the new keys:
+    `classic` copies of the originals of `admin/statistics/report` exist (their `__()` calls left `report` and
+    `level` on the page's template), and the other bodies a JSON request can reach left nothing (`NonHtmlReachTest`). `BuiltInLookTest::testAdminMenuItemsOfBundledPluginsAreListed` pins the
+    plugin entries of the menu and their order.
+  - The bundled plugins' entity templates (`IdnoPlugins/{Status,Text,Photo,Media,Like,Checkin,Event,StaticPages}/templates/default/entity/**`: how a post is
+    drawn in a stream and on its page, its icon, its compose and edit form) are Twig files. A post's text is read as the
+    old templates read it: a note's is decoded and escaped (`decode_entities`, which is `html_entity_decode()`; the old `htmlentities(html_entity_decode())`) then
+    linked and followed by its tags, with `nl2br`; an article's goes through `forms/output/richtext`; the stored HTML of a photo, media, event, check-in, RSVP
+    goes through `sanitize_html` first (the old templates printed it as stored, relying on the save to clean it, so a body a client stored without
+    cleaning is no longer markup) and then the linkers in the order the original used. A STATIC PAGE's body is not purified: only administrators write one (`adminGatekeeper()`
+    on the plugin's edit page, an editor that takes raw HTML) and the purifier would remove an anchor's `id`, a form, a style block and an embed from a host it does not list, which existing
+    pages hold; it is printed as stored with `|raw` (`raw-allowlist.php`), then linked, as the original did (`TemplateEscapingTest::testAStaticPageHoldsTheFormTheAnchorTheStyleAndTheEmbedItsAdministratorWrote`).
+    A photo post limits a stream to five pictures only when a page is being served and it is not a permalink (`is_stream_page()`, a `TemplateHelpers` method: false with no current
+    page, which is the console and the queue worker's export, where every picture is drawn, as the original drew them: `ExportArchiveTest::testAPhotoPostWithSevenPicturesIsDrawnWithAllSevenInTheArchive`);
+    `is_permalink()` is false with no page too, which is what the other templates that test "is a permalink" need. An address from a post (a picture, an audio file, a bookmark, a static page's
+    forward address) is printed through `http_url`; what a script holds (the player's file address, the map's element id, the addresses of the bookmark form and of
+    the page editor's file picker) is written with `e('js')`; a check-in's coordinates are `?float` (`Checkin::lat()` and `long()` answer null for a stored value that
+    is not a finite number, which used to be a `TypeError`), so the map script can only hold numbers. An event's times are read with `to_timestamp` (an
+    undated or unreadable time is 0, as `date()` took `false`) and written with Twig's `date`; an RSVP's answer is `ucfirst`. The forms draw each control with
+    exactly the attributes it is given: the old templates left the attributes of an earlier control on the page's template, so the hidden `forward-to` field and the
+    footer's spinner inherited an editor's class, `required`, placeholder or id (`TemplateEscapingTest::testALaterControlOfAnEditFormDoesNotInheritTheAttributesOfAnEarlierOne`).
+    The differences from the old templates are each pinned by a `TemplateEscapingTest` method
+    (`testThePluginPostsScriptsWriteTheirValuesForAScript`, `testAStaticPagesTitleAndForwardAddressAreEscapedAndItsBodyIsAsWritten`, `testAPhotosPictureAddressThatIsNotHttpIsNotPrinted`,
+    `testAStoredBodyIsPurifiedWhenItIsDrawn`; `testABookmarkWithAJavascriptAddressRendersNoLink`, `testACheckinPlaceNameIsEscaped`, `testAnRsvpBodyAndEventAddressAreSanitized`
+    and `testACheckinsCoordinatesAreNumbersInTheMapScript` pin what the old templates already did). The golden pages that hold such a post or form changed in exactly those
+    lines. `forms/output/richtext` no longer ends with a newline (the original did not), so a post's text is followed directly by what the template closes. The
+    media, RSVP and static page edit templates have `classic` copies of their originals, because their `__()` calls (and `drawSyndication()`) leave variables on the
+    page's template that the JSON of the edit page prints; the icons leave nothing (`NonHtmlReachTest`, which now also looks at the plugins' entity templates).
+  - The bundled plugins' admin, account, menu, head and footer templates (`IdnoPlugins/{ActivityPub,Bridgy,Checkin,HomepageTypes,IndiePub,Media,StandardSiteSync,StaticPages,Styles,Webhooks}/templates/default/**`,
+    27 files) are Twig files. Menu entries and head links keep their places (they are drawn through
+    `admin/menu/items`, `account/menu/items`, `shell/head`, `shell/head/final` and `shell/footer`: `BuiltInLookTest::testAdminMenuItemsOfBundledPluginsAreListed`), and a menu entry is
+    `path_matches()` and `site_url()`. A lookup only one page's templates need is the page class's: `Pages\Admin` of StaticPages passes `category_counts` (the number of
+    pages in each category; the template used to count them). SECRETS are passed to the draw of the body only, on a copy (`withVars()`), never as a variable of the page, because
+    the JSON output of a page prints every variable of its template: the webhooks of `Webhooks\Pages\Admin` (the path of a webhook address is its key), the Micropub access
+    tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form) and the Bridgy key of `Bridgy\Pages\Account`
+    (`TemplateEscapingTest::testThePluginPagesPrintTheirSecretsOnlyInTheBodyAndNeverAsAVariableOfThePage`: each is printed once in the page and is absent from `?_t=json`). The Styles head template
+    prints only a link to `styles/site/`; the stylesheet an administrator typed is printed only in the text area of its admin page, escaped
+    (`testThePluginPagesEscapeWhatTheyPrint`). The StandardSiteSync head link prints the recorded `at://` address escaped and not through `http_url`, which would blank it
+    (a `<link>` runs nothing). The pages of ActivityPub, Bridgy, StaticPages, Styles, StandardSiteSync, Webhooks and IndiePub have `classic` copies already (the Bootstrap-era look),
+    so a JSON request draws those; the others a non-HTML request can reach leave nothing on the page's template (`NonHtmlReachTest`, whose pattern now covers every `default` file of
+    the plugins). Differences from the old templates, on purpose, each pinned in `TemplateEscapingTest`: the scripts of the Bridgy, static pages and custom CSS pages
+    write their addresses and label with `e('js')`; the Bridgy key is escaped; the IndiePub account page and the authorization page's Cancel link print only http(s) addresses;
+    `TemplateDrawCasesTest` enables Styles (with a stylesheet), StandardSiteSync and HomepageTypes
+    in its site (they are not on in the rig or in CI), so that their templates are drawn.
+- `Idno\Core\Bonita\Main::additionalPath()`, `getPaths()` (the cascade's bases, then the empty `Main::$path`) and
+  `getAdditionalPaths()` are a facade over the cascade. `Idno\Core\HybridTwigTemplate` is a class alias of `DefaultTemplate`
+  (a `template` setting naming it builds `DefaultTemplate`); device template types, `Main::$cache`, `Bonita\Templates::drawList()`, `drawObject()` (its per-class lookup
+  `object/<Class>` never matched) and `process()`, `Bonita\Forms::draw()` and `setTarget()`, and the `BonDrawable` interface file (never loaded) are gone:
+  nothing called them, and `docs/install/upgrade.md` says what replaces each. A `_t` request value that is not a string asks for no type.
+- `Idno\Core\Purifier` keeps HTMLPurifier's serialised definitions in `<kernel cache dir>/htmlpurifier`, created on demand
+  (never the upload path; with no writable directory the definition cache is off).
+  `Purifier::purify()` keeps nothing: no output in the cache pool (a private post's body would stay on disk) and no memo (the site's template object, which holds the
+  purifier, lives as long as the container: in the queue worker, for many messages). `Tests/Core/PurifierKeepsNothingTest`.
+- No template sends an HTTP header, and a template draw leaves nothing on the site's template object. Headers: `shell/headers` has no core file
+  but the shells (`shell`, `admin-shell`, `account-shell`) still draw it, so the NAME is an extension point (a plugin extension that calls `header()`
+  still runs); The headers of every template type are declared in one table, `Idno\Templating\ShellHeaders::for($type, $status, $canonical, $settingsShellAsJsonp)`
+  (static and pure: a list of `[name, value]` in the order they are sent; the type compared in lower case; `default`, `json`, `jsonp`, `rss`,
+  `kml`, `jsonfeed`, `activitypub` and `markdown` have headers, any other type none; the Markdown `Link: <canonical>; rel="canonical"` only at status
+  200 and for an http(s) address with no `<`, `>` or white space; a settings page asked for as JSONP, which is drawn as HTML, is `text/html; charset=utf-8`
+  and `nosniff`; `ShellHeaders::replaces()` is false for `Link` only, which is added), which the type shells no longer send themselves (they were the
+  json, jsonp, rss, kml, jsonfeed and activitypub shells); `DefaultTemplate::shellHeaders($status)` gives the list for the template's type and
+  `DefaultTemplate::sendShellHeaders()` sends it (`DefaultTemplate::renderPage($status, $shell)` is `drawPage(false)` with the list returned and nothing sent, for
+  `PageRenderer`), called
+  by `drawPage()` and by the page that draws the shell with `draw('shell')` (the registration and password-reset pages draw it through `PageRenderer::pageInExactShell()`);
+  the simple shell (`shell/simple`) and `DefaultTemplate::sendSimpleShellHeaders()` are gone with the onboarding pages; `Discovery\SiteFiles` (a service, not `SiteFilesController`) sends `robots.txt` as `text/plain`; `chrome/manifest` is no template: it builds the JSON and answers
+  `application/json`, so a theme's override of it no longer applies. A new template must not call `header()`: `Tests/Unit/Templating/ShellHeadersTest::testNoCoreOrBundledTemplateCallsHeader` fails for a core or bundled template that does (it scans every `.php` file, `.tpl.php` and plain, by tokens, `\header(` included, and every `.twig` file; a third party's `.tpl.php` shell that still calls it keeps working). Header values are unchanged
+  (`Tests/Characterisation/PageHeadersTest`; `Tests/Kernel/ShellHeadersDrawTest` pins `DefaultTemplate::shellHeaders()` per type and status). Two behaviours changed with the table: `drawPageWithoutSideEffects()`
+  no longer sends the two HTML headers (`text/html; charset=utf-8`, `nosniff`) for JSONP on an `/admin` or `/account` page (it sends no header at all, as it says; the
+  private flag that makes the JSONP settings shell HTML is reset when that draw ends), and a third-party `json` or `jsonp` shell that calls no `header()` itself now gets core's headers for its type
+  (one that does call `header()` still wins, its call runs later). `Bonita\Templates::__()` writes template variables only, whatever their names (a variable named
+  `templateType`, `vars` or `fallbackToDefault` no longer sets the object's own property of that name: use `setTemplateType()`;
+  `TemplateContractTest::testUnderscoreUnderscoreNeverSetsTheObjectsOwnProperties`); `Actions::createLink()` and `createForm()` and
+  `DefaultTemplate::drawSyndication()` and `drawPagination()` draw on a `clone`, so their variables stay off the site's template object
+  except the keys a page's JSON output has, which they publish by explicit assignment: `items_per_page` (pagination) and `services` (the details the
+  syndication template computes), `content_type` and `posseLinks` (`Tests/Core/ActionsTest`). `signForm()` is not changed (it draws `forms/token` on the site's template). `forms/token` keeps no `csrf` list in either look, and the JSON and JSONP shells (`templates/json/shell.tpl.php`, `templates/jsonp/shell.tpl.php`) pass their variables through `FormToken::scrub()` (a top-level `csrf` key, and at any depth of an array every entry holding the token as stored, are removed) as a second guard. `createForm()` now passes the address it is given as the form's `action` (it never did, and the template needs it).
+- Idno 2026, the built-in look (`templates/default/`, `IdnoPlugins/<P>/templates/default/`, `css/idno-2026.min.css`, `js/idno-2026.min.js`, and
+  the member's drafts page, `MemberPagesController::drafts()`), was the Twenty26 theme: its templates were in a
+  `modern` type that the theme's controller set. It is core's: a site's template type is `default`, `Themes::resolve()` maps the stored `theme`
+  `Twenty26` and every retired name to no theme, and `Themes/` holds third-party themes only (a theme's `default/` templates override core's,
+  its `theme.ini` `[extensions]` apply, as before). The sources of the style sheet and script are in `frontend/` (not served); the built files
+  are committed, and `npm --prefix frontend run build` writes them from Tailwind's scan of `templates/default/` and the bundled plugins'
+  `default/` templates (a rebuild is not byte-identical to the committed files: a newer terser, and the old build scanned its own output;
+  it drops 17 unused utilities and adds `col-12`, `contents` and `sr-only` from templates that are not Idno 2026's). Every file of `default`, `email` and `email-text` in core
+  and the bundled plugins is a Twig file (`CoreTemplatesAreTwigTest`); the `.tpl.php` files that were beside them are deleted, and the `.tpl.php` engine stays for the `classic`
+  and type-shell templates and for third-party plugins and themes.
+  No jQuery in the built-in look. The look loads one script, `js/idno-2026.min.js` (Alpine.js, Tiptap, and the modules in `frontend/src/js/modules/`, among them
+  the @-mention autocomplete), and no jQuery or plugin of it (the onboarding shell, the last page that loaded jQuery, is gone; the pages of the installation are not
+  templates and load nothing). `Tests/Unit/Templating/NoJqueryInTheBuiltInLookTest` fails for a `templates/default/**/*.html.twig` file of core or a bundled plugin, the `classic` `forms/link` template (which the user search's rows draw, because the site's template is on the JSON type there), the `classic` user search row and `Idno/Core/Actions.php` that calls `$(`, `$.`, `jQuery`, `mediaelementplayer`,
+  `tinymce` or `.modal(`/`.tooltip(`/`.popover(` (Alpine's `$el`, `$refs`, `$dispatch`, `${...}` and comments are not calls); a small behaviour is an inline script in plain DOM
+  JavaScript or Alpine attributes in the template, not a change to `frontend/src` (a rebuild is not byte-identical). What the inline scripts of the look do:
+  `entity/edit/footer` (every edit form: a second submit of a form is ignored while the first is sending, without disabling the buttons, which would drop the
+  submit button's own `publish_status`; an empty required rich-text field takes the cursor), `admin/diagnostics` (fetches the page with `X-Requested-With: XMLHttpRequest`,
+  which answers the report as text, into `#diagnostics-report-text`), the static page's
+  advanced options (Alpine). Media posts play in the browser's own `<audio controls>` / `<video controls>` (no waveform, no MediaElement.js, no WaveSurfer: the plugin's
+  `external/wavesurfer/` and its `shell/head` and `shell/footer` extensions are deleted); static pages are edited as HTML source in a plain `<textarea name="body">`,
+  because the body is HTML the administrator wrote (forms, ids, `<style>`, frames) that Tiptap, which only keeps the markup its schema knows, would rewrite on the first
+  edit; a browser submits that field's line breaks as CRLF. The `assets` setting names templates under `assets/` that every page draws; none ships (`mediaelementplayer`
+  and `fitvids`, jQuery plugins, are deleted, with their Composer packages `npm-asset/mediaelement`, `npm-asset/vanilla-fitvids`, `npm-asset/exif-js`, `npm-asset/tinymce--tinymce-jquery` and `tinymce/tinymce`), and a stored `assets` entry with no template draws nothing. `IdnoPlugins\Photo` no longer registers the `exif-js` asset.
+  The page-level checks are in `Tests/Characterisation/BuiltInLookScriptsTest`.
+  The Bootstrap-era `css/idno.css`, `css/idno.min.css` (and their SCSS sources) `js/modernizr/`, `js/idno.js` and `js/idno.min.js` (with their sources `js/src/classes/`, `js/src/lib/` and `js/src/Idno.js`) were deleted when nothing drew them. The Grunt build
+  (`Gruntfile.js`, `npm run grunt`) remains for the service worker (`build-js`), the language
+  catalogues (`build-lang`) and the JavaScript linter (`test`); it builds no style sheet; it does not build Idno 2026's files, which the `frontend/` build writes. The guide for plugin and theme authors,
+  `docs/developers/plugins/upgrading.md` (what still works, what a `.tpl.php` template that a Twig template draws now gets, how to convert one), is pinned
+  by `Tests/Kernel/UpgradingGuideTest` (its before and after draw the same markup; the example blocks are read from the guide); `.tpl.php` support ends in 3.0.
+- Tests: `Tests/Unit/Templating/` (`TemplateNameTest`, `TypeChainTest`, `ClassicTemplatesTest`, `TemplateLocatorTest`, `SlotRegistryTest`,
+  `TemplateRendererTest`, `CascadeTwigLoaderTest`, `IdnoTwigExtensionTest`), `Tests/Kernel/BuiltInLookTest`, `ClassicEscapingCoverageTest` (which escaping tests also run on the `classic` template a feed draws, through the rss chain), `StaticAssetsTest` (in the unit tier), `UpgradingGuideTest`, `TemplateServicesTest`, `TemplateCachesTest` (nothing under the upload path;
+  Twig's cache is in the kernel's cache directory), and the
+  contract and golden pages named under "Build & Test" (docs/agents/testing.md).
+
+#### Markdown output
+
+- Which pages stay out of Markdown is decided from how the page's route was registered: `PageHandler` records the page classes registered under a pattern starting `/?(account|admin)(/|$)` (`addRoute()`/`hijackRoute()`, `isSettingsPage($class)`; `isAccountPage()` stays for `/account/` only, which closes it to API requests), so `//admin/email` and a request seen as https on an http site are settings pages as `/admin/email` is. An explicit `_t` that is not Markdown wins over the `.md` suffix (`/permalink.md?_t=json` is JSON). On a page that is not a permalink the canonical `Link` header and the front matter `link` are the page's address WITHOUT its query string (`DefaultTemplate::markdownPageAddress()`): a reset code or an email address in the address is not echoed.
+
+Every page but a settings page can be fetched as Markdown, and a post's permalink in three ways (proposed by John Evdemon, idno/idno#3407, whose
+standalone implementation, https://github.com/jevdemon/idno-markdown, was the reference for the behaviour of permalinks). The pieces:
+
+- A permalink served by a controller (`#[SitePage(markdownPermalink: true)]`): the router matches the `.md` form with the route (a free last parameter `[^/]+`
+  takes `abc.md`), `PageRequestListener` takes the suffix off that parameter and sets `PageContext::markdownSuffixRequested()`, and `LegacyPageLifecycle::enter()`
+  selects the `markdown` type first, as `selectMarkdownIfWanted()` did (an explicit other `_t` wins); the controller then checks the viewer and draws as a
+  permalink page does. A permalink the legacy router still serves (a shell, or a plugin's `MarkdownPermalink`) keeps its `.md` form: `LegacyRouteOverride` hands the request
+  to the legacy router when a claim serves it as Markdown and the controller is not marked, or the claim is a plugin's.
+- Asking ANY page: `?_t=markdown`, or `?_t=md` (`TypeChain::requested()` is the one place the short name is read: `Page::init()`
+  and `DefaultTemplate::autodetectTemplateType()` pass a `_t` value through it). `markdown` is an ordinary requestable template
+  type (`TypeChain`: `markdown`, `classic`, `default`; `.tpl.php` only), so the page runs as it does for any type, with its own
+  gatekeepers, and its shell is `templates/markdown/shell.tpl.php`.
+- Asking a PERMALINK, three more ways: the suffix `.md` on its path, `?format=markdown`, or an `Accept` header that names
+  `text/markdown` with a quality above 0 that no other range of the header exceeds (`Idno\Markdown\MarkdownRequest`, pure:
+  `text/markdown, text/html` is Markdown, a tie going to the type the client named; `text/html, text/markdown;q=0.9`, `*/*`,
+  `text/*` and a browser's header are HTML; a header over 2000 bytes is not read). The suffix and the query values ask whatever
+  the header says; a request that names another `_t` or `format` has chosen, and the header is not asked. Only the two permalink
+  pages ask these (`Idno\Pages\Entity\View`, `IdnoPlugins\StaticPages\Pages\View`): on any other page `?format=markdown` and the
+  header change nothing and `.md` is no address (`MarkdownOutputTest::testOnlyAPermalinkAnswersTheSuffixTheFormatAndTheAcceptHeader`).
+- A permalink page calls `Page::sendVaryAccept()` and `Page::selectMarkdownIfWanted()` FIRST in `getContent()` (the type is
+  selected when `Page::wantsMarkdown()`), then makes its own checks (the entity exists, `canRead()`, the static page's
+  forward), then `Page::drawMarkdown($object)` when `wantsMarkdown()`. So a private post, a draft and a missing post answer with
+  the STATUS the HTML permalink has for that viewer (410 for a post that is missing or that the viewer may not read), as a Markdown document of that error page (its title and text),
+  and never with anything of the post: `drawMarkdown()` is the only thing that names the entity to the shell (the template
+  variable `markdown_entity`), and it is called only after the checks. A third-party permalink page does the same three calls and
+  implements `MarkdownPermalink` (next bullet).
+- The `.md` suffix is handled in ONE place, `PageHandler::serve()` (`routeMarkdownSuffix()`), before Toro routes: for a GET or
+  HEAD whose path ends in `.md` (lower case, after a non-empty last segment), when the path AS GIVEN matches no route and the
+  path without the suffix is routed to a page class that implements the marker interface `Idno\Common\MarkdownPermalink`, it
+  sets `$_SERVER['PATH_INFO']` (which Toro reads first) to the path without the suffix and remembers the request
+  (`PageHandler::markdownSuffixRequested()`). Anything else is left exactly as it was, so no address that was served changes
+  its meaning: `index.md`, `session/login.md`, `<permalink>.md.md`, `<permalink>.MD`, `<permalink>.md/` and a POST are the 404
+  they were. The older permalink routes take anything after the entity's id (`/entry/:id/.*`, `/bookmark/`, `/event/`, `/rsvp/`),
+  so a path ending in `.md` matches them AS GIVEN: when the page of the route that matches as given is a `MarkdownPermalink`,
+  the request is remembered as a Markdown one too and the path is routed unchanged (`/entry/<id>/title.md` is the post, as
+  Markdown; before, it was the same post as HTML). The other address that changes: `<permalink route>/<no such slug>.md` was a
+  404 (no route) and is now what the permalink of a missing post is (410, as Markdown). `PageHandler::handlerFor()` is the
+  router's own lookup, written again (Toro's is inline in `serve()`): `Tests/Unit/Markdown/RouteLookupTest` serves a table of
+  patterns and paths through `Toro::serve()` and fails if the two ever disagree. `REQUEST_URI` keeps the suffix (`Page::currentUrl()`); slug routes still match no dot.
+- The headers are `ShellHeaders`'s `markdown` list (`DefaultTemplate::sendMarkdownHeaders()` sends it alone, for a caller of its own; `sendShellHeaders()` sends it, so every `drawPage()` of the
+  type; no template sends one): `Content-Type: text/markdown; charset=utf-8`, `X-Content-Type-Options: nosniff`,
+  `Access-Control-Allow-Origin: *` (as every web page has), and, only when the status is 200, `Link: <address>; rel="canonical"`: the entity's `getURL()` on its permalink,
+  else the page's own address without `_t` (only an http(s) address with no `<`, `>` or white space). `Vary: Accept` is on
+  EVERY answer of the two permalink pages (the HTML page, the Markdown, the 403 and 410, a HEAD and a 304) and on no other page,
+  whose answer does not depend on the header.
+- What the shell writes, always YAML front matter first:
+  - a permalink (`markdown_entity`): the field names of an RSS 2.0 item, in this order: `title` (as an RSS item's: the
+    entity's title, else five words of its description, else `New <type>`), `author` (the owner's name; left out with no owner),
+    `pubDate` (`DATE_RSS` of `created`), `description` (the `short_description`, else a sample of the description with tags
+    replaced by spaces; left out when empty or equal to the title), `link` (`getURL()`), `guid` (the uuid) and `category` (a
+    list: `getTags()` without `#`, no duplicates; left out when empty); then the content: an `In reply to` line for each http(s)
+    `inreplyto`, and the entity's own HTML, `$object->draw(true)` (the feed view: `entity/<Class>` of the `markdown` type, else the
+    `classic` file a feed draws), through `sanitize_html()` and `HtmlToMarkdown`. No `# title` heading: the title is in the
+    front matter;
+  - a page that lists posts (the template variable `items` holds entities and the status is 200: the home page, a profile, a
+    tag, a search, `content/all`): `title` (the page's, else the site's), `description` (the page's; left out when empty or
+    the title) and `link` (the page's address without `_t`); then `# title`, and for each item `## [title](permalink)`, a line
+    `*author, pubDate*` and its content as above (each item in full, as in the RSS feed; the list is the page's own, so it
+    holds what this viewer may read), and last a rule and `Newer` / `Older` links to the neighbouring pages of the list
+    (`offset`, `count` and the `items_per_page` setting), which keep `_t`. The page's `body` is not used;
+  - a SETTINGS page (`DefaultTemplate::isSettingsPage()`: an address under a root that has a shell of its own, `admin` and
+    `account`, or a page class registered for a route under `/account/`): `title`, `description`, `link` and ONE line saying the
+    page has no Markdown form. Its `body` is NEVER printed, for anyone: these pages hold stored secrets, and although the
+    converter removes forms and their fields, the `classic` templates this type falls back to print some in their TEXT (the
+    IndiePub account page printed each access token: found by
+    `MarkdownOutputChangedSiteTest::testTheSettingsPagesAsMarkdownHoldNoSecret`, which stores an SMTP user name and password, API keys,
+    access tokens, Bridgy keys, a webhook address and a stylesheet and asks for the email, tools, IndiePub, Bridgy, webhooks,
+    styles, settings and admin pages as the administrator, a member and a visitor). The registration and password pages are
+    under `/account/` and answer the same line. Keep a page that shows a secret under `/admin/` or `/account/`;
+  - any other page (a form, an error page of any status): `title`, `description`, `link` and the page's `body`, converted. The
+    converter removes forms and their controls, so no field value and no form token is in the document. The page's own access
+    rules apply as for HTML;
+  - NOT Markdown: the pages of the installation and of the setup step (`Idno\Install\InstallPage`: self-contained HTML, answered
+    before any page class runs), whatever type is asked for. The account forms have no Markdown form
+    (`MarkdownOutputTest::testTheAccountFormsHaveNoMarkdownForm`).
+  Bundled types with a `markdown` entity template of their own, because the `classic` feed view lacks what matters or draws
+  what must not be there: Media (a link to each file, labelled Audio or Video), Like (`Bookmarked:`, `Liked:` or `Reposted:`
+  and a link to the target, only if http(s)), Checkin (the place name and the coordinates as the viewer may see them,
+  from `locationFor()`: see "Where a post is" (docs/agents/security.md) under Security; linked to OpenStreetMap) and StaticPage (the body alone: the `classic` one draws the
+  administrator's controls). Status, Reply, Entry, Photo, Event and RSVP draw their `classic` templates. These templates print
+  HTML (escaped with `htmlspecialchars()`, addresses through `UrlValidator::httpUrl()`), never Markdown: the converter is the
+  one place Markdown is made, and the shell builds its own headings and links as HTML for it too.
+  `templates/markdown/forms/output/tags.tpl.php` draws nothing, so no entity template's row of tag links is in a document.
+- Never put a secret in the Markdown shell from a template variable: unlike the JSON shell it prints only the title, the
+  description and the converted body, and it must stay so.
+- `Idno\Markdown\FrontMatter::render()` (pure) writes every value as a YAML DOUBLE-QUOTED scalar on one line, whatever it holds
+  (`\\`, `\"`, `\n`, `\r`, `\t`, `\0`, `\xNN` for the other C0 and C1 characters, `\L`, `\P`, `\uFEFF`; bytes that are not UTF-8
+  replaced), so a value is never a comment, a list, a mapping, another key or the end of the block; a key must match
+  `[A-Za-z][A-Za-z0-9_]*`; null and an empty list are left out. The shell also reduces each value to one line of text first.
+  `Tests/Unit/Markdown/FrontMatterTest` reads the block back with symfony/yaml (a development dependency, for the tests only).
+- `Idno\Markdown\HtmlToMarkdown` (pure; built with the site's address) parses the HTML with `Dom\HTMLDocument`, removes
+  `script`, `style`, `iframe`, `noscript`, `template`, `object`, `embed`, forms and their controls, `svg`, `canvas`, `map`,
+  `head`, `title`, `link` and `meta` with what they hold, turns an `audio` or `video` element into a link to each of its files,
+  makes addresses absolute (`/x` against the site's origin, `x` against the site's address, `//host` with the site's scheme),
+  keeps a link only if it is http, https or mailto (else its text) and a picture only if it is http or https (else its
+  alternative text), and gives the rest to `league/html-to-markdown` (ATX headings, unknown elements stripped to their text,
+  tables converted; text is escaped by the library, `<` as `&lt;`, so no HTML element can come out of text), then removes the
+  white space the HTML's layout left where it means nothing in Markdown (never inside a fenced code block). No HTML element
+  is ever in the output.
+- Tests: `Tests/Unit/Markdown/` (the three classes, without the legacy application), `Tests/Templating/MarkdownOutputTest`
+  (over HTTP on a seeded private site: the ways into a permalink, the headers, the Accept table, a private post and a draft for
+  a visitor, another member and the owner, a missing post, any page by `?_t=`, the lists and their pages, what only a permalink
+  answers, each bundled content type, hostile values), `TemplateTypeRequestTest` and the golden pages `non-html/markdown-*.md`
+  (each content type's permalink, the home page and its second page, a profile, a tag, a search, the login page, a 404 and a
+  private post for a visitor; and for the logged-in administrator a post, a private post, the home page and the admin page: the
+  owner's document has none of the owner's controls). `markdown` is one of `FallbackTrace::TYPES`, so `NonHtmlReachTest` holds
+  it to the rule of the other non-HTML types (no `default` file is reached but a listed page body) and
+  `fixtures/fallback-trace.php` pins the `classic` files its pages draw.
+
+#### Translation
+
+`Idno\Core\Language` (`Idno::site()->language()`) translates from gettext catalogues without the gettext
+extension: `ext-gettext` is not required, no gettext function (`gettext`, `dgettext`, `ngettext`,
+`bindtextdomain`, `textdomain`, ...) is called anywhere, and `Language` calls neither `putenv()` nor
+`setlocale()`, so the process's locale is never changed (`Tests/Unit/Translation/NoGettextTest` finds a gettext
+call by tokens (it does not see `call_user_func('gettext')` and the like, which a second check of string literals does, nor a `setlocale()` or `putenv()` call in the translation code, which a third forbids) in `Idno/`, `IdnoPlugins/`, `ConsolePlugins/`, `Themes/` and `templates/`, and reports a bare `_()`, which is
+PHP's alias of `gettext()`, as well; `Idno\Core\Language::_()` is a method and is not one). Nothing in the repository
+depended on the process locale: the one `strftime()` (IndiePub's account template) formats digits only. Code that
+needs a locale sets it itself.
+
+- `Idno\Translation\CatalogueLoader::load($directory, $domain, $locale)` (built with new; `Idno/Translation/` is NOT in
+  `CodeFingerprint::SERVICE_DIRECTORIES` and `config/` references nothing in it: it is a helper of the legacy
+  `Language`, so it is not a service; it depends on neither `Idno\Legacy` nor `Idno::site()`) reads
+  `<directory>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`, into source string => translation, through
+  `symfony/translation`'s `PoFileLoader` and `MoFileLoader` (no extension, no parser of our own). Which locale directory: the exact locale
+  (`fr_CA`), then the bare language (`fr`), then the FIRST directory of that catalogue named `<language>_*` in sorted order
+  that has the domain (`fr_FR`), so a visitor asking for `fr` or `fr_CA` gets `fr_FR` when that is all there is (a deliberate
+  improvement over gettext). Those directory names come from the catalogue's own directory, each is checked against
+  `LocaleNegotiator::PATTERN` before use, and the listing is made once per (directory, language) for the process;
+  `has()` and `load()` use the same lookup. A missing directory or file is `[]`; an empty translation, a fuzzy entry and the
+  header are left out. Plural entries are NOT supported (nothing in Idno has a plural lookup): Symfony's loaders store the forms of a
+  plural entry joined with `|` under `singular|plural`, and nothing splits them, so a plural entry is shown with its forms joined
+  by a bar if it is ever looked up by that key. A `.po` file that holds a `msgid_plural` line (a cheap match on the text) gets ONE warning
+  per file per process saying so; a `.mo` is not scanned; a bar in an ordinary string is untouched. A file that cannot be read (bad magic, over 16 MiB, ...) never throws: `[]`
+  and ONE warning that names the file as `<locale>/LC_MESSAGES/<file>` (never the server's path). The locale and the domain
+  (`[A-Za-z0-9_-]{1,64}`) are validated (patterns end in `\z`, which `$` does not: `$` matches before a trailing newline)
+  BEFORE a path is built from them. A catalogue is read the first time it is looked
+  up and kept for the process (a static array keyed by the file, its size and its modification time;
+  `CatalogueLoader::forget()` for tests); `has()` only looks for the file. Parsing 2,000 strings takes about 2 ms, so there is no disk cache; do not add one without a
+  measurement.
+- `Idno\Translation\LocaleNegotiator` (pure): `fromAcceptLanguage($header, $default = 'en_US')` reads the first twenty
+  entries of the header (the header is ignored when over 1000 bytes) in the order of their weight (`q`, 1 when none; equal weights in the order written), skips an entry the
+  browser refuses (`q=0`), the wildcard `*` and a value that is no locale, and takes the first that is a locale (`*,pt-BR;q=0.5` is `pt_BR`, `fr;q=0,de` is `de`; none is the default); each entry is
+  read by `normalise()`, which removes `;q=`, an encoding (`.UTF-8`) and a modifier (`@latin`), turns `-` into
+  `_`, lower-cases the language, upper-cases a two-letter region (`fr-fr` is `fr_FR`), title-cases a four-letter script
+  (`zh-hant` is `zh_Hant`) and keeps any other subtag as given (`normalise()` is that rule for one value; an explicit locale
+  given to `Language` and the console's environment go through it too); `fromEnvironment($env, $default)` reads
+  `LANGUAGE` (its first entry) then `LANG` without `.encoding` or `@modifier`. The result matches
+  `/^[a-z]{2,3}(_[A-Za-z0-9]{2,8})*\z/` (at most 35 bytes) or is the default (`*`, `C`, `POSIX`, a header
+  with a line break or `../`, a 300-byte value). The locale comes from a request header, so this is what keeps it out of a path.
+- `Language::__construct($language = null)`: an explicit locale, else the logged-in user's `language` attribute (nothing
+  in Idno sets it; the early `return` that left the object half built is gone), else the browser's (the console's, under
+  `IDNO_CONSOLE`), else `en_US`; always through `LocaleNegotiator::normalise()`. `_()`, `esc_()`, `get()`,
+  `getTranslation()`, `register()`, `getLanguage()` and `detectBrowserLanguage()` keep their signatures; lookup is the same: registration order, the first translation
+  whose string is non-empty and differs from the key, else the key. `register()` keeps a translation only if `canProvide()` is true for the locale.
+- `Idno\Core\GetTextTranslation($domain = 'idno', $path = '')` keeps its name for third-party plugins: `canProvide($locale)` is
+  true when `CatalogueLoader::has()` finds a catalogue for the locale (an `en_US` request reads a file only where
+  one exists for it, as `IdnoPlugins/Status/languages/en_US/` does), and the catalogue is read at the first `getString()`, once per process. The core registration (`Idno::init()`) is domain `idno`, path
+  `<root>/languages/`, matching `build-lang core`, which writes `languages/source/idno.pot` (`build-lang` and `PotGenerator` are
+  unchanged). Plugins register `new GetTextTranslation('<plugin>', __DIR__ . '/languages/')`. `ArrayKeyTranslation` subclasses work as before.
+- `Idno\Storage\QuoteNormaliser::normalise()` (static, pure, in `$excludes`) is what `Language::uncurlQuotes()` used to
+  hold, byte for byte (the search text of every record goes through it); the record store factory and the MongoDB
+  import call it directly.
+- `symfony/translation` is a dependency for its loaders only. FrameworkBundle would enable its own translator once the
+  package is there, so `config/packages/framework.php` switches `translator` off (`Idno\Core\Language` is the site's translator), pinned by `Tests/Kernel/TranslatorDisabledTest`.
+- Tests: `Tests/Unit/Translation/` (`LocaleNegotiatorTest`, `CatalogueLoaderTest` with the fixtures in `fixtures/`, `NoGettextTest`),
+  `Tests/Unit/Storage/QuoteNormaliserTest`, `Tests/Kernel/LanguageAdapterTest`, `Tests/Kernel/TranslatorDisabledTest`,
+  `Tests/Characterisation/TranslationTest` (`Accept-Language` `fr-FR`, `fr`, `fr-fr` and `fr-CA` draw IdnoPlugins/Event's French string) and `Tests/Core/LanguageTest`. A string of core, which ships no catalogue but the English one, is shown translated by `Tests\Fixtures\TestCatalogue` (`IDNO_TEST_TRANSLATIONS`: `AnnotationAnswersTest::testTheListsTitleIsTranslated`).

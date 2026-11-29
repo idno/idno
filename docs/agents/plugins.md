@@ -1,0 +1,185 @@
+# Plugins, ActivityPub and IndieWeb standards
+
+Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
+
+## Content Plugins
+
+| Plugin | Content type | ActivityPub type | Routes |
+|---|---|---|---|
+| **Status** | Short notes & replies | `Note` | `/status/edit`, `/reply/edit` |
+| **Text** | Long-form articles | `Article` | `/entry/edit` |
+| **Photo** | Photos with captions | `Note` + attachment | `/photo/edit` |
+| **Media** | Audio/video uploads | `Note` + attachment | `/media/edit` |
+| **Event** | Calendar events & RSVPs | `Event` | `/event/edit`, `/rsvp/edit` |
+| **Checkin** | Location check-ins (the location may be protected for 24 hours: see "Where a post is" (docs/agents/security.md) under Security) | `Note` + location | `/checkin/edit` |
+| **Like** | Bookmarks / likes | `Note` | `/like/edit` |
+| **StaticPages** | CMS-style static pages | N/A (not federated) | `/staticpages/edit`, `/pages/{slug}` |
+
+Each content plugin has an `Entry.php` entity class that defines
+`getActivityStreamsObjectType()` and content-specific behavior.
+
+## Feature Plugins
+
+| Plugin | Purpose |
+|---|---|
+| **ActivityPub** | Fediverse federation (see below) |
+| **IndiePub** | IndieAuth + Micropub server |
+| **Bridgy** | POSSE syndication via Bridgy |
+| **Webhooks** | Outgoing webhooks on content events |
+| **Styles** | Custom CSS admin interface |
+
+## ActivityPub Plugin
+
+`IdnoPlugins/ActivityPub/` — Full W3C ActivityPub server implementation.
+
+### Key files
+
+| File | Purpose |
+|---|---|
+| `Main.php` | Route registration, event hooks for save/update/delete → federation |
+| `ActivityBuilder.php` | Builds outgoing activities (Create, Update, Delete, Accept) and objects (Note, Article, Event) |
+| `ActivityHandler.php` | Processes incoming inbox activities (Follow, Undo, Delete, QuoteRequest) |
+| `Delivery.php` | Signs and POSTs activities to remote inboxes; fan-out to followers via queue |
+| `HTTPSignature.php` | HTTP Signature signing (draft-cavage) and verification |
+| `RemoteActor.php` | Fetches and parses remote actor profiles, keys |
+| `PageDocument.php` | What a page answers when asked for as ActivityPub: a post's object, a member's actor, or an error (the `activitypub` shell prints it) |
+| `Pages/Actor.php` | Actor profile endpoint (Person object) |
+| `Pages/Inbox.php` | Per-user inbox (POST handling with CSRF bypass) |
+| `Pages/SharedInbox.php` | Shared inbox for multi-user delivery |
+| `Pages/Outbox.php` | Paginated outbox (OrderedCollection of Create activities) |
+| `Pages/Followers.php` | Followers collection |
+| `Pages/Following.php` | Following collection |
+| `Pages/QuoteStamp.php` | QuoteAuthorization stamp verification endpoint (FEP-044f) |
+| `Pages/NodeInfo.php` | NodeInfo 2.0 metadata |
+| `Entities/ActivityPubFollower.php` | Follower record entity |
+
+### Routes
+
+```
+/actor/{handle}               Person profile
+/YYYY/slug, /view/{id}        A post (Note, Article, ...) when asked with an ActivityPub Accept
+/actor/{handle}/inbox         Per-user inbox
+/actor/{handle}/outbox        Outbox (paginated OrderedCollection)
+/actor/{handle}/followers     Followers collection
+/actor/{handle}/following     Following collection
+/inbox                        Shared inbox
+/activitypub/quote-stamp/<a>/<b>/<hmac>  Quote authorization stamp (FEP-044f); /activitypub/quote-stamp?target=&object=&sig= is the earlier address
+/.well-known/nodeinfo          NodeInfo discovery
+/nodeinfo/2.0                 NodeInfo document
+/admin/activitypub            Admin panel
+```
+
+### Federation flow
+
+1. **Outgoing**: When an entity is saved/updated/deleted, `Main.php` hooks build
+   the activity via `ActivityBuilder` and call `Delivery::deliverToFollowers()`
+   which enqueues signed POSTs to each follower's inbox. A save that only adds, updates or removes an ANNOTATION of a post (a member's like or reply, a webmention, the delete
+   of an annotation) is `Entity::saveAnnotations()`, made ONCE: `addAnnotation()` saves it, and the page that called it (`Idno\Pages\Annotation\Post`: a member's like, reply and unlike, the unlike also by a member who may not edit the post, which was silently not saved; the Micropub annotation action) saves nothing more; the deletes (`LegacyAnnotations`) and `addWebmentions()` are the same. The `updated` event carries `annotations_only`, and the listener sends NO `Update`, by any path (the activity does not carry annotations); the sync to a PDS (`StandardSiteSync`) ignores it too. The one other caller of `addAnnotation()`, the importer (`LegacyPostWriter::addComments()`), saves the whole post with its comments, which is a real save, and an import federates nothing (`importInProgress()`). `dev` sent an `Update` to every follower for each like, reply and webmention; here an anonymous sender can no longer
+   make the site deliver to every follower per POST. An edit of the post itself is a plain `save()` and is federated as before.
+   The times an activity carries are the post's own, so the same times are built every time (an `Update`'s `id` still ends in the build time,
+   `#update-<time()>`; a `Create`'s is `#create`):
+   a `Create`'s `published` is its object's `published` (the post's creation time, equal by
+   construction, also in the outbox); an `Update`'s `published` is the object's `updated` (the
+   time the post was last saved, which `Entity::save()` sets from the same clock reading as
+   `created` on a first save, so a new post has no `updated`) and, for a post never edited, the
+   time it was published; a `Delete` and the `Accept` of a quote request are events of the
+   moment they are built and carry that time; the follow `Accept` carries none. The object has
+   `updated` only when it is later than `created`. A test never compares two separately
+   generated times (`ActivityTimesTest`, `QueuedDeliveryTest`).
+   A check-in whose location is protected carries NO `location` in any object other servers get (the post's address, the outbox, a delivery): `buildObject()`
+   builds the object from `Entity::publicLocation()`, what a visitor who is not signed in may be told, which is what any other server is, and sends a
+   `location` only when that position is precise; the name of a `Note` of type Article or image is `getPublicTitle()` (see "Where a post is" (docs/agents/security.md) under Security;
+   `IdnoPlugins/ActivityPub/Tests/CheckinLocationTest`).
+2. **A post fetched by another server**: a GET of a post's address (its permalink, `/YYYY/slug`, and `/view/<id>`, which is the post's uuid and so the `id` other servers
+   know it by) with an ActivityPub `Accept` is answered with the post: `ActivityBuilder::buildDocument()`, which is `buildObject()` (the object a `Create`, an `Update` and
+   the outbox carry: one builder) under the context deliveries carry (`CONTEXT_WITH_QUOTES`), `Content-Type: application/activity+json`, `Access-Control-Allow-Origin: *`
+   and `Vary: Accept`. The `activitypub` template type's shell is the plugin's (`IdnoPlugins/ActivityPub/templates/activitypub/shell.tpl.php`; core has none: a site without
+   the plugin draws no ActivityPub form) and prints what `PageDocument::forPage($currentPage)` decides, from the PAGE (the entity it is the permalink of, and the status it
+   answers with), never from template variables, which stay set between draws (drawing a member's default picture sets `user`, which once made every post answer with its
+   owner). The page service has decided who may read the post before the shell is drawn, as for HTML, so a post the viewer may not read, a deleted post and a slug nobody has
+   are the 410 (all three: a slug nobody has is a post that is not there) the page answers (`{"error": ...}`, `application/json`, by `ShellHeaders::for('activitypub', $status)`), and a visitor of a private site is
+   refused before the page is served, as HTML. A post that is not given to other servers (`ActivityBuilder::isFederated()`: public, published or with no status, of a
+   content type, by a member) is a 406 `{"error": ...}` even for a viewer who may read it (a draft read by its owner, a post for the members), and so is any page that is no
+   post or member (the home page, a static page). The shell sets the status with `http_response_code()` (a template sends no header) and `LegacyPageDrawer::drawPage()`
+   asks for the type's headers again at the status the draw ended with, so a 406 is `application/json` with no CORS header, as a 403 is. A member's profile is
+   `ActivityBuilder::buildActor()`, which the actor's own address (`Pages/Actor.php`) prints too. The HTML page's
+   `<link rel="alternate" type="application/activity+json">` (`templates/default/shell/activitypub.html.twig`, from the Twig function `page_entity()`: the entity the page is the
+   permalink of) names the post's id for a public published post, the actor for a profile, and nothing for any other page. `Vary: Accept` is on every answer whose type is chosen from the request's
+   `Accept` (`DefaultTemplate::autodetectTemplateType()` calls the page's `sendVaryAccept()`: a legacy page's `header()`, once, and a site page's context header, once). Pinned by
+   `IdnoPlugins/ActivityPub/Tests/PostDocumentTest` (every content type, both Accept spellings, the view address, a browser, HEAD, each state of a post, a third-party subclass
+   of the permalink page, the alternate link) and the permalink recordings (the `*-accept-activitypub` cases).
+   A PRIVATE SITE DOES NOT FEDERATE (`Main::federates()`, which is `isPublicSite()`, asked on every request and every delivery, so making the site private or public again needs
+   nothing saved): `registerPages()` registers `Pages\NotFederating` (404 `{"error": "Not found"}` to any method, whoever asks: not 403 or 401, which servers ask again after, and
+   not 410, which tells them to forget the member) for the actor, inbox, outbox, followers, following, shared inbox, quote stamp and both NodeInfo addresses, still marked public so the
+   walled garden's 403 does not answer first; `ActivityHandler::handle()` answers 404 before anything of the sender is asked; `Delivery::deliver()`, `deliverSigned()`,
+   `deliverToFollowers()` and `announceActorDeleted()` send nothing (so a delivery queued while the site was public is refused when it runs; the account's follower records are
+   still removed), `ActivityBuilder::isFederated()` is false (a signed-in member who asks a permalink for ActivityPub gets the 406) and `PageDocument` gives no actor;
+   the followers stay stored and are sent new posts again when the site is made public; the ActivityPub admin page says why (`federation_off`).
+   Pinned by `IdnoPlugins/ActivityPub/Tests/PrivateSiteTest`. STILL TO COME with the port of the rest of the `dev` branch's ActivityPub work: the banned-owner checks (`isFederated()` and the profile's 410: the moderation plugin).
+3. **Incoming**: `ActivityHandler::handle()` verifies HTTP signatures, routes by
+   activity type, and processes Follow (auto-accept), Undo, Delete, QuoteRequest.
+3b. **An account that is deleted**: when the account is closed (`account/closed`, see "Deleting an account is a job in two stages" (docs/agents/security.md)) the plugin sends the followers' servers ONE `Delete` whose object is the actor, signed in the request and queued as signed bodies (`activitypub/deliver-signed`, run as nobody, needing neither the account nor its
+   key), then removes the account's `ActivityPubFollower` records; the account's posts are removed with no activity each (the `delete` listener does nothing while `Idno::announcementsSuppressed()`), and the actor, inbox, outbox, followers and following pages answer 410 for a closed account.
+4. **Quote posts (FEP-044f)**: All outgoing notes include
+   `interactionPolicy.canQuote.automaticApproval` set to `as:Public`. An incoming QuoteRequest is accepted only for a post of this site that other servers may have
+   (`ActivityBuilder::isFederated()`: found by its uuid, so a draft, a post that is not public, a deleted post and a slug are refused) and a quoting post with an http(s)
+   address (`ActivityHandler::acceptQuoteRequest()`, which sends nothing); the Accept (`buildQuoteAccept()`) holds only the request's own properties, each as an id,
+   and its `result` is the stamp's address. A stamp is not stored: its address is `/activitypub/quote-stamp/<quoted post>/<quoting post>/<hmac>`, the two posts' ids as
+   unpadded base64url (`buildQuoteStampUrl()`) and an HMAC of both made with `site_secret`, which `quoteStampSignature()` refuses to do without. The address has no
+   query string and no percent-encoding because Mastodon normalises an address before it requests it (which decodes `%3A%2F%2F`) and drops the answer unless that address,
+   the address it was given and the document's id are the same string: the earlier address (`?target=...&object=...&sig=...`,
+   `buildLegacyQuoteStampUrl()`) was never accepted by it, and is still served, with that address as its id. `Pages/QuoteStamp.php` serves a stamp only while the quoted post is
+   federated (404 otherwise, a changed signature included). Pinned by `IdnoPlugins/ActivityPub/Tests/QuoteStampTest`. A private site federates nothing, so `isFederated()` is false there
+   and no stamp is served. STILL TO COME with the port of the rest of the `dev` branch's ActivityPub work: the banned-owner checks (`isFederated()` and the actor's 410: the moderation plugin).
+5. **Context**: Activities use the GoToSocial namespace (`gts:`) for interaction
+   policies. The extended `CONTEXT_WITH_QUOTES` constant in `ActivityBuilder`
+   defines all required JSON-LD terms.
+
+### Patterns to follow
+
+- Activities are plain PHP arrays, not ORM objects — `ActivityBuilder` returns arrays
+- Use `Delivery::deliverToFollowers()` for fan-out (it enqueues via the async queue)
+- Use `ActivityBuilder::wrapActivity()` to wrap objects in activity envelopes
+- New inbox activity types: add a `case` to the switch in `ActivityHandler::handle()`
+  and a corresponding `private static function handleXxx()` method
+- The `ActivityBuilder::CONTEXT_WITH_QUOTES` constant is the canonical `@context`
+  for all outgoing activities
+
+## IndieWeb Standards
+
+| Standard | Implementation |
+|---|---|
+| **Webmention** | `Idno\Core\Webmention` — sends and receives webmentions; endpoint at `/webmention/` (`WebmentionController`); every bundled content type sends through the queue with `Webmention::queueMentions()` (the event `webmention/sendall`) |
+| **Micropub** | `IdnoPlugins\IndiePub` — full Micropub server at `/micropub/endpoint` |
+| **IndieAuth** | `IdnoPlugins\IndiePub` — authorization at `/indieauth/auth`, token at `/indieauth/token` |
+| **Webfinger** | `Idno\Http\Controller\WebfingerController` and `Discovery\Webfinger` — `/.well-known/webfinger`; the links are the `webfinger` event's (`LegacyWebfingerDirectory`); `Idno\Core\Webfinger` only registers the legacy route's placeholder |
+| **Microformats2** | Templates emit `h-entry`, `h-card`, `h-event` markup; `mf2/mf2` parser included |
+| **WebSub** | `Idno\Core\WebSub` — tells the site's hub about new posts, subscribes to the hubs of followed members; callback at `/pubsub/callback/{subscriber}/{subscription}` (`WebSubController`) |
+| **Markdown** | A post's permalink and the listing, profile, login and error pages are also served as Markdown with YAML front matter by `?_t=markdown` (or `md`); a settings page (`/account`, `/admin`, however its address is written: decided from how its route was registered) answers a title and one line, and the pages of the installation stay HTML; a post's permalink also by `<permalink>.md`, `?format=markdown` or `Accept: text/markdown` (see "Markdown output" (docs/agents/templates.md)) |
+| **POSSE** | `Idno\Core\Syndication` — syndicate to external services; Bridgy plugin for backfeed |
+
+### WebSub (formerly PubSubHubbub), and the names it had
+
+The protocol is WebSub (the W3C's name), and nothing is named after what it was called before: `Idno\Core\WebSub`, the page name
+`Idno\Pages\WebSub\Callback`, the event `websub/ping` (`WebSub::PING_EVENT`: queued when a public post is published, to ping the site's hub),
+the event `websub/received`, the tests, the recorded answers and the fixtures. What existing sites, hubs and plugins hold was kept, and must stay:
+
+- **The callback address** is `/pubsub/callback/<subscriber id>/<subscription id>` (`WebSub::CALLBACK_PATH`, `WebSub::callbackUrl()`, the route of
+  `WebSubController`, the legacy pattern core registers for the placeholder). Hubs hold it for every subscription already made; there is one address,
+  not two. The body classes of its page (`page-pubsub...`) are made from it.
+- **Stored names**: the `hub` setting, and `pubsub_pending`, `pubsub_self`, `pubsub_hub` and `pubsub_secrets` on members. No data is migrated.
+- **The protocol's own names** are not ours to change: `rel="hub"`, `rel="self"`, `hub.mode`, `hub.topic`, `hub.challenge`, `hub.callback`,
+  `hub.secret`, `X-Hub-Signature`.
+- **The earlier class name** of the component is an alias (`class_alias()` at the foot of `Idno/Core/WebSub.php`), and a stub file at the earlier
+  path only loads the class, so the autoloader finds the earlier name too. The page class of the callback was deleted when the page became a
+  controller (see "The WebSub callback" (docs/agents/pages/webmention-and-websub.md)): there is no alias for it.
+- **The earlier event name** is in `EventDispatcher::RENAMED` (earlier name => name now). The dispatcher adds a listener for an earlier name to the
+  event under its name of today (and `removeListener()` finds it there), triggers that event when the earlier name is triggered (plugins do, and so
+  does an event that was queued before the upgrade), and keeps a listener that is added under both names once. Rename an event by adding it there,
+  never by triggering two events.
+- `docs/install/upgrade.md` ("Names that changed") and `docs/developers/plugins/upgrading.md` are the places that spell the earlier names, for the
+  one who upgrades. The earlier names appear nowhere else, apart from the kept spellings above: not in code, templates, text, documentation or the
+  names of tests (the stub, the alias, the dispatcher, the two upgrade documents and the compatibility test are the exceptions, and this section's
+  heading is the one other place that tells the history). `Tests/Core/WebSubCompatibilityTest` checks
+  that the earlier class name and event name still work, that a listener added under both runs once, and that the callback address is where core
+  registers it.

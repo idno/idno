@@ -1,0 +1,128 @@
+# Console commands
+
+Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
+
+### Console commands
+
+The test rig's configuration enables `pedantic_mode`, which turns every reported PHP error into
+an exception. On PHP versions that emit deprecations for legacy code, a plain `php bin/console`
+there prints them, one becomes a warning ("headers already sent") and the console stops with
+`Idno could not start: ...`. Run it as `composer console -- <command>` (or
+`php -d error_reporting=22527 bin/console <command>`), for the same reason tests run through
+`composer test`. Sites without `pedantic_mode` are not affected.
+
+The console's environment and debug flag come from the `APP_ENV` and `APP_DEBUG` environment
+variables, through `Kernel::fromGlobals()`, e.g. `APP_ENV=test APP_DEBUG=1 php bin/console ...`.
+Symfony's `--env`/`-e`, `--no-debug` and `--profile` options are listed by `--help` but have no
+effect here. A legacy `ConsolePlugin` must not define options named `--env`/`-e`,
+`--no-debug` or `--profile`: they are global options now.
+
+`php bin/console list` shows Symfony's own commands (`cache:clear`, `debug:router`,
+`debug:container`, ...) next to Idno's, in one application.
+
+- **Adding a command (the new way)**: a class under `Idno/` that extends Symfony's
+  `Command` and has the `#[Symfony\Component\Console\Attribute\AsCommand]` attribute,
+  in a directory the container scans (`Idno/Console/` is the place; see
+  `CodeFingerprint::SERVICE_DIRECTORIES`). It is autowired and autoconfigured, so it is
+  tagged `console.command` and discovered automatically; take its dependencies in the
+  constructor and put the work in `__invoke()` (or `execute()`). It must return an int.
+  `Tests/Fixtures/ProbeCommand` (`idno:test:probe`, registered in `config/services_test.php`)
+  is the test-environment-only example, pinned by `Tests/Kernel/ConsoleTest`; it is absent
+  in `prod`. Console code may take a `Psr\Log\LoggerInterface` only when it never runs while
+  the schema gate is closed: then the legacy application (which backs that logger) is not
+  booted. Commands that must run then (`idno:upgrade`) take no logger and nothing of the legacy
+  application.
+- **`idno:install`** (`Idno\Console\InstallCommand`; the only Idno command that runs on a site with no
+  configuration): the web installer's checks and result from a terminal. Every setting is an option
+  (`--url`, `--site-title`, `--database`, `--sqlite-path`, `--db-name`, `--db-user`, `--db-host`,
+  `--upload-path`, `--admin-name`, `--admin-handle`, `--admin-email`) or a line of `--manifest=<ini>`
+  (`site_title`, `url`, `database`, `sqlite_path`, `mysql_name`, `mysql_user`, `mysql_pass`,
+  `mysql_host`, `upload_path`, `admin_name`, `admin_handle`, `admin_email`); what is missing is asked
+  for unless `--no-interaction`. A password is NEVER an option: the database's comes from the manifest,
+  `--db-password-file` or a hidden prompt, the administrator's from `--admin-password-file`,
+  `--admin-password-stdin` or a hidden prompt typed twice. It refuses (exit 1, nothing changed) when a
+  configuration file exists or the environment names a database (the site is installed), a server check fails, `--url` is missing or not `http(s)://host[:port]/`
+  with nothing after it (`SiteAddress::fromUrl()`; an http address on a host that is not local gets a
+  note), the database is MongoDB, a value cannot be written, the database cannot be used, or it already holds an Idno
+  site and `--use-existing` was not given (a 1.x site would be upgraded, and its old version could no longer use it); it writes
+  `configuration/config.ini` with `ConfigFile::writeOnce()`, then runs `idno:upgrade` and (unless
+  `--no-admin`, or the database already held a site) `idno:admin:create --password-stdin` in processes
+  of their own (this one booted with no configuration), and prints who owns the files. Unlike the web
+  installer it takes a path for the SQLite file and for uploads and an http address: whoever runs it
+  has the server already.
+- **`idno:admin:create`** (`Idno\Console\AdminCreateCommand`): the site's first administrator, through
+  `Idno\Install\FirstAdministrator` (`--handle`, `--email`, `--name`, `--site-title`,
+  `--password-file`, `--password-stdin`, or prompts). It needs the tables (it says to run `idno:upgrade`
+  while the gate is closed), refuses once the site has an administrator, and removes the setup marker.
+- **`idno:setup:link`** (`Idno\Console\SetupLinkCommand`): makes a new setup token (the marker is
+  rewritten: an earlier link and the installer's cookie stop working) and prints `<url>/_setup/<token>`,
+  the link to the "Create your account" step, which works once; refuses once the site has an administrator.
+- **`idno:upgrade`** (`Idno\Console\UpgradeCommand`): creates or upgrades the database of an
+  SQL site (MySQL, MariaDB or SQLite) in one run, `UpgradeRunner::run()` (see "The schema gate and
+  the upgrade"): the pending schema migrations, the indexes the core entity classes (`Idno/`)
+  declare (re-checked on a current database too, so a newly declared field gets its index), the
+  copy of a 1.x database if there is one, and LAST, once the schema is current, the declared indexes
+  of each ENABLED plugin (`Idno\Upgrade\EnabledPlugins`). A plugin whose
+  indexes cannot be created (an invalid declaration, a unique index over duplicate values, any DDL
+  error) is skipped with one `Warning:` line and one log line on `upgrade`; the run goes on and exits
+  0 if nothing else failed; so does a run that cannot get the lock for that last part within the wait
+  (one `Warning:` line, one log line: run it again). A plugin directory that is there but not enabled is never read. It prints each migration it ran (`Ran the migration <version>.`), each index it
+  created (`Created the index <collection>.<field>.`), each declaration that differs from its
+  existing index, during a copy one line per collection whose count moved after each step
+  (`entities: 1500 of 12000 copied`) and `The 1.x data is copied.`, or `Nothing to do: the schema is
+  up to date.`; it exits 0 once the schema is current, and 1 with the public message on stderr (and
+  the private detail on a `Detail:` line, the one place it is shown) for a 1.x database too old to
+  copy, an unsupported database server, a lock held for over 60 seconds by another process, 1.x
+  tables still in use by something else after the same 60 seconds, steps that change nothing, or an
+  error. An unreachable database opens the gate, so the console boots the legacy application, whose
+  database adapter prints its database error page on stdout and ends the process with exit 0, as for
+  every command: `idno:upgrade` and `--status` are never reached then, and print no trace (pinned in
+  a subprocess, on a closed port or an SQLite file in a missing directory, by
+  `UpgradeCommandTest::testWithTheDatabaseDownTheLegacyErrorPageEndsTheRun`). Where the command is
+  reached with the database unreachable (in-process), both print `PublicMessage::unreachable()` on
+  stderr and exit 1 (`Tests/Unit/Upgrade/UpgradeCommandUnreachableTest`). `--status`
+  prints `Schema status: <status>` (the `SchemaStatus` value), the pending migrations (`Pending
+  migration: <version>`, or `No migration is pending.`) and, for a 1.x database, the copy's phase,
+  counts, stored error and its detail, and changes nothing. It exits 1, with the public message on
+  stderr (`PublicMessage::forStatus()`), for the statuses that refuse the upgrade
+  (`SchemaStatus::refusesTheUpgrade()`: an unsupported database server, a 1.x database too old to
+  upgrade, renamed 1.x tables with no upgrade on record, the 1.x tables beside a completed upgrade,
+  a site configured for MongoDB) and for an unreachable database (exit 0 for every other status). It runs whether or not the legacy application booted
+  (with the gate closed it does not), so it takes no logger and nothing from the legacy application.
+  It reports the migrations THIS run executed (`SchemaMigrator::migrate()` returns them), never one
+  another process ran meanwhile; while another process holds the `UpgradeLock` it says so once and
+  waits half a second between attempts, for at most 60 seconds. On a site with no configuration it prints the one "not installed" line
+  and exits 1 before anything connects. On a site configured for MongoDB every form of the command
+  but `--status` (a run, `--drop-legacy`) prints `PublicMessage::mongoRetired()` on stderr and exits 1
+  before fetching anything (the command takes the runner, the migrator and the copier as service
+  closures, because building them fetches a connection that site has none of); `--status` prints
+  `Schema status: mongodb retired` and the message and exits 1. On a site whose database is a backend
+  class a plugin supplies it fails (building the runner fetches the connection, which throws) and exits 1. The rig and CI run it before the first
+  request (when it fails, `up.sh` says so on stderr and exits non-zero without starting the web
+  server). Pinned by `Tests/Kernel/UpgradeCommandTest` (subprocesses on a private empty database)
+  and `Tests/Upgrade/UpgradeEndToEndTest` (a 1.x database). `--drop-legacy` (with `--yes`) deletes
+  the `legacy_` tables of a completed upgrade and does nothing else (see "The legacy tables" (docs/agents/upgrade.md)).
+- **`idno:import:mongo`** (`Idno\Console\ImportMongoCommand`): moves a MongoDB site into a new,
+  empty MySQL, MariaDB or SQLite database and its GridFS files into the upload directory
+  (`--target=<database URL>` or the environment variable `IMPORT_TARGET_URL`, `--upload-path`,
+  `--file-host`, `--source-uri`, `--source-db`); see "Importing a MongoDB site" (docs/agents/upgrade.md). Like `idno:upgrade` it
+  takes nothing from the legacy application (its logger is the `upgrade` channel, wired by name in
+  `config/services.php` with `%kernel.project_dir%`) and builds its target connection
+  (`ConnectionFactory::forConfig()`), stores and file store itself.
+- **Legacy console plugins still work**: `Idno\Common\ConsolePlugin` subclasses
+  (`getCommand()`, `getDescription()`, `getParameters()`, `execute()`) are found by
+  `Idno\Console\Application` once the kernel (and so the legacy application) has booted,
+  in this order: `ConsolePlugins/<Name>/Main.php` and `ConsolePlugins/<Name>.php`, then
+  `IdnoPlugins/<Name>/ConsoleMain.php` and `IdnoPlugins/<Name>/Console/*.php`. A legacy
+  `execute()` that returns nothing exits 0. Do not add new ones; add a command class.
+  The built-in `version` command is also registered there.
+- `Idno\Console\Application` takes the kernel, so it is excluded from the container's
+  service scan in `config/services.php` (as is `Idno/Console/functions.php`, which defines
+  the global `application()` function that legacy console plugins call; it returns the
+  application, which is also the global `$console`).
+- In-process tests must not boot a second legacy kernel to run commands: build the
+  application from `Idno::container()->get('kernel')` and use `ApplicationTester`. No test
+  may use the network: the `version` command checks GitHub for a newer build, so run it only in
+  a subprocess with `IDNO_PROXY_STRING=127.0.0.1:9` (see `ConsoleCompatibilityTest`). PHPUnit's
+  bootstrap boots the web path and does not define `IDNO_CONSOLE`, so test anything that
+  depends on the console path in a subprocess.

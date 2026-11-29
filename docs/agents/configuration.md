@@ -1,0 +1,77 @@
+# Configuration
+
+Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
+
+## Configuration
+
+Configuration has two layers.
+
+- **Boot config** (`Idno\Config\BootConfig`, read by `Idno\Config\LegacyConfigLoader`):
+  `config.ini`, `config.json` and environment variables. Immutable, read-only at
+  runtime. `Idno\Core\Config` takes it through its constructor
+  (`new Config(?BootConfig $bootConfig = null)`; null builds one from the project
+  directory, `$_SERVER` and `$_ENV`). In the Symfony container `BootConfig` is built
+  by a factory at runtime, so no value is ever compiled into the cached container.
+- **Site settings** (`Idno\Config\SiteSettings`, implemented by
+  `Idno\Legacy\LegacySiteSettings` over `Idno\Core\Config`): admin-editable settings
+  stored in the database. `isOverridden($key)` is true when the boot config has that
+  key. A value pinned in a file or environment variable overrides the stored one on
+  every load, so changing it in the admin UI has no effect (the admin UI can still save
+  it; the saved value is simply overridden). New code should use
+  `SiteSettings::set()`, which refuses overridden keys with a `\LogicException`.
+
+Boot config precedence, highest first (pinned by `Tests/Kernel/LegacyConfigLoaderTest.php`):
+
+1. `IDNO_*` environment variables from `$_SERVER` (key = lower-cased name without the
+   prefix, e.g. `IDNO_DBNAME` -> `dbname`; `IDNO_DOMAIN` -> `domain`)
+   For a setting in `LegacyConfigLoader::BOOLEAN_SETTINGS` (the settings the code tests as booleans: the boolean defaults of `Config` and each `config()->name` read as a condition), an
+   `IDNO_*` (or `KNOWN_*`) value that is exactly `true`, `on`, `yes`, `false`, `off`, `no` or `none` (any letter case) is what `parse_ini_file()` makes of that word in config.ini, `"1"` or `""` (`null` is a word too: `""`)
+   (`LegacyConfigLoader::environmentValue()`: `IDNO_DEBUG=false` and `IDNO_WALLED_GARDEN=false` are off). Every other value, `0` and `1` included, and every value of any other setting
+   (text and lists such as `trusted_proxies`, `http_allow_private`, `hub`, a title, a password), stays as written and reaches its own validation. A new boolean setting is added to the list.
+2. Special variables from `$_ENV`: `IDNO_DATABASE_URL`, `CLOUDCUBE_URL`,
+   `IDNO_AWS_S3_*`, `IDNO_UPLOAD_PATH` (each with a `KNOWN_` fallback; `IDNO_` wins).
+   Within this group `IDNO_UPLOAD_PATH` beats the S3-derived `uploadpath`.
+3. `configuration/config.json`
+4. root `config.json`
+5. root `config.ini`
+6. `configuration/config.ini`
+7. `KNOWN_*` variables from `$_SERVER`: fallback only, filling keys that no other
+   source set
+
+`BootConfig::isDefault()` (the site is not installed: see "Installation" (docs/agents/installation.md)) is true when no
+configuration file was read AND the merged configuration names no `database`.
+
+`external_plugin_path` (boot only, never stored, like `http_allow_private`: `Idno\Core\Config` drops it from the stored settings in both places; `IDNO_EXTERNAL_PLUGIN_PATH`) names a directory whose `IdnoPlugins/` the plugins page may enable plugins from (`Plugins::exists()`, `LegacyExtensions`): a value in the database cannot make the site load code from another directory (`Tests/Kernel/ExternalPluginPathTest`). `directloadplugins` (folders plugins are loaded from) is boot-only too: `Config::load()` drops a stored value, so the only sources are `config.ini` and what `Plugins::init()` derives for a plugin on the stored `plugins` list from the IdnoPlugins/ of the boot `external_plugin_path` (the plugin's name must be `[a-zA-Z0-9]+`); enabling an external plugin stores nothing but its name (`Tests/Kernel/DirectLoadPluginsTest`).
+
+`trusted_proxies` (boot only, never stored: `Idno\Core\Config` drops it from the stored settings in both places it drops `http_allow_private`; `IDNO_TRUSTED_PROXIES` is one comma-separated string) names the reverse proxies whose
+`X-Forwarded-Proto` and `X-Forwarded-Port` are believed (never `X-Forwarded-Host` or `-Prefix`: the configured `url` decides the site's address): IP addresses, CIDR ranges with a prefix above 0, `REMOTE_ADDR` or
+`PRIVATE_SUBNETS`. `Idno\Http\TrustedProxies` (static, excluded from the container scan) parses and validates it (`fromConfig()`: any other entry throws a `\LogicException` naming the setting, the entry cleaned and cut to
+100 bytes), `Kernel::boot()` applies it right after `parent::boot()` in every kernel, the legacy application booted or not (`apply()`: `Request::setTrustedProxies()`, or `([], 0)` for none, so a second kernel in a process starts clean), so a bad setting
+stops every entry point at once. ONE function decides whether a request is https, `TrustedProxies::isSecure(Request)`, used by `Page::isSSL()` (after its console rule: with no request, https exactly when the boot `url` is; the
+`Request` is built from `$_SERVER` by `TrustedProxies::requestFor()`, once and rebuilt only when a variable the rules read changes; `@internal`: new code passes its own `Request` to `isSecure()`), `ControllerPage::isSecure()` and so the session cookie's Secure flag and `$_SESSION['secure']`.
+WITH the setting it is `Request::isSecure()` (the server's `HTTPS`, or `X-Forwarded-Proto` from a trusted proxy alone; port 443 alone no longer counts; the LEFTMOST `X-Forwarded-Proto` value is believed, so the proxy must overwrite the header, not append to it; `*` and a prefix of 0 are refused, unlike in `http_allow_private`; `REMOTE_ADDR` trusts whoever connected; `Forwarded`, `X-Forwarded-Host` and `-Prefix` are never in the header set), and `Config::detectBaseURL()` believes `X-Forwarded-Port` from a trusted proxy alone.
+WITHOUT it (every existing site) the rule is what it always was: `HTTPS` `1` or `on`, port 443, or `X-Forwarded-Proto: https` from ANYONE, so a site behind a proxy that has never heard of the setting keeps its secure
+cookie. The installer's `WebInstaller::secure()` and the API login failure's `X-Forwarded-For` line are not part of this. Pinned by `Tests/Unit/Http/TrustedProxiesTest` and `Tests/Characterisation/TrustedProxiesSiteTest`.
+
+`path` and `host` can never be set; `uploadpath` always ends in a single `/`. The
+former per-host `configuration/{host}.ini` file is no longer read (silently: the upgrade
+notes in `docs/install/upgrade.md` tell sites to move its settings into `config.ini`), and
+no installer writes one.
+
+- Primary config: `configuration/config.ini` (INI format, gitignored)
+- Environment variables come from the web server or the process environment. A `.env` file
+  in the project root is loaded (with `vlucas/phpdotenv`) only by `Tests/_bootstrap.php`, i.e.
+  under PHPUnit; the web front controller and the console do not read it.
+- The Symfony kernel's `framework.secret` comes from `APP_SECRET` (a harmless default is used
+  when it is unset; nothing uses it yet). It is deliberately not an `IDNO_*` variable: those
+  are copied into the legacy config, which is saved to the database.
+- Key settings: `account_removal_seconds` (the time one run of an account's removal works; clamped to 0 to 60% of `max_execution_time`; `docs/install/config.md`), `database`, `dbname`, `dbhost`, `dbuser`, `dbpass`, `event_queue`,
+  `filesystem`, `uploadpath`, `site_secret`, `language` (the site's language, which mails are written in; `en_US` unless set), `trusted_proxies` (above),
+  `session_path` (where PHP's session files are kept; with none, and none in PHP's `session.save_path`, `Idno\Security\SessionDirectory` chooses `IDNO_SESSION_DIR`, else `var/sessions/`, else a per-project
+  temporary directory: see the SQLite bullet under "Kernel and services" (docs/agents/kernel-and-services.md)) and `invitation_lifetime_days` (stored: how long an invitation lasts, 14 by default)
+- `event_queue = 'AsynchronousQueue'` enables the async pipeline (required for ActivityPub)
+- `url` is a boot setting (`config.ini`, `config.json` or `IDNO_URL`; never stored in the database). The queue
+  worker requires an explicit absolute one and refuses to start without it. Both installers write it: the web
+  installer from the domain the person confirmed on screen (never the Host header unseen), `idno:install` from
+  `--url`. A configuration written by hand, or made by an older installer, adds it by hand
+- Sensitive files: `.env`, `config.ini`, `configuration/` — never commit these

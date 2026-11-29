@@ -6,6 +6,7 @@ repo_url: https://github.com/idno/idno/
 # Files in docs/ that are not part of the published site.
 exclude_docs: |
   requirements.txt
+  agents/
 nav:
 - Home: 'index.md'
 - Installing and Upgrading Idno: 'install/index.md'
