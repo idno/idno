@@ -387,8 +387,8 @@ final class ClosedAccountTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches a newcomer taking the handle of a deleted member (and with it the member's annotations and actor address): the handle is kept back for an
-     * administrator creating a user and for a registration, and an administrator's release gives it back.
+     * Catches a newcomer taking the handle of a deleted member (and with it the member's annotations and actor address): the handle is kept back from the
+     * registration page and from the installer's administrator step, and an administrator's release gives it back.
      */
     public function testADeletedMembersHandleCannotBeTakenUntilAnAdministratorReleasesIt(): void
     {
@@ -412,6 +412,36 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'release_handle', 'handle' => 'mia']);
         $this->assertDoesNotMatchRegularExpression('~>\s*mia\s*<small>~', $section(), 'released: no longer listed');
         $this->assertFalse((bool) $this->runInSite('return \Idno\Core\AccountRegistry::handleIsReserved("mia");'), 'after the release it is free');
+    }
+
+    /**
+     * Catches a newcomer registering a deleted member's username: they would become that member's actor address and the author of their old replies. On a
+     * site open to registration the page refuses it (the form is drawn again, no account is made); once an administrator releases the username the same
+     * registration makes the account.
+     */
+    public function testANewcomerCannotRegisterADeletedMembersUsernameUntilItIsReleased(): void
+    {
+        $this->prepare();
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->open_registration = true; $config->save(); return true;');
+        $this->addUser('mia');
+        $this->deleteThrough('mia');
+        $this->assertFalse($this->exists('mia'));
+        $register = function (): int {
+            $cookie = self::sessionCookie($this->site()->request('GET', '/'));
+            $token = (string) $this->site()->request('GET', '/service/security/csrftoken/', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest'])->json()['token'];
+
+            return $this->site()->request('POST', 'account/register', ['Cookie' => $cookie], ['__bTk' => $token, 'name' => 'Mia Again', 'handle' => 'mia', 'email' => 'mia-again@example.com', 'password' => self::PASSWORD, 'password2' => self::PASSWORD])->status;
+        };
+
+        $refused = $register();
+
+        $this->assertSame(400, $refused, 'the form is drawn again');
+        $this->assertFalse($this->exists('mia'), 'no account was made');
+
+        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'release_handle', 'handle' => 'mia']);
+
+        $this->assertNotSame(400, $register(), 'released: the registration is accepted');
+        $this->assertTrue($this->exists('mia'), 'and the account is made');
     }
 
     /**

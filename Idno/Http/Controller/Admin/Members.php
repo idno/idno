@@ -9,7 +9,7 @@ namespace Idno\Http\Controller\Admin;
  * and tested without it. Facts and the work on accounts, invitations and the list of blocked addresses; which action a request asks for, what it is
  * told and where it goes next are the service's.
  *
- * The three methods that make an invitation, send one again and add a member are the legacy page's own, moved as they were: they work on the entities
+ * The two methods that make an invitation and send one again are the legacy page's own, moved as they were: they work on the entities
  * and say what happened as they go, and every name, address and error they print is escaped where it is added. They return nothing.
  */
 interface Members

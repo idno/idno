@@ -42,6 +42,9 @@ final class AccountPagesTest extends TestCase
 
     private FormToken $formToken;
 
+    /** The page of the last `tools()` call, for what the service asked of it. */
+    private ?PageContext $toolsPage = null;
+
     protected function setUp(): void
     {
         $storage = new SessionTokenStorage();
@@ -245,9 +248,9 @@ final class AccountPagesTest extends TestCase
     private function tools(array $query, bool $script = true): \Symfony\Component\HttpFoundation\Response
     {
         $server = $script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : [];
-        $page = new PageContext(Request::create('/account/settings/tools/', 'GET', $query, [], [], $server), new SitePage('Idno\Pages\Account\Settings\Tools', accountPage: true));
+        $this->toolsPage = new PageContext(Request::create('/account/settings/tools/', 'GET', $query, [], [], $server), new SitePage('Idno\Pages\Account\Settings\Tools', accountPage: true));
 
-        return $this->pages()->tools($page);
+        return $this->pages()->tools($this->toolsPage);
     }
 
     /**
@@ -278,6 +281,7 @@ final class AccountPagesTest extends TestCase
         $this->assertInstanceOf(JsonResponse::class, $answer);
         $this->assertSame(MemberSettingsDouble::KEY, json_decode((string) $answer->getContent(), true));
         $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+        $this->assertSame(['Cache-Control' => ['private, no-store']], $this->toolsPage?->cachingLines());
     }
 
     /** Catches: "revoke" doing nothing, or any other value of the form's `_method` revoking the key. */

@@ -17,7 +17,7 @@ use Idno\Http\Controller\Admin\Members;
  * What the Users page and the user search ask the site, over the legacy application: the members, the invitations, the kept-back usernames and the list
  * of blocked addresses. Which action a request asks for, what the administrator is told about it and where they go next are the service's.
  *
- * The three methods that invite, send an invitation again and add a member are the legacy page's own, as it had them: entity work with its messages between
+ * The two methods that invite and send an invitation again are the legacy page's own, as it had them: entity work with its messages between
  * the steps, each name, address and error escaped where it is added.
  */
 final class LegacyMembers implements Members
