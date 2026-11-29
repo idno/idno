@@ -323,7 +323,7 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
         }, true);
     })();
 </script>
-<script>
+<script data-image-preview>
     // A preview of the picture chosen in each picture field of the page (forms/input/image-file), before anything is posted.
     (function () {
         if (window.idnoImagePreview) {
@@ -356,8 +356,8 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
             var file = input.files && input.files[0];
             // Only a picture is shown; the file's name is set as a property, so it is never read as markup
             if (!file || file.type.indexOf('image/') !== 0) {
-                // a field that holds no picture now says what it said before one was chosen
-                if (label && !file) {
+                // a field that holds no picture now (none chosen, or a file that is no picture) says what it said before one was chosen
+                if (label) {
                     label.textContent = label.getAttribute('data-firsttext');
                 }
                 return;

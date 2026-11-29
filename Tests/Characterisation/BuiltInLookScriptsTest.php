@@ -102,8 +102,7 @@ namespace Tests\Characterisation {
             $page = $this->site()->request('GET', 'photo/edit', ['Cookie' => $cookie]);
             $this->assertSame(200, $page->status, substr($page->body, 0, 1500));
             $this->assertSame(10, preg_match_all('~<img id="[^"]*_img" alt="" class="preview" hidden />~', $page->body), 'a hidden preview with no inline style beside each file field');
-            preg_match_all('~<script\b[^>]*>(.*?)</script>~is', $page->body, $scripts);
-            $this->assertCount(1, array_filter($scripts[1], static fn (string $script): bool => str_contains($script, 'img.preview')), 'the preview script is drawn once for the page, for every field');
+            $this->assertSame(1, preg_match_all('~<script\b[^>]*\bdata-image-preview\b~i', $page->body), 'the preview script is drawn once for the page, for every field');
             $this->assertNoJquery($page->body);
         }
 
