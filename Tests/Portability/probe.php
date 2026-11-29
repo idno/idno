@@ -45,7 +45,7 @@ $outcome = [];
 switch ($operation) {
     case 'rss':
     case 'rss_delegate':
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Admin\Export\RSS());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         $temporary = rtrim(sys_get_temp_dir(), '/');
         $before = scandir($temporary) ?: [];
         if ($operation === 'rss') {
@@ -122,12 +122,12 @@ switch ($operation) {
         break;
 
     case 'archive_folder':
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Admin\Export\Generate());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         $outcome['archive'] = \Idno\Core\Migration::archiveExportFolder((string) $arguments['folder']);
         break;
 
     case 'create_archive':
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Admin\Export\Generate());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         $outcome['archive'] = \Idno\Core\Migration::createCompressedArchive($arguments['dir'] ?? false);
         break;
 }

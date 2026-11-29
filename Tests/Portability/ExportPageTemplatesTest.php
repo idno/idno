@@ -15,7 +15,7 @@ final class ExportPageTemplatesTest extends PortabilityTestCase
 {
     private function draw(string $type, array $vars): string
     {
-        Idno::site()->setCurrentPage(new \Idno\Pages\Admin\Export()); // the admin menu asks which page is shown
+        Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage()); // the admin menu asks which page is shown
         $uri = $_SERVER['REQUEST_URI'] ?? null;
         $_SERVER['REQUEST_URI'] = '/admin/export/';
         try {

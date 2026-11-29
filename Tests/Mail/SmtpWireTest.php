@@ -337,7 +337,7 @@ final class SmtpWireTest extends IdnoTestCase
         $expected['Error on ' . parse_url(Idno::site()->config()->getDisplayURL(), PHP_URL_HOST) . ': Oh no'] = ['ops@example.net', 'Something broke'];
 
         // The results of an import (both outcomes) and of an export (Idno\Pages\Admin\Import,
-        // Idno\Pages\Admin\Export\Generate), built here as those pages build them. They are driven through
+        // the export job), built here as those pages build them. They are driven through
         // the real pages by the import and export tests that follow in a later change.
         foreach ([
             'admin/import' => 'Your import into Parity Site is complete',

@@ -116,14 +116,15 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         }
     }
 
-    public function testTodayTheGetOfTheArchivePageHasNoGatekeeperAndSendsAnyoneToTheExportPage(): void
+    /** Catches: a visitor or a member being sent on from an administrator's address as if they could use it, or the administrator not being sent to the export page. */
+    public function testOnlyAnAdministratorGetsTheArchivePageWhichSendsThemToTheExportPage(): void
     {
-        // Pages\Admin\Export\Generate::getContent() forwards without asking who is there. It does no harm
-        // (the export page it forwards to refuses the visitor), and shows the page is not guarded as the
-        // others are.
-        $anonymous = $this->site()->request('GET', 'admin/export/generate/');
-        $this->assertSame(302, $anonymous->status);
-        $this->assertSame($this->site()->baseUrl() . 'admin/export/', $anonymous->header('Location'));
+        $this->assertSame(403, $this->site()->request('GET', 'admin/export/generate/')->status, 'a visitor');
+        $this->assertSame(403, $this->site()->request('GET', 'admin/export/generate/', ['Cookie' => $this->logIn($this->user())])->status, 'a member');
+
+        $administrator = $this->site()->request('GET', 'admin/export/generate/', ['Cookie' => $this->logIn($this->admin())]);
+        $this->assertSame(302, $administrator->status);
+        $this->assertSame($this->site()->baseUrl() . 'admin/export/', $administrator->header('Location'));
     }
 
     public function testAnonymousPostsToTheExportsAndTheImportAreSentHomeAndDoNothing(): void

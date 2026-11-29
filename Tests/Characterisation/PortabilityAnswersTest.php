@@ -34,6 +34,8 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
         'account-rss' => self::FEED_WHY,
         'account-rss-allposts' => self::FEED_WHY,
         'account-wxr' => self::FEED_WHY,
+        'admin-rss' => self::FEED_WHY,
+        'admin-wxr' => self::FEED_WHY,
     ];
 
     public static function tearDownAfterClass(): void
@@ -142,9 +144,8 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
         $this->download('account-rss', '/account/export/rss/', 'owner');
         $this->download('account-rss-allposts', '/account/export/rss/', 'owner', ['allposts' => '1']);
         $this->download('account-wxr', '/account/export/wxr/', 'owner');
-        $token = $this->tokenOf('admin');
-        $this->record('admin-rss', 'POST', '/admin/export/rss/', [], 'admin', ['__bTk' => $token]);
-        $this->record('admin-wxr', 'POST', '/admin/export/wxr/', [], 'admin', ['__bTk' => $token]);
+        $this->download('admin-rss', '/admin/export/rss/', 'admin');
+        $this->download('admin-wxr', '/admin/export/wxr/', 'admin');
 
         // the start address answers a GET with the redirect to the export page
         $this->record('generate-get', 'GET', '/admin/export/generate/', [], 'admin');

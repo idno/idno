@@ -41,10 +41,10 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/about/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', '\Idno\Pages\Admin\Export');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', '\Idno\Pages\Admin\Export\Generate');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', '\Idno\Pages\Admin\Export\RSS');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/wxr/?', '\Idno\Pages\Admin\Export\WXR');
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', \Idno\Legacy\ControllerRoute::class);
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', \Idno\Legacy\ControllerRoute::class);
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', \Idno\Legacy\ControllerRoute::class);
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/wxr/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/import/?', '\Idno\Pages\Admin\Import');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/diagnostics/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/statistics/?', \Idno\Legacy\ControllerRoute::class);

@@ -65,6 +65,72 @@ final class PortabilityPages
         ]);
     }
 
+    /** The administrator's export page: the forms for the two feeds and the full archive, with the one that has been made or the notice that one is being made. */
+    public function adminExport(PageContext $page): Response
+    {
+        // (an archive that is a week old is removed here: nothing else would)
+        $state = ($this->jobs)()->exportState();
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Export data'),
+            'body' => $this->renderer->template('admin/export', [
+                'export_last_requested' => $state['created'],
+                'export_in_progress' => $state['inProgress'],
+                'export_filename' => $state['filename'],
+                'export_file_id' => $state['fileId'],
+                'zip_available' => ($this->archives)()->zipAvailable(),
+            ]),
+        ]);
+    }
+
+    /** A GET of the address the archive is started from: the export page. */
+    public function generateRedirect(PageContext $page): Response
+    {
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/export/');
+    }
+
+    /**
+     * Starts the full archive. In order: the server must be able to make a zip, no other export may be running, and then the job is handed to the worker
+     * (the asynchronous queue) or run after the answer has been sent. The answer is the redirect to the export page whatever happens, with the message
+     * that says what did.
+     */
+    public function startExport(PageContext $page): Response
+    {
+        $back = $this->addresses->displayUrl() . 'admin/export/';
+        $jobs = ($this->jobs)();
+
+        if (!($this->archives)()->zipAvailable()) {
+            $this->messages->addError($this->translation->translate('The full archive needs the PHP zip extension, which this server does not have.'));
+
+            return $this->renderer->redirect($page, $back);
+        }
+
+        // One export at a time
+        if (!$jobs->beginExport()) {
+            $this->messages->addError($this->translation->translate('An export is already being made. Please wait for it to finish: we will email you.'));
+
+            return $this->renderer->redirect($page, $back);
+        }
+
+        $user = (string) $this->security->getUser()?->getUserIdentifier();
+
+        if ($this->queue->isAsynchronous()) {
+            if (!$this->queue->enqueue(PortabilityJobs::EXPORT_EVENT, ['user' => $user], $user)) {
+                $jobs->cancelExport();
+                $this->messages->addError($this->translation->translate("We couldn't start your export. Please try again."));
+            }
+
+            return $this->renderer->redirect($page, $back);
+        }
+
+        // (made after the answer has been sent, with no time limit)
+        $page->afterResponse(static function () use ($jobs, $user): void {
+            $jobs->runExport($user);
+        });
+
+        return $this->renderer->redirect($page, $back);
+    }
+
     /**
      * The RSS or WXR download of the requester's posts (`$ofTheRequester`: a member's) or of every member's (the administrator's).
      */

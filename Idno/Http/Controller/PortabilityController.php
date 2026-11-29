@@ -14,7 +14,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * The pages for taking a site's content out. A member's export page and its two feeds are account pages (a signed API request is refused) that ask for a
- * member; each feed is a POST, with the session's form token the lifecycle checks. Core still registers each legacy pattern, held by
+ * member; the administrator's export page, the start of a full archive and its two feeds are settings pages that ask for an administrator (a browser
+ * session: a signed API request is never one). Each gate is the action's, because the two kinds share the class. Each feed and the start are POSTs, with the
+ * session's form token the lifecycle checks; the start's address answers a GET with a redirect to the export page. Core still registers each legacy pattern, held by
  * `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.
  */
 #[AsController]
@@ -46,5 +48,45 @@ final class PortabilityController
     public function accountWxr(PageContext $page): Response
     {
         return $this->pages->feed($page, true, true);
+    }
+
+    #[Route('/{lead}admin/export{slash}', name: 'idno_admin_export', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Admin\Export', settingsPage: true)]
+    #[IsGranted('ROLE_ADMIN')]
+    public function adminExport(PageContext $page): Response
+    {
+        return $this->pages->adminExport($page);
+    }
+
+    #[Route('/{lead}admin/export/generate{slash}', name: 'idno_admin_export_generate', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Admin\Export\Generate', settingsPage: true)]
+    #[IsGranted('ROLE_ADMIN')]
+    public function generateRedirect(PageContext $page): Response
+    {
+        return $this->pages->generateRedirect($page);
+    }
+
+    #[Route('/{lead}admin/export/generate{slash}', name: 'idno_admin_export_start', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Admin\Export\Generate', settingsPage: true, methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function startExport(PageContext $page): Response
+    {
+        return $this->pages->startExport($page);
+    }
+
+    #[Route('/{lead}admin/export/rss{slash}', name: 'idno_admin_export_rss', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Admin\Export\RSS', settingsPage: true, methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function adminRss(PageContext $page): Response
+    {
+        return $this->pages->feed($page, false, false);
+    }
+
+    #[Route('/{lead}admin/export/wxr{slash}', name: 'idno_admin_export_wxr', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Admin\Export\WXR', settingsPage: true, methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function adminWxr(PageContext $page): Response
+    {
+        return $this->pages->feed($page, false, true);
     }
 }
