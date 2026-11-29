@@ -104,6 +104,12 @@ namespace IdnoPlugins\Status\Tests {
                 'body'            => [['body' => 'Hello there'], Status::class],
                 'mention'         => [['body' => '@someone hello'], Reply::class],
                 'in reply to'     => [['body' => '', 'inreplyto' => 'https://example.com/post'], Reply::class],
+                // Catches: a note posted from the built-in look's form, which always sends an empty
+                // "Reply to a site" field, being stored as a reply instead of a status update
+                'blank reply field'  => [['body' => 'Hello', 'inreplyto' => ['']], Status::class],
+                'blank reply fields' => [['body' => 'Hello', 'inreplyto' => [' ', '']], Status::class],
+                'blank reply text'   => [['body' => 'Hello', 'inreplyto' => '  '], Status::class],
+                'one reply address'  => [['body' => 'Hello', 'inreplyto' => ['', 'https://example.com/post']], Reply::class],
             ];
         }
 
