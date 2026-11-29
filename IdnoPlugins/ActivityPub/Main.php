@@ -177,6 +177,9 @@ class Main extends Plugin
             if ($object instanceof ActivityPubFollower) return;
             if ($object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
 
+            // A draft was never sent to anyone, so there is nothing to take back
+            if (!self::shouldFederateDeletion($object)) return;
+
             $type = $object->getActivityStreamsObjectType();
             if (empty($type) || $type === 'entity') return;
 
@@ -249,6 +252,17 @@ class Main extends Plugin
     public static function federates(): bool
     {
         return \Idno\Core\Idno::site()->config()->isPublicSite();
+    }
+
+    /**
+     * Should followers be told that this post was deleted? Not when it was never published: a post whose publish status is set and
+     * is not "published" (a draft, for example) has not been delivered to anyone. A post with no publish status counts as published.
+     */
+    public static function shouldFederateDeletion(\Idno\Common\Entity $object): bool
+    {
+        $status = $object->getPublishStatus();
+
+        return empty($status) || $status === 'published';
     }
 
     function getAdminIcon()

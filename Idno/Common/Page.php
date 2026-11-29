@@ -513,6 +513,39 @@ namespace Idno\Common {
         }
 
         /**
+         * Moves the browser on after a post was deleted: back to the page the request came from (through RedirectTarget::sanitize()),
+         * unless that page was the post itself (its address, its edit page or its delete page), which no longer exists; then, for a
+         * draft, to the member's drafts; otherwise home.
+         *
+         * @param \Idno\Common\Entity $object The post that was deleted
+         */
+        function forwardAfterDelete(\Idno\Common\Entity $object)
+        {
+            $site     = \Idno\Core\Idno::site()->config();
+            $referrer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+
+            if ($referrer !== '') {
+                $path = rtrim((string) parse_url($referrer, PHP_URL_PATH), '/');
+                $gone = false;
+                foreach ([$object->getURL(), $object->getEditURL(), $object->getDeleteURL()] as $address) {
+                    $own = rtrim((string) parse_url((string) $address, PHP_URL_PATH), '/');
+                    if ($own !== '' && ($path === $own || strpos($path, $own . '/') === 0)) {
+                        $gone = true;
+                    }
+                }
+                if (!$gone) {
+                    $this->forward(\Idno\Http\RedirectTarget::sanitize($referrer, $site->getDisplayURL(), $site->getURL()));
+                }
+            }
+
+            if ($object->getPublishStatus() === 'draft') {
+                $this->forward($site->getDisplayURL() . 'drafts/');
+            }
+
+            $this->forward();
+        }
+
+        /**
          * If this page is allowed to forward, send a header to move
          * the browser on. A POST, PUT or DELETE a script sends (an XHR request) cannot be redirected, so no header is sent; but a
          * handler forwards to refuse and to finish, and must not go on, so such a request ENDS here (the session closed, the status

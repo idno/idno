@@ -1,0 +1,18 @@
+{#
+ The Delete control at the foot of the edit page of an existing post (a draft above all, which has no other page to delete it from). The
+ shared edit footer draws it after the edit form, and the delete form the link submits is the shell's, outside the form that saves the
+ post. Nothing is drawn for a post that has not been saved yet, or that the viewer may not edit.
+#}
+{% if object is defined and object and entity_value(object, '_id') and object.canEdit() %}
+    {% set is_draft = object.getPublishStatus() == 'draft' %}
+    {% set name = object.getTitle()|striptags|decode_entities|trim|slice(0, 60) %}
+    {% if name == '' %}
+        {% set confirm = is_draft ? t("Delete this draft? This can't be undone.") : t("Delete this post? This can't be undone.") %}
+    {% else %}
+        {% set confirm = is_draft ? t('Delete the draft "%s"? This can\'t be undone.', [name]) : t('Delete "%s"? This can\'t be undone.', [name]) %}
+    {% endif %}
+    {% set label %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> {{ is_draft ? t('Delete draft') : t('Delete') }}{% endset %}
+    <div class="idno-form-field idno-editor-delete">
+        {{ action_link(object.getDeleteURL(), label, [], {'method': 'POST', 'class': 'idno-edit-delete idno-btn idno-btn-danger idno-btn-sm', 'title': is_draft ? t('Delete draft') : t('Delete'), 'confirm': true, 'confirm-text': confirm}) }}
+    </div>
+{% endif %}

@@ -255,6 +255,10 @@ Private
 </div>
 </div>
 </form>
+<div class="idno-form-field idno-editor-delete">
+<a data-form-id="{form-2}"  class="idno-edit-delete idno-btn idno-btn-danger idno-btn-sm"   title="Delete"  href="{site}/staticpage/delete/00000000-0000-4000-8000-000000000023" onclick="if (confirm('Delete &quot;About this site&quot;? This can\'t be undone.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+Delete</a>
+</div>
 <script>
     /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
        after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor. The field is
@@ -441,7 +445,14 @@ Search
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
 <div class="blank-footer">
-</div><form action="{site}/session/logout" style="display: none; margin: 0; padding: 0" id="{form-1}" method="POST">
+</div><form action="{site}/staticpage/delete/00000000-0000-4000-8000-000000000023" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
+<textarea name="json">[]</textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/staticpage/delete/00000000-0000-4000-8000-000000000023" />
+</form>
+<form action="{site}/session/logout" style="display: none; margin: 0; padding: 0" id="{form-1}" method="POST">
 <textarea name="json">[]</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />

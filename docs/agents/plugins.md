@@ -118,6 +118,7 @@ Each content plugin has an `Entry.php` entity class that defines
    Pinned by `IdnoPlugins/ActivityPub/Tests/PrivateSiteTest`. STILL TO COME with the port of the rest of the `dev` branch's ActivityPub work: the banned-owner checks (`isFederated()` and the profile's 410: the moderation plugin).
 3. **Incoming**: `ActivityHandler::handle()` verifies HTTP signatures, routes by
    activity type, and processes Follow (auto-accept), Undo, Delete, QuoteRequest.
+3a. **A post that is deleted**: followers are sent a `Delete` only for a post that was published (`Main::shouldFederateDeletion()`: no publish status counts as published). A draft, or any post whose status is set and is not `published`, was never delivered to anyone, so nothing is sent for it.
 3b. **An account that is deleted**: when the account is closed (`account/closed`, see "Deleting an account is a job in two stages" (docs/agents/security.md)) the plugin sends the followers' servers ONE `Delete` whose object is the actor, signed in the request and queued as signed bodies (`activitypub/deliver-signed`, run as nobody, needing neither the account nor its
    key), then removes the account's `ActivityPubFollower` records; the account's posts are removed with no activity each (the `delete` listener does nothing while `Idno::announcementsSuppressed()`), and the actor, inbox, outbox, followers and following pages answer 410 for a closed account.
 4. **Quote posts (FEP-044f)**: All outgoing notes include
