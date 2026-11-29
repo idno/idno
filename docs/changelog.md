@@ -24,6 +24,7 @@ These changes are on the `dev` branch and will be part of the next release.
 * The export pages (a member's, and the administrator's with the full archive) and their four downloads are served by controllers. The addresses, the forms and the files are unchanged. A download is sent with `X-Content-Type-Options: nosniff`, and the address the full archive is started from answers a GET with the 403 page unless you are an administrator (it redirected anyone to the export page).
 * The import page is served by a controller. The address, the form and the messages are unchanged; a file over the 32 MB an import reads is now told so, where the page failed with a server error.
 * The account settings page is served by a controller. The address, the form and the messages are unchanged; changing your email address or password still asks for your current password.
+* The Make admin, Block and Delete links in the Users page's search results work again: they called jQuery, which the look does not load, so clicking them did nothing.
 * The plugins and themes pages are served by controllers. The addresses and what the pages show are unchanged.
 * The plugins page's script is always answered with JSON. A request that changed nothing is no longer redirected to the home page.
 * A plugin or theme must be named exactly as its directory is. `status` no longer enables `Status` on a file system that ignores case.

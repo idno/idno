@@ -4479,7 +4479,7 @@ mailer is switched off in `config/packages/framework.php` (it needs a configured
   and type-shell templates and for third-party plugins and themes.
   No jQuery in the built-in look. The look loads one script, `js/idno-2026.min.js` (Alpine.js, Tiptap, and the modules in `frontend/src/js/modules/`, among them
   the @-mention autocomplete), and no jQuery or plugin of it (the onboarding shell, the last page that loaded jQuery, is gone; the pages of the installation are not
-  templates and load nothing). `Tests/Unit/Templating/NoJqueryInTheBuiltInLookTest` fails for a `templates/default/**/*.html.twig` file of core or a bundled plugin that calls `$(`, `$.`, `jQuery`, `mediaelementplayer`,
+  templates and load nothing). `Tests/Unit/Templating/NoJqueryInTheBuiltInLookTest` fails for a `templates/default/**/*.html.twig` file of core or a bundled plugin, the `classic` `forms/link` template (which the user search's rows draw, because the site's template is on the JSON type there), the `classic` user search row and `Idno/Core/Actions.php` that calls `$(`, `$.`, `jQuery`, `mediaelementplayer`,
   `tinymce` or `.modal(`/`.tooltip(`/`.popover(` (Alpine's `$el`, `$refs`, `$dispatch`, `${...}` and comments are not calls); a small behaviour is an inline script in plain DOM
   JavaScript or Alpine attributes in the template, not a change to `frontend/src` (a rebuild is not byte-identical). What the inline scripts of the look do:
   `entity/edit/footer` (every edit form: a second submit of a form is ignored while the first is sending, without disabling the buttons, which would drop the
