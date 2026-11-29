@@ -11,8 +11,13 @@ use Tests\Support\RecordedAnswers;
  * it): for each of the status update, the reply, the article, the photo, the audio or video post, the bookmark, the check-in, the event and the RSVP, a
  * new post published and saved as a draft, a form that cannot be saved, an edit of Bob's post of that type, a POST to an edit address whose id names no
  * post, a new post made by a signed request, and Bob deleting his post; and a few cases of their own (a note that starts with `@`, a photo too large and
- * one of two files that is no picture, the bookmark form filled from the address of a page). Each answer that redirects is followed by the page the browser
- * loads next (`<case>-next`). The answers are `Tests/Characterisation/fixtures/answers/content-writes/`, kept as the status, the headers and the page's
+ * one of two files that is no picture, the bookmark form filled from the address of a page). A post the legacy page made for an edit address whose id names
+ * none is removed once its page is recorded, so that no later page lists it. A second scenario, on a site of its own (`MORE_CASES`), holds what callers
+ * who may not write answer when they send a form token of their own (a member the site lets read only, a visitor's session, another member at Bob's
+ * posts: each case checks that no post was made, changed or deleted), an administrator editing and deleting Bob's posts, posts asked for at another type's
+ * addresses, forms filled from the query (with values that would be markup), a draft saved again and published, `forward-to` within and off the site,
+ * a script's and a JSON request, and photos given another picture or two at once. Each answer that redirects is followed by the page the browser
+ * loads next (`<case>-next`). A case that does not answer as recorded is named, and the others still run. The answers are `Tests/Characterisation/fixtures/answers/content-writes/`, kept as the status, the headers and the page's
  * `<main>` (`RECORD_MAIN_ONLY`). Every case name is a literal of CASES. The member is Bob (`owner`), signed in, with his session's form token.
  *
  * Nothing in a recording moves with the clock or the random ids: a post a request makes is given a fixed `created` and `updated` (written after the
@@ -99,6 +104,94 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         'rsvp-delete-owner' => ['rsvp', 'delete', 'rsvp-delete-owner-next'],
     ];
 
+    /**
+     * The cases of the second scenario, on a site of its own (the first deletes Bob's posts), in the order it makes them: case => [segment, what is done,
+     * the case of the page loaded next or null]. Callers who may not write (a member the site lets read only, a visitor holding a session's form token of
+     * their own), another member and an administrator at Bob's posts' addresses; posts asked for at another type's addresses; forms filled from the
+     * query; a draft saved again and published; where a form sends the member next; a script's and a JSON request; a photo given another picture.
+     */
+    private const MORE_CASES = [
+        'cross-status-edit-photo' => ['status', 'cross-edit-get', null],
+        'cross-status-delete-photo' => ['status', 'cross-delete-get', null],
+        'cross-photo-edit-note' => ['photo', 'cross-edit-get', null],
+        'cross-photo-delete-note' => ['photo', 'cross-delete-get', null],
+        'status-form-prefill' => ['status', 'prefill', null],
+        'rsvp-form-prefill' => ['rsvp', 'prefill', null],
+        'status-create-readonly' => ['status', 'create-readonly', null],
+        'status-create-anonymous' => ['status', 'create-anonymous', null],
+        'status-edit-member' => ['status', 'edit-member', null],
+        'status-delete-member' => ['status', 'delete-member', null],
+        'reply-create-readonly' => ['reply', 'create-readonly', null],
+        'reply-create-anonymous' => ['reply', 'create-anonymous', null],
+        'reply-edit-member' => ['reply', 'edit-member', null],
+        'reply-delete-member' => ['reply', 'delete-member', null],
+        'entry-create-readonly' => ['entry', 'create-readonly', null],
+        'entry-create-anonymous' => ['entry', 'create-anonymous', null],
+        'entry-edit-member' => ['entry', 'edit-member', null],
+        'entry-delete-member' => ['entry', 'delete-member', null],
+        'photo-create-readonly' => ['photo', 'create-readonly', null],
+        'photo-create-anonymous' => ['photo', 'create-anonymous', null],
+        'photo-edit-member' => ['photo', 'edit-member', null],
+        'photo-delete-member' => ['photo', 'delete-member', null],
+        'media-create-readonly' => ['media', 'create-readonly', null],
+        'media-create-anonymous' => ['media', 'create-anonymous', null],
+        'media-edit-member' => ['media', 'edit-member', null],
+        'media-delete-member' => ['media', 'delete-member', null],
+        'like-create-readonly' => ['like', 'create-readonly', null],
+        'like-create-anonymous' => ['like', 'create-anonymous', null],
+        'like-edit-member' => ['like', 'edit-member', null],
+        'like-delete-member' => ['like', 'delete-member', null],
+        'checkin-create-readonly' => ['checkin', 'create-readonly', null],
+        'checkin-create-anonymous' => ['checkin', 'create-anonymous', null],
+        'checkin-edit-member' => ['checkin', 'edit-member', null],
+        'checkin-delete-member' => ['checkin', 'delete-member', null],
+        'event-create-readonly' => ['event', 'create-readonly', null],
+        'event-create-anonymous' => ['event', 'create-anonymous', null],
+        'event-edit-member' => ['event', 'edit-member', null],
+        'event-delete-member' => ['event', 'delete-member', null],
+        'rsvp-create-readonly' => ['rsvp', 'create-readonly', null],
+        'rsvp-create-anonymous' => ['rsvp', 'create-anonymous', null],
+        'rsvp-edit-member' => ['rsvp', 'edit-member', null],
+        'rsvp-delete-member' => ['rsvp', 'delete-member', null],
+        'status-draft-start' => ['status', 'draft', null],
+        'status-draft-resave' => ['status', 'draft-resave', 'status-draft-resave-next'],
+        'status-draft-publish' => ['status', 'draft-publish', 'status-draft-publish-next'],
+        'status-forward-same-site' => ['status', 'forward-same-site', 'status-forward-same-site-next'],
+        'status-forward-off-site' => ['status', 'forward-off-site', null],
+        'status-create-xhr' => ['status', 'create-xhr', null],
+        'status-create-json' => ['status', 'create-json', null],
+        'photo-edit-add-file' => ['photo', 'edit-add-file', 'photo-edit-add-file-next'],
+        'photo-create-several' => ['photo', 'create-several', 'photo-create-several-next'],
+        'status-edit-admin' => ['status', 'edit-admin', 'status-edit-admin-next'],
+        'reply-edit-admin' => ['reply', 'edit-admin', 'reply-edit-admin-next'],
+        'entry-edit-admin' => ['entry', 'edit-admin', 'entry-edit-admin-next'],
+        'photo-edit-admin' => ['photo', 'edit-admin', 'photo-edit-admin-next'],
+        'media-edit-admin' => ['media', 'edit-admin', 'media-edit-admin-next'],
+        'like-edit-admin' => ['like', 'edit-admin', 'like-edit-admin-next'],
+        'checkin-edit-admin' => ['checkin', 'edit-admin', 'checkin-edit-admin-next'],
+        'event-edit-admin' => ['event', 'edit-admin', 'event-edit-admin-next'],
+        'rsvp-edit-admin' => ['rsvp', 'edit-admin', 'rsvp-edit-admin-next'],
+        'cross-status-edit-photo-post' => ['status', 'cross-edit-post', 'cross-status-edit-photo-post-next'],
+        'cross-photo-edit-note-post' => ['photo', 'cross-edit-post', 'cross-photo-edit-note-post-next'],
+        'cross-status-delete-photo-post' => ['status', 'cross-delete-post', 'cross-status-delete-photo-post-next'],
+        'cross-photo-delete-note-post' => ['photo', 'cross-delete-post', 'cross-photo-delete-note-post-next'],
+        'status-delete-admin' => ['status', 'delete-admin', 'status-delete-admin-next'],
+        'reply-delete-admin' => ['reply', 'delete-admin', 'reply-delete-admin-next'],
+        'entry-delete-admin' => ['entry', 'delete-admin', 'entry-delete-admin-next'],
+        'photo-delete-admin' => ['photo', 'delete-admin', 'photo-delete-admin-next'],
+        'media-delete-admin' => ['media', 'delete-admin', 'media-delete-admin-next'],
+        'like-delete-admin' => ['like', 'delete-admin', 'like-delete-admin-next'],
+        'checkin-delete-admin' => ['checkin', 'delete-admin', 'checkin-delete-admin-next'],
+        'event-delete-admin' => ['event', 'delete-admin', 'event-delete-admin-next'],
+        'rsvp-delete-admin' => ['rsvp', 'delete-admin', 'rsvp-delete-admin-next'],
+    ];
+
+    /** The post of another type each segment's cross-type cases ask for: Bob's photo for the members at the status addresses, his note for the members at the photo addresses. */
+    private const OTHER_TYPE = ['status' => '0000000000004000800000000000006a', 'photo' => '00000000000040008000000000000042'];
+
+    /** A value a person can type that would be markup if a form printed it as it came. */
+    private const HOSTILE = '"><x-canary a=\'1';
+
     /** The content type of each segment's posts, and the name of Bob's post of that type among the seeded paths (`PermalinkSiteCase`). */
     private const TYPES = [
         'status' => ['00000000000040008000000000000041', 'bob-public'],
@@ -161,31 +254,82 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
      */
     public function testWhatEachFormDoesForEachContentType(): void
     {
-        $this->scenario();
-        if (getenv('IDNO_TEST_CAPTURE_GOLDENS') === 'verify') {
-            // the second recording of each case, on a site of its own: the scenario changes the site
-            $this->tearDown();
-            $this->setUp();
-            $this->made = 0;
-            $this->posts = [];
-            $this->scenario();
-        }
+        $this->runScenario(fn (array $paths): array => $this->eachCase(self::CASES, fn (string $case, string $segment, string $action, ?string $next) => $this->doCase($case, $segment, $action, $next, $paths)));
     }
 
-    private function scenario(): void
+    /**
+     * Catches: a moved form that lets a member the site lets read only, a visitor holding a form token of their own, or another member create, change or
+     * delete a post (each case checks that nothing changed), that stops an administrator editing or deleting a member's post, that serves a post at the
+     * addresses of another type differently, prints what the query fills in differently (or as markup), saves or publishes a draft differently, sends the
+     * member somewhere other than `forward-to` names (and never off the site), or answers a script's or a JSON request differently.
+     */
+    public function testWhatTheFormsAnswerToOtherCallersAndOtherRequests(): void
     {
+        $this->runScenario(function (array $paths): array {
+            $this->seedReadOnlyMember();
+
+            return $this->eachCase(self::MORE_CASES, fn (string $case, string $segment, string $action, ?string $next) => $this->doMoreCase($case, $segment, $action, $next, $paths));
+        });
+    }
+
+    /**
+     * Runs a scenario on the site, and again on a second site of its own when a capture is verified (the scenario changes the site); fails once, naming
+     * every case that did not answer as recorded.
+     *
+     * @param \Closure(array<string, mixed>): list<string> $scenario the failures of its cases
+     */
+    private function runScenario(\Closure $scenario): void
+    {
+        $failures = $this->freshScenario($scenario);
+        if (getenv('IDNO_TEST_CAPTURE_GOLDENS') === 'verify') {
+            $this->tearDown();
+            $this->setUp();
+            $failures = [...$failures, ...$this->freshScenario($scenario)];
+        }
+        $this->assertSame([], $failures, implode("\n\n", $failures));
+    }
+
+    /**
+     * @param \Closure(array<string, mixed>): list<string> $scenario
+     *
+     * @return list<string>
+     */
+    private function freshScenario(\Closure $scenario): array
+    {
+        $this->made = 0;
+        $this->posts = [];
         $paths = $this->seedPermalinkContent();
         $this->site()->request('PUT', '/_test/remote/content-writes-bookmark', [], "<!doctype html><html><head><title>Bob's remote find</title></head><body><p>A page worth keeping.</p></body></html>");
-        foreach (self::CASES as $case => [$segment, $action, $next]) {
-            $this->doCase($case, $segment, $action, $next, $paths);
+
+        return $scenario($paths);
+    }
+
+    /**
+     * Each case of a table; a case that does not answer as recorded is named in the list returned, and the others still run.
+     *
+     * @param array<string, array{string, string, ?string}>  $cases
+     * @param \Closure(string, string, string, ?string): void $do
+     *
+     * @return list<string>
+     */
+    private function eachCase(array $cases, \Closure $do): array
+    {
+        $failures = [];
+        foreach ($cases as $case => [$segment, $action, $next]) {
+            try {
+                $do($case, $segment, $action, $next);
+            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+                $failures[] = $case . ': ' . $e->getMessage();
+            }
         }
+
+        return $failures;
     }
 
     /** @param array<string, mixed> $paths */
     private function doCase(string $case, string $segment, string $action, ?string $next, array $paths): void
     {
         [$id, $name] = self::TYPES[$segment];
-        $owner = ['Cookie' => (string) $this->viewerCookie('owner')];
         if ($action === 'form-with-url') {
             $this->record($case, 'GET', '/' . $segment . '/edit/?url=' . rawurlencode(self::REMOTE), [], 'owner');
 
@@ -201,20 +345,168 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         if ($action === 'signed') {
             $headers += self::signedHeadersFor('bob', $this->bobsKey(), $address);
         } else {
-            $headers += $owner;
+            $headers += $this->asViewer('owner');
         }
         if ($action === 'delete') {
             $headers['Referer'] = $this->baseUrl() . ltrim((string) $paths[$name], '/');
         }
         $response = $this->site()->request('POST', $address, $headers, $body);
-        // a post the request made gets its fixed time now, and its labels; a post it changed gets its fixed time back
+        $labels = $this->settled($case, $action === 'edit' ? $id : null);
+        $this->recordWithNext($case, $response, $next, $segment, 'owner', $labels);
+        if ($action === 'missing' && isset($labels['id'])) {
+            // the post the legacy page made of an address that names none is removed, so that no later page lists it
+            $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->delete("entities", ' . $this->literal($labels['id']) . ');');
+        }
+    }
+
+    /** @param array<string, mixed> $paths */
+    private function doMoreCase(string $case, string $segment, string $action, ?string $next, array $paths): void
+    {
+        [$id, $name] = self::TYPES[$segment];
+        $other = self::OTHER_TYPE[$segment] ?? '';
+        $referer = ['Referer' => $this->baseUrl() . ltrim((string) $paths[$name], '/')];
+        $token = fn (string $viewer): array => ['__bTk' => $this->tokenOf($viewer)];
+        if (in_array($action, ['cross-edit-get', 'cross-delete-get'], true)) {
+            $this->record($case, 'GET', '/' . $segment . ($action === 'cross-edit-get' ? '/edit/' : '/delete/') . $other, [], 'owner');
+
+            return;
+        }
+        if ($action === 'prefill') {
+            $query = $segment === 'status'
+                ? '?url=' . rawurlencode('https://example.org/answered' . self::HOSTILE) . '&body=' . rawurlencode('Bob starts' . self::HOSTILE) . '&tags=' . rawurlencode('#bob' . self::HOSTILE)
+                : '?url=' . rawurlencode('https://example.org/event/5' . self::HOSTILE);
+            $response = $this->record($case, 'GET', '/' . $segment . '/edit/' . $query, [], 'owner');
+            $this->assertStringNotContainsString('<x-canary', $response->body, $case . ': what the query fills in is printed as text');
+
+            return;
+        }
+        if (in_array($action, ['create-readonly', 'create-anonymous', 'edit-member', 'delete-member'], true)) {
+            $viewer = match ($action) {
+                'create-readonly' => 'readonly',
+                'create-anonymous' => 'anonymous',
+                default => 'member',
+            };
+            [$headers, $body] = match ($action) {
+                'delete-member' => [$referer, $token('member')],
+                default => $this->filledForm($segment, $action === 'edit-member' ? 'edit' : 'create', $viewer),
+            };
+            $address = match ($action) {
+                'edit-member' => '/' . $segment . '/edit/' . $id,
+                'delete-member' => '/' . $segment . '/delete/' . $id,
+                default => '/' . $segment . '/edit/',
+            };
+            $before = $this->entitiesFingerprint();
+            $response = $this->site()->request('POST', $address, $headers + $this->asViewer($viewer), $body);
+            $this->assertSame($before, $this->entitiesFingerprint(), $case . ': nothing is created, changed or deleted');
+            $this->recordLabelled($case, $response);
+
+            return;
+        }
+        $viewer = str_ends_with($action, '-admin') ? 'admin' : 'owner';
+        $headers = [];
+        $body = [];
+        $address = '/' . $segment . '/edit/';
+        $stored = null;
+        switch ($action) {
+            case 'draft':
+                [$headers, $body] = $this->filledForm($segment, 'draft');
+                break;
+            case 'draft-resave':
+            case 'draft-publish':
+                $stored = $this->posts['status-draft-start']['id'];
+                $address .= $stored;
+                [$headers, $body] = $this->filledForm($segment, 'edit');
+                $body['publish_status'] = $action === 'draft-resave' ? 'draft' : 'published';
+                break;
+            case 'forward-same-site':
+            case 'forward-off-site':
+                [$headers, $body] = $this->filledForm($segment, 'create');
+                $body['forward-to'] = $action === 'forward-same-site' ? $this->baseUrl() . 'content/all/' : 'https://evil.example/phish';
+                break;
+            case 'create-xhr':
+                [$headers, $body] = $this->filledForm($segment, 'create');
+                $headers['X-Requested-With'] = 'XMLHttpRequest';
+                break;
+            case 'create-json':
+                [$headers, $body] = $this->filledForm($segment, 'create');
+                $address .= '?_t=json';
+                break;
+            case 'edit-add-file':
+                $stored = $id;
+                $address .= $id;
+                [$headers, $body] = $this->filledForm($segment, 'edit-add-file');
+                break;
+            case 'create-several':
+                [$headers, $body] = $this->filledForm($segment, 'create-several');
+                break;
+            case 'edit-admin':
+                $stored = $id;
+                $address .= $id;
+                [$headers, $body] = $this->filledForm($segment, 'edit', 'admin');
+                break;
+            case 'cross-edit-post':
+                $stored = $other;
+                $address .= $other;
+                [$headers, $body] = $this->filledForm($segment, 'edit');
+                break;
+            case 'cross-delete-post':
+                $address = '/' . $segment . '/delete/' . $other;
+                [$headers, $body] = [['Referer' => $this->baseUrl()], $token('owner')];
+                break;
+            case 'delete-admin':
+                $address = '/' . $segment . '/delete/' . $id;
+                [$headers, $body] = [$referer, $token('admin')];
+                break;
+        }
+        $owned = $action === 'edit-admin' ? $this->ownerOf($id) : null;
+        $response = $this->site()->request('POST', $address, $headers + $this->asViewer($viewer), $body);
+        if ($action === 'edit-admin') {
+            $this->assertSame($owned, $this->ownerOf($id), $case . ': the post an administrator edits stays its member\'s');
+        }
+        if ($action === 'delete-admin') {
+            $this->assertNull($this->ownerOf($id), $case . ': the administrator deleted the member\'s post');
+        }
+        $labels = $this->settled($case, $stored);
+        $this->recordWithNext($case, $response, $next, $segment, $viewer, $labels);
+    }
+
+    /**
+     * Settles what a request did: a post it made gets its fixed time and its labels (returned, and kept for later answers); a post it changed gets its fixed
+     * times back.
+     *
+     * @return array<string, string>
+     */
+    private function settled(string $case, ?string $changed): array
+    {
         $labels = $this->settleNewPost();
         if ($labels !== []) {
             $this->posts[$case] = $labels;
         }
-        if ($action === 'edit') {
-            $this->settleStoredPost($id);
+        if ($changed !== null) {
+            $this->settleStoredPost($changed);
+            // a file the request added to a stored post has a random id: it is given a label too
+            $files = $this->runInSite('$r = \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class)->findById("entities", ' . $this->literal($changed) . ');'
+                . ' preg_match_all("/(?<![0-9a-f])[0-9a-f]{24}(?:[0-9a-f]{8})?(?![0-9a-f])/", json_encode($r, JSON_UNESCAPED_SLASHES), $m);'
+            . ' return array_values(array_filter(array_unique($m[0]), static fn (string $id): bool => !str_starts_with($id, "0000000000004000")));');
+            $known = array_merge(...array_values(array_map('array_values', $this->posts)));
+            $n = 0;
+            foreach ((array) $files as $file) {
+                if (!in_array($file, $known, true)) {
+                    $this->posts[$case]['file-' . (++$n)] = $file;
+                }
+            }
         }
+
+        return $labels;
+    }
+
+    /**
+     * Records the answer, and the page the browser loads next when the case names one (the page the answer sends it to, else the form).
+     *
+     * @param array<string, string> $labels the labels of the post the request made, if it made one
+     */
+    private function recordWithNext(string $case, SiteResponse $response, ?string $next, string $segment, string $viewer, array $labels): void
+    {
         $this->recordLabelled($case, $response);
         if ($next === null) {
             return;
@@ -226,7 +518,15 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
             $target = str_replace($labels['before'], $labels['after'], $this->baseUrl() . ltrim($target, '/'));
             $target = '/' . substr($target, strlen($this->baseUrl()));
         }
-        $this->recordLabelled($next, $this->site()->request('GET', $target, $owner));
+        $this->recordLabelled($next, $this->site()->request('GET', $target, $this->asViewer($viewer)));
+    }
+
+    /** The owner of a stored post, null when it is not there. */
+    private function ownerOf(string $id): ?string
+    {
+        $owner = $this->runInSite('$r = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById("entities", ' . $this->literal($id) . '); return $r === null ? null : (string) ($r["owner"] ?? "");');
+
+        return is_string($owner) ? $owner : null;
     }
 
     /**
@@ -256,10 +556,18 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         }
         // the longer first, so that an address is replaced before the slug or id it holds
         uksort($swaps, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
-        $swap = static fn (string $text): string => strtr($text, $swaps);
+        $xhr = str_ends_with($case, '-xhr');
+        $swap = static function (string $text) use ($swaps, $xhr): string {
+            if ($xhr) {
+                // the legacy router dates a script's answer with the time of the request
+                $text = (string) preg_replace('/^(last-modified:).*$/mi', '$1 {the time of the request}', $text);
+            }
+
+            return strtr($text, $swaps);
+        };
         $labelled = new SiteResponse($response->status, array_map($swap, $response->headers), $swap($response->body), array_map($swap, $response->lines));
         foreach ($this->posts as $maker => $labels) {
-            $this->assertStringNotContainsString($labels['id'], $labelled->body . implode("\n", $labelled->lines), $case . ': the id of the post of ' . $maker . ' is replaced by its label everywhere');
+            $this->assertStringNotContainsString($labels['id'] ?? $labels['file-1'], $labelled->body . implode("\n", $labelled->lines), $case . ': the id of the post of ' . $maker . ' is replaced by its label everywhere');
         }
         $this->assertRecordedAnswer(self::GROUP, $case, $labelled);
     }
@@ -312,7 +620,10 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
     private function settleStoredPost(string $id): void
     {
         $this->runInSite('$store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class); $r = $store->findById("entities", ' . $this->literal($id) . ');'
-        . ' if ($r === null) { return false; } $r["updated"] = (int) strtotime("2026-03-21 12:00:00 UTC"); $store->save("entities", $r); return true;');
+            . ' if ($r === null) { return false; } $r["updated"] = (int) strtotime("2026-03-21 12:00:00 UTC");'
+            // (a draft that is published is dated when it is published)
+            . ' if ((int) ($r["created"] ?? 0) > (int) strtotime("2026-05-01 00:00:00 UTC")) { $r["created"] = (int) strtotime("2026-04-01 11:00:00 UTC"); }'
+        . ' $store->save("entities", $r); return true;');
     }
 
     /**
@@ -320,10 +631,12 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
      *
      * @return array{array<string, string>, string|array<string, string>}
      */
-    private function filledForm(string $segment, string $action): array
+    private function filledForm(string $segment, string $action, string $viewer = 'owner'): array
     {
         $word = match ($action) {
             'create' => 'first',
+            'edit-add-file' => 'retouched',
+            'create-several' => 'second',
             'draft' => 'unfinished',
             'edit' => 'changed',
             'missing' => 'misaddressed',
@@ -349,11 +662,16 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
             $fields['publish_status'] = 'draft';
         }
         if (!in_array($action, ['signed'], true)) {
-            $fields = ['__bTk' => $this->tokenOf('owner')] + $fields;
+            $fields = ['__bTk' => $this->tokenOf($viewer)] + $fields;
         }
         $files = [];
         if ($segment === 'photo' && in_array($action, ['create', 'draft', 'missing', 'signed'], true)) {
             $files[] = ['photo[]', 'pixel.png', 'image/png', (string) base64_decode(self::PIXEL)];
+        } elseif ($segment === 'photo' && $action === 'edit-add-file') {
+            $files[] = ['photo[]', 'another.png', 'image/png', (string) base64_decode(self::PIXEL)];
+        } elseif ($segment === 'photo' && $action === 'create-several') {
+            $files[] = ['photo[]', 'one.png', 'image/png', (string) base64_decode(self::PIXEL)];
+            $files[] = ['photo[]', 'two.png', 'image/png', (string) base64_decode(self::PIXEL)];
         } elseif ($segment === 'photo' && $action === 'too-large') {
             $files[] = ['photo[]', 'large.png', 'image/png', (string) base64_decode(self::PIXEL) . str_repeat("\0", 40000)];
         } elseif ($segment === 'photo' && $action === 'bad-file') {

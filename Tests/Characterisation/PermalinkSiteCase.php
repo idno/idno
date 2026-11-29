@@ -14,7 +14,8 @@ use Tests\Templating\RenderedSiteTestCase;
  * `/view/<id>` address, and the `hub` setting. Every record has a fixed `_id` (32 hex digits: a dashed one cannot be written in a route's
  * `:id`), uuid, slug, `created` and `updated`, so that every answer is the same in every run.
  *
- * The viewers are `visitor` (nobody), `member` (Carol), `owner` (Bob, who owns the posts of the matrix) and `admin` (Ada).
+ * The viewers are `visitor` (nobody), `anonymous` (nobody, with a session and a form token of its own), `member` (Carol), `owner` (Bob, who owns the
+ * posts of the matrix), `admin` (Ada) and `readonly` (Dora, a member the site lets read and not write, when `seedReadOnlyMember()` has made her).
  */
 abstract class PermalinkSiteCase extends RenderedSiteTestCase
 {
@@ -22,6 +23,9 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     abstract protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void;
 
     protected const MEMBER_OTHER = 'carol';
+
+    /** A member the site lets read and not write (`read_only`): seeded by `seedReadOnlyMember()`. */
+    protected const READ_ONLY = 'dora';
 
     /** The fixed time every record last changed: what `Last-Modified` and a conditional request are compared with. */
     protected const UPDATED = '2026-03-20 12:00:00';
@@ -183,23 +187,66 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return true;
     }
 
+    /** Seeds Dora, a member the site lets read and not write (`read_only`), with fixed id, uuid and times. */
+    protected function seedReadOnlyMember(): void
+    {
+        $made = $this->runInSite('$u = new \Idno\Entities\User(); $u->_id = "00000000000040008000000000000004"; $u->uuid = "https://fixture.example/view/00000000000040008000000000000004";'
+            . ' $u->handle = "dora"; $u->email = "dora@example.com"; $u->setTitle("Dora Reader"); $u->setPassword(' . $this->literal(self::PASSWORD) . ');'
+            . ' $u->read_only = true; $u->created = (int) strtotime("2026-01-04 09:00:00 UTC"); $u->profile = ["description" => ""];'
+            . ' if (!$u->save(true)) { return false; }'
+            . ' $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class); $r = $store->findById("entities", $u->getID());'
+        . ' $r["updated"] = (int) strtotime("2026-03-20 12:00:00 UTC"); $store->save("entities", $r); return true;');
+        $this->assertTrue($made, 'Dora is seeded');
+    }
+
     /**
      * The session cookie of a viewer (`visitor` has none): logged in once for a site and kept.
      */
     protected function viewerCookie(string $viewer): ?string
     {
+        if ($viewer === 'anonymous') {
+            // a visitor who holds a session of their own (and so a form token), signed in as nobody
+            return self::$cookies[$this->baseUrl() . '|'] ??= self::sessionCookie($this->site()->request('GET', '/'));
+        }
         $handle = match ($viewer) {
             'visitor' => null,
             'member' => self::MEMBER_OTHER,
             'owner' => self::MEMBER,
             'admin' => self::ADMIN,
+            'readonly' => self::READ_ONLY,
             default => throw new \InvalidArgumentException('no such viewer: ' . $viewer),
         };
         if ($handle === null) {
             return null;
         }
+        if ($handle === self::READ_ONLY) {
+            // a member the site lets read and not write has no account settings to check the login with: the current user page says who is signed in
+            return self::$cookies[$this->baseUrl() . '|' . $handle] ??= $this->readOnlyLogin($handle);
+        }
 
         return self::$cookies[$this->baseUrl() . '|' . $handle] ??= $this->loginCookie($handle, self::PASSWORD);
+    }
+
+    private function readOnlyLogin(string $handle): string
+    {
+        $form = $this->site()->request('GET', 'session/login');
+        $cookie = self::sessionCookie($form);
+        $login = $this->site()->request('POST', 'session/login', ['Cookie' => $cookie], self::formToken($form->body, 'session/login') + ['email' => $handle, 'password' => self::PASSWORD]);
+        $this->assertSame(302, $login->status, $handle . ' logs in');
+        $cookie = self::sessionCookieOrNull($login) ?? $cookie;
+        $this->assertStringContainsString('profile\\/' . $handle, $this->site()->request('GET', 'currentUser?_t=json', ['Cookie' => $cookie])->body, $handle . ' is the member signed in');
+
+        return $cookie;
+    }
+
+    /** A fingerprint of every record of the collection of posts: it changes when a post is made, changed or deleted. */
+    protected function entitiesFingerprint(): string
+    {
+        $print = $this->runInSite('$records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray([]), 100000, 0);'
+        . ' usort($records, static fn (array $a, array $b): int => strcmp((string) $a["_id"], (string) $b["_id"])); return md5(json_encode($records));');
+        $this->assertIsString($print);
+
+        return $print;
     }
 
     /** The form token of a viewer's session (what the token endpoint answers to a request that says it is an XHR one). */

@@ -13,12 +13,14 @@ use Tests\Support\RecordedAnswers;
  * file the post does not have; a like, a like and an unlike by a script, and a reply (`/annotation/post/`), for a post that is not there and by GET; the
  * share page with no address, with an address, with another site's page that is a post (an `h-entry`, a stand-in page) and asked to be a bookmark; the
  * profile edit page for its owner, another member, a visitor and a handle nobody has; and the place lookup with nothing to look up and with a place
- * (which the test's client refuses: no test uses the network). Where an answer redirects after a change, the page the browser loads next is recorded too
+ * (which the test's client refuses: no test uses the network); a like taken back by a second like, without a script; and, each checked to have changed no
+ * post, the form-token POSTs of callers who may not change anything (a member the site lets read only, another member, a visitor's session) to the
+ * edit, delete, file, annotation and share addresses. Where an answer redirects after a change, the page the browser loads next is recorded too
  * (`<case>-next`). The answers are `Tests/Characterisation/fixtures/answers/entity-pages/`, kept as the status, the headers and the page's `<main>`
  * (`RECORD_MAIN_ONLY`). The viewers are `PermalinkSiteCase`'s: Bob owns the posts, Carol is another member.
  *
- * Nothing in a recording moves with the clock: an annotation a request makes is given a fixed time (written after the request), and the key the site
- * made for it from the time is replaced by a label (`{annotation-1:<case>}`); a post a request changed is given its fixed `updated` back. A capture that
+ * Nothing in a recording moves with the clock: an annotation a request makes is given a fixed time and a key named after the case (written after the
+ * request), and the key the site made for it from the time is replaced by a label in the answer to the request itself (`{annotation-1:<case>}`); a post a request changed is given its fixed `updated` back. A capture that
  * is verified runs the whole scenario on a second site of its own.
  */
 final class EntityPagesAnswersTest extends PermalinkSiteCase
@@ -56,6 +58,23 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'attachment-delete-owner' => 'attachment-delete-owner-next',
         'delete-any-missing' => 'delete-any-missing-next',
         'delete-any-owner' => 'delete-any-owner-next',
+        'annotation-unlike' => 'annotation-unlike-next',
+        'edit-any-post-readonly' => null,
+        'edit-any-post-member' => null,
+        'share-post-readonly' => null,
+        'delete-any-readonly' => null,
+        'delete-any-member' => null,
+        'delete-any-anonymous' => null,
+        'attachment-delete-readonly' => null,
+        'attachment-delete-anonymous' => null,
+        'annotation-readonly' => null,
+        'annotation-anonymous' => null,
+    ];
+
+    /** The cases in which a caller who may not change anything sends the session's form token: each is checked to have changed nothing. */
+    private const REFUSED = [
+        'edit-any-post-readonly', 'edit-any-post-member', 'share-post-readonly', 'delete-any-readonly', 'delete-any-member', 'delete-any-anonymous',
+        'attachment-delete-readonly', 'attachment-delete-anonymous', 'annotation-readonly', 'annotation-anonymous',
     ];
 
     /** Bob's public note, his note for the members and his photo, and the photo's file (`PermalinkSiteCase`). */
@@ -66,6 +85,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
     private const PHOTO = '00000000000040008000000000000063';
 
     private const PHOTO_FILE = '00000000000040008000000000000013';
+
+    /** Bob's photo for the members, which has the same file. */
+    private const SITE_PHOTO = '0000000000004000800000000000006a';
 
     /** A note of Bob's the scenario deletes, with a fixed id. */
     private const DISPOSABLE = '00000000000040008000000000000051';
@@ -105,19 +127,23 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
      */
     public function testWhatTheEntityPagesDo(): void
     {
-        $this->scenario();
+        $failures = $this->scenario();
         if (getenv('IDNO_TEST_CAPTURE_GOLDENS') === 'verify') {
             // the second recording of each case, on a site of its own: the scenario changes the site
             $this->tearDown();
             $this->setUp();
             $this->annotations = [];
-            $this->scenario();
+            $failures = [...$failures, ...$this->scenario()];
         }
+        $this->assertSame([], $failures, implode("\n\n", $failures));
     }
 
-    private function scenario(): void
+    /** @return list<string> each case that did not answer as recorded (the others still run) */
+    private function scenario(): array
     {
+        $failures = [];
         $paths = $this->seedPermalinkContent();
+        $this->seedReadOnlyMember();
         $this->disposableNote();
         $this->site()->request('PUT', '/_test/remote/entity-pages-reply-page', [], '<!doctype html><html><head><title>A post elsewhere</title></head><body>'
         . '<div class="h-entry"><a class="p-author h-card" href="https://example.org/erin">Erin</a><p class="e-content p-name">Erin writes a post worth answering.</p></div></body></html>');
@@ -125,45 +151,72 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         $siteNote = $this->uuidOf(self::SITE_NOTE);
         $photoAddress = $this->baseUrl() . ltrim((string) $paths['bob-photo'], '/');
         foreach (array_keys(self::CASES) as $case) {
-            $response = match ($case) {
-                'edit-any-owner' => $this->ask('GET', '/edit/' . self::NOTE, 'owner'),
-                'edit-any-member' => $this->ask('GET', '/edit/' . self::NOTE, 'member'),
-                'edit-any-missing' => $this->ask('GET', '/edit/' . self::MISSING, 'owner'),
-                'share-no-url' => $this->ask('GET', '/share/', 'owner'),
-                'share-note' => $this->ask('GET', '/share/?share_url=' . rawurlencode('https://example.org/shared-page') . '&share_title=' . rawurlencode('A page worth sharing'), 'owner'),
-                'share-reply-page' => $this->ask('GET', '/share/?share_url=' . rawurlencode(self::REMOTE), 'owner'),
-                'share-type-bookmark' => $this->ask('GET', '/share/?share_type=bookmark&share_url=' . rawurlencode('https://example.org/a-bookmark'), 'owner'),
-                'profile-edit-owner' => $this->ask('GET', '/profile/bob/edit/', 'owner'),
-                'profile-edit-member' => $this->ask('GET', '/profile/bob/edit/', 'member'),
-                'profile-edit-visitor' => $this->ask('GET', '/profile/bob/edit/', 'visitor'),
-                'profile-edit-missing' => $this->ask('GET', '/profile/nobody-has-this-handle/edit/', 'owner'),
-                'geocoder-no-query' => $this->ask('GET', '/service/geo/geocoder/', 'owner'),
-                'geocoder-refused-by-the-test-client' => $this->ask('GET', '/service/geo/geocoder/?lat=51.5033&long=-0.1195', 'owner'),
-                'annotation-get' => $this->ask('GET', '/annotation/post/', 'member', ['Referer' => $this->baseUrl() . 'somewhere/else']),
-                'annotation-missing-post' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => 'https://fixture.example/view/' . self::MISSING, 'type' => 'reply', 'body' => 'Hello?'], true),
-                'annotation-like' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => $note, 'type' => 'like'], true),
-                'annotation-like-xhr' => $this->ask('POST', '/annotation/post/', 'member', ['X-Requested-With' => 'XMLHttpRequest'], ['object' => $siteNote, 'type' => 'like'], true),
-                'annotation-unlike-xhr' => $this->ask('POST', '/annotation/post/', 'member', ['X-Requested-With' => 'XMLHttpRequest'], ['object' => $siteNote, 'type' => 'like'], true),
-                'annotation-reply' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => $note, 'type' => 'reply', 'body' => 'Carol answers Bob\'s note.'], true),
-                'attachment-delete-member' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::PHOTO_FILE . '/', 'member', ['Referer' => $photoAddress], [], true),
-                'attachment-delete-missing-post' => $this->ask('POST', '/attachment/' . self::MISSING . '/' . self::PHOTO_FILE . '/', 'owner', ['Referer' => $photoAddress], [], true),
-                'attachment-delete-no-file' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::MISSING . '/', 'owner', ['Referer' => $photoAddress], [], true),
-                'attachment-delete-owner' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::PHOTO_FILE . '/', 'owner', ['Referer' => $photoAddress], [], true),
-                'delete-any-missing' => $this->ask('POST', '/delete/' . self::MISSING, 'owner', ['Referer' => $this->baseUrl()], [], true),
-                'delete-any-owner' => $this->ask('POST', '/delete/' . self::DISPOSABLE, 'owner', ['Referer' => $this->baseUrl()], [], true),
-            };
-            // what a request changed is given its fixed times back, and the keys of the annotations it made their labels
-            foreach ($this->settle() as $key) {
-                $this->annotations[$case][] = $key;
+            try {
+                $this->doCase($case, $paths, $note, $siteNote, $photoAddress);
+            } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+                $failures[] = $case . ': ' . $e->getMessage();
             }
-            $this->recordLabelled($case, $response);
-            $next = self::CASES[$case];
-            if ($next !== null) {
-                $location = (string) $response->header('Location');
-                $this->assertStringStartsWith($this->baseUrl(), $location, $case . ' redirects within the site');
-                $viewer = str_starts_with($case, 'annotation') ? 'member' : 'owner';
-                $this->recordLabelled($next, $this->ask('GET', '/' . substr($location, strlen($this->baseUrl())), $viewer));
-            }
+        }
+
+        return $failures;
+    }
+
+    /** @param array<string, mixed> $paths */
+    private function doCase(string $case, array $paths, string $note, string $siteNote, string $photoAddress): void
+    {
+        $before = in_array($case, self::REFUSED, true) ? $this->entitiesFingerprint() : null;
+        $response = match ($case) {
+            'edit-any-owner' => $this->ask('GET', '/edit/' . self::NOTE, 'owner'),
+            'edit-any-member' => $this->ask('GET', '/edit/' . self::NOTE, 'member'),
+            'edit-any-missing' => $this->ask('GET', '/edit/' . self::MISSING, 'owner'),
+            'share-no-url' => $this->ask('GET', '/share/', 'owner'),
+            'share-note' => $this->ask('GET', '/share/?share_url=' . rawurlencode('https://example.org/shared-page') . '&share_title=' . rawurlencode('A page worth sharing'), 'owner'),
+            'share-reply-page' => $this->ask('GET', '/share/?share_url=' . rawurlencode(self::REMOTE), 'owner'),
+            'share-type-bookmark' => $this->ask('GET', '/share/?share_type=bookmark&share_url=' . rawurlencode('https://example.org/a-bookmark'), 'owner'),
+            'profile-edit-owner' => $this->ask('GET', '/profile/bob/edit/', 'owner'),
+            'profile-edit-member' => $this->ask('GET', '/profile/bob/edit/', 'member'),
+            'profile-edit-visitor' => $this->ask('GET', '/profile/bob/edit/', 'visitor'),
+            'profile-edit-missing' => $this->ask('GET', '/profile/nobody-has-this-handle/edit/', 'owner'),
+            'geocoder-no-query' => $this->ask('GET', '/service/geo/geocoder/', 'owner'),
+            'geocoder-refused-by-the-test-client' => $this->ask('GET', '/service/geo/geocoder/?lat=51.5033&long=-0.1195', 'owner'),
+            'annotation-get' => $this->ask('GET', '/annotation/post/', 'member', ['Referer' => $this->baseUrl() . 'somewhere/else']),
+            'annotation-missing-post' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => 'https://fixture.example/view/' . self::MISSING, 'type' => 'reply', 'body' => 'Hello?'], true),
+            'annotation-like' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => $note, 'type' => 'like'], true),
+            'annotation-like-xhr' => $this->ask('POST', '/annotation/post/', 'member', ['X-Requested-With' => 'XMLHttpRequest'], ['object' => $siteNote, 'type' => 'like'], true),
+            'annotation-unlike-xhr' => $this->ask('POST', '/annotation/post/', 'member', ['X-Requested-With' => 'XMLHttpRequest'], ['object' => $siteNote, 'type' => 'like'], true),
+            'annotation-reply' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => $note, 'type' => 'reply', 'body' => 'Carol answers Bob\'s note.'], true),
+            'attachment-delete-member' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::PHOTO_FILE . '/', 'member', ['Referer' => $photoAddress], [], true),
+            'attachment-delete-missing-post' => $this->ask('POST', '/attachment/' . self::MISSING . '/' . self::PHOTO_FILE . '/', 'owner', ['Referer' => $photoAddress], [], true),
+            'attachment-delete-no-file' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::MISSING . '/', 'owner', ['Referer' => $photoAddress], [], true),
+            'attachment-delete-owner' => $this->ask('POST', '/attachment/' . self::PHOTO . '/' . self::PHOTO_FILE . '/', 'owner', ['Referer' => $photoAddress], [], true),
+            'delete-any-missing' => $this->ask('POST', '/delete/' . self::MISSING, 'owner', ['Referer' => $this->baseUrl()], [], true),
+            'delete-any-owner' => $this->ask('POST', '/delete/' . self::DISPOSABLE, 'owner', ['Referer' => $this->baseUrl()], [], true),
+            'annotation-unlike' => $this->ask('POST', '/annotation/post/', 'member', [], ['object' => $note, 'type' => 'like'], true),
+            'edit-any-post-readonly' => $this->ask('POST', '/edit/' . self::NOTE, 'readonly', [], ['body' => 'Dora rewrites Bob\'s note.'], true),
+            'edit-any-post-member' => $this->ask('POST', '/edit/' . self::NOTE, 'member', [], ['body' => 'Carol rewrites Bob\'s note.'], true),
+            'share-post-readonly' => $this->ask('POST', '/share/', 'readonly', [], ['share_url' => 'https://example.org/shared-page'], true),
+            'delete-any-readonly' => $this->ask('POST', '/delete/' . self::NOTE, 'readonly', ['Referer' => $this->baseUrl()], [], true),
+            'delete-any-member' => $this->ask('POST', '/delete/' . self::NOTE, 'member', ['Referer' => $this->baseUrl()], [], true),
+            'delete-any-anonymous' => $this->ask('POST', '/delete/' . self::NOTE, 'anonymous', ['Referer' => $this->baseUrl()], [], true),
+            'attachment-delete-readonly' => $this->ask('POST', '/attachment/' . self::SITE_PHOTO . '/' . self::PHOTO_FILE . '/', 'readonly', ['Referer' => $photoAddress], [], true),
+            'attachment-delete-anonymous' => $this->ask('POST', '/attachment/' . self::SITE_PHOTO . '/' . self::PHOTO_FILE . '/', 'anonymous', ['Referer' => $photoAddress], [], true),
+            'annotation-readonly' => $this->ask('POST', '/annotation/post/', 'readonly', [], ['object' => $note, 'type' => 'reply', 'body' => 'Dora answers.'], true),
+            'annotation-anonymous' => $this->ask('POST', '/annotation/post/', 'anonymous', [], ['object' => $note, 'type' => 'like'], true),
+        };
+        if ($before !== null) {
+            $this->assertSame($before, $this->entitiesFingerprint(), $case . ': nothing is created, changed or deleted');
+        }
+        // what a request changed is given its fixed times back, and the keys of the annotations it made their labels
+        foreach ($this->settle($case) as $key) {
+            $this->annotations[$case][] = $key;
+        }
+        $this->recordLabelled($case, $response);
+        $next = self::CASES[$case];
+        if ($next !== null) {
+            $location = (string) $response->header('Location');
+            $this->assertStringStartsWith($this->baseUrl(), $location, $case . ' redirects within the site');
+            $viewer = str_starts_with($case, 'annotation') ? 'member' : 'owner';
+            $this->recordLabelled($next, $this->ask('GET', '/' . substr($location, strlen($this->baseUrl())), $viewer));
         }
     }
 
@@ -210,14 +263,15 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
     }
 
     /**
-     * Gives Bob's posts the scenario changes their fixed `updated` back, and each annotation made since the seeding a fixed time; returns the keys (the
-     * part after `/annotations/`) of the annotations that had no fixed time yet.
+     * Gives Bob's posts the scenario changes their fixed `updated` back, and each annotation made since the seeding a fixed time and a key named after
+     * the case that made it (the site makes a key from the second and the words, so two likes made in one second on two posts have one key); returns
+     * the keys (the part after `/annotations/`) the site gave them, which only the answer to the request itself can hold.
      *
      * @return list<string>
      */
-    private function settle(): array
+    private function settle(string $case): array
     {
-        $keys = $this->runInSite(str_replace('%IDS%', "['" . implode("', '", [self::NOTE, self::SITE_NOTE, self::PHOTO]) . "']", <<<'PHP'
+        $keys = $this->runInSite(str_replace(['%IDS%', '%CASE%'], ["['" . implode("', '", [self::NOTE, self::SITE_NOTE, self::PHOTO]) . "']", $case], <<<'PHP'
         $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
         $made = [];
         foreach (%IDS% as $id) {
@@ -226,12 +280,20 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
                 continue;
             }
             foreach ((array) ($record['annotations'] ?? []) as $kind => $list) {
+                $renamed = [];
                 foreach ((array) $list as $key => $annotation) {
                     if (is_array($annotation) && (int) ($annotation['time'] ?? 0) > (int) strtotime('2026-05-01 00:00:00 UTC')) {
-                        $record['annotations'][$kind][$key]['time'] = (int) strtotime('2026-04-02 12:00:00 UTC');
+                        $annotation['time'] = (int) strtotime('2026-04-02 12:00:00 UTC');
                         $made[] = substr((string) $key, (int) strrpos((string) $key, '/') + 1);
+                        $fixed = substr((string) $key, 0, (int) strrpos((string) $key, '/') + 1) . md5('%CASE%-' . count($made));
+                        if (($annotation['permalink'] ?? null) === $key) {
+                            $annotation['permalink'] = $fixed;
+                        }
+                        $key = $fixed;
                     }
+                    $renamed[$key] = $annotation;
                 }
+                $record['annotations'][$kind] = $renamed;
             }
             $record['updated'] = (int) strtotime('2026-03-20 12:00:00 UTC');
             $store->save('entities', $record);

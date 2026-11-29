@@ -15,11 +15,13 @@ use Tests\Support\RecordedAnswers;
  *
  * The site is the permalink's (`PermalinkSiteCase`: Bob's post of each content type, fixed ids), with Dora, a member the site lets read and not write
  * (`read_only`). Addresses: for each content type's segment its new-post form, the form of Bob's post of that type and the delete address of that post;
- * the generic edit and delete addresses of Bob's note, the delete address of his photo's file, the annotation, share, profile edit and place lookup
- * addresses. Callers: `visitor`, `owner` (Bob), `member` (Carol), `admin` (Ada), `readonly` (Dora) by session, and `owner-signed`, `member-signed` (an
- * API signature and no cookie). Forms: `get`, `json` (`?_t=json`), `xhr`, `post` and `put` (no form token, an empty body) and `host` (a malformed
- * `Host`). A signed caller makes no `post` but where it is refused before anything is written (another member's post, its delete and its file); every
- * other POST and PUT is refused for want of a form token. No cell writes: the shared site's fingerprint is compared after the test.
+ * the status form and delete address of Bob's photo for the members and the photo form and delete address of his note for the members (a post asked for
+ * at the addresses of another type); the generic edit and delete addresses of Bob's note, the delete address of his photo's file, the annotation, share,
+ * profile edit and place lookup addresses. Callers: `visitor`, `owner` (Bob), `member` (Carol), `admin` (Ada), `readonly` (Dora) by session, and
+ * `owner-signed`, `member-signed` (an API signature and no cookie), and `visitor@private`, a visitor of the same site served as a private one (an extra
+ * server on the same database, `walled_garden`). Forms: `get`, `json` (`?_t=json`), `xhr`, `post`, `put` and `delete` (no form token, an empty body) and
+ * `host` (a malformed `Host`). A signed caller makes no `post` but where it is refused before anything is written (another member's post, its delete and
+ * its file); every other POST, PUT and DELETE is refused for want of a form token. No cell writes: the shared site's fingerprint is compared after the test.
  */
 final class ContentPagesMatrixTest extends PermalinkSiteCase
 {
@@ -67,6 +69,11 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const PHOTO_FILE = '00000000000040008000000000000013';
 
+    /** Bob's note for the members and his photo for the members: posts of one type asked for at the addresses of another. */
+    private const SITE_NOTE = '00000000000040008000000000000042';
+
+    private const SITE_PHOTO = '0000000000004000800000000000006a';
+
     private const SESSION_CALLERS = ['visitor', 'owner', 'member', 'admin', 'readonly'];
 
     private const HANDLES = ['owner' => 'bob', 'member' => 'carol', 'admin' => 'ada', 'readonly' => 'dora'];
@@ -80,19 +87,16 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
     /** @var array<string, array<string, string>> the API key of each handle a signed caller signs with, by test class */
     private static array $keys = [];
 
+    /** The address of the same site served as a private one (`walled_garden`). */
+    private string $privateUrl = '';
+
     /** @var array<string, string> the message the site adds when a POST has no valid form token, by test class */
     private static array $refusals = [];
 
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
-        $made = $this->runInSite('$u = new \Idno\Entities\User(); $u->_id = "00000000000040008000000000000004"; $u->uuid = "https://fixture.example/view/00000000000040008000000000000004";'
-            . ' $u->handle = "dora"; $u->email = "dora@example.com"; $u->setTitle("Dora Reader"); $u->setPassword(' . $this->literal(self::PASSWORD) . ');'
-            . ' $u->read_only = true; $u->created = (int) strtotime("2026-01-04 09:00:00 UTC"); $u->profile = ["description" => ""];'
-            . ' if (!$u->save(true)) { return false; }'
-            . ' $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class); $r = $store->findById("entities", $u->getID());'
-        . ' $r["updated"] = (int) strtotime("2026-03-20 12:00:00 UTC"); $store->save("entities", $r); return true;');
-        $this->assertTrue($made, 'Dora is seeded');
+        $this->seedReadOnlyMember();
         $class = static::class;
         self::$keys[$class] = ['bob' => $this->storedKeyOf('bob'), 'carol' => $this->storedKeyOf('carol')];
         foreach (self::HANDLES as $handle) {
@@ -143,6 +147,10 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         }
 
         return $addresses + [
+            '/status/edit/' . self::SITE_PHOTO => true,
+            '/status/delete/' . self::SITE_PHOTO => true,
+            '/photo/edit/' . self::SITE_NOTE => true,
+            '/photo/delete/' . self::SITE_NOTE => true,
             '/edit/' . self::NOTE => true,
             '/delete/' . self::NOTE => true,
             '/attachment/' . self::PHOTO . '/' . self::PHOTO_FILE . '/' => true,
@@ -156,18 +164,24 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
     protected function matrixCells(): array
     {
         $cells = [];
-        $cell = static fn (string $form, string $path, string $caller): array => ['key' => $form . ' ' . $path . ' as ' . $caller, 'form' => $form, 'path' => $path, 'caller' => $caller];
+        $cell = static fn (string $form, string $path, string $caller, string $site = 'open'): array => [
+            'key' => $form . ' ' . $path . ' as ' . $caller . ($site === 'private' ? '@private' : ''), 'form' => $form, 'path' => $path, 'caller' => $caller, 'site' => $site,
+        ];
         foreach (self::addresses() as $path => $refusesSignedMember) {
             foreach (self::SESSION_CALLERS as $caller) {
-                foreach (['get', 'json', 'xhr', 'post', 'put'] as $form) {
+                foreach (['get', 'json', 'xhr', 'post', 'put', 'delete'] as $form) {
                     $cells[] = $cell($form, $path, $caller);
                 }
             }
             $cells[] = $cell('host', $path, 'visitor');
             foreach (['owner-signed', 'member-signed'] as $caller) {
-                foreach (['get', 'json', 'xhr', 'put', 'host'] as $form) {
+                foreach (['get', 'json', 'xhr', 'put', 'delete', 'host'] as $form) {
                     $cells[] = $cell($form, $path, $caller);
                 }
+            }
+            // a visitor of the same site served as a private one, refused at its door
+            foreach (['get', 'json', 'xhr', 'post', 'put', 'delete'] as $form) {
+                $cells[] = $cell($form, $path, 'visitor', 'private');
             }
             if ($refusesSignedMember) {
                 $cells[] = $cell('post', $path, 'member-signed');
@@ -183,6 +197,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
      */
     public function testEveryCallerGetsTheAnswerItGotBefore(): void
     {
+        $this->privateUrl = $this->startExtraServer(['IDNO_WALLED_GARDEN' => '1']);
         $this->runAnswerMatrix();
     }
 
@@ -190,6 +205,9 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
     {
         ['key' => $key, 'form' => $form, 'path' => $path, 'caller' => $caller] = $cell;
         $class = static::class;
+        $private = ($cell['site'] ?? 'open') === 'private';
+        $client = $private ? new HttpSiteClient($this->privateUrl) : $this->site();
+        $base = $private ? $this->privateUrl : $this->baseUrl();
         $handle = self::HANDLES[str_replace('-signed', '', $caller)] ?? null;
         $headers = [];
         $query = '';
@@ -208,21 +226,22 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         $method = match ($form) {
             'post' => 'POST',
             'put' => 'PUT',
+            'delete' => 'DELETE',
             default => 'GET',
         };
-        $response = $this->site()->request($method, $path . $query, $headers, $method === 'GET' ? null : '');
+        $response = $client->request($method, $path . $query, $headers, $method === 'GET' ? null : '');
         $this->matrixNoteLeaks($key, $this->leaksIn($response, $handle !== null && !str_ends_with($caller, '-signed') ? $handle : null));
         $token = null;
-        if (in_array($form, ['post', 'put'], true)) {
+        if (in_array($form, ['post', 'put', 'delete'], true)) {
             // A refused POST leaves the refusal's message in the session; the session is read afterwards (which uses the message up)
             $cookie = $headers['Cookie'] ?? self::sessionCookieOrNull($response);
-            $messages = $cookie === null ? [] : $this->matrixMessagesAfter($cookie, $this->site());
+            $messages = $cookie === null ? [] : $this->matrixMessagesAfter($cookie, $client);
             if ($form === 'post') {
                 $token = str_ends_with($caller, '-signed') ? 'signed' : ($messages === [] ? 'none' : (in_array(self::$refusals[$class], $messages, true) ? 'refused' : 'other'));
             }
         }
 
-        return $this->matrixDescribe($response, $this->baseUrl(), $key, $token);
+        return $this->matrixDescribe($response, $base, $key, $token);
     }
 
     /**
