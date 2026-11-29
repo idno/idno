@@ -15,7 +15,7 @@ namespace Idno\Core {
         /**
          * Convert an epoch timestamp into an RFC2616 (HTTP) compatible date.
          *
-         * @param int $timestamp Optionally, an epoch timestamp. Defaults to the current time.
+         * @param type $timestamp Optionally, an epoch timestamp. Defaults to the current time.
          */
         public static function timestampToRFC2616($timestamp = false)
         {
@@ -59,16 +59,18 @@ namespace Idno\Core {
         /**
          * Work out the difference between two timezones.
          *
-         * @param  string $timezone1
-         * @param  string $timezone2
-         * @return int
+         * @param  type $timezone1
+         * @param  type $timezone2
+         * @return type
          */
         public static function timezoneDiff($timezone1, $timezone2)
         {
 
-            if (empty($timezone1)) { return false;
+            if (empty($timezone1)) {
+                return false;
             }
-            if (empty($timezone2)) { return false;
+            if (empty($timezone2)) {
+                return false;
             }
 
             $offset1 = self::timezoneToGMTOffset($timezone1);
@@ -80,7 +82,7 @@ namespace Idno\Core {
         /**
          * Print the difference between two timezones in a human readable way.
          *
-         * @param  null|bool|int|float|string $diff
+         * @param  type $diff
          * @return string
          */
         public static function printTimezoneDiff($diff)

@@ -1,10 +1,17 @@
-## BEGIN Known Webserver Config (don't remove)
+## BEGIN Idno Webserver Config (don't remove)
 
 <IfModule mod_rewrite.c>
     RewriteEngine on
     #RewriteBase /
 
     RewriteRule ^\.git(|hub)/ - [F]
+
+    # Never serve, or run, the site's configuration, the stored uploads (whose access rules only the file page
+    # applies), tests, docs, the command-line installer, PHP files of installed libraries or the command-line
+    # scripts, in any letter case: a file system that ignores case serves uploads/ as Uploads/
+    RewriteRule ^(configuration|Uploads|Tests|docs|warmup/CLI)(/|$) - [F,NC]
+    RewriteRule ^vendor/.*\.php$ - [F,NC]
+    RewriteRule ^(idno|known)\.php$ - [F,NC]
 
     RewriteCond %{HTTP:Authorization} ^(.+)$
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -13,7 +20,7 @@
     RewriteCond $1::%{REQUEST_URI} ^(.*)::(.*?)\1$
     RewriteRule ^(.*)$ - [ENV=BASE:%2]
 
-    RewriteRule ^js/canary\.js$ %{ENV:BASE}/js/known.min.js [L]
+    RewriteRule ^js/canary\.js$ %{ENV:BASE}/js/idno.min.js [L]
 
     # The query string cache trick doesn't really work, so use rewrite rules instead
     RewriteRule ^js/[0-9]+/(.*)$ %{ENV:BASE}/js/$1 [L]    
@@ -22,7 +29,6 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ %{ENV:BASE}/index.php?/$1 [L,QSA]
-    RewriteRule ^Uploads.* - [F]
 </IfModule>
 <Files  ~ "\.dist$">
   Require all denied
@@ -42,6 +48,9 @@
 <Files ~ "known\.php">
   Require all denied
 </Files>
+<FilesMatch "(?i)^(idno|known)\.php$">
+  Require all denied
+</FilesMatch>
 <Files  ~ "\.known">
   Require all denied
 </Files>
@@ -80,4 +89,4 @@ AddType video/ogg .ogv
 AddType video/mp4 .mp4
 AddType video/webm .webm
 
-## END Known Webserver Config (don't remove)
+## END Idno Webserver Config (don't remove)

@@ -8,7 +8,6 @@ namespace Idno\Pages\User {
 
     use Idno\Core\Idno;
     use Idno\Core\Webmention;
-    use Idno\Entities\Notification;
     use Idno\Entities\User;
 
     /**
@@ -27,11 +26,20 @@ namespace Idno\Pages\User {
             if (empty($user)) {
                 $this->noContent();
             }
+            // A member banned together with everything they posted has no profile to show
+            if ($user->isHiddenByBan() && !\Idno\Core\Idno::site()->session()->isAdmin()) {
+                $this->noContent();
+            }
+            // An account that is being deleted has no profile either
+            if ($user->isClosed() && !\Idno\Core\Idno::site()->session()->isAdmin()) {
+                $this->noContent();
+            }
 
             // Users own their own profiles
             $this->setOwner($user);
             $this->setPermalink(true, $user); // This is a permalink
 
+            $friendly_types = array();
             if (!empty($this->arguments[1])) { // If we're on the friendly content-specific URL
                 if ($friendly_types = explode('/', $this->arguments[1])) {
                     $friendly_types = array_filter($friendly_types);
@@ -45,12 +53,14 @@ namespace Idno\Pages\User {
                             break;
                         }
                         if ($content_type_class = \Idno\Common\ContentType::categoryTitleToClass($friendly_type)) {
-                            $types[] = $content_type_class;
+                            $types = array_merge($types, self::classesOfKind($content_type_class));
                         }
                     }
+                    $types = array_values(array_unique($types));
                 }
             } else {
-                $types  = ['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'];
+                // The profile lists everything the member has published
+                $types = \Idno\Common\ContentType::getRegisteredClasses();
             }
             $offset = (int)$this->getInput('offset');
             $count  = \Idno\Common\Entity::countFromX($types, array('owner' => $user->getUUID(), 'publish_status' => 'published'));
@@ -69,11 +79,90 @@ namespace Idno\Pages\User {
                 array(
 
                 'title'       => $user->getTitle(),
-                'body'        => $t->__(array('user' => $user, 'items' => $feed, 'count' => $count, 'offset' => $offset))->draw('entity/User/profile'),
+                'body'        => $t->__(array('user' => $user, 'items' => $feed, 'count' => $count, 'offset' => $offset, 'content' => array_values((array) $friendly_types)))->draw('entity/User/profile'),
                 'description' => \Idno\Core\Idno::site()->language()->_('The %s profile for %s', [\Idno\Core\Idno::site()->config()->title, $user->getTitle()])
 
                 )
             )->drawPage();
+        }
+
+        /**
+         * The entity classes a member's posts of one kind are made of, on their profile: the
+         * kind's own class, and the class of each hidden content type whose posts are a form
+         * of it. A reply is a status update, and Replies are hidden, so a member's status
+         * updates are their notes and their replies. Only the profile reads a kind this way;
+         * the site's /content/<category>/ pages list a kind's own class.
+         *
+         * @param  string $class The entity class of the kind
+         * @return array Entity classes
+         */
+        static function classesOfKind($class): array
+        {
+            $classes = [$class];
+            $own = ltrim((string) $class, '\\');
+            foreach (\Idno\Common\ContentType::getRegistered() as $contentType) {
+                $hidden = ltrim((string) $contentType->getEntityClass(), '\\');
+                if (!empty($contentType->hide) && $hidden !== $own && is_subclass_of($hidden, $own)) {
+                    $classes[] = $contentType->getEntityClass();
+                }
+            }
+
+            return $classes;
+        }
+
+        /**
+         * The links from a member's profile to their posts of one kind: the profile itself,
+         * which lists everything (as /profile/<handle>/all does), and one for each registered content type
+         * (/profile/<handle>/<category>, for example /profile/<handle>/videos) that the
+         * member has published something of which the viewer may see. The kind in the
+         * address of the page being drawn is always listed.
+         *
+         * A content type that is marked hidden (`$hide`: Replies, which are status updates
+         * to somebody) is not a kind of its own here: its posts are listed with the kind
+         * they are a form of (see classesOfKind()), and its own address still works.
+         *
+         * @param  \Idno\Entities\User|null $user    The member
+         * @param  mixed                    $current The kinds named in the address of the page being drawn
+         * @return array A list of 'url', 'label', 'icon' (a Lucide icon name, or an empty string) and 'active'
+         */
+        static function contentTypeLinks($user, $current = []): array
+        {
+            if (!($user instanceof User) || !$user->getHandle()) {
+                return [];
+            }
+
+            $current = array_values(array_filter((array) $current, 'is_string'));
+            $current = array_map('strtolower', $current);
+            $base = Idno::site()->config()->getDisplayURL() . 'profile/' . rawurlencode($user->getHandle());
+            $language = Idno::site()->language();
+
+            $links = [
+                ['url' => $base, 'label' => $language->_('All'), 'icon' => '', 'active' => empty($current) || in_array('all', $current, true)],
+            ];
+            $seen = [];
+            foreach (\Idno\Common\ContentType::getRegistered() as $contentType) {
+                $slug = $contentType->getCategoryTitleSlug();
+                // The route for these pages takes letters and hyphens only
+                if (!preg_match('/^[a-z\-]+$/', $slug) || isset($seen[$slug]) || $slug === 'all') {
+                    continue;
+                }
+                $seen[$slug] = true;
+                if (!empty($contentType->hide)) {
+                    continue;
+                }
+                $active = count($current) === 1 && $current[0] === $slug;
+                if (!$active && !\Idno\Common\Entity::countFromX(self::classesOfKind($contentType->getEntityClass()), ['owner' => $user->getUUID(), 'publish_status' => 'published'])) {
+                    continue;
+                }
+                $links[] = [
+                    'url'    => $base . '/' . $slug,
+                    'label'  => $contentType->getCategoryTitle(),
+                    'icon'   => method_exists($contentType, 'getIconName') ? (string) $contentType->getIconName() : '',
+                    'active' => $active,
+                ];
+            }
+
+            return $links;
         }
 
         // Handle POST requests to the entity
@@ -83,7 +172,10 @@ namespace Idno\Pages\User {
             if (!empty($this->arguments[0])) {
                 $user = \Idno\Entities\User::getByHandle($this->arguments[0]);
             }
-            if (empty($user)) { $this->forward(); // TODO: 404
+            if (empty($user)) {
+                $this->forward(); // TODO: 404
+
+                return; // A script's request is not forwarded
             }
             if ($user->saveDataFromInput()) {
                 if ($onboarding = $this->getInput('onboarding')) {
@@ -91,7 +183,7 @@ namespace Idno\Pages\User {
                 }
                 $this->forward($user->getURL());
             }
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->forwardBack();
         }
 
         // Handle DELETE requests to the entity
@@ -101,12 +193,17 @@ namespace Idno\Pages\User {
             if (!empty($this->arguments[0])) {
                 $object = \Idno\Common\Entity::getByID($this->arguments[0]);
             }
-            if (empty($object)) { $this->forward(); // TODO: 404
-            }
-            if ($object->delete()) {
-                \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_('%s was deleted.', [$object->getTitle()]));
-            }
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->deleteRequestedEntity($object ?? false);
+        }
+
+        /**
+         * A mention is taken for a member a visitor may see, and for no other address.
+         */
+        function takesWebmentions(): bool
+        {
+            $user = empty($this->arguments[0]) ? false : User::getByHandle($this->arguments[0]);
+
+            return !empty($user) && !$user->isHiddenByBan() && $user->canRead();
         }
 
         /**
@@ -166,27 +263,6 @@ namespace Idno\Pages\User {
                 if (!empty($card['properties']['name'])) {
                     $mention['owner_name'] = $card['properties']['name'][0];
                 }
-            }
-
-            $message = 'You were mentioned';
-            if (isset($mention['owner_name'])) {
-                $message .= ' by ' . $mention['owner_name'];
-            }
-            $message .= ' on ' . parse_url($mention['permalink'], PHP_URL_HOST);
-
-            $notif = new Notification();
-            if ($notif->setNotificationKey(['mention', $user->getUUID(), $source, $target])) {
-                $notif->setOwner($user);
-                $notif->setMessage($message);
-                $notif->setMessageTemplate('content/notification/mention');
-                $notif->setActor($sender_url);
-                $notif->setVerb('mention');
-                $notif->setObject($mention);
-                $notif->setTarget($user);
-                $notif->save(true);
-                $user->notify($notif);
-            } else {
-                \Idno\Core\Idno::site()->logging()->debug("ignoring duplicate notification", ['source' => $source, 'target' => $target, 'user' => $user->getHandle()]);
             }
 
             return true;

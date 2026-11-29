@@ -1,7 +1,7 @@
 <?php
 
     /**
-     * MySQL back-end for Known data.
+     * MySQL back-end for Idno data.
      *
      * @package    idno
      * @subpackage data
@@ -13,17 +13,13 @@ namespace Idno\Data {
 
     class MySQL extends AbstractSQL
     {
+        protected $database;
 
         function init()
         {
 
             try {
-                $connection_string = 'mysql:host=' . $this->dbhost . ';dbname=' . $this->dbname . ';charset=utf8';
-                if (!empty($this->dbport)) {
-                    $connection_string .= ';port=' . $this->dbport;
-                }
-                $this->client = new \PDO($connection_string, $this->dbuser, $this->dbpass, array(\PDO::MYSQL_ATTR_LOCAL_INFILE => 1));
-                $this->client->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+                $this->client = $this->createPDOConnection();
             } catch (\Exception $e) {
                 error_log($e->getMessage());
                 if (!empty(\Idno\Core\Idno::site()->config()->forward_on_empty)) {
@@ -35,7 +31,7 @@ namespace Idno\Data {
 
                     if (\Idno\Core\Idno::site()->config()->debug) {
                         $message = '<p>' . $e->getMessage() . '</p>';
-                        $message .= '<p>' . $connection_string . '</p>';
+                        $message .= '<p>' . $this->buildConnectionString() . '</p>';
                     }
                     error_log($e->getMessage());
                     include \Idno\Core\Idno::site()->config()->path . '/statics/db.php';
@@ -49,17 +45,64 @@ namespace Idno\Data {
         }
 
         /**
+         * Build the PDO connection string for this MySQL instance.
+         *
+         * The connection is utf8mb4, which is UTF-8 in full. MySQL's "utf8" is utf8mb3,
+         * which can't carry a 4-byte character such as an emoji.
+         *
+         * @return string
+         */
+        private function buildConnectionString()
+        {
+            $connection_string = 'mysql:host=' . $this->dbhost . ';dbname=' . $this->dbname . ';charset=utf8mb4';
+            if (!empty($this->dbport)) {
+                $connection_string .= ';port=' . $this->dbport;
+            }
+            return $connection_string;
+        }
+
+        /**
+         * Create a new PDO connection using the stored credentials.
+         *
+         * @return \PDO
+         */
+        private function createPDOConnection()
+        {
+            $client = new \PDO($this->buildConnectionString(), $this->dbuser, $this->dbpass, array(\PDO::MYSQL_ATTR_LOCAL_INFILE => 1));
+            $client->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+            return $client;
+        }
+
+        /**
+         * Check if the MySQL connection is still alive and reconnect if
+         * it has timed out.  This prevents "MySQL server has gone away"
+         * (error 2006) in long-running processes like the async event
+         * queue worker.
+         */
+        function reconnectIfNeeded()
+        {
+            try {
+                $this->client->query('SELECT 1');
+            } catch (\Exception $e) {
+                error_log('MySQL connection lost, reconnecting: ' . $e->getMessage());
+                $this->client = $this->createPDOConnection();
+            }
+        }
+
+        /**
          * Checks the current schema version and upgrades if necessary
          */
         function checkAndUpgradeSchema()
         {
             $versions = $this->getVersions();
-            if (!$versions) { $versions = [(object)['label' => 'schema', 'value' => 0]];
+            if (!$versions) {
+                $versions = [(object)['label' => 'schema', 'value' => 0]];
             }
             if ($versions) {
                 foreach ($versions as $version) {
                     if ($version->label === 'schema') {
                         $basedate          = $newdate = (int)$version->value;
+                        $has_schema        = null;
                         $upgrade_sql_files = array();
                         $schema_dir        = dirname(dirname(dirname(__FILE__))) . '/warmup/schemas/mysql/';
                         $client            = $this->client;
@@ -80,8 +123,22 @@ namespace Idno\Data {
                             2020111301,
                             2020120201,
                             2020120301,
+                            2026111401, // Search text and indexed values to utf8mb4
                         ] as $date) {
                             if ($basedate < $date) {
+                                // Upgrades are for a database that holds a site. Run against one that
+                                // has no tables (a configuration that names an empty database), the
+                                // older files would create a versions table and a few others: what
+                                // looks like a site and is none. The installer loads the schema.
+                                if ($has_schema === null) {
+                                    $has_schema = $this->hasSchema();
+                                    if (!$has_schema) {
+                                        error_log('The database ' . $this->dbname . ' has no Idno tables, so no schema upgrade was applied. Run the installer, or load warmup/schemas/mysql/mysql.sql.');
+                                    }
+                                }
+                                if (!$has_schema) {
+                                    break;
+                                }
                                 try {
                                     $client->beginTransaction();
 
@@ -104,13 +161,30 @@ namespace Idno\Data {
 
                                 } catch (\Exception $e) {
                                     error_log($e->getMessage());
-                                    if ($client->inTransaction()) { $client->rollback();
+                                    if ($client->inTransaction()) {
+                                        $client->rollback();
                                     }
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+
+        /**
+         * Does this database hold an Idno site: is the table of its posts there?
+         *
+         * @return bool
+         */
+        protected function hasSchema()
+        {
+            try {
+                return (bool) $this->client->query("show tables like 'entities'")->fetchColumn();
+            } catch (\Exception $e) {
+                error_log($e->getMessage());
+
+                return false;
             }
         }
 
@@ -213,7 +287,8 @@ namespace Idno\Data {
                 $search .= $array['title'] . ' ';
             }
             if (!empty($array['tags'])) {
-                $search .= $array['tags'] . ' ';
+                // One text, or a list of them
+                $search .= implode(' ', \Idno\Core\Tags::texts($array['tags'])) . ' ';
             }
             if (!empty($array['description'])) {
                 $search .= $array['description'] . ' ';
@@ -259,8 +334,12 @@ namespace Idno\Data {
 
             $retval          = false;
             $benchmark_start = microtime(true);
+            // Inside transaction() the save is part of that transaction, which its caller ends
+            $own_transaction = !$client->inTransaction();
             try {
-                $client->beginTransaction();
+                if ($own_transaction) {
+                    $client->beginTransaction();
+                }
                 $statement = $client->prepare(
                     "insert into {$collection}
                                                     (`uuid`, `_id`, `siteid`, `entity_subtype`,`owner`, `contents`, `publish_status`, `created`)
@@ -305,8 +384,8 @@ namespace Idno\Data {
                             if (empty($value)) {
                                 $value = 0;
                             }
-                            if (strlen($value) > 255) { // We only need to store the first 255 characters
-                                $value = substr($value, 0, 255);
+                            if (strlen($value) > 255) { // We only need to store the first 255 bytes, cut on a character boundary so the value stays valid UTF-8
+                                $value = mb_strcut($value, 0, 255, 'UTF-8');
                             }
                             if ($statement = $client->prepare("insert into {$collection}_metadata set `_id` = :id, `name` = :name, `value` = :value")) {
                                 $statement->execute(array(':id' => $array['_id'], ':name' => $key, ':value' => $value));
@@ -314,10 +393,15 @@ namespace Idno\Data {
                         }
                     }
                 }
-                $client->commit();
+                if ($own_transaction) {
+                    $client->commit();
+                }
             } catch (\Exception $e) {
                 \Idno\Core\Idno::site()->logging()->error($e->getMessage());
-                $client->rollback();
+                $retval = false; // Nothing was stored, so the record must not be reported as saved
+                if ($own_transaction) {
+                    $client->rollback();
+                }
             }
 
             //\Idno\Core\Idno::site()->logging()->debug('saveRecord(): insert or update took ' . (microtime(true) - $benchmark_start) . 's');
@@ -463,9 +547,65 @@ namespace Idno\Data {
             return false;
         }
 
+        /// A condition no record meets: what an array that is no condition becomes
+        const MATCH_NOTHING = '(1 = 0)';
+
+        /// The operators a field value may be a map of
+        const OPERATORS = ['$not', '$in', '$lt', '$gt'];
+
+        /**
+         * Is this field value a map made only of the operators this back end knows, each with
+         * an operand it can use?
+         *
+         * $in takes an array of plain values (its keys are not read); $not a plain value or a
+         * map holding only $in; $lt and $gt a plain value. Anything else (a plain list, an
+         * empty array, a key that is no operator beside ones that are, an array where a plain
+         * value belongs) is not, and build_where_from_array() makes the query match nothing
+         * for it.
+         *
+         * @param  mixed $value
+         * @return bool
+         */
+        static function isOperatorMap($value)
+        {
+            if (!is_array($value) || empty($value)) {
+                return false;
+            }
+            $plain = function ($operand) {
+                return is_scalar($operand);
+            };
+            $list = function ($operand) use ($plain) {
+                return is_array($operand) && count(array_filter($operand, $plain)) === count($operand);
+            };
+            foreach ($value as $operator => $operand) {
+                if (!in_array($operator, self::OPERATORS, true)) {
+                    return false;
+                }
+                switch ($operator) {
+                    case '$in':
+                        $usable = $list($operand);
+                        break;
+                    case '$not':
+                        $usable = $plain($operand)
+                            || (is_array($operand) && array_keys($operand) === ['$in'] && $list($operand['$in']));
+                        break;
+                    default:
+                        $usable = $plain($operand);
+                }
+                if (!$usable) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         /**
          * Recursive function that takes an array of parameters and returns an array of clauses suitable
-         * for compiling into an SQL query
+         * for compiling into an SQL query.
+         *
+         * A field value is a plain value (the field equals it) or a map of operators (see
+         * isOperatorMap()). Any other array matches nothing: it is never left out of the query.
          *
          * @param $params
          * @param $where
@@ -501,127 +641,128 @@ namespace Idno\Data {
                             $variables[":name{$metadata_joins}"]  = $key;
                             $variables[":value{$metadata_joins}"] = $value;
                         }
-                    } else {
-                        if (!empty($value['$not'])) {
-                            if (!empty($value['$not']['$in'])) {
-
-                                if (in_array($key, $this->getSchemaFields())) {
-                                    $notstring = "`{$collection}`.`$key` not in (";
-                                    $i         = 0;
-                                    foreach ($value['$not']['$in'] as $val) {
-                                        if ($i > 0) { $notstring .= ', ';
-                                        }
-                                        $notstring .= ":nonmdvalue{$non_md_variables}";
-                                        $variables[":nonmdvalue{$non_md_variables}"] = $val;
-                                        $non_md_variables++;
-                                        $i++;
-                                    }
-                                    $notstring .= ")";
+                    } else if ($key === '$or') {
+                        // The alternatives: a map of fields, each read as above. With none there is nothing to match
+                        $alternatives = empty($value) ? '' : $this->build_where_from_array($value, $variables, $metadata_joins, $non_md_variables, 'or', $collection);
+                        $subwhere[]   = $alternatives === '' ? self::MATCH_NOTHING : "(" . $alternatives . ")";
+                    } else if ($key === self::NOT_OWNED_BY_CLOSED) {
+                        // Not owned by a closed account, unless it is of a class the site keeps
+                        // (see DataConcierge::closedAccountsExclusion()). Both are columns of the table.
+                        $owners = array_values(array_filter($value['owners'] ?? [], 'is_string'));
+                        $kept   = array_values(array_filter($value['kept'] ?? [], 'is_string'));
+                        if (array_keys($value) !== ['owners', 'kept'] || empty($owners)) {
+                            $subwhere[] = self::MATCH_NOTHING;
+                        } else {
+                            $lists = [];
+                            foreach ([$owners, $kept] as $list) {
+                                $placeholders = [];
+                                foreach ($list as $val) {
+                                    $placeholders[]                              = ":nonmdvalue{$non_md_variables}";
+                                    $variables[":nonmdvalue{$non_md_variables}"] = $val;
+                                    $non_md_variables++;
+                                }
+                                $lists[] = implode(', ', $placeholders);
+                            }
+                            $condition = "`{$collection}`.`owner` not in ({$lists[0]})";
+                            if ($lists[1] !== '') {
+                                $condition .= " or `{$collection}`.`entity_subtype` in ({$lists[1]})";
+                            }
+                            $subwhere[] = "({$condition})";
+                        }
+                    } else if ($key === '$search') {
+                        // The search query is always in $value position [0] for now
+                        $val = array_key_exists(0, $value) ? $value[0] : '';
+                        if (!is_string($val)) {
+                            // Only text can be searched for
+                            $subwhere[] = self::MATCH_NOTHING;
+                        } else if ($val !== '' && $val !== '0') {
+                            if (strlen($val) > 5 && !Idno::site()->config()->bypass_fulltext_search) {
+                                if (Idno::site()->config()->boolean_search) {
+                                    $boolean = 'in boolean mode';
                                 } else {
-                                    $metadata_joins++;
-                                    $notstring                           = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` not in (";
-                                    $variables[":name{$metadata_joins}"] = $key;
-                                    $i                                   = 0;
+                                    $boolean = '';
+                                }
+                                $subwhere[]                                  = "match (srch.`search`) against (:nonmdvalue{$non_md_variables} {$boolean})";
+                                $variables[":nonmdvalue{$non_md_variables}"] = $val;
+                            } else {
+                                $subwhere[]                                  = "srch.`search` like :nonmdvalue{$non_md_variables}";
+                                $variables[":nonmdvalue{$non_md_variables}"] = '%' . $val . '%';
+                            }
+                            $non_md_variables++;
+                        }
+                    } else if (!self::isOperatorMap($value)) {
+                        // An array that is not a map of the operators below, each with an operand it can
+                        // use, is no condition. Leaving it out would make the query match more than its
+                        // caller asked for, so it matches nothing instead.
+                        $subwhere[] = self::MATCH_NOTHING;
+                    } else {
+                        $in_schema = in_array($key, $this->getSchemaFields());
+                        if (array_key_exists('$not', $value)) {
+                            if (is_array($value['$not'])) {
+                                // Not in a list. Nothing is in an empty list, so that is no restriction
+                                if (!empty($value['$not']['$in'])) {
+                                    $placeholders = [];
                                     foreach ($value['$not']['$in'] as $val) {
-                                        if ($i > 0) { $notstring .= ', ';
-                                        }
-                                        $notstring .= ":nonmdvalue{$non_md_variables}";
+                                        $placeholders[]                              = ":nonmdvalue{$non_md_variables}";
                                         $variables[":nonmdvalue{$non_md_variables}"] = $val;
                                         $non_md_variables++;
-                                        $i++;
                                     }
-                                    $notstring .= "))";
+                                    if ($in_schema) {
+                                        $subwhere[] = "`{$collection}`.`$key` not in (" . implode(', ', $placeholders) . ")";
+                                    } else {
+                                        $metadata_joins++;
+                                        $subwhere[]                          = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` not in (" . implode(', ', $placeholders) . "))";
+                                        $variables[":name{$metadata_joins}"] = $key;
+                                    }
                                 }
                             } else {
-                                if (in_array($key, $this->getSchemaFields())) {
-                                    $notstring                                   = "`{$collection}`.`$key` != :nonmdvalue{$non_md_variables}";
+                                if ($in_schema) {
+                                    $subwhere[]                                  = "`{$collection}`.`$key` != :nonmdvalue{$non_md_variables}";
                                     $variables[":nonmdvalue{$non_md_variables}"] = $value['$not'];
                                     $non_md_variables++;
                                 } else {
                                     $metadata_joins++;
-                                    $notstring                                   = "(md{$metadata_joins}.`name`    = :name{$metadata_joins} and md{$metadata_joins}.`value` != :nonmdvalue{$non_md_variables})";
+                                    $subwhere[]                                  = "(md{$metadata_joins}.`name`    = :name{$metadata_joins} and md{$metadata_joins}.`value` != :nonmdvalue{$non_md_variables})";
                                     $variables[":name{$metadata_joins}"]         = $key;
                                     $variables[":nonmdvalue{$non_md_variables}"] = $value['$not'];
                                     $non_md_variables++;
                                 }
                             }
-                            $subwhere[] = $notstring;
                         }
-                        if (!empty($value['$in'])) {
-                            if (in_array($key, $this->getSchemaFields())) {
-                                $instring = "`{$collection}`.`$key` in (";
-                                $i        = 0;
+                        if (array_key_exists('$in', $value)) {
+                            if (empty($value['$in'])) {
+                                // Nothing is in an empty list
+                                $subwhere[] = self::MATCH_NOTHING;
+                            } else {
+                                $placeholders = [];
                                 foreach ($value['$in'] as $val) {
-                                    if ($i > 0) { $instring .= ', ';
-                                    }
-                                    $instring .= ":nonmdvalue{$non_md_variables}";
+                                    $placeholders[]                              = ":nonmdvalue{$non_md_variables}";
                                     $variables[":nonmdvalue{$non_md_variables}"] = $val;
                                     $non_md_variables++;
-                                    $i++;
                                 }
-                                $instring .= ")";
-                            } else {
-                                $metadata_joins++;
-                                $instring                            = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` in (";
-                                $variables[":name{$metadata_joins}"] = $key;
-                                $i                                   = 0;
-                                foreach ($value['$in'] as $val) {
-                                    if ($i > 0) { $instring .= ', ';
-                                    }
-                                    $instring .= ":nonmdvalue{$non_md_variables}";
-                                    $variables[":nonmdvalue{$non_md_variables}"] = $val;
-                                    $non_md_variables++;
-                                    $i++;
-                                }
-                                $instring .= "))";
-                            }
-                            $subwhere[] = $instring;
-                        }
-                        if (!empty($value['$lt'])) {
-                            $val = $value['$lt'];
-                            if (in_array($key, $this->getSchemaFields())) {
-                                $subwhere[] = "(`{$collection}`.`{$key}` < :nonmdvalue{$non_md_variables})";
-                                $variables[":nonmdvalue{$non_md_variables}"] = $val;
-                                $non_md_variables++;
-                            } else {
-                                $metadata_joins++;
-                                $subwhere[]                           = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` < :value{$metadata_joins} )";
-                                $variables[":name{$metadata_joins}"]  = $key;
-                                $variables[":value{$metadata_joins}"] = $val;
-                            }
-                        }
-                        if (!empty($value['$gt'])) {
-                            $val = $value['$gt'];
-                            if (in_array($key, $this->getSchemaFields())) {
-                                $subwhere[] = "(`{$collection}`.`{$key}` > :nonmdvalue{$non_md_variables})";
-                                $variables[":nonmdvalue{$non_md_variables}"] = $val;
-                                $non_md_variables++;
-                            } else {
-                                $metadata_joins++;
-                                $subwhere[]                           = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` > :value{$metadata_joins} )";
-                                $variables[":name{$metadata_joins}"]  = $key;
-                                $variables[":value{$metadata_joins}"] = $val;
-                            }
-                        }
-                        if ($key === '$or') {
-                            $subwhere[] = "(" . $this->build_where_from_array($value, $variables, $metadata_joins, $non_md_variables, 'or', $collection) . ")";
-                        }
-                        if ($key === '$search') {
-                            if (!empty($value[0])) {
-                                $val = $value[0]; // The search query is always in $value position [0] for now
-                                if (strlen($val) > 5 && !Idno::site()->config()->bypass_fulltext_search) {
-                                    if (Idno::site()->config()->boolean_search) {
-                                        $boolean = 'in boolean mode';
-                                    } else {
-                                        $boolean = '';
-                                    }
-                                    $subwhere[]                                  = "match (srch.`search`) against (:nonmdvalue{$non_md_variables} {$boolean})";
-                                    $variables[":nonmdvalue{$non_md_variables}"] = $val;
+                                if ($in_schema) {
+                                    $subwhere[] = "`{$collection}`.`$key` in (" . implode(', ', $placeholders) . ")";
                                 } else {
-                                    $subwhere[]                                  = "srch.`search` like :nonmdvalue{$non_md_variables}";
-                                    $variables[":nonmdvalue{$non_md_variables}"] = '%' . $val . '%';
+                                    $metadata_joins++;
+                                    $subwhere[]                          = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` in (" . implode(', ', $placeholders) . "))";
+                                    $variables[":name{$metadata_joins}"] = $key;
                                 }
+                            }
+                        }
+                        foreach (['$lt' => '<', '$gt' => '>'] as $operator => $comparison) {
+                            if (!array_key_exists($operator, $value)) {
+                                continue;
+                            }
+                            $val = $value[$operator];
+                            if ($in_schema) {
+                                $subwhere[] = "(`{$collection}`.`{$key}` {$comparison} :nonmdvalue{$non_md_variables})";
+                                $variables[":nonmdvalue{$non_md_variables}"] = $val;
                                 $non_md_variables++;
+                            } else {
+                                $metadata_joins++;
+                                $subwhere[]                           = "(md{$metadata_joins}.`name` = :name{$metadata_joins} and md{$metadata_joins}.`value` {$comparison} :value{$metadata_joins} )";
+                                $variables[":name{$metadata_joins}"]  = $key;
+                                $variables[":value{$metadata_joins}"] = $val;
                             }
                         }
                     }
@@ -795,6 +936,64 @@ namespace Idno\Data {
         }
 
         /**
+         * Remove one record, and say whether this call removed it: one DELETE, and the number
+         * of rows it removed. Of two requests at once the second waits for the first and then
+         * finds nothing to remove.
+         *
+         * @param  string $id
+         * @param  string $collection
+         * @return bool
+         */
+        function removeRecord($id, $collection = 'entities')
+        {
+            try {
+                $collection = $this->sanitiseCollection($collection);
+                $statement = $this->client->prepare("delete from {$collection} where _id = :id");
+
+                return $statement->execute(array(':id' => $id)) && $statement->rowCount() > 0;
+            } catch (\Exception $e) {
+                \Idno\Core\Idno::site()->logging()->error($e->getMessage());
+
+                return false;
+            }
+        }
+
+        /**
+         * Do several changes as one transaction: kept if $work returns something other than
+         * false or null, undone if it returns one of those or throws. Inside a transaction
+         * that is already open, $work joins it.
+         *
+         * @param  callable $work
+         * @return mixed What $work returns
+         */
+        function transaction(callable $work)
+        {
+            $client = $this->client;
+            /* @var \PDO $client */
+            if ($client->inTransaction()) {
+                return $work();
+            }
+            $client->beginTransaction();
+            try {
+                $result = $work();
+            } catch (\Throwable $e) {
+                if ($client->inTransaction()) {
+                    $client->rollBack();
+                }
+                throw $e;
+            }
+            if ($client->inTransaction()) {
+                if ($result === false || $result === null) {
+                    $client->rollBack();
+                } else {
+                    $client->commit();
+                }
+            }
+
+            return $result;
+        }
+
+        /**
          * Remove all entities from a collection from the database
          *
          * @param  string $collection
@@ -803,7 +1002,8 @@ namespace Idno\Data {
         function deleteAllRecords($collection)
         {
             try {
-                if (empty($collection)) { return false;
+                if (empty($collection)) {
+                    return false;
                 }
                 $collection = $this->sanitiseCollection($collection);
 

@@ -16,6 +16,11 @@ namespace Idno\Core {
         public static $lastResponse = '';
 
         /**
+         * How many redirects a request follows before it gives up
+         */
+        const MAX_REDIRECTS = 5;
+
+        /**
          * Send a web services POST request to a specified URI endpoint
          *
          * @param  string $endpoint The URI to send the POST request to
@@ -35,9 +40,13 @@ namespace Idno\Core {
          * @param  string $endpoint The URI to send the request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
          * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
+         * @param  array  $options  Optionally, any of:
+         *                          'follow_redirects' => false: don't follow redirects; 'redirect_url' in the result says where the response pointed
+         *                          'protocols' => a bitmask of CURLPROTO_* constants: the only protocols the request, and any redirect, may use
+         *                          'resolve' => a list of IP addresses: connect to these instead of looking up the endpoint's host name
          * @return array
          */
-        static function send($verb, $endpoint, $params = null, array $headers = null)
+        static function send($verb, $endpoint, $params = null, array $headers = null, array $options = [])
         {
 
             $curl_handle = curl_init();
@@ -80,7 +89,8 @@ namespace Idno\Core {
                     curl_setopt($curl_handle, CURLOPT_POSTFIELDS, $params);
                     curl_setopt($curl_handle, CURLOPT_HTTPHEADER, array("Content-type: multipart/form-data"));
                 case 'head':
-                    if ($verb == 'head') { curl_setopt($curl_handle, CURLOPT_NOBODY, true);
+                    if ($verb == 'head') {
+                        curl_setopt($curl_handle, CURLOPT_NOBODY, true);
                     }
                 case 'get':
                 default:
@@ -112,11 +122,30 @@ namespace Idno\Core {
             curl_setopt($curl_handle, CURLOPT_CONNECTTIMEOUT, 5);
             curl_setopt($curl_handle, CURLOPT_AUTOREFERER, true);
             curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($curl_handle, CURLOPT_USERAGENT, "Known https://withknown.com");
+            curl_setopt($curl_handle, CURLOPT_USERAGENT, "Idno https://idno.co");
             curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($curl_handle, CURLINFO_HEADER_OUT, 1);
             curl_setopt($curl_handle, CURLOPT_HEADER, 1);
             curl_setopt($curl_handle, CURLOPT_NOPROGRESS, 0);
+
+            if (isset($options['protocols'])) {
+                curl_setopt($curl_handle, CURLOPT_PROTOCOLS, $options['protocols']);
+                curl_setopt($curl_handle, CURLOPT_REDIR_PROTOCOLS, $options['protocols']);
+            }
+
+            // Connect to the given addresses, whatever the host name resolves to by now (an IP address needs no lookup)
+            $host = trim((string) parse_url($endpoint, PHP_URL_HOST), '[]');
+            if (!empty($options['resolve']) && !filter_var($host, FILTER_VALIDATE_IP)) {
+                $port = parse_url($endpoint, PHP_URL_PORT);
+                if (!$port) {
+                    $port = (strtolower((string) parse_url($endpoint, PHP_URL_SCHEME)) == 'https') ? 443 : 80;
+                }
+                $addresses = [];
+                foreach ($options['resolve'] as $address) {
+                    $addresses[] = (strpos($address, ':') !== false) ? '[' . $address . ']' : $address;
+                }
+                curl_setopt($curl_handle, CURLOPT_RESOLVE, [$host . ':' . $port . ':' . implode(',', $addresses)]);
+            }
 
             // Allow unsafe ssl verify
             if (!empty(\Idno\Core\Idno::site()->config()->disable_ssl_verify)) {
@@ -185,7 +214,8 @@ namespace Idno\Core {
             // Allow plugins and other services to extend headers, allowing for plugable authentication methods on calls
             $new_headers = \Idno\Core\Idno::site()->events()->triggerEvent('webservice:headers', array('headers' => $headers, 'verb' => $verb));
             if (!empty($new_headers) && (is_array($new_headers))) {
-                if (empty($headers)) { $headers = array();
+                if (empty($headers)) {
+                    $headers = array();
                 }
                 $headers = array_merge($headers, $new_headers);
             }
@@ -194,7 +224,8 @@ namespace Idno\Core {
                 curl_setopt($curl_handle, CURLOPT_HTTPHEADER, $headers);
             }
 
-            $buffer      = self::webservice_exec($curl_handle);
+            $maxredirect = (($options['follow_redirects'] ?? true) === false) ? 0 : null;
+            $buffer      = self::webservice_exec($curl_handle, $maxredirect);
             $http_status = curl_getinfo($curl_handle, CURLINFO_HTTP_CODE);
 
             // Get HTTP Header / body
@@ -213,6 +244,7 @@ namespace Idno\Core {
             self::$lastResponse = $content;
 
             $effective_url = curl_getinfo($curl_handle, CURLINFO_EFFECTIVE_URL);
+            $redirect_url  = curl_getinfo($curl_handle, CURLINFO_REDIRECT_URL);
 
             curl_close($curl_handle);
 
@@ -221,6 +253,98 @@ namespace Idno\Core {
                 'content' => $content,
                 'response' => $http_status,
                 'effective_url' => $effective_url,
+                'redirect_url' => $redirect_url,
+                'error' => $error,
+            ];
+        }
+
+        /**
+         * Send a web services request to a URL that was supplied by a remote party: a webmention
+         * source, an ActivityPub actor or inbox, a file to download, and so on.
+         *
+         * Works like send(), except that the URL must pass \Idno\Core\UrlValidator (HTTP or
+         * HTTPS, and a host that is not on this machine or its private network), and so must
+         * every URL the request is redirected to: redirects are followed here, one at a time,
+         * and each is checked before it is requested. The connection is made to the addresses
+         * that were checked.
+         *
+         * If a URL is refused, or there are more than MAX_REDIRECTS redirects, nothing more is
+         * requested and the result has 'response' => 0, empty 'content' and a message in 'error'.
+         *
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
+         * @param  string $endpoint The URI to send the request to
+         * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
+         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
+         * @return array
+         */
+        static function safeSend($verb, $endpoint, $params = null, ?array $headers = null)
+        {
+            $verb = strtolower($verb);
+
+            for ($redirects = 0; true; $redirects++) {
+
+                $addresses = static::resolveSafeUrl($endpoint);
+                if (empty($addresses)) {
+                    return self::refused($endpoint, 'The URL is not allowed');
+                }
+
+                $result = self::send(
+                    $verb, $endpoint, $params, $headers, [
+                        'follow_redirects' => false,
+                        'protocols' => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                        'resolve' => $addresses,
+                    ]
+                );
+
+                if (!in_array($result['response'], [301, 302, 303, 307, 308]) || empty($result['redirect_url'])) {
+                    return $result;
+                }
+                if ($redirects >= self::MAX_REDIRECTS) {
+                    return self::refused($endpoint, 'Too many redirects');
+                }
+
+                // Repeat the request at the new address the way curl does when it follows a redirect
+                // itself: a GET or HEAD stays as it is; anything else is sent again as it was after
+                // a 307 or 308, and a POST becomes a GET after a 301, 302 or 303.
+                $endpoint = $result['redirect_url'];
+                if ($verb == 'get' || $verb == 'head') {
+                    $params = null; // They were part of the first address
+                } else if ($result['response'] == 303 || ($verb == 'post' && $result['response'] < 303)) {
+                    $verb = 'get';
+                    $params = null;
+                }
+            }
+        }
+
+        /**
+         * The IP addresses to connect to for a URL that safeSend() is about to request, or an
+         * empty array if the URL must not be requested.
+         *
+         * @param  string $url
+         * @return string[]
+         */
+        protected static function resolveSafeUrl($url)
+        {
+            return \Idno\Core\UrlValidator::safeAddresses($url);
+        }
+
+        /**
+         * The result of a safeSend() request that was not made
+         *
+         * @param  string $endpoint
+         * @param  string $error
+         * @return array
+         */
+        private static function refused($endpoint, $error)
+        {
+            \Idno\Core\Idno::site()->logging()->warning('Webservice: ' . $error . ', not requesting ' . $endpoint);
+
+            return [
+                'header' => '',
+                'content' => '',
+                'response' => 0,
+                'effective_url' => $endpoint,
+                'redirect_url' => '',
                 'error' => $error,
             ];
         }
@@ -245,7 +369,6 @@ namespace Idno\Core {
                 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $mr > 0);
                 curl_setopt($ch, CURLOPT_MAXREDIRS, $mr);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
             } else {
 
@@ -305,7 +428,7 @@ namespace Idno\Core {
          * Replacement for file_get_contents for retrieving remote files.
          * Essentially a wrapper for self::get()
          *
-         * @param string $url
+         * @param type $url
          */
         static function file_get_contents($url)
         {
@@ -319,9 +442,27 @@ namespace Idno\Core {
         }
 
         /**
+         * Like file_get_contents(), for an address that somebody else supplied: it is fetched
+         * with safeSend(), so it and every redirect must be a public address.
+         *
+         * @param  string $url
+         * @return string|false The page, or false if it was refused or could not be fetched
+         */
+        static function safeFileGetContents($url)
+        {
+            $result = self::safeSend('get', $url);
+
+            if (!empty($result['response']) && empty($result['error'])) {
+                return $result['content'];
+            }
+
+            return false;
+        }
+
+        /**
          * Identical to Webservice::file_get_contents(), except that this function returns the full context - headers and all.
          *
-         * @param string $url
+         * @param type $url
          */
         static function file_get_contents_ex($url)
         {
@@ -415,7 +556,7 @@ namespace Idno\Core {
         /**
          * Converts an "@" formatted file string into a CurlFile
          *
-         * @param  string $fileuploadstring
+         * @param  type $fileuploadstring
          * @return CURLFile|false
          */
         static function fileToCurlFile($fileuploadstring)
@@ -473,7 +614,7 @@ namespace Idno\Core {
          * Wrapper function to decode a value for use in web services.
          * This way if we change the algorithm, there's no need to change the whole codebase.
          *
-         * @param string $string
+         * @param  $string
          * @return string
          */
         static function decodeValue($string)
@@ -484,7 +625,7 @@ namespace Idno\Core {
         /**
          * Utility method to produce URL safe base64 encoding.
          *
-         * @param string $string
+         * @param  type $string
          * @return string
          */
         static function base64UrlEncode($string)
@@ -495,7 +636,7 @@ namespace Idno\Core {
         /**
          * Utility method to decode URL safe base64 encoding.
          *
-         * @param $string
+         * @param  type $string
          * @return string
          */
         static function base64UrlDecode($string)
@@ -507,7 +648,7 @@ namespace Idno\Core {
          * Check whether a given url has valid HSTS stored for it
          *
          * @todo  Handle includeSubDomains
-         * @param string $url
+         * @param type $url
          */
         public static function isHSTS($url)
         {
@@ -568,7 +709,7 @@ namespace Idno\Core {
             }
 
             $status = null;
-            \Idno\Core\Idno::site()->logging()->debug("Valid HSTS found, no need to store" . print_r($headers, true));
+            \Idno\Core\Idno::site()->logging()->debug("Valid HSTS found, no need to store", $headers);
             // Parse out
             if (!empty($headers)) {
                 foreach ($headers as $line) {
@@ -593,7 +734,7 @@ namespace Idno\Core {
                             'includeSubDomains' => $includesubdomains
                         ];
 
-                        \Idno\Core\Idno::site()->logging()->debug("HSTS Headers are " . print_r($status, true));
+                        \Idno\Core\Idno::site()->logging()->debug("HSTS Headers are", $status);
                     }
 
                 }

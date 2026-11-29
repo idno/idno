@@ -39,7 +39,7 @@ namespace Idno\Pages\Annotation {
             }
 
             if ($object->canEditAnnotation($permalink)) {
-                if (($object->removeAnnotation($permalink)) && ($object->save())) {
+                if (($object->removeAnnotation($permalink)) && ($object->saveAnnotations())) {
                     //\Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('The annotation was deleted.'));
                 }
             }

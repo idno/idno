@@ -27,7 +27,10 @@ namespace Idno\Pages\Admin {
         {
             $this->adminGatekeeper();
 
-            define('KNOWN_NOMENTION', true);
+            define('IDNO_NOMENTION', true);
+            if (!defined('KNOWN_NOMENTION')) {
+                define('KNOWN_NOMENTION', IDNO_NOMENTION);
+            }
 
             $import_type = $this->getInput('import_type');
 
@@ -74,19 +77,15 @@ namespace Idno\Pages\Admin {
                 \Idno\Core\Idno::site()->logging()->info("Completed import successfully, sending email to ". \Idno\Core\Idno::site()->session()->currentUser()->email);
 
                 $mail = new \Idno\Core\Email();
-                $mail->setHTMLBodyFromTemplate('admin/import');
-                $mail->setTextBodyFromTemplate('admin/import');
+                $mail->setBodyFromTemplate('admin/import');
                 $mail->addTo(\Idno\Core\Idno::site()->session()->currentUser()->email);
-                $mail->setSubject("Known - Your data import is complete");
                 $mail->send();
             } else {
                 \Idno\Core\Idno::site()->logging()->error("Import completed, but may not have been successful");
 
                 $mail = new \Idno\Core\Email();
-                $mail->setHTMLBodyFromTemplate('admin/import_failure');
-                $mail->setTextBodyFromTemplate('admin/import_failure');
+                $mail->setBodyFromTemplate('admin/import_failure');
                 $mail->addTo(\Idno\Core\Idno::site()->session()->currentUser()->email);
-                $mail->setSubject("Known - Problem with your import");
                 $mail->send();
             }
 

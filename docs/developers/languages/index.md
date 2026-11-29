@@ -1,90 +1,168 @@
-# Translating Known
+# Translating Idno
 
-Known has a mechanism for translating strings used into other languages. When Known boots, 
-it creates a new Language() object on the Idno object for the current language, which is addressable 
-by ```\Idno\Core\Idno::site()->language();```.
+After this page you will be able to make the text of your plugin or theme translatable, add a translation for a
+language, and know how Idno chooses which language to show.
 
-Your code/plugin can add strings to this object for later use, usually by registering them on the ```registerTranslations()``` 
-method hook.
+## Write translatable text
 
-## Adding a translation for a language
+Every piece of text that a person will read goes through the language object:
 
-Known supports [gettext](https://en.wikipedia.org/wiki/Gettext), which is a widely supported localisation platform. This is the recommended method for adding 
-translations to your code.
+```php
+echo \Idno\Core\Idno::site()->language()->_('Your draft has been saved.');
+```
 
-### Creating .POT file
+The text you write, in English, is both the default and the key that translations are looked up by. If there is
+no translation, the English text is shown.
 
-The first step, after you've used ```\Idno\Core\Idno::site()->language()->_()``` to write your strings, is to generate a POT template 
-translation file. 
+| Method | Use it for |
+|---|---|
+| `_('Text')` | Text. The result is not escaped. |
+| `_('Hello %s', [$name])` | Text with values in it. They are put in with `vsprintf()`. |
+| `esc_('Hello %s', [$name])` | The same, with the whole result escaped for HTML. Use it when a value came from a person. |
+| `get('Text')` | The translated text with nothing substituted |
 
-To do this:
+Three habits make translators' work possible:
 
-* add the repository ``` mapkyca/known-language-tools ``` as a dev dependency in composer:
+* **Whole sentences.** Write `_('%s was deleted.', [$title])`, never `$title . _(' was deleted.')`. Word order
+  differs between languages.
+* **Text only.** Keep HTML out of the string where you can, and never put a variable inside the string itself:
+  `_("Hello $name")` can never be looked up.
+* **Plain strings as the argument.** The tool that collects text reads your code; it finds `_('...')` with a
+  string written out, not `_($message)`.
+
+## How Idno picks a language
+
+For each request Idno takes the language from the browser's `Accept-Language` header: the first language in the
+list, whether the header names one language or several. `fr-FR` becomes `fr_FR`; a language sent without a
+country, such as `fr`, stays `fr`. Quality values (`;q=0.8`) are not used to reorder the list, except that an entry
+with `q=0` is skipped. With no header, or one that names no language, Idno uses `en_US`. The language is not
+compared with the translations that are installed. On the command line, the `LANGUAGE` or `LANG` environment
+variable is used instead.
+
+Idno sets PHP's locale to that language. A gettext translation is then chosen by gettext itself, from the
+locale. A translation given as a PHP array says which language it is for and is used only when that is exactly
+the current one.
+
+## Add translations with gettext
+
+[gettext](https://en.wikipedia.org/wiki/Gettext) is the usual way to translate software, and the way Idno
+recommends. It works with three kinds of file:
+
+* a `.pot` file: the template, listing every piece of text in your plugin
+* a `.po` file for each language: the template filled in by a translator
+* a `.mo` file for each language: the `.po` file compiled, which is what the site reads
+
+### 1. Collect the text
+
+Idno has a command that reads your PHP files and writes the `.pot` file. From the root of the installation:
 
 ```bash
-composer require mapkyca/known-language-tools --dev
+# One plugin
+php idno.php build-lang plugin:Banana
+
+# One theme
+php idno.php build-lang theme:Cherwell
+
+# Core
+php idno.php build-lang core
+
+# Everything
+php idno.php build-lang all
 ```
 
-* Copy and rename the Sample.Gruntfile.js to your project's directory (where your Main.php is)
-* Create or modify your ```package.json``` to include your plugin's name (usually the namespace/directory of your Main.php
-* Create a ```languages``` directory
-* Execute ``` grunt build-lang ```
+It finds every call to `->_()` and `->esc_()`. For a plugin or theme it writes `languages/<domain>.pot` inside
+the plugin's or theme's folder, where the **domain** is the name in lower case (`banana`). For core it writes
+`languages/source/idno.pot`.
 
-This will parse all your plugin's PHP files and extract translatable strings.
+Run it again whenever you add or change text.
 
-!!! note "Note"
-    If you have added a new translation string to Known's core code or templates, you should use the Grunt ```build-lang``` task in Known's project root to update the ```known.pot``` file.
+### 2. Translate
 
-
-### Creating your translation
-
-Open up your .POT file with a suitable tool, e.g. [poedit](https://poedit.net/), and save your .mo and .po files as 
-```/path/to/your/plugin/languages/*LOCALE*/LC_MESSAGES/*DOMAIN*.mo|po```, where:
-
-* LOCALE is the locale you're writing for, e.g. pt_BR
-* DOMAIN is the domain, e.g. your plugin name 'myplugin'
-
-### Registering your translation
-
-In your plugin, register your language by registering a new ```GetTextTranslation``` class, passing the path of your languages directory, and the domain you used.
-
-So, for the above example this might look like:
+Open the `.pot` file in a translation editor such as [Poedit](https://poedit.net/), translate, and save the
+`.po` and `.mo` files as:
 
 ```
-function registerTranslations() 
+IdnoPlugins/Banana/languages/<locale>/LC_MESSAGES/banana.po
+IdnoPlugins/Banana/languages/<locale>/LC_MESSAGES/banana.mo
+```
+
+`<locale>` is the language and country, such as `pt_BR` or `fr_FR`.
+
+### 3. Register the translation
+
+In [your plugin class](../plugins/class.md), or a theme's [controller](../themes/index.md#a-controller):
+
+```php
+function registerTranslations()
 {
     \Idno\Core\Idno::site()->language()->register(
         new \Idno\Core\GetTextTranslation(
-            'myplugin',
+            'banana',
             dirname(__FILE__) . '/languages/'
         )
-    );   
+    );
 }
 ```
 
+The first argument is the domain, the second the folder that holds the locale folders. That is all: gettext
+finds the right language itself.
 
-## Using a translation
+gettext needs the PHP `gettext` extension, which Idno requires, and the locale must be installed on the server's
+operating system for a language to be used.
 
-Once a string has been registered, it is possible to echo the string, and have it translated:
+## Add translations without gettext
 
-E.g.
+For a few strings, or where gettext is not practical, you can provide translations as a PHP array. Extend
+`\Idno\Core\ArrayKeyTranslation` and return the strings:
 
+```php
+<?php
+
+namespace IdnoPlugins\Banana\Languages {
+
+    class French extends \Idno\Core\ArrayKeyTranslation
+    {
+        public function getStrings()
+        {
+            return [
+                'Your banana was saved.' => 'Votre banane a été enregistrée.',
+                'Bananas'                => 'Bananes',
+            ];
+        }
+    }
+
+}
 ```
-echo \Idno\Core\Idno::site()->language()->_('This is the string to translate');
+
+and register one object for each language, saying which it is for:
+
+```php
+function registerTranslations()
+{
+    \Idno\Core\Idno::site()->language()->register(new \IdnoPlugins\Banana\Languages\French('fr_FR'));
+}
 ```
 
+A translation registered this way is used only when the current language is exactly the one you named.
 
-## Adding a translation for a language (alternative)
+## Finding text that is not translated
 
-If you don't want to go the Gettext route for whatever reason, you can quickly add a translation for a language in code.
+Set `lang_debug = true` in `config.ini` and Idno triggers the event `language/translation/missing-string` for
+every piece of text it could not translate, with the `string` and the `language`. Listen for it to log what is
+missing. See [Events](../plugins/events.md).
 
-In order to add a translation, you need to register a ```Translation``` object for a given language short code. To do this you need to extend ```Idno/Core/ArrayKeyTranslation``` for each language you want to translate, and then implement its ```getStrings()``` method.
+## Translating core
 
-It is then possible to add them all at once for each language (this way, Known will automatically select the appropriate translation for the loaded language).
+Core's text is collected into `languages/source/idno.pot` in the same way. If you add or change text in core's
+code or templates, run `php idno.php build-lang core` and include the updated file in your pull request.
+(`npm run grunt -- build-lang` runs `build-lang all`.)
 
-E.g.
+Core's gettext domain is `idno`, the name of the template file. A translation of core goes in
+`languages/<locale>/LC_MESSAGES/idno.po` and `idno.mo`. A catalogue compiled under the earlier name, `known.mo`,
+is still read, for any text that `idno.mo` does not translate.
 
-```
-\Idno\Core\Idno::site()->language()->register(new \IdnoPlugins\Example\Languages\English('en_GB'));
-\Idno\Core\Idno::site()->language()->register(new \IdnoPlugins\Example\Languages\French('fr_FR'));
-```
+## Where next
+
+* [The plugin class](../plugins/class.md)
+* [Console commands](../plugins/console.md)
+* [Submitting a pull request](../pull-requests.md)

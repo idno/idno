@@ -23,7 +23,8 @@
                     <?php
                         $value = "";
                     if (empty($vars['url'])) {
-                        $value = $vars['object']->inreplyto;
+                        // One address; an RSVP saved by an earlier version can hold a list
+                        $value = (string) current($vars['object']->getEventURLs());
                     } else {
                         $value = $vars['url'];
                     } ?>
@@ -59,7 +60,7 @@
                     <?php echo $this->__([
                         'name' => 'body',
                         'id' => 'body',
-                        'placeholder' => \Idno\Core\Idno::site()->language()->_('Say something here...'),
+                        'placeholder' => \Idno\Core\Idno::site()->language()->_('Add a comment (optional)'),
                         'height' => 126,
                         'value' => $vars['object']->body,
                     'class' => 'form-control event'])->draw('forms/input/longtext'); ?>

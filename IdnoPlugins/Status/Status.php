@@ -15,11 +15,16 @@ namespace IdnoPlugins\Status {
             $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
             $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
 
-            if (!empty($inreplyto)) {
-                return new Reply();
+            // A reply names at least one address. The built-in look's form always sends its "Reply to a
+            // site" field, empty when the member leaves it alone, so a list of blanks is no reply.
+            foreach ((array) $inreplyto as $address) {
+                if (is_string($address) && trim($address) !== '') {
+                    return new Reply();
+                }
             }
 
-            if ($body[0] == '@') {
+            // An empty or missing body is an ordinary new status
+            if (is_string($body) && substr($body, 0, 1) == '@') {
                 return new Reply();
             }
 
@@ -90,7 +95,12 @@ namespace IdnoPlugins\Status {
             }
             $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
             $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
-            $tags      = \Idno\Core\Idno::site()->currentPage()->getInput('tags');
+            if (is_array($inreplyto)) {
+                $inreplyto = array_values(array_filter($inreplyto, function ($v) {
+                    return !empty(trim($v));
+                }));
+            }
+            $tags      = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access    = \Idno\Core\Idno::site()->currentPage()->getInput('access');
 
             if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
@@ -102,12 +112,12 @@ namespace IdnoPlugins\Status {
             if (!empty($body) || ('0' === $body)) {
                 $this->body      = $body;
                 $this->tags      = $tags;
-                
+
                 // TODO fetch syndicated reply targets asynchronously (or maybe on-demand, when syndicating?)
                 if (!empty($inreplyto)) {
-                    
+
                     $this->inreplyto = $inreplyto;
-                    
+
                     if (is_array($inreplyto)) {
                         foreach ($inreplyto as $inreplytourl) {
                             if (!empty($inreplytourl)) {
@@ -119,16 +129,23 @@ namespace IdnoPlugins\Status {
                     }
                 }
                 $this->setAccess($access);
-                if ($this->publish($new)) {
 
-                    if ($this->getAccess() == 'PUBLIC') {
-                        \Idno\Core\Idno::site()->queue()->enqueue('default', 'webmention/sendall', [
-                            'source' => $this->getURL(),
-                            'text' => \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()),
-                        ]);
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+
+                if ($publish_status === 'draft') {
+                    if ($this->saveAsDraft()) {
+                        return true;
                     }
+                } else {
+                    $this->setPublishStatus('published');
+                    if ($this->publish($new)) {
 
-                    return true;
+                        if ($this->getAccess() == 'PUBLIC') {
+                            \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                        }
+
+                        return true;
+                    }
                 }
             } else {
                 \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language('You can\'t save an empty status update.'));
@@ -140,8 +157,8 @@ namespace IdnoPlugins\Status {
 
         function deleteData()
         {
-            if ($this->getAccess() == 'PUBLIC') {
-                \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            if ($this->announcesMentions()) {
+                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

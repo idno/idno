@@ -26,7 +26,7 @@ namespace IdnoPlugins\Styles\Pages {
             $t = \Idno\Core\Idno::site()->template();
             $t->__(array(
                         'body'  => $t->__(array('css' => $css))->draw('styles/admin'),
-                        'title' => \Idno\Core\Idno::site()->language()->_('Site Styles')
+                        'title' => \Idno\Core\Idno::site()->language()->_('Site styles')
             ))->drawPage();
         }
 
@@ -41,7 +41,7 @@ namespace IdnoPlugins\Styles\Pages {
             $css = trim(strip_tags($css));
 
             $styles                             = array('css' => $css);
-            
+
             \Idno\Core\Idno::site()->config()->styles = $styles;
             \Idno\Core\Idno::site()->config()->save();
             $this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'admin/styles/');

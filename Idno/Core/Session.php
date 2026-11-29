@@ -26,6 +26,7 @@ namespace Idno\Core {
             header('P3P: CP="CAO PSA OUR"');
             ini_set('session.use_only_cookies', true); // Only cookies for session
             ini_set('session.cookie_httponly', true); // Restrict cookies to HTTP only (help reduce XSS attack profile)
+            ini_set('session.cookie_samesite', 'Lax'); // Not sent with a POST or a script's request made by another site
             ini_set('session.use_strict_mode', true); // Help mitigate session fixation
             ini_set("session.use_trans_sid", false); // Prevent transparent IDs
             if (\Idno\Common\Page::isSSL()) {
@@ -69,9 +70,15 @@ namespace Idno\Core {
                 session_save_path(Idno::site()->config()->session_path);
             }
 
-            // session_cache_limiter('public // TODO: Reintroduce when page endpoints have set no-expire as appropriate
             session_name(Idno::site()->config()->sessionname);
             session_start();
+
+            // A request signed with an API key is authenticated by its signature and keeps no
+            // session (see discardStoredSession()). A stored session that says it is one was
+            // left behind by an earlier version, and is never taken up again.
+            if (!empty($_SESSION['is_api_request'])) {
+                $_SESSION = [];
+            }
 
             // Flag insecure sessions (so we can check state changes etc)
             if (!isset($_SESSION['secure'])) {
@@ -84,7 +91,7 @@ namespace Idno\Core {
             } catch (\Exception $ex) {
                 // Session didn't validate, log & destroy
                 \Idno\Core\Idno::site()->logging()->error('Error validating session', ['error' => $ex->getMessage()]);
-                header('X-KNOWN-DEBUG: Tilt!');
+                header('X-IDNO-DEBUG: Tilt!');
 
                 $_SESSION = [];
                 session_destroy();
@@ -104,14 +111,17 @@ namespace Idno\Core {
 
                     if (empty($object) || empty($this->user)
                         || !($object instanceof User) || !($this->user instanceof User)
-                    ) { return;
+                    ) {
+                        return;
                     }
 
-                    if ($object->getUUID() != $this->user->getUUID()) { return;
+                    if ($object->getUUID() != $this->user->getUUID()) {
+                        return;
                     }
 
                     if (!empty($_SESSION['user_uuid'])) {
-                        if ($object->getUUID() != $_SESSION['user_uuid']) { return;
+                        if ($object->getUUID() != $_SESSION['user_uuid']) {
+                            return;
                         }
                     }
 
@@ -126,6 +136,7 @@ namespace Idno\Core {
                     $session = Idno::site()->session();
                     if ($session && $session->isAPIRequest()) {
                         $session->logUserOff();
+                        $session->removeSessionCookie();
                     }
                 }
             );
@@ -138,11 +149,6 @@ namespace Idno\Core {
          */
         protected function validate()
         {
-            // Check for secure sessions being delivered insecurely, and vis versa
-            /*if (isset($_SESSION['secure']) && $_SESSION['secure'] != Idno::site()->isSecure()) {
-                $message = Idno::site()->isSecure() ? 'Insecure session accessed securely' : 'Secure session accessed insecurely';
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('Session funnybusiness: ', [$message));
-            }*/
         }
 
         /**
@@ -150,7 +156,72 @@ namespace Idno\Core {
          */
         function finishEarly()
         {
+            if ($this->isAPIRequest()) {
+                $this->discardStoredSession();
+
+                return;
+            }
             session_write_close();
+        }
+
+        /**
+         * End the session of a request that was authenticated by an API signature or an
+         * access token, without storing it: such a request is its member only for as long as
+         * it lasts. This is called where a session would otherwise be written and closed
+         * (before a page is drawn, before a redirect); once a session is closed it can no
+         * longer be destroyed, and the stored session would be accepted afterwards, by its id
+         * alone, as the member. What the request holds stays in memory until it ends, and the
+         * session's cookie is taken off the answer.
+         */
+        function discardStoredSession()
+        {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $held = $_SESSION;
+                @session_destroy();
+                $_SESSION = $held;
+            }
+            $this->removeSessionCookie();
+        }
+
+        /**
+         * Take the session's cookie off the answer, if the headers have not been sent yet.
+         * Other cookies are left as they are.
+         */
+        function removeSessionCookie()
+        {
+            if (headers_sent()) {
+                return;
+            }
+            $keep = [];
+            $found = false;
+            foreach (headers_list() as $header) {
+                if (stripos($header, 'Set-Cookie:') !== 0) {
+                    continue;
+                }
+                if (strpos(ltrim(substr($header, strlen('Set-Cookie:'))), session_name() . '=') === 0) {
+                    $found = true;
+                } else {
+                    $keep[] = $header;
+                }
+            }
+            if ($found) {
+                header_remove('Set-Cookie');
+                foreach ($keep as $header) {
+                    header($header, false);
+                }
+            }
+        }
+
+        /**
+         * Treat the rest of this request as a visitor's, whoever its cookie names. Only what this
+         * request holds in memory changes: the stored session is not written to, so the member
+         * is still signed in at their next request. For pages that other servers call, such as
+         * the webmention endpoint: the sender is nobody's browser, and what a mention does must
+         * not depend on whose cookie happened to come with it.
+         */
+        function actAsVisitor()
+        {
+            $this->user = null;
         }
 
         /**
@@ -424,14 +495,19 @@ namespace Idno\Core {
 
             // Really log the user off by destroying the cookie
             // See https://secure.php.net/manual/en/function.session-destroy.php
-            if (!defined('KNOWN_UNIT_TEST')) {
+            if (!defined('IDNO_UNIT_TEST')) {
                 if (!$this->isAPIRequest()) { // #1365 - we need to destroy the session, but resetting cookie causes problems with the api
                     if (ini_get("session.use_cookies")) {
                         $params = session_get_cookie_params();
                         setcookie(
-                            session_name(), '', time() - 42000,
-                            $params["path"], $params["domain"],
-                            $params["secure"], $params["httponly"]
+                            session_name(), '', [
+                                'expires'  => time() - 42000,
+                                'path'     => $params["path"],
+                                'domain'   => $params["domain"],
+                                'secure'   => $params["secure"],
+                                'httponly' => $params["httponly"],
+                                'samesite' => 'Lax', // As the cookie it replaces, or a browser keeps the old one
+                            ]
                         );
                     }
                 }
@@ -496,39 +572,52 @@ namespace Idno\Core {
             // attempt to delegate auth to a plugin (note: plugin is responsible for calling setIsAPIRequest or not)
             $return = \Idno\Core\Idno::site()->events()->triggerEvent('user/auth/request', [], false);
 
-            // auth standard API requests
-            if (!$return && !empty($_SERVER['HTTP_X_KNOWN_USERNAME']) && !empty($_SERVER['HTTP_X_KNOWN_SIGNATURE'])) {
+            // auth standard API requests (check X-IDNO-* headers first, fall back to X-KNOWN-* for backwards compat)
+            $apiUsername = $_SERVER['HTTP_X_IDNO_USERNAME'] ?? $_SERVER['HTTP_X_KNOWN_USERNAME'] ?? null;
+            $apiSignature = $_SERVER['HTTP_X_IDNO_SIGNATURE'] ?? $_SERVER['HTTP_X_KNOWN_SIGNATURE'] ?? null;
+            if (!$return && !empty($apiUsername) && !empty($apiSignature)) {
                 \Idno\Core\Idno::site()->logging()->debug("Attempting to auth via API credentials");
-
-                $this->setIsAPIRequest(true);
 
                 $t = \Idno\Core\Input::getInput('_t');
                 if (empty($t)) {
                     \Idno\Core\Idno::site()->template()->setTemplateType('json');
                 }
 
-                $user = \Idno\Entities\User::getByHandle($_SERVER['HTTP_X_KNOWN_USERNAME']);
-                if (empty($user)) { $user = \Idno\Entities\User::getByEmail($_SERVER['HTTP_X_KNOWN_USERNAME']);
+                $user = \Idno\Entities\User::getByHandle($apiUsername);
+                if (empty($user)) {
+                    $user = \Idno\Entities\User::getByEmail($apiUsername);
+                }
+                if (!empty($user) && $user->isClosed()) {
+                    // A closed account has no key: nothing is compared, and it is nobody's request
+                    $user = false;
                 }
                 if (!empty($user)) {
-                    \Idno\Core\Idno::site()->logging()->debug("API auth found user by username: {$_SERVER['HTTP_X_KNOWN_USERNAME']} - " . $user->getName());
+                    \Idno\Core\Idno::site()->logging()->debug("API auth found user by username: {$apiUsername} - " . $user->getName());
 
-                    $key  = $user->getAPIkey();
-                    $hmac = trim($_SERVER['HTTP_X_KNOWN_SIGNATURE']);
-                    //$compare_hmac = base64_encode(hash_hmac('sha256', explode('?', $_SERVER['REQUEST_URI'])[0], $key, true));
-                    $compare_hmac = base64_encode(hash_hmac('sha256', ($_SERVER['REQUEST_URI']), $key, true));
+                    $key  = (string) $user->getAPIkey();
+                    $hmac = trim($apiSignature);
 
-                    if ($hmac == $compare_hmac) {
+                    // A member with no API key has nothing to sign with: an HMAC made with an
+                    // empty key is one anybody can compute, so no signature verifies for them.
+                    // Neither the key, the signature that was sent nor the one expected is
+                    // ever logged: any of them would be a working credential for this address.
+                    $verified = false;
+                    if ($key !== '') {
+                        $compare_hmac = base64_encode(hash_hmac('sha256', ($_SERVER['REQUEST_URI']), $key, true));
+                        $verified = hash_equals($compare_hmac, $hmac);
+                    }
+
+                    if ($verified) {
+                        $this->setIsAPIRequest(true);
                         \Idno\Core\Idno::site()->logging()->debug("API auth verified signature for user: " . $user->getName());
                         // TODO maybe this should set the current user without modifying $_SESSION?
                         $return = $this->refreshSessionUser($user);
                     } else {
                         \Idno\Core\Idno::site()->logging()->debug("API auth failed signature validation for user: " . $user->getName());
-                        \Idno\Core\Idno::site()->logging()->debug("Expected signature formed over base64_encode(hash_hmac('sha256', '{$_SERVER['REQUEST_URI']}', \$key, true)) = '$compare_hmac', but got '$hmac'. ");
-                        \Idno\Core\Idno::site()->logging()->debug("Please read http://docs.withknown.com/en/latest/developers/plugins/api/ for further details.");
+                        \Idno\Core\Idno::site()->logging()->debug("Please read http://docs.idno.co/en/latest/developers/plugins/api/ for further details.");
                     }
                 } else {
-                    \Idno\Core\Idno::site()->logging()->debug("API User given in X_KNOWN_USERNAME ('{$_SERVER['HTTP_X_KNOWN_USERNAME']}') could not be found.");
+                    \Idno\Core\Idno::site()->logging()->debug("API User given in X_IDNO_USERNAME ('{$apiUsername}') could not be found.");
                 }
             }
 
@@ -573,7 +662,7 @@ namespace Idno\Core {
 
         function logUserOn(\Idno\Entities\User $user)
         {
-            if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email)) {
+            if ($user->isBanned() || $user->isClosed() || \Idno\Core\Idno::site()->config()->emailIsBlocked($user->email)) {
                 $this->logUserOff();
 
                 return false;
@@ -608,7 +697,7 @@ namespace Idno\Core {
         {
             if ($user = User::getByUUID($user->getUUID(), false)) {
 
-                if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email)) {
+                if ($user->isBanned() || $user->isClosed() || \Idno\Core\Idno::site()->config()->emailIsBlocked($user->email)) {
                     $this->logUserOff();
 
                     return false;
@@ -630,7 +719,7 @@ namespace Idno\Core {
         {
             if (!$this->currentUser() && !empty($_SESSION['user_uuid'])) {
                 if ($this->user = User::getByUUID($_SESSION['user_uuid'])) {
-                    if (\Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email)) {
+                    if ($this->user->isBanned() || $this->user->isClosed() || \Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email)) {
                         $this->logUserOff();
                     }
                 }

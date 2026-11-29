@@ -28,7 +28,7 @@ namespace IdnoPlugins\Event\Pages\RSVP {
             ))->draw('entity/RSVP/edit');
 
             if (empty($object)) {
-                $title = \Idno\Core\Idno::site()->language()->_('Write an RSVP');
+                $title = \Idno\Core\Idno::site()->language()->_('New RSVP');
             } else {
                 $title = \Idno\Core\Idno::site()->language()->_('Edit RSVP');
             }
@@ -51,6 +51,9 @@ namespace IdnoPlugins\Event\Pages\RSVP {
             if (empty($object)) {
                 $object = new \IdnoPlugins\Event\RSVP();
             }
+
+            // Before any of the request is read into a post that exists
+            $this->editGatekeeper($object);
 
             if ($object->saveDataFromInput()) {
                 $this->forward($object->getDisplayURL());

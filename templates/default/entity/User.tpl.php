@@ -23,7 +23,7 @@ if (empty($vars['user']) && !empty($vars['object'])) {
                 <p>
                     <a href="<?php echo $vars['user']->getDisplayURL() ?>" class="u-url icon-container"><img class="u-photo"
                                                                                                src="<?php echo $vars['user']->getIcon() ?>"
-                                                                                               alt="<?php echo htmlspecialchars($vars['user']->getTitle()) ?>" ?>"/></a>
+                                                                                               alt="<?php echo htmlspecialchars($vars['user']->getTitle()) ?>" /></a>
                 </p>
 
                         <?php
@@ -47,6 +47,7 @@ if (empty($vars['user']) && !empty($vars['object'])) {
                         <h1 class="p-profile">
                             <a href="<?php echo $vars['user']->getDisplayURL() ?>"
                                class="u-url p-name fn"><?php echo htmlentities(strip_tags($vars['user']->getTitle()), ENT_QUOTES, 'UTF-8') ?></a>
+                            <?php echo $this->draw('entity/User/menu') ?>
                         </h1>
                     </div>
                 </div>
@@ -67,6 +68,8 @@ if (empty($vars['user']) && !empty($vars['object'])) {
                         ?></div>
 
                         <?php echo $this->draw('entity/User/profile/fields') ?>
+                        <?php /* Buttons that plugins add to a profile, drawn with the member in $vars['user'] */ ?>
+                        <?php echo $this->__(['user' => $vars['user']])->draw('entity/User/profile/actions') ?>
                     </div>
                 </div>
             </div>

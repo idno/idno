@@ -31,7 +31,7 @@ namespace IdnoPlugins\Checkin\Pages {
             if (empty($object)) {
                 $title = \Idno\Core\Idno::site()->language()->_('Where are you?');
             } else {
-                $title = \Idno\Core\Idno::site()->language()->_('Edit checkin');
+                $title = \Idno\Core\Idno::site()->language()->_('Edit check-in');
             }
 
             if (!empty($this->xhr)) {
@@ -53,9 +53,17 @@ namespace IdnoPlugins\Checkin\Pages {
                 $object = new \IdnoPlugins\Checkin\Checkin();
             }
 
+            // Before any of the request is read into a post that exists
+            $this->editGatekeeper($object);
+
             if ($object->saveDataFromInput()) {
-                $forward = $this->getInput('forward-to', $object->getDisplayURL());
-                $this->forward($forward);
+                if ($object->getPublishStatus() === 'draft') {
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your draft has been saved.'));
+                    $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');
+                } else {
+                    $forward = $this->forwardToTarget($object->getDisplayURL());
+                    $this->forward($forward);
+                }
             }
 
         }

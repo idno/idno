@@ -29,7 +29,8 @@ namespace Idno\Core\Templating {
          */
         function getDataForObjectType($objectType)
         {
-            if (!empty($this->object_data[$objectType])) { return $this->object_data[$objectType];
+            if (!empty($this->object_data[$objectType])) {
+                return $this->object_data[$objectType];
             }
             return [];
         }
@@ -44,7 +45,7 @@ namespace Idno\Core\Templating {
         {
             $attributes = [];
             if ($data = $this->getDataForObjectType($objectType)) {
-                foreach($data as $label => $value) {
+                foreach ($data as $label => $value) {
                     $attributes[] = 'data-' . $label . '="'.addslashes($value).'"';
                 }
             }
@@ -52,10 +53,10 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Get the modified time of a Known file.
+         * Get the modified time of an Idno file.
          * Primarily used by cache busting, this method returns when a file was last modified.
          *
-         * @param string $file The file path, relative to the Known path.
+         * @param type $file The file, relative to the known path.
          */
         public function getModifiedTS($file)
         {

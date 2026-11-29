@@ -6,7 +6,7 @@ namespace Tests {
      * @TODO This isn't a unit test and I'm not sure we need this file.
      */
 
-    class EnvironmentTest extends KnownTestCase
+    class EnvironmentTest extends IdnoTestCase
     {
 
         /**
@@ -28,7 +28,7 @@ namespace Tests {
                      //'curl','date','dom','gd','json','libxml','mbstring','pdo','pdo_mysql','reflection','session','simplexml', 'openssl'
                      \Idno\Core\Installer::requiredModules()
                       as $extension) {
-                echo "$extension " .var_export(extension_loaded($extension), true). "\n";
+                echo "$extension " . (extension_loaded($extension) ? 'true' : 'false') . "\n";
                 $this->assertTrue(extension_loaded($extension));
             }
 
@@ -39,7 +39,7 @@ namespace Tests {
         /**
          * Assert that the configuration has been loaded correctly
          */
-        function testKnownConfig()
+        function testIdnoConfig()
         {
             $this->assertFalse(\Idno\Core\Idno::site()->config()->isDefaultConfig());
         }

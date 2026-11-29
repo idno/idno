@@ -39,7 +39,7 @@ namespace IdnoPlugins\Event\Pages {
             $body = $t->__(['body' => $edit_body])->draw('entity/editwrapper');
 
             if (empty($object)) {
-                $title = \Idno\Core\Idno::site()->language()->_('Write an event');
+                $title = \Idno\Core\Idno::site()->language()->_('New event');
             } else {
                 $title = \Idno\Core\Idno::site()->language()->_('Edit event');
             }
@@ -63,10 +63,18 @@ namespace IdnoPlugins\Event\Pages {
                 $object = new \IdnoPlugins\Event\Event();
             }
 
+            // Before any of the request is read into a post that exists
+            $this->editGatekeeper($object);
+
             if ($object->saveDataFromInput()) {
                 (new \Idno\Core\Autosave())->clearContext('event');
-                $forward = $this->getInput('forward-to', $object->getDisplayURL());
-                $this->forward($forward);
+                if ($object->getPublishStatus() === 'draft') {
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your draft has been saved.'));
+                    $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');
+                } else {
+                    $forward = $this->forwardToTarget($object->getDisplayURL());
+                    $this->forward($forward);
+                }
             }
 
         }

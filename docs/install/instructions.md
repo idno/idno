@@ -1,140 +1,153 @@
-# Installation Instructions
+# Installing Idno
+
+This page takes you from an empty server to a working Idno site with you as its administrator.
+
+If you want to work on Idno's code rather than run a site, see [Setting up for development](../developers/setup.md) instead.
 
 ## Before you begin
 
-If you’re running Known in production, we highly recommend that you download the installation package from [withknown.com](https://withknown.com).
+You need:
 
-To begin with, make sure your server satisfies the [System requirements](requirements.md).
+- A server that meets the [system requirements](requirements.md): a web server, PHP 8.3 or later with a few extensions, and MySQL.
+- [Composer](https://getcomposer.org/), PHP's package manager, to fetch the libraries Idno uses.
+- An empty MySQL database, and a database user that can create and change tables in it. The installer does not create the database for you.
+- A domain or subdomain for the site. Idno can also live in a subfolder of a site, such as `example.com/blog/`.
 
-Some of the technologies involved are a little bit new, so you may have to ask for your web host to install them specially. We want to help you pick a great host that works well with Known, so we'll be creating a list of the ones that will just work, out of the box.
+## 1. Get the code
 
-## Upload Known files
+Idno's code lives in its [GitHub repository](https://github.com/idno/idno). Clone it into the folder your web server will serve, then fetch its libraries:
 
-Known releases stable installation packages from [withknown.com](https://withknown.com) in both .zip and .tar.gz formats. If you are using Known for any purpose other than development, this is the recommended source for Known installations.
+```bash
+git clone https://github.com/idno/idno.git /var/www/idno
+cd /var/www/idno
+composer install
+```
 
-You can place the platform on your web host by:
+`composer install` creates the `vendor/` folder. Without it, every page says the installation is incomplete.
 
-+ Downloading the latest package from [the Known homepage](https://withknown.com/). This is by far the easiest option. If you’ve uploaded the files inside the archive to your web host, you can skip to the configuration section of these documents, below.
-* If you have more control over your server, you can also use Git to clone the code from [our repository](https://github.com/idno/known). Git is a technical source code management system that is out of scope for this guide, so if in doubt, use point one.
+The web server's user (often `www-data`) needs to be able to read every file. It also needs to write to the `configuration/` folder while you install, so that the installer can save the configuration file there. If it can't, the installer shows you what to save by hand.
 
-!!! note "Note"
-    Known's dependencies are now retrieved by ```composer``` when downloading the project directly from GitHub. If you've installed Known from the git repo, you will need to run ```composer install``` from your Known directory.
+## 2. Set up the web server
 
-### Alternative Packages
+Point your web server's document root at the folder you cloned into. Idno sends every address to `index.php`, so the web server must pass on addresses it has no file for:
 
-If you want to run the (almost) latest and greatest code, but aren't able to track github, you may opt to use one of the [unofficial Known installation packages](https://www.marcus-povey.co.uk/known/). These packages are built from github, and often contain newer features than in the official release.
+- **Apache**: turn on `mod_rewrite` and allow `.htaccess` files (`AllowOverride All`). The installer copies the sample `.htaccess` into place if there is none. On Apache 2.4, see the note in [System requirements](requirements.md#apache).
+- **nginx**: start from the sample configuration in `warmup/webserver-configs/nginx.conf`. It sends addresses to `index.php` and closes `configuration/`, `Uploads/` and other files visitors should never see.
 
-## Configure Known
+Serve the site over HTTPS. Idno works over plain HTTP, but its diagnostics page warns about it, and other sites on the IndieWeb and the Fediverse expect HTTPS.
 
-### Use the automatic installer
+## 3. Create the database
 
-If you’re using a MySQL back-end, you can get started by pointing your browser at your Known site address. If you want to use MongoDB (or another database backend), you’ll need to create the configuration file manually, as described below, or use the CLI installer.
+Create a database and a user for Idno. In the MySQL shell, for example:
 
-### Use environment variables
+```sql
+CREATE DATABASE idno CHARACTER SET utf8mb4;
+CREATE USER 'idno'@'localhost' IDENTIFIED BY 'a long password';
+GRANT ALL PRIVILEGES ON idno.* TO 'idno'@'localhost';
+```
 
-If you’re using Docker or other virtualized server environments, you will need to create a config.ini file at the root of your installation. However, all configuration items can be stored in environment variables starting with KNOWN_. For example, the following environment variables will allow you to set the database:
+Leave the database empty. The installer creates the tables.
 
-    KNOWN_DATABASE = "MySQL"
-    KNOWN_DBNAME = "KnownDBName"
-    KNOWN_DBUSER = "KnownDBUser"
-    KNOWN_DBPASS = "KnownDBPassword"
-    KNOWN_DBHOST = "your.database.server"
+## 4. Run the web installer
 
-### If you’re using MySQL
+Open your site's address in a browser. While there is no configuration file, every address sends you to the installer at `/warmup/`.
 
-Currently, MySQL users need to create a file called ```config.ini``` in you ```/configuration/``` directory. This should contain the following information:
+1. **Requirements.** The installer checks your PHP version, address rewriting and the PHP extensions Idno needs, and tells you if anything is missing.
+2. **Settings.** Fill in:
+    - **The site's name.** You can change it later.
+    - **The database**: its name, the user, the password and the server. Type the server as a name or address (`localhost`, `db.example.com`). If MySQL listens on another port, add it after a colon (`db.example.com:3307`) or type it in the port field. Leave the port empty for 3306. A socket path is not accepted: `localhost` uses the server's default socket.
+    - **The upload folder**: where photos and other files are kept. The installer suggests the `Uploads` folder inside the installation, which the sample web server configurations close to visitors. Any other folder must be outside the installation, so that visitors can't download files directly. The installer creates the folder if it can, and checks that it can save a file in it.
+3. **Install.** The installer connects to the database, creates the tables, and saves the configuration file as `configuration/config.ini`. If anything is wrong, it says what beside the field and doesn't save a configuration file. It never replaces a configuration file that is already there.
 
-    database = "MySQL"
-    dbname = "Your MySQL database name"
-    dbhost = "Your MySQL database host (eg 'localhost')"
-    dbuser = "Your database username"
-    dbpass = "Your database password"
+If the web server can't write to `configuration/`, the installer shows you the contents of the file and where to save it. Save it, make sure the web server's user can read it, and continue.
 
-If you need to use a non-standard database port, you can also select this:
+If the database already holds a whole Idno site (one you are moving, for example), the installer keeps its tables as they are. Empty tables left by an earlier attempt are replaced. A table with one of Idno's names that has data in it, but isn't part of a whole site, stops the installation: the installer never deletes data.
 
-    dbport = "Your database port"
+## 5. Make your account
 
-Additionally, you will need to create the database referred to in this configuration file, and ensure that it can be connected to using the user credentials you supply. For now, you will need to load the SQL schema stored in `/warmup/schemas/mysql/mysql.sql`.
+Once the configuration file is saved, the installer sends you to make the first account. **The first account on a site is its administrator.** When you make it, Idno also:
 
-### If you’re using Postgres
+- gives the site the name you typed in the installer,
+- turns off open registration, so that nobody else can make an account until you allow it,
+- uses your email address as the address the site sends mail from.
 
-Postgres users follow the MySQL instructions above, but set your database engine as follows:
+Until that first account exists, anybody who reaches the site can make it. Finish the installation and make your account straight away.
 
-    database = "Postgres"
+## 6. After installing
 
-### If you're using SQLite
+Your site works now. A few things are worth doing next:
 
-As with MySQL, currently SQLite users need to create a ```config.ini``` in the root of their installation. This should contain the following information:
+- **Set up email**, so that password resets and invitations reach people. See [Email](../admin/email.md).
+- **Start the background worker**, especially if you'll use ActivityPub to connect with the Fediverse. See [Running background services](advanced.md).
+- **Look through the administration pages** at `/admin/`: the site's name and description, who may register, plugins and themes. See [Administering a site](../admin/index.md).
+- **Back up** the database and the upload folder regularly.
 
-    database = "Sqlite3"
-    dbname = "/path/to/sqlite.db"
+## Installing without the web installer
 
-Assuming that you've got sqlite support built into PHP (this is usually provided by a module called php5-sqlite), and the location you select in dbname is writable, Known will automatically set up your database.
+You can also write the configuration yourself. This is how you set up MongoDB, or a server where you'd rather not run the installer in a browser. The [command line installer](cliinstaller.md) does the same checks as the web installer and is often easier.
 
-### Set the filesystem
+### MySQL
 
-If you’re using MongoDB, you don’t have to do anything, and all uploaded files will be stored in MongoDB itself. However, you can also store files on your server’s local hard drive. Additionally, plugins can provide alternative filesystems like Amazon S3.
+1. Create the database and user (step 3 above).
+2. Load the schema:
 
-#### Store files on your server’s hard drive
+        mysql -u idno -p idno < warmup/schemas/mysql/mysql.sql
 
-Create a directory where file uploads will be stored. This must be outside of your document root. Set permissions such that the web server can read and write to it. chmod 777 will work, but is insecure and not recommended.
+3. Create `configuration/config.ini`:
 
-Make a note of that full path. For example, `/Users/ben/Sites/withknown.com/data/`.
+        database = "MySQL"
+        dbname = "idno"
+        dbuser = "idno"
+        dbpass = "a long password"
+        dbhost = "localhost"
+        filesystem = "local"
+        uploadpath = "/var/www/idno/Uploads/"
 
-Then, add the following to your config.ini file:
+    Add `dbport = "3307"` if MySQL isn't on port 3306. The upload folder must exist, and the web server's user must be able to write to it.
 
-    filesystem = "local"
-    uploadpath = "/Users/ben/Sites/withknown.com/data/"
+4. Open the site and make your account (step 5 above).
 
-Of course, replace the path with the path to your data folder.
+Later changes to the database tables are applied automatically the first time Idno connects after an upgrade.
 
-If you're using MySQL or SQLite, you must specify an upload directory if you want to store files, images or profile pictures.
+### MongoDB
 
-### If you’re using MongoDB
+MongoDB support is deprecated: use MySQL for a new site if you can. MongoDB needs the PHP `mongodb` extension and the `mongodb/mongodb` library, which isn't installed by default:
 
-** MongoDB support is deprecated, we recommend using one of the other DB Backends (MySQL is recommended) **
+```bash
+composer require mongodb/mongodb
+```
 
-If your MongoDB installation accepts connections from localhost, and you’re happy for your Known MongoDB database to be called Known, you can simply create a file called ```config.ini``` in the root of your installation containing:
+If MongoDB accepts connections from this machine without a password, this is all `configuration/config.ini` needs:
 
-    database = "MongoDB"
+```ini
+database = "MongoDB"
+```
 
-If you’d like to use an alternative [MongoDB connection string](http://docs.mongodb.org/manual/reference/connection-string/), you can add that to ```config.ini``` like this:
+The database is called `idno` unless you set `dbname`, and Idno connects to `mongodb://localhost:27017` unless you set a [connection string](https://www.mongodb.com/docs/manual/reference/connection-string/) in `dbstring`. If MongoDB requires you to sign in, add the user, the password and the database the user is defined in:
 
-    dbstring  = "Your MongoDB connection string"
-    dbname    = "Your preferred Known database name (default=known)"
+```ini
+dbuser = "idnouser"
+dbpass = "a long password"
+dbauthsrc = "admin"
+```
 
-You can also include a subset of these items, for example to just change the database name.
+The user needs the `readWrite` role on Idno's database. In the MongoDB shell:
 
-By default, MongoDB will accept unauthenticated connections from localhost. If you've locked down your MongoDB to require authentication, you can set a username, password, and [authentication source](https://docs.mongodb.org/manual/core/security-users/#user-authentication-database):
+```
+use admin
+db.createUser({user: "idnouser", pwd: "a long password", roles: [{role: "readWrite", db: "idno"}]})
+```
 
-    dbuser    = "Your MongoDB user"
-    dbpass    = "Your MongoDB user's password"
-    dbauthsrc = "The database where this user is defined"
+With no `filesystem` setting, uploaded files are kept in MongoDB itself. To keep them on disk instead, add `filesystem = "local"` and an `uploadpath`.
 
-When using authentication, your MongoDB user will need to be granted the ["readWrite"](https://docs.mongodb.org/manual/reference/built-in-roles/#readWrite) role on both the Known database and a database called `idnosession` where session information is stored. For example to create a user called "knownuser" in the "admin" database, you might run these commands on the Mongo command line:
+### Settings from the environment
 
-    use admin
-    db.createUser({user:"knownuser", pwd:"p@ssword", roles: [
-      {role: "readWrite", db: "known"},
-      {role: "readWrite", db: "idnosession"}
-    ]})
+Every setting can also come from an environment variable, such as `IDNO_DBPASS` for `dbpass`. This is handy in containers, and keeps passwords out of files. See [Configuration reference](config.md#environment-variables).
 
-#### Upgrading from old mongo driver
+## Where next
 
-If you're upgrading from an older release (0.9.2 and below) you will need to install the new [PHP mongodb driver](https://secure.php.net/manual/en/set.mongodb.php).
-
-### Load Known
-
-Launch Known in a web browser.
-
-For now, the first user to register will be the site administrator. Later, the installation script will take care of this for you.
-
-Register and log in.
-
-### Administer Known
-
-Once you’ve registered and logged in, click “Administration” in the menu bar. This will allow you to set some site configuration items, including the site name. You will also be able to enable some plugins from this screen. If you’re using Known as a blog or a closed community, you will probably also want to turn open registration off from here.
-
-## Command Line Installation
-
-A command line installer is available, which is useful for installing Known over slow connections or in a scripted environment. Details can be found [here](cliinstaller.md).
+- [Configuration reference](config.md)
+- [Running background services](advanced.md)
+- [Logs and diagnostics](debugging.md)
+- [Upgrading Idno](upgrade.md)
+- [Administering a site](../admin/index.md)

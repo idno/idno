@@ -6,7 +6,7 @@ namespace Tests\Data {
     /**
      * Test the acls
      */
-    class AccessGroupTest extends \Tests\KnownTestCase
+    class AccessGroupTest extends \Tests\IdnoTestCase
     {
 
         static $acl;
@@ -32,7 +32,7 @@ namespace Tests\Data {
                 // Create user B
                 $user = new \Idno\Entities\User();
                 $user->handle = 'testuserb';
-                $user->email = 'hello@withknown.com';
+                $user->email = 'hello@idno.co';
                 $user->setPassword(md5(rand())); // Set password to something random to mitigate security holes if cleanup fails
                 $user->setTitle('Test User B');
 
@@ -66,7 +66,6 @@ namespace Tests\Data {
             // Check that A can
             $b = $this->swapUser($a);
             $tmp = \Idno\Entities\GenericDataItem::getByUUID($obj->getUUID());
-            var_export($tmp);
             $this->assertNotEmpty($tmp, 'User B should be able to access an object with an access group they are a part of.');
 
             // Check Admin can always read
@@ -106,7 +105,6 @@ namespace Tests\Data {
             // Check that A can
             $b = $this->swapUser($a);
             $tmp = \Idno\Entities\GenericDataItem::getByUUID($obj->getUUID());
-            var_export($tmp);
             $this->assertNotEmpty($tmp, 'User A should be able to access the specified object because they have access.');
 
             // Check Admin can always read
@@ -123,7 +121,7 @@ namespace Tests\Data {
         }
 
         /**
-         * Ensure duplicate slugs aren't possible with ACLed entities, see https://github.com/idno/Known/issues/1864
+         * Ensure duplicate slugs aren't possible with ACLed entities, see https://github.com/idno/idno/issues/1864
          */
         public function testSlugGeneration()
         {

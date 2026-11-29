@@ -16,14 +16,21 @@ namespace Idno\Core {
     class Logging extends Component implements LoggerInterface
     {
 
-        public $loglevel_filter = 4;
+        /** Log level constants */
+        const LEVEL_OFF     = 0;
+        const LEVEL_ERROR   = 1;
+        const LEVEL_WARNING = 2;
+        const LEVEL_INFO    = 3;
+        const LEVEL_DEBUG   = 4;
+
+        public $loglevel_filter = self::LEVEL_DEBUG;
         private $identifier;
 
         /**
          * Create a basic logger to log to the PHP log.
          *
-         * @param int $loglevel_filter Log levels to show 0 - off, 1 - errors, 2 - errors & warnings, 3 - errors, warnings and info, 4 - 3 + debug
-         * @param string $identifier      Identify this site in the log (defaults to current domain)
+         * @param type $loglevel_filter Log levels to show 0 - off, 1 - errors, 2 - errors & warnings, 3 - errors, warnings and info, 4 - 3 + debug
+         * @param type $identifier      Identify this site in the log (defaults to current domain)
          */
         public function __construct($loglevel_filter = 0, $identifier = null)
         {
@@ -74,7 +81,6 @@ namespace Idno\Core {
                         case E_NOTICE:
                         case E_DEPRECATED:
                         case E_USER_DEPRECATED:
-                        case E_STRICT:
                         case E_USER_NOTICE:
                             $this->notice($message);
                             break;
@@ -84,8 +90,6 @@ namespace Idno\Core {
                             break;
                     }
 
-                    /* Don't execute PHP internal error handler */
-                    //return true;
                 }
             );
         }
@@ -109,15 +113,18 @@ namespace Idno\Core {
         private function passesFilter($level)
         {
             switch ($level) {
-                case LogLevel::EMERGENCY: case LogLevel::ALERT:
-                    case LogLevel::CRITICAL: case LogLevel::ERROR:
-                    return $this->loglevel_filter >= LOGLEVEL_ERROR;
+                case LogLevel::EMERGENCY:
+                case LogLevel::ALERT:
+                case LogLevel::CRITICAL:
+                case LogLevel::ERROR:
+                    return $this->loglevel_filter >= self::LEVEL_ERROR;
                 case LogLevel::WARNING:
-                    return $this->loglevel_filter >= LOGLEVEL_WARNING;
-                case LogLevel::NOTICE: case LogLevel::INFO:
-                    return $this->loglevel_filter >= LOGLEVEL_INFO;
+                    return $this->loglevel_filter >= self::LEVEL_WARNING;
+                case LogLevel::NOTICE:
+                case LogLevel::INFO:
+                    return $this->loglevel_filter >= self::LEVEL_INFO;
                 case LogLevel::DEBUG:
-                    return $this->loglevel_filter >= LOGLEVEL_DEBUG;
+                    return $this->loglevel_filter >= self::LEVEL_DEBUG;
             }
             return false;
         }
@@ -129,24 +136,18 @@ namespace Idno\Core {
          * @param $message
          * @param array  $context
          */
-        public function log($level,$message = LOGLEVEL_INFO, array $context = array()): void
+        public function log($level, $message = '', array $context = array()): void
         {
-            // backward compatibility
+            // backward compatibility: log($message, $numericLevel) calling convention
             if (is_string($level) && is_int($message)) {
-                // TODO in a future version, warn that this
-                // calling style is deprecated and will eventually
-                // go away.
                 $temp = $level;
-                if ($message === LOGLEVEL_ERROR) {
+                if ($message === self::LEVEL_ERROR) {
                     $level = LogLevel::ERROR;
-                }
-                if ($message === LOGLEVEL_WARNING) {
+                } elseif ($message === self::LEVEL_WARNING) {
                     $level = LogLevel::WARNING;
-                }
-                if ($message === LOGLEVEL_INFO) {
+                } elseif ($message === self::LEVEL_INFO) {
                     $level = LogLevel::INFO;
-                }
-                if ($message === LOGLEVEL_DEBUG) {
+                } elseif ($message === self::LEVEL_DEBUG) {
                     $level = LogLevel::DEBUG;
                 }
                 $message = $temp;
@@ -163,7 +164,7 @@ namespace Idno\Core {
                 // Construct log message
                 // Trace for debug (when filtering is set to debug, always add a trace)
                 $trace = "";
-                if ($this->loglevel_filter == LOGLEVEL_DEBUG) {
+                if ($this->loglevel_filter == self::LEVEL_DEBUG) {
                     $backtrace = @debug_backtrace(false, 3);
                     foreach (array_reverse($backtrace) as $frame) {
                         if (isset($frame['class']) && isset($frame['file']) && isset($frame['line']) /*&& $frame['class'] !== 'Idno\Core\Logging'*/) {
@@ -176,7 +177,7 @@ namespace Idno\Core {
                 if ($context) {
                     // borrowed from Monolog's LineFormatter
                     if (is_bool($context)) {
-                        $context = var_export($context, true);
+                        $context = $context ? 'true' : 'false';
                     } else if (is_scalar($context)) {
                         $context = (string) $context;
                     } else {
@@ -188,7 +189,7 @@ namespace Idno\Core {
                 $lines = 0;
                 $message = explode("\n", $message);
                 foreach ($message as $log) {
-                    $logline = "Known ({$this->identifier}): $level - " . rtrim($log);
+                    $logline = "Idno ({$this->identifier}): $level - " . rtrim($log);
 
                     if ($lines == count($message)-1) {
                         $logline.=$trace;
@@ -320,8 +321,8 @@ namespace Idno\Core {
         /**
          * (attempt) to send, if configured, a message when a fatal error occurs, or an exception is caught.
          *
-         * @param string $message
-         * @param string $title
+         * @param type $message
+         * @param type $title
          */
         public static function oopsAlert($message, $title = "")
         {
@@ -331,16 +332,16 @@ namespace Idno\Core {
             if (!empty($config) && !empty($config->oops_notify)) {
 
                 $notify = $config->oops_notify;
-                if (!is_array($notify)) { $notify = [$notify];
+                if (!is_array($notify)) {
+                    $notify = [$notify];
                 }
-
-                $title = $config->host . ": $title";
 
                 foreach ($notify as $emailaddress) {
                     if (!empty($emailaddress) && filter_var($emailaddress, FILTER_VALIDATE_EMAIL)) {
 
                         $vars = [
-                            'site' => $config->getDisplayURL(),
+                            'site' => $config->getURL(),
+                            'title' => $title,
                             'message' => $message,
                             'user' => 'UNKNOWN',
 
@@ -359,19 +360,16 @@ namespace Idno\Core {
                         }
 
                         if (!empty($_SERVER['QUERY_STRING'])) {
-                            $vars['qs'] = $_SERVER['QUERY_STRING'];
+                            $vars['qs'] = QueryRedactor::query($_SERVER['QUERY_STRING']);
                         }
 
                         if (!empty($_SERVER['HTTP_REFERER'])) {
-                            $vars['referrer'] = $_SERVER['HTTP_REFERER'];
+                            $vars['referrer'] = QueryRedactor::uri($_SERVER['HTTP_REFERER']);
                         }
 
                         $email = new Email();
-                        if (!empty($title)) {
-                            $email->setSubject($title);
-                        }
-                        $email->setHTMLBodyFromTemplate('admin/oops', $vars);
-                        $email->setTextBodyFromTemplate('admin/oops', $vars);
+                        // The template writes the subject: the site's host name and the kind of error
+                        $email->setBodyFromTemplate('admin/oops', $vars);
                         $email->addTo($emailaddress);
                         $email->send();
 
@@ -382,9 +380,10 @@ namespace Idno\Core {
 
     }
 
-    define('LOGLEVEL_OFF', 0);
-    define('LOGLEVEL_ERROR', 1);
-    define('LOGLEVEL_WARNING', 2);
-    define('LOGLEVEL_INFO', 3);
-    define('LOGLEVEL_DEBUG', 4);
+    // @deprecated Use Logging::LEVEL_* class constants instead. Kept for backward compatibility.
+    define('LOGLEVEL_OFF', Logging::LEVEL_OFF);
+    define('LOGLEVEL_ERROR', Logging::LEVEL_ERROR);
+    define('LOGLEVEL_WARNING', Logging::LEVEL_WARNING);
+    define('LOGLEVEL_INFO', Logging::LEVEL_INFO);
+    define('LOGLEVEL_DEBUG', Logging::LEVEL_DEBUG);
 }

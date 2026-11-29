@@ -8,8 +8,8 @@ namespace Idno\Core\Templating {
         /**
          * Document a form control and make it easily discoverable by the API.
          *
-         * @param string $name   Name of the control
-         * @param array $values Array of form value. Common are 'type', 'description', 'id'
+         * @param type $name   Name of the control
+         * @param type $values Array of form value. Common are 'type', 'description', 'id'
          */
         function documentFormControl($name, $values = [])
         {
@@ -86,9 +86,11 @@ namespace Idno\Core\Templating {
                 $vars['title_className'] = ' class="p-name"';
             }
 
-            if (empty($vars['title'])) { $vars['title'] = '';
+            if (empty($vars['title'])) {
+                $vars['title'] = '';
             }
-            if (empty($vars['body'])) { $vars['body'] = '';
+            if (empty($vars['body'])) {
+                $vars['body'] = '';
             }
 
             return $this->__($vars);

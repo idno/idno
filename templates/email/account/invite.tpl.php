@@ -1,23 +1,65 @@
-<div style="font-weight: bold; font-size: 30px; line-height: 32px; color: #333" align="center">
-    <?php \Idno\Core\Idno::site()->language()->_('Join us!') ?>
-</div><br>
-<hr/>
-<br>
-<?php echo \Idno\Core\Idno::site()->language()->_('Hi there! Your friend <strong>%s</strong> has invited you to join <%s>', [$vars['inviter'], 'a href="' . \Idno\Core\Idno::site()->config()->getDisplayURL() . '" style="color: #73b2e3; text-decoration: none;">' . \Idno\Core\Idno::site()->config()->title . '</a']) ?>.
-<br><br>
-<?php echo \Idno\Core\Idno::site()->language()->_('You can use this space to publish your stories, share things that interest you, and discuss things that matter.') ?>
-<br><br>
-<?php echo \Idno\Core\Idno::site()->language()->_('Get started with <strong>%s</strong> by setting up your account', [\Idno\Core\Idno::site()->config()->title]) ?>.
-<br><br>
-<div align="center">
-<a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>account/register/?email=<?php echo urlencode($vars['email'])?>&code=<?php echo urlencode($vars['code'])?>" style="background-color:#73B2E3;border:1px solid #73B2E3;border-radius:4px;color:#ffffff;display:inline-block;font-family:sans-serif;font-size:17px;font-weight:normal;line-height:40px;text-align:center;text-decoration:none;width:200px;-webkit-text-size-adjust:none;mso-hide:all;"><?php echo \Idno\Core\Idno::site()->language()->_('Sign up now') ?></a>
-</div>
-<br>
-<?php echo \Idno\Core\Idno::site()->language()->_(
-    'If you have any questions at all, please don\'t hesitate to contact us by sending an email to %s',
-    [
-    '<a href="mailto:' . \Idno\Core\Idno::site()->config()->from_email . '" style="color: #73b2e3; text-decoration: none;">' . \Idno\Core\Idno::site()->config()->from_email . '</a>'
-    ]
-) ?>.
+<?php
 
-<br><br>
+    /*
+     * The invitation mail: 'link' (made by Invitation::getLink()), 'email', 'inviter',
+     * 'is_admin', 'expires'. Written with the parts of templates/email/parts, which escape
+     * everything a person typed (the inviter's name, the site's name and description) and
+     * draw the mail as HTML and as text (Email::setBodyFromTemplate()).
+     */
+
+    use Idno\Core\Email;
+
+    $lang = \Idno\Core\Idno::site()->language();
+    $site = Email::siteName();
+    $inviter = Email::oneLine($vars['inviter'] ?? '');
+    $admin = !empty($vars['is_admin']);
+    $until = date('j F Y', (int) $vars['expires']);
+    // What the site says it is, unless that is still the text every new site starts with
+    $description = Email::oneLine(\Idno\Core\Idno::site()->config()->description);
+if ($description === 'A social website powered by Idno') {
+    $description = '';
+}
+
+    Email::describe(
+        [
+        'subject' => $lang->_("You've been invited to join %s", [$site]),
+        'preheader' => $inviter !== ''
+            ? $lang->_('%s invited you. The invitation works until %s.', [$inviter, $until])
+            : $lang->_('Create your account. The invitation works until %s.', [$until]),
+        'reason' => $inviter !== ''
+            ? $lang->_('You got this email because %s invited this address to join %s.', [$inviter, $site])
+            : $lang->_('You got this email because an administrator invited this address to join %s.', [$site]),
+        ]
+    );
+
+    echo Email::part($t, 'heading', ['text' => $lang->_("You're invited to join %s", [$site])]);
+
+    if ($inviter !== '') {
+        echo Email::part(
+            $t, 'paragraph', $admin
+            ? ['format' => $lang->get('%s has invited you to join %s as an administrator.'), 'values' => [$inviter, $site]]
+            : ['format' => $lang->get('%s has invited you to join %s.'), 'values' => [$inviter, $site]]
+        );
+    } else {
+        echo Email::part(
+            $t, 'paragraph', $admin
+            ? ['format' => $lang->get('You have been invited to join %s as an administrator.'), 'values' => [$site]]
+            : ['format' => $lang->get('You have been invited to join %s.'), 'values' => [$site]]
+        );
+    }
+    if ($description !== '') {
+        echo Email::part($t, 'quote', ['text' => $description]);
+    }
+    if ($admin) {
+        echo Email::part($t, 'paragraph', ['text' => $lang->_("As an administrator you will be able to change the site's settings, manage its members and invite others.")]);
+    }
+    echo Email::part($t, 'paragraph', ['text' => $lang->_('To accept, create your account:')]);
+    echo Email::part($t, 'button', ['label' => $lang->_('Create your account'), 'url' => (string) $vars['link']]);
+    echo Email::part(
+        $t, 'rows', ['rows' => [
+        $lang->_('Invitation for') => (string) $vars['email'],
+        $lang->_('Role') => $admin ? $lang->_('Administrator') : $lang->_('Member'),
+        $lang->_('Works until') => $until,
+        ]]
+    );
+    echo Email::part($t, 'paragraph', ['muted' => true, 'text' => $lang->_('This invitation is for %s only and works until %s.', [Email::oneLine($vars['email']), $until]) . ' ' . $lang->_("If you weren't expecting it, you can ignore this email.")]);

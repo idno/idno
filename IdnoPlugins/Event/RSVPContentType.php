@@ -10,6 +10,11 @@ namespace IdnoPlugins\Event {
         public $logo = '<i class="icon-calendar"></i>';
         public $indieWebContentType = array('rsvp');
 
+        function getIconName()
+        {
+            return 'calendar-check';
+        }
+
     }
 
 }

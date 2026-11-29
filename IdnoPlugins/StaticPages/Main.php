@@ -36,7 +36,7 @@ namespace IdnoPlugins\StaticPages {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/reorder/?', 'IdnoPlugins\StaticPages\Pages\Admin\ReorderCategory');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/reorder/page/?', 'IdnoPlugins\StaticPages\Pages\Admin\ReorderPage');
 
-            \Idno\Core\Idno::site()->routes()->addRoute('/pages/([A-Za-z0-9\-\_\%]+)/?', 'IdnoPlugins\StaticPages\Pages\View');
+            \Idno\Core\Idno::site()->routes()->addRoute('/pages/([^/.]+)/?', 'IdnoPlugins\StaticPages\Pages\View');
 
             // This makes sure that the homepage is accessible even when it is overridden.
             \Idno\Core\Idno::site()->routes()->addRoute('/content/default/?', 'Idno\Pages\Homepage');
@@ -73,7 +73,7 @@ namespace IdnoPlugins\StaticPages {
         }
 
         /**
-         * Removes a previously set static page from acting as the homepage. This will re-enable Known's default
+         * Removes a previously set static page from acting as the homepage. This will re-enable Idno's default
          * behavior.
          * @return bool
          */
@@ -280,6 +280,11 @@ namespace IdnoPlugins\StaticPages {
 
             return $pages;
 
+        }
+
+        function getAdminIcon()
+        {
+            return 'file';
         }
 
     }

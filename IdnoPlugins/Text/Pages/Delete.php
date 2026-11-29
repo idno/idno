@@ -14,7 +14,7 @@ namespace IdnoPlugins\Text\Pages {
             if (!empty($this->arguments)) {
                 $object = \IdnoPlugins\Text\Entry::getByID($this->arguments[0]);
             }
-            if (empty($object)) $this->forward();
+            $object = $this->deletableEntity($object ?? false);
 
             $t = \Idno\Core\Idno::site()->template();
             $body = $t->__(array(
@@ -35,19 +35,15 @@ namespace IdnoPlugins\Text\Pages {
             if (!empty($this->arguments)) {
                 $object = \IdnoPlugins\Text\Entry::getByID($this->arguments[0]);
             }
-            if (empty($object)) $this->forward();
-            if (!$object->canEdit()) {
-                $this->setResponse(403);
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_("You don't have permission to perform this task."));
-                $this->forward();
-            }
+            // Ends the request for something missing, unreadable or not the requester's to delete
+            $object = $this->deletableEntity($object ?? false);
 
             if ($object->delete()) {
                 \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_('%s was deleted.', [$object->getTitle()]));
             } else {
                 \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_("We couldn't delete %s.", [$object->getTitle()]));
             }
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->forwardAfterDelete($object);
         }
 
     }

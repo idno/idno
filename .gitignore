@@ -4,6 +4,8 @@
 Idno/.idea/.name
 .scannerwork
 
+composer.lock
+
 .env
 
 .vagrant
@@ -39,29 +41,44 @@ test.php
 /*/.DS_Store
 
 /codedocs/
+/docs/superpowers/
+.superpowers
 
 config.ini
 *.json
+!Themes/Twenty26/package.json
+!Themes/Twenty26/package-lock.json
+
+Themes/Twenty26/node_modules/
 tests/_output/*
 *-ori.*
 
 IdnoPlugins.local/*
 
 IdnoPlugins/
-!IdnoPlugins/Bridgy
 !IdnoPlugins/Checkin
 !IdnoPlugins/Event
 !IdnoPlugins/IndiePub
 !IdnoPlugins/Like
 !IdnoPlugins/Media
+!IdnoPlugins/Video
+!IdnoPlugins/Portfolios
 !IdnoPlugins/Photo
 !IdnoPlugins/StaticPages
 !IdnoPlugins/Status
 !IdnoPlugins/Styles
 !IdnoPlugins/Text
 !IdnoPlugins/Webhooks
+!IdnoPlugins/ActivityPub
+!IdnoPlugins/Moderation
+!IdnoPlugins/Atmosphere
 
 ConsolePlugins/*
+!ConsolePlugins/BuildLanguage
+!ConsolePlugins/Export
+!ConsolePlugins/GhostExport
+!ConsolePlugins/EventQueueService
+!ConsolePlugins/CronService
 
 error_log
 
@@ -69,6 +86,7 @@ configbackup.ini
 
 # Allow these previously excluded files
 !/Uploads/readme.txt
+!/Uploads/.htaccess
 
 
 # Elastic Beanstalk Files

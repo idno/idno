@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./components/layout.css";
+@import "./components/navigation.css";
+@import "./components/post-card.css";
+@import "./components/buttons.css";
+@import "./components/forms.css";
+@import "./components/modal.css";
+@import "./components/editor.css";
+@import "./components/profile.css";
+@import "./components/admin.css";
+@import "./components/settings.css";
+@import "./components/annotations.css";
+@import "../../../../css/moremenu.css";
+@import "./components/content-types.css";
+@source "../../templates/";
+@source "../../../../IdnoPlugins/*/templates/modern/";

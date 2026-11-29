@@ -17,9 +17,9 @@ namespace Idno\Pages\Account\Settings\Following {
             $this->createGatekeeper();
             $user = \Idno\Core\Idno::site()->session()->currentUser();
 
-            $u = $this->getInput('u');
+            $u = $this->getTextInput('u');
 
-            if ($content = \Idno\Core\Webservice::get($u)['content']) {
+            if ($content = \Idno\Core\Webservice::safeSend('get', $u)['content']) {
 
                 $parser = new \Mf2\Parser($content, $u);
                 if ($return = $parser->parse()) {
@@ -69,7 +69,7 @@ namespace Idno\Pages\Account\Settings\Following {
             }
 
             // forward back
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->forwardBack();
         }
 
         /**
@@ -115,7 +115,7 @@ namespace Idno\Pages\Account\Settings\Following {
          * Quickly find a title from a HTML page.
          *
          * @return string|false
-         * @param  string $content
+         * @param  type $content
          */
         private function findPageTitle($content)
         {
@@ -174,14 +174,6 @@ namespace Idno\Pages\Account\Settings\Following {
                         if ($user->save()) {
 
                             \Idno\Core\Idno::site()->logging()->debug("Following saved");
-
-                            // Ok, we've saved the new user, now, lets subscribe to their feeds
-                            if ($feed = \Idno\Core\Idno::site()->reader()->getFeedObject($new_user->getURL())) {
-
-                                \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_('You are now following %s, would you like to subscribe to their feed?', [$new_user->getTitle()]));
-
-                                $this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'following/confirm/?feed=' . urlencode($new_user->getURL()));
-                            }
 
                             \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_("You are now following %s", [$new_user->getTitle()]));
 

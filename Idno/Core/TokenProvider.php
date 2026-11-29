@@ -21,8 +21,8 @@ namespace Idno\Core {
         /**
          * Generate a cryptographically secure random token.
          *
-         * @param  int $length Length in bytes
-         * @return string
+         * @param  type $length Length in bytes
+         * @return bytes
          * @throws \Exception If cryptographic functions are not strong enough.
          */
         function generateToken($length)

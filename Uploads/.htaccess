@@ -1,0 +1,8 @@
+# Stored files are served by Idno, which checks who may see them. Never hand one out by its path.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

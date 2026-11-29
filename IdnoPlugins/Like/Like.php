@@ -40,15 +40,6 @@ namespace IdnoPlugins\Like {
         }
 
         /**
-         * Returns a URL for syndication
-         * @return mixed
-         */
-        function getSyndicationURL()
-        {
-            return $this->body;
-        }
-
-        /**
          * Like objects have type 'bookmark'
          * @return 'bookmark'
          */
@@ -64,8 +55,8 @@ namespace IdnoPlugins\Like {
          */
         function getTitleFromURL($Url)
         {
-            $str = \Idno\Core\Webservice::file_get_contents($Url);
-            if(strlen($str) > 0){
+            $str = \Idno\Core\Webservice::safeFileGetContents($Url);
+            if (strlen($str) > 0) {
                 if ($result = preg_match("#<title>(.*?)</title>#siu", $str, $title)) {
                     return html_entity_decode($title[1], ENT_QUOTES | ENT_XML1, 'UTF-8');
                 }
@@ -133,7 +124,7 @@ namespace IdnoPlugins\Like {
             }
             $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
             $description = \Idno\Core\Idno::site()->currentPage()->getInput('description');
-            $tags = \Idno\Core\Idno::site()->currentPage()->getInput('tags');
+            $tags = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getInput('bookmark-of');
@@ -146,8 +137,13 @@ namespace IdnoPlugins\Like {
                 }
             }
 
-            $body = trim($body);
-            if(filter_var($body, FILTER_VALIDATE_URL) || filter_var($bookmarkof, FILTER_VALIDATE_URL) || filter_var($likeof, FILTER_VALIDATE_URL) || filter_var($repostof, FILTER_VALIDATE_URL)){
+            // The address is printed as a link, so only an http or https one is accepted
+            // (FILTER_VALIDATE_URL, below, also accepts "javascript://...")
+            $body = \Idno\Core\UrlValidator::httpUrl($body);
+            $bookmarkof = \Idno\Core\UrlValidator::httpUrl($bookmarkof);
+            $likeof = \Idno\Core\UrlValidator::httpUrl($likeof);
+            $repostof = \Idno\Core\UrlValidator::httpUrl($repostof);
+            if (filter_var($body, FILTER_VALIDATE_URL) || filter_var($bookmarkof, FILTER_VALIDATE_URL) || filter_var($likeof, FILTER_VALIDATE_URL) || filter_var($repostof, FILTER_VALIDATE_URL)) {
                 if (!empty($body) || !empty($bookmarkof) || !empty($likeof) || !empty($repostof)) {
                     $this->body = $body;
                     if (!empty($bookmarkof)) {
@@ -175,7 +171,7 @@ namespace IdnoPlugins\Like {
                     }
                     if (empty($title)) {
                         error_log("No title");
-                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You need to specify a title.'));
+                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Add a title before saving your bookmark.'));
                         return false;
                     }
 
@@ -186,19 +182,29 @@ namespace IdnoPlugins\Like {
                     }
 
                     $this->setAccess($access);
-                    if ($this->publish($new)) {
-                        if ($this->getAccess() == 'PUBLIC') {
-                            \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+
+                    $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+
+                    if ($publish_status === 'draft') {
+                        if ($this->saveAsDraft()) {
+                            return true;
                         }
-                        return true;
+                    } else {
+                        $this->setPublishStatus('published');
+                        if ($this->publish($new)) {
+                            if ($this->getAccess() == 'PUBLIC') {
+                                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                            }
+                            return true;
+                        }
                     }
                 } else {
                     \Idno\Core\Idno::site()->logging()->error("No URL");
-                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You can\'t bookmark an empty URL.'));
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Add a link to bookmark.'));
                 }
             } else {
                 \Idno\Core\Idno::site()->logging()->error("Invalid URL");
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('That doesn\'t look like a valid URL.'));
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('That doesn\'t look like a valid link address.'));
             }
             return false;
 
@@ -206,8 +212,8 @@ namespace IdnoPlugins\Like {
 
         function deleteData()
         {
-            if ($this->getAccess() == 'PUBLIC') {
-                \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            if ($this->announcesMentions()) {
+                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

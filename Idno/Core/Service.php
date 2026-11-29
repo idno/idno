@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tools for Known services.
+ * Tools for Idno services.
  *
  * @package    idno
  * @subpackage core
@@ -20,9 +20,9 @@ namespace Idno\Core {
          */
         public static function gatekeeper()
         {
-            $service_signature = $_SERVER['HTTP_X_KNOWN_SERVICE_SIGNATURE'];
+            $service_signature = $_SERVER['HTTP_X_IDNO_SERVICE_SIGNATURE'] ?? $_SERVER['HTTP_X_KNOWN_SERVICE_SIGNATURE'] ?? null;
             if (empty($service_signature)) {
-                throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Missing X-Known-Service-Signature, service call is not possible.'));
+                throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Missing X-Idno-Service-Signature, service call is not possible.'));
             }
 
             if ($service_signature != static::generateToken(\Idno\Core\Idno::site()->currentPage()->currentUrl())) {
@@ -35,7 +35,7 @@ namespace Idno\Core {
         /**
          * Generate a token based on the site secret and URL.
          *
-         * @param  string $url Endpoint URL you're calling
+         * @param  type $url Endpoint URL you're calling
          * @return string
          * @throws \Idno\Exceptions\ConfigurationException
          * @throws \RuntimeException
@@ -55,16 +55,16 @@ namespace Idno\Core {
             $url = str_replace('http://', '', $url);
 
             if (empty($url)) {
-                throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Url not provided to token generation.'));
+                throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('Url not provided to token generation.'));
             }
 
             return hash_hmac('sha256', $url, $site_secret);
         }
 
         /**
-         * Call a service endpoint at the URL specified in $endpoint
+         * Call a service endpoint
          *
-         * @param  string $endpoint
+         * @param  type $endpoint
          * @return boolean
          * @throws \RuntimeException
          */
@@ -72,7 +72,7 @@ namespace Idno\Core {
         {
 
             if (empty($endpoint)) {
-                throw new \RuntimeException('No endpoint given');
+                throw new \Idno\Exceptions\TechnicalException('No endpoint given');
             }
 
             if (strpos($endpoint, 'http')===false) { // Handle variation in endpoint call
@@ -85,7 +85,7 @@ namespace Idno\Core {
 
             if ($result = \Idno\Core\Webservice::get(
                 $endpoint, $params, [
-                'X-KNOWN-SERVICE-SIGNATURE: ' . $signature
+                'X-IDNO-SERVICE-SIGNATURE: ' . $signature
                 ]
             )
             ) {
@@ -95,11 +95,11 @@ namespace Idno\Core {
                 if ($error != 200) {
 
                     if (empty($content)) {
-                        throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Response from service endpoint was not json'));
+                        throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('Response from service endpoint was not json'));
                     }
 
                     if (!empty($content->exception->message)) {
-                        throw new \RuntimeException($content->exception->message);
+                        throw new \Idno\Exceptions\TechnicalException($content->exception->message);
                     }
 
                 } else {
@@ -109,7 +109,7 @@ namespace Idno\Core {
                 }
 
             } else {
-                throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('No result from endpoint.'));
+                throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('No result from endpoint.'));
             }
              return false;
 
@@ -118,7 +118,7 @@ namespace Idno\Core {
         /**
          * Returns true if given system call is available (i.e. not in disable_functions).
          *
-         * @param  mixed $func
+         * @param  type $func
          * @return boolean
          */
         public static function isFunctionAvailable($func)

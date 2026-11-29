@@ -47,9 +47,15 @@ namespace IdnoPlugins\Media {
                 }
             }
 
+            // The file of an existing post is removed from storage below, before the post is
+            // saved, so ask here whether the requester may change the post at all
+            if (!$new && !$this->canEdit()) {
+                return false;
+            }
+
             $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-            $this->body  = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $this->tags  = \Idno\Core\Idno::site()->currentPage()->getInput('tags');
+            $this->body  = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getInput('body'));
+            $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $this->setAccess($access);
 
@@ -128,34 +134,29 @@ namespace IdnoPlugins\Media {
                             $this->attachFile($media);
                             $ok = true;
                         } else {
-                            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Media wasn\'t attached.'));
+                            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('No file was attached.'));
                         }
                     } else {
-                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$_FILES['media']['type']]));
+                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file: %s', [$_FILES['media']['type']]));
                     }
                 } else {
                     \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('We couldn\'t access your media. Please try again.'));
 
                     return false;
                 }
-            } else if ($new) {
+            } else {
 
-                $errcode = null;
-                if (!empty($_FILES['media']['error']))
-                    $errcode = $_FILES['media']['error'];
+                // No file arrived. PHP may have refused one (too large, cut short): say so,
+                // whether the post is new or an existing one whose file was to be replaced
+                $errcode = isset($_FILES['media']['error']) && is_scalar($_FILES['media']['error']) ? intval($_FILES['media']['error']) : UPLOAD_ERR_NO_FILE;
+                $name = isset($_FILES['media']['name']) && is_string($_FILES['media']['name']) ? $_FILES['media']['name'] : '';
 
-                $errmsg = \Idno\Files\FileSystem::getUploadErrorCodeMessage($errcode);
-                if (!empty($errcode) && !empty($errmsg)) {
-
-                    // No file is ok, if this is not new
-                    if (intval($errcode) == UPLOAD_ERR_NO_FILE && !$new) {
-                        $errmsg = null;
-                    }
-                } else {
-                    $errmsg = \Idno\Core\Idno::site()->language()->_('We couldn\'t access your media for an unknown reason. Please try again.');
+                if ($errcode !== UPLOAD_ERR_OK && $errcode !== UPLOAD_ERR_NO_FILE) {
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Upload::errorMessage($errcode, $name));
+                    return false;
                 }
-                if (!empty($errmsg)) {
-                    \Idno\Core\Idno::site()->session()->addErrorMessage($errmsg);
+                if ($new) {
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again.'));
                     return false;
                 }
             }
@@ -175,7 +176,7 @@ namespace IdnoPlugins\Media {
                 }
 
                 if ($this->getAccess() == 'PUBLIC') {
-                    \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
+                    \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
                 }
 
                 return true;
@@ -218,7 +219,7 @@ namespace IdnoPlugins\Media {
                 $json['contentUrl'] = $mainsrc;
             }
 
-            if (substr($vars['object']->media_type, 0, 5) == 'video') {
+            if (substr((string) $this->media_type, 0, 5) == 'video') {
                 $json['@type'] = 'VideoObject';
             } else {
                 $json['@type'] = 'AudioObject';

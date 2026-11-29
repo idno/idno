@@ -15,6 +15,11 @@ namespace Idno\Core {
     {
         public $plugins = array(); // Property containing instantiated plugin classes
 
+        /// Bundled plugins that have been renamed: the old name, and the name the plugin has now
+        const RENAMED = [
+            'StandardSiteSync' => 'Atmosphere',
+        ];
+
         /**
          * On initialization, the plugin management class loads plugins from the system
          * configuration and saves an instantiated copy of each one in its local $plugins
@@ -41,14 +46,16 @@ namespace Idno\Core {
                 }
             }
             if (!empty(\Idno\Core\Idno::site()->config()->alwaysplugins)) {
-                if (empty(\Idno\Core\Idno::site()->config()->plugins)) { \Idno\Core\Idno::site()->config()->plugins = [];
+                if (empty(\Idno\Core\Idno::site()->config()->plugins)) {
+                    \Idno\Core\Idno::site()->config()->plugins = [];
                 }
                 \Idno\Core\Idno::site()->config()->plugins = array_merge(\Idno\Core\Idno::site()->config()->plugins, \Idno\Core\Idno::site()->config()->alwaysplugins);
             }
             if (!empty(\Idno\Core\Idno::site()->config()->plugins)) {
-                \Idno\Core\Idno::site()->config()->plugins = array_unique(\Idno\Core\Idno::site()->config()->plugins);
+                \Idno\Core\Idno::site()->config()->plugins = self::currentNames(\Idno\Core\Idno::site()->config()->plugins);
                 foreach (\Idno\Core\Idno::site()->config()->plugins as $plugin) {
                     if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins)) {
+                        $this->loadFromExternalPath((string)$plugin);
                         if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                             $class = "IdnoPlugins\\{$plugin}\\Main";
                             if (empty($this->plugins[$plugin])) {
@@ -63,6 +70,44 @@ namespace Idno\Core {
         }
 
         /**
+         * A list of plugin names with every renamed plugin under the name it has now, once
+         * each: a site that enabled a plugin under its old name still has it enabled.
+         *
+         * @param  mixed $plugins
+         * @return string[]
+         */
+        public static function currentNames($plugins): array
+        {
+            $names = [];
+            foreach ((array) $plugins as $plugin) {
+                if (is_string($plugin) && $plugin !== '') {
+                    $names[] = self::RENAMED[$plugin] ?? $plugin;
+                }
+            }
+
+            return array_values(array_unique($names));
+        }
+
+        /**
+         * Loads the code of a plugin on the plugin list from the IdnoPlugins directory of the boot-only
+         * `external_plugin_path` (config.ini or the environment, never the stored settings), when the
+         * installation has no such plugin. The folder is derived from that path and the plugin's name.
+         *
+         * @param string $plugin
+         */
+        private function loadFromExternalPath(string $plugin): void
+        {
+            $path = \Idno\Core\Idno::site()->config()->external_plugin_path;
+            if (empty($path) || !is_string($path) || !preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+                return;
+            }
+            if (class_exists("IdnoPlugins\\{$plugin}\\Main", false)) {
+                return;
+            }
+            @include_once $path . '/IdnoPlugins/' . $plugin . '/Main.php';
+        }
+
+        /**
          * Magic method to return the instantiated plugin object when
          * $Plugins->plugin_name is accessed
          *
@@ -71,7 +116,8 @@ namespace Idno\Core {
          */
         public function __get($name)
         {
-            if (!empty($this->plugins[$name])) { return $this->plugins[$name];
+            if (!empty($this->plugins[$name])) {
+                return $this->plugins[$name];
             }
 
             return null;
@@ -86,7 +132,8 @@ namespace Idno\Core {
          */
         public function __isset($name)
         {
-            if (!empty($this->plugins[$name])) { return true;
+            if (!empty($this->plugins[$name])) {
+                return true;
             }
 
             return false;
@@ -165,8 +212,8 @@ namespace Idno\Core {
                     }
                 }
             }
-            if (defined('KNOWN_MULTITENANT_HOST')) {
-                $host = KNOWN_MULTITENANT_HOST;
+            if (defined('IDNO_MULTITENANT_HOST')) {
+                $host = IDNO_MULTITENANT_HOST;
                 if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins')) {
                     if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins')) {
                         foreach ($folders as $folder) {
@@ -272,9 +319,6 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->events()->triggerEvent('plugin/load/' . $plugin);
 
             \Idno\Core\Idno::site()->config()->config['plugins'][] = $plugin;
-            if (!empty(\Idno\Core\Idno::site()->config()->external_plugin_path) && file_exists(\Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin)) {
-                \Idno\Core\Idno::site()->config()->config['directloadplugins'][$plugin] = \Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin;
-            }
 
             \Idno\Core\Idno::site()->config()->config['plugins'] = array_unique(\Idno\Core\Idno::site()->config()->config['plugins']);
             \Idno\Core\Idno::site()->config()->save();
@@ -296,7 +340,6 @@ namespace Idno\Core {
             if (($key = array_search($plugin, \Idno\Core\Idno::site()->config()->config['plugins'])) !== false) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('plugin/unload/' . $plugin);
                 unset(\Idno\Core\Idno::site()->config()->config['plugins'][$key]);
-                unset(\Idno\Core\Idno::site()->config()->config['directloadplugins'][$key]);
 
                 \Idno\Core\Idno::site()->config()->config['plugins'] = array_unique(\Idno\Core\Idno::site()->config()->config['plugins']);
                 \Idno\Core\Idno::site()->config()->save();
@@ -314,8 +357,8 @@ namespace Idno\Core {
         public function exists($plugin)
         {
 
-            if (defined('KNOWN_MULTITENANT_HOST')) {
-                $host = KNOWN_MULTITENANT_HOST;
+            if (defined('IDNO_MULTITENANT_HOST')) {
+                $host = IDNO_MULTITENANT_HOST;
             }
 
             if (!preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {

@@ -17,6 +17,7 @@ namespace Idno\Core\Bonita {
         public $templateType = 'default';  // Which template are we using?
         public $fallbackToDefault = true;  // Fallback to
         public $vars = array();     // Template variables
+        private static $includeStack = array(); // Template files about to be included
 
         /**
          * Constructor allows copying; we're shunning use of clone here
@@ -77,7 +78,9 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         * Method to draw an actual template element
+         * Method to draw an actual template element: the one template file of that name,
+         * and nothing registered for it. Extensions, prepended templates and replacements
+         * are added by \Idno\Core\DefaultTemplate::draw(), which says in which order.
          *
          * @param  string  $templateName Name of the template element to draw
          * @param  boolean $returnBlank  If true, returns a blank string on failure; otherwise false
@@ -86,6 +89,22 @@ namespace Idno\Core\Bonita {
         function draw($templateName, $returnBlank = true)
         {
             $templateName = preg_replace('/^_[A-Z0-9\/]+/i', '', $templateName);
+
+            // Reject template names with path traversal sequences or invalid characters
+            if (strpos($templateName, '..') !== false) {
+                if ($returnBlank) {
+                    return '';
+                }
+                return false;
+            }
+            // Only allow alphanumeric characters, forward slashes, hyphens, and underscores
+            if (!preg_match('/^[a-zA-Z0-9\/_-]+$/', $templateName)) {
+                if ($returnBlank) {
+                    return '';
+                }
+                return false;
+            }
+
             if (!empty($templateName)) {
 
                 // Add the Bonita base path to our additional paths list
@@ -105,17 +124,22 @@ namespace Idno\Core\Bonita {
                     foreach ($paths as $basepath) {
                         $path = $basepath . '/templates/' . $templateType . '/' . $templateName . '.tpl.php';
                         if (file_exists($path)) {
+                            // The file to include is kept in a static stack, not in a local variable:
+                            // a template variable named "path" would otherwise
+                            // overwrite the local that holds it and decide which file is included.
+                            self::$includeStack[] = $path;
                             // create an anonymous function for scoping
-                            $fn = (function ($path, $vars, $t) {
-                                // dump the variables into the local scope
-                                foreach ($vars as $k => $v) {
-                                    ${$k} = $v;
-                                }
+                            $fn = (function ($vars, $t) {
+                                // dump the variables into the local scope (extract() has no loop
+                                // variables of its own that a template variable could overwrite)
+                                extract($vars);
                                 ob_start();
-                                include $path;
+                                // Nothing in the template's scope can write to this; it is popped
+                                // here, so a nested draw or a template that throws leaves it balanced
+                                include array_pop(self::$includeStack);
                                 return ob_get_clean();
                             });
-                            return $fn($path, $this->vars, $this);
+                            return $fn($this->vars, $this);
                         }
                     }
                 }
@@ -230,6 +254,9 @@ namespace Idno\Core\Bonita {
         function setTemplateType($templateType)
         {
             $templateType = preg_replace('/^_[A-Z0-9\/]+/i', '', $templateType);
+            if (strpos($templateType, '..') !== false || !preg_match('/^[a-zA-Z0-9\/_-]+$/', $templateType)) {
+                return false;
+            }
             if ($this->templateTypeExists($templateType)) {
                 $this->templateType = $templateType;
                 return true;
@@ -246,6 +273,9 @@ namespace Idno\Core\Bonita {
         function templateTypeExists($templateType)
         {
             $templateType = preg_replace('/^_[A-Z0-9\/]+/i', '', $templateType);
+            if (strpos($templateType, '..') !== false || !preg_match('/^[a-zA-Z0-9\/_-]+$/', $templateType)) {
+                return false;
+            }
             if (!empty($templateType)) {
                 $paths = \Idno\Core\Bonita\Main::getPaths();
                 foreach ($paths as $basepath) {

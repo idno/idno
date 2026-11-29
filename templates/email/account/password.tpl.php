@@ -1,12 +1,26 @@
-<div style="font-weight: bold; font-size: 30px; line-height: 32px; color: #333" align="center">
-    <?php echo \Idno\Core\Idno::site()->language()->_('Forgot your password?') ?>
-</div><br>
-<hr/>
-<br>
-<?php echo \Idno\Core\Idno::site()->language()->_("We heard you forgot your password. Don't worry. It happens to the best of us.") ?>
-<br><br>
-<?php echo \Idno\Core\Idno::site()->language()->_('You can reset your password by clicking the link below (or copy and paste it into your browser).') ?>
-<br><br>
+<?php
 
-<a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>account/password/reset/?email=<?php echo urlencode($vars['email']) ?>&code=<?php echo urlencode($vars['code']) ?>" style="color: #73b2e3; text-decoration: none;"><?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>account/password/reset/?email=<?php echo urlencode($vars['email']) ?>&code=<?php echo urlencode($vars['code']) ?></a>
-<br><br>
+    /*
+     * The password reset mail: 'email', 'code'. Drawn as HTML and as text
+     * (Email::setBodyFromTemplate()).
+     */
+
+    use Idno\Core\Email;
+
+    $lang = \Idno\Core\Idno::site()->language();
+    $site = Email::siteName();
+    $link = Email::siteUrl('account/password/reset/') . '?email=' . urlencode((string) $vars['email']) . '&code=' . urlencode((string) $vars['code']);
+
+    Email::describe(
+        [
+        'subject' => $lang->_('Reset your password for %s', [$site]),
+        'preheader' => $lang->_('Choose a new password within three hours.'),
+        'reason' => $lang->_('You got this email because somebody asked to reset the password of the account with this address on %s.', [$site]),
+        ]
+    );
+
+    echo Email::part($t, 'heading', ['text' => $lang->_('Reset your password')]);
+    echo Email::part($t, 'paragraph', ['format' => $lang->get('Somebody, probably you, asked to reset the password of your account on %s.'), 'values' => [$site]]);
+    echo Email::part($t, 'paragraph', ['text' => $lang->_('To choose a new password, use this link within three hours:')]);
+    echo Email::part($t, 'button', ['label' => $lang->_('Choose a new password'), 'url' => $link]);
+    echo Email::part($t, 'paragraph', ['muted' => true, 'text' => $lang->_("If you didn't ask for this, you can ignore this email: your password stays as it is.")]);
