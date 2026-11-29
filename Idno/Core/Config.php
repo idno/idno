@@ -15,11 +15,11 @@ namespace Idno\Core {
         public $config = array(
             'database'               => 'mysql',
             'dbstring'               => 'mongodb://localhost:27017',
-            'dbname'                 => 'known', // Default MongoDB database
-            'sessionname'            => 'known', // Default session name
+            'dbname'                 => 'idno', // Default MongoDB database
+            'sessionname'            => 'idno', // Default session name
             'boolean_search'         => true, // Should search be boolean?
             'open_registration'      => true, // Can anyone register for this system?
-            'initial_plugins'        => array('Status', 'Text', 'Photo', 'IndiePub'),
+            'initial_plugins'        => array('Status', 'Text', 'Photo', 'IndiePub', 'ActivityPub', 'Portfolios'),
             'plugins'                => array(), // Default plugins
             'assets'                 => [      // Assets to be included
                                                'mediaelementplayer' => true,
@@ -38,7 +38,6 @@ namespace Idno\Core {
             'default_config'         => true, // This is a trip-switch - changed to false if configuration is loaded from an ini file / the db
             'loglevel'               => 5,
             'multi_syndication'      => true,
-            'wayback_machine'        => false,
             'static_url'             => false,
             'user_avatar_favicons'   => true,
             'form_token_expiry'      => 3600,
@@ -50,6 +49,173 @@ namespace Idno\Core {
         );
 
         public $ini_config = array();
+
+        /// What a secret is replaced with when the configuration is shown or exported
+        const REDACTED = '** REDACTED **';
+
+        /**
+         * A copy of some settings with the secrets among them replaced by self::REDACTED, for
+         * showing or exporting the configuration (the diagnostics report, the site export).
+         *
+         * A setting is taken to be a secret when its name says so: see isSecretSetting().
+         * A secret that is empty is left as it is, so that it can be seen that it is not set.
+         * Any other text has the user name and password taken out of every address in it
+         * (scheme://user:password@host): see redactAddresses(). Lists of settings are gone
+         * through at every depth.
+         *
+         * @param  array $settings Settings by name
+         * @return array
+         */
+        static function redactSecrets(array $settings)
+        {
+            foreach ($settings as $name => $value) {
+                if (is_string($name) && static::isSecretSetting($name)) {
+                    if (!empty($value)) {
+                        $settings[$name] = static::REDACTED;
+                    }
+                } else if (is_array($value)) {
+                    $settings[$name] = static::redactSecrets($value);
+                } else if (is_string($value)) {
+                    $settings[$name] = static::redactAddresses($value);
+                }
+            }
+
+            return $settings;
+        }
+
+        /// What follows "scheme://" in an address that holds a password: a colon, and an @ after it
+        const ADDRESS_WITH_PASSWORD = <<<'PATTERN'
+#([a-z][a-z0-9+.\-]*://)\S*:\S*@#i
+PATTERN;
+
+        /**
+         * A text with the user name and password taken out of every address in it
+         * (scheme://user:password@host), wherever in the text the address is.
+         *
+         * A password can hold any character, "/", "?", "#" and "@" included, and a user name can
+         * be an email address, so nothing is read out of the part between "//" and the host: when
+         * there is a colon after "//" and an @ after that colon, before any white space,
+         * everything from "//" to the LAST @ is replaced. That removes more than the password
+         * from an address such as https://host:8080/@name, which is the side to err on. An
+         * address with no colon before an @ (https://host/@name) holds no password and is left
+         * as it is.
+         *
+         * @param  string $text
+         * @return string
+         */
+        static function redactAddresses($text)
+        {
+            return (string) preg_replace(static::ADDRESS_WITH_PASSWORD, '$1' . static::REDACTED . '@', (string) $text);
+        }
+
+        /**
+         * A copy of PHP's server variables ($_SERVER, which holds the environment of the
+         * process and the headers of the request) for showing them, as the diagnostics report
+         * does. The names are all kept, so that it can be seen what is set; a value is replaced
+         * by self::REDACTED when the variable is a secret (see isSecretServerVariable()), and
+         * everything else goes through redactSecrets().
+         *
+         * @param  array $server Server variables by name
+         * @return array
+         */
+        static function redactServerVariables(array $server)
+        {
+            foreach ($server as $name => $value) {
+                if (static::isSecretServerVariable($name) && $value !== '' && $value !== null) {
+                    $server[$name] = static::REDACTED;
+                } elseif (is_string($value)) {
+                    // What the request asked for and came from: a token or code in the query is a credential
+                    $plain = strtoupper(preg_replace('/^(REDIRECT_)+/i', '', (string) $name));
+                    if ($plain === 'QUERY_STRING') {
+                        $server[$name] = QueryRedactor::query($value);
+                    } elseif (in_array($plain, ['REQUEST_URI', 'UNENCODED_URL', 'HTTP_REFERER', 'HTTP_REFERRER'], true)) {
+                        $server[$name] = QueryRedactor::uri($value);
+                    }
+                }
+            }
+
+            return static::redactSecrets($server);
+        }
+
+        /**
+         * Is a server variable one whose value must not be shown? True for
+         *  - a variable that sets a setting of the site (IDNO_<SETTING>, and KNOWN_<SETTING> as
+         *    it was called before: see loadIniFiles()) when that setting is a secret by
+         *    isSecretSetting(): IDNO_DBPASS and IDNO_SITE_SECRET, not IDNO_TITLE;
+         *  - what a request carries to say who sent it: the Cookie, Authorization and
+         *    Proxy-Authorization headers, the password and digest of HTTP authentication, and
+         *    the signature of an API request (X-IDNO-SIGNATURE, X-KNOWN-SIGNATURE);
+         *  - a name that ends in a word for a password (MYSQL_PWD, PGPASSWD; not PWD and OLDPWD
+         *    themselves, which are the working folders of the process).
+         * Apache puts REDIRECT_ before the name of a variable after an internal redirect, once
+         * for each redirect, so the name is read without it. (Any other name that
+         * isSecretSetting() knows, and an address with a password in it, such as
+         * IDNO_DATABASE_URL, are left to redactSecrets().)
+         *
+         * @param  string $name
+         * @return bool
+         */
+        static function isSecretServerVariable($name)
+        {
+            $name = preg_replace('/^(REDIRECT_)+/i', '', (string) $name);
+
+            if (preg_match('/^(?:IDNO|KNOWN)_(.+)$/i', $name, $setting)) {
+                return static::isSecretSetting(strtolower($setting[1]));
+            }
+
+            // PWD and OLDPWD are the shell's working folders; MYSQL_PWD is a password
+            return (bool) preg_match('/(^|_)(COOKIE|AUTHORIZATION|SIGNATURE|PW|PASSWD)$|_PWD$|^PHP_AUTH_DIGEST$/i', $name);
+        }
+
+        /**
+         * Does the name of a setting say that its value is a secret? True for a name that
+         * contains "pass", "secret", "token", "key", "salt", "credential", "private" or
+         * "signature", and for the database connection string and the proxy string, which
+         * can hold a password. A name that ends in "expiry" or "lifetime" says how long a
+         * secret lasts, and is not one. A plugin that stores a secret in the configuration
+         * should give the setting such a name.
+         *
+         * @param  string $name
+         * @return bool
+         */
+        static function isSecretSetting($name)
+        {
+            if (preg_match('/(expiry|lifetime)$/i', (string) $name)) {
+                return false;
+            }
+
+            return (bool) preg_match('/pass|secret|token|key|salt|credential|private|signature|^dbstring$|^proxy_string$/i', (string) $name);
+        }
+
+        /// Settings that describe the server the site runs on (its database, paths, sessions,
+        /// outbound proxy) and not the site. They belong to the configuration file or the
+        /// environment, though save() can leave a copy of some of them in the database.
+        const SERVER_SETTINGS = [
+            'database', 'dbname', 'dbuser', 'dbpass', 'dbhost', 'dbport', 'dbstring', 'dbauthsrc',
+            'path', 'url', 'host', 'feed', 'uploadpath', 'upload_tmp_dir',
+            'session_path', 'session_hash_function', 'sessions_database', 'sessions_storage',
+            'cookie_jar', 'proxy_string', 'proxy_type', 'disable_ssl_verify',
+            'antiplugins', 'alwaysplugins', 'bypass_fulltext_search', 'external_plugin_path', 'directloadplugins',
+        ];
+
+        /**
+         * The settings that were saved in the database by the site itself: the stored
+         * configuration record, without the settings that describe the server
+         * (self::SERVER_SETTINGS) and without anything that the site's configuration file or
+         * environment sets. (The record holds a copy of most of those values too, because
+         * save() writes the loaded configuration back.)
+         *
+         * @return array
+         */
+        function getStoredSettings()
+        {
+            $stored = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+            if (!is_array($stored)) {
+                return [];
+            }
+
+            return array_diff_key($stored, (array) $this->ini_config, array_flip(static::SERVER_SETTINGS));
+        }
 
         /**
          * We're overloading the "get" method for the configuration
@@ -89,7 +255,8 @@ namespace Idno\Core {
 
         function __isset($name)
         {
-            if (!empty($this->config[$name])) { return true;
+            if (!empty($this->config[$name])) {
+                return true;
             }
 
             return false;
@@ -101,7 +268,8 @@ namespace Idno\Core {
          */
         function load()
         {
-            if (empty($config)) { $config = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+            if (empty($config)) {
+                $config = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
             }
             if ($config) {
                 $this->default_config = false;
@@ -126,6 +294,8 @@ namespace Idno\Core {
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
                 unset($config['bypass_fulltext_search']);
+                unset($config['external_plugin_path']); // Boot-only: decides which code the site loads
+                unset($config['directloadplugins']);
                 $this->config = array_replace_recursive($this->config, $config);
 
                 // Crufty hack to allow plugins to be toggled - loaded plugins ALWAYS take precidence (#1427)
@@ -134,14 +304,17 @@ namespace Idno\Core {
                 }
             } else {
                 // If we don't have a saved config, this is a new site. Set some plugin defaults
-                if (!is_array($this->config)) { $this->config = [];
+                if (!is_array($this->config)) {
+                    $this->config = [];
                 }
-                if (!is_array($this->config['plugins'])) { $this->config['plugins'] = [];
+                if (!is_array($this->config['plugins'])) {
+                    $this->config['plugins'] = [];
                 }
                 $this->config['plugins'][] = 'Status';
                 $this->config['plugins'][] = 'Text';
                 $this->config['plugins'][] = 'Photo';
                 $this->config['plugins'][] = 'IndiePub';
+                $this->config['plugins'][] = 'Portfolios';
             }
 
             $this->loadIniFiles();
@@ -157,6 +330,93 @@ namespace Idno\Core {
         }
 
         /**
+         * The folders configuration files are read from, in the order they are read.
+         *
+         * @return string[]
+         */
+        protected function configurationPaths()
+        {
+            return [
+                $this->path,                    // Check old location (Warning: @deprecated and will be removed in future installs)
+                $this->path . '/configuration'  // Check for configuration in the new location
+            ];
+        }
+
+        /**
+         * The names a per-domain configuration file may have, without ".ini", in the order they are
+         * tried: the host as it is in the site's address, and then, for a host that begins with
+         * "www.", the host without it. That second name is what the host goes by everywhere else:
+         * `host` once init() has finished, the `hosts/<host>/` folders of plugins and themes, the
+         * database of a multitenant site and its folder of uploads. Only the first file found is
+         * read, so a site that has a file named with "www." is configured by that file alone.
+         *
+         * @return string[]
+         */
+        protected function hostConfigurationNames()
+        {
+            $host  = (string) $this->host;
+            $names = [$host];
+            if (substr($host, 0, 4) == 'www.') {
+                $names[] = substr($host, 4);
+            }
+
+            return $names;
+        }
+
+        /// The words that config.ini reads as on and as off; an environment variable means the same by them
+        const ENVIRONMENT_WORDS = [
+            'true' => true, 'on' => true, 'yes' => true,
+            'false' => false, 'off' => false, 'no' => false, 'none' => false, 'null' => false,
+        ];
+
+        /// Settings that hold a name or other words of the operator's own, and are never a switch
+        const TEXT_SETTINGS = ['title', 'description', 'dbname', 'dbuser', 'sessionname', 'from_name', 'smtp_username'];
+
+        /**
+         * What the value of an IDNO_ or KNOWN_ environment variable is as a setting. A variable is
+         * always text, so "false" would be a text that is not empty, and a setting that code tests
+         * with empty() or as a condition (`debug`, say) would be on. A value that is exactly one of
+         * self::ENVIRONMENT_WORDS, in any letter case, is that boolean; any other value, "0", "1"
+         * and the empty text included, is returned as it is.
+         *
+         * A setting that is text by its nature (isTextSetting(): a password, a key, the site's
+         * name) is never read as a switch: config.ini can say dbpass = "no" in quotes, and the
+         * environment has no quotes to say it with.
+         *
+         * @param  mixed       $value
+         * @param  string|null $setting The name of the setting the value is for, when known
+         * @return mixed
+         */
+        static function environmentValue($value, $setting = null)
+        {
+            if (is_string($value) && !static::isTextSetting($setting)) {
+                $word = strtolower($value);
+                if (array_key_exists($word, static::ENVIRONMENT_WORDS)) {
+                    return static::ENVIRONMENT_WORDS[$word];
+                }
+            }
+
+            return $value;
+        }
+
+        /**
+         * Is a setting text by its nature, so that no word given for it turns it on or off? True
+         * for the names in self::TEXT_SETTINGS and for a name that ends in a word for a secret
+         * (dbpass, smtp_password, site_secret, api_key, some_token, salt). The word must end the
+         * name: bypass_fulltext_search and show_api_keys are switches.
+         *
+         * @param  string|null $name
+         * @return bool
+         */
+        static function isTextSetting($name)
+        {
+            $name = strtolower((string) $name);
+
+            return in_array($name, static::TEXT_SETTINGS, true)
+                || (bool) preg_match('/(^|_)(db)?(pass|password|passwd|secret|key|token|salt)$/', $name);
+        }
+
+        /**
          * Load configuration from ini files
          */
         function loadIniFiles()
@@ -165,10 +425,7 @@ namespace Idno\Core {
 
                 $this->ini_config = array();
 
-                foreach ([
-                    $this->path,                    // Check old location (Warning: @deprecated and will be removed in future installs)
-                    $this->path . '/configuration'  // Check for configuration in the new location
-                ] as $path) {
+                foreach ($this->configurationPaths() as $path) {
 
                     if ($config = @parse_ini_file($path . '/config.ini', true)) {
                         if (!empty($config)) {
@@ -186,8 +443,9 @@ namespace Idno\Core {
                             }
                         }
                     }
-                    if (array_key_exists('KNOWN_DATABASE_URL', $_ENV)) {
-                        $parsed = parse_url($_ENV['KNOWN_DATABASE_URL']);
+                    $dbUrl = $_ENV['IDNO_DATABASE_URL'] ?? $_ENV['KNOWN_DATABASE_URL'] ?? null;
+                    if ($dbUrl) {
+                        $parsed = parse_url($dbUrl);
                         $this->ini_config['database'] = $parsed['scheme'];
                         $this->ini_config['dbname'] = basename($parsed['path']);
                         $this->ini_config['dbuser'] = $parsed['user'];
@@ -196,61 +454,44 @@ namespace Idno\Core {
                         $this->ini_config['dbport'] = $parsed['port'];
                     }
 
-                    $cloudcube = array_key_exists('CLOUDCUBE_URL', $_ENV);
-                    $aws_s3 = array_key_exists('KNOWN_AWS_S3_BUCKET', $_ENV);
-                    $bucket = '';
-
-                    if ($cloudcube) {
-                        $parsed = parse_url($_ENV['CLOUDCUBE_URL']);
-                        $host_parts = explode('.', $parsed['host']);
-                        $bucket = $host_parts[0];
-                        $this->ini_config['aws_key'] = $_ENV['CLOUDCUBE_ACCESS_KEY_ID'];
-                        $this->ini_config['aws_secret'] = $_ENV['CLOUDCUBE_SECRET_ACCESS_KEY'];
-                        $this->ini_config['aws_bucket'] = $bucket;
-                        $this->ini_config['aws_region'] = $bucket == 'cloud-cube-eu' ? 'eu-west-1' : 'us-east-1';
-                        $path = $parsed['path'];
-                    } elseif ($aws_s3) {
-                        $bucket = $_ENV['KNOWN_AWS_S3_BUCKET'];
-                        $this->ini_config['aws_key'] = $_ENV['KNOWN_AWS_S3_ACCESS_KEY_ID'];
-                        $this->ini_config['aws_secret'] = $_ENV['KNOWN_AWS_S3_SECRET_ACCESS_KEY'];
-                        $this->ini_config['aws_bucket'] = $bucket;
-                        $this->ini_config['aws_region'] = $_ENV['KNOWN_AWS_S3_REGION'];
-                        $path = str_replace('//', '/', '/'.$_ENV['KNOWN_AWS_S3_PATH_PREFIX']);
+                    $uploadPath = $_ENV['IDNO_UPLOAD_PATH'] ?? $_ENV['KNOWN_UPLOAD_PATH'] ?? null;
+                    if ($uploadPath) {
+                        $this->ini_config['uploadpath'] = $uploadPath;
                     }
 
-                    if (($cloudcube || $aws_s3) && (!empty($bucket))) {
-                        $this->ini_config['filesystem'] = 'local';
-                        $this->ini_config['uploadpath'] = "s3://${bucket}${path}";
-                    }
-
-                    if (array_key_exists('KNOWN_AWS_S3_REGION', $_ENV)) {
-                        $this->ini_config['aws_region'] = $_ENV['KNOWN_AWS_S3_REGION'];
-                    }
-
-                    if (array_key_exists('KNOWN_UPLOAD_PATH', $_ENV)) {
-                        $this->ini_config['uploadpath'] = $_ENV['KNOWN_UPLOAD_PATH'];
-                    }
-
-                    // Per domain configuration
-                    if ($config = @parse_ini_file($path . '/' . $this->host . '.ini', true)) {
-                        unset($this->ini_config['initial_plugins']);  // Don't let plugin settings be merged
-                        unset($this->ini_config['alwaysplugins']);
-                        unset($this->ini_config['antiplugins']);
-                        $this->ini_config = array_replace_recursive($this->ini_config, $config);
+                    // Per domain configuration: one file, the first of the host's names that has one
+                    foreach ($this->hostConfigurationNames() as $name) {
+                        if ($config = @parse_ini_file($path . '/' . $name . '.ini', true)) {
+                            unset($this->ini_config['initial_plugins']);  // Don't let plugin settings be merged
+                            unset($this->ini_config['alwaysplugins']);
+                            unset($this->ini_config['antiplugins']);
+                            $this->ini_config = array_replace_recursive($this->ini_config, $config);
+                            break;
+                        }
                     }
                 }
 
                 // Check environment variables and set as appropriate
+                // IDNO_ prefixed variables take precedence over KNOWN_ prefixed ones
+                foreach ($_SERVER as $name => $val) {
+                    if (substr($name, 0, 5) == 'IDNO_') {
+                        $configName = strtolower(str_replace('IDNO_', '', $name));
+                        $this->ini_config[$configName] = static::environmentValue($val, $configName);
+                    }
+                }
+                // Backwards compat: also process KNOWN_ but don't override IDNO_ values
                 foreach ($_SERVER as $name => $val) {
                     if (substr($name, 0, 6) == 'KNOWN_') {
-                        $name                    = strtolower(str_replace('KNOWN_', '', $name));
-                        $val                     = $val;
-                        $this->ini_config[$name] = $val;
+                        $configName = strtolower(str_replace('KNOWN_', '', $name));
+                        if (!isset($this->ini_config[$configName])) {
+                            $this->ini_config[$configName] = static::environmentValue($val, $configName);
+                        }
                     }
                 }
 
                 // Perform some sanity checks on some user contributed settings
-                if (isset($this->ini_config['uploadpath'])) { $this->ini_config['uploadpath'] = rtrim($this->ini_config['uploadpath'], ' /') . '/'; // End trailing slash insanity once and for all
+                if (isset($this->ini_config['uploadpath'])) {
+                    $this->ini_config['uploadpath'] = rtrim($this->ini_config['uploadpath'], ' /') . '/'; // End trailing slash insanity once and for all
                 }
                 unset($this->ini_config['path']); // Path should always be derived
                 unset($this->ini_config['host']); // Host should always come from URL
@@ -286,9 +527,12 @@ namespace Idno\Core {
             unset($array['proxy_string']);
             unset($array['proxy_type']);
             unset($array['disable_ssl_verify']);
+            unset($array['idno_hub']);
+            unset($array['idno_hubs']);
             unset($array['known_hub']);
             unset($array['known_hubs']);
             unset($array['directloadplugins']);
+            unset($array['external_plugin_path']);
             unset($array['bypass_fulltext_search']);
             unset($array['filter_shell']);
 
@@ -314,13 +558,15 @@ namespace Idno\Core {
             $this->path                      = dirname(dirname(dirname(__FILE__))); // Base path
             $this->url                       = $this->detectBaseURL();
             $this->static_url                = false;
-            $this->title                     = 'New Known site'; // A default name for the site
-            $this->description               = 'A social website powered by Known'; // Default description
+            $this->title                     = 'New Idno site'; // A default name for the site
+            $this->description               = 'A social website powered by Idno'; // Default description
             $this->timezone                  = 'UTC';
             $this->host                      = parse_url($this->url, PHP_URL_HOST); // The site hostname, without parameters etc
             $this->feed                      = $this->getDisplayURL() . 'content/all/?_t=rss';
             $this->indieweb_citation         = false;
             $this->indieweb_reference        = false;
+            $this->idno_hub                  = false;
+            $this->idno_hubs                 = [];
             $this->known_hub                 = false;
             $this->known_hubs                = [];
             $this->hub                       = 'https://withknown.superfeedr.com/';
@@ -330,7 +576,6 @@ namespace Idno\Core {
             $this->disable_cleartext_warning = false; // Set to true to disable warning when access credentials are sent in the clear
             $this->cookie_jar                = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR; // Cookie jar for API requests, default location isn't terribly secure on shared hosts!
             $this->multi_syndication         = true; // Do we allow multiple accounts per syndication endpoint?
-            $this->wayback_machine           = false; // Automatically ping new pages on public sites to the Internet Archive
 
             $this->loadIniFiles();
             $this->sanitizeValues();
@@ -344,7 +589,7 @@ namespace Idno\Core {
                 $host         = $this->host;
                 $this->dbname = preg_replace('/[^0-9a-z\.\-\_]/i', '', $host);
 
-                // Known now defaults to not including periods in database names for multitenant installs. Add
+                // Idno now defaults to not including periods in database names for multitenant installs. Add
                 // 'multitenant_periods = true' to config.ini if you wish to override this.
                 if (empty($this->multitenant_periods)) {
                     $this->dbname = str_replace('.', '_', $this->dbname);
@@ -371,7 +616,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Attempt to detect your known configuration's server name.
+         * Attempt to detect your idno configuration's server name.
          */
         protected function detectBaseURL()
         {
@@ -390,21 +635,21 @@ namespace Idno\Core {
                         $url .= ':' . $_SERVER['SERVER_PORT'];
                     }
                 }
-                if (defined('KNOWN_SUBDIRECTORY')) {
-                    $url .= '/' . KNOWN_SUBDIRECTORY;
+                if (defined('IDNO_SUBDIRECTORY')) {
+                    $url .= '/' . IDNO_SUBDIRECTORY;
                 }
                 $url .= '/'; // A naive default base URL
                 return $url;
             }
 
-            $domain = getenv('KNOWN_DOMAIN');
+            $domain = getenv('IDNO_DOMAIN') ?: getenv('KNOWN_DOMAIN');
             if (!empty($domain)) {
                 // Server domain specified in environment variable, for cases when SERVER_NAME isn't specified.
                 // This allows things like the console plugins to access the correct site when using domain
                 // specific configurations.
 
                 $url = (\Idno\Common\Page::isSSL() ? 'https://' : 'http://') . $domain;
-                $port = getenv('KNOWN_PORT');
+                $port = getenv('IDNO_PORT') ?: getenv('KNOWN_PORT');
                 if (!$port) {
                     $port = 80;
                 }
@@ -413,8 +658,8 @@ namespace Idno\Core {
                     $url .= ':' . $port;
                 }
 
-                if (defined('KNOWN_SUBDIRECTORY')) {
-                    $url .= '/' . KNOWN_SUBDIRECTORY;
+                if (defined('IDNO_SUBDIRECTORY')) {
+                    $url .= '/' . IDNO_SUBDIRECTORY;
                 }
                 $url .= '/'; // A naive default base URL
                 return $url;
@@ -466,7 +711,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the upload path for Known.
+         * Returns the upload path for Idno.
          *
          * @return string
          */
@@ -476,7 +721,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the installation path for Known.
+         * Returns the installation path for Idno.
          *
          * @return string
          */

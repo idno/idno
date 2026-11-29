@@ -32,8 +32,8 @@ namespace Idno\Stats {
         /**
          * Return the TOTAL timer value.
          *
-         * @param  int $timer
-         * @return int
+         * @param  type $timer
+         * @return type
          * @throws \RuntimeException
          */
         public static function value($timer)
@@ -43,7 +43,7 @@ namespace Idno\Stats {
                 return static::$timerTotals[$timer];
             }
 
-            throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_("Timer %s has not been started.", [$timer]));
+            throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_("Timer %s has not been started.", [$timer]));
         }
 
     }

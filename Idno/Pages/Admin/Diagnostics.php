@@ -20,31 +20,7 @@ namespace Idno\Pages\Admin {
             // Create diagnostics report
             if ($this->xhr) {
 
-                $report = "Known Diagnostics: Version " . \Idno\Core\Version::version() . '+' . \Idno\Core\Version::build() . " \nDate: " . date('r') . "\n\n";
-                $report .= "*** WARNING: This report contains sensitive information. Be careful about how you transmit it, and to whom. ***\n\n";
-                $report .= "Basics:\n-------\n\n";
-
-                if ($basics['status'] != 'Ok') {
-                    foreach ($basics['report'] as $item => $details) {
-                        $report .= "$item : {$details['status']}";
-                        if ($details['status'] != 'Ok') {
-                            $report .= " - {$details['message']}\n";
-                        }
-                        $report .= "\n";
-                    }
-                } else {
-                    $report .= "Basic checks on installation discovered no problems.\n\n";
-                }
-
-                $config                       = \Idno\Core\Idno::site()->config();
-                $config->config['dbpass']     = '** REDACTED **';
-                $config->ini_config['dbpass'] = '** REDACTED **';
-                $config->config['site_secret']     = '** REDACTED **';
-                $config->config['smtp_password']   = '** REDACTED **';
-
-                $report .= "\nRunning config:\n---------------\n" . var_export($config, true) . "\n\n";
-                $report .= "\$_SESSION:\n----------\n" . var_export($_SESSION, true) . "\n\n";
-                $report .= "\$_SERVER:\n---------\n" . var_export($_SERVER, true) . "\n\n";
+                $report = static::report($basics, $_SESSION ?? [], $_SERVER);
 
                 // Hook so other plugins and subsystems can add their own data to the report.
                 $report = \Idno\Core\Idno::site()->events()->triggerEvent('diagnostics/report', [], $report);
@@ -60,6 +36,49 @@ namespace Idno\Pages\Admin {
         }
 
         /**
+         * The detailed report, as text. It is made to be sent to somebody who helps with a
+         * problem, so secrets are left out of it: of the configuration and of the session by the
+         * rule the site export uses (Config::redactSecrets()), and of the server variables, which hold the
+         * environment the site may be configured with and the cookie of the request, by
+         * Config::redactServerVariables(). Print neither as it is.
+         *
+         * @param  array $basics  What getBasics() found
+         * @param  array $session The session of the request ($_SESSION)
+         * @param  array $server  The server variables of the request ($_SERVER)
+         * @return string
+         */
+        static function report(array $basics, array $session, array $server)
+        {
+            $report = "Idno Diagnostics: Version " . \Idno\Core\Version::version() . '+' . \Idno\Core\Version::build() . " \nDate: " . date('r') . "\n\n";
+            $report .= "*** WARNING: This report contains sensitive information. Be careful about how you transmit it, and to whom. ***\n\n";
+            $report .= "Basics:\n-------\n\n";
+
+            if ($basics['status'] != 'Ok') {
+                foreach ($basics['report'] as $item => $details) {
+                    $report .= "$item : {$details['status']}";
+                    if ($details['status'] != 'Ok') {
+                        $report .= " - {$details['message']}\n";
+                    }
+                    $report .= "\n";
+                }
+            } else {
+                $report .= "Basic checks on installation discovered no problems.\n\n";
+            }
+
+            $config = \Idno\Core\Idno::site()->config();
+            $running = [
+                'config'     => \Idno\Core\Config::redactSecrets((array) $config->config),
+                'ini_config' => \Idno\Core\Config::redactSecrets((array) $config->ini_config),
+            ];
+
+            $report .= "\nRunning config:\n---------------\n" . json_encode($running, JSON_PRETTY_PRINT) . "\n\n";
+            $report .= "\$_SESSION:\n----------\n" . json_encode(\Idno\Core\Config::redactSecrets($session), JSON_PRETTY_PRINT) . "\n\n";
+            $report .= "\$_SERVER:\n---------\n" . json_encode(\Idno\Core\Config::redactServerVariables($server), JSON_PRETTY_PRINT) . "\n\n";
+
+            return $report;
+        }
+
+        /**
          * Quickly collect basic information about
          */
         protected function getBasics()
@@ -69,13 +88,13 @@ namespace Idno\Pages\Admin {
                 'report' => [],
             ];
 
-            // Check Known version
+            // Check Idno version
             if ($remoteVersion = \Idno\Core\RemoteVersion::build()) {
                 if (\Idno\Core\Version::build() < $remoteVersion) {
                     $basics['status']             = 'Failure';
                     $basics['report']['version'] = [
                         'status'  => 'Warning',
-                        'message' => 'Your build of Known is behind the latest version from Github, if you\'re having problems you might try updating to the latest version!<br /> <a href="https://github.com/idno/Known" target="_blank">Update now.</a>'
+                        'message' => 'Your build of Idno is behind the latest version from Github, if you\'re having problems you might try updating to the latest version!<br /> <a href="https://github.com/idno/idno" target="_blank">Update now.</a>'
                     ];
 
                 } else {
@@ -94,7 +113,7 @@ namespace Idno\Pages\Admin {
                 $basics['status']             = 'Failure';
                 $basics['report']['package'] = [
                     'status'  => 'Warning',
-                    'message' => 'You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Known more stable.'
+                    'message' => 'You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable.'
                 ];
             }
 
@@ -117,12 +136,12 @@ namespace Idno\Pages\Admin {
                 $basics['status']             = 'Failure';
                 $basics['report']['php-version'] = [
                     'status'  => 'Warning',
-                    'message' => 'You are running Known using a very old version of PHP (' . phpversion() . '), which is no longer actively supported. Although Known will currently still install, some features may not work, so you should upgrade soon. You may need to ask your server administrator to upgrade PHP for you.'
+                    'message' => 'You are running Idno using a very old version of PHP (' . phpversion() . '), which is no longer actively supported. Although Idno will currently still install, some features may not work, so you should upgrade soon. You may need to ask your server administrator to upgrade PHP for you.'
                 ];
             } else {
                 $basics['report']['php-version'] = [
                     'status'  => 'Failure',
-                    'message' => 'You are running PHP version ' . phpversion() . ', which cannot run Known. You may need to ask your server administrator to upgrade PHP for you.'
+                    'message' => 'You are running PHP version ' . phpversion() . ', which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you.'
                 ];
                 $basics['status']                = 'Failure';
             }

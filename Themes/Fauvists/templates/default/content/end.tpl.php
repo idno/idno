@@ -35,7 +35,7 @@ if (!empty($owner)) {
                 <?php echo $this->draw('content/end/links') ?>
                 <?php
 
-                if (\Idno\Core\Idno::site()->currentPage()->isPermalink() && \Idno\Core\Idno::site()->config()->indieweb_citation) {
+                if (\Idno\Core\Idno::site()->currentPage()->isPermalinkFor($vars['object']) && \Idno\Core\Idno::site()->config()->indieweb_citation) {
 
                     ?>
                         <span class="citation"><?php echo $vars['object']->getCitation() ?></span>
@@ -80,16 +80,16 @@ if (!empty($owner)) {
             <a class="shares"
                href="<?php echo $vars['object']->getDisplayURL() ?>#comments"><?php if ($shares = $vars['object']->countAnnotations('share')) {
                     echo '<i class="fa fa-retweet"></i> ' . $shares;
-              } ?></a>
+} ?></a>
             <a class="rsvps"
                href="<?php echo $vars['object']->getDisplayURL() ?>#comments"><?php if ($rsvps = $vars['object']->countAnnotations('rsvp')) {
                     echo '<i class="fa fa-calendar-o"></i> ' . $rsvps;
-              } ?></a>
+} ?></a>
         </div>
         <br class="clearall"/>
         <?php
 
-        if (\Idno\Core\Idno::site()->currentPage()->isPermalink()) {
+        if (\Idno\Core\Idno::site()->currentPage()->isPermalinkFor($vars['object'])) {
 
             if (!empty($likes) || !empty($replies) || !empty($shares) || !empty($rsvps)) {
 

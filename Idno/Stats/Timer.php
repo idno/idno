@@ -17,7 +17,7 @@ namespace Idno\Stats {
         /**
          * Start a timer.
          *
-         * @param string $timer
+         * @param type $timer
          */
         public static function start($timer)
         {
@@ -27,7 +27,7 @@ namespace Idno\Stats {
         /**
          * Retrieve the current number of seconds (with milliseconds) since $timer was started.
          *
-         * @param string $timer
+         * @param type $timer
          */
         public static function value($timer)
         {
@@ -38,13 +38,13 @@ namespace Idno\Stats {
                 return $now - self::$timers[$timer];
             }
 
-            throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_("Timer %s has not been started.", [$timer]));
+            throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_("Timer %s has not been started.", [$timer]));
         }
 
         /**
          * Shorthand to log a given timer to the debug log.
          *
-         * @param string $timer
+         * @param type $timer
          */
         public static function logTimer($timer)
         {

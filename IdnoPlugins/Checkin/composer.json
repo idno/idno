@@ -1,13 +1,12 @@
 {
     "name": "idno/checkin",
     "description": "An easy way to check into a geographic location.",
-    "type": "known-plugin",
+    "type": "idno-plugin",
     "version": "1.1.3",
     "require": {
         "composer/installers": "~1.0"
     },
     "require-dev": {
-        "mapkyca/known-language-tools": "^1.0",
         "mapkyca/known-dev-scripts": "^1.0",
         "mapkyca/known-phpcs": "^1.0"
     },

@@ -1,5 +1,12 @@
 #!/usr/bin/php -q
 <?php
+// Command line only: a request from a web server is answered 404 with an empty body before anything is loaded.
+// A web server always sets REQUEST_METHOD; php-cgi run from a shell or cron (which some hosts call `php`) does not.
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg' && isset($_SERVER['REQUEST_METHOD'])) {
+    http_response_code(404);
+    exit;
+}
+
 
 // Load external libraries
 if (file_exists(dirname(dirname(dirname(__FILE__))) . '/vendor/autoload.php')) {
@@ -20,14 +27,30 @@ class CLIInstaller extends \Idno\Core\Installer
         'mysql_user' => '"Database username"',
         'mysql_pass' => '"Database password"',
         'mysql_host' => '"Database host (usually \'localhost\')"',
+        'mysql_port' => '"Database port (leave empty for 3306)"',
         'upload_path' => '"Upload path"',
     ];
 
-    public function __construct()
+    public function __construct($install_path = null)
     {
-        $this->application = new \Symfony\Component\Console\Application('Known Console Installer', \Idno\Core\Version::version());
+        $this->application = new \Symfony\Component\Console\Application('Idno Console Installer', \Idno\Core\Version::version());
 
-        parent::__construct();
+        parent::__construct($install_path ?: (getenv('IDNO_INSTALL_PATH') ?: null));
+    }
+
+    /**
+     * Print the problems the installer found, each with the commands that would fix it
+     *
+     * @param array $errors Field name => problem, see \Idno\Core\Installer::problem()
+     */
+    protected function printProblems(array $errors, \Symfony\Component\Console\Output\OutputInterface $output)
+    {
+        foreach ($errors as $field => $problem) {
+            $output->writeln($field . ': ' . $problem['text'], \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+            foreach ($problem['commands'] as $command) {
+                $output->writeln("\t" . $command, \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+            }
+        }
     }
 
     protected function requirements(\Symfony\Component\Console\Input\InputInterface $input, \Symfony\Component\Console\Output\OutputInterface $output)
@@ -38,19 +61,19 @@ class CLIInstaller extends \Idno\Core\Installer
         if ($phpversion == 'ok') {
             $output->writeln("\tYou are running PHP version " . phpversion() . '.');
         } else if ($phpversion == 'warn') {
-            $output->writeln("\tYou are running Known using a very old version of PHP (" . phpversion() . '), which is no longer actively supported. Although Known will currently still install, some features may not work, so you should upgrade soon. You may need to ask your server administrator to upgrade PHP for you.');
+            $output->writeln("\tYou are running Idno using a very old version of PHP (" . phpversion() . '), which is no longer actively supported. Although Idno will currently still install, some features may not work, so you should upgrade soon. You may need to ask your server administrator to upgrade PHP for you.');
         } else {
-            throw new \Exception('You are running PHP version ' . phpversion() . ', which cannot run Known. You may need to ask your server administrator to upgrade PHP for you.');
+            throw new \Exception('You are running PHP version ' . phpversion() . ', which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you.');
         }
 
         if (function_exists('apache_get_modules')) {
             if (Idno\Core\Installer::rewriteAvailable()) {
                 $output->writeln("\tmod_rewrite is installed and enabled.");
             } else {
-                throw new \Exception('mod_rewrite is not installed. Known cannot process page URLs without it.');
+                throw new \Exception('mod_rewrite is not installed. Idno cannot process page URLs without it.');
             }
         } else {
-            $output->writeln("\tWe couldn't detect if mod_rewrite was installed, probably because you're using the CLI installer. Known cannot process page URLs without it, so take care!");
+            $output->writeln("\tWe couldn't detect if mod_rewrite was installed, probably because you're using the CLI installer. Idno cannot process page URLs without it, so take care!");
         }
 
         $output->writeln("\tChecking extensions...");
@@ -83,6 +106,7 @@ class CLIInstaller extends \Idno\Core\Installer
 
                     $this->requirements($input, $output);
 
+                    return 0;
                 }
             );
 
@@ -99,20 +123,32 @@ class CLIInstaller extends \Idno\Core\Installer
 
                     if ($filename = $input->getArgument('manifest')) {
                         if (file_exists($filename)) {
-                            $this->config = @parse_ini_file($filename);
+                            $this->config = @parse_ini_file($filename) ?: [];
                         }
                     }
 
+                    // The same checks as an installation, without touching the database or the upload folder
+                    $checked = $this->normaliseSettings((array) $this->config);
+                    if (!empty($checked['errors'])) {
+                        $this->printProblems($checked['errors'], $output instanceof \Symfony\Component\Console\Output\ConsoleOutputInterface ? $output->getErrorOutput() : $output);
+
+                        return 1;
+                    }
+                    $values = $checked['values'];
+
                     echo $this->buildConfig(
                         [
-                        'dbname' => $this->config['mysql_name'],
-                        'dbpass' => $this->config['mysql_pass'],
-                        'dbuser' => $this->config['mysql_user'],
-                        'dbhost' => $this->config['mysql_host'],
-                        'uploadpath' => $this->config['upload_path'],
-                        'database' => $this->config['database'],
+                        'dbname' => $values['mysql_name'],
+                        'dbpass' => $values['mysql_pass'],
+                        'dbuser' => $values['mysql_user'],
+                        'dbhost' => $values['mysql_host'],
+                        'dbport' => $values['mysql_port'],
+                        'uploadpath' => $values['upload_path'],
+                        'database' => $values['database'],
                         ]
                     );
+
+                    return 0;
 
                 }
             );
@@ -137,7 +173,7 @@ class CLIInstaller extends \Idno\Core\Installer
 
                     } else {
 
-                        $output->writeln("Couldn't open " . $input->getArgument('filename'));
+                        $output->writeln("Couldn't open " . $input->getArgument('manifest'));
 
                     }
                 }
@@ -145,7 +181,7 @@ class CLIInstaller extends \Idno\Core\Installer
 
         $this->application
             ->register('install')
-            ->setDescription('Install Known')
+            ->setDescription('Install Idno')
             ->setDefinition(
                 [
                 new \Symfony\Component\Console\Input\InputArgument('config', \Symfony\Component\Console\Input\InputArgument::OPTIONAL, 'Specify the output config to write, this could be config.ini (default) or my.domain.ini for a domain specific config.', 'config.ini'),
@@ -158,7 +194,7 @@ class CLIInstaller extends \Idno\Core\Installer
                     $helper = new Symfony\Component\Console\Helper\QuestionHelper();
 
                     if ($this->isInstalled()) {
-                        throw new \Exception("Known is already installed.");
+                        throw new \Exception("Idno is already installed.");
                     }
 
                     // Check requirements
@@ -167,7 +203,7 @@ class CLIInstaller extends \Idno\Core\Installer
                     // Load manifest if given
                     if ($filename = $input->getArgument('manifest')) {
                         if (file_exists($filename)) {
-                            $this->config = @parse_ini_file($filename);
+                            $this->config = @parse_ini_file($filename) ?: [];
                         }
                     }
 
@@ -200,7 +236,7 @@ class CLIInstaller extends \Idno\Core\Installer
 
                         $this->config['mysql_user'] = $helper->ask($input, $output, $question);
                     }
-                    if (empty($this->config['mysql_pass'])) {
+                    if (!isset($this->config['mysql_pass'])) {
                         $question = new Symfony\Component\Console\Question\Question('Please enter the database password: ');
                         $question->setHidden(true);
 
@@ -211,44 +247,39 @@ class CLIInstaller extends \Idno\Core\Installer
 
                         $this->config['mysql_host'] = $helper->ask($input, $output, $question);
                     }
+                    if (!isset($this->config['mysql_port'])) {
+                        $question = new Symfony\Component\Console\Question\Question('Please enter the database port (leave empty for 3306): ', '');
+
+                        $this->config['mysql_port'] = $helper->ask($input, $output, $question);
+                    }
                     if (empty($this->config['upload_path'])) {
-                        $question = new Symfony\Component\Console\Question\Question('Please enter the upload path: ', $this->root_path . '/Uploads/');
+                        $question = new Symfony\Component\Console\Question\Question('Please enter the upload path: ', $this->defaultUploadPath());
 
                         $this->config['upload_path'] = $helper->ask($input, $output, $question);
                         if (empty($this->config['upload_path'])) {
-                            $this->config['upload_path'] = $this->root_path . '/Uploads/';
+                            $this->config['upload_path'] = $this->defaultUploadPath();
                         }
                     }
 
-                    // Check upload path
-                    if (!empty($this->config['upload_path'])) {
-                        $this->checkUploadDirectory($this->config['upload_path']);
+                    // The same checks and the same steps as the web installer
+                    $result = $this->install((array) $this->config, $config_name);
+                    if (!empty($result['errors'])) {
+                        $output->writeln('Idno was not installed, and nothing was changed:');
+                        $this->printProblems($result['errors'], $output);
+
+                        return 1;
+                    }
+                    if (!$result['config_written']) {
+                        $output->writeln('The configuration file could not be saved. Save these contents as ' . $result['config_path'] . ':', \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+                        $output->writeln($result['config'], \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
+
+                        return 1;
                     }
 
-                    $this->installSchema(
-                        $this->config['mysql_host'],
-                        $this->config['mysql_name'],
-                        $this->config['mysql_user'],
-                        $this->config['mysql_pass'],
-                        $this->config['database']
-                    );
-
-                    $this->writeApacheConfig();
-
-                    $ini_file = $this->buildConfig(
-                        [
-                        'dbname' => $this->config['mysql_name'],
-                        'dbpass' => $this->config['mysql_pass'],
-                        'dbuser' => $this->config['mysql_user'],
-                        'dbhost' => $this->config['mysql_host'],
-                        'uploadpath' => $this->config['upload_path'],
-                        'database' => $this->config['database'],
-                        ]
-                    );
-
-                    $this->writeConfig($ini_file, $config_name);
-
+                    $output->writeln('The configuration was saved as ' . $result['config_path'] . '. Make sure the web server\'s user can read it.', \Symfony\Component\Console\Output\OutputInterface::OUTPUT_RAW);
                     $output->writeln("Your site should now be installed. Visit your site to create your first user!");
+
+                    return 0;
                 }
             );
 

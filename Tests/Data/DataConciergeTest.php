@@ -5,7 +5,7 @@ namespace Tests\Data {
     /**
      * Test the currently configured DataConcierge.
      */
-    class DataConciergeTest extends \Tests\KnownTestCase
+    class DataConciergeTest extends \Tests\IdnoTestCase
     {
 
         public static $object;
@@ -242,8 +242,6 @@ namespace Tests\Data {
         protected function validateObject($obj)
         {
 
-            var_export($obj);
-            var_export(self::$uuid);
             $this->assertInstanceOf('\Idno\Entities\GenericDataItem', $obj);
 
             $this->assertEquals("" . self::$object->getID(), "" . $obj->getID(), 'The object should have a matching ID.');

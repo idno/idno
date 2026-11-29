@@ -41,13 +41,17 @@ namespace Idno\Entities {
          */
         function canRead($user_id = '')
         {
-            if (empty($user_id)) { $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+            if (empty($user_id)) {
+                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
             }
-            if ($this->getOwnerID() == $user_id) { return true;
+            if ($this->getOwnerID() == $user_id) {
+                return true;
             }
-            if ($this->isMember($user_id)) { return true;
+            if ($this->isMember($user_id)) {
+                return true;
             }
-            if ($this->access == 'PUBLIC') { return true;
+            if ($this->access == 'PUBLIC') {
+                return true;
             }
 
             return false;
@@ -57,12 +61,13 @@ namespace Idno\Entities {
          * Is the specified user (or the currently logged-in user) a member
          * of this access group?
          *
-         * @param  string $user_id
-         * @return bool
+         * @param  type $user_id
+         * @return type
          */
         function isMember($user_id = '', $access = 'read')
         {
-            if (empty($user_id)) { $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+            if (empty($user_id)) {
+                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
             }
             if (!empty($this->$access) && is_array($this->$access) && (array_search($user_id, $this->$access) !== false)) {
                 return true;
@@ -80,11 +85,14 @@ namespace Idno\Entities {
          */
         function canPublish($user_id = '')
         {
-            if (empty($user_id)) { $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+            if (empty($user_id)) {
+                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
             }
-            if ($this->getOwnerID() == $user_id) { return true;
+            if ($this->getOwnerID() == $user_id) {
+                return true;
             }
-            if ($this->isMember($user_id, 'write')) { return true;
+            if ($this->isMember($user_id, 'write')) {
+                return true;
             }
 
             return false;
@@ -118,11 +126,14 @@ namespace Idno\Entities {
          */
         function canEdit($user_id = '')
         {
-            if (empty($user_id)) { $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+            if (empty($user_id)) {
+                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
             }
-            if ($this->getOwnerID() == $user_id) { return true;
+            if ($this->getOwnerID() == $user_id) {
+                return true;
             }
-            if ($this->isMember($user_id, 'admin')) { return true;
+            if ($this->isMember($user_id, 'admin')) {
+                return true;
             }
 
             return false;
@@ -150,11 +161,11 @@ namespace Idno\Entities {
         /**
          * Get entities by access group.
          *
-         * @param  mixed  $access_group
-         * @param  array  $search
-         * @param  array  $fields
-         * @param  int    $limit
-         * @param  int    $offset
+         * @param  mixed $access_group
+         * @param  type  $search
+         * @param  type  $fields
+         * @param  type  $limit
+         * @param  type  $offset
          * @return boolean
          */
         static function getByAccessGroup($access_group, $search = array(), $fields = array(), $limit = 10, $offset = 0)

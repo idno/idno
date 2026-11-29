@@ -25,7 +25,7 @@ namespace Idno\Files {
                 $_id = $_id['_id'];
             }
 
-            $result = $this->gridfs_object->find(['_id' => new \MongoDB\BSON\ObjectID($_id)], ['limit' => 1]);
+            $result = $this->gridfs_object->find(['_id' => new \MongoDB\BSON\ObjectId($_id)], ['limit' => 1]);
             if ($array = iterator_to_array($result)) {
 
                 $data = \Idno\Core\site()->db()->unsanitizeFields($array[0]);
@@ -67,6 +67,31 @@ namespace Idno\Files {
 
                 return $file;
 
+            }
+
+            return false;
+        }
+
+        public function updateMetadata($id, array $metadata)
+        {
+            if (empty($metadata)) {
+                return true;
+            }
+
+            try {
+                $set = [];
+                foreach ($metadata as $key => $value) {
+                    $set['metadata.' . $key] = $value;
+                }
+                $collection = new \MongoDB\Collection($this->manager, $this->dbname, 'fs.files');
+                $result     = $collection->updateOne(
+                    ['_id' => new \MongoDB\BSON\ObjectId((string) $id)],
+                    ['$set' => $set]
+                );
+
+                return $result->getMatchedCount() > 0;
+            } catch (\Exception $ex) {
+                \Idno\Core\site()->logging()->debug($ex->getMessage());
             }
 
             return false;

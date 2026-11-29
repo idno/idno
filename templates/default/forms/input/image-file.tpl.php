@@ -40,7 +40,7 @@ if (!empty($vars['hide-existing'])) {
                     $src = $mainsrc;
                 }
 
-                // Patch to correct certain broken URLs caused by https://github.com/idno/known/issues/526
+                // Patch to correct certain broken URLs caused by https://github.com/idno/idno/issues/526
                 $src = preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->getDisplayURL(), $src);
                 $mainsrc = preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->getDisplayURL(), $mainsrc);
 
@@ -94,7 +94,7 @@ if (!empty($vars['hide-existing'])) {
                 [
                 'name' => $vars['name'],
                 'id' => $vars['id'],
-                'accept' => 'image/*',
+                'accept' => \Idno\Core\Upload::imageAccept(),
                 'onchange' => 'Template.activateImagePreview(this)',
                 'class' => 'input-file form-control col-md-9']
             )->draw('forms/input/file');

@@ -60,10 +60,10 @@ namespace Idno\Common {
 
         function init()
         {
-            if (!defined('KNOWN_UNIT_TEST')) { // Don't do header stuff in unit tests
-                header('X-Powered-By: https://withknown.com');
+            if (!defined('IDNO_UNIT_TEST')) { // Don't do header stuff in unit tests
+                header('X-Powered-By: https://idno.co');
                 header('X-Clacks-Overhead: GNU Terry Pratchett');
-                header('X-Known-Build-Fingerprint: ' . \Idno\Core\TokenProvider::truncateToken(\Idno\Core\Version::fingerprint()));
+                header('X-Idno-Build-Fingerprint: ' . \Idno\Core\TokenProvider::truncateToken(\Idno\Core\Version::fingerprint()));
             }
             if ($template = $this->getInput('_t')) {
                 if (\Idno\Core\Idno::site()->template()->templateTypeExists($template)) {
@@ -133,6 +133,26 @@ namespace Idno\Common {
             return null;
         }
 
+        /**
+         * Retrieves an input value that is meant to be one text: a name, an address, a code, a
+         * password, a search query.
+         *
+         * A request can send any field as an array (name[]=x, name[$gt]=x, an object in a JSON
+         * body). getInput() hands that on as it is, and code that expects a text then fails on
+         * it, or passes it to a query, where an array is a condition and not a value. This
+         * gives the text, and the default for a field that is missing or is no text. Use it
+         * for every value that goes to a finder (User::getByEmail(), Entity::getByID() ...) or
+         * to a function that takes a string.
+         *
+         * @param  string $name    Name of the input variable
+         * @param  string $default What a missing field, or one that is no text, gives (default: an empty string)
+         * @return string
+         */
+        function getTextInput($name, $default = '')
+        {
+            return \Idno\Core\Input::text($this->getInput($name), $default);
+        }
+
         function exception($e)
         {
             $this->setResponse(500);
@@ -186,7 +206,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
             $this->xhr = true;
 
@@ -202,7 +223,8 @@ namespace Idno\Common {
             $this->parseJSONPayload();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page_class' => get_called_class(), 'arguments' => $arguments));
@@ -294,7 +316,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
             $this->xhr = true;
             $this->get();
@@ -315,7 +338,8 @@ namespace Idno\Common {
             $this->parseJSONPayload();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
@@ -335,37 +359,31 @@ namespace Idno\Common {
             if (empty($_REQUEST['__bTs'])) {
                 \Idno\Core\Idno::site()->logging()->error("__bTs timestamp is missing");
             } else {
-                $ts = $_REQUEST['__bTs'];
+                $ts = \Idno\Core\Input::text($_REQUEST['__bTs']); // A text: a field sent as an array is logged as an empty one
             }
 
             $ta = "";
             if (empty($_REQUEST['__bTa'])) {
                 \Idno\Core\Idno::site()->logging()->warning("__bTa action is missing");
             } else {
-                $ta = $_REQUEST['__bTa'];
+                $ta = \Idno\Core\Input::text($_REQUEST['__bTa']); // A text: a field sent as an array is logged as an empty one
             }
 
             $tk = "";
             if (empty($_REQUEST['__bTk'])) {
                 \Idno\Core\Idno::site()->logging()->error("__bTk token is missing");
             } else {
-                $tk = $_REQUEST['__bTk'];
+                $tk = \Idno\Core\Input::text($_REQUEST['__bTk']); // A text: a field sent as an array is logged as an empty one
             }
 
+            // No part of the token, the one expected, the site secret or the session id is logged:
+            // each would help towards a form token that is valid.
             $debug = [
                 'time' => $ts,
-                'token' => \Idno\Core\TokenProvider::truncateToken($tk),
                 'action' => $ta,
-                'site_secret' => \Idno\Core\TokenProvider::truncateToken(\Idno\Core\Idno::site()->config()->site_secret),
-                'session_id' => \Idno\Core\TokenProvider::truncateToken(session_id()),
-                'expected-token' => \Idno\Core\TokenProvider::truncateToken(
-                    \Idno\Core\Bonita\Forms::token($ta, $ts)
-                ),
-                'expected-token-no-action' => \Idno\Core\TokenProvider::truncateToken(
-                    \Idno\Core\Bonita\Forms::token('', $ts)
-                )
+                'token_sent' => !empty($tk),
             ];
-            \Idno\Core\Idno::site()->logging()->error("Token was not valid:\n\nDebug:". print_r($debug, true));
+            \Idno\Core\Idno::site()->logging()->error("Token was not valid:\n\nDebug:" . json_encode($debug));
         }
 
         /**
@@ -379,7 +397,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
             $this->xhr     = true;
             $this->forward = false;
@@ -398,13 +417,35 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
             \Idno\Core\Idno::site()->events()->triggerEvent('page/post', array('page_class' => get_called_class(), 'arguments' => $arguments));
 
-            if (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false)) {
+            $return = null;
+            if (\Idno\Core\Upload::requestWasTooLarge()) {
+
+                // PHP threw the whole body away (post_max_size), form token included: say
+                // that, rather than "Invalid token", and act on nothing
+                $too_large = \Idno\Core\Upload::requestTooLargeMessage();
+                \Idno\Core\Idno::site()->logging()->warning('A POST of ' . (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) . ' bytes to ' . \Idno\Core\QueryRedactor::uri($this->currentUrl()) . ' was larger than post_max_size and was discarded by PHP.');
+                \Idno\Core\Idno::site()->session()->addErrorMessage($too_large);
+                $this->setResponse(413);
+                http_response_code(413);
+                $return = false;
+                if (!\Idno\Core\Idno::site()->session()->isAPIRequest() && !empty($_SERVER['HTTP_REFERER'])) {
+                    // Back to the form it came from: its path on this site only, whatever
+                    // host the referrer names (the site may be reached under several)
+                    $back = '/' . ltrim((string) parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_PATH), '/');
+                    if ($query = (string) parse_url((string) $_SERVER['HTTP_REFERER'], PHP_URL_QUERY)) {
+                        $back .= '?' . $query;
+                    }
+                    $this->forward(\Idno\Pages\Session\Login::sanitizeRedirectUrl($back));
+                }
+
+            } else if (\Idno\Core\Idno::site()->session()->isAPIRequest() || \Idno\Core\Idno::site()->actions()->validateToken($this->currentUrl(), false) || \Idno\Core\Idno::site()->actions()->validateToken('', false)) {
                 $this->parseJSONPayload();
                 $return = $this->postContent();
             } else {
@@ -496,6 +537,44 @@ namespace Idno\Common {
         }
 
         /**
+         * Move the browser on after a post was deleted. Back to the page the request came from,
+         * unless that page was the post itself (its permalink, its edit page or its delete page),
+         * which no longer exists. Then: the list of the member's drafts, if the post was a draft
+         * and the site has such a page (a theme says so by answering the "drafts/url" event), and
+         * otherwise the home page.
+         *
+         * @param \Idno\Common\Entity $object The post that was deleted
+         */
+        function forwardAfterDelete(\Idno\Common\Entity $object)
+        {
+            $referrer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+
+            if ($referrer !== '') {
+                $path = rtrim((string) parse_url($referrer, PHP_URL_PATH), '/');
+                $gone = false;
+                foreach ([$object->getURL(), $object->getEditURL(), $object->getDeleteURL()] as $address) {
+                    $own = rtrim((string) parse_url((string) $address, PHP_URL_PATH), '/');
+                    if ($own !== '' && ($path === $own || strpos($path, $own . '/') === 0)) {
+                        $gone = true;
+                    }
+                }
+                if (!$gone) {
+                    // Only to a page of this site
+                    $this->forward(\Idno\Pages\Session\Login::sanitizeRedirectUrl($referrer));
+                }
+            }
+
+            if ($object->getPublishStatus() === 'draft') {
+                $drafts = \Idno\Core\Idno::site()->events()->triggerEvent('drafts/url', ['object' => $object], '');
+                if (is_string($drafts) && $drafts !== '') {
+                    $this->forward($drafts);
+                }
+            }
+
+            $this->forward();
+        }
+
+        /**
          * If this page is allowed to forward, send a header to move
          * the browser on. Otherwise, do nothing
          *
@@ -516,8 +595,8 @@ namespace Idno\Common {
                 }
 
                 /*
-                 * TODO: find a more granular way to do this. But some Known functions depend on
-                 * redirection to other sites (eg a Known hub).
+                 * TODO: find a more granular way to do this. But some Idno functions depend on
+                 * redirection to other sites (eg an Idno hub).
 
                 if (!Entity::isLocalUUID($location)) {
                     throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Attempted to redirect page to a non local URL.'));
@@ -539,10 +618,12 @@ namespace Idno\Common {
 
                         if (!empty($trace[1])) {
                             $trace_file = 'UNKNOWN';
-                            if (!empty($trace[1]['file'])) { $trace_file = $trace[1]['file'];
+                            if (!empty($trace[1]['file'])) {
+                                $trace_file = $trace[1]['file'];
                             }
                             $trace_line = 'xxx';
-                            if (!empty($trace[1]['line'])) { $trace_line = $trace[1]['line'];
+                            if (!empty($trace[1]['line'])) {
+                                $trace_line = $trace[1]['line'];
                             }
 
                             $call_trace .= ", called by {$trace[1]['function']} in {$trace_file}:{$trace_line}";
@@ -564,7 +645,8 @@ namespace Idno\Common {
                     }
                     echo json_encode($location);
                 } elseif (!\Idno\Core\Idno::site()->session()->isAPIRequest() || $this->response == 200) {
-                    if (!empty($call_trace)) { header('X-Known-Forward-Trace: ' . $call_trace);
+                    if (!empty($call_trace)) {
+                        header('X-Idno-Forward-Trace: ' . $call_trace);
                     }
                     header('Location: ' . $location);
                 }
@@ -572,7 +654,37 @@ namespace Idno\Common {
                 if ($exit) {
                     exit;
                 }
+            } else if ($exit && $this->xhr) {
+                // A script's request (XMLHttpRequest) is not redirected, but the caller
+                // meant the request to end here: going on would run whatever follows a
+                // refusal that was written as a redirect. (A page whose forwarding was
+                // turned off for another reason, a webmention's, is left to go on.)
+                $this->endWithoutForwarding();
             }
+        }
+
+        /**
+         * End a request that would have been redirected, for a page that does not forward (a
+         * script's POST, PUT or DELETE): the answer a handler that returned at this point
+         * has always had. No Location, the status that was set, and no body, or, for an API
+         * request, the page with the session's messages.
+         */
+        private function endWithoutForwarding()
+        {
+            $session = \Idno\Core\Idno::site()->session();
+            if ($session->isAPIRequest()) {
+                if (http_response_code() == 200) {
+                    $this->setResponse(400);
+                }
+                $messages = $session->getMessages();
+                if (empty($messages)) {
+                    $session->addErrorMessage(\Idno\Core\Idno::site()->language()->_("Something went wrong."));
+                }
+                echo \Idno\Core\Idno::site()->template()->drawPage();
+            }
+            http_response_code($this->response);
+            $session->finishEarly();
+            exit;
         }
 
         /**
@@ -601,11 +713,23 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
             $this->xhr     = true;
             $this->forward = false;
             $this->put();
+        }
+
+        /**
+         * What a PUT or a DELETE with no valid form token does: the site's 403 page, in the request's template type.
+         * It is a refusal, not a failure of the page: anybody can send one, so it is neither logged as critical nor
+         * mailed to the administrator, and the handler never runs. deniedContent() ends the request.
+         */
+        protected function refuseWithoutToken()
+        {
+            $this->debugLogToken();
+            $this->deniedContent(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
         }
 
         /**
@@ -620,7 +744,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
@@ -630,9 +755,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->putContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
@@ -690,7 +813,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
             $this->xhr     = true;
             $this->forward = false;
@@ -709,7 +833,8 @@ namespace Idno\Common {
             \Idno\Core\Idno::site()->template()->autodetectTemplateType();
 
             $arguments = func_get_args();
-            if (!empty($arguments)) { $this->arguments = $arguments;
+            if (!empty($arguments)) {
+                $this->arguments = $arguments;
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('page/head', array('page' => $this));
@@ -719,9 +844,7 @@ namespace Idno\Common {
                 $this->parseJSONPayload();
                 $return = $this->deleteContent();
             } else {
-                $this->debugLogToken();
-
-                throw new \Idno\Exceptions\SecurityException(\Idno\Core\Idno::site()->language()->_('The page you were on timed out.'));
+                $this->refuseWithoutToken();
             }
 
             if (\Idno\Core\Idno::site()->session()->isAPIRequest()) {
@@ -797,6 +920,21 @@ namespace Idno\Common {
         }
 
         /**
+         * Whether this page, as routed for the address it was found for (see $arguments), is
+         * one a webmention can be received for. The webmention endpoint asks before it fetches
+         * the source, so a mention of an address that names nothing costs no request. By
+         * default a page takes mentions when it overrides webmentionContent(); a page that
+         * stands for something that may not exist (a post, a member) also checks that it does.
+         * To be extended by developers.
+         *
+         * @return bool
+         */
+        function takesWebmentions(): bool
+        {
+            return (new \ReflectionMethod($this, 'webmentionContent'))->getDeclaringClass()->getName() !== self::class;
+        }
+
+        /**
          * Page handler for when a resource has disappeared.
          */
         function goneContent()
@@ -804,8 +942,8 @@ namespace Idno\Common {
             $this->setResponse(410);
             http_response_code($this->response);
 
-            header_remove('X-Known-CSRF-Ts');
-            header_remove('X-Known-CSRF-Token');
+            header_remove('X-Idno-CSRF-Ts');
+            header_remove('X-Idno-CSRF-Token');
 
             $t = \Idno\Core\Idno::site()->template();
             $t->__(array('body' => $t->draw('pages/410'), 'title' => \Idno\Core\Idno::site()->language()->_('This content isn\'t here.')))->drawPage();
@@ -820,8 +958,8 @@ namespace Idno\Common {
             $this->setResponse(404);
             http_response_code($this->response);
 
-            header_remove('X-Known-CSRF-Ts');
-            header_remove('X-Known-CSRF-Token');
+            header_remove('X-Idno-CSRF-Ts');
+            header_remove('X-Idno-CSRF-Token');
 
             $t = \Idno\Core\Idno::site()->template();
             $t->__(array('body' => $t->draw('pages/404'), 'title' => \Idno\Core\Idno::site()->language()->_('This page can\'t be found.')))->drawPage();
@@ -855,6 +993,144 @@ namespace Idno\Common {
         }
 
         /**
+         * For a page that changes an entity found from the request (its own address): nothing
+         * with a side effect (a file stored, an address fetched, a post announced) happens
+         * before this has been passed. A visitor is refused; something the requester may not
+         * read is answered as something missing is (false: the caller ends there, because
+         * forward() does not end a script's request); a requester who may not edit is refused.
+         *
+         * @param  \Idno\Common\Entity|false|null $object What the lookup found
+         * @return bool Whether the caller may go on
+         */
+        function editRequestedEntity($object)
+        {
+            $this->gatekeeper();
+            if (empty($object) || !$object->canRead()) {
+                $this->forward(); // TODO: 404
+
+                return false;
+            }
+            if (!$object->canEdit()) {
+                $this->deniedContent();
+            }
+
+            return true;
+        }
+
+        /**
+         * For a page that creates or edits an entity: one that is already stored must be one
+         * the requester may edit, before any of the request is read into it. (A new one is the
+         * requester's own: createGatekeeper() has asked whether they may write.)
+         *
+         * @param \Idno\Common\Entity $object
+         */
+        function editGatekeeper($object)
+        {
+            if (!empty($object->_id) && !$object->canEdit()) {
+                $this->deniedContent();
+            }
+        }
+
+        /**
+         * For a page that deletes an entity: the requester must be allowed to edit it, and the
+         * answer to anybody else is the 403 page, which ends the request (a refusal written as
+         * a redirect does not end a script's request). An account is not a post: it is deleted
+         * only by an administrator's browser session (which a signed API request never is),
+         * and never one's own or that of the last administrator who can sign in
+         * (User::canBeDemotedOrDeletedBy(), the rule of the administrators' Users page).
+         *
+         * @param \Idno\Common\Entity $object
+         */
+        function deleteGatekeeper($object)
+        {
+            $this->gatekeeper();
+            if ($object instanceof \Idno\Entities\User) {
+                $this->adminGatekeeper();
+                // The rule of the Users page: not one's own, not the last administrator's
+                if (!$object->canBeDemotedOrDeletedBy(\Idno\Core\Idno::site()->session()->currentUserUUID())) {
+                    $this->deniedContent();
+                }
+            } else if (!$object->canEdit()) {
+                $this->deniedContent();
+            }
+        }
+
+        /**
+         * For the delete page of a post: the post the request names, once it is known that the
+         * requester may delete it. Something that is not there and something the requester may
+         * not read are answered the same way (back to the home page, and the request ends: the
+         * caller never sees an empty value), and anybody else who may not delete it gets the 403
+         * page. A page that deletes or asks "delete this?" goes through here before it uses the
+         * post.
+         *
+         * @param \Idno\Common\Entity|false|null $object What the lookup found
+         * @return \Idno\Common\Entity
+         */
+        function deletableEntity($object)
+        {
+            $this->gatekeeper();
+            if (empty($object) || !$object->canRead()) {
+                $this->forward(); // TODO: 404
+
+                exit; // forward() ends the request; this is for a page that does not forward
+            }
+            $this->deleteGatekeeper($object);
+
+            return $object;
+        }
+
+        /**
+         * What a DELETE to the address of an entity does. Only a logged-in requester who may
+         * edit it deletes it, and something they may not read is answered as something missing
+         * is, for a script's request too. An account is deleted only by an administrator's
+         * session (which a signed API request never is), and never one's own: a site keeps an
+         * administrator, and a credential for publishing does not reach account changes.
+         * Entity::delete() does not ask any of this.
+         *
+         * @param \Idno\Common\Entity|false|null $object What the lookup found
+         */
+        function deleteRequestedEntity($object)
+        {
+            $this->gatekeeper();
+            if (empty($object) || !$object->canRead()) {
+                $this->forward(); // TODO: 404
+
+                return;
+            }
+            $this->deleteGatekeeper($object);
+            if ($object->delete()) {
+                \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_('%s was deleted.', [$object->getTitle()]));
+            }
+            $this->forwardBack();
+        }
+
+        /**
+         * Send the browser back to the page the request says it came from, if that is a page
+         * of this site, and to the home page otherwise.
+         */
+        function forwardBack()
+        {
+            $this->forward(\Idno\Pages\Session\Login::sanitizeRedirectUrl($_SERVER['HTTP_REFERER'] ?? ''));
+        }
+
+        /**
+         * Where a form asks to go once it is saved (its "forward-to" field), if that is an
+         * address of this site.
+         *
+         * @param  string $default Where to go when the form names nowhere
+         * @return string
+         */
+        function forwardToTarget($default = '')
+        {
+            $asked = $this->getInput('forward-to');
+            if (!is_string($asked) || trim($asked) === '') {
+                return $default;
+            }
+
+            return \Idno\Pages\Session\Login::sanitizeRedirectUrl($asked);
+        }
+
+        /**
          * You can't see this.
          */
         function deniedContent($title = '')
@@ -862,8 +1138,8 @@ namespace Idno\Common {
             $this->setResponse(403);
             http_response_code($this->response);
 
-            header_remove('X-Known-CSRF-Ts');
-            header_remove('X-Known-CSRF-Token');
+            header_remove('X-Idno-CSRF-Ts');
+            header_remove('X-Idno-CSRF-Token');
 
             $t = \Idno\Core\Idno::site()->template();
             $t->__(array('body' => $t->draw('pages/403'), 'title' => $title))->drawPage();
@@ -974,7 +1250,8 @@ namespace Idno\Common {
         function setPermalink(bool $status = true, Entity $entity = null)
         {
             $this->isPermalinkPage = $status;
-            if ($status && $entity) { $this->setEntity($entity);
+            if ($status && $entity) {
+                $this->setEntity($entity);
             }
         }
 
@@ -986,6 +1263,37 @@ namespace Idno\Common {
         function isPermalink()
         {
             return $this->isPermalinkPage;
+        }
+
+        /**
+         * Is this page the permalink of this very entity?
+         *
+         * A page can be a permalink of something that is not the entity being drawn: the profile
+         * is the permalink of a member, and draws that member's posts as a list. A template that
+         * draws one entity (its comment block, the markup only its own page has) must ask this,
+         * not isPermalink(). A permalink page with no entity associated (an annotation's page,
+         * for example) counts as the permalink of whatever is drawn on it.
+         *
+         * @param  Entity|null $entity The entity being drawn
+         * @return bool
+         */
+        function isPermalinkFor($entity)
+        {
+            if (!$this->isPermalinkPage) {
+                return false;
+            }
+            if (empty($this->entity)) {
+                return true;
+            }
+            if (!($entity instanceof Entity)) {
+                return false;
+            }
+            if ($this->entity === $entity) {
+                return true;
+            }
+            $uuid = $entity->getUUID();
+
+            return !empty($uuid) && $uuid === $this->entity->getUUID();
         }
 
         /**
@@ -1050,10 +1358,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Helper function to see if the given Known base path matches the current page URL.
+         * Helper function to see if the given Idno base path matches the current page URL.
          * This is useful for setting active on menus in subdirectory installs.
          *
-         * @param  string $path Path, relative to the Known base
+         * @param  type $path Path, relative to the Idno base
          * @return bool
          */
         public function doesPathMatch($path)
@@ -1157,7 +1465,8 @@ namespace Idno\Common {
 
                 if ($ignore_priority) {
                     if (!empty($headers['Accept'])) {
-                        if (substr_count($headers['Accept'], $contentType)) { return true;
+                        if (substr_count($headers['Accept'], $contentType)) {
+                            return true;
                         }
                     }
                 } else {
@@ -1172,7 +1481,8 @@ namespace Idno\Common {
                                 list($accept, $q) = explode(';q=', $accept);
                             }
 
-                            while (in_array($q, $types)) { $q -= 000000000001;
+                            while (in_array($q, $types)) {
+                                $q -= 000000000001;
                             } // fudge to give equal values order priority. TODO: do this a better way
 
                             $types[$accept] = $q;
@@ -1240,17 +1550,17 @@ namespace Idno\Common {
         /**
          * Set or add a file asset.
          *
-         * @param string $name  Name of the asset (e.g. 'idno', 'jquery')
-         * @param string $class Class of asset (e.g. 'javascript', 'css')
-         * @param string $value A URL or other value
+         * @param type $name  Name of the asset (e.g. 'idno', 'jquery')
+         * @param type $class Class of asset (e.g. 'javascript', 'css')
+         * @param type $value A URL or other value
          */
         public function setAsset(string $name, string $value, string $class)
         {
-            if (!isset($this->assets) || !is_array($this->assets)) { 
-              $this->assets = array();
+            if (!isset($this->assets) || !is_array($this->assets)) {
+                $this->assets = array();
             }
-            if (!isset($this->assets[$class]) || !is_array($this->assets)) { 
-              $this->assets[$class] = array();
+            if (!isset($this->assets[$class]) || !is_array($this->assets)) {
+                $this->assets[$class] = array();
             }
 
             $this->assets[$class][$name] = $value;
@@ -1259,7 +1569,7 @@ namespace Idno\Common {
         /**
          * Get assets of a given class.
          *
-         * @param  string $class
+         * @param  type $class
          * @return array
          */
         public function getAssets(string $class)
@@ -1285,7 +1595,7 @@ namespace Idno\Common {
                     }
                 }
             } else if (\Idno\Core\Idno::site()->config()->share_backup_url) {
-              $icon = \Idno\Core\Idno::site()->config()->share_backup_url;
+                $icon = \Idno\Core\Idno::site()->config()->share_backup_url;
             }
 
             return \Idno\Core\Idno::site()->events()->triggerEvent('icon', ['object' => $this], $icon);
@@ -1342,25 +1652,23 @@ namespace Idno\Common {
 
         /**
          * Simplify if modified since checks.
-         * Set a 304 not modified if If-Modified-Since header is less than the given timestamp.
+         * Set a 304 not modified if the client's copy (If-Modified-Since) is not older than the given timestamp.
+         * Call this only after the page's own access checks.
          *
-         * @param int $timestamp Timestamp to check
+         * @param type $timestamp Timestamp to check
          */
         public function lastModifiedGatekeeper($timestamp)
         {
-            $headers = self::getallheaders();
-            if (isset($headers['If-Modified-Since'])) {
-                if (strtotime($headers['If-Modified-Since']) <= $timestamp) {
-                    header('HTTP/1.1 304 Not Modified');
-                    exit;
-                }
+            if (\Idno\Core\ConditionalRequest::notModified($_SERVER['REQUEST_METHOD'] ?? 'GET', self::getallheaders(), $timestamp)) {
+                header('HTTP/1.1 304 Not Modified');
+                exit;
             }
         }
 
         /**
          * Return whether the current page URL matches the given regex string.
          *
-         * @param string $regex_string URL string in the same format as the page handler definition.
+         * @param type $regex_string URL string in the same format as the page handler definition.
          */
         public function matchUrl($regex_string)
         {

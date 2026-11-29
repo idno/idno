@@ -16,18 +16,18 @@ namespace Idno\Pages\Account\Export {
 
             set_time_limit(0);
 
-            header('Content-type: text/rss');
-            header('Content-disposition: attachment; filename=user_export.rss');
-
             $hide_private = true;
             if ($private = $this->getInput('allposts')) {
                 $hide_private = false;
             }
 
-            if ($f = Migration::getExportRSS($hide_private, Idno::site()->session()->currentUserUUID())) {
+            $f = Migration::getExportRSS($hide_private, Idno::site()->session()->currentUserUUID());
 
+            if ($f) {
                 $stats = fstat($f);
 
+                header('Content-type: text/rss');
+                header('Content-disposition: attachment; filename=user_export.rss');
                 header('Content-Length: ' . $stats['size']);
 
                 while ($content = fgets($f)) {
@@ -35,6 +35,12 @@ namespace Idno\Pages\Account\Export {
                 }
 
                 fclose($f);
+            } else {
+                Idno::site()->session()->addMessage(
+                    Idno::site()->language()->_('There was a problem generating your export. Please try again later.'),
+                    'alert-danger'
+                );
+                $this->forward(Idno::site()->config()->getDisplayURL() . 'account/export/');
             }
             exit;
 

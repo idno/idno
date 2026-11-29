@@ -6,12 +6,10 @@
 if (!empty($vars['object']->likeof)) {
     $class = "u-like-of";
     $icon = '<i class="fa fa-thumbs-up"></i> ';
-}
-elseif (!empty($vars['object']->repostof)) {
+} elseif (!empty($vars['object']->repostof)) {
     $class = "u-repost-of";
     $icon = '<i class="fa fa-retweet"></i> ';
-}
-else {
+} else {
     $class = "u-bookmark-of";
     $icon = '<i class="fa fa-bookmark"></i> ';
 }
@@ -29,7 +27,7 @@ if (!empty($vars['object']->pageTitle)) {
     if (empty($vars['feed_view'])) {
 
         ?>
-            <h2 class="idno-bookmark"><?php echo $icon?><a href="<?php echo $vars['object']->body; ?>" class="<?php echo $class ?> p-name"
+            <h2 class="idno-bookmark"><?php echo $icon?><a href="<?php echo htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($vars['object']->body)); ?>" class="<?php echo $class ?> p-name"
                 target="_blank"><?php echo $this->parseURLs(htmlentities(strip_tags($body))) ?></a>
             </h2>
         <?php

@@ -15,14 +15,39 @@ namespace IdnoPlugins\Event {
 
         function getDescription()
         {
-            $body = $this->body;
-            if (!empty($this->inreplyto)) {
-                $body = '<a href="'.$this->inreplyto.'" class="u-in-reply-to"></a>' . $body;
+            // This is HTML that feeds and other sites are given. The text, the answer and
+            // the address of the event are as the member typed them (RSVPs stored before
+            // they were checked on saving are not rewritten), so clean and escape them here.
+            $body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $this->body);
+            foreach ($this->getEventURLs() as $inreplyto) {
+                $body = '<a href="' . htmlspecialchars($inreplyto) . '" class="u-in-reply-to"></a>' . $body;
             }
             if (!empty($this->rsvp)) {
-                $body = '<data class="p-rsvp" value="'.$this->rsvp.'">' . $body . '</data>';
+                $body = '<data class="p-rsvp" value="' . htmlspecialchars((string) $this->rsvp) . '">' . $body . '</data>';
             }
             return $body;
+        }
+
+        /**
+         * The address of the event this RSVP answers, as a list.
+         *
+         * It is stored as one string, but an RSVP saved by an earlier version can hold
+         * a list of addresses (asking for getReplyToURLs() used to turn it into one, and
+         * the next save stored that). Only http and https addresses are returned.
+         *
+         * @return string[]
+         */
+        function getEventURLs()
+        {
+            $urls = [];
+            foreach ((array) $this->inreplyto as $url) {
+                $url = \Idno\Core\UrlValidator::httpUrl($url);
+                if ($url !== '') {
+                    $urls[] = $url;
+                }
+            }
+
+            return $urls;
         }
 
         function getURL()
@@ -81,23 +106,24 @@ namespace IdnoPlugins\Event {
             $rsvp = \Idno\Core\Idno::site()->currentPage()->getInput('rsvp');
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             if (!empty($rsvp)) {
-                $this->body = $body;
+                $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
                 $rsvp = strtolower($rsvp);
                 if ($rsvp != 'yes' && $rsvp != 'maybe') {
                     $rsvp = 'no';
                 }
                 $this->rsvp = $rsvp;
-                $this->inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+                // The address of the event is printed as a link: only an http or https one is kept
+                $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getInput('inreplyto'));
                 $this->setAccess($access);
                 if ($this->publish($new)) {
                     if ($access == 'PUBLIC') {
-                        \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                        \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
                     }
-                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your RSVP was successfully saved.'));
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your RSVP was saved.'));
                     return true;
                 }
             } else {
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You can\'t save an RSVP with no status.'));
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Choose whether you\'re going before saving your RSVP.'));
             }
             return false;
 
@@ -105,8 +131,8 @@ namespace IdnoPlugins\Event {
 
         function deleteData()
         {
-            if ($this->getAccess() == 'PUBLIC') {
-                \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            if ($this->announcesMentions()) {
+                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

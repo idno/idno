@@ -36,14 +36,14 @@ namespace IdnoPlugins\Webhooks {
 
             if ($this->hasWebhooks()) {
                 if (!empty(\Idno\Core\Idno::site()->config()->webhook_syndication)) {
-                    foreach(\Idno\Core\Idno::site()->config()->webhook_syndication as $hook) {
+                    foreach (\Idno\Core\Idno::site()->config()->webhook_syndication as $hook) {
                         if (!empty($hook['url']))
                             \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
                     }
                 }
                 if (\Idno\Core\Idno::site()->session()->isLoggedIn()) {
                     if (!empty(\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication)) {
-                        foreach(\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication as $hook) {
+                        foreach (\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication as $hook) {
                             if (!empty($hook['url']))
                                 \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
                         }
@@ -66,8 +66,8 @@ namespace IdnoPlugins\Webhooks {
                             $payload['username'] = $owner->getHandle();
                         }
                         $payload['content_type'] = $object->getActivityStreamsObjectType();
-                        $payload['text'] = $object->getTitle() . ' <' . $object->getURL() . '>';
-                        $payload['title'] = $object->getTitle();
+                        $payload['text'] = $object->getPublicTitle() . ' <' . $object->getURL() . '>';
+                        $payload['title'] = $object->getPublicTitle();
 
                         Webservice::post($hook_url, json_encode($payload), ['Content-Type: application/json']);
 
@@ -94,6 +94,11 @@ namespace IdnoPlugins\Webhooks {
                 return true;
             }
             return false;
+        }
+
+        function getAdminIcon()
+        {
+            return 'webhook';
         }
 
     }

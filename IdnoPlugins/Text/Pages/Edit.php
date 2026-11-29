@@ -39,9 +39,9 @@ namespace IdnoPlugins\Text\Pages {
             $body = $t->__(['body' => $edit_body])->draw('entity/editwrapper');
 
             if (empty($object->_id)) {
-                $title = \Idno\Core\Idno::site()->language()->_('Write an entry');
+                $title = \Idno\Core\Idno::site()->language()->_('Write a post');
             } else {
-                $title = \Idno\Core\Idno::site()->language()->_('Edit entry');
+                $title = \Idno\Core\Idno::site()->language()->_('Edit post');
             }
 
             if (!empty($this->xhr)) {
@@ -63,12 +63,18 @@ namespace IdnoPlugins\Text\Pages {
                 $object = new \IdnoPlugins\Text\Entry();
             }
 
+            // Before any of the request is read into a post that exists
+            $this->editGatekeeper($object);
+
             if ($object->saveDataFromInput()) {
                 (new \Idno\Core\Autosave())->clearContext('entry');
-                //$this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'content/all/');
-                //$this->forward($object->getDisplayURL());
-                $forward = $this->getInput('forward-to', $object->getDisplayURL());
-                $this->forward($forward);
+                if ($object->getPublishStatus() === 'draft') {
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your draft has been saved.'));
+                    $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');
+                } else {
+                    $forward = $this->forwardToTarget($object->getDisplayURL());
+                    $this->forward($forward);
+                }
             }
 
         }

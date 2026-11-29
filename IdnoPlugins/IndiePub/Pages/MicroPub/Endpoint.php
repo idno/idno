@@ -13,7 +13,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
     {
 
         /**
-         * Fetch syndication endpoints from a Known hub.
+         * Fetch syndication endpoints from an Idno hub.
          *
          * @param array $account_strings flat list of syndication
          *   IDs
@@ -55,6 +55,8 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
         function get($params = array())
         {
+            // An access token counts here and at no other page
+            \IdnoPlugins\IndiePub\Main::authenticate();
             $this->gatekeeper();
             if ($query = trim($this->getInput('q'))) {
                 $account_strings = \Idno\Core\Idno::site()->syndication()->getServiceAccountStrings();
@@ -89,14 +91,21 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         {
             \Idno\Core\Idno::site()->template()->setTemplateType('json');
 
-            \Idno\Core\Idno::site()->logging()->debug("MicroPub endpoint pinged: " . print_r($_REQUEST, true));
-            if(isset($_SERVER['CONTENT_TYPE']) && $_SERVER['CONTENT_TYPE'] == 'application/json') {
-                \Idno\Core\Idno::site()->logging()->debug("JSON Payload: " . print_r(json_decode(file_get_contents('php://input')), true));
-            }
+            // What the request carries is not logged: it holds the access token (a field, or in
+            // the Authorization header), and the content of a post that may not be public yet.
+            \Idno\Core\Idno::site()->logging()->debug("MicroPub endpoint pinged");
 
             //fail-by-default in case of unhandled errors
             $this->setResponse(500);
 
+            // A POST here has no form token, so it must carry its own credentials: an access
+            // token (or a signed API request). The session cookie of a logged-in browser is not
+            // enough, because a browser also sends it with requests made by other sites.
+            // An access token counts here and at no other page.
+            \IdnoPlugins\IndiePub\Main::authenticate();
+            if (!\Idno\Core\Idno::site()->session()->isAPIRequest()) {
+                $this->error(401, 'unauthorized', 'A valid access token is required');
+            }
             $this->gatekeeper();
             // If we're here, we're authorized
 
@@ -148,7 +157,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         function postCreate()
         {
             // If the request is sent with a JSON content type parse the JSON input instead of form input
-            if(isset($_SERVER['CONTENT_TYPE']) && $_SERVER['CONTENT_TYPE'] == 'application/json') {
+            if (isset($_SERVER['CONTENT_TYPE']) && $_SERVER['CONTENT_TYPE'] == 'application/json') {
                 $input = file_get_contents('php://input');
                 $this->jsoninput = json_decode($input, true);
                 $type = !empty($this->jsoninput['type'][0]) ? $this->jsoninput['type'][0] : 'h-entry';
@@ -171,32 +180,32 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                 $visibility  = $this->getJSONInput('visibility');
 
                 // Handle visibility
-                if(is_array($visibility) && array_key_exists(0, $visibility)) {
+                if (is_array($visibility) && array_key_exists(0, $visibility)) {
                     $visibility = $visibility[0];
                 }
 
-                // Since Known does support multiple photos
+                // Since Idno does support multiple photos
                 /*
-                if(is_array($photo_url) && array_key_exists(0, $photo_url)) {
+                if (is_array($photo_url) && array_key_exists(0, $photo_url)) {
                     $photo_url = $photo_url[0];
-                } elseif(is_array($photo_url) && array_key_exists('value', $photo_url)) {
+                } elseif (is_array($photo_url) && array_key_exists('value', $photo_url)) {
                     // TODO: save the image alt text somewhere and render it in the photo
                     // $alt_text = $photo_url['alt'];
                     $photo_url = $photo_url['value'];
                 }
                 */
 
-                // Since Known does not support multiple videos, use the first if more than one was given.
-                if(is_array($video_url) && array_key_exists(0, $video_url)) {
+                // Since Idno does not support multiple videos, use the first if more than one was given.
+                if (is_array($video_url) && array_key_exists(0, $video_url)) {
                     $video_url = $video_url[0];
                 }
 
-                if(is_array($audio_url) && array_key_exists(0, $audio_url)) {
+                if (is_array($audio_url) && array_key_exists(0, $audio_url)) {
                     $audio_url = $audio_url[0];
                 }
 
                 // If no content was specified, use the summary to provide a reasonable fallback behavior.
-                if(empty($content)) {
+                if (empty($content)) {
                     $content = $this->getJSONInput('summary');
                 }
 
@@ -205,13 +214,13 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                 }
 
                 // Handle JSON checkins
-                if($checkin = $this->getJSONInput('checkin')) {
+                if ($checkin = $this->getJSONInput('checkin')) {
                     $type = 'checkin';
                     $place_name = $checkin['properties']['name'][0];
                     $fields = array('street-address', 'locality', 'region', 'country-name', 'postal-code');
                     $parts = array();
-                    foreach($fields as $f) {
-                        if(!empty($checkin['properties'][$f])) {
+                    foreach ($fields as $f) {
+                        if (!empty($checkin['properties'][$f])) {
                             $parts[] = $checkin['properties'][$f][0];
                         }
                     }
@@ -221,7 +230,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                 }
 
                 if (!empty($photo_url)) {
-                    if($this->uploadFromUrl('photo', $photo_url)) {
+                    if ($this->uploadFromUrl('photo', $photo_url)) {
                         $id = \Idno\Entities\File::createFromFile($_FILES['photo']['tmp_name'], $_FILES['photo']['name'], $_FILES['photo']['type']);
                         $local_photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
                         //$htmlPhoto = '<p><img style="display: block; margin-left: auto; margin-right: auto;" src="' . $local_photo . '" alt="' . $place_name . '"  /></p>';
@@ -317,7 +326,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     $type = 'article';
                 }
             }
-            if ($type == 'checkin' && !$this->jsoninput)  {
+            if ($type == 'checkin' && !$this->jsoninput) {
                 // This is legacy for form-encoded requests. Likely the only server sending this request is OwnYourCheckin.
                 $place_name = $this->getInput('place_name');
                 $location = $this->getInput('location');
@@ -360,7 +369,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             if (is_array($categories)) {
                 //$hashtags = "";
                 foreach ($categories as $key => $category) {
-                    if(is_string($category)) { // in JSON requests, category may be an h-card, e.g. person tags
+                    if (is_string($category)) { // in JSON requests, category may be an h-card, e.g. person tags
                         $category = trim($category);
                         if ($category) {
                             if (str_word_count($category) > 1) {
@@ -531,7 +540,6 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     'Saving annotation failed'
                 );
             }
-            $entity->save();
             $this->setResponse(204);
             exit();
         }
@@ -545,16 +553,19 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             }
 
             $entity = \Idno\Common\Entity::getByUUID($url);
-            if ($entity === false) {
+            // A post that is not there and one the token's member may not read are the same answer
+            if (empty($entity) || !$entity->canRead()) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this]);
-                $this->error(400, 'not_found');
+                $this->error(400, 'not_found', 'Post not found');
             }
 
-            $owner       = $entity->attributes['owner'];
+            // An account is no post: it is deleted by an administrator's browser session only,
+            // whatever its owner field says.
+            $owner       = $entity->getOwnerID();
             $currentUser = \Idno\Core\Idno::site()->session()->currentUserUUID();
-            if ($owner !== $currentUser) {
+            if ($entity instanceof \Idno\Entities\User || $owner !== $currentUser || !$entity->canEdit()) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this, 'object' => $entity]);
-                $this->error(403, 'forbidden');
+                $this->error(403, 'forbidden', 'Only the owner of a post can delete it');
             }
 
             $entity->delete();
@@ -611,9 +622,14 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
          */
         private function uploadFromUrl($type, $url)
         {
+            $success = false;
             $_url = $url;
-            foreach($_url as $url)
-            {
+            foreach ($_url as $url) {
+                // SSRF protection: validate URL before fetching
+                if (!\Idno\Core\UrlValidator::isSafeUrl($url)) {
+                    \Idno\Core\Idno::site()->logging()->warning("Micropub: Blocked unsafe URL in file upload: {$url}");
+                    continue;
+                }
                 $pathinfo = pathinfo(parse_url($url, PHP_URL_PATH));
                 switch ($pathinfo['extension']) {
                     case 'jpg':
@@ -646,13 +662,12 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                         break;
                 }
 
-                $tmpname  = tempnam(sys_get_temp_dir(), 'indiepub_');
-                $fp       = fopen($url, 'rb');
-                if ($fp) {
-                    $success = file_put_contents($tmpname, $fp);
-                    fclose($fp);
-                } else {
-                    $success = false;
+                // safeSend() also checks every address the URL redirects to
+                $response = \Idno\Core\Webservice::safeSend('get', $url);
+                $success  = false;
+                if ($response['response'] >= 200 && $response['response'] < 300 && empty($response['error'])) {
+                    $tmpname = tempnam(sys_get_temp_dir(), 'indiepub_');
+                    $success = file_put_contents($tmpname, $response['content']);
                 }
                 if ($success) {
 
@@ -676,13 +691,13 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
         private function getJSONInput($name, $default = null)
         {
-            if(empty($this->jsoninput))
+            if (empty($this->jsoninput))
                 return null;
 
-            if(!empty($this->jsoninput['properties'][$name])) {
+            if (!empty($this->jsoninput['properties'][$name])) {
                 $val = $this->jsoninput['properties'][$name];
                 // Return single value so that it matches form-encoded behavior
-                if(is_array($val) && array_key_exists(0, $val) && count($val) == 1) {
+                if (is_array($val) && array_key_exists(0, $val) && count($val) == 1) {
                     return $val[0];
                 } else {
                     return $val;

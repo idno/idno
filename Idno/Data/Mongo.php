@@ -1,7 +1,7 @@
 <?php
 
     /**
-     * MongoDB back-end for Known data.
+     * MongoDB back-end for Idno data.
      *
      * This is a wrapper for DataConcierge, but begins to move mongo specific settings
      * to its own class.
@@ -77,7 +77,7 @@ namespace Idno\Data {
                         ]
                     )
                 );
-            } catch (\MongoConnectionException $e) {
+            } catch (\MongoDB\Driver\Exception\Exception $e) {
                 http_response_code(500);
                 $message = '<p>Unfortunately we couldn\'t connect to the database:</p><p>' . $e->getMessage() . '</p>';
                 exit;
@@ -101,7 +101,7 @@ namespace Idno\Data {
                     try {
                         // See if your mongo driver has https://github.com/mongodb/mongo-php-driver/issues/270
                         $a = [
-                        '_id' => new \MongoDB\BSON\ObjectID('000000000000000000000001'),
+                        '_id' => new \MongoDB\BSON\ObjectId('000000000000000000000001'),
                         'test' => 1,
                         'aa' => [
                             'b' => 1,
@@ -188,7 +188,7 @@ namespace Idno\Data {
                 }
 
                 // Store
-                if ($result = $collection_obj->insertOne($array, array('w' => 1))) {
+                if ($result = $collection_obj->insertOne($array)) {
 
                     if ($result->isAcknowledged() && ($result->getInsertedCount() > 0)) {
 
@@ -227,7 +227,8 @@ namespace Idno\Data {
                     // Attempt to prevent double encoding (open question: can this be done better?)
                     $encoded = false;
                     foreach (array_values(self::$ESCAPE_SEQUENCES) as $esc) {
-                        if (strpos($k, $esc)!==false) {$encoded = true; error_log("Is encoded");
+                        if (strpos($k, $esc)!==false) {
+                            $encoded = true; error_log("Is encoded");
                         }
                     }
 
@@ -257,7 +258,7 @@ namespace Idno\Data {
          */
         function getRecordByUUID($uuid, $collection = 'entities')
         {
-            $raw = $this->database->$collection->findOne(array("uuid" => $uuid));
+            $raw = $this->database->$collection->findOne(self::guardQuery(array("uuid" => $uuid)));
 
             return $this->unsanitizeFields($raw);
         }
@@ -294,7 +295,8 @@ namespace Idno\Data {
                     $orig_k = $k;
                     $k          = str_replace(array_values(self::$ESCAPE_SEQUENCES), array_keys(self::$ESCAPE_SEQUENCES), $k);
                     $obj[$k] = $this->unsanitizeFields($v);
-                    if ($k!=$orig_k) { unset($obj[$orig_k]);
+                    if ($k!=$orig_k) {
+                        unset($obj[$orig_k]);
                     }
                 }
             } else if (is_array($obj)) {
@@ -303,7 +305,8 @@ namespace Idno\Data {
                     $orig_k = $k;
                     $k          = str_replace(array_values(self::$ESCAPE_SEQUENCES), array_keys(self::$ESCAPE_SEQUENCES), $k);
                     $result[$k] = $this->unsanitizeFields($v);
-                    if ($k!=$orig_k) { unset($obj[$orig_k]);
+                    if ($k!=$orig_k) {
+                        unset($obj[$orig_k]);
                     }
                 }
 
@@ -318,11 +321,11 @@ namespace Idno\Data {
          * Process the ID appropriately
          *
          * @param  $id
-         * @return \MongoDB\BSON\ObjectID
+         * @return \MongoDB\BSON\ObjectId
          */
         function processID($id)
         {
-            return new \MongoDB\BSON\ObjectID($id);
+            return new \MongoDB\BSON\ObjectId($id);
         }
 
         /**
@@ -330,7 +333,7 @@ namespace Idno\Data {
          */
         public function generateID() : string
         {
-            throw new \RuntimeException('generateID() should not be used for Mongo');
+            throw new \Idno\Exceptions\TechnicalException('generateID() should not be used for Mongo');
         }
 
         /**
@@ -342,7 +345,7 @@ namespace Idno\Data {
          */
         function getRecord($id, $collection = 'entities')
         {
-            $raw = $this->database->$collection->findOne(array("_id" => new \MongoDB\BSON\ObjectID($id)));
+            $raw = $this->database->$collection->findOne(array("_id" => new \MongoDB\BSON\ObjectId($id)));
 
             return $this->unsanitizeFields($raw);
         }
@@ -403,9 +406,10 @@ namespace Idno\Data {
             }
 
             // Make sure we're only getting objects that we're allowed to see
-            if (!\Idno\Core\Idno::site()->session()->isAdmin()) {
+            $session = \Idno\Core\Idno::site()->session();
+            if (!$session || !$session->isAdmin()) {
                 if (empty($readGroups)) {
-                    $readGroups = \Idno\Core\Idno::site()->session()->getReadAccessGroupIDs();
+                    $readGroups = $session ? $session->getReadAccessGroupIDs() : ['PUBLIC'];
                 }
                 $query_parameters['access'] = array('$in' => $readGroups);
             }
@@ -416,6 +420,9 @@ namespace Idno\Data {
 
             // Join the rest of the search query elements to this search
             $query_parameters = array_merge($query_parameters, $search);
+
+            // Nothing a closed account owns is listed (after the caller's conditions, so none of them lifts it)
+            $query_parameters = $this->withoutClosedAccounts($query_parameters, false);
 
             // Prepare the fields array for searching, if required
             if (!empty($fields) && is_array($fields)) {
@@ -429,13 +436,150 @@ namespace Idno\Data {
             if ($results = $this->getRecords($fields, $query_parameters, $limit, $offset, $collection)) {
                 $return = array();
                 foreach ($results as $row) {
-                    $return[] = $this->rowToEntity($row);
+                    $object = $this->rowToEntity($row);
+                    if ($this->isHiddenByPublishStatus($object)) {
+                        continue;
+                    }
+                    $return[] = $object;
                 }
 
                 return $return;
             }
 
             return false;
+        }
+
+        /**
+         * Adds to a query that what it finds is not owned by a closed account, unless it is of
+         * a class the site keeps (see DataConcierge::closedAccountsExclusion()): one more
+         * condition beside the caller's, which all hold together.
+         *
+         * @param  array $query
+         * @param  bool  $counting
+         * @return array
+         */
+        protected function withoutClosedAccounts(array $query, $counting)
+        {
+            if ($exclusion = $this->closedAccountsExclusion($counting)) {
+                $and = (isset($query['$and']) && is_array($query['$and'])) ? array_values($query['$and']) : [];
+                $and[] = ['$or' => [
+                    ['owner' => ['$nin' => $exclusion['owners']]],
+                    ['entity_subtype' => ['$in' => $exclusion['kept']]],
+                ]];
+                $query['$and'] = $and;
+            }
+
+            return $query;
+        }
+
+        /// A condition no record meets: what an array that is no condition becomes
+        const MATCH_NOTHING = ['$in' => []];
+
+        /// The operators a field value may be a map of
+        const OPERATORS = ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$nin', '$not', '$exists', '$type', '$regex', '$options', '$all', '$size'];
+
+        /// The operators that hold a list of queries
+        const QUERY_LISTS = ['$or', '$and', '$nor'];
+
+        /**
+         * Make a query safe to hand to the database: a field value that is an array is kept
+         * only when it is a map made only of query operators (OPERATORS), each with an operand
+         * of the right shape. Any other array (a plain list, an empty array, a map with a key
+         * that is no operator, an array where a plain value belongs) becomes a condition that
+         * nothing meets. It is never handed on, where MongoDB would read it as a condition of
+         * its sender's choosing, and never left out.
+         *
+         * Plain values and objects (ids, dates, regular expressions) are left as they are, and
+         * so is any top-level operator other than $or, $and and $nor, whose queries are read
+         * the same way.
+         *
+         * @param  mixed $query
+         * @return array
+         */
+        static function guardQuery($query)
+        {
+            if (!is_array($query)) {
+                return ['_id' => self::MATCH_NOTHING];
+            }
+            foreach ($query as $field => $value) {
+                if (!is_array($value)) {
+                    continue;
+                }
+                if (in_array($field, self::QUERY_LISTS, true)) {
+                    if (array_is_list($value)) {
+                        $query[$field] = array_map([self::class, 'guardQuery'], $value);
+                    }
+                    continue;
+                }
+                if (is_string($field) && substr($field, 0, 1) === '$') {
+                    continue;
+                }
+                $query[$field] = self::isOperatorMap($value) ? self::listOperands($value) : self::MATCH_NOTHING;
+            }
+
+            return $query;
+        }
+
+        /**
+         * The operands of $in, $nin and $all as lists: a PHP array with gaps in its keys (what
+         * is left of a list after unset() or array_filter()) would reach MongoDB as a document,
+         * which it refuses there.
+         *
+         * @param  array $map A map that isOperatorMap() accepts
+         * @return array
+         */
+        protected static function listOperands(array $map)
+        {
+            foreach ($map as $operator => $operand) {
+                if (in_array($operator, ['$in', '$nin', '$all'], true)) {
+                    $map[$operator] = array_values($operand);
+                } else if ($operator === '$not' && is_array($operand)) {
+                    $map[$operator] = self::listOperands($operand);
+                }
+            }
+
+            return $map;
+        }
+
+        /**
+         * Is this field value a map made only of query operators, each with an operand of the
+         * right shape? $in, $nin and $all take an array of values that are no arrays; $not an
+         * object (a regular expression) or such a map; every other operator a value that is no
+         * array.
+         *
+         * @param  mixed $value
+         * @return bool
+         */
+        static function isOperatorMap($value)
+        {
+            if (!is_array($value) || empty($value)) {
+                return false;
+            }
+            $plain = function ($operand) {
+                return !is_array($operand);
+            };
+            foreach ($value as $operator => $operand) {
+                if (!in_array($operator, self::OPERATORS, true)) {
+                    return false;
+                }
+                switch ($operator) {
+                    case '$in':
+                    case '$nin':
+                    case '$all':
+                        $usable = is_array($operand) && count(array_filter($operand, $plain)) === count($operand);
+                        break;
+                    case '$not':
+                        $usable = is_object($operand) || self::isOperatorMap($operand);
+                        break;
+                    default:
+                        $usable = $plain($operand);
+                }
+                if (!$usable) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /**
@@ -451,31 +595,35 @@ namespace Idno\Data {
         function getRecords($fields, $parameters, $limit, $offset, $collection = 'entities')
         {
             try {
-                // Make search case insensitive
-                $fieldscopy = $fields;
+                // Build projection from fields, making string values case insensitive
+                $projection = [];
                 foreach ($fields as $key => $value) {
                     if (is_string($value)) {
-                        $val              = new \MongoRegex("/{$value}/i");
-                        $fieldscopy[$key] = $val;
+                        $projection[$key] = new \MongoDB\BSON\Regex($value, "i");
+                    } else {
+                        $projection[$key] = $value;
                     }
                 }
-                $fields = $fieldscopy;
 
-                if (empty($fields)) {
-                    $fields = [];
+                $options = [
+                    'limit' => (int) $limit,
+                    'skip' => (int) $offset,
+                    'sort' => ['created' => -1],
+                ];
+
+                if (!empty($projection)) {
+                    $options['projection'] = $projection;
                 }
-                $fields['limit'] = (int) $limit;
-                $fields['skip'] = (int) $offset;
-                $fields['sort'] = array('created' => -1);
 
                 $result = $this->database->$collection
-                    ->find($parameters, $fields);
+                    ->find(self::guardQuery($parameters), $options);
 
                 $iterator = iterator_to_array($result);
                 if ($result && count($iterator)) {
                     return $this->unsanitizeFields($iterator);
                 }
-            } catch (\Exception $e) { die($e->getMessage());
+            } catch (\Exception $e) {
+                error_log('Mongo getRecords error: ' . $e->getMessage());
                 return false;
             }
 
@@ -537,13 +685,17 @@ namespace Idno\Data {
             }
 
             // Make sure we're only getting objects that we're allowed to see
-            if (!\Idno\Core\Idno::site()->session()->isAdmin()) {
-                $readGroups                 = \Idno\Core\Idno::site()->session()->getReadAccessGroupIDs();
+            $session = \Idno\Core\Idno::site()->session();
+            if (!$session || !$session->isAdmin()) {
+                $readGroups                 = $session ? $session->getReadAccessGroupIDs() : ['PUBLIC'];
                 $query_parameters['access'] = array('$in' => $readGroups);
             }
 
             // Join the rest of the search query elements to this search
             $query_parameters = array_merge($query_parameters, $search);
+
+            // Nothing a closed account owns is counted
+            $query_parameters = $this->withoutClosedAccounts($query_parameters, true);
 
             return $this->countRecords($query_parameters, $collection);
         }
@@ -557,7 +709,7 @@ namespace Idno\Data {
          */
         function countRecords($parameters, $collection = 'entities')
         {
-            if ($result = $this->database->$collection->count($parameters)) {
+            if ($result = $this->database->$collection->countDocuments(self::guardQuery($parameters))) {
                 return (int)$result;
             }
 
@@ -572,7 +724,29 @@ namespace Idno\Data {
          */
         function deleteRecord($id, $collection = 'entities')
         {
-            return $this->database->$collection->deleteOne(array("_id" => new \MongoDB\BSON\ObjectID($id)));
+            return $this->database->$collection->deleteOne(array("_id" => new \MongoDB\BSON\ObjectId($id)));
+        }
+
+        /**
+         * Remove one record, and say whether this call removed it: deleteOne() removes a
+         * document atomically and counts what it removed, so of two requests at once one
+         * is told yes.
+         *
+         * @param  string $id
+         * @param  string $collection
+         * @return bool
+         */
+        function removeRecord($id, $collection = 'entities')
+        {
+            try {
+                $result = $this->database->$collection->deleteOne(array("_id" => new \MongoDB\BSON\ObjectId((string) $id)));
+
+                return $result->isAcknowledged() && $result->getDeletedCount() > 0;
+            } catch (\Exception $e) {
+                \Idno\Core\Idno::site()->logging()->error($e->getMessage());
+
+                return false;
+            }
         }
 
         /**
@@ -583,7 +757,8 @@ namespace Idno\Data {
          */
         function deleteAllRecords($collection)
         {
-            if (empty($collection)) { return false;
+            if (empty($collection)) {
+                return false;
             }
             return $this->database->$collection->drop();
         }
@@ -622,7 +797,11 @@ namespace Idno\Data {
          */
         function createSearchArray($query)
         {
-            $regexObj = new \MongoDB\BSON\Regex($query, "i");
+            if (!is_scalar($query)) {
+                // Only text can be searched for
+                return array('_id' => self::MATCH_NOTHING);
+            }
+            $regexObj = new \MongoDB\BSON\Regex((string) $query, "i");
 
             return array('$or' => array(array('body' => $regexObj), array('title' => $regexObj), array('tags' => $regexObj), array('description' => $regexObj)));
         }

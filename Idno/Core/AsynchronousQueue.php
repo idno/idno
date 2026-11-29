@@ -11,10 +11,11 @@ class AsynchronousQueue extends EventQueue
     function registerPages()
     {
         \Idno\Core\Idno::site()->routes()->addRoute('/service/queue/list/?', '\Idno\Pages\Service\Queues\Queue');
+        \Idno\Core\Idno::site()->routes()->addRoute('/service/queue/dispatch/([^\/]+)/?', '\Idno\Pages\Service\Queues\Dispatch');
         \Idno\Core\Idno::site()->routes()->addRoute('/service/queue/gc/?', '\Idno\Pages\Service\Queues\GC');
     }
 
-    function enqueue($queueName, $eventName, array $eventData)
+    function enqueue($queueName, $eventName, array $eventData, $runAsUser = null)
     {
         if (empty($queueName)) {
             $queueName = 'default';
@@ -24,13 +25,27 @@ class AsynchronousQueue extends EventQueue
         $queuedEvent->queue = $queueName;
         $queuedEvent->event = $eventName;
         $queuedEvent->eventData = serialize($eventData);
-        $queuedEvent->runAsContext = \Idno\Core\Idno::site()->session()->currentUserUUID();
+        // Use explicit user context if provided (needed for unauthenticated
+        // callers like ActivityPub inbox handlers), otherwise fall back to
+        // the currently logged-in user.
+        // False runs the event as nobody, whoever is logged in (the removal of an account
+        // must not depend on the administrator who started it still being there).
+        $queuedEvent->runAsContext = $runAsUser === false ? '' : ($runAsUser ?: \Idno\Core\Idno::site()->session()->currentUserUUID());
         $queuedEvent->complete = false;
         $queuedEvent->queuedTs = time();
 
-        \Idno\Core\Idno::site()->logging()->debug("Enqueued asynchronous event $eventName on queue $queueName");
+        // Use save(true) to bypass canEdit() — queue events are system-level
+        // entities and must be saveable even when no user is logged in (e.g.
+        // federation inbox requests from remote servers).
+        $result = $queuedEvent->save(true);
 
-        return $queuedEvent->save();
+        if ($result) {
+            \Idno\Core\Idno::site()->logging()->debug("Enqueued asynchronous event $eventName on queue $queueName");
+        } else {
+            \Idno\Core\Idno::site()->logging()->error("Failed to enqueue asynchronous event $eventName on queue $queueName");
+        }
+
+        return $result;
     }
 
     function isComplete($id)
@@ -60,15 +75,15 @@ class AsynchronousQueue extends EventQueue
     {
 
         if (empty($event)) {
-            throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('No event passed'));
+            throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('No event passed'));
         }
 
         if (!($event instanceof \Idno\Entities\AsynchronousQueuedEvent)) {
-            throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Event passed is not a queued event, and so can\'t be dispatched'));
+            throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('Event passed is not a queued event, and so can\'t be dispatched'));
         }
 
         if ($event->complete) {
-            throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_('Sorry, this event has already been dispatched (but not yet cleaned up)'));
+            throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_('Sorry, this event has already been dispatched (but not yet cleaned up)'));
         }
 
         try {
@@ -78,7 +93,12 @@ class AsynchronousQueue extends EventQueue
             if (!empty($event->runAsContext)) {
                 $user = \Idno\Entities\User::getByUUID($event->runAsContext);
                 if (empty($user)) {
-                    throw new \RuntimeException(\Idno\Core\Idno::site()->language()->_("Invalid user (%s) given for runAsContext, aborting", [$event->runAsContext]));
+                    throw new \Idno\Exceptions\TechnicalException(\Idno\Core\Idno::site()->language()->_("Invalid user (%s) given for runAsContext, aborting", [$event->runAsContext]));
+                }
+
+                if ($user->isClosed()) {
+                    // Queued as a member whose account has been closed since: dropped, not run as nobody
+                    throw new \Idno\Exceptions\TechnicalException('The account this event was queued for is closed; the event is dropped');
                 }
 
                 \Idno\Core\Idno::site()->session()->logUserOn($user);
@@ -92,8 +112,6 @@ class AsynchronousQueue extends EventQueue
 
             $event->result = serialize($result);
 
-            \Idno\Core\Idno::site()->session()->logUserOff();
-
         } catch (\Exception $e) {
             \Idno\Core\Idno::site()->logging()->error($e->getMessage());
             $event->error = $e->getMessage();
@@ -102,7 +120,16 @@ class AsynchronousQueue extends EventQueue
         $event->complete = true;
         $event->completedTs = time();
 
-        return $event->save();
+        // Use save(true) to bypass canEdit() — queue events are system-level
+        // entities.  When runAsContext is empty (e.g. events queued from an
+        // unauthenticated federation request) no user is logged in, so a
+        // normal save() would fail the canEdit() check and silently drop the
+        // "complete" flag, causing the event to be re-dispatched forever.
+        $saved = $event->save(true);
+
+        \Idno\Core\Idno::site()->session()->logUserOff();
+
+        return $saved;
     }
 
     /**
@@ -115,7 +142,7 @@ class AsynchronousQueue extends EventQueue
 
         $search = [
             'completedTs' => [
-                '&lt' => time() - $timeago
+                '$lt' => time() - $timeago
             ],
             'complete' => true,
         ];
@@ -126,7 +153,7 @@ class AsynchronousQueue extends EventQueue
 
         if ($events = \Idno\Entities\AsynchronousQueuedEvent::get($search)) {
 
-            foreach($events as $event) {
+            foreach ($events as $event) {
 
                 \Idno\Core\Idno::site()->logging()->debug("AsynchronousQueue::gc($timeago) removing " . $event->getID() . " - {$event->event} in queue {$event->queue}, completed " . date('r', $event->completedTs));
                 $event->delete();

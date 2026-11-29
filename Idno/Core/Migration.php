@@ -79,8 +79,13 @@ namespace Idno\Core {
                 )
             );
 
-            // We now also want to output the current loaded config
-            file_put_contents($dir . $name . DIRECTORY_SEPARATOR . 'config.json', json_encode(\Idno\Core\Idno::site()->config(), JSON_PRETTY_PRINT));
+            // The settings saved in the database, without the secrets among them. Never the
+            // loaded configuration: that also holds what the site's configuration file and
+            // environment say (the database password, access keys of storage services).
+            file_put_contents(
+                $dir . $name . DIRECTORY_SEPARATOR . 'config.json',
+                json_encode(Config::redactSecrets(Idno::site()->config()->getStoredSettings()), JSON_PRETTY_PRINT)
+            );
 
             // Let's export everything.
             $fields = array();
@@ -207,7 +212,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the path to a Known export, creates a complete .tar.gz file and returns the path to that.
+         * Given the path to an Idno export, creates a complete .tar.gz file and returns the path to that.
          * If $save_path is false, will save to the temporary folder.
          *
          * @param  $path
@@ -253,7 +258,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Wrapper function that exports Known data and returns the path to the archive of it.
+         * Wrapper function that exports Idno data and returns the path to the archive of it.
          *
          * @param  $dir Path to export
          * @return bool|string
@@ -289,7 +294,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of an export, imports each post into Known.
+         * Given the XML source of an export, imports each post into Idno.
          *
          * @param $xml
          */
@@ -366,37 +371,63 @@ namespace Idno\Core {
 
         static function importImagesFromBodyHTML(string $body, string $src_url): string
         {
+            $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
             $doc = new \DOMDocument();
             if (@$doc->loadHTML($body)) {
                 if ($images = $doc->getElementsByTagName('img')) {
                     foreach ($images as $image) {
                         $src = $image->getAttribute('src');
-                        if (substr_count($src, $src_url)) {
-                            $dir = Idno::site()->config()->getTempDir();
-                            $name = md5($src);
-                            $newname = $dir . $name . basename($src);
-                            if (@file_put_contents($newname, fopen($src, 'r'))) {
-                                switch (strtolower(pathinfo($src, PATHINFO_EXTENSION))) {
-                                    case 'jpg':
-                                    case 'jpeg':
-                                        $mime = 'image/jpg';
-                                        break;
-                                    case 'gif':
-                                        $mime = 'image/gif';
-                                        break;
-                                    case 'png':
-                                        $mime = 'image/png';
-                                        break;
-                                    default:
-                                        $mime = 'application/octet-stream';
-                                }
-                                if ($file = File::createFromFile($newname, basename($src), $mime, true)) {
-                                    $newsrc = \Idno\Core\Idno::site()->config()->getURL() . 'file/' . $file->file['_id'];
-                                    $body = str_replace($src, $newsrc, $body);
-                                    @unlink($newname);
-                                }
+
+                        // Validate the URL hostname matches the expected source domain
+                        $parsed_url = parse_url($src);
+                        if (empty($parsed_url['host'])) {
+                            continue;
+                        }
+                        $host = strtolower($parsed_url['host']);
+                        $expected_domain = strtolower($src_url);
+                        if ($host !== $expected_domain && substr($host, -(strlen($expected_domain) + 1)) !== '.' . $expected_domain) {
+                            continue;
+                        }
+
+                        // Validate file extension is an allowed image type
+                        $path_part = isset($parsed_url['path']) ? $parsed_url['path'] : '';
+                        $extension = strtolower(pathinfo($path_part, PATHINFO_EXTENSION));
+                        if (!in_array($extension, $allowed_extensions)) {
+                            continue;
+                        }
+
+                        // Use tempnam() for safe temp file creation
+                        $dir = Idno::site()->config()->getTempDir();
+                        $newname = tempnam($dir, 'import_');
+                        if ($newname === false) {
+                            continue;
+                        }
+
+                        if (@file_put_contents($newname, fopen($src, 'r'))) {
+                            switch ($extension) {
+                                case 'jpg':
+                                case 'jpeg':
+                                    $mime = 'image/jpg';
+                                    break;
+                                case 'gif':
+                                    $mime = 'image/gif';
+                                    break;
+                                case 'png':
+                                    $mime = 'image/png';
+                                    break;
+                                case 'webp':
+                                    $mime = 'image/webp';
+                                    break;
+                                default:
+                                    $mime = 'application/octet-stream';
+                            }
+                            if ($file = File::createFromFile($newname, basename($path_part), $mime, true)) {
+                                $newsrc = \Idno\Core\Idno::site()->config()->getURL() . 'file/' . $file->file['_id'];
+                                $body = str_replace($src, $newsrc, $body);
                             }
                         }
+                        @unlink($newname);
                     }
                 }
             }
@@ -404,7 +435,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of a Blogger export, imports each post into Known.
+         * Given the XML source of a Blogger export, imports each post into Idno.
          *
          * @param $xml
          */
@@ -414,7 +445,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of a WordPress export, imports each post into Known.
+         * Given the XML source of a WordPress export, imports each post into Idno.
          *
          * @param $xml
          */
@@ -523,12 +554,10 @@ namespace Idno\Core {
                                 }
                                 foreach ($item['wp:comment'] as $comment_obj) {
                                     $comment = (array) $comment_obj;
-                                    if ($object->addAnnotation(
+                                    // addAnnotation() saves the post
+                                    $object->addAnnotation(
                                         'reply', $comment['comment_author'], $comment['comment_author_url'], '', $comment['comment_content'], null, strtotime($comment['comment_date_gmt']), null, [], false
-                                    )
-                                    ) {
-                                        $object->save();
-                                    }
+                                    );
                                 }
                             }
                         }
@@ -554,9 +583,10 @@ namespace Idno\Core {
          *
          * @param  bool|true $hide_private Should we hide private posts? Default: true.
          * @param  string    $user_uuid    User UUID to export for. Default: all users.
+         * @param  bool|false $wxr_mode    Generate WXR (WordPress eXtended RSS) format. Default: false.
          * @return resource a file pointer resource on success, false on error
          */
-        static function getExportRSS($hide_private = true, $user_uuid = '')
+        static function getExportRSS($hide_private = true, $user_uuid = '', $wxr_mode = false)
         {
             $types = \Idno\Common\ContentType::getRegisteredClasses();
             if ($hide_private) {
@@ -602,6 +632,8 @@ namespace Idno\Core {
 
             $f = fopen($rss_path . 'items.rss.fragment', 'wb');
 
+            $rssVars = $wxr_mode ? ['wxr_mode' => true] : [];
+
             while ($feed = \Idno\Common\Entity::getFromX($types, $search, array(), $limit, $offset, $groups)) {
 
                 foreach ($feed as $item) {
@@ -609,15 +641,20 @@ namespace Idno\Core {
                     $tmp = new \DOMDocument();
                     $tmp->formatOutput = true;
 
-                    fwrite($f, $tmp->saveXML($tmp->importNode($item->rssSerialise(), true)) . "\n");
+                    $rssNode = $item->rssSerialise($rssVars);
+                    fwrite($f, $tmp->saveXML($tmp->importNode($rssNode, true)) . "\n");
+                    unset($rssNode, $tmp);
                 }
 
+                unset($feed);
+                gc_collect_cycles();
                 $offset += $limit;
             }
 
             fclose($f);
 
-            // Build the empty export template
+            // Build the empty export template (items are injected from the fragment file,
+            // not from the template, so pass an empty items array)
             $rss_theme = new DefaultTemplate();
             $rss_theme->setTemplateType('rss');
 
@@ -628,14 +665,15 @@ namespace Idno\Core {
                         'description' => $description,
                         'body' => $rss_theme->__(
                             array(
-                            'items' => $feed,
+                            'items' => [],
                             'offset' => 0,
-                            'count' => sizeof($feed),
+                            'count' => 0,
                             'subject' => [],
-                            //'nocdata'  => true,
-                            'base_url' => $base_url
+                            'base_url' => $base_url,
+                            'wxr_mode' => $wxr_mode,
                             )
                         )->draw('pages/home'),
+                        'wxr_mode' => $wxr_mode,
                     )
                 )->drawPage(false)
             );

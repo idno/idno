@@ -62,7 +62,7 @@ namespace IdnoPlugins\Event {
             }
             $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
             if (!empty($body)) {
-                $this->body = $body;
+                $this->body = \Idno\Core\Idno::site()->template()->sanitize_html($body);
                 $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
                 $this->summary = \Idno\Core\Idno::site()->currentPage()->getInput('summary');
                 $this->location = \Idno\Core\Idno::site()->currentPage()->getInput('location');
@@ -78,14 +78,24 @@ namespace IdnoPlugins\Event {
                 }
 
                 $this->setAccess($access);
-                if ($this->publish($new)) {
-                    if ($this->getAccess() == 'PUBLIC') {
-                        \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+
+                if ($publish_status === 'draft') {
+                    if ($this->saveAsDraft()) {
+                        return true;
                     }
-                    return true;
+                } else {
+                    $this->setPublishStatus('published');
+                    if ($this->publish($new)) {
+                        if ($this->getAccess() == 'PUBLIC') {
+                            \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                        }
+                        return true;
+                    }
                 }
             } else {
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You can\'t save an event with no description.'));
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Add a description before saving your event.'));
             }
             return false;
 
@@ -93,8 +103,8 @@ namespace IdnoPlugins\Event {
 
         function deleteData()
         {
-            if ($this->getAccess() == 'PUBLIC') {
-                \Idno\Core\Webmention::pingMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            if ($this->announcesMentions()) {
+                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

@@ -124,6 +124,69 @@ namespace Idno\Core {
         }
 
         /**
+         * Should a retrieved object be left out of getObjects() results because it is
+         * unpublished (a draft, for example) and the current user is neither its owner nor
+         * an admin? This makes an unpublished entity as invisible as one the user has no
+         * access to. Nothing is hidden while access controls are being ignored.
+         *
+         * @param  \Idno\Common\Entity|false $object
+         * @return bool
+         */
+        protected function isHiddenByPublishStatus($object)
+        {
+            if ($this->getIgnoreAccess()) {
+                return false;
+            }
+
+            return ($object instanceof \Idno\Common\Entity) && $object->isHiddenByPublishStatus();
+        }
+
+        /**
+         * What a listing or a count must leave out because the account that owns it is closed
+         * (it is being deleted: see \Idno\Entities\User::close()): null when there is
+         * nothing to leave out, else the closed accounts' UUIDs ('owners') and the classes
+         * whose records stay listed whoever owns them, because they are the site's ('kept':
+         * \Idno\Core\AccountContent). Both back ends add it to every getObjects() and
+         * countObjects() query AFTER the caller's own conditions, so a caller's condition on
+         * the owner cannot lift it. Administrators are shown everything; a listing made with
+         * access ignored is too (a count never ignored access).
+         *
+         * @param  bool $counting Is this for countObjects()?
+         * @return array|null
+         */
+        protected function closedAccountsExclusion($counting = false)
+        {
+            if (!$counting && $this->getIgnoreAccess()) {
+                return null;
+            }
+            $session = \Idno\Core\Idno::site()->session();
+            if ($session && $session->isAdmin()) {
+                return null;
+            }
+            $owners = \Idno\Core\AccountRegistry::closed();
+            if (empty($owners)) {
+                return null;
+            }
+
+            return ['owners' => array_values($owners), 'kept' => \Idno\Core\AccountContent::classes()];
+        }
+
+        /**
+         * Check if the database connection is still alive and reconnect
+         * if it has timed out.  Long-running processes (e.g. the async
+         * event queue worker) may hold a connection open for longer than
+         * the server's wait_timeout, causing "MySQL server has gone away"
+         * (error 2006) on the next query.
+         *
+         * The default implementation is a no-op; database backends that
+         * use persistent connections should override this.
+         */
+        function reconnectIfNeeded()
+        {
+            // No-op by default — backends override as needed.
+        }
+
+        /**
          * Saves a record to the specified database collection
          *
          * @param  string $collection
@@ -269,6 +332,45 @@ namespace Idno\Core {
         abstract function deleteRecord($id, $collection = 'entities');
 
         /**
+         * Remove one record, and say whether THIS call removed it: of several calls for the
+         * same record, at the same moment or one after another, exactly one is told yes.
+         * deleteRecord() says yes for a record that is already gone, so it cannot be used to
+         * claim something that must be used once (an invitation).
+         *
+         * This fallback, for a back end that has no single conditional delete, looks first
+         * and deletes after, and so only narrows the window. MySQL and MongoDB override it.
+         *
+         * @param  string $id
+         * @param  string $collection
+         * @return bool
+         */
+        function removeRecord($id, $collection = 'entities')
+        {
+            if (!$this->getRecord($id, $collection)) {
+                return false;
+            }
+
+            return (bool) $this->deleteRecord($id, $collection);
+        }
+
+        /**
+         * Do several changes as one: on a back end that has transactions (MySQL), everything
+         * $work changes is kept only if $work returns something other than false or null,
+         * and is undone if it returns one of those or throws. On a back end that has none
+         * (MongoDB as it is used here), $work is simply run, and its caller must put right
+         * what a failure leaves half done.
+         *
+         * Called inside another transaction() it joins that one.
+         *
+         * @param  callable $work
+         * @return mixed What $work returns
+         */
+        function transaction(callable $work)
+        {
+            return $work();
+        }
+
+        /**
          * Remove all entities from the database
          *
          * @param  string $collection
@@ -320,7 +422,8 @@ namespace Idno\Core {
         {
 
             $return = $variable;
-            if (empty($return)) { $return = [];
+            if (empty($return)) {
+                $return = [];
             }
             if (!empty($return) && !is_array($return)) {
                 $return = [$return];

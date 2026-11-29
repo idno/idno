@@ -53,6 +53,22 @@ namespace IdnoPlugins\StaticPages\Pages {
             ))->drawPage();
         }
 
+        /**
+         * A mention is taken for a page a visitor may read, and for no other address.
+         */
+        function takesWebmentions(): bool
+        {
+            if (empty($this->arguments[0])) {
+                return false;
+            }
+            $object = \Idno\Common\Entity::getByID($this->arguments[0]);
+            if (empty($object)) {
+                $object = \Idno\Common\Entity::getBySlug($this->arguments[0]);
+            }
+
+            return !empty($object) && $object->canRead();
+        }
+
         // Get webmention content and handle it
 
         function webmentionContent($source, $target, $source_content, $source_mf2)
@@ -88,11 +104,14 @@ namespace IdnoPlugins\StaticPages\Pages {
                     $object = \Idno\Common\Entity::getBySlug($this->arguments[0]);
                 }
             }
-            if (empty($object)) $this->forward(); // TODO: 404
+            // Before anything of the request is kept
+            if (!$this->editRequestedEntity($object ?? false)) {
+                return;
+            }
             if ($object->saveDataFromInput()) {
                 $this->forward($object->getURL());
             }
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->forwardBack();
         }
 
         // Handle DELETE requests to the entity
@@ -105,11 +124,7 @@ namespace IdnoPlugins\StaticPages\Pages {
                     $object = \Idno\Common\Entity::getBySlug($this->arguments[0]);
                 }
             }
-            if (empty($object)) $this->forward(); // TODO: 404
-            if ($object->delete()) {
-                \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->esc_('%s was deleted.', [$object->getTitle()]));
-            }
-            $this->forward($_SERVER['HTTP_REFERER']);
+            $this->deleteRequestedEntity($object ?? false);
         }
 
     }

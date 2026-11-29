@@ -34,9 +34,8 @@ namespace Idno\Core {
         /* @var \Idno\Core\Idno $site */
         private static $site;
         private $currentPage;
-        private $known_hub;
+        private $idno_hub;
         private $helper_robot;
-        private $reader;
         private $cache;
         private $statistics;
         private $site_details;
@@ -56,7 +55,8 @@ namespace Idno\Core {
             $this->dispatcher = new EventDispatcher();
             $this->config     = new Config();
             if ($this->config->isDefaultConfig()) {
-                header('Location: ./warmup/');
+                // The installer is beside index.php, wherever in the site the request was for
+                header('Location: ' . Installer::address((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')));
                 exit; // Load the installer
             }
 
@@ -106,7 +106,11 @@ namespace Idno\Core {
             }
 
             $this->logging = new Logging();
-            $this->config->load();
+            try {
+                $this->config->load();
+            } catch (\Throwable $e) {
+                error_log('Idno: Failed to load config from database: ' . $e->getMessage());
+            }
 
             if (isset($this->config->loglevel) && $this->logging instanceof Logging) {
                 $this->logging->setLogLevel($this->config->loglevel);
@@ -117,9 +121,11 @@ namespace Idno\Core {
             $this->site_details = $this->site_details();
             $this->template     = $this->componentFactory($this->config->template, Template::class, "Idno\\Core\\", HybridTwigTemplate::class);
             $this->language     = new Language();
-                $this->language()->register(new GetTextTranslation()); // Register default gettext translations
+            // Core's gettext translations: the "idno" catalogue, then one made before the domain was renamed ("known")
+            foreach (GetTextTranslation::forCore() as $translation) {
+                $this->language()->register($translation);
+            }
             $this->syndication  = new Syndication();
-            $this->reader       = new Reader();
             $this->helper_robot = new HelperRobot();
             $this->queue        = $this->componentFactory($this->config->event_queue, "Idno\\Core\\EventQueue", "Idno\\Core\\", "Idno\\Core\\SynchronousQueue");
             $this->statistics   = $this->componentFactory($this->config->statistics_collector, "Idno\\Stats\\StatisticsCollector", "Idno\\Stats\\", "Idno\\Stats\\DummyStatisticsCollector");
@@ -143,29 +149,31 @@ namespace Idno\Core {
             $this->cache = $this->componentFactory($this->config->cache, "Idno\\Caching\\Cache", "Idno\\Caching\\", $cache_default);
 
             // No URL is a critical error, default base fallback is now a warning (Refs #526)
-            if (!defined('KNOWN_CONSOLE')) {
-                if (!$this->config->url) { throw new \Idno\Exceptions\ConfigurationException('Known was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
+            if (!defined('IDNO_CONSOLE')) {
+                if (!$this->config->url) {
+                    throw new \Idno\Exceptions\ConfigurationException('Idno was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
                 }
                 if ($this->config->url == '/') {
                     $this->logging->warning(
-                        'Base URL has defaulted to "/" because Known was unable to detect your server name. '
-                        . 'This may be because you\'re loading Known via a script. '
+                        'Base URL has defaulted to "/" because Idno was unable to detect your server name. '
+                        . 'This may be because you\'re loading Idno via a script. '
                         . 'Try setting url="http://yourdomain.com/" in your config.ini to remove this message'
                     );
                 }
             }
 
-            // Connect to a Known hub if one is listed in the configuration file
+            // Connect to an Idno hub if one is listed in the configuration file
             // (and this isn't the hub!)
             if (empty(site()->session()->hub_connect)) {
                 site()->session()->hub_connect = 0;
             }
-            if (!empty($this->config->known_hub)
+            $hub_url = !empty($this->config->idno_hub) ? $this->config->idno_hub : (!empty($this->config->known_hub) ? $this->config->known_hub : false);
+            if (!empty($hub_url)
                 && !substr_count($_SERVER['REQUEST_URI'], '.')
-                && $this->config->known_hub != $this->config->url
+                && $hub_url != $this->config->url
             ) {
                 site()->session()->hub_connect     = time();
-                \Idno\Core\Idno::site()->known_hub = new \Idno\Core\Hub($this->config->known_hub);
+                \Idno\Core\Idno::site()->idno_hub = new \Idno\Core\Hub($hub_url);
                 \Idno\Core\Idno::site()->hub()->connect();
             }
 
@@ -240,6 +248,7 @@ namespace Idno\Core {
             $this->routes()->addRoute('/profile/([^\/]+)/?', '\Idno\Pages\User\View');
             $this->routes()->addRoute('/profile/([^\/]+)/edit/?', '\Idno\Pages\User\Edit');
             $this->routes()->addRoute('/profile/([^\/]+)/([A-Za-z\-\/]+)+', '\Idno\Pages\User\View');
+            $this->routes()->addRoute('/actor/([^\/]+)/?', '\Idno\Pages\User\View');
 
             /**
              * Search
@@ -273,12 +282,10 @@ namespace Idno\Core {
              * Add some services
             */
             $this->routes()->addRoute('/service/db/optimise/?', '\Idno\Pages\Service\Db\Optimise');
-            $this->routes()->addRoute('/service/vendor/messages/?', '\Idno\Pages\Service\Vendor\Messages');
             $this->routes()->addRoute('/service/security/csrftoken/?', '\Idno\Pages\Service\Security\CSRFToken');
-            $this->routes()->addRoute('/service/web/unfurl/?', '\Idno\Pages\Service\Web\UrlUnfurl');
-            $this->routes()->addRoute('/service/web/unfurl/remove/:id/?', '\Idno\Pages\Service\Web\RemovePreview');
             $this->routes()->addRoute('/service/system/log/?', '\Idno\Pages\Service\System\Log');
             $this->routes()->addRoute('/service/geo/geocoder/?', '\Idno\Pages\Service\Geo\Geocoder');
+            // Shared inbox route is registered by the ActivityPub plugin
 
             // These must be loaded last
             $this->plugins = new Plugins();
@@ -327,13 +334,13 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the current Known hub
+         * Returns the current Idno hub
          *
          * @return \Idno\Core\Hub
          */
         function &hub() : ?Hub
         {
-            return $this->known_hub;
+            return $this->idno_hub;
         }
 
         /**
@@ -469,16 +476,6 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the reader associated with this site
-         *
-         * @return \Idno\Core\Reader
-         */
-        function &reader() : ?Reader
-        {
-            return $this->reader;
-        }
-
-        /**
          * Return the site object for the current site, creating a new entry if one doesn't exist.
          */
         function &site_details() : ? Site
@@ -498,7 +495,7 @@ namespace Idno\Core {
                         $this->site_details->save();
 
                         if (empty($this->site_details)) {
-                            throw new \RuntimeException($this->language()->_('Site entity for "%s" could not be created', [$domain]));
+                            throw new \Idno\Exceptions\TechnicalException($this->language()->_('Site entity for "%s" could not be created', [$domain]));
                         }
                     }
                 }
@@ -543,7 +540,8 @@ namespace Idno\Core {
          */
         function canEdit($user_id = '')
         {
-            if (!\Idno\Core\Idno::site()->session()->isLoggedOn()) { return false;
+            if (!\Idno\Core\Idno::site()->session()->isLoggedOn()) {
+                return false;
             }
 
             if (empty($user_id)) {
@@ -582,7 +580,8 @@ namespace Idno\Core {
          */
         function canWrite($user_id = '')
         {
-            if (!\Idno\Core\Idno::site()->session()->isLoggedOn()) { return false;
+            if (!\Idno\Core\Idno::site()->session()->isLoggedOn()) {
+                return false;
             }
 
             if (empty($user_id)) {
@@ -726,7 +725,7 @@ namespace Idno\Core {
                     $this->config()->update_version = $machine_version;
                     $this->config()->save();
 
-                    $this->logging()->info("Known upgraded from $last_update to $machine_version");
+                    $this->logging()->info("Idno upgraded from $last_update to $machine_version");
                 } else {
                     $this->logging()->error("There was a problem applying an update.");
                 }

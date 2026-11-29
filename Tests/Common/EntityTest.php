@@ -6,7 +6,7 @@ use Idno\Entities\GenericDataItem;
 use Idno\Core\Idno;
 use Idno\Core\Webservice;
 
-class EntityTest extends \Tests\KnownTestCase
+class EntityTest extends \Tests\IdnoTestCase
 {
 
     public function setUp(): void
@@ -54,6 +54,7 @@ class EntityTest extends \Tests\KnownTestCase
         return $entity;
     }
 
+    // A slug is lower case with non-ASCII percent-encoded, and can be cut to a number of words and of bytes.
     public function testPrepareSlug()
     {
         $entity = new GenericDataItem();
@@ -69,6 +70,7 @@ class EntityTest extends \Tests\KnownTestCase
         $this->assertEquals("indie-hello", $entity->prepareSlug($title, 3, 5, 'hello'), 'Slug should have matched indie-hello.');
     }
 
+    // A second post with the same title gets an address of its own, not the address of the first.
     function testSetSlugResilient()
     {
         $unique = md5(time() . rand(0, 9999));
@@ -89,6 +91,55 @@ class EntityTest extends \Tests\KnownTestCase
         $entity->save(true);
         $this->toDelete[] = $entity;
     }
+
+    /**
+     * A post whose body has a multi-byte character across the 255th byte (where the
+     * MySQL back-end cuts the copy of each field that it indexes) is saved and can be
+     * loaded again with its body unchanged.
+     */
+    function testSaveMultiByteBodyAcrossIndexLimit()
+    {
+        $body = str_repeat('é', 200) . ' ' . md5(time() . rand(0, 9999));
+
+        $entity = new \IdnoPlugins\Status\Status();
+        $entity->setOwner($this->user());
+        $entity->setAccess('PUBLIC');
+        $entity->body = $body;
+        $id = $entity->save(true);
+        $this->toDelete[] = $entity;
+
+        $this->assertNotEmpty($id, 'save() should have returned the ID of the saved post.');
+
+        $loaded = \IdnoPlugins\Status\Status::getByID($id);
+        $this->assertInstanceOf('\IdnoPlugins\Status\Status', $loaded, 'The saved post should have been retrievable by ID.');
+        $this->assertSame($body, $loaded->body, 'The body of the saved post should be unchanged.');
+    }
+
+    /**
+     * Updating an existing post with such a body stores the new version.
+     */
+    function testUpdateWithMultiByteBodyAcrossIndexLimit()
+    {
+        $unique = md5(time() . rand(0, 9999));
+
+        $entity = new \IdnoPlugins\Status\Status();
+        $entity->setOwner($this->user());
+        $entity->setAccess('PUBLIC');
+        $entity->body = 'The first version ' . $unique;
+        $id = $entity->save(true);
+        $this->toDelete[] = $entity;
+
+        $this->assertNotEmpty($id, 'save() should have returned the ID of the saved post.');
+
+        $body = 'a' . str_repeat('日', 100) . ' ' . $unique;
+        $entity->body = $body;
+        $this->assertEquals($id, $entity->save(true), 'save() should have returned the ID of the updated post.');
+
+        $loaded = \IdnoPlugins\Status\Status::getByID($id);
+        $this->assertInstanceOf('\IdnoPlugins\Status\Status', $loaded, 'The updated post should have been retrievable by ID.');
+        $this->assertSame($body, $loaded->body, 'The body of the updated post should be the new version.');
+    }
+
 
     /**
      * Send a simple reply and make sure it gets collected.
@@ -188,6 +239,7 @@ EOD
         $this->assertEquals('http://chelsea.example/chelsea-liked-a-post', $anno['permalink'], 'The permalink should have been set to http://chelsea.example/chelsea-liked-a-post.');
     }
 
+    // A page that links to a post arrives as a mention under the post, with its author and address.
     function testMentionWebmention()
     {
         $entity = $this->webmentionEntityProvider();
@@ -267,6 +319,92 @@ EOD;
         $entity->addWebmentions($source, $target, $sourceResp, $sourceMf2);
 
         $this->assertEmpty($entity->getAllAnnotations(), 'Annotations should have been empty after sending a webmention to a feed.');
+    }
+
+    /**
+     * Test that plain string content values (not {value, html} objects) are handled.
+     * Regression test for https://github.com/idno/known/issues/3199
+     */
+    function testAddWebmentions_PlainStringContent()
+    {
+        $entity = $this->webmentionEntityProvider();
+        $this->toDelete[] = $entity;
+        $target = $entity->getURL();
+
+        $source = 'http://example.com/2024/plain-content-reply';
+        $sourceContent = <<<EOD
+<!DOCTYPE html>
+<html>
+<body class="h-entry">
+  <a class="u-in-reply-to" href="$target">in reply to</a>
+  <span class="p-name">This is plain text content</span>
+  <a class="u-url" href="$source">permalink</a>
+  <a class="p-author h-card" href="https://example.com/">Plain Jane</a>
+</body>
+</html>
+EOD;
+        $sourceResp = ['response' => 200, 'content' => $sourceContent];
+        $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
+        $entity->addWebmentions($source, $target, $sourceResp, $sourceMf2);
+
+        $this->assertArrayHasKey('reply', $entity->getAllAnnotations(), 'A reply annotation should have been created.');
+        $anno = array_values($entity->getAllAnnotations()['reply'])[0];
+        $this->assertIsString($anno['content'], 'Annotation content should be a string.');
+        $this->assertIsString($anno['permalink'], 'Annotation permalink should be a string.');
+        $this->assertIsString($anno['owner_name'], 'Annotation owner_name should be a string.');
+    }
+
+    /**
+     * Test that mf2 photo values with alt text objects are handled.
+     * Regression test for https://github.com/idno/known/issues/3199
+     */
+    function testAddWebmentions_PhotoWithAltText()
+    {
+        $entity = $this->webmentionEntityProvider();
+        $this->toDelete[] = $entity;
+        $target = $entity->getURL();
+
+        // Construct mf2 data directly with a photo that has alt text (object form)
+        $source = 'http://example.com/2024/photo-alt-mention';
+        $sourceContent = <<<EOD
+<!DOCTYPE html>
+<html>
+<body class="h-entry">
+  <a class="u-in-reply-to" href="$target">in reply to</a>
+  <span class="p-name e-content">A reply with author photo</span>
+  <a class="u-url" href="$source">permalink</a>
+  <div class="p-author h-card">
+    <a class="p-name u-url" href="https://example.com/">Photo Jane</a>
+    <img class="u-photo" src="https://example.com/photo.jpg" alt="Jane's photo" />
+  </div>
+</body>
+</html>
+EOD;
+        $sourceResp = ['response' => 200, 'content' => $sourceContent];
+        $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
+
+        // Simulate the case where the mf2 parser returns photo as an object with alt text
+        // by modifying the parsed data to use the {value, alt} form
+        foreach ($sourceMf2['items'] as &$item) {
+            if (isset($item['type']) && in_array('h-entry', $item['type'])) {
+                if (!empty($item['properties']['author'])) {
+                    foreach ($item['properties']['author'] as &$author) {
+                        if (is_array($author) && isset($author['properties']['photo'])) {
+                            $author['properties']['photo'] = [
+                                ['value' => 'https://example.com/photo.jpg', 'alt' => "Jane's photo"]
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        $entity->addWebmentions($source, $target, $sourceResp, $sourceMf2);
+
+        $this->assertArrayHasKey('reply', $entity->getAllAnnotations(), 'A reply annotation should have been created.');
+        $anno = array_values($entity->getAllAnnotations()['reply'])[0];
+        $this->assertEquals('Photo Jane', $anno['owner_name'], 'Owner name should be set.');
+        $this->assertIsString($anno['permalink'], 'Permalink should be a string.');
     }
 
     /**

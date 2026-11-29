@@ -29,6 +29,9 @@ namespace Idno\Pages\Account {
                 $t->title = \Idno\Core\Idno::site()->language()->_('Recover password');
             }
 
+            // The plain shell, with its messages: drawPage() would pick the account settings
+            // shell for an address under /account/, which is for people who are signed in
+            $t->messages = \Idno\Core\Idno::site()->session()->getAndFlushMessages();
             echo $t->draw('shell');
 
         }
@@ -37,31 +40,26 @@ namespace Idno\Pages\Account {
         {
 
             $this->reverseGatekeeper();
-            $email_address = $this->getInput('email');
+            $email_address = $this->getTextInput('email'); // A text: a field sent as an array is an empty one
 
-            if ($user = User::getByEmail($email_address)) {
+            // (an account that is closed is being deleted: it is sent no code)
+            if (($user = User::getByEmail($email_address)) && !$user->isClosed()) {
 
                 if ($auth_code = $user->addPasswordRecoveryCode()) {
 
                     $user->save(); // Save the recovery code to the user
 
-                    $t = clone \Idno\Core\Idno::site()->template();
-                    $t->setTemplateType('email');
-
                     $email = new Email();
-                    $email->setSubject("Password reset");
                     $email->addTo($user->email);
-                    $email->setHTMLBody($t->__(array('email' => $email_address, 'code' => $auth_code))->draw('account/password'));
-                    $email->setTextBodyFromTemplate('account/password', array('email' => $email_address, 'code' => $auth_code));
+                    $email->setBodyFromTemplate('account/password', array('email' => $email_address, 'code' => $auth_code));
                     $email->send();
-
-                    $this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'account/password/?sent=true');
 
                 }
 
             }
-            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_("Oh no! We couldn't find an account associated with that email address."));
-            $this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'account/password');
+
+            // Always show the same response to prevent user enumeration
+            $this->forward(\Idno\Core\Idno::site()->config()->getURL() . 'account/password/?sent=true');
 
         }
 

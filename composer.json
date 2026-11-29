@@ -1,16 +1,17 @@
 {
-    "name": "idno/known",
+    "name": "idno/idno",
     "description": "A social publishing platform.",
     "type": "project",
-    "homepage": "https://withknown.com/",
+    "homepage": "https://idno.co/",
     "repositories": [
         {
             "type": "composer",
-            "url": "https://asset-packagist.org"
+            "url": "https://asset-packagist.org",
+            "canonical": false
         }
     ],
     "require": {
-        "php": ">=8.1.0",
+        "php": ">=8.3.0",
         "ext-curl": "*",
         "ext-date": "*",
         "ext-dom": "*",
@@ -28,36 +29,36 @@
         "mapkyca/php-ogp": "^1.0",
         "psr/log": "~3.0",
         "idno/torophp": "^3.0",
-        "mf2/mf2": "0.5.0",
+        "mf2/mf2": "0.5.1",
         "swiftmailer/swiftmailer": "6.3.0",
         "forkawesome/fork-awesome": "1.2",
         "twbs/bootstrap": "3.4.1",
-        "ezyang/htmlpurifier": "4.17.0",
+        "ezyang/htmlpurifier": "4.19.1",
         "rmm5t/jquery-timeago": "1.6.7",
-        "tinymce/tinymce": "~6.2",
-        "symfony/event-dispatcher": "~6.1",
-        "symfony/console": "~6.1",
-        "symfony/http-foundation": "~6.1",
-        "symfony/cache": "~6.1",
-        "simplepie/simplepie": "1.8.0",
+        "tinymce/tinymce": "^8.9.3",
+        "symfony/event-dispatcher": "~7.0",
+        "symfony/console": "~7.1",
+        "symfony/http-foundation": "~7.0",
+        "symfony/cache": "~7.0",
+        "simplepie/simplepie": "1.9.0",
         "mapkyca/mrclay_autop_known": "^1.0",
         "npm-asset/underscore": "~1.13",
-        "npm-asset/bootstrap-accessibility-plugin": "1.0.7",
+        "npm-asset/bootstrap-accessibility-plugin": "^1.0",
         "npm-asset/bootstrap-toggle": "2.2.2",
         "npm-asset/exif-js": "2.3.0",
         "npm-asset/jquery": "3.7.1",
-        "npm-asset/mediaelement": "7.0.0",
-        "npm-asset/tinymce--tinymce-jquery": "2.0.1-patch20221215235251599",
-        "npm-asset/vanilla-fitvids": "1.2.0",
+        "npm-asset/mediaelement": "7.1.0",
+        "npm-asset/tinymce--tinymce-jquery": "2.3.1",
+        "npm-asset/vanilla-fitvids": "^1.1",
         "idno/mentionjs": "^1.0",
-        "mapkyca/known-mongo-php-library": "1.0.3",
         "indieweb/mention-client": "^1.2.1",
-        "twig/twig": "3.8.0",
+        "twig/twig": "^3.23",
         "masterminds/html5": "^2.7",
         "ramsey/uuid": "^4.1",
-        "npm-asset/eonasdan-bootstrap-datetimepicker": "^6.2",
         "composer/installers": "^2",
-        "vlucas/phpdotenv": "^5.3"
+        "vlucas/phpdotenv": "^5.3",
+        "landrok/activitypub": "^0.8.1",
+        "npm-asset/hls.js": "1.7.4"
     },
     "license": "Apache-2.0",
     "prefer-stable": true,
@@ -71,7 +72,7 @@
     ],
     "support": {
         "forum": "https://groups.google.com/forum/#!forum/known-dev",
-        "docs": "http://docs.withknown.com",
+        "docs": "http://docs.idno.co",
         "irc": "irc://irc.freenode.net/knownchat"
     },
     "autoload": {
@@ -84,15 +85,17 @@
         }
     },
     "require-dev": {
-        "mapkyca/known-language-tools": "^1.0",
         "mapkyca/mapkyca-known-docker": "^1.0",
         "codeception/aspect-mock": "*",
-        "squizlabs/php_codesniffer": "3.*"
+        "squizlabs/php_codesniffer": "4.*"
     },
     "extra": {
         "unused": [
             "masterminds/html5"
         ]
+    },
+    "suggest": {
+        "mongodb/mongodb": "Required for MongoDB storage support (^2.0)"
     },
     "funding": [
         {

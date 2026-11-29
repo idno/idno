@@ -1,18 +1,28 @@
-# Installing Known
+# Installing and running Idno
 
-* [Instructions](instructions.md)
+These pages help you install Idno on your own server, configure it, keep it running and upgrade it.
+
+## Installing
+
 * [System requirements](requirements.md)
-* [Instructions for common shared hosting providers](sharedhost.md)
+* [Installing Idno](instructions.md)
+* [Command line installer](cliinstaller.md)
 
-# Upgrading Known
+## Configuring
 
-* [Upgrade instructions](upgrade.md)
+* [Configuration reference](config.md)
+* [Running background services](advanced.md)
 
-# Configuring Known
+## Keeping it running
 
-* [Using config.ini to configure Known](config.md)
+* [Logs and diagnostics](debugging.md)
+* [Upgrading Idno](upgrade.md)
 
-# Debugging Known
+## Moving a site
 
-* [Using logs](debugging.md)
-* [Diagnostics](debugging.md)
+* [Moving from an idno.co hosted site to your own hosting](data_migration.md)
+
+## Where next
+
+* Once the site is running: [Administering an Idno site](../admin/index.md).
+* To extend Idno: [Idno for developers](../developers/index.md).

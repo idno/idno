@@ -26,6 +26,16 @@ namespace Idno\Pages\Entity {
             $this->forward($object->getDisplayURL());
         }
 
+        /**
+         * A mention is taken for a post a visitor may read, and for no other address.
+         */
+        function takesWebmentions(): bool
+        {
+            $object = empty($this->arguments[0]) ? false : \Idno\Common\Entity::getByShortURL($this->arguments[0]);
+
+            return !empty($object) && $object->canRead();
+        }
+
         // Get webmention content and handle it
 
         function webmentionContent($source, $target, $source_content, $source_mf2)
@@ -33,7 +43,8 @@ namespace Idno\Pages\Entity {
             if (!empty($this->arguments[0])) {
                 $object = \Idno\Common\Entity::getByShortURL($this->arguments[0]);
             }
-            if (empty($object)) { return false;
+            if (empty($object)) {
+                return false;
             }
 
             $return = true;

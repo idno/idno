@@ -10,7 +10,7 @@ namespace Idno\Entities {
         /**
          * Copied and modified from https://github.com/mapkyca/php-ogp, extract information from graph headers
          *
-         * @param string $content
+         * @param type $content
          */
         private static function parseHeaders($content)
         {
@@ -48,7 +48,7 @@ namespace Idno\Entities {
         /**
          * Unfurl and unpack a url, extracting title, description, open-graph and oembed
          *
-         * @param string $url
+         * @param type $url
          */
         public function unfurl($url)
         {
@@ -60,7 +60,10 @@ namespace Idno\Entities {
                 return false;
             }
 
-            $contents = \Idno\Core\Webservice::file_get_contents($url);
+            // SSRF protection: safeSend() refuses the URL, and anything it redirects to, if it is
+            // on this machine or its private network
+            $response = \Idno\Core\Webservice::safeSend('get', $url);
+            $contents = empty($response['error']) ? $response['content'] : false;
             if (!empty($contents)) {
 
                 // Extract OpenGraph/Facebook/Twitter stuff
@@ -93,6 +96,9 @@ namespace Idno\Entities {
 
         public static function getBySourceURL($url)
         {
+            if (!static::isLookupValue($url)) {
+                return false;
+            }
             return static::getOne(['source_url' => $url]);
         }
 

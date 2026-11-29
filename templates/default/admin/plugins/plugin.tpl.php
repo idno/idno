@@ -55,11 +55,11 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                     <?php
                     if (isset($requirements['known'])) {
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Known Version'); ?>: <?php echo $this->__(
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Version'); ?>: <?php echo $this->__(
                             [
                             'version' => $requirements['known'],
                             ]
-                                  )->draw('admin/dependencies/idno'); ?> </label>
+                        )->draw('admin/dependencies/idno'); ?> </label>
                         </p>
                         <?php
                     }
@@ -68,11 +68,11 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                     <?php
                     if (isset($requirements['build'])) {
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Known Build'); ?>: <?php echo $this->__(
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Build'); ?>: <?php echo $this->__(
                             [
                             'version' => $requirements['build'],
                             ]
-                                  )->draw('admin/dependencies/build'); ?> </label>
+                        )->draw('admin/dependencies/build'); ?> </label>
                         </p>
                         <?php
                     }
@@ -85,7 +85,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                             [
                             'version' => $requirements['php']
                             ]
-                                  )->draw('admin/dependencies/php'); ?> </label>
+                        )->draw('admin/dependencies/php'); ?> </label>
                         </p>
                         <?php
                     }

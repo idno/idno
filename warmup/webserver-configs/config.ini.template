@@ -1,15 +1,15 @@
 #
-# This configuration file was created by Known's installer.
-# Known version: %version% - %build%
+# This configuration file was created by Idno's installer.
+# Idno version: %version% - %build%
 # Built: %datetime%
 #
 
-database = '%database%'
-dbname = '%dbname%'
-dbpass = '%dbpass%'
-dbuser = '%dbuser%'
-dbhost = '%dbhost%'
-
-filesystem = '%filesystem%'
-uploadpath = '%uploadpath%'
+database = %database%
+dbname = %dbname%
+dbuser = %dbuser%
+dbpass = %dbpass%
+dbhost = %dbhost%
+%dbport_setting%
+filesystem = %filesystem%
+uploadpath = %uploadpath%
 

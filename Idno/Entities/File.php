@@ -16,7 +16,7 @@ namespace Idno\Entities {
          * Write data to temporary file.
          * This function writes a temporary file, returning filename on success.
          *
-         * @param string $data
+         * @param type $data
          */
         public static function writeTmpFile($data)
         {
@@ -293,11 +293,20 @@ namespace Idno\Entities {
          */
         public static function isFileFreeFromScriptTags($file_path, $file_name = '')
         {
-            foreach([$file_name, file_get_contents($file_path)] as $contents) {
-              $contents = strtolower($contents);
-              if (stripos($contents, '<script') !== false || stripos($contents, '<?php') !== false) {
-                return false;
-              }
+            foreach ([$file_name, file_get_contents($file_path)] as $contents) {
+                $contents = strtolower($contents);
+                // Check for script tags and PHP tags
+                if (stripos($contents, '<script') !== false || stripos($contents, '<?php') !== false) {
+                    return false;
+                }
+                // Check for event handler attributes (XSS vectors in SVG/HTML)
+                if (preg_match('/\bon(error|load|click|mouseover|mouseout|focus|blur|submit|change|input|keydown|keyup|keypress)\s*=/i', $contents)) {
+                    return false;
+                }
+                // Check for javascript: URIs
+                if (preg_match('/javascript\s*:/i', $contents)) {
+                    return false;
+                }
             }
             return true;
         }

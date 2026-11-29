@@ -1,4 +1,6 @@
-# Coding Standards
+# Coding standards
+
+After this page you will know how code in Idno is expected to look and behave, so that a pull request is reviewed for what it does and not for how it is laid out. The rules apply to core and to the bundled plugins; following them in your own plugins makes them easier for others to read.
 
 ## The basics
 
@@ -32,10 +34,10 @@ is bad.
 
 ## Naming conventions
 
-* Namespaces should be UpperCamelCase, with a matching /UpperCamelCase/ file path
+* Namespaces should be UpperCamelCase, with a matching /UpperCamelCase/ file path. Code in a plugin or theme uses the braced form, `namespace IdnoPlugins\Foo { ... }`.
 * Classes should use UpperCamelCase, with a matching UpperCamelCase.php file.
 * All method names should use lower camelCase 
-* All variable names should use snake_case.
+* Prefer snake_case for variable names in new code.
 
 ## Indentation
 
@@ -67,12 +69,24 @@ switch ($var) {
 ## Variables
 
 * You should try and make use of [type hinting](https://www.php.net/manual/en/functions.arguments.php#functions.arguments.type-declaration) in your function arguments.
-* Since Known now no longer supports PHP < 7, you should also try and make use of return type hinting where appropriate (advanced warning, in future we will turn on strict type checking for this!)
+* Use return types too, where you can.
 
 ## Error handling
 
-* Notice errors are errors, please develop your code with ```pedantic_mode = true;``` set in your config.ini
+* Notice errors are errors, please develop your code with ```pedantic_mode = true``` set in your config.ini (PHP notices and warnings then throw exceptions)
 * Unless there's a VERY good reason you can explain (and should explain) in comments, never use the '@' error suppression operator.
+* When an exception stops a page from being served, visitors are shown its message unless the exception's type marks the message as a technical one. So:
+    * Throw `\Idno\Exceptions\TechnicalException` when the message is for whoever maintains the site: one that names classes, identifiers, queries or file paths, or repeats what another server or a database driver said. The message is logged, and shown on the page only when `debug` is set in config.ini.
+    * Throw any other exception (`\RuntimeException`, for example) only with a message that any visitor may read.
+    * PHP's own errors, and the exceptions of PHP extensions and of libraries in `vendor/`, are treated as technical without being marked. To show the message of one of those, or of a class that extends `TechnicalException`, throw `\Idno\Exceptions\FriendlyException` or implement the `\Idno\Exceptions\Friendly` interface.
+    * The message is shown as text, so don't put HTML in it.
+
+## Fetching URLs
+
+* Use `\Idno\Core\Webservice` for outbound HTTP requests, so that the site's proxy and TLS settings apply. Don't call curl, `file_get_contents()` or `fopen()` on a URL directly.
+* If the URL was supplied by a remote party (for example a webmention source, an ActivityPub actor or inbox, or a file a Micropub client asks the site to download), fetch it with `\Idno\Core\Webservice::safeSend($verb, $url, $params, $headers)`. It refuses URLs that are not HTTP or HTTPS, and hosts on the server itself or its private network, and it applies the same check to every redirect, following five at most. A refused request returns `'response' => 0` and a message in `'error'`.
+* `Webservice::get()`, `post()` and the other verbs follow redirects without these checks. Only use them for URLs that the site's administrator or its users chose.
+* HTTPS certificates are verified. Don't turn verification off in code; a site that really needs to can set `disable_ssl_verify` in its config.ini.
 
 ## Comments
 
@@ -94,10 +108,16 @@ Use [phpDocumentor blocks](http://docs.phpdoc.org/references/phpdoc/basic-syntax
 ## PHP Files
 
 * Use Unix line endings
-* End your file with a single blank line
+* End your file with a single newline (`.editorconfig` sets both of these)
 * You should never end your .php file with ```?>```, as this leads to fragile code.
 
 ## PHP tags
 
 * Open your PHP blocks with ```<?php```, and close with ```?>```
 * Shorthand ```<?=``` is ok in templates
+
+## Where next
+
+* [Security checklist](plugins/security.md)
+* [Running the tests](testing.md), which includes the code style check.
+* [Commit messages](commit-messages.md)

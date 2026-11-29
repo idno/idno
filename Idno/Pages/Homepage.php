@@ -7,7 +7,6 @@
 namespace Idno\Pages {
 
     use Idno\Core\Webmention;
-    use Idno\Entities\Notification;
     use Idno\Entities\User;
 
     /**
@@ -21,7 +20,7 @@ namespace Idno\Pages {
         function getContent()
         {
 
-            $query          = $this->getInput('q');
+            $query          = $this->getTextInput('q'); // A text: q[]=x is no query
             $offset         = (int)$this->getInput('offset');
             $types          = $this->getInput('types');
             $friendly_types = array();
@@ -76,10 +75,10 @@ namespace Idno\Pages {
                 $search = \Idno\Core\Idno::site()->db()->createSearchArray($query);
             }
 
+            // The kinds of post to list are class names: texts. types[][x]=y is none
+            $types = array_values(array_filter((array) $types, "is_string"));
             if (empty($types)) {
                 $types = \Idno\Common\ContentType::getRegisteredClasses();
-            } else {
-                $types = (array) $types;
             }
 
             $search['publish_status'] = 'published';
@@ -105,7 +104,7 @@ namespace Idno\Pages {
             if (!empty(\Idno\Core\Idno::site()->config()->description)) {
                 $description = \Idno\Core\Idno::site()->config()->description;
             } else {
-                $description = 'An independent social website, powered by Known.';
+                $description = 'An independent social website, powered by Idno.';
             }
 
             // If we have a feed, set our last modified flag to the time of the latest returned entry
@@ -142,6 +141,14 @@ namespace Idno\Pages {
 
                 )
             )->drawPage();
+        }
+
+        /**
+         * Only a single-user site passes a mention of its root on; any other has nothing to give it to.
+         */
+        function takesWebmentions(): bool
+        {
+            return !empty(\Idno\Core\Idno::site()->config()->single_user);
         }
 
         /**

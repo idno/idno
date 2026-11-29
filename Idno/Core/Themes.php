@@ -24,8 +24,8 @@ namespace Idno\Core {
 
             if (!empty(site()->config()->theme)) {
                 $this->theme = site()->config()->theme;
-                if (defined('KNOWN_MULTITENANT_HOST')) {
-                    $host = KNOWN_MULTITENANT_HOST;
+                if (defined('IDNO_MULTITENANT_HOST')) {
+                    $host = IDNO_MULTITENANT_HOST;
                     if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme)) {
                         \Idno\Core\Bonita\Main::additionalPath(site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme);
                         $config = parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme . '/theme.ini', true);
@@ -40,6 +40,9 @@ namespace Idno\Core {
                     } else if (!empty($config['Extensions'])) {
                         $extensions = $config['Extensions'];
                     }
+                    // [Extensions] (template = extension): the extension is drawn BEFORE the
+                    // template it extends, after the extensions that were added earlier
+                    // (see DefaultTemplate::draw() for the whole order)
                     if (!empty($extensions)) {
                         foreach ($extensions as $template => $extension) {
                             site()->template()->extendTemplate($template, $extension);
@@ -50,6 +53,9 @@ namespace Idno\Core {
                     } else if (!empty($config['Prepend Extensions'])) {
                         $prep_extensions = $config['Prepend Extensions'];
                     }
+                    // [Prepend Extensions]: drawn ahead of everything else of the template,
+                    // its other extensions included. Each one is put at the front, so of
+                    // several for one template the one added last is drawn first
                     if (!empty($prep_extensions)) {
                         foreach ($prep_extensions as $template => $extension) {
                             //site()->template()->extendTemplate($template, $extension, true);
@@ -96,8 +102,8 @@ namespace Idno\Core {
                     }
                 }
             }
-            if (defined('KNOWN_MULTITENANT_HOST')) {
-                $host = KNOWN_MULTITENANT_HOST;
+            if (defined('IDNO_MULTITENANT_HOST')) {
+                $host = IDNO_MULTITENANT_HOST;
                 if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes')) {
                     if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes')) {
                         foreach ($folders as $folder) {
@@ -117,10 +123,10 @@ namespace Idno\Core {
                 'Theme description' => array(
                     'name'         => 'Default theme',
                     'version'      => '0.1',
-                    'author'       => "Known",
-                    'author_email' => "hello@withknown.com",
-                    'author_url'   => "https://withknown.com",
-                    'description'  => 'The default Known theme, built to be used as a basis for your designs.'
+                    'author'       => "Idno",
+                    'author_email' => "hello@idno.co",
+                    'author_url'   => "https://idno.co",
+                    'description'  => 'The default Idno theme, built to be used as a basis for your designs.'
                 )
             );
 
