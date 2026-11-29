@@ -18,17 +18,44 @@ final class LocaleNegotiator
     /** No real locale is longer; a value over it is not one. */
     private const MAX_LENGTH = 35;
 
+    /** How many entries of an Accept-Language header are read. */
+    private const MAX_ENTRIES = 20;
+
     /**
-     * The locale of the first language of an Accept-Language header (`fr-FR,fr;q=0.9,en;q=0.8` is `fr_FR`).
+     * The locale a browser prefers, from an Accept-Language header: the entries are taken in the order of their weight (`q`, 1 when none is given; entries of
+     * the same weight in the order written), an entry the browser refuses (`q=0`), the wildcard `*` and a value that is no locale are skipped, and the first
+     * that is a locale wins (`fr-FR,fr;q=0.9,en;q=0.8` is `fr_FR`, `*,pt-BR;q=0.5` is `pt_BR`, `fr;q=0,de` is `de`). A header of over 1000 bytes, or with no
+     * usable entry, is the default.
      */
     public static function fromAcceptLanguage(?string $header, string $default = 'en_US'): string
     {
         if ($header === null || strlen($header) > 1000) {
             return $default;
         }
-        $first = explode(',', $header, 2)[0];
+        $candidates = [];
+        foreach (explode(',', $header, self::MAX_ENTRIES + 1) as $position => $entry) {
+            if ($position >= self::MAX_ENTRIES) {
+                break;
+            }
+            $parts = explode(';', $entry);
+            $quality = 1.0;
+            foreach (array_slice($parts, 1) as $parameter) {
+                if (preg_match('/^\s*q\s*=\s*([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*\z/i', $parameter, $found) === 1) {
+                    $quality = min(1.0, (float) $found[1]);
+                }
+            }
+            $name = trim($parts[0], " \t");
+            if ($quality <= 0.0 || $name === '*') {
+                continue;
+            }
+            $locale = self::normalise($name, '');
+            if ($locale !== '') {
+                $candidates[] = [$quality, $position, $locale];
+            }
+        }
+        usort($candidates, static fn (array $a, array $b): int => [$b[0], $a[1]] <=> [$a[0], $b[1]]);
 
-        return self::normalise($first, $default);
+        return $candidates[0][2] ?? $default;
     }
 
     /**

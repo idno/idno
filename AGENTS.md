@@ -4721,8 +4721,10 @@ needs a locale sets it itself.
   up and kept for the process (a static array keyed by the file, its size and its modification time;
   `CatalogueLoader::forget()` for tests); `has()` only looks for the file. Parsing 2,000 strings takes about 2 ms, so there is no disk cache; do not add one without a
   measurement.
-- `Idno\Translation\LocaleNegotiator` (pure): `fromAcceptLanguage($header, $default = 'en_US')` takes the header up to
-  its first comma (ignored when over 1000 bytes), removes `;q=`, an encoding (`.UTF-8`) and a modifier (`@latin`), turns `-` into
+- `Idno\Translation\LocaleNegotiator` (pure): `fromAcceptLanguage($header, $default = 'en_US')` reads the first twenty
+  entries of the header (the header is ignored when over 1000 bytes) in the order of their weight (`q`, 1 when none; equal weights in the order written), skips an entry the
+  browser refuses (`q=0`), the wildcard `*` and a value that is no locale, and takes the first that is a locale (`*,pt-BR;q=0.5` is `pt_BR`, `fr;q=0,de` is `de`; none is the default); each entry is
+  read by `normalise()`, which removes `;q=`, an encoding (`.UTF-8`) and a modifier (`@latin`), turns `-` into
   `_`, lower-cases the language, upper-cases a two-letter region (`fr-fr` is `fr_FR`), title-cases a four-letter script
   (`zh-hant` is `zh_Hant`) and keeps any other subtag as given (`normalise()` is that rule for one value; an explicit locale
   given to `Language` and the console's environment go through it too); `fromEnvironment($env, $default)` reads

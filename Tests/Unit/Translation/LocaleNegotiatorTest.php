@@ -18,6 +18,23 @@ final class LocaleNegotiatorTest extends TestCase
         $this->assertSame('fr_FR', LocaleNegotiator::fromAcceptLanguage('FR-FR'));
     }
 
+    /**
+     * Catches: a browser that asks for `*,pt-BR;q=0.5` or `fr;q=0,de` or `en;q=0.5,fr` being answered in English, in French it refused or in the language it
+     * liked less, because only the first entry of the header was read.
+     */
+    public function testTheEntriesAreTakenByWeightAndAWildcardOrARefusedOneIsSkipped(): void
+    {
+        $this->assertSame('pt_BR', LocaleNegotiator::fromAcceptLanguage('*,pt-BR;q=0.5'));
+        $this->assertSame('de', LocaleNegotiator::fromAcceptLanguage('fr;q=0,de'));
+        $this->assertSame('en_US', LocaleNegotiator::fromAcceptLanguage('fr;q=0.0, de;q=0'), 'every language refused is no language asked for');
+        $this->assertSame('fr', LocaleNegotiator::fromAcceptLanguage('en;q=0.5,fr'));
+        $this->assertSame('de', LocaleNegotiator::fromAcceptLanguage('fr;q=0.8,de;q=0.9'), 'the heavier entry wins whatever its place');
+        $this->assertSame('fr', LocaleNegotiator::fromAcceptLanguage('fr;q=0.8,de;q=0.8'), 'equal weights keep the order written');
+        $this->assertSame('de', LocaleNegotiator::fromAcceptLanguage('../x,de'), 'an entry that is no locale is skipped');
+        $this->assertSame('fr', LocaleNegotiator::fromAcceptLanguage(',fr'), 'an empty entry is skipped');
+        $this->assertSame('en_US', LocaleNegotiator::fromAcceptLanguage('*'));
+    }
+
     public function testTheRegionAndScriptAreNormalised(): void
     {
         $this->assertSame('fr_FR', LocaleNegotiator::fromAcceptLanguage('fr-fr'), 'a two-letter region is upper-cased');
@@ -52,7 +69,6 @@ final class LocaleNegotiatorTest extends TestCase
         yield 'a null byte' => ["fr\0_FR"];
         yield 'a very long value' => [str_repeat('a', 300)];
         yield 'a very long locale' => ['en' . str_repeat('-US', 100)];
-        yield 'a leading comma' => [',fr'];
         yield 'one letter' => ['f'];
         yield 'a trailing newline' => ["fr_FR\n"];
     }
