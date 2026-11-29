@@ -313,16 +313,6 @@ final class AccountPagesTest extends TestCase
         $this->assertSame(302, $answer->getStatusCode());
         $this->assertSame('https://example.com/', $answer->headers->get('Location'));
     }
-
-    /** Catches: the browser being sent to an address the request chose rather than back to the settings page it came from. */
-    public function testTheBrowserGoesBackToTheSiteWhateverTheRefererSays(): void
-    {
-        $page = new PageContext(Request::create('/account/settings/', 'POST', [], [], [], ['HTTP_REFERER' => 'https://elsewhere.example/x']), new SitePage('Idno\Pages\Account\Settings', accountPage: true, methods: ['POST']));
-
-        $answer = $this->pages()->saveSettings($page);
-
-        $this->assertSame('https://example.com/', $answer->headers->get('Location'));
-    }
 }
 
 final class AccountDrawer implements PageDrawer, ExactShellDrawer

@@ -58,4 +58,20 @@ final class WritePermissionTest extends PrivateSiteTestCase
         $this->assertSame(403, $answer->status);
         $this->assertStringContainsString('idno-gate', $answer->body, 'the site\'s own 403 page, drawn by its template');
     }
+
+    /**
+     * Catches: the real account settings page (not the fixture) opening to a member the site says may not write, so that a read-only member can change
+     * their own name, address and password.
+     */
+    public function testAReadOnlyMemberIsRefusedTheAccountSettingsPage(): void
+    {
+        $form = $this->site()->request('GET', 'session/login');
+        $cookie = self::sessionCookie($form);
+        $login = $this->site()->request('POST', 'session/login', ['Cookie' => $cookie], self::formToken($form->body, 'session/login') + ['email' => 'rae', 'password' => 'correct-horse-battery-9']);
+        $cookie = self::sessionCookieOrNull($login) ?? $cookie;
+
+        $answer = $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie]);
+
+        $this->assertSame(403, $answer->status);
+    }
 }

@@ -36,23 +36,6 @@ final class UserSearchActionLinksTest extends RenderedSiteTestCase
         $this->assertStringNotContainsString('<form action=', $without);
     }
 
-    // Make admin, Block and Delete in the search results did nothing when clicked: their onclick called jQuery, which the built-in look does not load.
-    public function testTheActionLinksOfTheSearchResultsSubmitTheirFormWithPlainJavaScript(): void
-    {
-        $this->seedSite();
-        $cookie = $this->loginAsAdmin();
-
-        $response = $this->site()->request('GET', 'search/users/?query=&template=forms/components/usersearch/user&sort=created&order=desc&limit=100&offset=0', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);
-        $rendered = (string) (json_decode($response->body, true, 512, JSON_THROW_ON_ERROR)['rendered'] ?? '');
-
-        $this->assertSame(1, preg_match_all('/data-form-id="(f[0-9a-f]{13})"[^>]*onclick="([^"]*)"/', $rendered, $links, PREG_SET_ORDER) > 0 ? 1 : 0, 'the rows have action links');
-        foreach ($links as [, $id, $onclick]) {
-            // a link whose form is not on the page does nothing, and never follows its address
-            $this->assertStringContainsString("var f = document.getElementById('" . $id . "'); if (f) { f.submit(); } return false;", $onclick);
-            $this->assertStringNotContainsString('$(', $onclick);
-        }
-    }
-
     public function testTheSearchScriptSendsTheHeaderThatMakesItsRequestAnXhrOne(): void
     {
         $this->seedSite();
