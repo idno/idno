@@ -21,7 +21,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class ReleaseCheck
 {
-    public const ADDRESS = 'https://raw.githubusercontent.com/idno/idno/master/version.idno';
+    public const ADDRESS = 'https://raw.githubusercontent.com/idno/idno/stable/version.idno';
 
     /** The cache key: fixed, and no host name (the HSTS entries are keyed by one) or hash (the login throttle's are) can equal it. */
     public const KEY = 'idno_latest_release';

@@ -112,7 +112,7 @@ final class ReleaseCheckTest extends TestCase
         $this->check(new MockResponse(self::FILE))->latest();
 
         [$url, $options] = $this->requests[0];
-        $this->assertSame('https://raw.githubusercontent.com/idno/idno/master/version.idno', $url);
+        $this->assertSame(ReleaseCheck::ADDRESS, $url);
         $this->assertSame(3.0, (float) $options['timeout']);
         $this->assertSame(3.0, (float) $options['max_duration']);
         $this->assertSame(0, $options['max_redirects']);
