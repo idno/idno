@@ -605,7 +605,7 @@ Ada Admin
 </a>
 </li>
 <li class="older pagination-disabled">
-<a href="{site}/profile/ada?offset=9" rel="prev">
+<a href="{site}/profile/ada?offset=11" rel="prev">
 <span>Older &raquo;</span>
 </a>
 </li>

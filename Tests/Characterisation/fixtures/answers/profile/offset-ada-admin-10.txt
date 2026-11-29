@@ -253,7 +253,7 @@ Comment
 </a>
 </li>
 <li class="older pagination-disabled">
-<a href="{site}/profile/ada?offset=10" rel="prev">
+<a href="{site}/profile/ada?offset=20" rel="prev">
 <span>Older &raquo;</span>
 </a>
 </li>

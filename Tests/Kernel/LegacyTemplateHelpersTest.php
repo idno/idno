@@ -479,6 +479,29 @@ final class LegacyTemplateHelpersTest extends TestCase
         $this->assertSame('', $this->helpers()->pagination(3, 10), 'one page draws nothing');
     }
 
+    /**
+     * Catches: with exactly as many posts as a page holds, an Older link that repeats the last post (it pointed at the last post's offset,
+     * one before the end); and with one more, an Older link that does not show exactly the one that is left.
+     */
+    public function testOlderIsOfferedOnlyWhenPostsRemainAndLeadsToThem(): void
+    {
+        $this->assertSame('', $this->helpers()->pagination(10, 10), 'exactly one page of posts has nothing older');
+
+        $first = $this->helpers()->pagination(11, 10);
+        $this->assertMatchesRegularExpression('~<li class="older ">\s*<a href="[^"]*offset=10"~', $first, 'one post is left: Older leads to it');
+
+        $page = Idno::site()->currentPage();
+        $page->setInput('offset', 10);
+        try {
+            $last = $this->helpers()->pagination(11, 10);
+        } finally {
+            $page->setInput('offset', 0);
+        }
+        $this->assertStringContainsString('older pagination-disabled', $last, 'the page of the last post has nothing older');
+        $this->assertStringContainsString('offset=0', $last, 'and Newer leads back to the first page');
+        $this->assertStringNotContainsString('newer pagination-disabled', $last);
+    }
+
     public function testPaginationIsSafeMarkupForHostileValues(): void
     {
         $_SERVER['REQUEST_URI'] = '/p"onmouseover="alert(1)?a=1&b=\'2\'';

@@ -634,20 +634,6 @@ Ada Admin
 </div>
 </footer>
 </article>
-<nav class="idno-pagination " data-count="10" data-limit="10" data-offset="0" data-control-id="" data-source-url="">
-<ul>
-<li class="newer pagination-disabled">
-<a href="{site}/profile/ada//?offset=0" rel="next">
-<span>&laquo; Newer</span>
-</a>
-</li>
-<li class="older ">
-<a href="{site}/profile/ada//?offset=9" rel="prev">
-<span>Older &raquo;</span>
-</a>
-</li>
-</ul>
-</nav>
 </div>
 </main>
 <div class="idno-spacer" aria-hidden="true"></div>

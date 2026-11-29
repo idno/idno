@@ -410,7 +410,7 @@ example.org
 </a>
 </li>
 <li class="older pagination-disabled">
-<a href="{site}/profile/bob?offset=4" rel="prev">
+<a href="{site}/profile/bob?offset=11" rel="prev">
 <span>Older &raquo;</span>
 </a>
 </li>

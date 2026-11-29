@@ -20,7 +20,6 @@ if (isset($vars['offset']) && !empty($vars['count'])) {
     $prev_offset = $vars['offset'] - $items_per_page;
     if ($prev_offset < 0) $prev_offset = 0;
     $next_offset = $vars['offset'] + $items_per_page;
-    if ($next_offset > ($vars['count'] - 1)) $next_offset = $vars['count'] - 1;
     ?>
 
         <div class="pager <?php
@@ -33,7 +32,7 @@ if (isset($vars['offset']) && !empty($vars['count'])) {
         ?>" data-count="<?php echo $vars['count']; ?>" data-limit="<?php echo $items_per_page; ?>" data-offset="<?php echo $vars['offset']; ?>" data-control-id="<?php echo empty($vars['control-id']) ? '' : htmlspecialchars((string)$vars['control-id']) ?>" data-source-url="<?php echo empty($vars['source-url']) ? '' : htmlspecialchars($vars['source-url']); ?>">
             <ul>
                 <li class="newer <?php if ($vars['offset'] == 0) echo "pagination-disabled" ?>"><a href="<?php echo !$xhr ? $attr($this->getURLWithVar('offset', $prev_offset)) : '#';?>" title="Newer" rel="next"><span>&laquo; <?php echo \Idno\Core\Idno::site()->language()->_('Newer'); ?></span></a></li>
-                <li class="older <?php if ($vars['offset'] > $vars['count'] - $items_per_page) echo "pagination-disabled"?>"><a href="<?php echo !$xhr ? $attr($this->getURLWithVar('offset', $next_offset)) : '#'; ?>" title="Older" rel="prev"><span><?php echo \Idno\Core\Idno::site()->language()->_('Older'); ?> &raquo;</span></a></li>
+                <li class="older <?php if ($vars['offset'] + $items_per_page >= $vars['count']) echo "pagination-disabled"?>"><a href="<?php echo !$xhr ? $attr($this->getURLWithVar('offset', $next_offset)) : '#'; ?>" title="Older" rel="prev"><span><?php echo \Idno\Core\Idno::site()->language()->_('Older'); ?> &raquo;</span></a></li>
             </ul>
         </div>
 

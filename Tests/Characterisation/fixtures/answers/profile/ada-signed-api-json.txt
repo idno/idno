@@ -345,7 +345,6 @@ x-powered-by: https://idno.co
         "time": 1772377200,
         "title": ""
     },
-    "items_per_page": 10,
     "title": "Ada Admin",
     "description": "The Fixture Site profile for Ada Admin",
     "messages": [

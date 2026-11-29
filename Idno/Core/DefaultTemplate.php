@@ -461,7 +461,7 @@ namespace Idno\Core {
             }
             $page   = \Idno\Core\Idno::site()->currentPage();
             $offset = (int)$page->getInput('offset');
-            if ($offset == 0 && $count < $items_per_page) {
+            if ($offset == 0 && $count <= $items_per_page) {
                 return '';
             } else {
                 $variables = array_merge(array('count' => $count, 'offset' => $offset, 'items_per_page' => $items_per_page), $vars);
