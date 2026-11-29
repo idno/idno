@@ -374,7 +374,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // application), so the throttle is built then too: the sign-in attempt rule below takes it.
     $services->set(\Idno\Security\LoginThrottle::class)->args([service(\Psr\Cache\CacheItemPoolInterface::class)])->public();
 
-    // The sign-in attempt rule over the throttle: the login controller takes it by injection; public because the legacy account settings page and the
+    // The sign-in attempt rule over the throttle: the login controller takes it by injection; public because the
     // deprecated `Idno\Pages\Session\Login` delegates fetch it from the container.
     $services->set(\Idno\Security\LoginAttempts::class)->public();
 
@@ -443,6 +443,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The password-reset pages, over the same session and finders and the mailer
     $services->set(\Idno\Legacy\LegacyPasswordResets::class);
     $services->alias(\Idno\Http\Controller\Account\PasswordResets::class, \Idno\Legacy\LegacyPasswordResets::class);
+    // The member's account settings, over the legacy session and entities
+    $services->set(\Idno\Legacy\LegacyMemberSettings::class);
+    $services->alias(\Idno\Http\Controller\Account\MemberSettings::class, \Idno\Legacy\LegacyMemberSettings::class);
     // What every account and admin page shares: the messages left for the next page, the site's addresses, and whether a member may write
     $services->set(\Idno\Legacy\LegacySessionMessages::class);
     $services->alias(\Idno\Http\Page\SessionMessages::class, \Idno\Legacy\LegacySessionMessages::class);

@@ -16,7 +16,7 @@ namespace Idno\Core {
         {
 
             // Account management
-            Idno::site()->routes()->addRoute('/account/settings/?', '\Idno\Pages\Account\Settings');
+            Idno::site()->routes()->addRoute('/account/settings/?', \Idno\Legacy\ControllerRoute::class);
             Idno::site()->routes()->addRoute('/account/settings/tools/?', '\Idno\Pages\Account\Settings\Tools');
             Idno::site()->routes()->addRoute('/account/settings/following/?', '\Idno\Pages\Account\Settings\Following');
             Idno::site()->routes()->addRoute('/account/settings/following/bookmarklet/?', '\Idno\Pages\Account\Settings\Following\Bookmarklet');

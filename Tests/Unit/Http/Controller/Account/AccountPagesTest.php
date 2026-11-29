@@ -1,0 +1,346 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Controller\Account;
+
+use Idno\Entities\User;
+use Idno\Http\Controller\Account\AccountPages;
+use Idno\Http\Controller\Account\MemberSettings;
+use Idno\Http\Page\DrawnPage;
+use Idno\Http\Page\ExactShellDrawer;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageDrawer;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SitePage;
+use Idno\Security\LoginAttempts;
+use Idno\Security\LoginThrottle;
+use Idno\Templating\TemplateTranslation;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\HttpFoundation\Request;
+use Tests\Unit\Http\Page\FixedAddresses;
+use Tests\Unit\Http\Page\RecordingMessages;
+
+/**
+ * The rules of the account settings that the recorded answers over HTTP cannot reach one at a time: a member's account is left exactly as it was
+ * whenever the current password is not right or the account is locked, and each other refusal leaves the rest of the form to be saved.
+ */
+final class AccountPagesTest extends TestCase
+{
+    private MemberSettingsDouble $site;
+
+    private RecordingMessages $messages;
+
+    private LoginThrottle $throttle;
+
+    protected function setUp(): void
+    {
+        $this->site = new MemberSettingsDouble();
+        $this->messages = new RecordingMessages();
+        $this->throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
+    }
+
+    private function pages(): AccountPages
+    {
+        $translation = new class implements TemplateTranslation {
+            public function translate(string $text, array $subs = []): string
+            {
+                return $subs === [] ? $text : vsprintf($text, $subs);
+            }
+        };
+        $throttle = $this->throttle;
+        $drawer = new AccountDrawer();
+
+        return new AccountPages(
+            new PageRenderer($drawer, $translation, $drawer),
+            $this->site,
+            $this->messages,
+            new FixedAddresses(),
+            new LoginAttempts(static fn (): LoginThrottle => $throttle, static fn () => new NullLogger()),
+            $translation
+        );
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function save(array $fields): \Symfony\Component\HttpFoundation\Response
+    {
+        $page = new PageContext(Request::create('/account/settings/', 'POST', $fields), new SitePage('Idno\Pages\Account\Settings', accountPage: true, methods: ['POST']));
+
+        return $this->pages()->saveSettings($page);
+    }
+
+    private function errors(): int
+    {
+        return count(array_filter($this->messages->messages, static fn (array $m): bool => $m[1] === 'alert-danger'));
+    }
+
+    /**
+     * Catches: a new email address or password being stored, the name included, when the current password was wrong: a stolen session alone must not
+     * be able to take the account over.
+     */
+    public function testAWrongCurrentPasswordChangesNothingAtAll(): void
+    {
+        $answer = $this->save(['name' => 'New Name', 'email' => 'new@example.com', 'password' => 'a-new-password-1', 'current_password' => 'wrong']);
+
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertSame([], $this->site->applied, 'nothing was assigned');
+        $this->assertSame(0, $this->site->saves, 'nothing was stored');
+        $this->assertSame(1, $this->errors());
+        $this->assertCount(1, $this->messages->messages, 'no "saved" message either');
+    }
+
+    /** Catches: a missing current password being accepted as an empty one that happens to match. */
+    public function testNoCurrentPasswordAtAllIsRefusedToo(): void
+    {
+        $this->save(['email' => 'new@example.com']);
+
+        $this->assertSame([], $this->site->applied);
+        $this->assertSame(1, $this->errors());
+    }
+
+    /**
+     * Catches: a locked account being able to change its address by guessing: after five wrong passwords the sixth, even the right one, is refused
+     * before the password is looked at.
+     */
+    public function testAfterFiveWrongPasswordsTheRightOneIsNotEvenChecked(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->save(['email' => 'new@example.com', 'current_password' => 'wrong']);
+        }
+        $this->assertSame(5, $this->site->passwordsChecked);
+
+        $this->save(['email' => 'new@example.com', 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame(5, $this->site->passwordsChecked, 'the sixth is refused for the throttle first');
+        $this->assertSame([], $this->site->applied);
+        $this->assertSame(0, $this->site->saves);
+        $this->assertSame(6, $this->errors());
+    }
+
+    /** Catches: a right current password not clearing the count, so that a member who mistyped four times is locked out by their next mistake. */
+    public function testTheRightPasswordClearsTheCountOfWrongOnes(): void
+    {
+        for ($i = 0; $i < 4; $i++) {
+            $this->save(['email' => 'new@example.com', 'current_password' => 'wrong']);
+        }
+        $this->save(['email' => 'new@example.com', 'current_password' => MemberSettingsDouble::PASSWORD]);
+        $this->assertSame('new@example.com', $this->site->applied[0]['email']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->save(['email' => 'other@example.com', 'current_password' => 'wrong']);
+        }
+
+        $this->assertSame(10, $this->site->passwordsChecked, 'all five were looked at: the count started again');
+    }
+
+    /** Catches: the name or time zone asking for the current password (the form always posts the stored address), and the stored address counting as a change. */
+    public function testTheNameAndTheTimeZoneAloneAskForNoPassword(): void
+    {
+        $this->save(['name' => 'New Name', 'email' => 'bob@example.com', 'handle' => 'bob', 'timezone' => ' Europe/London ']);
+
+        $this->assertSame(0, $this->site->passwordsChecked);
+        $this->assertSame([['name' => 'New Name', 'handle' => '', 'email' => '', 'password' => '', 'timezone' => 'Europe/London']], $this->site->applied);
+        $this->assertSame(1, $this->site->saves);
+        $this->assertSame(0, $this->errors());
+    }
+
+    /**
+     * Catches: an address another member has being stored, or its message printing the typed address as markup, or the refusal stopping the rest of the
+     * form from being saved.
+     */
+    public function testATakenAddressIsRefusedAndEscapedAndTheRestIsSaved(): void
+    {
+        $this->site->taken = ["o'brien@example.com"];
+
+        $this->save(['name' => 'Kept Name', 'email' => "o'brien@example.com", 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame('', $this->site->applied[0]['email']);
+        $this->assertSame('Kept Name', $this->site->applied[0]['name']);
+        $this->assertSame(1, $this->errors());
+        $this->assertStringContainsString('o&#039;brien@example.com', $this->messages->messages[0][0]);
+        $this->assertStringNotContainsString("o'brien", $this->messages->messages[0][0]);
+        $this->assertSame(1, $this->site->saves);
+    }
+
+    /** Catches: a text that is no address being stored. */
+    public function testAnAddressThatIsNoAddressIsNotStored(): void
+    {
+        $this->save(['email' => 'not an address', 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame('', $this->site->applied[0]['email']);
+        $this->assertSame(0, $this->errors());
+    }
+
+    /** Catches: a password the site refuses being set, or the refusal ending the save (the other fields still apply). */
+    public function testAWeakPasswordIsRefusedAndTheRestIsSaved(): void
+    {
+        $this->site->strong = false;
+
+        $this->save(['name' => 'Kept Name', 'password' => 'abc', 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame('', $this->site->applied[0]['password']);
+        $this->assertSame('Kept Name', $this->site->applied[0]['name']);
+        $this->assertSame(1, $this->errors());
+        $this->assertSame(1, $this->site->saves);
+    }
+
+    /** Catches: a good new password not being assigned, and the page telling the member it was changed when it was not. */
+    public function testAGoodPasswordIsAssignedAndSaid(): void
+    {
+        $this->save(['password' => ' a-new-password-1 ', 'current_password' => MemberSettingsDouble::PASSWORD]);
+
+        $this->assertSame('a-new-password-1', $this->site->applied[0]['password']);
+        $this->assertSame(0, $this->errors());
+        $this->assertCount(2, $this->messages->messages, 'the change, then the save');
+    }
+
+    /**
+     * Catches: a field sent as a list (`password[]=x`) being a server error, or being taken as a password that asks for the current one: it is an empty
+     * field. And a value of `0`, which `empty()` has always read as nothing, being stored as a name.
+     */
+    public function testAFieldSentAsAListIsEmptyAndZeroIsNothing(): void
+    {
+        $answer = $this->save(['name' => '0', 'password' => ['x'], 'email' => ['y'], 'handle' => ['z'], 'timezone' => ['t']]);
+
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertSame(0, $this->site->passwordsChecked);
+        $this->assertSame([['name' => '', 'handle' => '', 'email' => '', 'password' => '', 'timezone' => '']], $this->site->applied);
+    }
+
+    /** Catches: the browser being sent to an address the request chose rather than back to the settings page it came from. */
+    public function testTheBrowserGoesBackToTheSiteWhateverTheRefererSays(): void
+    {
+        $page = new PageContext(Request::create('/account/settings/', 'POST', [], [], [], ['HTTP_REFERER' => 'https://elsewhere.example/x']), new SitePage('Idno\Pages\Account\Settings', accountPage: true, methods: ['POST']));
+
+        $answer = $this->pages()->saveSettings($page);
+
+        $this->assertSame('https://example.com/', $answer->headers->get('Location'));
+    }
+}
+
+final class AccountDrawer implements PageDrawer, ExactShellDrawer
+{
+    public function templateType(): string
+    {
+        return 'default';
+    }
+
+    public function isApiRequest(): bool
+    {
+        return false;
+    }
+
+    public function finishSession(): void
+    {
+    }
+
+    public function forwardTrace(?array $frames): ?string
+    {
+        return null;
+    }
+
+    public function displayUrl(): string
+    {
+        return 'https://example.com/';
+    }
+
+    public function urlWithVar(string $name, string $value, string $url): string
+    {
+        return $url;
+    }
+
+    public function drawTemplate(string $name, array $vars): string
+    {
+        return '[' . $name . ']';
+    }
+
+    public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
+    {
+        return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
+    }
+
+    public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
+    {
+        return $this->drawPage($vars, $status, $shell);
+    }
+
+    public function drawTemplateOnACopy(string $name, array $vars): string
+    {
+        return '[' . $name . ']';
+    }
+}
+
+final class MemberSettingsDouble implements MemberSettings
+{
+    public const PASSWORD = 'the-made-up-current-password';
+
+    public bool $strong = true;
+
+    /** @var list<string> */
+    public array $taken = [];
+
+    public int $passwordsChecked = 0;
+
+    public int $saves = 0;
+
+    /** @var list<array<string, string>> */
+    public array $applied = [];
+
+    private User $member;
+
+    public function __construct()
+    {
+        $this->member = (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
+    }
+
+    public function currentMember(): User
+    {
+        return $this->member;
+    }
+
+    public function accountId(User $member): string
+    {
+        return 'https://example.com/view/bob';
+    }
+
+    public function emailOf(User $member): string
+    {
+        return 'bob@example.com';
+    }
+
+    public function handleOf(User $member): string
+    {
+        return 'bob';
+    }
+
+    public function checkPassword(User $member, #[\SensitiveParameter] string $password): bool
+    {
+        $this->passwordsChecked++;
+
+        return $password === self::PASSWORD;
+    }
+
+    public function emailTaken(string $email): bool
+    {
+        return in_array($email, $this->taken, true);
+    }
+
+    public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
+    {
+        return $this->strong;
+    }
+
+    public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void
+    {
+        $this->applied[] = ['name' => $name, 'handle' => $handle, 'email' => $email, 'password' => $password, 'timezone' => $timezone];
+    }
+
+    public function save(User $member): bool
+    {
+        $this->saves++;
+
+        return true;
+    }
+}

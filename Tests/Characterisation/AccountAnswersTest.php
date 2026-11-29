@@ -54,15 +54,15 @@ final class AccountAnswersTest extends PermalinkSiteCase
         return 1;
     }
 
-    /** What a member changes, as the form posts it. @param array<string, string> $fields */
-    private function save(string $case, string $viewer, array $fields): SiteResponse
+    /** What a member changes, as the form posts it, and the page the browser loads next (each case a literal, in the call). @param array<string, string> $fields */
+    private function save(string $case, string $nextCase, string $viewer, array $fields): SiteResponse
     {
         $headers = ['Referer' => $this->baseUrl() . 'account/settings/'];
         $answer = $this->record($case, 'POST', '/account/settings/', $headers, $viewer, ['__bTk' => $this->tokenOf($viewer)] + $fields);
         $this->assertSame(302, $answer->status, $case);
         $this->assertNoPassword($answer, $case);
-        $next = $this->record($case . '-next', 'GET', '/account/settings/', [], $viewer);
-        $this->assertNoPassword($next, $case . '-next');
+        $next = $this->record($nextCase, 'GET', '/account/settings/', [], $viewer);
+        $this->assertNoPassword($next, $nextCase);
 
         return $answer;
     }
@@ -101,38 +101,38 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $own = self::PASSWORD;
 
         // the name and the time zone alone ask for no password; the address is the stored one, as the form posts it
-        $this->save('save-name', 'member', ['name' => 'Carol Renamed', 'handle' => 'carol', 'email' => 'carol@example.com', 'timezone' => '']);
+        $this->save('save-name', 'save-name-next', 'member', ['name' => 'Carol Renamed', 'handle' => 'carol', 'email' => 'carol@example.com', 'timezone' => '']);
         $this->assertSame('Carol Renamed', $this->stored('carol', 'title'));
-        $this->save('save-timezone', 'member', ['name' => 'Carol Renamed', 'timezone' => 'Europe/London']);
+        $this->save('save-timezone', 'save-timezone-next', 'member', ['name' => 'Carol Renamed', 'timezone' => 'Europe/London']);
         $this->assertSame('Europe/London', $this->stored('carol', 'timezone'));
         // nothing posted but the token (and no Referer): the member's details are saved as they are, and the time zone is emptied
         $answer = $this->record('save-nothing', 'POST', '/account/settings/', [], 'member', ['__bTk' => $this->tokenOf('member')]);
         $this->assertNoPassword($answer, 'save-nothing');
         $this->assertNoPassword($this->record('save-nothing-next', 'GET', '/account/settings/', [], 'member'), 'save-nothing-next');
 
-        $this->save('save-handle', 'member', ['name' => 'Carol Renamed', 'handle' => 'caroltwo']);
+        $this->save('save-handle', 'save-handle-next', 'member', ['name' => 'Carol Renamed', 'handle' => 'caroltwo']);
         $this->assertSame('caroltwo', $this->stored('caroltwo', 'handle'));
 
         // an email address needs the current password: none, a wrong one (each counted as a failed sign-in), then the right one
-        $this->save('save-email-no-current-password', 'member', ['name' => 'Carol Unchanged', 'email' => 'carol-new@example.com']);
+        $this->save('save-email-no-current-password', 'save-email-no-current-password-next', 'member', ['name' => 'Carol Unchanged', 'email' => 'carol-new@example.com']);
         $this->assertSame('carol@example.com', $this->stored('caroltwo', 'email'));
         $this->assertSame('Carol Renamed', $this->stored('caroltwo', 'title'), 'nothing was changed, the name included');
-        $this->save('save-email-wrong-current-password', 'member', ['name' => 'Carol Unchanged', 'email' => 'carol-new@example.com', 'current_password' => self::WRONG_PASSWORD]);
+        $this->save('save-email-wrong-current-password', 'save-email-wrong-current-password-next', 'member', ['name' => 'Carol Unchanged', 'email' => 'carol-new@example.com', 'current_password' => self::WRONG_PASSWORD]);
         $this->assertSame('carol@example.com', $this->stored('caroltwo', 'email'));
-        $this->save('save-email', 'member', ['name' => 'Carol Renamed', 'email' => 'carol-new@example.com', 'current_password' => $own]);
+        $this->save('save-email', 'save-email-next', 'member', ['name' => 'Carol Renamed', 'email' => 'carol-new@example.com', 'current_password' => $own]);
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
 
         // an address another member has, and one that is no address: the rest of the form is saved
-        $this->save('save-email-taken', 'member', ['name' => 'Carol Taken', 'email' => 'bob@example.com', 'current_password' => $own]);
+        $this->save('save-email-taken', 'save-email-taken-next', 'member', ['name' => 'Carol Taken', 'email' => 'bob@example.com', 'current_password' => $own]);
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
         $this->assertSame('Carol Taken', $this->stored('caroltwo', 'title'));
-        $this->save('save-email-invalid', 'member', ['name' => 'Carol Invalid', 'email' => 'not an address', 'current_password' => $own]);
+        $this->save('save-email-invalid', 'save-email-invalid-next', 'member', ['name' => 'Carol Invalid', 'email' => 'not an address', 'current_password' => $own]);
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
 
         // a password: too short, too long to store, then a good one (the session that changes it stays signed in)
-        $this->save('save-password-weak', 'member', ['name' => 'Carol Renamed', 'password' => 'short', 'current_password' => $own]);
-        $this->save('save-password-too-long', 'member', ['name' => 'Carol Renamed', 'password' => str_repeat('a', 5000), 'current_password' => $own]);
-        $this->save('save-password', 'member', ['name' => 'Carol Renamed', 'password' => self::NEW_PASSWORD, 'current_password' => $own]);
+        $this->save('save-password-weak', 'save-password-weak-next', 'member', ['name' => 'Carol Renamed', 'password' => 'short', 'current_password' => $own]);
+        $this->save('save-password-too-long', 'save-password-too-long-next', 'member', ['name' => 'Carol Renamed', 'password' => str_repeat('a', 5000), 'current_password' => $own]);
+        $this->save('save-password', 'save-password-next', 'member', ['name' => 'Carol Renamed', 'password' => self::NEW_PASSWORD, 'current_password' => $own]);
 
         // six wrong current passwords for Bob's address: the sixth is refused for the throttle, before his password is looked at, and the right one is
         // refused too while the account is locked
@@ -141,9 +141,9 @@ final class AccountAnswersTest extends PermalinkSiteCase
             // the message waits for the next page the browser loads: use it up, so that the cases below show their own
             $this->site()->request('GET', '/account/settings/', $this->asViewer('owner'));
         }
-        $this->save('save-throttled', 'owner', ['name' => 'Bob Attempt', 'email' => 'bob-new@example.com', 'current_password' => self::WRONG_PASSWORD]);
+        $this->save('save-throttled', 'save-throttled-next', 'owner', ['name' => 'Bob Attempt', 'email' => 'bob-new@example.com', 'current_password' => self::WRONG_PASSWORD]);
         $this->assertSame('bob@example.com', $this->stored('bob', 'email'));
-        $this->save('save-throttled-right-password', 'owner', ['name' => 'Bob Attempt', 'email' => 'bob-new@example.com', 'current_password' => $own]);
+        $this->save('save-throttled-right-password', 'save-throttled-right-password-next', 'owner', ['name' => 'Bob Attempt', 'email' => 'bob-new@example.com', 'current_password' => $own]);
         $this->assertSame('bob@example.com', $this->stored('bob', 'email'), 'a locked account changes nothing');
     }
 }
