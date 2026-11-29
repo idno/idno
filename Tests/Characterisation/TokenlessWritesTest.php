@@ -24,7 +24,7 @@ final class TokenlessWritesTest extends PrivateSiteTestCase
         $visitor = ['Cookie' => self::sessionCookie($this->site()->request('GET', '/'))];
 
         $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json());
-        foreach (['a legacy page' => '/_test/legacy-plain', 'the home page' => '/', 'a permalink' => $note, 'a plugin\'s page' => '/status/edit'] as $kind => $path) {
+        foreach (['a legacy page' => '/_test/legacy-plain', 'the home page' => '/', 'a permalink' => $note, 'a plugin\'s page' => '/staticpages/edit'] as $kind => $path) {
             foreach (['PUT', 'DELETE'] as $method) {
                 foreach (['the member' => ['Cookie' => $cookie], 'a visitor' => $visitor] as $who => $headers) {
                     $before = $this->logOffset();

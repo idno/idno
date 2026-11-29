@@ -186,6 +186,72 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         'rsvp-delete-admin' => ['rsvp', 'delete-admin', 'rsvp-delete-admin-next'],
     ];
 
+    private const REFUSED_WHY = 'a form that cannot be saved is drawn again at 400 with what was typed and the reason, at the address it was posted to (the legacy page sent the member home and dropped what was typed); the page loaded next is the form';
+
+    private const MISSING_WHY = 'an edit address whose id names no post is the missing page and stores nothing (the legacy page made a new post of what was posted); the page loaded next is the form';
+
+    private const SIGNED_WHY = 'the JSON that tells a signed request where to go is application/json, the rule of every site page (the legacy page sent it as text/html)';
+
+    private const DELETED_WHY = 'after a delete the message names the post (`%s was deleted.`), one message for every content type (the plugins had a sentence each)';
+
+    private const NEW_TITLE_WHY = 'the form of a new post is titled as new (the legacy page titled every form as an edit)';
+
+    private const OTHER_TYPE_WHY = 'an edit or delete address naming a post of another type is the missing page, and nothing is read into it or deleted (the legacy page drew, saved or deleted the post of another type through the status form); the page loaded next is the form';
+
+    /** The cases that answer differently ON PURPOSE (case => reason): each is held to `EXPECTED`, not to its recording. */
+    protected const CHANGED = [
+        'status-save-refused' => self::REFUSED_WHY,
+        'status-save-refused-next' => self::REFUSED_WHY,
+        'status-edit-missing' => self::MISSING_WHY,
+        'status-edit-missing-next' => self::MISSING_WHY,
+        'status-create-signed' => self::SIGNED_WHY,
+        'status-delete-owner-next' => self::DELETED_WHY,
+        'reply-save-refused' => self::REFUSED_WHY,
+        'reply-save-refused-next' => self::REFUSED_WHY,
+        'reply-edit-missing' => self::MISSING_WHY,
+        'reply-edit-missing-next' => self::MISSING_WHY,
+        'reply-create-signed' => self::SIGNED_WHY,
+        'reply-delete-owner-next' => self::DELETED_WHY,
+        'cross-status-edit-photo' => self::OTHER_TYPE_WHY,
+        'cross-status-delete-photo' => self::OTHER_TYPE_WHY,
+        'status-form-prefill' => self::NEW_TITLE_WHY,
+        'cross-status-edit-photo-post' => self::OTHER_TYPE_WHY,
+        'cross-status-edit-photo-post-next' => self::OTHER_TYPE_WHY,
+        'cross-status-delete-photo-post' => self::OTHER_TYPE_WHY,
+        'cross-status-delete-photo-post-next' => self::OTHER_TYPE_WHY,
+        'status-delete-admin-next' => self::DELETED_WHY,
+        'reply-delete-admin-next' => self::DELETED_WHY,
+    ];
+
+    /**
+     * What each case of CHANGED answers now: [status, text the answer holds, text it does not hold].
+     *
+     * @var array<string, array{int, list<string>, list<string>}>
+     */
+    private const EXPECTED = [
+        'status-save-refused' => [400, ['<title>What are you up to?</title>', 'name="body"', 'empty status update'], ['location:']],
+        'status-save-refused-next' => [200, ['name="body"'], []],
+        'status-edit-missing' => [404, ['<title>This page can&#039;t be found.</title>'], ['location:']],
+        'status-edit-missing-next' => [200, ['name="body"'], []],
+        'status-create-signed' => [200, ['application/json', '"location"'], []],
+        'status-delete-owner-next' => [200, ['Bob writes a changed note. was deleted.'], ['Your status update was deleted.']],
+        'reply-save-refused' => [400, ['<title>What are you up to?</title>', 'name="body"', 'empty status update'], ['location:']],
+        'reply-save-refused-next' => [200, ['name="body"'], []],
+        'reply-edit-missing' => [404, ['<title>This page can&#039;t be found.</title>'], ['location:']],
+        'reply-edit-missing-next' => [200, ['name="body"'], []],
+        'reply-create-signed' => [200, ['application/json', '"location"'], []],
+        'reply-delete-owner-next' => [200, [' was deleted.'], ['Your status update was deleted.']],
+        'cross-status-edit-photo' => [404, ['<title>This page can&#039;t be found.</title>'], ['name="body"']],
+        'cross-status-delete-photo' => [404, ['<title>This page can&#039;t be found.</title>'], []],
+        'status-form-prefill' => [200, ['<title>What are you up to?</title>', 'https://example.org/answered'], ['<x-canary']],
+        'cross-status-edit-photo-post' => [404, ['<title>This page can&#039;t be found.</title>'], ['location:']],
+        'cross-status-edit-photo-post-next' => [200, ['name="body"'], []],
+        'cross-status-delete-photo-post' => [404, ['<title>This page can&#039;t be found.</title>'], ['location:']],
+        'cross-status-delete-photo-post-next' => [200, ['name="body"'], []],
+        'status-delete-admin-next' => [200, [' was deleted.'], ['Your status update was deleted.']],
+        'reply-delete-admin-next' => [200, [' was deleted.'], ['Your status update was deleted.']],
+    ];
+
     /** The post of another type each segment's cross-type cases ask for: Bob's photo for the members at the status addresses, his note for the members at the photo addresses. */
     private const OTHER_TYPE = ['status' => '0000000000004000800000000000006a', 'photo' => '00000000000040008000000000000042'];
 
@@ -466,6 +532,10 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         if ($action === 'delete-admin') {
             $this->assertNull($this->ownerOf($id), $case . ': the administrator deleted the member\'s post');
         }
+        if ($action === 'cross-delete-post') {
+            // what the site holds afterwards does not depend on whether the post of another type was deleted: no later page lists it either way
+            $this->runInSite('return \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class)->delete("entities", ' . $this->literal($other) . ');');
+        }
         $labels = $this->settled($case, $stored);
         $this->recordWithNext($case, $response, $next, $segment, $viewer, $labels);
     }
@@ -569,7 +639,27 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         foreach ($this->posts as $maker => $labels) {
             $this->assertStringNotContainsString($labels['id'] ?? $labels['file-1'], $labelled->body . implode("\n", $labelled->lines), $case . ': the id of the post of ' . $maker . ' is replaced by its label everywhere');
         }
+        if (array_key_exists($case, self::CHANGED)) {
+            $this->assertAnsweredNow($case, $labelled);
+        }
         $this->assertRecordedAnswer(self::GROUP, $case, $labelled);
+    }
+
+    /**
+     * What a case listed in CHANGED answers now: its status, and text its answer must hold (and must not), by `EXPECTED`.
+     */
+    private function assertAnsweredNow(string $case, SiteResponse $response): void
+    {
+        [$status, $holds, $lacks] = self::EXPECTED[$case];
+        $this->assertSame($status, $response->status, $case . ': ' . substr($response->body, 0, 300));
+        // (the headers in lower case, as a recording writes them)
+        $text = strtolower(implode("\n", $response->lines)) . "\n" . $response->body;
+        foreach ($holds as $part) {
+            $this->assertStringContainsString($part, $text, $case);
+        }
+        foreach ($lacks as $part) {
+            $this->assertStringNotContainsString($part, $text, $case);
+        }
     }
 
     /**

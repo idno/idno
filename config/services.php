@@ -410,6 +410,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The post permalink, over the legacy finders; public: the deprecated legacy page (Idno\Pages\Entity\View) draws it through the service, as the controller does
     $services->set(\Idno\Legacy\LegacyPermalinks::class);
     $services->alias(\Idno\Http\Controller\Permalink\Permalinks::class, \Idno\Legacy\LegacyPermalinks::class)->public();
+    $services->set(\Idno\Http\Controller\Permalink\PostDeletion::class);
     $services->set(\Idno\Http\Controller\Permalink\PermalinkPages::class)->public();
     // A member's profile, over the legacy finders; public: the deprecated legacy page (Idno\Pages\User\View) serves its POST and webmentions through the service, as the controller serves its GET
     $services->set(\Idno\Legacy\LegacyProfiles::class);
@@ -459,6 +460,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The stored files, over the legacy file store and session: the file page's service takes the interface
     $services->set(\Idno\Legacy\LegacyStoredFiles::class);
     $services->alias(\Idno\Http\Controller\File\StoredFiles::class, \Idno\Legacy\LegacyStoredFiles::class);
+    // The form and the delete of every content type that registers its addresses with PageHandler::addContentRoute(), over the legacy content types and posts
+    $services->set(\Idno\Legacy\LegacyContentEditing::class);
+    $services->alias(\Idno\Http\Controller\Content\ContentEditing::class, \Idno\Legacy\LegacyContentEditing::class);
     // The annotation pages and the shortlink, over the same finders; the controllers take the services
     $services->set(\Idno\Legacy\LegacyAnnotations::class);
     $services->alias(\Idno\Http\Controller\Permalink\Annotations::class, \Idno\Legacy\LegacyAnnotations::class);

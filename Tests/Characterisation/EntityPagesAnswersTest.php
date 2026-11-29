@@ -77,6 +77,22 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'attachment-delete-readonly', 'attachment-delete-anonymous', 'annotation-readonly', 'annotation-anonymous',
     ];
 
+    private const SHARE_WHY = 'the share page sends the member to the status form with what it found in the form\'s address, because that form is a page of the site now (the legacy share page drew the status plugin\'s own edit page inside itself, which no longer exists)';
+
+    /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED`, not to its recording. */
+    protected const CHANGED = [
+        'share-no-url' => self::SHARE_WHY,
+        'share-note' => self::SHARE_WHY,
+        'share-reply-page' => self::SHARE_WHY,
+    ];
+
+    /** Where each share of CHANGED sends the member now, and what the form it sends them to holds. */
+    private const SHARED = [
+        'share-no-url' => ['status/edit?body=+&hidenav=&sharing=1&share_type=note', 'name="body"'],
+        'share-note' => ['status/edit?body=A+page+worth+sharing+https%3A%2F%2Fexample.org%2Fshared-page&hidenav=&sharing=1&share_type=note', 'A page worth sharing https://example.org/shared-page'],
+        'share-reply-page' => ['status/edit?short-url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
+    ];
+
     /** Bob's public note, his note for the members and his photo, and the photo's file (`PermalinkSiteCase`). */
     private const NOTE = '00000000000040008000000000000041';
 
@@ -220,6 +236,17 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         }
     }
 
+    /** A share in CHANGED is a redirect to the status form, which holds what was shared. */
+    private function assertSharedToTheForm(string $case, SiteResponse $response): void
+    {
+        [$address, $holds] = self::SHARED[$case];
+        $this->assertSame(302, $response->status, $case);
+        $this->assertSame($this->baseUrl() . $address, $response->header('Location'), $case);
+        $form = $this->ask('GET', '/' . $address, 'owner');
+        $this->assertSame(200, $form->status, $case . ': the form it sends the member to');
+        $this->assertStringContainsString($holds, $form->body, $case . ': the form holds what was shared');
+    }
+
     /**
      * One request by a viewer, with the session's form token in the body when asked.
      *
@@ -258,6 +285,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         $labelled = new SiteResponse($response->status, array_map($swap, $response->headers), $swap($response->body), array_map($swap, $response->lines));
         foreach (array_keys($swaps) as $key) {
             $this->assertStringNotContainsString($key, $labelled->body . implode("\n", $labelled->lines), $case . ': an annotation\'s key is replaced by its label everywhere');
+        }
+        if (array_key_exists($case, self::CHANGED)) {
+            $this->assertSharedToTheForm($case, $labelled);
         }
         $this->assertRecordedAnswer(self::GROUP, $case, $labelled);
     }

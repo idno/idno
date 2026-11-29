@@ -25,6 +25,7 @@ Idno/
                                HomepageController, with Home/HomePages, the one implementation of the home page, the feeds, the search
                                and the tag pages, and HomeStream, the interface of what it lists, see "Querying entities in new code" (docs/agents/kernel-and-services.md);
                                PermalinkController, with Permalink/PermalinkPages, the one implementation of a post's permalink, and Permalinks, the interface of what it asks the site;
+                               ContentController, with Content/ContentPages, the one implementation of a content type's form and delete (for every content type registered with addContentRoute()), ContentEditing, the interface of what it asks the site, and Permalink/PostDeletion, the one rule of who may delete a post;
                                ShortlinkController and AnnotationController, with Permalink/ShortlinkPages and AnnotationPages and Annotations, the interface of what the annotation pages ask the site;
                                ProfileController, with Profile/ProfilePages, the one implementation of a member's profile page, and Profiles, the interface of what it asks the site;
                                MemberPagesController, with Member/MemberPages, the one implementation of the member's drafts page, and MemberLists, the interface of what it asks the site;
@@ -54,10 +55,10 @@ Idno/
   Legacy/                      Shims between the kernel and the legacy application (see below), among them
                                MessengerEventQueue (the site's queue), LegacyEventTrigger / LegacyUserContext and
                                the shims of the site pages controllers serve: ControllerPage (the current page of such a request),
-                               BarePage, ControllerRoute (the placeholder in the legacy route table), LegacyRouteOverride, LegacyRoutedPages (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout and PermalinkOtherLayout),
+                               BarePage, ControllerRoute (the placeholder in the legacy route table), LegacyRouteOverride, LegacyRoutedPages (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout, PermalinkOtherLayout, ContentEdit and ContentDelete),
                                LegacyPageLifecycle, LegacyPageDrawer, LegacyHeaderReconciler (with HeaderQueue and PhpHeaders:
                                the headers of a site page), the adapters of what the controllers' services ask the site
-                               (LegacyHomeStream, LegacyPermalinks, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources) and
+                               (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources) and
                                PageShell (the base of the deprecated shells)
   start.php                    Boots the legacy application for code that includes it (tests, scripts)
   Common/                      Legacy base classes (Entity, Page, Plugin, ContentType, Theme)

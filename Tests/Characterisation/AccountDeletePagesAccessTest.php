@@ -9,7 +9,8 @@ use Tests\Support\MailsAlerts;
 
 /**
  * An account is deleted only by an administrator's browser session, whichever delete page is given its id (`/delete/<id>`, which takes any entity,
- * and the delete page of a content type, which takes any id too): not by its member, not by another member, not by a signed request (the API key
+ * and the delete page of a content type that is still its plugin's own, which takes any id too; the site's own delete of a content type takes only that
+ * type's posts): not by its member, not by another member, not by a signed request (the API key
  * of the member or of anyone), and not by a script's request that a page cannot redirect. Each test starts a site of its own, because the requests
  * change it.
  */
@@ -89,10 +90,15 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         $this->assertSame(302, $answer->status);
         $this->assertFalse($this->stored($carol), 'by /delete/, as the Users page lets them');
 
+        // the site's own delete of a content type deletes only that type's posts: an account given to it is the missing page, and stays
         $bob = (string) $ids['bob'];
         $answer = $this->site()->request('POST', '/status/delete/' . $bob . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
+        $this->assertSame(404, $answer->status);
+        $this->assertTrue($this->stored($bob), 'not by the status update\'s delete');
+
+        $answer = $this->site()->request('POST', '/entry/delete/' . $bob . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
         $this->assertLessThan(400, $answer->status);
-        $this->assertFalse($this->stored($bob), 'by a content type\'s delete page, from a script');
+        $this->assertFalse($this->stored($bob), 'by a content type\'s own delete page, from a script');
     }
 
     public function testAPostThatIsNotThereIsAnsweredWithNoErrorAndNothingMailed(): void

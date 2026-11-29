@@ -44,6 +44,6 @@
     "services": [],
     "content_type": "note",
     "posseLinks": [],
-    "title": "Edit status update",
+    "title": "What are you up to?",
     "messages": []
 }

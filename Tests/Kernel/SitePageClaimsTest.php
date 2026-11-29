@@ -264,6 +264,9 @@ final class SitePageClaimsTest extends TestCase
         \Idno\Legacy\Placeholder\PermalinkOtherLayout::class => ['/[0-9]{4}/[0-9]{2}/([^/.]+)/?', '/[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/.]+)/?'],
         \Idno\Legacy\Placeholder\AnnotationOtherLayout::class => ['/[0-9]{4}/[0-9]{2}/([^/.]+)/annotations/([A-Za-z0-9\\-]+)?', '/[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/.]+)/annotations/([A-Za-z0-9\\-]+)?'],
         \Idno\Pages\User\View::class => ['/profile/([^\\/]+)/?', '/profile/([^\\/]+)/([A-Za-z\\-\\/]+)+'],
+        // (core registers no address of a content type's form or delete: the content types' plugins do, KNOWN_PLUGIN_KEYS)
+        \Idno\Legacy\Placeholder\ContentEdit::class => [],
+        \Idno\Legacy\Placeholder\ContentDelete::class => [],
     ];
 
     /**
@@ -279,6 +282,16 @@ final class SitePageClaimsTest extends TestCase
             '/bookmark/([A-Za-z0-9\\-]+)/.*' => 'IdnoPlugins\Like: the address of a bookmark',
             '/event/([A-Za-z0-9\\-]+)/.*' => 'IdnoPlugins\Event: the address of an event',
             '/rsvp/([A-Za-z0-9\\-]+)/.*' => 'IdnoPlugins\Event: the address of an RSVP',
+        ],
+        \Idno\Legacy\Placeholder\ContentEdit::class => [
+            '/status/edit/?' => 'IdnoPlugins\Status: the form of a new status update',
+            '/status/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Status: the form of a stored status update',
+            '/reply/edit/?' => 'IdnoPlugins\Status: the form of a new status update, at the address a reply had',
+            '/reply/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Status: the form of a stored reply, which is a status update',
+        ],
+        \Idno\Legacy\Placeholder\ContentDelete::class => [
+            '/status/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Status: the delete of a status update',
+            '/reply/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Status: the delete of a stored reply',
         ],
         // (core registers `/actor/...` for the profile page too: in a site with the ActivityPub plugin enabled that plugin replaces the handler of the key in place, so
         // the key is not the profile's there; it is listed so that a site without the plugin, which holds it, is not a violation either: see OPTIONAL_KNOWN_KEYS)
@@ -432,7 +445,8 @@ final class SitePageClaimsTest extends TestCase
         $optional = self::tableKeys(self::OPTIONAL_KNOWN_KEYS);
         $checked = 0;
         foreach ($required as $class => $keys) {
-            if (str_contains($class, '\\Placeholder\\')) {
+            // (a placeholder of core's place is held by the snapshot's test; one the bundled plugins register is pinned here)
+            if (str_contains($class, '\\Placeholder\\') && !isset($known[$class])) {
                 continue;
             }
             ++$checked;
@@ -448,7 +462,7 @@ final class SitePageClaimsTest extends TestCase
             $this->assertEqualsCanonicalizing($expected, array_values(array_diff($held, $optional[$class] ?? [])), $class . ': the keys core and the bundled plugins register it under');
             $this->assertSame([], array_values(array_diff($held, $keys, array_keys($known[$class] ?? []))), $class . ': nothing else');
         }
-        $this->assertSame(2, $checked, 'the two pages core registers under their own classes');
+        $this->assertSame(4, $checked, 'the two pages core registers under their own classes, and the content form and delete the bundled plugins register');
     }
 
     /**

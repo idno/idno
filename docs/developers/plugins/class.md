@@ -28,13 +28,19 @@ page URLs here.
 
 If you're extending any templates, it's a good idea to include those declarations here too.
 
-For example, the Status plugin's registerPages() function starts like this (it also registers `/reply/...` routes
-for replies):
+For example, a plugin with pages of its own registers them like this:
 
     function registerPages() {
-        \Idno\Core\Idno::site()->routes()->addRoute('/status/edit/?', '\IdnoPlugins\Status\Pages\Edit');
-        \Idno\Core\Idno::site()->routes()->addRoute('/status/edit/:id/?', '\IdnoPlugins\Status\Pages\Edit');
-        \Idno\Core\Idno::site()->routes()->addRoute('/status/delete/:id/?', '\IdnoPlugins\Status\Pages\Delete');
+        \Idno\Core\Idno::site()->routes()->addRoute('/recipe/print/:id/?', '\IdnoPlugins\Recipe\Pages\PrintView');
+    }
+
+A content type can use the site's own form and delete instead of writing those pages, as the Status plugin does:
+
+    function registerPages() {
+        $routes = \Idno\Core\Idno::site()->routes();
+        $routes->addContentRoute('/status/edit/?', \Idno\Legacy\Placeholder\ContentEdit::class, ContentType::class);
+        $routes->addContentRoute('/status/edit/:id/?', \Idno\Legacy\Placeholder\ContentEdit::class, ContentType::class);
+        $routes->addContentRoute('/status/delete/:id/?', \Idno\Legacy\Placeholder\ContentDelete::class, ContentType::class);
     }
 
 See [pages](pages.md) for more on routes.

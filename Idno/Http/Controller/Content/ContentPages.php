@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Http\Controller\Content;
+
+use Idno\Common\Entity;
+use Idno\Http\Controller\Permalink\PostDeletion;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
+use Idno\Http\RedirectTarget;
+use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * The form and the delete of every content type that registers its addresses with `PageHandler::addContentRoute()`: one implementation for all of them.
+ * The content type is the one the address the legacy router matched was registered for, never anything in the request.
+ *
+ * The order of each page is its rule, and nothing of the request is read into a post before the site says the member may edit it: a post the address names
+ * that is not there, that the member may not read, or that is of another type is the missing page (and nothing is stored); a stored post the member may not
+ * edit is refused; then the form is drawn, or saved. A form that cannot be saved is drawn again, with what was typed, at 400.
+ */
+final class ContentPages
+{
+    public function __construct(
+        private readonly PageRenderer $renderer,
+        private readonly ContentEditing $editing,
+        private readonly PostDeletion $deletion,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
+        private readonly TemplateTranslation $translation,
+    )
+    {
+    }
+
+    /**
+     * The content type's form: for a new post, or for the stored post the id names.
+     */
+    public function form(PageContext $page, ?string $id): Response
+    {
+        $type = $this->editing->contentTypeFor($page);
+        if ($type === null) {
+            return $this->renderer->notFound($page);
+        }
+        $post = $this->postFor($page, $type, $id);
+        if ($post instanceof Response) {
+            return $post;
+        }
+
+        return $this->drawForm($page, $type, $post);
+    }
+
+    /**
+     * What a POST of the form does: the post is read from the form and saved, and the member is sent to it (a draft: to their drafts; a form that names
+     * where to go next: there, if it is on this site); a form that cannot be saved is drawn again at 400.
+     */
+    public function save(PageContext $page, ?string $id): Response
+    {
+        $type = $this->editing->contentTypeFor($page);
+        if ($type === null) {
+            return $this->renderer->notFound($page);
+        }
+        $post = $this->postFor($page, $type, $id);
+        if ($post instanceof Response) {
+            return $post;
+        }
+        if (!$this->editing->saveFromInput($post)) {
+            return $this->drawForm($page, $type, $post, 400);
+        }
+        if ($this->editing->isDraft($post)) {
+            $this->messages->add($this->translation->translate('Your draft has been saved.'));
+
+            return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'drafts/');
+        }
+        $forward = $page->input('forward-to') === null ? $this->editing->displayUrl($post) : $page->text('forward-to');
+
+        return $this->renderer->redirect($page, RedirectTarget::sanitize($forward, $this->addresses->displayUrl(), $this->addresses->configuredUrl()));
+    }
+
+    /**
+     * What a POST of a post's delete address does: only who may delete the post deletes it (`PostDeletion`), only a post of the content type the address is
+     * for, and the member is sent back where they came from, unless that was the post itself.
+     */
+    public function delete(PageContext $page, string $id): Response
+    {
+        $post = $id === '' ? null : $this->editing->post($id);
+        $refusal = $this->deletion->refusal($page, $post);
+        if ($refusal !== null) {
+            return $refusal;
+        }
+        \assert($post instanceof Entity);
+        $type = $this->editing->contentTypeFor($page);
+        if ($type === null || !$this->editing->isOfType($post, $type)) {
+            return $this->renderer->notFound($page);
+        }
+        $own = $this->editing->ownAddresses($post);
+        $draft = $this->editing->isDraft($post);
+        $title = htmlspecialchars($this->editing->title($post), ENT_QUOTES, 'UTF-8');
+        if ($this->editing->delete($post)) {
+            $this->messages->add($this->translation->translate('%s was deleted.', [$title]));
+        } else {
+            $this->messages->addError($this->translation->translate("We couldn't delete %s.", [$title]));
+        }
+
+        return $this->renderer->redirect($page, $this->afterDelete($page, $own, $draft));
+    }
+
+    /**
+     * The post an edit address names, or a new one when it names none; the answer that ends the page when the address names no post of the type the
+     * member may read (the missing page), or a stored post the member may not edit (refused).
+     */
+    private function postFor(PageContext $page, string $type, ?string $id): Entity|Response
+    {
+        if ($id === null) {
+            return $this->editing->newPost($type, $page);
+        }
+        $post = $this->editing->post($id);
+        if ($post === null || !$this->editing->canRead($post) || !$this->editing->isOfType($post, $type)) {
+            return $this->renderer->notFound($page);
+        }
+        if (!$this->editing->canEdit($post)) {
+            return $this->renderer->denied($page);
+        }
+
+        return $post;
+    }
+
+    private function drawForm(PageContext $page, string $type, Entity $post, int $status = 200): Response
+    {
+        $page->setOwner($this->editing->owner($post));
+        $body = $this->renderer->template($this->editing->formTemplate($type), $this->editing->formVariables($type, $post, $page));
+        if ($this->editing->drawsInEditWrapper($type)) {
+            $body = $this->renderer->template('entity/editwrapper', ['body' => $body]);
+        }
+
+        return $this->renderer->page($page, ['body' => $body, 'title' => $this->editing->formTitle($type, $post)], $status);
+    }
+
+    /**
+     * Where a member goes after a delete: back to the page they came from (on this site), unless that page was the post itself (its address, its edit
+     * address, its delete address), which is gone; then their drafts for a draft, else the home page.
+     *
+     * @param list<string> $own the post's own addresses
+     */
+    private function afterDelete(PageContext $page, array $own, bool $draft): string
+    {
+        $referrer = (string) $page->request()->headers->get('Referer', '');
+        if ($referrer !== '') {
+            $path = rtrim((string) parse_url($referrer, PHP_URL_PATH), '/');
+            $gone = false;
+            foreach ($own as $address) {
+                $mine = rtrim((string) parse_url($address, PHP_URL_PATH), '/');
+                if ($mine !== '' && ($path === $mine || str_starts_with($path, $mine . '/'))) {
+                    $gone = true;
+                }
+            }
+            if (!$gone) {
+                return RedirectTarget::sanitize($referrer, $this->addresses->displayUrl(), $this->addresses->configuredUrl());
+            }
+        }
+
+        return $draft ? $this->addresses->displayUrl() . 'drafts/' : '';
+    }
+}

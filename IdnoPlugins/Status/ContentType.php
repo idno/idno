@@ -15,6 +15,26 @@ namespace IdnoPlugins\Status {
         public $listedClasses = array('IdnoPlugins\\Status\\Reply');
         public $categoryTitleAliases = array('Replies');
 
+        function formTitle(\Idno\Common\Entity $entity)
+        {
+            if (empty($entity->_id)) {
+                return \Idno\Core\Idno::site()->language()->_('What are you up to?');
+            }
+
+            return \Idno\Core\Idno::site()->language()->_('Edit status update');
+        }
+
+        // The form of a reply or a share is filled from the request: the address replied to, the words, the tags
+        function formVariables(\Idno\Common\Entity $entity, \Closure $input)
+        {
+            return [
+                'object' => $entity,
+                'url'    => $input('url'),
+                'body'   => $input('body'),
+                'tags'   => $input('tags'),
+            ];
+        }
+
         function getDescription()
         {
             return 'Short update';

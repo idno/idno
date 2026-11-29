@@ -17,6 +17,8 @@ return [
     'idno_annotations' => ['action' => 'Idno\Http\Controller\AnnotationController::show', 'class' => 'Idno\Legacy\Placeholder\AnnotationView'],
     'idno_annotation_delete' => ['action' => 'Idno\Http\Controller\AnnotationController::delete', 'class' => 'Idno\Legacy\Placeholder\AnnotationDelete'],
     'idno_annotation_other_layout' => ['action' => 'Idno\Http\Controller\AnnotationController::otherLayout', 'class' => 'Idno\Legacy\Placeholder\AnnotationOtherLayout'],
+    'idno_content_edit' => ['action' => 'Idno\Http\Controller\ContentController::edit', 'class' => 'Idno\Legacy\Placeholder\ContentEdit'],
+    'idno_content_delete' => ['action' => 'Idno\Http\Controller\ContentController::delete', 'class' => 'Idno\Legacy\Placeholder\ContentDelete'],
     'idno_test_routed' => ['action' => 'Tests\Fixtures\RoutedFixtureController::show', 'class' => 'Tests\Fixtures\RoutedPlaceholder'],
     'idno_test_routed_shell' => ['action' => 'Tests\Fixtures\RoutedFixtureController::showShell', 'class' => 'Tests\Fixtures\RoutedFixtureShell'],
 ];

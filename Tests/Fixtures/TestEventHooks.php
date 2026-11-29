@@ -102,6 +102,8 @@ final class TestEventHooks
         //   hijackbroad    a plugin's hijackRoute() of a pattern that matches the feed paths and others, a different pattern from core's
         //   admin-hijack   a plugin's hijackRoute() of an administration page's address, as an exact key (core's registration of the key, which `Admin`
         //                  makes after the plugins, would replace a hijack of the same pattern: only a key core does not write exactly takes the address)
+        //   content-pages  a third-party content type's own edit page (ThirdPartyEditPage) at `/thirdparty/edit/?`, a content type that opts in to the site's form
+        //                  and delete (OptedInContentType, with addContentRoute()), and a plugin's addRoute() of the status form's own pattern, after the Status plugin's
         $claim = getenv('IDNO_TEST_CLAIM_ROUTES');
         if (is_string($claim) && $claim !== '') {
             $dispatcher->addListener('plugins/loaded', static function () use ($claim): void {
@@ -133,6 +135,13 @@ final class TestEventHooks
                     'hijackbroad' => $routes->hijackRoute('/(?:feed|search)(.*)', ClaimingPage::class),
                     'admin-hijack' => $routes->hijackRoute('/admin/about/', ClaimingPage::class),
                     'routed-hijack' => [$routes->hijackRoute('/_test/routed/word/:id/?', ClaimingPage::class), $routes->hijackRoute('/_test/routed-shell/:id/.*', \Tests\Fixtures\SubclassedRoutedShell::class)],
+                    'content-pages' => [
+                        $routes->addRoute('/thirdparty/edit/?', ThirdPartyEditPage::class),
+                        $routes->addContentRoute('/optedin/edit/?', \Idno\Legacy\Placeholder\ContentEdit::class, OptedInContentType::class),
+                        $routes->addContentRoute('/optedin/edit/:id/?', \Idno\Legacy\Placeholder\ContentEdit::class, OptedInContentType::class),
+                        $routes->addContentRoute('/optedin/delete/:id/?', \Idno\Legacy\Placeholder\ContentDelete::class, OptedInContentType::class),
+                        $routes->addRoute('/status/edit/?', ThirdPartyEditPage::class),
+                    ],
                     'feeds' => array_map(static fn (string $pattern) => $routes->addRoute($pattern, ClaimingPage::class), ['/feed\.xml', '/search/?', '/tag/([^\s]+)\/?']),
                     default => null,
                 };

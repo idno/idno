@@ -36,6 +36,63 @@ namespace Idno\Common {
         public $createable = true;
 
         /**
+         * Whether the site's form of this content type is drawn inside the edit wrapper (`entity/editwrapper`). (Not public: a content type is printed in
+         * the JSON of the pages that list them.)
+         *
+         * @var bool
+         */
+        protected $editWrapper = true;
+
+        /**
+         * Whether the site's form of this content type is drawn inside the edit wrapper (`entity/editwrapper`).
+         *
+         * @return bool
+         */
+        function drawsFormInEditWrapper()
+        {
+            return (bool) $this->editWrapper;
+        }
+
+        /**
+         * The title of the site's form of this content type for a post: a new one, or one that is stored.
+         *
+         * @param  \Idno\Common\Entity $entity
+         * @return string
+         */
+        function formTitle(\Idno\Common\Entity $entity)
+        {
+            if (empty($entity->_id)) {
+                return \Idno\Core\Idno::site()->language()->_('New %s', [$this->getTitle()]);
+            }
+
+            return \Idno\Core\Idno::site()->language()->_('Edit %s', [$this->getTitle()]);
+        }
+
+        /**
+         * The variables the site's form of this content type is drawn with (`entity/<class>/edit`): the post, and whatever the content type fills the
+         * form with from the request (`$input(name)` is a field of the request as text, or null when it has none).
+         *
+         * @param  \Idno\Common\Entity $entity
+         * @param  \Closure             $input
+         * @return array
+         */
+        function formVariables(\Idno\Common\Entity $entity, \Closure $input)
+        {
+            return ['object' => $entity];
+        }
+
+        /**
+         * A new post of this content type, which the site's form describes before it is saved (`$input` as for formVariables()).
+         *
+         * @param  \Closure $input
+         * @return \Idno\Common\Entity|false
+         */
+        function newEntity(\Closure $input)
+        {
+            return $this->createEntity();
+        }
+
+        /**
          * Given a content type category slug, retrieves its namespaced class name
          *
          * @param  $friendly_name

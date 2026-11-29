@@ -8,6 +8,7 @@ use Idno\Common\Entity;
 use Idno\Entities\User;
 use Idno\Http\Controller\Permalink\PermalinkPages;
 use Idno\Http\Controller\Permalink\Permalinks;
+use Idno\Http\Controller\Permalink\PostDeletion;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
@@ -47,7 +48,8 @@ final class PermalinkPagesTest extends TestCase
                 return $text;
             }
         };
-        $this->pages = new PermalinkPages(new PageRenderer($this->drawer, $translation), $this->site, fn () => $this->logger);
+        $renderer = new PageRenderer($this->drawer, $translation);
+        $this->pages = new PermalinkPages($renderer, $this->site, fn () => $this->logger, new PostDeletion($renderer, $this->site));
     }
 
     private function context(string $key = 'a-note', string $method = 'GET', array $headers = []): PageContext

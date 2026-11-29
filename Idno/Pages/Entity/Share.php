@@ -80,48 +80,59 @@ namespace Idno\Pages\Entity {
 
             if (!empty($content_type)) {
 
-                if ($page = \Idno\Core\Idno::site()->getPageHandler($content_type->getEditURL())) {
-                    if ($share_type == 'note' /*&& !substr_count($url, 'twitter.com')*/) {
-                        $page->setInput('body', $title . ' ' . $short_url);
-                    } else {
-                        $page->setInput('short-url', $short_url);
-                        $page->setInput('url', $url);
-                        $page->setInput('syndicatedto', $syndicatedto);
+                // What the form is filled with: given to the content type's own edit page, or, for a content type whose form is the site's own (its
+                // address registered with addContentRoute()), carried in the address of the form the member is sent to
+                $inputs = [];
+                if ($share_type == 'note' /*&& !substr_count($url, 'twitter.com')*/) {
+                    $inputs['body'] = $title . ' ' . $short_url;
+                } else {
+                    $inputs['short-url'] = $short_url;
+                    $inputs['url'] = $url;
+                    $inputs['syndicatedto'] = $syndicatedto;
 
-                        // prefill the @-name of the person we're replying to
-                        $atusers = [];
-                        foreach (array_merge((array) $url, (array) $syndicatedto) as $tweeturl) {
-                            if (strstr($tweeturl, 'twitter.com') !== false) {
-                                if (preg_match("|https?://([a-z]+\.)?twitter\.com/(#!/)?@?([^/]*)|", $tweeturl, $matches) && !empty($matches[3])) {
-                                    $atusers[] = '@' . $matches[3];
-                                }
-                                if (preg_match_all("|@([^\s^\)]+)|", $title, $matches)) {
-                                    $atusers = array_merge($atusers, $matches[0]);
-                                }
+                    // prefill the @-name of the person we're replying to
+                    $atusers = [];
+                    foreach (array_merge((array) $url, (array) $syndicatedto) as $tweeturl) {
+                        if (strstr($tweeturl, 'twitter.com') !== false) {
+                            if (preg_match("|https?://([a-z]+\.)?twitter\.com/(#!/)?@?([^/]*)|", $tweeturl, $matches) && !empty($matches[3])) {
+                                $atusers[] = '@' . $matches[3];
                             }
-                        }
-
-                        if ($atusers) {
-                            // See if one of your registered twitter handles is present, if so remove it.
-                            $user = \Idno\Core\Idno::site()->session()->currentUser();
-                            if (!empty($user->twitter) && is_array($user->twitter)) {
-                                $me = [];
-                                foreach ($user->twitter as $k => $v) {
-                                    $me[] = '@' . $k;
-                                }
-                                $atusers = array_diff($atusers, $me);
+                            if (preg_match_all("|@([^\s^\)]+)|", $title, $matches)) {
+                                $atusers = array_merge($atusers, $matches[0]);
                             }
-                        }
-
-                        if ($atusers) {
-                            $atusers = array_unique($atusers);
-                            $page->setInput('body', implode(' ', $atusers) . ' ');
                         }
                     }
-                    $page->setInput('hidenav', $hide_nav);
-                    $page->setInput('sharing', true);
-                    $page->setInput('share_type', $share_type);
+
+                    if ($atusers) {
+                        // See if one of your registered twitter handles is present, if so remove it.
+                        $user = \Idno\Core\Idno::site()->session()->currentUser();
+                        if (!empty($user->twitter) && is_array($user->twitter)) {
+                            $me = [];
+                            foreach ($user->twitter as $k => $v) {
+                                $me[] = '@' . $k;
+                            }
+                            $atusers = array_diff($atusers, $me);
+                        }
+                    }
+
+                    if ($atusers) {
+                        $atusers = array_unique($atusers);
+                        $inputs['body'] = implode(' ', $atusers) . ' ';
+                    }
+                }
+                $inputs['hidenav'] = $hide_nav;
+                $inputs['sharing'] = true;
+                $inputs['share_type'] = $share_type;
+
+                if ($page = \Idno\Core\Idno::site()->getPageHandler($content_type->getEditURL())) {
+                    foreach ($inputs as $name => $value) {
+                        $page->setInput($name, $value);
+                    }
                     $page->get();
+                } else if (\Idno\Core\PageHandler::handlerFor(\Idno\Core\Idno::site()->routes(), (string) parse_url($content_type->getEditURL(), PHP_URL_PATH)) === \Idno\Legacy\Placeholder\ContentEdit::class) {
+                    $inputs['hidenav'] = $hide_nav ? 1 : '';
+                    $inputs['sharing'] = 1;
+                    $this->forward($content_type->getEditURL() . '?' . http_build_query($inputs));
                 }
             } else {
                 $t    = \Idno\Core\Idno::site()->template();

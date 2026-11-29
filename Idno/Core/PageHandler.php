@@ -24,6 +24,9 @@ namespace Idno\Core {
         /// Page classes registered under /account/ or /admin/ (the settings pages), as lower-case class names without a leading backslash
         private $settings_pages = [];
 
+        /// The content type each pattern registered with addContentRoute() is for: the pattern as the table keys it => the content type's class
+        private $content_types = [];
+
         /// Whether the request being served asked for a post's Markdown form with the `.md` suffix
         private static $markdown_suffix = false;
 
@@ -459,13 +462,7 @@ namespace Idno\Core {
             if (static::isSettingsPattern($pattern) && class_exists($handler)) {
                 $this->settings_pages[strtolower(ltrim($handler, '\\'))] = true;
             }
-            if (defined('IDNO_SUBDIRECTORY')) {
-                if (substr($pattern, 0, 1) != '/') {
-                    $pattern = '/' . $pattern;
-                }
-                $pattern = '/' . IDNO_SUBDIRECTORY . $pattern;
-            }
-            $pattern = strtr($pattern, $this->routeTokens());
+            $pattern = $this->keyOf($pattern);
             if (class_exists($handler)) {
                 $this->routes[$pattern] = $handler;
                 if ($public == true) {
@@ -474,6 +471,54 @@ namespace Idno\Core {
             } else {
                 \Idno\Core\Idno::site()->logging()->error("Could not add $pattern. $handler not found");
             }
+        }
+
+        /**
+         * Registers one of a content type's addresses for the site's own pages of a content type: its form (`\Idno\Legacy\Placeholder\ContentEdit`) or
+         * its delete (`\Idno\Legacy\Placeholder\ContentDelete`). It is `addRoute()`, and records which content type the pattern is for, which the
+         * pages read from the pattern the router matched (`contentTypeForPattern()`). A content type that does not register its addresses this way keeps
+         * whatever page its plugin registers for them.
+         *
+         * @param string $pattern          The pattern to match, as addRoute() takes it
+         * @param string $placeholder      `\Idno\Legacy\Placeholder\ContentEdit` or `ContentDelete`
+         * @param string $contentTypeClass The class of the content type (a subclass of \Idno\Common\ContentType)
+         */
+        function addContentRoute(string $pattern, string $placeholder, string $contentTypeClass)
+        {
+            if (!is_a($contentTypeClass, \Idno\Common\ContentType::class, true)) {
+                \Idno\Core\Idno::site()->logging()->error("Could not add $pattern. $contentTypeClass is no content type");
+
+                return;
+            }
+            $this->addRoute($pattern, $placeholder);
+            $key = $this->keyOf($pattern);
+            if (isset($this->routes[$key]) && $this->routes[$key] === $placeholder) {
+                $this->content_types[$key] = ltrim($contentTypeClass, '\\');
+            }
+        }
+
+        /**
+         * The content type a pattern was registered for with addContentRoute(), the pattern as the router's table keys it (what it matched); null for
+         * any other pattern.
+         */
+        function contentTypeForPattern(string $pattern): ?string
+        {
+            return $this->content_types[$pattern] ?? null;
+        }
+
+        /**
+         * The key a pattern given to addRoute() has in the table: under the site's subdirectory, with the route tokens replaced.
+         */
+        private function keyOf(string $pattern): string
+        {
+            if (defined('IDNO_SUBDIRECTORY')) {
+                if (substr($pattern, 0, 1) != '/') {
+                    $pattern = '/' . $pattern;
+                }
+                $pattern = '/' . IDNO_SUBDIRECTORY . $pattern;
+            }
+
+            return strtr($pattern, $this->routeTokens());
         }
 
         /**

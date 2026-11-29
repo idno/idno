@@ -94,7 +94,8 @@ final class SettingsPagesGateAccountController
  * that a page, or the action that saves it, cannot be added with no one asked for: EVERY route of the container's collection under `/admin` (and the
  * user search) asks for an administrator, and every one under `/account` but the three a visitor uses asks for a member (or for a member who may
  * write), whether it is a site page or a plain controller. The refusal of a site page is the page's own 403, drawn by the lifecycle after the page's
- * events. Not seen: an action routed by the legacy table (`#[RoutedByLegacyTable]`) has no route of its own; none is under these addresses.
+ * events. An action routed by the legacy table (`#[RoutedByLegacyTable]`) has no route of its own: those of the pages that edit and delete content are
+ * listed here by name with the gate each asks for (`CONTENT_PAGES`).
  */
 final class SettingsPagesGateTest extends TestCase
 {
@@ -109,6 +110,15 @@ final class SettingsPagesGateTest extends TestCase
 
     /** The page outside `/admin/` that only an administrator may use. */
     private const ADMIN_PAGES = ['idno_search_users'];
+
+    /**
+     * The pages that edit, delete and upload content, which no route of their own names (they are routed by the legacy table), with the gate each asks
+     * for: what its legacy page asked (`createGatekeeper()`: a member the site lets write).
+     */
+    private const CONTENT_PAGES = [
+        \Idno\Http\Controller\ContentController::class . '::edit' => [SitePermission::WRITE],
+        \Idno\Http\Controller\ContentController::class . '::delete' => [SitePermission::WRITE],
+    ];
 
     /** The gates an account page may ask for: a member, or a member the site lets write. */
     private const MEMBER_GATES = ['ROLE_USER', SitePermission::WRITE];
@@ -298,6 +308,22 @@ final class SettingsPagesGateTest extends TestCase
             $this->assertSame([], self::ungatedAdminPages($routes));
         } finally {
             $kernel->shutdown();
+        }
+    }
+
+    // Catches: a save or delete of content that any visitor, or a member the site does not let write, reaches; and an action of the content pages added unlisted
+    public function testEveryContentPageAsksForWhatItsLegacyPageAsked(): void
+    {
+        $actions = [];
+        $reflection = new \ReflectionClass(\Idno\Http\Controller\ContentController::class);
+        foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            if ($method->getAttributes(SitePage::class) !== []) {
+                $actions[] = $reflection->getName() . '::' . $method->getName();
+            }
+        }
+        $this->assertEqualsCanonicalizing(array_keys(self::CONTENT_PAGES), $actions, 'every action of the content pages is listed with its gate');
+        foreach (self::CONTENT_PAGES as $action => $gates) {
+            $this->assertSame($gates, self::gatesOf(new Route('/', ['_controller' => $action])), $action);
         }
     }
 

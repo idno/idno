@@ -29,6 +29,7 @@ final class PermalinkPages implements ReceivesWebmentions
         private readonly Permalinks $permalinks,
         #[AutowireServiceClosure(LoggerInterface::class)]
         private readonly \Closure $logger,
+        private readonly PostDeletion $deletion,
     )
     {
     }
@@ -126,19 +127,11 @@ final class PermalinkPages implements ReceivesWebmentions
             return $this->renderer->denied($page);
         }
         $entity = $this->entityOf($page);
-        if ($entity === null || !$this->permalinks->canRead($entity)) {
-            return $this->renderer->redirect($page);
+        $refusal = $this->deletion->refusal($page, $entity);
+        if ($refusal !== null) {
+            return $refusal;
         }
-        if ($this->permalinks->isUser($entity)) {
-            if (!$this->permalinks->isAdministrator()) {
-                return $this->renderer->denied($page);
-            }
-            if ($this->permalinks->refusesToDeleteAccount($entity)) {
-                return $this->renderer->redirect($page, $this->permalinks->referrer($page));
-            }
-        } elseif (!$this->permalinks->canEdit($entity)) {
-            return $this->renderer->denied($page);
-        }
+        \assert($entity instanceof \Idno\Common\Entity);
         $this->permalinks->delete($entity);
 
         return $this->renderer->redirect($page, $this->permalinks->referrer($page));
