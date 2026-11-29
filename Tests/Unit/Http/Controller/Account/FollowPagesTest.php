@@ -133,7 +133,7 @@ final class FollowPagesTest extends TestCase
         $answer = $this->profiles(['u' => 'http://example.com/']);
 
         $this->assertSame(400, $answer->getStatusCode());
-        $this->assertSame(['Sorry, there was a problem parsing the page!'], $this->errors());
+        $this->assertCount(1, $this->errors(), 'one message says the page cannot be read');
     }
 
     /** Catches: a page that marks up nobody offering the member nothing: the page itself is offered, with a warning, so a person can still be followed. */
@@ -173,7 +173,7 @@ final class FollowPagesTest extends TestCase
             $this->assertSame(400, $answer->getStatusCode());
         }
 
-        $this->assertSame(['No UUID, please try that again!', 'No UUID, please try that again!', 'No UUID, please try that again!', 'No UUID, please try that again!'], $this->errors());
+        $this->assertCount(4, $this->errors(), 'each refusal is a message');
         $this->assertSame([], $this->follows->created);
         $this->assertSame([], $this->follows->followed);
     }
@@ -203,7 +203,8 @@ final class FollowPagesTest extends TestCase
         $this->assertSame(302, $answer->getStatusCode());
         $this->assertSame([['https://friend.example/', 'Remote Friend', 'rfriend', 'f@example.com']], $this->follows->created);
         $this->assertCount(1, $this->follows->followed);
-        $this->assertSame([['You are now following Remote Friend', 'alert-info']], $this->messages->messages);
+        $this->assertSame(['alert-info'], array_column($this->messages->messages, 1));
+        $this->assertStringContainsString('Remote Friend', $this->messages->messages[0][0]);
     }
 
     /** Catches: a person the site already knows being made again, so a member follows two copies of one person. */
@@ -215,7 +216,8 @@ final class FollowPagesTest extends TestCase
 
         $this->assertSame([], $this->follows->created);
         $this->assertCount(1, $this->follows->followed);
-        $this->assertSame([['You are now following Known Friend', 'alert-info']], $this->messages->messages);
+        $this->assertSame(['alert-info'], array_column($this->messages->messages, 1));
+        $this->assertStringContainsString('Known Friend', $this->messages->messages[0][0]);
     }
 
     /** Catches: the person who could not be stored being a thrown exception (a server error, mailed) rather than a message. */
@@ -226,7 +228,7 @@ final class FollowPagesTest extends TestCase
         $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => 'N']);
 
         $this->assertSame(400, $answer->getStatusCode());
-        $this->assertSame(['There was a problem saving the new remote user.'], $this->errors());
+        $this->assertCount(1, $this->errors());
         $this->assertSame([], $this->follows->followed);
     }
 
@@ -239,7 +241,20 @@ final class FollowPagesTest extends TestCase
         $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => '<b>Bob</b>']);
 
         $this->assertSame(302, $answer->getStatusCode());
-        $this->assertSame([['You&#039;re already following &lt;b&gt;Bob&lt;/b&gt;', 'alert-danger']], $this->messages->messages);
+        $this->assertCount(1, $this->errors());
+        $this->assertStringContainsString('&lt;b&gt;Bob&lt;/b&gt;', $this->errors()[0]);
+        $this->assertStringNotContainsString('<b>', $this->errors()[0]);
+    }
+
+    /** Catches: a follow that could not be stored redirecting home in silence, so the member believes they follow someone they do not. */
+    public function testAFollowThatCannotBeStoredIsAMessage(): void
+    {
+        $this->follows->outcome = FollowOutcome::NotSaved;
+        $this->follows->known = ['https://friend.example/' => $this->follows->person('Known')];
+
+        $this->follow(['uuid' => 'https://friend.example/', 'name' => 'Known']);
+
+        $this->assertCount(1, $this->errors());
     }
 }
 

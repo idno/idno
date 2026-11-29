@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * `follow()`: the person is the member of this site or the person followed before whom the address names; else, for an address of ANOTHER site that is an
  * http or https one, a person of that site is made from the form's name, nickname and email address. The member follows them, and is told so, or that they
- * followed them already; the answer is a redirect to the site's home page.
+ * followed them already, or that it could not be stored; the answer is a redirect to the site's home page.
  *
  * Whatever is wrong with what the member sent (no address, a page that cannot be fetched or read, an address that names nobody) is a message on the
  * following settings page at status 400: never the 500 page, and nothing is reported or mailed. Every field is read as text.
@@ -97,6 +97,7 @@ final class FollowPages
                 $this->messages->addError($this->escaped("You're already following %s", [$page->text('name')]));
                 break;
             case FollowOutcome::NotSaved:
+                $this->messages->addError($this->say('There was a problem saving that you are following %s.', [$this->follows->nameOf($person)]));
                 break;
         }
 
