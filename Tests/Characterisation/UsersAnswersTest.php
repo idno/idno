@@ -28,13 +28,13 @@ final class UsersAnswersTest extends PermalinkSiteCase
 
     protected const RECORD_MAIN_ONLY = true;
 
-    private const SEARCH_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`); an XHR request gets the headers of the same request that is not XHR';
+    private const SEARCH_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`); an XHR request gets the headers of the same request that is not XHR; and each action link submits its form with `document.getElementById(...).submit()` (the legacy page called jQuery, which the look does not load, so the link did nothing)';
 
     /**
      * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
      * were, and the scenario holds each answer to its recording but for what changed.
      */
-    private const OLDER_WHY = 'the Older link of the kept-back usernames shows only when there is more than one page of them (the legacy page counted every entity of the site, so it showed the link on a site with a few dozen posts)';
+    private const OLDER_WHY = 'the Older link of the kept-back usernames shows only when there is more than one page of them (the legacy page counted every entity of the site, so it showed the link on a site with a few dozen posts); where the page lists invitations, the script of Copy link selects the link in its field when the browser refuses the clipboard (it did nothing)';
 
     private const CHANGED = [
         'add-rights-next' => self::OLDER_WHY,
@@ -208,7 +208,39 @@ final class UsersAnswersTest extends PermalinkSiteCase
         $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
         $without = preg_replace('~<p>\n<a href="\{site\}/admin/users\?reserved_offset=25\#reserved-handles">Older</a>\n</p>\n~', '', $recorded, -1, $removed);
         $this->assertSame(1, $removed, $case . ': the recording holds the link the legacy page showed');
-        $this->assertSame($without, self::normalise($answer, $this->baseUrl()), $case . ': what the legacy page answered, but for the Older link');
+        // the script of Copy link, where the page lists invitations: the clipboard call is the legacy page's, the rest is what the page does now
+        $legacyCopy = <<<'JS'
+                navigator.clipboard.writeText(field.value).then(function () {
+                    var label = button.textContent;
+                    button.textContent = button.getAttribute('data-copied');
+                    setTimeout(function () {
+                        button.textContent = label;
+                    }, 2000);
+                });
+JS;
+        $nowCopy = <<<'JS'
+                // When the browser refuses the clipboard, the link is left selected in its field to copy by hand
+                var copied = function () {
+                    var label = button.textContent;
+                    button.textContent = button.getAttribute('data-copied');
+                    setTimeout(function () {
+                        button.textContent = label;
+                    }, 2000);
+                };
+                var selectIt = function () {
+                    field.focus();
+                    field.select();
+                };
+                selectIt();
+                try {
+                    navigator.clipboard.writeText(field.value).then(copied, selectIt);
+                } catch (e) {
+                    selectIt();
+                }
+JS;
+        $without = str_replace($legacyCopy, $nowCopy, (string) $without);
+        $this->assertStringNotContainsString('.then(function () {', $without, $case . ': no legacy clipboard call is left in the recording');
+        $this->assertSame($without, self::normalise($answer, $this->baseUrl()), $case . ': what the legacy page answered, but for the Older link and the script of Copy link');
     }
 
     /**
@@ -250,6 +282,9 @@ final class UsersAnswersTest extends PermalinkSiteCase
         }
         $legacy = new SiteResponse(200, [], $body, $lines);
         $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
+        // the recording holds the legacy links' jQuery call; the page now submits the form with plain JavaScript
+        $recorded = (string) preg_replace("~\\$\\('#(\\{form-id:\\d+\\})'\\)\\.submit\\(\\)~", "document.getElementById('\$1').submit()", $recorded, -1, $replaced);
+        $this->assertGreaterThan(0, $replaced, $case . ': the recording holds links that called jQuery');
         $this->assertSame($recorded, self::normalise($legacy, $this->baseUrl()), $case . ': what the legacy page answered, but for the type, nosniff and, for an XHR request, the caching lines');
     }
 
