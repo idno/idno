@@ -1098,6 +1098,17 @@ lower case) in `registerTranslations()`.
   must be safe to run twice. Only draft-cavage signatures are understood, not RFC 9421.
   `IdnoPlugins/ActivityPub/Tests/HTTPSignatureCoverageTest.php` checks this.
 - CSRF tokens on all form POSTs (inbox endpoints bypass via `post()` override)
+- A PUT or DELETE without a valid form token (and not a signed API request) is refused by `Page::refuseWithoutToken()`:
+  the 403 page in the request's template type, never the 500 page or the administrator's error mail, and the
+  handler never runs. `Tests/Pages/TokenRefusalTest.php` checks this.
+- The session cookie is `HttpOnly` and `SameSite=Lax` (`Session::init()`, and the expired cookie sent at logout), so
+  a browser leaves it off a form or script request made by another site. Nothing the site takes from another site
+  (IndieAuth, the Atmosphere OAuth return, the bookmarklets) is a cross-site POST that needs the session; keep it
+  that way. `Tests/Pages/SessionCookieTest.php` checks this.
+- Conditional requests: `Page::lastModifiedGatekeeper()` answers 304 through `Idno\Core\ConditionalRequest::notModified()`,
+  only for a GET or HEAD without `If-None-Match` whose `If-Modified-Since` is a valid HTTP-date not before the last
+  change. Call it after the page's own access checks. Every page also carries the session's `Cache-Control:
+  no-store`, so browsers do not keep a page that differs by viewer. `Tests/Core/ConditionalRequestTest.php` checks this.
 - Pages that override `post()`: `Page::post()` is what checks the form token, so a page
   that overrides it has no CSRF protection of its own and must not act on a session
   cookie alone. The Micropub endpoint (`IdnoPlugins/IndiePub/Pages/MicroPub/Endpoint.php`)
@@ -1448,7 +1459,8 @@ lower case) in `registerTranslations()`.
   test router `Tests/build/router.php`) refuses `configuration/`, `Uploads/` (stored files reached by path skip the
   file page's access rules), `Tests/`, `docs/`, `warmup/CLI/`, `idno.php`, `known.php` and the `.php` files under
   `vendor/`, in any letter case; `vendor/`'s assets are served, so it is never refused whole. The command-line scripts
-  also answer 404 under any SAPI but `cli`/`phpdbg`, as their first statement. In nginx a deny rule must be a `^~`
+  also answer 404 to a web request (a SAPI other than `cli`/`phpdbg`, with `REQUEST_METHOD` set), as their first
+  statement; `php-cgi` run from a shell or cron, which some hosts install as `php`, sets none and runs them. In nginx a deny rule must be a `^~`
   prefix location or a regex location placed before the static-asset and `.php` locations, or an uploaded `.png`
   is served by the static one. A new shipped configuration gets the same rules.
   `Tests/Core/ShippedServerConfigurationTest.php` reads each configuration and checks them, and
@@ -1512,6 +1524,11 @@ lower case) in `registerTranslations()`.
   `config.ini` or the environment sets. A plugin that stores a secret in the configuration must give the
   setting a name the rule recognises. `Tests/Pages/Admin/ExportArchiveTest.php` checks all
   of this.
+- Credentials in addresses: a query string, request address or referrer that goes into a log line, the error mail,
+  the fatal-error log or the diagnostics report goes through `Idno\Core\QueryRedactor` (`query()`, `uri()`), which
+  replaces the value of `access_token`, `code`, `token`, `key`, `sig`, `signature` and `__bTk` (`QueryRedactor::NAMES`,
+  matched as PHP reads names). Never log a signature, an API key, a form token, an access token or the fields of a
+  request. `Tests/Core/CredentialLogTest.php` and `Tests/Core/QueryRedactorTest.php` check this.
 - Showing the server variables: `$_SERVER` holds the environment of the process, and a site can
   take any setting from it (`IDNO_<SETTING>`, and `KNOWN_<SETTING>` as it was called before:
   `IDNO_DBPASS`, `IDNO_SITE_SECRET`, `IDNO_DATABASE_URL`), beside the cookie and the

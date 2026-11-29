@@ -59,5 +59,23 @@ namespace Tests\Core {
                 $this->assertContains(trim((string) $body), ['', '#!/usr/bin/php -q'], $path . ' answered with its content');
             }
         }
+
+        /**
+         * Catches: on a host whose `php` is the CGI binary, `./idno.php service-event-queue` (or any command run
+         * from cron) exiting at once with nothing done, so the queue worker never delivered anything.
+         */
+        public function testTheConsoleRunsUnderTheCgiBinaryFromAShell()
+        {
+            $cgi = dirname(PHP_BINARY) . DIRECTORY_SEPARATOR . 'php-cgi';
+            if (!is_executable($cgi)) {
+                $this->markTestSkipped('No php-cgi beside ' . PHP_BINARY);
+            }
+            $output = shell_exec(
+                'cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && env -u REQUEST_METHOD -u GATEWAY_INTERFACE '
+                . escapeshellarg($cgi) . ' -q -d display_errors=0 idno.php list 2>/dev/null'
+            );
+            // The console started (php-cgi before PHP 8.5 passes no arguments, and the console then lists its commands too)
+            $this->assertStringContainsString('Idno Console', (string) $output);
+        }
     }
 }
