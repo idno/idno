@@ -1,7 +1,6 @@
 # Changes for plugin and theme authors
 
-What changed in the next release (the `dev` branch) that a plugin or theme written for an earlier version may
-need to follow. What a site's owner has to do when upgrading is in the [upgrade instructions](../../install/upgrade.md);
+What changed in Idno 1.9 that a plugin or theme written for 1.6.4 or earlier may need to follow. What a site's owner has to do when upgrading is in the [upgrade instructions](../../install/upgrade.md);
 everything else that changed is in the [changelog](../../changelog.md).
 
 ## Queries: a field value that is an array
