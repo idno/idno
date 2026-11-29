@@ -12,8 +12,9 @@ use Tests\Support\RecordedAnswers;
  * answers are `Tests/Characterisation/fixtures/answers/follow/`, kept as the status, the headers and the page's `<title>` and `<main>` (`RECORD_MAIN_ONLY`).
  *
  * The pages the member types are real: the site fetches each from `http://93.184.216.34/<name>`, a public address that the test environment answers from the
- * site's own `/_test/remote/<name>` (`Tests\Fixtures\RemoteDocumentController`). Any other public address answers nothing (the test environment has no
- * network) and a private one is refused by the remote client: the page cannot be fetched either way.
+ * site's own `/_test/remote/<name>` (`Tests\Fixtures\RemoteDocumentController`). Any other address, a private one included, is refused by the test
+ * environment's own no-network client before the remote client's private-address check is reached: the page cannot be fetched either way. That refusal of a
+ * private address is held by `RemoteFetchCallSitesTest` and `RemoteFetchRefusalTest`.
  */
 final class FollowAnswersTest extends PermalinkSiteCase
 {
@@ -152,7 +153,7 @@ final class FollowAnswersTest extends PermalinkSiteCase
         $plain = $this->remotePage('no-markup', $page('<p>Nothing marked up here.</p>', 'A Plain Page'));
         $this->bookmarklet('bookmarklet-no-markup', $plain);
 
-        // a page that cannot be fetched: a public address nothing answers from, a private one the remote client refuses, a page that answers nothing, and no address
+        // a page that cannot be fetched: a public address nothing answers from, a private one the test environment refuses, a page that answers nothing, and no address
         $this->bookmarklet('bookmarklet-unreachable', 'http://93.184.216.35/nothing-here');
         $this->bookmarklet('bookmarklet-private-address', 'http://10.0.0.5/profile');
         $this->bookmarklet('bookmarklet-empty-page', $this->remotePage('empty-page', '', 404));
