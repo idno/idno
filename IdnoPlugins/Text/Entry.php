@@ -2,7 +2,6 @@
 
 namespace IdnoPlugins\Text {
 
-    use Idno\Core\Autosave;
 
     #[\Idno\Storage\Attribute\AsEntity('article')]
     class Entry extends \Idno\Common\Entity implements \Idno\Common\JSONLDSerialisable
@@ -142,15 +141,11 @@ namespace IdnoPlugins\Text {
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {
-                        (new Autosave())->clearContext('entry');
                         return true;
                     }
                 } else {
                     $this->setPublishStatus('published');
                     if ($this->publish($new)) {
-
-                        $autosave = new Autosave();
-                        $autosave->clearContext('entry');
 
                         if ($this->getAccess() == 'PUBLIC') {
                             \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));

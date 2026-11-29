@@ -277,8 +277,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     the list (an old defect, kept). A `|raw` is the HTML an entity's own `draw()` or `drawEdit()` produced, or the page's body (`raw-allowlist.php`).
     On purpose different from the look they replaced (each pinned by a `TemplateEscapingTest` method): `entity/shell` links an
     in-reply-to address only if it is http(s); `content/syndication/links` escapes the identifier and links only http(s); `entity/annotations/rsvps`
-    lists an unknown answer as "Other responses" (the old one stopped); `file/picker/image` and `file/picker/donejs` write their words and the file
-    address for a script; `entity/User/profile/contact` draws only the schemes it has an icon for. The htmlentities() of the old templates (`é` as
+    lists an unknown answer as "Other responses" (the old one stopped);  `entity/User/profile/contact` draws only the schemes it has an icon for. The htmlentities() of the old templates (`é` as
     `&eacute;`) is Twig's escape (`é`): the same text. `Tests/Fixtures/HostilePageController`
     (`/_test/hostile/hcard`, test environment only) serves another site's page whose h-card names itself with a script.
   - The form templates are Twig too (`templates/default/forms/**`: 28 files). Things to know when you change one.
@@ -356,8 +355,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     A photo post limits a stream to five pictures only when a page is being served and it is not a permalink (`is_stream_page()`, a `TemplateHelpers` method: false with no current
     page, which is the console and the queue worker's export, where every picture is drawn, as the original drew them: `ExportArchiveTest::testAPhotoPostWithSevenPicturesIsDrawnWithAllSevenInTheArchive`);
     `is_permalink()` is false with no page too, which is what the other templates that test "is a permalink" need. An address from a post (a picture, an audio file, a bookmark, a static page's
-    forward address) is printed through `http_url`; what a script holds (the player's file address, the map's element id, the addresses of the bookmark form and of
-    the page editor's file picker) is written with `e('js')`; a check-in's coordinates are `?float` (`Checkin::lat()` and `long()` answer null for a stored value that
+    forward address) is printed through `http_url`; what a script holds (the player's file address, the map's element id, the addresses of the bookmark form) is written with `e('js')`; a check-in's coordinates are `?float` (`Checkin::lat()` and `long()` answer null for a stored value that
     is not a finite number, which used to be a `TypeError`), so the map script can only hold numbers. An event's times are read with `to_timestamp` (an
     undated or unreadable time is 0, as `date()` took `false`) and written with Twig's `date`; an RSVP's answer is `ucfirst`. The forms draw each control with
     exactly the attributes it is given: the old templates left the attributes of an earlier control on the page's template, so the hidden `forward-to` field and the

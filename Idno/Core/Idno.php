@@ -146,7 +146,6 @@ namespace Idno\Core {
             $this->routes()->addRoute($permalink_route . '/?', '\Idno\Pages\Entity\View');
             $this->routes()->addRoute('/edit/:id/?', '\Idno\Pages\Entity\Edit');
             $this->routes()->addRoute('/delete/:id/?', '\Idno\Pages\Entity\Delete');
-            $this->routes()->addRoute('/withdraw/:id/?', '\Idno\Pages\Entity\Withdraw');
 
             $this->routes()->addRoute('/attachment/:id/:id/?', '\Idno\Pages\Entity\Attachment\Delete');
 
@@ -186,10 +185,6 @@ namespace Idno\Core {
             /**
              * Files
             */
-            $this->routes()->addRoute('/file/mint/?', \Idno\Pages\File\Mint::class);
-            $this->routes()->addRoute('/file/upload/?', '\Idno\Pages\File\Upload', true);
-            $this->routes()->addRoute('/file/picker/?', '\Idno\Pages\File\Picker', true);
-            $this->routes()->addRoute('/filepicker/?', '\Idno\Pages\File\Picker', true);
             $this->routes()->addRoute('/file/(:id)(/.*)?', \Idno\Legacy\ControllerRoute::class, true);
 
             /**
@@ -214,11 +209,6 @@ namespace Idno\Core {
             $this->routes()->addRoute('/robots\.txt', \Idno\Legacy\ControllerRoute::class);
 
             /**
-             * Autosave / preview
-            */
-            $this->routes()->addRoute('/autosave/?', '\Idno\Pages\Entity\Autosave');
-
-            /**
              * The member's drafts
             */
             $this->routes()->addRoute('/drafts/?', \Idno\Legacy\ControllerRoute::class);
@@ -227,7 +217,6 @@ namespace Idno\Core {
              * Add some services
             */
             $this->routes()->addRoute('/service/security/csrftoken/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/service/system/log/?', '\Idno\Pages\Service\System\Log');
             $this->routes()->addRoute('/service/geo/geocoder/?', '\Idno\Pages\Service\Geo\Geocoder');
             // Shared inbox route is registered by the ActivityPub plugin
 

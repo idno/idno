@@ -110,14 +110,16 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
         $this->assertStringNotContainsString('Your password was changed', \Tests\Acceptance\Browser::text($this->site()->request('GET', '', ['Cookie' => self::sessionCookie($again)])->body), 'the message is shown once');
     }
 
-    public function testAnAutosaveAfterAChangeOfPasswordDoesNotRevertIt(): void
+    public function testASaveOfTheProfileFromAnOlderSessionDoesNotRevertTheNewPassword(): void
     {
         $a = $this->registerUser('ada');
         $b = $this->loginCookie('ada', self::PASSWORD);
+        $token = self::formToken($this->settings($a)->body, 'account/settings/');
         $page = $this->settings($b);
         $this->runInSite('$u = \Idno\Entities\User::getByHandle("ada"); $u->setPassword("a-new-passphrase-77"); $u->save(true); return true;');
 
-        $this->site()->request('POST', 'autosave', ['Cookie' => $a, 'X-Requested-With' => 'XMLHttpRequest'], ['context' => 'status', 'elements' => ['body' => 'a draft']]);
+        // The profile form saves the whole member, as a stale copy of the member would write the old hash back.
+        $this->site()->request('POST', 'profile/ada', ['Cookie' => $a, 'Referer' => $this->baseUrl() . 'profile/ada'], $token + ['name' => 'Ada Older Session']);
 
         $this->assertSame(403, $this->settings($a)->status, 'the session that did not change the password is over');
         $this->assertNotSame('', $this->loginCookie('ada', 'a-new-passphrase-77'), 'and the new password still works');

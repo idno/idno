@@ -86,13 +86,3 @@
         </div>
     </form>
 {{ idno_include('entity/edit/footer') }}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Autosave the title & body
-        if (typeof autoSave === 'function') {
-            autoSave('entry', ['title', 'body'], {
-              'body': '#{{ editor_id|e('js') }}',
-            });
-        }
-    });
-</script>

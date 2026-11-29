@@ -3,8 +3,7 @@
 Reference for Idno's coding agents and contributors. The core rules are in `AGENTS.md`; read this file before you change code in this area, and update it in the same change when behaviour changes. Cross-references name the file that holds the section.
 
 - THE FILE PAGE (`/file/<id>` and `/file/<id>/<name>`). `Idno\Pages\File\View` is deleted (no shell: nothing extends it in the repository; a plugin that does must be disabled before the upgrade:
-  `docs/developers/plugins/upgrading.md`), and core registers `/file/(:id)(/.*)?` where it always did, still public, with `Idno\Legacy\ControllerRoute`; `/file/mint/?`, `/file/upload/?`, `/file/picker/?` and
-  `/filepicker/?` are registered before it and stay legacy pages (a request for one is handed back to the legacy router by `LegacyRouteOverride`). `Idno\Http\Controller\FileController::serve()` has
+  `docs/developers/plugins/upgrading.md`), and core registers `/file/(:id)(/.*)?` where it always did, still public, with `Idno\Legacy\ControllerRoute`. `Idno\Http\Controller\FileController::serve()` has
   `#[Route('/{lead}file/{id}{rest}', name: 'idno_file', requirements: ['id' => '[A-Za-z0-9\-]+', 'rest' => '(?:/.*)?'], utf8: false)]` (GET, HEAD, OPTIONS; `rest` is the slash and name the legacy `(/.*)?` took, in
   place of `{slash}`: `Tests/Unit/Http/PageRouteConvention` exempts `idno_file` as it does `idno_tag`, narrowly) and `#[SitePage(name: 'Idno\Pages\File\View', publicOnPrivateSite: true)]`, and calls
   `File\FilePages::serve($page, $id, $rest)`. The service asks the site only what the interface `StoredFiles` gives (`Idno\Legacy\LegacyStoredFiles`: `lookUp($id): FileLookup` and `releaseSession()`), so it is built and

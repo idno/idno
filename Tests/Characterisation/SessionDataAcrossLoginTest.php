@@ -178,16 +178,15 @@ final class SessionDataAcrossLoginTest extends PrivateSiteTestCase
         $this->assertNotEmpty($exchange->json()['access_token'] ?? null, 'the client exchanges the code with no session at all');
     }
 
-    public function testAutosaveUnderASignedRequestPlantsNoLogin(): void
+    public function testAStatusPostedUnderASignedRequestIsTheSigningMembersAndPlantsNoLogin(): void
     {
         $this->registerUser('ada');
         $key = $this->apiKeyOf('ada');
 
-        $response = $this->site()->request('POST', 'autosave', self::signedHeadersFor('ada', $key, '/autosave'), ['context' => 'status', 'elements' => ['body' => 'x']]);
+        $response = $this->site()->request('POST', 'status/edit/', self::signedHeadersFor('ada', $key, '/status/edit/'), ['body' => 'x']);
 
-        $this->assertSame(200, $response->status, 'the signed request was accepted: ' . substr($response->body, 0, 300));
-        $stored = $this->runInSite('$u = \Idno\Entities\User::getByHandle(\'ada\'); return $u->autosave;');
-        $this->assertSame(['status' => ['body' => 'x']], $stored, 'and acted as ada: the value was stored');
+        $this->assertContains($response->status, [200, 201, 302], 'the signed request was accepted: ' . substr($response->body, 0, 300));
+        $this->assertSame('ada', $this->runInSite('$s = \IdnoPlugins\Status\Status::getOne([\'body\' => \'x\']); return $s ? $s->getOwner()->handle : null;'), 'and acted as ada: the post is hers');
         $this->assertNoLoginPlanted($response);
     }
 
@@ -197,11 +196,10 @@ final class SessionDataAcrossLoginTest extends PrivateSiteTestCase
         $this->addUser('bob');
         $key = $this->apiKeyOf('bob');
 
-        $response = $this->site()->request('POST', 'autosave', self::signedHeadersFor('bob', $key, '/autosave') + ['Cookie' => $cookie], ['context' => 'status', 'elements' => ['body' => 'by bob']]);
+        $response = $this->site()->request('POST', 'status/edit/', self::signedHeadersFor('bob', $key, '/status/edit/') + ['Cookie' => $cookie], ['body' => 'by bob']);
 
-        $this->assertSame(200, $response->status, substr($response->body, 0, 300));
-        $this->assertSame(['status' => ['body' => 'by bob']], $this->runInSite('$u = \Idno\Entities\User::getByHandle(\'bob\'); return $u->autosave;'), 'acted as bob');
-        $this->assertNull($this->runInSite('$u = \Idno\Entities\User::getByHandle(\'ada\'); return $u->autosave ?: null;'), 'and not as ada');
+        $this->assertContains($response->status, [200, 201, 302], substr($response->body, 0, 300));
+        $this->assertSame('bob', $this->runInSite('$s = \IdnoPlugins\Status\Status::getOne([\'body\' => \'by bob\']); return $s ? $s->getOwner()->handle : null;'), 'acted as bob, and not as the cookie\'s member');
         $this->assertNoLoginPlanted($response);
         $who = $this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json();
         $this->assertSame('ada', $who['handle'], 'the carried session still holds ada, and only ada');

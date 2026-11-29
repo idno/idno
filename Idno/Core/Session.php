@@ -213,7 +213,7 @@ namespace Idno\Core {
 
                     // The session that makes a change of the password keeps itself logged in: it takes the new marker
                     // (any other session of the user carries the old one, and ends at its next request).
-                    // Only when THIS object changed it: a save of a stale object (an autosave) writes the stored marker, and
+                    // Only when THIS object changed it: a save of a stale object (a profile form) writes the stored marker, and
                     // a session that did not change the password must not take the new fingerprint with it.
                     if (!$this->apiRequest && !empty($_SESSION['user_uuid']) && $object->hasUnsavedPasswordChange()) {
                         $_SESSION[self::PASSWORD_FINGERPRINT] = $this->passwordFingerprint($object);

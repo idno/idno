@@ -2,8 +2,6 @@
 
 namespace IdnoPlugins\Text\Pages {
 
-    use Idno\Core\Autosave;
-
     class Edit extends \Idno\Common\Page
     {
 
@@ -17,12 +15,6 @@ namespace IdnoPlugins\Text\Pages {
                 $object = \IdnoPlugins\Text\Entry::getByID($this->arguments[0]);
             } else {
                 $object = new \IdnoPlugins\Text\Entry();
-                $autosave = new \Idno\Core\Autosave();
-                foreach (array(
-                    'title', 'body'
-                ) as $field) {
-                    $object->$field = $autosave->getValue('entry', $field);
-                }
             }
 
             if (!$object) $this->noContent();
@@ -66,7 +58,6 @@ namespace IdnoPlugins\Text\Pages {
             $this->editGatekeeper($object);
 
             if ($object->saveDataFromInput()) {
-                (new \Idno\Core\Autosave())->clearContext('entry');
                 if ($object->getPublishStatus() === 'draft') {
                     \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your draft has been saved.'));
                     $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');

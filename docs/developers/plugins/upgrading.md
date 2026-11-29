@@ -127,6 +127,11 @@ Some core pages are Symfony controllers, not `Idno\Common\Page` classes run by t
 | `Idno\Pages\Account\Settings\Feedback`, `FeedbackConfirm`, `Idno\Pages\Admin\Logs` and `Idno\Pages\Service\Db\Optimise` | `/account/settings/feedback/`, `/admin/logs/`, `/service/db/optimise` | none: nothing used them (see "Four pages that nothing used are deleted") |
 | `Idno\Pages\Following\Home`, `Add`, `Confirm` and `Refresh` | `/following/`, `/following/add/`, `/following/confirm/`, `/following/refresh/` | none: the feed reader is removed (see below); each address is the site's 404 page |
 | `Idno\Pages\Stream\Home` | `/stream/` | none: the address is gone and is the site's 404 page (it listed the items of the feeds a member followed, which the removed feed reader could not make) |
+| `Idno\Pages\Entity\Autosave` and `Idno\Core\Autosave` | `/autosave/` | none: the Idno 2026 look never saved a draft as a member typed, and the Text and Event forms no longer fill a new post from what the server stored. A theme or plugin template that calls `autoSave()` or constructs `Idno\Core\Autosave` must stop |
+| `Idno\Pages\Entity\Withdraw` | `/withdraw/<id>` | none: nothing linked to it; deleting a post still withdraws its syndicated copies |
+| `Idno\Pages\File\Upload` and `Picker`, with the templates `file/picker` and `file/picker/*` | `/file/upload/`, `/file/picker/`, `/filepicker/` | none: the only callers were two functions of the editor script that nothing used. The `file/upload` event still fires when a photo or media post stores a file |
+| `Idno\Pages\File\Mint` | `/file/mint/` | none: it failed on every request |
+| `Idno\Pages\Service\System\Log` | `/service/system/log/` | none: nothing bundled used it |
 | `Idno\Core\Reader`, `Idno\Entities\Reader\Feed`, `FeedItem` and `Subscription` | none | none: the feed reader is removed (see below) |
 
 A plugin that extends one of the deleted classes stops the site booting (the autoloader throws while the plugin registers its pages): disable it before you upgrade. What differs for your plugin, in one list:

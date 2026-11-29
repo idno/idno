@@ -1,6 +1,5 @@
 <?php echo $this->draw('entity/edit/header'); ?>
 <?php
-    $autosave = new \Idno\Core\Autosave();
 if (!empty($vars['object']->body)) {
     $body = $vars['object']->body;
 } else {
@@ -169,13 +168,6 @@ if (!empty($vars['url'])) {
             e.stopPropagation();
             e.preventDefault();
             $('#inreplyto').append('<span><input required type="url" name="inreplyto[]" value="" placeholder="' + placeholder + '" class="form-control" onchange="adjust_content(this.value)" /> <small><a href="#" onclick="$(this).parent().parent().remove(); return false;"><icon class="fa fa-times"></icon> <?php echo \Idno\Core\Idno::site()->language()->esc_('Remove URL'); ?></a></small><br /></span>'); return false;
-        });
-    });
-
-    $(document).ready(function(){
-        // Autosave the title & body
-        autoSave('entry', ['title', 'body'], {
-          'body': '#<?php echo $unique_id?>',
         });
     });
 

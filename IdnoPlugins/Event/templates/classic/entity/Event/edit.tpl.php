@@ -114,7 +114,4 @@
         </div>
     </div>
 </form>
-<script>
-    autoSave('event', ['title','summary','location','starttime','endtime','body']);
-</script>
 <?php echo $this->draw('entity/edit/footer');

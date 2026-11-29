@@ -1279,7 +1279,7 @@ namespace Idno\Entities {
         function save($overrideAccess = true)
         {
             // Entity::save() writes the whole document, so an object loaded before another request changed the password (an
-            // autosave, a settings form) would write the OLD hash and marker back. The hash and the marker are written only
+            // profile or settings form) would write the OLD hash and marker back. The hash and the marker are written only
             // when THIS object changed them; otherwise an existing user takes both from the stored record, just before it is
             // written (one read for each save of a user, never for a request). A new user has no stored record.
             if (!empty($this->_id) && !($this->passwordHashChanged && $this->passwordMarkerChanged)) {

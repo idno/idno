@@ -222,50 +222,6 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
-     * The image picker writes the translated words it puts into the page's script for a script: each character that a script could take
-     * for syntax, and each space, is an escape (the old template printed the translation between single quotes as it was, so a
-     * translation with an apostrophe ended the string).
-     */
-    public function testTheImagePickersScriptWritesItsWordsForAScript(): void
-    {
-        $this->seedSite();
-
-        $drawn = (string) $this->runInSite($this->pageCode('/filepicker/') . <<<'PHP'
-        $template = clone \Idno\Core\Idno::site()->template();
-
-        return $template->draw('file/picker/image');
-        PHP);
-
-        $this->assertStringContainsString("textContent = 'Choose\\u0020a\\u0020different\\u0020image'", $drawn);
-        $this->assertStringNotContainsString("= 'Choose a different image'", $drawn);
-        $this->assertStringNotContainsString('EXIF', $drawn, 'the script calls nothing that no page loads');
-        $this->assertStringNotContainsString('$(', $drawn, 'and needs no jQuery');
-        $this->assertStringContainsString('Select an image', $drawn, 'the words of the page itself are as they were');
-    }
-
-    /**
-     * What the file picker tells the editor that opened it is JSON for a script: the address of the file has no raw `/` or tag in it,
-     * and it reads back as the address.
-     */
-    public function testTheFilePickersMessageIsWrittenForAScript(): void
-    {
-        $this->seedSite();
-
-        $drawn = (string) $this->runInSite($this->pageCode('/filepicker/') . <<<'PHP'
-        $file = new \Idno\Entities\File();
-        $file->file = ['_id' => 'abc"</script><script>x()</script>'];
-        $template = clone \Idno\Core\Idno::site()->template();
-
-        return $template->__(['file' => $file])->draw('file/picker/donejs');
-        PHP);
-
-        $this->assertSame(1, substr_count($drawn, '</script>'), 'the id cannot end the script');
-        $this->assertStringNotContainsString('<script>x()', $drawn);
-        $this->assertSame(1, preg_match('/data: \{url: ("[^\n]*")\}\}, "\*"\);/', $drawn, $url));
-        $this->assertSame(rtrim($this->baseUrl(), '/') . '/file/abc"</script><script>x()</script>', json_decode($url[1], true), 'the address, read back');
-    }
-
-    /**
      * The address a post replies to is the author's word, or another site's (a webmention or Micropub post names it): only an http or
      * https address is linked.
      */

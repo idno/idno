@@ -152,7 +152,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'account/settings/standardsitesync/'],
         ['admin', 'indieauth/auth?me=http%3A%2F%2F127.0.0.1%2F&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1&scope=create'],
         ['admin', 'indieauth/auth?me=http%3A%2F%2F127.0.0.1%2F&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1'],
-        ['admin', 'file/picker/'],
         ['admin', 'share/?share_url=https%3A%2F%2Fexample.org%2Fshared&share_title=Shared'],
         ['admin', 'search/users/?q=ada'],
         ['admin', 'drafts/'],
@@ -1729,11 +1728,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out['a post with no body'] = $draw('entity/content/embed', ['object' => new \IdnoPlugins\Status\Status()]);
         $out['share'] = $draw('entity/share', ['content_type' => 'note']) . $draw('entity/share', []);
         $out['the bookmarklet'] = $draw('entity/bookmarklet');
-        $out['the file picker'] = $draw('file/picker') . $draw('file/picker/image') . $draw('pages/webmention');
-        $file = new \Idno\Entities\File();
-        $file->file = ['_id' => 'abc123'];
-        $out['done, with a file'] = $draw('file/picker/donejs', ['file' => $file]);
-        $out['done, with none'] = $draw('file/picker/donejs', []);
+        $out['the webmention endpoint page'] = $draw('pages/webmention');
         $out['the edit header'] = $draw('entity/edit/header');
         $out['the edit footer'] = $draw('entity/edit/footer');
         $out['spinners'] = $draw('entity/edit/spinner') . $draw('entity/edit/spinner', ['id' => 'mine', 'class' => 'big', 'start-hidden' => false]) . $draw('entity/edit/spinner', ['id' => 'shown', 'start-hidden' => 'no']);

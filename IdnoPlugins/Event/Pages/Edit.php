@@ -2,8 +2,6 @@
 
 namespace IdnoPlugins\Event\Pages {
 
-    use Idno\Pages\Entity\Autosave;
-
     class Edit extends \Idno\Common\Page
     {
 
@@ -17,12 +15,6 @@ namespace IdnoPlugins\Event\Pages {
                 $object = \IdnoPlugins\Event\Event::getByID($this->arguments[0]);
             } else {
                 $object = new \IdnoPlugins\Event\Event();
-                $autosave = new \Idno\Core\Autosave();
-                foreach (array(
-                    'title', 'summary', 'location', 'starttime', 'endtime', 'body'
-                ) as $field) {
-                    $object->$field = $autosave->getValue('event', $field);
-                }
             }
 
             if (!$object) $this->noContent();
@@ -66,7 +58,6 @@ namespace IdnoPlugins\Event\Pages {
             $this->editGatekeeper($object);
 
             if ($object->saveDataFromInput()) {
-                (new \Idno\Core\Autosave())->clearContext('event');
                 if ($object->getPublishStatus() === 'draft') {
                     \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your draft has been saved.'));
                     $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');

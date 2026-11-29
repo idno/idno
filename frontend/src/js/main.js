@@ -5,7 +5,6 @@ import Alpine from 'alpinejs';
 // (e.g. composeModal) are registered before Alpine scans the DOM.
 import './modules/editor.js';
 import './modules/compose.js';
-import './modules/autosave.js';
 import './modules/interactions.js';
 import './modules/media.js';
 import './modules/mentions.js';
