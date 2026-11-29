@@ -43,6 +43,7 @@ final class AccountAnswersTest extends PermalinkSiteCase
         'tools-key-xhr' => 'a script\'s request for the key carries the form token, and its answer is JSON sent `no-store` and `nosniff`: the one Cache-Control line the page asks for, and none of the legacy router\'s own lines for a script\'s request (the rule of every XHR GET)',
         'tools-key-xhr-no-token' => self::NO_KEY_WHY,
         'tools-key-xhr-wrong-token' => self::NO_KEY_WHY,
+        'tools-revoke-next' => 'the script that fetches the key adds the form token to the address with `URL.searchParams`, so a page opened with a query of its own still sends the token (the legacy script appended `?` and the token to whatever the address was)',
     ];
 
     private const NO_KEY_WHY = 'a script\'s request for the key with a missing or wrong form token is the site\'s 403 page, the rule of every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200); no key is given either way';
@@ -234,7 +235,8 @@ final class AccountAnswersTest extends PermalinkSiteCase
 
         $revoke = $this->record('tools-revoke', 'POST', '/account/settings/tools/', ['Referer' => $this->baseUrl() . 'account/settings/tools/'], 'owner', ['__bTk' => $token, '_method' => 'revoke']);
         $this->assertSame(302, $revoke->status);
-        $this->record('tools-revoke-next', 'GET', '/account/settings/tools/', [], 'owner');
+        $next = $this->record('tools-revoke-next', 'GET', '/account/settings/tools/', [], 'owner');
+        $this->assertStringContainsString('searchParams.set', $next->body, 'the key script adds the token to the address as a parameter, whatever query the page was opened with');
         $fresh = (string) $this->stored('bob', 'apikey');
         $this->assertNotSame('', $fresh, 'revoking makes a new key');
         $this->assertNotSame(self::BOB_KEY, $fresh, 'revoking replaces the key');

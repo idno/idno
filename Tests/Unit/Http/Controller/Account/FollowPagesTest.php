@@ -232,13 +232,16 @@ final class FollowPagesTest extends TestCase
         $this->assertSame([], $this->follows->followed);
     }
 
-    /** Catches: a person followed twice, and the name a member typed becoming markup in the message that says so. */
-    public function testFollowingAgainSaysSoWithTheNameAsText(): void
+    /**
+     * Catches: a person followed twice, the message naming nobody when the form's name field was empty (it names the stored person), and a name
+     * becoming markup in the message that says so.
+     */
+    public function testFollowingAgainNamesTheStoredPersonAsText(): void
     {
         $this->follows->outcome = FollowOutcome::AlreadyFollowing;
-        $this->follows->known = ['https://friend.example/' => $this->follows->person('Known')];
+        $this->follows->known = ['https://friend.example/' => $this->follows->person('<b>Bob</b>')];
 
-        $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => '<b>Bob</b>']);
+        $answer = $this->follow(['uuid' => 'https://friend.example/', 'name' => '']);
 
         $this->assertSame(302, $answer->getStatusCode());
         $this->assertCount(1, $this->errors());

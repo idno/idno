@@ -29,7 +29,10 @@ final class FollowAnswersTest extends PermalinkSiteCase
 
     private const REFUSED_WHY = 'what a member sent that cannot be used is a message on the following settings page at status 400, nothing reported and nobody mailed (the legacy page threw an exception: the 500 page, logged as a failure and mailed to the administrator)';
 
+    private const NO_MARKUP_WHY = 'the warning that a page has no microformats is a working link (the legacy page printed the quotes of its markup with backslashes, so the link was broken)';
+
     private const CHANGED = [
+        'bookmarklet-no-markup' => self::NO_MARKUP_WHY,
         'bookmarklet-unreachable' => self::REFUSED_WHY,
         'bookmarklet-private-address' => self::REFUSED_WHY,
         'bookmarklet-empty-page' => self::REFUSED_WHY,
@@ -51,7 +54,7 @@ final class FollowAnswersTest extends PermalinkSiteCase
     /** A case the page that replaced the legacy one answers differently on purpose is held to what `SAYS` holds: a 400 that tells the member, on the following settings page. */
     private function assertRefusedWithAMessage(string $case, SiteResponse $answer): void
     {
-        if (!isset(self::CHANGED[$case]) || static::captureMode() !== 'compare') {
+        if (!isset(self::SAYS[$case]) || static::captureMode() !== 'compare') {
             return;
         }
         $this->assertSame(400, $answer->status, $case);
@@ -151,7 +154,11 @@ final class FollowAnswersTest extends PermalinkSiteCase
 
         // a page with no markup: the page's own title and address are offered, with a warning
         $plain = $this->remotePage('no-markup', $page('<p>Nothing marked up here.</p>', 'A Plain Page'));
-        $this->bookmarklet('bookmarklet-no-markup', $plain);
+        $answer = $this->bookmarklet('bookmarklet-no-markup', $plain);
+        if (static::captureMode() === 'compare') {
+            $this->assertStringContainsString('<a href="http://microformats.org/wiki/microformats-2">Microformats</a>', $answer->body, 'the warning links to the microformats page');
+            $this->assertStringNotContainsString('\\"', $answer->body, 'no backslashes in the markup');
+        }
 
         // a page that cannot be fetched: a public address nothing answers from, a private one the test environment refuses, a page that answers nothing, and no address
         $this->bookmarklet('bookmarklet-unreachable', 'http://93.184.216.35/nothing-here');

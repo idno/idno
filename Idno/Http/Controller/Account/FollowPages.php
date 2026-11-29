@@ -59,7 +59,7 @@ final class FollowPages
         if ($cards === []) {
             // nobody is marked up on the page: offer the page itself, to be filled in by hand
             $cards = [ProfileCards::fallback(ProfileCards::title($content), $address)];
-            $this->messages->addError($this->translation->translate('Page did not contain any <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a> markup... doing my best with what I have!'));
+            $this->messages->addError($this->translation->translate('Page did not contain any <a href="http://microformats.org/wiki/microformats-2">Microformats</a> markup... doing my best with what I have!'));
         }
 
         $body = '';
@@ -94,7 +94,7 @@ final class FollowPages
                 $this->messages->add($this->escaped('You are now following %s', [$this->follows->nameOf($person)]));
                 break;
             case FollowOutcome::AlreadyFollowing:
-                $this->messages->addError($this->escaped("You're already following %s", [$page->text('name')]));
+                $this->messages->addError($this->escaped("You're already following %s", [$this->follows->nameOf($person)]));
                 break;
             case FollowOutcome::NotSaved:
                 $this->messages->addError($this->say('There was a problem saving that you are following %s.', [$this->follows->nameOf($person)]));

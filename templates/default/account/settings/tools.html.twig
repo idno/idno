@@ -38,8 +38,10 @@
         if (!input) return;
         input.addEventListener('click', function() {
             var form = document.getElementById('apikey_form');
-            var params = new URLSearchParams(new FormData(form)).toString();
-            fetch('{{ current_url()|e('js') }}?' + params, {
+            // the page's address may already have a query: add the form's fields to it, never to the end of it
+            var address = new URL('{{ current_url()|e('js') }}');
+            new FormData(form).forEach(function(value, name) { address.searchParams.set(name, value); });
+            fetch(address.toString(), {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(function(r) { return r.json(); })
