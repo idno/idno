@@ -11,7 +11,7 @@ use Tests\Support\PrivateSiteTestCase;
  * The same request answered by a real legacy page and by the fixture page a controller serves: the events each fires,
  * in order and with their data, who is let in and refused, the headers every page sends and, for an XHR request, the
  * router's. The legacy pages are `/_test/legacy-plain` (`Tests\Fixtures\LegacyPlainPage`, a page that does nothing in its handler but
- * answer) and `/account/settings/` (an account page); the fixtures are `/_test/site-page/state` and `/account`.
+ * answer) and `Tests\Fixtures\LegacyAccountDrawPage` (an account page); the fixtures are `/_test/site-page/state` and `/account`.
  * Nothing is typed in from `PageContractTest`: both sides are run and compared, so a case the legacy tests do not
  * pin is held to the legacy page all the same.
  *
@@ -25,7 +25,7 @@ final class SitePageLifecycleEquivalenceTest extends PrivateSiteTestCase
 
     private const FIXTURE = '/_test/site-page/state';
 
-    private const LEGACY_ACCOUNT = '/account/settings/';
+    private const LEGACY_ACCOUNT = '/account/_test-site-page/draw-legacy/';
 
     private const FIXTURE_ACCOUNT = '/_test/site-page/account';
 
@@ -110,7 +110,7 @@ final class SitePageLifecycleEquivalenceTest extends PrivateSiteTestCase
         $client ??= $this->site();
         $legacyPath = $account ? self::LEGACY_ACCOUNT : self::LEGACY;
         $fixturePath = $account ? self::FIXTURE_ACCOUNT : self::FIXTURE;
-        $legacyClass = $account ? 'Idno\Pages\Account\Settings' : 'Tests\Fixtures\LegacyPlainPage';
+        $legacyClass = $account ? 'Tests\Fixtures\LegacyAccountDrawPage' : 'Tests\Fixtures\LegacyPlainPage';
         $legacy = $this->observe($client, $method, $legacyPath, $legacyClass, $headers);
         $fixture = $this->observe($client, $method, $fixturePath, 'Tests\Fixtures\SitePageFixture', $headers);
         foreach ($skip as $key) {
@@ -180,7 +180,7 @@ final class SitePageLifecycleEquivalenceTest extends PrivateSiteTestCase
     public function testAnApiRequestIsRefusedOnAnAccountPageAsOnALegacyOne(): void
     {
         $key = $this->apiKeyOf('ada');
-        $legacy = $this->observe($this->site(), 'GET', self::LEGACY_ACCOUNT, 'Idno\Pages\Account\Settings', self::signedHeadersFor('ada', $key, self::LEGACY_ACCOUNT));
+        $legacy = $this->observe($this->site(), 'GET', self::LEGACY_ACCOUNT, 'Tests\Fixtures\LegacyAccountDrawPage', self::signedHeadersFor('ada', $key, self::LEGACY_ACCOUNT));
         $fixture = $this->observe($this->site(), 'GET', self::FIXTURE_ACCOUNT, 'Tests\Fixtures\SitePageFixture', self::signedHeadersFor('ada', $key, self::FIXTURE_ACCOUNT));
 
         $this->assertSame(403, $legacy['status']);
