@@ -89,6 +89,7 @@
   .idno-admin-main {
     margin-left: 14rem;
     flex: 1;
+    min-width: 0;
     background: var(--color-bg);
     padding: 2rem;
     min-height: 100vh;
@@ -213,9 +214,10 @@
 
   /* User rows (loaded via AJAX into admin users) */
   .idno-user-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem 11rem;
     align-items: center;
-    gap: 1rem;
+    column-gap: 1rem;
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--color-border-subtle);
   }
@@ -228,8 +230,8 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    flex: 1;
     min-width: 0;
+    grid-column: 1;
   }
 
   .idno-user-avatar {
@@ -269,14 +271,16 @@
 
   .idno-user-meta {
     display: flex;
-    gap: 1.5rem;
-    flex-shrink: 0;
+    gap: 1rem;
+    grid-column: 2;
   }
 
   .idno-user-meta-item {
     font-size: 0.75rem;
     color: var(--color-text-secondary);
-    min-width: 5rem;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .idno-user-meta-item strong {
@@ -290,8 +294,18 @@
 
   .idno-user-actions {
     display: flex;
-    gap: 0.5rem;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* What an account being deleted still holds: under the row, the width of it */
+  .idno-account-remaining {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
   }
 
   .idno-user-action-link {
@@ -581,8 +595,25 @@
 
     .idno-admin-main {
       margin-left: 0;
-      margin-bottom: 3.5rem;
-      padding: 1rem;
+      margin-bottom: 0;
+      padding: 1rem 1rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* A user's row stacks: who, the three facts, then the actions */
+    .idno-user-row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+    }
+
+    .idno-user-info,
+    .idno-user-meta,
+    .idno-user-actions {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .idno-account-remaining {
+      grid-row: auto;
     }
 
     .idno-admin-logo {

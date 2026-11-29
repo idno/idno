@@ -26,6 +26,9 @@ These changes are on the `dev` branch and will be part of the next release.
 * The account settings page is served by a controller. The address, the form and the messages are unchanged; changing your email address or password still asks for your current password.
 * The Make admin, Block and Delete links in the Users page's search results work again: they called jQuery, which the look does not load, so clicking them did nothing.
 * A plain note is stored as a status update again. The compose form always sends an empty reply address, which made every note a reply, so a site that listed only status updates on its home page hid them. Notes already stored as replies are not changed.
+* The administrator's Users page fits a phone: each member's row stacks, and on a wide screen the columns line up whether or not a row has actions. The last button of an admin page is no longer half hidden behind the bottom bar on a phone, and the detailed diagnostics report scrolls inside its box instead of making the page scroll sideways.
+* On the Users page, when the browser will not let a page use the clipboard, Copy link selects the invitation link in its field so you can copy it by hand.
+* Typing your own email address in other letters on the account settings page no longer asks for your current password or says the address is taken.
 * The plugins and themes pages are served by controllers. The addresses and what the pages show are unchanged.
 * The plugins page's script is always answered with JSON. A request that changed nothing is no longer redirected to the home page.
 * A plugin or theme must be named exactly as its directory is. `status` no longer enables `Status` on a file system that ignores case.

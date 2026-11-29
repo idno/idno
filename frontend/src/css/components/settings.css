@@ -286,5 +286,6 @@
   .idno-report {
     overflow: auto;
     height: 500px;
+    max-width: 100%;
   }
 }
