@@ -766,7 +766,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
 
         $this->assertSame(1, substr_count($out['tools'], '<script'), 'the page has its one script, and the address did not open another');
         $this->assertStringNotContainsString('alert(1)</script>', $out['tools']);
-        $this->assertStringContainsString("fetch('http\\u003A\\/\\/", $out['tools'], 'the address is one JavaScript string');
+        $this->assertStringContainsString("new URL('http\\u003A\\/\\/", $out['tools'], 'the address is one JavaScript string');
         $this->assertStringContainsString("location.href='http\\u003A\\/\\/", $out['bookmarklet']);
     }
 

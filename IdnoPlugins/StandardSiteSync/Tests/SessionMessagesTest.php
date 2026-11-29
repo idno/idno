@@ -36,7 +36,7 @@ namespace IdnoPlugins\StandardSiteSync\Tests {
                 foreach ($calls[1] as $argument) {
                     ++$found;
                     $this->assertTrue(
-                        preg_match("/^'[^'\\\$]*'\$/", $argument) === 1 || preg_match('/^(?:\\\\IdnoPlugins\\\\StandardSiteSync\\\\)?Main::sessionMessage\\(/', $argument) === 1 || preg_match("/^'[^']*' \\. \\\$count \\. '[^']*'\$/", $argument) === 1,
+                        preg_match("/^'[^'\\\$]*'\$/", $argument) === 1 || preg_match("/^\\\\Idno\\\\Core\\\\Idno::site\\(\\)->language\\(\\)->_\\('[^'\\\$]*'\\)\$/", $argument) === 1 || preg_match('/^(?:\\\\IdnoPlugins\\\\StandardSiteSync\\\\)?Main::sessionMessage\\(/', $argument) === 1 || preg_match("/^'[^']*' \\. \\\$count \\. '[^']*'\$/", $argument) === 1,
                         basename($file) . ': ' . $argument
                     );
                 }

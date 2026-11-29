@@ -322,7 +322,8 @@ final class LegacyMembersTest extends PrivateSiteTestCase
             'name asc' => $at('name', 'asc'), 'name desc' => $at('name', 'desc'),
             'newest' => $at('created', 'desc'), 'oldest' => $at('created', 'asc'),
             'name page' => $at('name', 'desc', 1, 1),
-            'oldest first page' => $members->search('', 1, 0, 'created', 'asc', $default)['rendered'] === $members->search('', 1, 2, 'created', 'desc', $default)['rendered'],
+            // (the rows carry random form ids, so the pages are compared by whose profile they show)
+            'oldest first page' => [$at('created', 'asc', 1, 0), $at('created', 'desc', 1, 2)],
         ];
         PHP);
 
@@ -330,6 +331,7 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         $this->assertSame(['cal', 'bea', 'ada'], $out['name desc']);
         $this->assertSame(array_reverse($out['newest']), $out['oldest'], 'oldest first is newest first the other way round');
         $this->assertSame(['bea'], $out['name page'], 'a page is cut from the sorted list');
-        $this->assertTrue($out['oldest first page'], 'the first page of the oldest is the last of the newest');
+        $this->assertSame($out['oldest first page'][1], $out['oldest first page'][0], 'the first page of the oldest is the last of the newest');
+        $this->assertCount(1, $out['oldest first page'][0]);
     }
 }
