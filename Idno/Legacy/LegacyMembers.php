@@ -288,6 +288,37 @@ final class LegacyMembers implements Members
         return $count;
     }
 
+    /** How many matches a search by name looks at to put them in order (the store keeps members newest first and has no ordering by name). */
+    private const NAME_SORT_MAX = 10000;
+
+    /**
+     * One page of the members that match, in the order asked for. The store lists them newest first, so that order and its mirror (oldest first, the
+     * page counted from the other end) are read directly; by name the matches are sorted here, which looks at no more than NAME_SORT_MAX of them.
+     *
+     * @param array<string, mixed> $search
+     *
+     * @return array<int, User>
+     */
+    private function page(array $search, int $count, int $limit, int $offset, string $sort, string $order): array
+    {
+        if ($sort === 'created' && $order === 'desc') {
+            return User::getFromX(self::CLASSES, $search, [], $limit, $offset);
+        }
+        if ($sort === 'created') {
+            $start = max(0, $count - $offset - $limit);
+            $take = $count - $offset - $start;
+
+            return $take > 0 ? array_reverse(array_values(User::getFromX(self::CLASSES, $search, [], $take, $start))) : [];
+        }
+        $all = array_values(User::getFromX(self::CLASSES, $search, [], self::NAME_SORT_MAX, 0));
+        usort($all, static fn (User $a, User $b): int => strnatcasecmp((string) $a->getTitle(), (string) $b->getTitle()));
+        if ($order === 'desc') {
+            $all = array_reverse($all);
+        }
+
+        return array_slice($all, $offset, $limit);
+    }
+
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
     {
         // The rows are drawn on a template of the default type, but the `action_link()` in a row draws its link through `Actions::createLink()`, which uses
@@ -305,8 +336,8 @@ final class LegacyMembers implements Members
             }
         }
 
-        $users = User::getFromX(self::CLASSES, $search, [], $limit, $offset);
         $count = User::countFromX(self::CLASSES, $search);
+        $users = $this->page($search, $count, $limit, $offset, $sort, $order);
 
         $results = ['count' => $count, 'rendered' => ''];
 

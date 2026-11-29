@@ -12,6 +12,7 @@ These changes are on the `dev` branch and will be part of the next release.
 
 * The home page lists every content type. Choosing which types it lists (the page at Admin, Homepage) is now the bundled `HomepageTypes` plugin, which is off unless you switch it on; a site that had made a choice has it switched on once, automatically (see the upgrade notes). A plugin can narrow the list with the new event `homepage/types`
 * PHP 8.4 or later is now required
+* The member search behind the Users page (`/search/users/`) now sorts by name or by date, ascending or descending, as it is asked to (it checked the sort and ignored it)
 * The command line (`idno.php`, `known.php`, `bin/console`) works again where `php` is the CGI binary: run it as `php-cgi -q idno.php <command>`. A web server that runs one of them still gets a 404
 * A member who is signed in and opens the password reset pages is sent to the home page with a message that says to sign out first, instead of being shown a page that says the account lacks permission
 * A form posted with more than the server accepts at once (`post_max_size`) is now answered with a message that says so and names the limit, instead of "Invalid token."; nothing is saved

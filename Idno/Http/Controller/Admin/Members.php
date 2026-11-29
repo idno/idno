@@ -64,7 +64,8 @@ interface Members
     public function unblockEmails(string $text): int;
 
     /**
-     * The members that match a search, drawn as rows by `$template`, and how many match.
+     * One page of the members that match a search, in the order `$sort` (`created` or `name`) and `$order` (`asc` or `desc`) ask for, drawn as rows by
+     * `$template`, and how many match.
      *
      * @return array{count: int, rendered: string}
      */

@@ -291,4 +291,45 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         $this->assertSame([3, 1], $out[4], 'the count is of the matches, the rows are the page');
         $this->assertSame([true, true], $out[5], 'the forms of the links are in the answer');
     }
+
+    /**
+     * Catches: the search's `sort` and `order` being checked and then ignored, so that "oldest first" and "by name" list members exactly as the default does,
+     * and a page of the oldest first being the wrong end of the list.
+     */
+    public function testTheSearchPutsMembersInTheOrderAsked(): void
+    {
+        $this->prepare();
+        $this->addUser('bea');
+        $this->addUser('cal');
+        $out = $this->act(<<<'PHP'
+        $site->setCurrentPage(new \Idno\Legacy\BarePage());
+        $site->currentPage()->xhr = true;
+        $default = 'forms/components/usersearch/user';
+        $at = static function (string $sort, string $order, int $limit = 100, int $offset = 0) use ($members, $default): array {
+            $rendered = $members->search('', $limit, $offset, $sort, $order, $default)['rendered'];
+            $found = [];
+            foreach (['ada', 'bea', 'cal'] as $handle) {
+                $position = strpos($rendered, 'profile/' . $handle);
+                if ($position !== false) {
+                    $found[$position] = $handle;
+                }
+            }
+            ksort($found);
+
+            return array_values($found);
+        };
+        return [
+            'name asc' => $at('name', 'asc'), 'name desc' => $at('name', 'desc'),
+            'newest' => $at('created', 'desc'), 'oldest' => $at('created', 'asc'),
+            'name page' => $at('name', 'desc', 1, 1),
+            'oldest first page' => $members->search('', 1, 0, 'created', 'asc', $default)['rendered'] === $members->search('', 1, 2, 'created', 'desc', $default)['rendered'],
+        ];
+        PHP);
+
+        $this->assertSame(['ada', 'bea', 'cal'], $out['name asc']);
+        $this->assertSame(['cal', 'bea', 'ada'], $out['name desc']);
+        $this->assertSame(array_reverse($out['newest']), $out['oldest'], 'oldest first is newest first the other way round');
+        $this->assertSame(['bea'], $out['name page'], 'a page is cut from the sorted list');
+        $this->assertTrue($out['oldest first page'], 'the first page of the oldest is the last of the newest');
+    }
 }
