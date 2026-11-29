@@ -13,13 +13,18 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SitePage;
+use Idno\Security\FormToken;
+use Idno\Security\HexTokenGenerator;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
+use Idno\Security\SessionTokenStorage;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Tests\Unit\Http\Page\FixedAddresses;
 use Tests\Unit\Http\Page\RecordingMessages;
 
@@ -35,8 +40,12 @@ final class AccountPagesTest extends TestCase
 
     private LoginThrottle $throttle;
 
+    private FormToken $formToken;
+
     protected function setUp(): void
     {
+        $storage = new SessionTokenStorage();
+        $this->formToken = new FormToken(new CsrfTokenManager(new HexTokenGenerator(), $storage, ''), $storage);
         $this->site = new MemberSettingsDouble();
         $this->messages = new RecordingMessages();
         $this->throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
@@ -59,7 +68,8 @@ final class AccountPagesTest extends TestCase
             $this->messages,
             new FixedAddresses(),
             new LoginAttempts(static fn (): LoginThrottle => $throttle, static fn () => new NullLogger()),
-            $translation
+            $translation,
+            $this->formToken
         );
     }
 
@@ -231,6 +241,61 @@ final class AccountPagesTest extends TestCase
         $this->assertSame([['name' => '', 'handle' => '', 'email' => '', 'password' => '', 'timezone' => '']], $this->site->applied);
     }
 
+    /** @param array<string, string> $query */
+    private function tools(array $query, bool $script = true): \Symfony\Component\HttpFoundation\Response
+    {
+        $server = $script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : [];
+        $page = new PageContext(Request::create('/account/settings/tools/', 'GET', $query, [], [], $server), new SitePage('Idno\Pages\Account\Settings\Tools', accountPage: true));
+
+        return $this->pages()->tools($page);
+    }
+
+    /**
+     * Catches: the API key being handed to a script that does not carry the session's form token (another site's page making the member's browser ask),
+     * or to a request that is not a script's at all (the page the browser loads must never hold the key).
+     */
+    public function testTheKeyIsGivenOnlyToAScriptThatCarriesTheFormToken(): void
+    {
+        foreach ([[], [FormToken::FIELD => str_repeat('0', 64)], [FormToken::FIELD => ['x']], [FormToken::FIELD => 'short']] as $query) {
+            $answer = $this->tools($query);
+
+            $this->assertSame(403, $answer->getStatusCode(), json_encode($query));
+            $this->assertStringNotContainsString(MemberSettingsDouble::KEY, (string) $answer->getContent());
+        }
+        $this->assertSame(0, $this->site->keysGiven, 'the key was never even looked up');
+
+        $page = $this->tools([FormToken::FIELD => $this->formToken->value()], script: false);
+        $this->assertSame(200, $page->getStatusCode());
+        $this->assertStringNotContainsString(MemberSettingsDouble::KEY, (string) $page->getContent(), 'the page the browser loads holds no key');
+        $this->assertSame(0, $this->site->keysGiven);
+    }
+
+    /** Catches: the key being cached by the browser or a proxy, or read as markup, once a script has been given it. */
+    public function testTheKeyIsJsonSentNoStoreAndNosniff(): void
+    {
+        $answer = $this->tools([FormToken::FIELD => $this->formToken->value()]);
+
+        $this->assertInstanceOf(JsonResponse::class, $answer);
+        $this->assertSame(MemberSettingsDouble::KEY, json_decode((string) $answer->getContent(), true));
+        $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+    }
+
+    /** Catches: "revoke" doing nothing, or any other value of the form's `_method` revoking the key. */
+    public function testOnlyRevokeRevokesTheKey(): void
+    {
+        $post = fn (array $fields) => $this->pages()->saveTools(new PageContext(Request::create('/account/settings/tools/', 'POST', $fields), new SitePage('Idno\Pages\Account\Settings\Tools', accountPage: true, methods: ['POST'])));
+
+        $post(['_method' => ['revoke']]);
+        $post(['_method' => 'delete']);
+        $post([]);
+        $this->assertSame(0, $this->site->revoked);
+
+        $answer = $post(['_method' => 'revoke']);
+        $this->assertSame(1, $this->site->revoked);
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertSame('https://example.com/', $answer->headers->get('Location'));
+    }
+
     /** Catches: the browser being sent to an address the request chose rather than back to the settings page it came from. */
     public function testTheBrowserGoesBackToTheSiteWhateverTheRefererSays(): void
     {
@@ -307,6 +372,12 @@ final class MemberSettingsDouble implements MemberSettings
 
     public int $saves = 0;
 
+    public const KEY = 'a-made-up-api-key';
+
+    public int $keysGiven = 0;
+
+    public int $revoked = 0;
+
     /** @var list<array<string, string>> */
     public array $applied = [];
 
@@ -357,6 +428,18 @@ final class MemberSettingsDouble implements MemberSettings
     public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void
     {
         $this->applied[] = ['name' => $name, 'handle' => $handle, 'email' => $email, 'password' => $password, 'timezone' => $timezone];
+    }
+
+    public function apiKeyForToolsPage(User $member): string
+    {
+        $this->keysGiven++;
+
+        return self::KEY;
+    }
+
+    public function revokeApiKey(User $member): void
+    {
+        $this->revoked++;
     }
 
     public function save(User $member): bool

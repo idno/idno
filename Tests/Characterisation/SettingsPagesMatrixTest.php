@@ -71,6 +71,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the answer for the request)';
 
+    private const KEY_WHY = 'a script\'s request for the API key carries the page\'s form token, and without a valid one it is the site\'s 403 page, the rule of every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200); the answer with the key is held by the tools recordings, not the matrix';
+
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line, a time of the request as Last-Modified)';
 
     private const GENERATE_WHY = 'the address the full archive is started from asks for an administrator for every method, like every administration page (a GET of it was a redirect to the export page for anyone, a signed request included)';
@@ -209,6 +211,18 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'put /account/settings/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
         'host /account/settings/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
         'host /account/settings/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'xhr /account/settings/{tools,following}/ as {visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /account/settings/following/ as {admin,member}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /account/settings/{tools,following}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'xhr /account/settings/tools/ as {admin,member}' => [self::KEY_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '9104338a0b74a2db', 'other' => 'link,x-clacks-overhead', 'shell' => 'account-template', 'status' => '403', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8']],
+        'post /account/settings/following/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
+        'post /account/settings/following/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'put /account/settings/{tools,following}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
+        'put /account/settings/{tools,following}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'host /account/settings/{tools,following}/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
+        'post /account/settings/following/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'put /account/settings/{tools,following}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'host /account/settings/{tools,following}/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
         'xhr /account/export/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'post /account/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
         'put /account/{export,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],

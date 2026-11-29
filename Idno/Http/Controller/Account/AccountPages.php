@@ -8,9 +8,11 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
+use Idno\Security\FormToken;
 use Idno\Security\LoginAttempts;
 use Idno\Security\LoginThrottle;
 use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,6 +27,11 @@ use Symfony\Component\HttpFoundation\Response;
  *   accepts; the time zone is stored as it was sent;
  * - what was refused is said, and "Your details were saved." ends the messages; the browser goes back to where it came from.
  * No password, current or new, is a variable of any page, a message or a log line. Every field is read as text: a field sent as an array is empty.
+ *
+ * The tools page (`tools()`, `saveTools()`) shows the member's API key to a script and nowhere else: the page the browser loads holds none, and the key
+ * is answered only to a request that says it is a script's (`X-Requested-With`) AND carries the session's form token, read from the query or the body and
+ * never from a cookie. It is JSON, sent `no-store` and `nosniff`. A script's request with no valid token is the page's 403, and no key. Revoking makes a
+ * new key, and the form token is checked before the page runs. The following page (`following()`) is the page that explains how to follow people.
  */
 final class AccountPages
 {
@@ -35,6 +42,7 @@ final class AccountPages
         private readonly SiteAddresses $addresses,
         private readonly LoginAttempts $attempts,
         private readonly TemplateTranslation $translation,
+        private readonly FormToken $token,
     )
     {
     }
@@ -105,6 +113,45 @@ final class AccountPages
         }
 
         return $back();
+    }
+
+    /** The tools page, or, for a script's request, the API key. */
+    public function tools(PageContext $page): Response
+    {
+        if (!$page->isXhr()) {
+            return $this->renderer->page($page, [
+                'title' => $this->translation->translate('Tools and Apps'),
+                'body' => $this->renderer->template('account/settings/tools', []),
+            ]);
+        }
+        if (!$this->token->isValid($page->text(FormToken::FIELD))) {
+            return $this->renderer->denied($page);
+        }
+
+        $response = new JsonResponse($this->settings->apiKeyForToolsPage($this->settings->currentMember()));
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $page->setCaching(['Cache-Control' => 'private, no-store']);
+
+        return $response;
+    }
+
+    /** Revokes the API key when asked to (`_method` is `revoke`), and goes back to where the browser came from. */
+    public function saveTools(PageContext $page): Response
+    {
+        if ($page->text('_method') === 'revoke') {
+            $this->settings->revokeApiKey($this->settings->currentMember());
+        }
+
+        return $this->renderer->redirect($page, $this->addresses->back($page));
+    }
+
+    /** The following settings. */
+    public function following(PageContext $page): Response
+    {
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Following settings'),
+            'body' => $this->renderer->template('account/settings/following', []),
+        ]);
     }
 
     /** What PHP's `empty()` leaves: a value that is not '' and not '0', as the form's fields were always read. */

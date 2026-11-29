@@ -71,6 +71,17 @@ final class LegacyMemberSettings implements MemberSettings
         $member->timezone = $timezone;
     }
 
+    public function apiKeyForToolsPage(User $member): string
+    {
+        return (string) $member->getAPIkey();
+    }
+
+    public function revokeApiKey(User $member): void
+    {
+        $member->apikey = null;
+        $member->getAPIkey();
+    }
+
     public function save(User $member): bool
     {
         return (bool) $member->save();

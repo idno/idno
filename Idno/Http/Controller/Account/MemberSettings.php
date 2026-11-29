@@ -11,7 +11,8 @@ use Idno\Entities\User;
  * or a password may be taken, and the writing of the account. `Idno\Legacy\LegacyMemberSettings` answers over the legacy session and entities; the
  * service that serves the page (`AccountPages`) never names it.
  *
- * Facts and writes only: which change is made, in which order, and what is said about it are the service's. No method returns a password or a hash.
+ * Facts and writes only: which change is made, in which order, and what is said about it are the service's. No method returns a password or a hash; the
+ * one that returns a credential, the API key, is named for the one page that prints it.
  */
 interface MemberSettings
 {
@@ -41,6 +42,15 @@ interface MemberSettings
      * time zone, whatever it is. Nothing is stored until `save()`.
      */
     public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void;
+
+    /**
+     * The member's API key, made and stored when there is none (a closed account has none: ''). A credential: only the tools page's script is given it,
+     * and it is never a variable of a page.
+     */
+    public function apiKeyForToolsPage(User $member): string;
+
+    /** Replaces the member's API key with a new, random one (stored). */
+    public function revokeApiKey(User $member): void;
 
     /** Stores the account. Whether it was stored. */
     public function save(User $member): bool;

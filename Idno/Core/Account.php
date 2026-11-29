@@ -17,8 +17,8 @@ namespace Idno\Core {
 
             // Account management
             Idno::site()->routes()->addRoute('/account/settings/?', \Idno\Legacy\ControllerRoute::class);
-            Idno::site()->routes()->addRoute('/account/settings/tools/?', '\Idno\Pages\Account\Settings\Tools');
-            Idno::site()->routes()->addRoute('/account/settings/following/?', '\Idno\Pages\Account\Settings\Following');
+            Idno::site()->routes()->addRoute('/account/settings/tools/?', \Idno\Legacy\ControllerRoute::class);
+            Idno::site()->routes()->addRoute('/account/settings/following/?', \Idno\Legacy\ControllerRoute::class);
             Idno::site()->routes()->addRoute('/account/settings/following/bookmarklet/?', '\Idno\Pages\Account\Settings\Following\Bookmarklet');
 
             // Basic registration; this is now always present, but the page will reject the user if registration

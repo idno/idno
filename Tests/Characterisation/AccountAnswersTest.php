@@ -39,7 +39,13 @@ final class AccountAnswersTest extends PermalinkSiteCase
      * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
      * were, and the test of each asserts the answer of the page that serves it now.
      */
-    private const CHANGED = [];
+    private const CHANGED = [
+        'tools-key-xhr' => 'a script\'s request for the key carries the form token, and its answer is JSON sent `no-store` and `nosniff`: the one Cache-Control line the page asks for, and none of the legacy router\'s own lines for a script\'s request (the rule of every XHR GET)',
+        'tools-key-xhr-no-token' => self::NO_KEY_WHY,
+        'tools-key-xhr-wrong-token' => self::NO_KEY_WHY,
+    ];
+
+    private const NO_KEY_WHY = 'a script\'s request for the key with a missing or wrong form token is the site\'s 403 page, the rule of every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200); no key is given either way';
 
     public static function tearDownAfterClass(): void
     {
@@ -204,10 +210,14 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $answer = $this->record('tools-key-xhr', 'GET', '/account/settings/tools/?__bTk=' . $token, $script, 'owner', null, static fn (SiteResponse $r): SiteResponse => self::withoutTheKey($r, $token));
         $this->assertSame(200, $answer->status);
         $this->assertSame(self::BOB_KEY, json_decode($answer->body, true), 'a script that carries the form token is given the key');
+        $this->assertStringStartsWith('application/json', (string) $answer->header('Content-Type'));
+        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'));
+        $this->assertSame(['private, no-store'], $answer->lines('cache-control'), 'the key is never cached');
 
         // no token, and a wrong one: the key is not given
         foreach (['tools-key-xhr-no-token' => '', 'tools-key-xhr-wrong-token' => '?__bTk=' . self::WRONG_TOKEN] as $case => $query) {
             $answer = $this->record($case, 'GET', '/account/settings/tools/' . $query, $script, 'owner', null, static fn (SiteResponse $r): SiteResponse => self::withoutTheKey($r, $token));
+            $this->assertSame(403, $answer->status, $case);
             $this->assertStringNotContainsString(self::BOB_KEY, $answer->body, $case . ' gives the key');
             $this->assertStringNotContainsString(self::BOB_KEY, implode("\n", $answer->lines), $case . ' gives the key in a header');
         }

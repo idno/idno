@@ -161,4 +161,38 @@ final class LegacyMemberSettingsTest extends PrivateSiteTestCase
 
         $this->assertSame(['bob', 'robert'], $out);
     }
+
+    /**
+     * Catches: the tools page giving a member no key, or another member's, a member with none being shown an empty key (one is made and stored), a closed
+     * account being given a key, and the key shown not being the stored one.
+     */
+    public function testTheApiKeyIsTheStoredOneMadeWhenThereIsNone(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $made = $settings->apiKeyForToolsPage($bob);
+        $stored = \Idno\Entities\User::getByHandle('bob')->apikey;
+        $again = $settings->apiKeyForToolsPage(\Idno\Entities\User::getByHandle('bob'));
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        $adas = $settings->apiKeyForToolsPage($ada);
+        $ada->account_closed = time();
+
+        return ['made' => $made !== '', 'stored' => $stored === $made, 'again' => $again === $made, 'other member' => $made !== $adas && $adas !== '', 'closed' => $settings->apiKeyForToolsPage($ada)];
+        PHP);
+
+        $this->assertSame(['made' => true, 'stored' => true, 'again' => true, 'other member' => true, 'closed' => ''], $out);
+    }
+
+    /** Catches: "revoke" leaving the old key working (it must be replaced and stored), or leaving the member with no key. */
+    public function testRevokingMakesANewStoredKey(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $old = $settings->apiKeyForToolsPage($bob);
+        $settings->revokeApiKey($bob);
+        $new = \Idno\Entities\User::getByHandle('bob')->apikey;
+
+        return ['replaced' => $new !== $old, 'there is one' => is_string($new) && $new !== ''];
+        PHP);
+
+        $this->assertSame(['replaced' => true, 'there is one' => true], $out);
+    }
 }
