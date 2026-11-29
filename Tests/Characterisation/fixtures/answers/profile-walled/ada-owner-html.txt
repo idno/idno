@@ -288,6 +288,73 @@ Comment
 </div>
 </footer>
 </article>
+<article class="idno-entry h-entry idno-statusupdates"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/ada" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-04.png"
+                         alt="Ada Admin" />
+</a>
+<div>
+<a href="{site}/profile/ada" class="idno-entry-author p-name u-url">
+Ada Admin
+</a>
+</div>
+</div>
+<div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+Replied to
+<a href="https://example.org/post/1" rel="in-reply-to" class="u-in-reply-to">
+example.org
+</a>
+</div>
+<div class="idno-entry-body">
+<div class="idno-entry-content">
+<p class="p-name e-content entry-content">A reply to something elsewhere.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{site}/2026/a-reply-to-something-elsewhere" rel="permalink"><time class="dt-published"
+                      datetime="2026-03-06T12:00:00+00:00">06 March 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{site}/2026/a-reply-to-something-elsewhere#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{site}/2026/a-reply-to-something-elsewhere#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+</span>
+</div>
+<div class="idno-comment-form">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-annotation-avatar u-photo"
+                 src="{site}/gfx/users/default-01.png"
+                 alt="Bob Member" />
+</a>
+<form action="{site}/annotation/post" method="post">
+<textarea name="body"
+                      placeholder="Add a comment ..."
+                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="annotation/post" />
+<input type="hidden" name="object" value="{site}/view/00000000-0000-4000-8000-000000000016">
+<input type="hidden" name="type" value="reply">
+<div class="idno-comment-form-actions">
+<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
+Comment
+</button>
+</div>
+</form>
+</div>
+</footer>
+</article>
 <article class="idno-entry h-entry idno-posts"
             >
 <div class="idno-entry-header p-author h-card">
@@ -321,7 +388,7 @@ again.</p><p>A second paragraph.</p>
                       datetime="2026-03-02T12:00:00+00:00">02 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-5}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-longer-article-about-templates#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -383,7 +450,7 @@ in it.</p>
                       datetime="2026-03-01T12:00:00+00:00">01 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-5}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to#comments">1</a>
 </span>
 <span class="idno-entry-action">
@@ -542,7 +609,7 @@ Ada Admin
                       datetime="2026-02-04T12:00:00+00:00">04 February 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-7}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/an-older-note-number-4-for-the-second-page#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -602,7 +669,7 @@ Ada Admin
                       datetime="2026-02-03T12:00:00+00:00">03 February 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-7}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/an-older-note-number-3-for-the-second-page#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -662,7 +729,7 @@ Ada Admin
                       datetime="2026-02-02T12:00:00+00:00">02 February 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-9}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/an-older-note-number-2-for-the-second-page#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -722,7 +789,7 @@ Ada Admin
                       datetime="2026-02-01T12:00:00+00:00">01 February 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-9}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-10}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/an-older-note-number-1-for-the-second-page#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -782,7 +849,7 @@ Ada Admin
                       datetime="2025-12-12T12:00:00+00:00">12 December 2025</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-10}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-11}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-11}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2025/gardening#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -818,6 +885,20 @@ Comment
 </div>
 </footer>
 </article>
+<nav class="idno-pagination " data-count="10" data-limit="10" data-offset="0" data-control-id="" data-source-url="">
+<ul>
+<li class="newer pagination-disabled">
+<a href="{site}/profile/ada?offset=0" rel="next">
+<span>&laquo; Newer</span>
+</a>
+</li>
+<li class="older ">
+<a href="{site}/profile/ada?offset=9" rel="prev">
+<span>Older &raquo;</span>
+</a>
+</li>
+</ul>
+</nav>
 </div>
 </main>
 <div class="idno-spacer" aria-hidden="true"></div>
@@ -939,48 +1020,55 @@ Search
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-4}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000012&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000016&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-5}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000011&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000012&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-6}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000034&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000011&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-7}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000033&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000034&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-8}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000032&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000033&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-9}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000031&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000032&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-10}" method="POST">
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000031&quot;}</textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/annotation/post" />
+</form>
+<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-11}" method="POST">
 <textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/0000000000004000800000000000006c&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />

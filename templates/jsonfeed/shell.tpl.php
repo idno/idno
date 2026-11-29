@@ -77,7 +77,8 @@ if (!empty($vars['items'])) {
             $feedItem['external_url'] = $item->getBody();
             $feedItem['url'] = $item->getUUID();
             unset($feedItem['content_text']);
-        } else if ($item instanceof \IdnoPlugins\Status\Reply) {
+        } else if ($item instanceof \IdnoPlugins\Status\Status && $item->inreplyto) {
+            // A reply (a status update with an address it replies to)
             $feedItem['external_url'] = $item->inreplyto;
         } else if ($item instanceof \IdnoPlugins\Status\Status) {
             $feedItem['content_text'] = $feedItem['title'];

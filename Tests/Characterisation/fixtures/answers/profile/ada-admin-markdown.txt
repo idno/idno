@@ -45,6 +45,14 @@ Notes from a café, with an accent in the title.
 
 A private note only Ada can read.
 
+## [A reply to something elsewhere.]({site}/2026/a-reply-to-something-elsewhere)
+
+*Ada Admin, Fri, 06 Mar 2026 12:00:00 +0000*
+
+In reply to <https://example.org/post/1>
+
+A reply to something elsewhere.
+
 ## [A longer article about templates]({site}/2026/a-longer-article-about-templates)
 
 *Ada Admin, Mon, 02 Mar 2026 12:00:00 +0000*
@@ -83,8 +91,6 @@ An older note, number 2, for the second page.
 
 An older note, number 1, for the second page.
 
-## [Gardening]({site}/2025/gardening)
+---
 
-*Ada Admin, Fri, 12 Dec 2025 12:00:00 +0000*
-
-Gardening
+[Older]({site}/profile/ada?_t=markdown&offset=10)

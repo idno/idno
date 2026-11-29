@@ -394,6 +394,8 @@ not copied again; a file that did not copy correctly is not left there.
 
 Idno sets PHP's session cache limiter to `nocache` itself, before it starts the session, so every page is sent with `Expires` in the past, `Cache-Control: no-store, no-cache, must-revalidate` and `Pragma: no-cache` whatever your php.ini says. A site that relied on a custom `session.cache_limiter` (`public`, `private` or none) no longer gets it.
 
+A reply is now a status update with an address it replies to. Your stored replies are kept and show up among each member's status updates, on their profile too, and "Replies" is no longer a separate type to choose on the home page settings (a choice of it lists status updates).
+
 Upgrades normally need no cache clearing, because the compiled cache is keyed by the code it was built from (and by the installation's directory). Deleting everything under `var/cache/` is always safe, and is the fix if the site reports a container error after a deploy. It signs nobody out: sessions are not kept there.
 
 !!! warning "Opcache with `opcache.validate_timestamps=0`"

@@ -14,7 +14,7 @@ namespace IdnoPlugins\Status\Pages {
             if (!empty($this->arguments)) {
                 $object = \IdnoPlugins\Status\Status::getByID($this->arguments[0]);
             } else {
-                $object = \IdnoPlugins\Status\Status::factory();
+                $object = new \IdnoPlugins\Status\Status();
             }
 
             if (!$object) $this->noContent();
@@ -55,7 +55,8 @@ namespace IdnoPlugins\Status\Pages {
                 $object = \IdnoPlugins\Status\Status::getByID($this->arguments[0]);
             }
             if (empty($object)) {
-                $object = \IdnoPlugins\Status\Status::factory();
+                // A reply is a status update with an address it replies to
+                $object = new \IdnoPlugins\Status\Status();
             }
 
             $this->editGatekeeper($object);

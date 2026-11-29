@@ -78,8 +78,10 @@ final class LegacyHomeStream implements HomeStream
                         $types = ContentType::getRegisteredClasses();
                         break;
                     }
-                    if ($class = ContentType::categoryTitleToClass($friendlyType)) {
-                        $types[] = $class;
+                    foreach (ContentType::categoryTitleToClasses($friendlyType) as $class) {
+                        if (!in_array($class, $types, true)) {
+                            $types[] = $class;
+                        }
                     }
                 }
             }

@@ -6,30 +6,6 @@ namespace IdnoPlugins\Status {
     class Status extends \Idno\Common\Entity
     {
 
-        /**
-         * Create an appropriate status class.
-         * Returns an appropriate new class, either a Status or a Reply, depending on whether it is in reply to something.
-         * @return Status|Reply
-         */
-        public static function factory()
-        {
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
-            $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-
-            // The status form always posts an empty `inreplyto[]` field: only an address makes a post a reply
-            $addresses = array_filter(array_map(static fn ($v): string => is_string($v) ? trim($v) : '', (array) $inreplyto), static fn (string $v): bool => $v !== '');
-            if ($addresses !== []) {
-                return new Reply();
-            }
-
-            // An empty or missing body is an ordinary new status
-            if (is_string($body) && substr($body, 0, 1) == '@') {
-                return new Reply();
-            }
-
-            return new Status();
-        }
-
         function getTitle()
         {
             $title = trim($this->getShortDescription(7));

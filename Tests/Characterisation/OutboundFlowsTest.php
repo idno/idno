@@ -159,8 +159,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
 
         $this->withStoredSettings(['webhook_syndication' => [['url' => $hook, 'title' => 'Test sink']]], function () use ($name, $hook): void {
             $cookie = $this->logIn($this->user());
-            // The form's page reads $body[0] of its `body` input without a default, which pedantic_mode makes
-            // an exception when there is none (Status::factory(), line 23): give it one.
+            // The form is asked for with a `body`, as the share links fill it in.
             $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $cookie]);
             $this->assertSame(200, $form->status);
             $this->assertStringContainsString('webhooks::' . $hook, html_entity_decode($form->body), 'the form offers the hook');

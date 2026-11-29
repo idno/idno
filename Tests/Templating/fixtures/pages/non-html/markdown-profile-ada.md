@@ -6,6 +6,14 @@ link: "{site}/profile/ada"
 
 # Ada Admin
 
+## [A reply to something elsewhere.]({site}/2026/a-reply-to-something-elsewhere)
+
+*Ada Admin, Fri, 06 Mar 2026 12:00:00 +0000*
+
+In reply to <https://example.org/post/1>
+
+A reply to something elsewhere.
+
 ## [A longer article about templates]({site}/2026/a-longer-article-about-templates)
 
 *Ada Admin, Mon, 02 Mar 2026 12:00:00 +0000*

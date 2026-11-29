@@ -55,6 +55,17 @@ x-powered-by: https://idno.co
 ]]></description>
     </item>
     <item>
+      <title>A reply to something elsewhere.</title>
+      <link>{site}/2026/a-reply-to-something-elsewhere</link>
+      <guid>{site}/view/00000000-0000-4000-8000-000000000016</guid>
+      <pubDate>Fri, 06 Mar 2026 12:00:00 +0000</pubDate>
+      <wp:post_type>post</wp:post_type>
+      <wp:status>publish</wp:status>
+      <dc:creator>Ada Admin</dc:creator>
+      <description><![CDATA[<p class="p-name e-content entry-content">A reply to something elsewhere.</p>
+]]></description>
+    </item>
+    <item>
       <title>A longer article about templates</title>
       <link>{site}/2026/a-longer-article-about-templates</link>
       <guid>{site}/view/00000000-0000-4000-8000-000000000012</guid>

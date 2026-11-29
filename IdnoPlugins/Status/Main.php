@@ -15,13 +15,6 @@ namespace IdnoPlugins\Status {
             \Idno\Core\Idno::site()->routes()->addRoute('/reply/delete/:id/?', '\IdnoPlugins\Status\Pages\Delete');
         }
 
-        function registerContentTypes()
-        {
-            parent::registerContentTypes();
-
-            \Idno\Common\ContentType::register($this->getNamespace() . '\\RepliesContentType');
-        }
-
         function registerTranslations()
         {
 

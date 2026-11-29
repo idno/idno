@@ -266,6 +266,29 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertSame('not_found', json_decode($result['body'], true)['error'] ?? null);
         }
 
+        /**
+         * A client's reply (`in-reply-to`) is a status update that is a reply: listed with the member's status updates, and read as a reply by
+         * the feeds and federation. Catches: a reply from a client stored as another kind of post.
+         */
+        public function testAReplyFromAClientIsAStatusUpdateThatIsAReply()
+        {
+            $marker = $this->marker();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker, 'in-reply-to' => 'https://example.com/a-post'], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(201, $result['status'], substr($result['body'], 0, 300));
+            $found = null;
+            foreach ($this->statuses() as $status) {
+                if (str_contains((string) $status->body, $marker)) {
+                    $found = $status;
+                }
+            }
+            $this->assertNotNull($found, 'The reply is listed among the member\'s status updates.');
+            $this->assertSame(\IdnoPlugins\Status\Status::class, get_class($found));
+            $this->assertTrue($found->isReply());
+            $this->assertContains('https://example.com/a-post', (array) $found->inreplyto);
+        }
+
         public function testBearerTokenWorksAlongsideASessionCookie()
         {
             $this->logIn();

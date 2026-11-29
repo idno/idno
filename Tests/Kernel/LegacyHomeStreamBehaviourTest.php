@@ -100,9 +100,10 @@ final class LegacyHomeStreamBehaviourTest extends PrivateSiteTestCase
         ];
         PHP);
 
-        $this->assertSame([\IdnoPlugins\Status\Status::class], $result['statusupdates']);
+        // a status update's path lists the replies stored as their own class too
+        $this->assertSame([\IdnoPlugins\Status\Status::class, \IdnoPlugins\Status\Reply::class], $result['statusupdates']);
         $this->assertSame([\IdnoPlugins\Text\Entry::class], $result['posts']);
-        $this->assertSame([\IdnoPlugins\Status\Status::class, \IdnoPlugins\Text\Entry::class], $result['both']);
+        $this->assertSame([\IdnoPlugins\Status\Status::class, \IdnoPlugins\Status\Reply::class, \IdnoPlugins\Text\Entry::class], $result['both']);
         $this->assertTrue($result['unknown'], 'a path that names no type lists every type');
         $this->assertSame(['statusupdates', 'posts'], $result['friendly']);
     }
@@ -154,7 +155,7 @@ final class LegacyHomeStreamBehaviourTest extends PrivateSiteTestCase
         $all = \Idno\Common\ContentType::getRegisteredClasses();
         $short = static fn (array $types): array|string => $types === $all ? 'ALL' : array_map(static fn (string $c): string => substr($c, strrpos($c, '\\') + 1), $types);
         $out = [];
-        foreach ([null, 'all', 'statusupdates', 'posts', 'bookmarkedpages', 'statusupdates/posts', 'posts/statusupdates', 'bogus', 'bogus/statusupdates', '', '/', '//', '0', 'all/statusupdates'] as $argument) {
+        foreach ([null, 'all', 'statusupdates', 'posts', 'bookmarkedpages', 'statusupdates/posts', 'posts/statusupdates', 'replies', 'bogus', 'bogus/statusupdates', '', '/', '//', '0', 'all/statusupdates'] as $argument) {
             foreach ([null, 'garden'] as $query) {
                 $resolved = $stream->types($argument, $query, null);
                 $out[json_encode([$argument, $query])] = [$short($resolved['types']), array_values($resolved['friendly'])];
@@ -166,9 +167,10 @@ final class LegacyHomeStreamBehaviourTest extends PrivateSiteTestCase
 
         $expected = [];
         foreach ([
-            'null' => ['ALL', []], 'all' => ['ALL', ['all']], 'statusupdates' => [['Status'], ['statusupdates']], 'posts' => [['Entry'], ['posts']],
-            'bookmarkedpages' => [['Like'], ['bookmarkedpages']], 'statusupdates/posts' => [['Status', 'Entry'], ['statusupdates', 'posts']],
-            'posts/statusupdates' => [['Entry', 'Status'], ['posts', 'statusupdates']], 'bogus' => ['ALL', ['bogus']], 'bogus/statusupdates' => [['Status'], ['bogus', 'statusupdates']],
+            'null' => ['ALL', []], 'all' => ['ALL', ['all']], 'statusupdates' => [['Status', 'Reply'], ['statusupdates']], 'posts' => [['Entry'], ['posts']],
+            'bookmarkedpages' => [['Like'], ['bookmarkedpages']], 'statusupdates/posts' => [['Status', 'Reply', 'Entry'], ['statusupdates', 'posts']],
+            'posts/statusupdates' => [['Entry', 'Status', 'Reply'], ['posts', 'statusupdates']], 'replies' => [['Status', 'Reply'], ['replies']],
+            'bogus' => ['ALL', ['bogus']], 'bogus/statusupdates' => [['Status', 'Reply'], ['bogus', 'statusupdates']],
             '' => ['ALL', []], '0' => ['ALL', []], 'all/statusupdates' => ['ALL', ['all', 'statusupdates']],
         ] as $argument => $answer) {
             foreach ([null, 'garden'] as $query) {
@@ -333,7 +335,7 @@ final class LegacyHomeStreamBehaviourTest extends PrivateSiteTestCase
         $this->assertSame(1, $result['bookmarkCount']);
         $this->assertSame([\IdnoPlugins\Text\Entry::class], $result['entryClasses']);
         $this->assertSame(1, $result['entryCount']);
-        $this->assertSame([\IdnoPlugins\Status\Status::class], $result['friendlyWins']['types'], 'a friendly path replaces the request\'s types');
+        $this->assertSame([\IdnoPlugins\Status\Status::class, \IdnoPlugins\Status\Reply::class], $result['friendlyWins']['types'], 'a friendly path replaces the request\'s types');
         $this->assertSame(['statusupdates'], $result['friendlyWins']['friendly']);
     }
 

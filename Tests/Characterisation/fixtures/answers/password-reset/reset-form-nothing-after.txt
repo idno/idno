@@ -469,7 +469,7 @@ I will be there.</data></p>
 </div>
 </footer>
 </article>
-<article class="idno-entry h-entry idno-replies"
+<article class="idno-entry h-entry idno-statusupdates"
             >
 <div class="idno-entry-header p-author h-card">
 <a href="{site}/profile/ada" class="u-url">

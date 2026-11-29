@@ -72,15 +72,17 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $out['defaultTypes'] = $profiles->typesFor(null);
         $out['all'] = [$profiles->typesFor('all'), \Idno\Common\ContentType::getRegisteredClasses()];
         $friendly = [];
-        foreach (['notes', 'articles', 'photos', 'articles/notes', 'notes/', 'notes/all', 'nonsense', '//', '0', 'ALL', 'places'] as $path) {
+        foreach (['notes', 'articles', 'photos', 'articles/notes', 'notes/', 'notes/all', 'nonsense', '//', '0', 'ALL', 'places', 'statusupdates', 'replies', 'replies/statusupdates'] as $path) {
             $legacy = [];
             foreach (array_filter(explode('/', $path)) as $part) {
                 if ($part == 'all') {
                     $legacy = \Idno\Common\ContentType::getRegisteredClasses();
                     break;
                 }
-                if ($class = \Idno\Common\ContentType::categoryTitleToClass($part)) {
-                    $legacy[] = $class;
+                foreach (\Idno\Common\ContentType::categoryTitleToClasses($part) as $class) {
+                    if (!in_array($class, $legacy, true)) {
+                        $legacy[] = $class;
+                    }
                 }
             }
             $friendly[$path] = [$profiles->typesFor($path), $legacy];
@@ -113,7 +115,10 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $this->assertSame($answers['url'][1], $answers['url'][0]);
         $this->assertSame((string) $answers['siteTitle'][1], $answers['siteTitle'][0]);
         $this->assertSame($answers['updated'][1], $answers['updated'][0]);
-        $this->assertSame(['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'], $answers['defaultTypes'], 'no friendly path: notes and articles');
+        $this->assertSame(['IdnoPlugins\Status\Status', 'IdnoPlugins\Status\Reply', 'IdnoPlugins\Text\Entry'], $answers['defaultTypes'], 'no friendly path: status updates (stored replies among them) and articles');
+        // an old `replies` path names the status updates, stored replies among them
+        $this->assertSame(['IdnoPlugins\Status\Status', 'IdnoPlugins\Status\Reply'], $answers['friendly']['replies'][0]);
+        $this->assertSame($answers['friendly']['statusupdates'][0], $answers['friendly']['replies/statusupdates'][0]);
         $this->assertSame($answers['all'][1], $answers['all'][0]);
         $this->assertNotSame([], $answers['all'][0]);
         foreach ($answers['friendly'] as $path => [$asked, $legacy]) {

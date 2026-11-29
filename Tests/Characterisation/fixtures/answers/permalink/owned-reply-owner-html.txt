@@ -148,7 +148,7 @@ Fixture Site
 <div id="page-messages">
 </div>
 <a name="pagecontent"></a>
-<article class="idno-entry h-entry idno-replies"
+<article class="idno-entry h-entry idno-statusupdates"
             >
 <div class="idno-entry-header p-author h-card">
 <a href="{site}/profile/bob" class="u-url">

@@ -54,8 +54,10 @@ namespace IdnoPlugins\HomepageTypes {
             $classes = [];
             if (is_array($stored)) {
                 foreach ($stored as $name) {
-                    if (is_string($name) && ($class = ContentType::categoryTitleToClass($name)) && !in_array($class, $classes, true)) {
-                        $classes[] = $class;
+                    foreach (is_string($name) ? ContentType::categoryTitleToClasses($name) : [] as $class) {
+                        if (!in_array($class, $classes, true)) {
+                            $classes[] = $class;
+                        }
                     }
                 }
             }

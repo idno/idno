@@ -103,6 +103,29 @@ x-powered-by: https://idno.co
             }
         },
         {
+            "id": "00000000-0000-4000-8000-000000000016",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000016",
+            "content": "A reply to something elsewhere.",
+            "formattedContent": "\n<p><a href=\"https:\/\/example.org\/post\/1\" class=\"u-in-reply-to\"><\/a>A reply to something elsewhere.<\/p>\n",
+            "displayName": "A reply to something elsewhere.",
+            "objectType": "note",
+            "published": "2026-03-06T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/a-reply-to-something-elsewhere",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            }
+        },
+        {
             "id": "00000000-0000-4000-8000-000000000012",
             "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000012",
             "content": "Templates draw pages. Hello again.A second paragraph.",
@@ -286,43 +309,20 @@ x-powered-by: https://idno.co
                     "url": "{site}\/gfx\/users\/default-04.png"
                 }
             }
-        },
-        {
-            "id": "0000000000004000800000000000006c",
-            "uuid": "{site}\/view\/0000000000004000800000000000006c",
-            "content": "Gardening",
-            "formattedContent": "\n<p>Gardening<\/p>\n",
-            "displayName": "Gardening",
-            "objectType": "note",
-            "published": "2025-12-12T12:00:00+00:00",
-            "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2025\/gardening",
-            "actor": {
-                "id": "00000000-0000-4000-8000-000000000001",
-                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
-                "content": "Ada writes about computers, gardens and the open web.",
-                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
-                "displayName": "Ada Admin",
-                "objectType": "person",
-                "url": "{site}\/profile\/ada",
-                "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
-                }
-            }
         }
     ],
-    "count": 10,
+    "count": 11,
     "offset": 0,
     "object": {
-        "id": "0000000000004000800000000000006c",
-        "uuid": "{site}\/view\/0000000000004000800000000000006c",
-        "content": "Gardening",
-        "formattedContent": "\n<p>Gardening<\/p>\n",
-        "displayName": "Gardening",
+        "id": "00000000-0000-4000-8000-000000000031",
+        "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000031",
+        "content": "An older note, number 1, for the second page.",
+        "formattedContent": "\n<p>An older note, number 1, for the second page.<\/p>\n",
+        "displayName": "An older note, number 1, for the ...",
         "objectType": "note",
-        "published": "2025-12-12T12:00:00+00:00",
+        "published": "2026-02-01T12:00:00+00:00",
         "updated": "2026-03-20T12:00:00+00:00",
-        "url": "{site}\/2025\/gardening",
+        "url": "{site}\/2026\/an-older-note-number-1-for-the-second-page",
         "actor": {
             "id": "00000000-0000-4000-8000-000000000001",
             "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",

@@ -16,6 +16,22 @@ namespace Idno\Common {
         public $title = 'Content type';
         public $indieWebContentType = array();
 
+        /**
+         * Further entity classes this content type lists and shows as its own (a class it stored in an earlier version, say): every
+         * listing of the content type names them beside the entity class, and an entity of one reports this content type.
+         *
+         * @var array<int, class-string>
+         */
+        public $listedClasses = array();
+
+        /**
+         * Further category titles that name this content type in an address or a stored choice (`/content/<title>`), compared as the
+         * category title is.
+         *
+         * @var array<int, string>
+         */
+        public $categoryTitleAliases = array();
+
         // Will this content type show on the creation menu
         public $createable = true;
 
@@ -132,7 +148,6 @@ namespace Idno\Common {
          */
         static function getContentTypeObjectFromClass($class)
         {
-            $friendly_name = str_replace(' ', '', trim(strtolower($class)));
             if ($registered = self::getRegistered()) {
                 foreach ($registered as $contentType) {
                     /* @var ContentType $contentType */
@@ -140,9 +155,69 @@ namespace Idno\Common {
                         return $contentType;
                     }
                 }
+                // A class a content type lists beside its own (a stored reply is a status update)
+                foreach ($registered as $contentType) {
+                    if ($contentType instanceof ContentType && in_array($class, $contentType->getEntityClasses(), true)) {
+                        return $contentType;
+                    }
+                }
             }
 
             return false;
+        }
+
+        /**
+         * The entity classes this content type lists: its entity class, then the classes it lists beside it.
+         *
+         * @return array<int, string>
+         */
+        function getEntityClasses()
+        {
+            $classes = array($this->getEntityClass());
+            foreach ((array) $this->listedClasses as $class) {
+                if (is_string($class) && $class !== '' && !in_array($class, $classes, true)) {
+                    $classes[] = $class;
+                }
+            }
+
+            return $classes;
+        }
+
+        /**
+         * Given a content type category name (or one of a content type's aliases for it), the entity classes that content type lists.
+         *
+         * @param  string $title
+         * @return array<int, string> none when no content type has the name
+         */
+        static function categoryTitleToClasses($title)
+        {
+            if (!is_string($title)) {
+                return array();
+            }
+            $normalise     = static fn ($name) => str_replace(' ', '', trim(strtolower((string) $name)));
+            $friendly_name = $normalise($title);
+            if ($friendly_name === '') {
+                return array();
+            }
+            if ($registered = self::getRegistered()) {
+                foreach ($registered as $contentType) {
+                    if (!($contentType instanceof ContentType)) {
+                        continue;
+                    }
+                    $names = array($contentType->getCategoryTitle());
+                    foreach ((array) $contentType->categoryTitleAliases as $alias) {
+                        $names[] = $alias;
+                        $names[] = \Idno\Core\Idno::site()->language()->get($alias);
+                    }
+                    foreach ($names as $name) {
+                        if ($friendly_name == $normalise($name)) {
+                            return $contentType->getEntityClasses();
+                        }
+                    }
+                }
+            }
+
+            return array();
         }
 
         /**
@@ -232,7 +307,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the classes of all entities supplied by ContentType objects registered in the system.
+         * Get the classes of all entities supplied by ContentType objects registered in the system (each type's entity class and the
+         * classes it lists beside it).
          *
          * @return array
          */
@@ -242,7 +318,11 @@ namespace Idno\Common {
             if ($registered = self::$registered) {
                 foreach ($registered as $type) {
                     if ($type instanceof ContentType) {
-                        $classes[] = $type->getEntityClass();
+                        foreach ($type->getEntityClasses() as $class) {
+                            if (!in_array($class, $classes, true)) {
+                                $classes[] = $class;
+                            }
+                        }
                     }
                 }
             }

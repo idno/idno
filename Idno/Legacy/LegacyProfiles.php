@@ -30,7 +30,18 @@ final class LegacyProfiles implements Profiles
     public function typesFor(?string $friendly): array
     {
         if ($friendly === null) {
-            return ['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'];
+            // the notes and the articles, with every class their content types list (a stored reply is a status update)
+            $types = [];
+            foreach (['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'] as $class) {
+                $contentType = ContentType::getContentTypeObjectFromClass($class);
+                foreach ($contentType instanceof ContentType ? $contentType->getEntityClasses() : [$class] as $listed) {
+                    if (!in_array($listed, $types, true)) {
+                        $types[] = $listed;
+                    }
+                }
+            }
+
+            return $types;
         }
         $types = [];
         // Run through the URL parameters and set content types appropriately
@@ -39,8 +50,10 @@ final class LegacyProfiles implements Profiles
                 $types = ContentType::getRegisteredClasses();
                 break;
             }
-            if ($class = ContentType::categoryTitleToClass($friendlyType)) {
-                $types[] = $class;
+            foreach (ContentType::categoryTitleToClasses($friendlyType) as $class) {
+                if (!in_array($class, $types, true)) {
+                    $types[] = $class;
+                }
             }
         }
 

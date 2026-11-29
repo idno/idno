@@ -4,7 +4,6 @@ namespace IdnoPlugins\Status\Tests {
 
     use Idno\Core\Idno;
     use Idno\Entities\User;
-    use IdnoPlugins\Status\Reply;
     use IdnoPlugins\Status\Status;
 
     /**
@@ -92,36 +91,53 @@ namespace IdnoPlugins\Status\Tests {
         }
 
         /**
-         * Inputs, and the class of the new post they should give.
+         * A note posted with an address to reply to is a status update that is a reply (its feeds, its markup and what is
+         * federated read the address); one whose text starts with "@" and names no address is a plain status update.
+         * Catches: a reply from the status form stored as another kind of post, or a mention taken for a reply.
          */
-        public static function inputs(): array
+        public static function posts(): array
         {
             return [
-                'nothing'         => [[], Status::class],
-                'empty body'      => [['body' => ''], Status::class],
-                'body'            => [['body' => 'Hello there'], Status::class],
-                'mention'         => [['body' => '@someone hello'], Reply::class],
-                'in reply to'     => [['body' => '', 'inreplyto' => 'https://example.com/post'], Reply::class],
-                // The form always posts an empty inreplyto[] field: a plain note must not be stored as a Reply
-                'blank reply field'        => [['body' => 'Hello there', 'inreplyto' => ['']], Status::class],
-                'blank text reply field'   => [['body' => 'Hello there', 'inreplyto' => '  '], Status::class],
-                'only blank reply fields'  => [['body' => 'Hello there', 'inreplyto' => ['', ' ']], Status::class],
-                'reply field with address' => [['body' => 'Hello there', 'inreplyto' => ['', 'https://example.com/post']], Reply::class],
+                'an address to reply to' => [['body' => 'Hello there', 'inreplyto' => ['', 'https://example.com/post']], true],
+                'a mention'              => [['body' => '@someone hello', 'inreplyto' => ['']], false],
             ];
         }
 
         /**
-         * @dataProvider inputs
+         * @dataProvider posts
          */
-        public function testFactory($input, $class)
+        public function testANoteWithAnAddressToReplyToIsAStatusUpdateThatIsAReply($fields, $isReply)
         {
-            $page = new \Idno\Legacy\BarePage();
-            foreach ($input as $name => $value) {
-                $page->setInput($name, $value);
+            $this->logIn();
+            $form = $this->request('GET', 'status/edit');
+            $token = [];
+            foreach (['__bTs', '__bTk', '__bTa'] as $name) {
+                if (preg_match('/name="' . $name . '" value="([^"]*)"/', $form['body'], $match)) {
+                    $token[$name] = html_entity_decode($match[1]);
+                }
             }
-            Idno::site()->setCurrentPage($page);
+            $marker = 'statusreplytest' . bin2hex(random_bytes(6));
+            $fields['body'] .= ' ' . $marker;
 
-            $this->assertSame($class, get_class(Status::factory()));
+            $result = $this->request('POST', 'status/edit/', $token + $fields);
+            $this->assertEquals(302, $result['status'], 'The post should be saved.');
+
+            Idno::site()->db()->setIgnoreAccess(true);
+            $posts = \Idno\Common\Entity::getFromAll(['owner' => static::$member->getUUID()], [], 50);
+            Idno::site()->db()->setIgnoreAccess(false);
+            $found = null;
+            foreach ($posts ?: [] as $post) {
+                if (str_contains((string) $post->body, $marker)) {
+                    $found = $post;
+                }
+            }
+            $this->assertNotNull($found, 'The post should be stored.');
+            try {
+                $this->assertSame(Status::class, get_class($found));
+                $this->assertSame($isReply, $found->isReply());
+            } finally {
+                $found->delete();
+            }
         }
 
         /**

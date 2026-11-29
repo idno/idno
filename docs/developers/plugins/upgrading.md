@@ -361,6 +361,12 @@ A form that takes files can state the server's limits and check them in the brow
 
 A delete page of your own ends with `$this->forwardAfterDelete($object)` instead of forwarding to the `Referer`: that sends the member back to where they came from unless that page was the deleted post (its edit page, say, which no longer exists), then to their drafts for a draft, else home. The shared edit footer (`entity/edit/footer`) draws a Delete control for a stored post the viewer may edit, so your edit template need not.
 
+## Replies are status updates
+
+A reply is a `\IdnoPlugins\Status\Status` with an address in `inreplyto` (`isReply()`); the status form, Micropub and the share page make a `Status`. `IdnoPlugins\Status\RepliesContentType` and `Status::factory()` are gone: create a `new Status()`. Replies stored by an earlier version keep their class, `IdnoPlugins\Status\Reply`, which still loads, draws and saves, and the Status content type lists it beside its own class.
+
+A content type can list further entity classes as its own with `$listedClasses` (an entity of one of them reports that content type), and further names for its category with `$categoryTitleAliases` (Status has `Replies`). Turn content types into a query with `ContentType::getRegisteredClasses()`, which now holds every listed class, or with the new `ContentType::categoryTitleToClasses($title)` and `$contentType->getEntityClasses()`; `categoryTitleToClass()` still returns the entity class alone. A query of your own for `IdnoPlugins\Status\Status` alone does not find stored replies: name `Reply` too, or ask the content type for its classes.
+
 ## Invitations that carry a role
 
 `Idno\Entities\Invitation` has a role (`getRole()`, `setRole()`, `isForAdministrator()`), an expiry (`getExpiry()`, `isExpired()`, `renew()`), a link (`getLink()`) and `send()`, and `Invitation::check($email, $code)` answers `['invitation' => ..., 'problem' => '' | 'expired' | 'invalid']`. `validate()` and `getByEmailAndCode()` return only an invitation that can be used. An invitation is used with `consume()`, which claims it: of two callers at once only one is told true. A plugin must never make an administrator from anything a request says; the only registration that does is one on an invitation an administrator stored as an administrator's.

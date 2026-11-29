@@ -194,21 +194,43 @@ x-powered-by: https://idno.co
                     "url": "{site}\/gfx\/users\/default-01.png"
                 }
             }
+        },
+        {
+            "id": "00000000000040008000000000000061",
+            "uuid": "{site}\/view\/00000000000040008000000000000061",
+            "content": "Bob replies to something elsewhere.",
+            "formattedContent": "\n<p><a href=\"https:\/\/example.org\/post\/2\" class=\"u-in-reply-to\"><\/a>Bob replies to something elsewhere.<\/p>\n",
+            "displayName": "Bob replies to something elsewhere.",
+            "objectType": "note",
+            "published": "2025-12-01T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2025\/bob-replies-to-something-elsewhere",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
+                "content": "",
+                "formattedContent": "",
+                "displayName": "Bob Member",
+                "objectType": "person",
+                "url": "{site}\/profile\/bob",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-01.png"
+                }
+            }
         }
     ],
-    "count": 5,
+    "count": 6,
     "offset": 0,
     "object": {
-        "id": "00000000000040008000000000000062",
-        "uuid": "{site}\/view\/00000000000040008000000000000062",
-        "content": "Bob writes at length, and says so.",
-        "formattedContent": "<p>Bob writes at length, and <strong>says<\/strong> so.<\/p>",
-        "displayName": "Bob on writing at length",
-        "objectType": "article",
-        "published": "2025-12-02T12:00:00+00:00",
+        "id": "00000000000040008000000000000061",
+        "uuid": "{site}\/view\/00000000000040008000000000000061",
+        "content": "Bob replies to something elsewhere.",
+        "formattedContent": "\n<p><a href=\"https:\/\/example.org\/post\/2\" class=\"u-in-reply-to\"><\/a>Bob replies to something elsewhere.<\/p>\n",
+        "displayName": "Bob replies to something elsewhere.",
+        "objectType": "note",
+        "published": "2025-12-01T12:00:00+00:00",
         "updated": "2026-03-20T12:00:00+00:00",
-        "url": "{site}\/2025\/bob-on-writing-at-length",
-        "tags": "#bob #length",
+        "url": "{site}\/2025\/bob-replies-to-something-elsewhere",
         "actor": {
             "id": "00000000-0000-4000-8000-000000000002",
             "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",

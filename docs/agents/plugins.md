@@ -6,7 +6,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 
 | Plugin | Content type | ActivityPub type | Routes |
 |---|---|---|---|
-| **Status** | Short notes & replies | `Note` | `/status/edit`, `/reply/edit` |
+| **Status** | Short notes; a reply is a status update with `inreplyto` | `Note` | `/status/edit`, `/reply/edit` (the same form; a stored `Reply` edits there) |
 | **Text** | Long-form articles | `Article` | `/entry/edit` |
 | **Photo** | Photos with captions | `Note` + attachment | `/photo/edit` |
 | **Media** | Audio/video uploads | `Note` + attachment | `/media/edit` |
@@ -17,6 +17,16 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 
 Each content plugin has an `Entry.php` entity class that defines
 `getActivityStreamsObjectType()` and content-specific behavior.
+
+**Replies are status updates.** A new reply (from the status form, Micropub's `in-reply-to` or the share page's `reply`) is an `IdnoPlugins\Status\Status` with
+`inreplyto`; everything that treats it as a reply reads that field, never the class (`isReply()`, `getMetadataForFeed()`'s `type: reply`, ActivityPub's `inReplyTo`, the
+`u-in-reply-to` markup, the reply-target webmention, the JSON Feed's `external_url`). `IdnoPlugins\Status\Reply` (alias `status_reply`) stays for the replies an earlier
+version stored: it is never made now, and is never migrated. The Status content type lists it (`ContentType::$listedClasses`, `getEntityClasses()`), so every listing built
+from the content types (`getRegisteredClasses()`, the friendly paths through `categoryTitleToClasses()`, the profile's default stream, the home page's types, the
+HomepageTypes choice, statistics, the export) names both classes, and a stored reply reports the Status content type (`getContentTypeObjectFromClass()` matches a listed
+class), so its title, `idno-statusupdates` class and WebSub feeds are a status update's. The category alias `Replies` (`$categoryTitleAliases`) keeps `/content/replies`,
+`/profile/<handle>/replies` and a stored `default_feed_content` of `replies` listing status updates. The storage layer is unchanged: a query for `Status` alone matches no
+stored `Reply` (`EntityQueryContract`). Pinned by `Tests/Characterisation/RepliesAsStatusUpdatesTest`.
 
 ## Feature Plugins
 

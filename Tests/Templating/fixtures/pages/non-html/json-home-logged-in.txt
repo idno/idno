@@ -268,19 +268,26 @@
             }
         }
     ],
-    "contentTypes": {
-        "0": {
+    "contentTypes": [
+        {
             "entity_class": "IdnoPlugins\\Status\\Status",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Status update",
             "indieWebContentType": [
-                "note"
+                "note",
+                "reply"
+            ],
+            "listedClasses": [
+                "IdnoPlugins\\Status\\Reply"
+            ],
+            "categoryTitleAliases": [
+                "Replies"
             ],
             "createable": true,
             "category_title": "Status updates",
             "editUrl": "{site}\/status\/edit"
         },
-        "2": {
+        {
             "entity_class": "IdnoPlugins\\Text\\Entry",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Post",
@@ -288,12 +295,14 @@
                 "article",
                 "entry"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Posts",
             "logo": "<i class=\"icon-align-left\"><\/i>",
             "editUrl": "{site}\/entry\/edit"
         },
-        "3": {
+        {
             "entity_class": "IdnoPlugins\\Photo\\Photo",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Photo",
@@ -301,11 +310,13 @@
                 "photo",
                 "picture"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Photos",
             "editUrl": "{site}\/photo\/edit"
         },
-        "4": {
+        {
             "entity_class": "IdnoPlugins\\Like\\Like",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Bookmark",
@@ -314,22 +325,26 @@
                 "like",
                 "repost"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Bookmarked pages",
             "editUrl": "{site}\/like\/edit"
         },
-        "5": {
+        {
             "entity_class": "IdnoPlugins\\Checkin\\Checkin",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Location",
             "indieWebContentType": [
                 "checkin"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Locations",
             "editUrl": "{site}\/checkin\/edit"
         },
-        "6": {
+        {
             "entity_class": "IdnoPlugins\\Media\\Media",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Audio",
@@ -338,34 +353,40 @@
                 "audio",
                 "video"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Audio",
             "editUrl": "{site}\/media\/edit"
         },
-        "7": {
+        {
             "entity_class": "IdnoPlugins\\Event\\Event",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "Event",
             "indieWebContentType": [
                 "event"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "category_title": "Events",
             "logo": "<i class=\"icon-calendar\"><\/i>",
             "editUrl": "{site}\/event\/edit"
         },
-        "8": {
+        {
             "entity_class": "IdnoPlugins\\Event\\RSVP",
             "handler_class": "Idno\\Common\\ContentType",
             "title": "RSVP",
             "indieWebContentType": [
                 "rsvp"
             ],
+            "listedClasses": [],
+            "categoryTitleAliases": [],
             "createable": true,
             "logo": "<i class=\"icon-calendar\"><\/i>",
             "editUrl": "{site}\/rsvp\/edit"
         }
-    },
+    ],
     "offset": 0,
     "count": 15,
     "subject": null,

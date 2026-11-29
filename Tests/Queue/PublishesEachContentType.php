@@ -36,7 +36,7 @@ trait PublishesEachContentType
         return [
             'status' => ['page' => 'status/edit', 'class' => \IdnoPlugins\Status\Status::class, 'draft' => true, 'editSends' => true, 'upload' => null,
                 'fields' => static fn (string $link): array => ['body' => 'Reading ' . $link . ' today']],
-            'reply' => ['page' => 'status/edit', 'class' => \IdnoPlugins\Status\Reply::class, 'draft' => true, 'editSends' => true, 'upload' => null,
+            'reply' => ['page' => 'status/edit', 'class' => \IdnoPlugins\Status\Status::class, 'draft' => true, 'editSends' => true, 'upload' => null,
                 'fields' => static fn (string $link): array => ['body' => 'Replying about ' . $link, 'inreplyto' => $link]],
             'article' => ['page' => 'entry/edit', 'class' => \IdnoPlugins\Text\Entry::class, 'draft' => true, 'editSends' => true, 'upload' => null,
                 'fields' => static fn (string $link): array => ['title' => 'An article', 'body' => 'Long form text that links to ' . $link]],
