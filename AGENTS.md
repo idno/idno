@@ -577,7 +577,11 @@ anything else, or unset, is false), both read from `$_SERVER`.
   this entry point and the console). Pinned by `Tests/Kernel/SchemaGateBootTest`, through
   `Tests/Kernel/boot_schema_gate.php`.
 - **`bin/console`** (CLI): first refuses to run under any SAPI but `cli` or `phpdbg` (a web
-  server that executes it gets a 404 with an empty body). It then defines `IDNO_CONSOLE` (before the kernel boots, because it makes
+  server that executes it gets a 404 with an empty body), with one exception: where `php` is the CGI binary (`cgi-fcgi`), a run from a shell or cron is the command line
+  and is let through when neither `REQUEST_METHOD` nor `GATEWAY_INTERFACE` is set (in `$_SERVER` or the environment; a web server always sets both). Run it as `php-cgi -q bin/console <command>`:
+  without `-q` the output begins with headers. The CGI binary defines no `STDERR` (the console defines it) and counts its headers as sent from the start, so
+  `NativeSession` makes no session call in a console process whose headers are out (nobody is signed in at a shell), and `AfterResponse::later()` and `User::delete()` treat a console
+  process (`IDNO_CONSOLE`) as the command line whatever its SAPI. `Tests/Kernel/SapiGuardTest` runs the console under php-cgi from a shell and refuses it as a simulated web request. It then defines `IDNO_CONSOLE` (before the kernel boots, because it makes
   `LegacyBootstrap` skip the web-only boot steps), boots the kernel (as every entry point
   does, whatever the command), and runs `Idno\Console\Application`, a subclass of
   FrameworkBundle's console application. While the schema gate is closed the kernel does not
@@ -5471,7 +5475,7 @@ reach into the legacy application (`Idno::site()`) where that is what they test.
   `Require all denied` `.htaccess` in the directory, as `var/`, `config/`, `bin/`, `frontend/` and
   `Tests/` have), plus a SAPI guard at the top of each command-line script: under any SAPI
   but `cli`/`phpdbg`, `http_response_code(404)` and `exit` before loading anything (see
-  `bin/console`). Scripts for PHP's built-in web server (routers) allow `cli-server` only.
+  `bin/console`, whose guard, and that of `idno.php` and `known.php`, also lets the CGI binary through from a shell: no `REQUEST_METHOD` or `GATEWAY_INTERFACE`). Scripts for PHP's built-in web server (routers) allow `cli-server` only.
   `Tests/Kernel/SapiGuardTest` and `Tests/Characterisation/DeniedPathsTest` pin these. A rule
   for a directory matches it in any letter case (`[F,NC]` on Apache, `~*` on nginx, `(?i)` on Caddy,
   `#...#i` in the routers): on a file system that ignores case `uploads/` is `Uploads/`.

@@ -1452,7 +1452,7 @@ namespace Idno\Entities {
 
                 return false;
             }
-            if (PHP_SAPI === 'cli') {
+            if (defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
                 do {
                     $outcome = $this->removeAccount();
                 } while ($outcome === 'time');

@@ -25,6 +25,9 @@ final class NativeSession
      */
     public function configure(SessionSettings $settings): void
     {
+        if ($this->headersAreOut()) {
+            return;
+        }
         ini_set('session.cookie_lifetime', self::LIFETIME); // Persistent cookies
         ini_set('session.gc_maxlifetime', self::LIFETIME); // Garbage collection to match
 
@@ -48,6 +51,9 @@ final class NativeSession
      */
     public function start(?string $name, ?string $savePath = null, ?array $collection = null): void
     {
+        if ($this->headersAreOut()) {
+            return;
+        }
         if (!$this->isActive()) { // PHP warns when the save path or the odds are set under an open session
             if ($savePath !== null) {
                 session_save_path($savePath);
@@ -66,6 +72,15 @@ final class NativeSession
         }
         $carried = $_COOKIE[session_name()] ?? null;
         $this->carriedCookie = is_string($carried) && $carried === session_id();
+    }
+
+    /**
+     * The console run by the CGI binary (`php-cgi -q`) counts its headers as sent from the first line, and PHP then refuses every session
+     * call with a warning: nobody is signed in at a shell, so there is no session to have.
+     */
+    private function headersAreOut(): bool
+    {
+        return defined('IDNO_CONSOLE') && headers_sent();
     }
 
     /**

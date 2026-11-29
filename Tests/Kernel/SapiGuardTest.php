@@ -40,10 +40,14 @@ final class SapiGuardTest extends TestCase
      *
      * @return array{0: string, 1: bool} the output (headers and body) and whether the cache directory was created
      */
-    private function runScript(string $binary, string $script): array
+    private function runScript(string $binary, string $script, bool $asAWebRequest = false): array
     {
         $this->cacheDir = sys_get_temp_dir() . '/idno-test-sapi-' . bin2hex(random_bytes(6));
-        $command = 'IDNO_CACHE_DIR=' . escapeshellarg($this->cacheDir) . ' '
+        // A web server runs php-cgi with these set; a shell does not
+        $request = $asAWebRequest
+            ? 'REQUEST_METHOD=GET GATEWAY_INTERFACE=CGI/1.1 REDIRECT_STATUS=200 SCRIPT_FILENAME=' . escapeshellarg(dirname(__DIR__, 2) . '/' . $script) . ' '
+            : '';
+        $command = $request . 'IDNO_CACHE_DIR=' . escapeshellarg($this->cacheDir) . ' '
             . escapeshellarg($binary) . ' -d error_reporting=22527 -d display_errors=1 '
             . escapeshellarg(dirname(__DIR__, 2) . '/' . $script) . ' 2>&1';
         $output = (string) shell_exec($command);
@@ -126,12 +130,41 @@ final class SapiGuardTest extends TestCase
             $this->markTestSkipped('php-cgi is not installed, so a web SAPI cannot be simulated.');
         }
 
-        [$output, $cacheCreated] = $this->runScript($cgi, $script);
+        [$output, $cacheCreated] = $this->runScript($cgi, $script, true);
 
         [$headers, $body] = array_pad(explode("\r\n\r\n", $output, 2), 2, '');
         $this->assertStringContainsString('Status: 404', $headers, $output);
         $this->assertSame('', $body, 'the body must be empty');
         $this->assertFalse($cacheCreated, 'the kernel must not have booted');
+    }
+
+    /**
+     * Catches: on a host whose `php` is the CGI binary, `idno.php service-event-queue` (or any command run from a
+     * shell or cron) exiting at once with nothing done, so the queue worker never delivers anything.
+     *
+     * @dataProvider consoleEntryPoints
+     */
+    public function testTheConsoleRunsUnderTheCgiBinaryFromAShell(string $script): void
+    {
+        $cgi = self::phpCgi();
+        if ($cgi === null) {
+            $this->markTestSkipped('php-cgi is not installed, so the CGI binary cannot be run from a shell.');
+        }
+        $output = (string) shell_exec(
+            'cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && env -u REQUEST_METHOD -u GATEWAY_INTERFACE '
+            . escapeshellarg($cgi) . ' -q -d error_reporting=22527 -d display_errors=0 ' . escapeshellarg($script) . ' list 2>/dev/null'
+        );
+
+        // The console started (php-cgi before PHP 8.5 passes no arguments, and the console then lists its commands too)
+        $this->assertStringContainsString('Idno Console', $output);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function consoleEntryPoints(): array
+    {
+        return ['bin/console' => ['bin/console'], 'idno.php' => ['idno.php'], 'known.php' => ['known.php']];
     }
 
     /**
@@ -160,7 +193,7 @@ final class SapiGuardTest extends TestCase
         if ($cgi === null) {
             $this->markTestSkipped('php-cgi is not installed, so a web SAPI cannot be simulated.');
         }
-        [$output, $cacheCreated] = $this->runScript($cgi, $script);
+        [$output, $cacheCreated] = $this->runScript($cgi, $script, true);
         [$headers, $body] = array_pad(explode("\r\n\r\n", $output, 2), 2, '');
         $this->assertStringContainsString('Status: 404', $headers, $output);
         $this->assertSame('', $body);

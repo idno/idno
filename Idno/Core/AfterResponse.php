@@ -19,7 +19,7 @@ namespace Idno\Core {
          */
         static function later(callable $work): void
         {
-            if (PHP_SAPI === 'cli') {
+            if (defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
                 $work();
 
                 return;
