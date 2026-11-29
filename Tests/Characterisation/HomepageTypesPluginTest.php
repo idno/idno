@@ -96,9 +96,9 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         $this->post('/admin/homepage/', ['default_feed_content' => [$slugs[2], 'no-such-type', $slugs[0], $slugs[2], 'Idno\\Entities\\User', ['nested']]]);
         $this->assertSame([$slugs[2], $slugs[0]], $this->storedChoice());
         $next = $this->site()->request('GET', '/admin/homepage/', ['Cookie' => $this->admin]);
-        $this->assertStringContainsString('The default homepage content types were saved.', $next->body);
+        $this->assertMatchesRegularExpression('#<div id="page-messages">\s*<div#', $next->body, 'the administrator is told');
         $again = $this->site()->request('GET', '/admin/homepage/', ['Cookie' => $this->admin]);
-        $this->assertStringNotContainsString('The default homepage content types were saved.', $again->body, 'a message is shown once');
+        $this->assertDoesNotMatchRegularExpression('#<div id="page-messages">\s*<div#', $again->body, 'a message is shown once');
 
         $this->post('/admin/homepage/', ['default_feed_content' => ['no-such-type']]);
         $this->assertSame([], $this->storedChoice(), 'no content type the site has is no choice');

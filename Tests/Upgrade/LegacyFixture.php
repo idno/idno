@@ -195,13 +195,13 @@ final class LegacyFixture
      * URL and plugins), its `site` record (the host as `domain`), an admin user (`handle`) and one
      * public status update by that user whose body is `body`, each with `created` and `updated` as a
      * 1.x save wrote them. Its records' uuids are under $url. The user's password is $password when
-     * given (random otherwise), and the configuration names $theme when given.
+     * given (random otherwise), and the configuration names $theme when given and holds $settings as well.
      *
      * @return array{user: string, handle: string, post: string, body: string} the user's and the
      *                                                                         post's _id, the
      *                                                                         handle, the body
      */
-    public function insertSite(string $url, string $handle = 'upgradeduser', array $plugins = ['Status', 'Text'], ?string $password = null, ?string $theme = null): array
+    public function insertSite(string $url, string $handle = 'upgradeduser', array $plugins = ['Status', 'Text'], ?string $password = null, ?string $theme = null, array $settings = []): array
     {
         $host = (string) parse_url($url, PHP_URL_HOST);
         $created = 1_700_000_000;
@@ -212,7 +212,7 @@ final class LegacyFixture
             'plugins' => $plugins,
             'open_registration' => false,
             'created' => $created,
-        ] + ($theme === null ? [] : ['theme' => $theme]));
+        ] + ($theme === null ? [] : ['theme' => $theme]) + $settings);
         $this->insert('site', [
             'entity_subtype' => 'Idno\\Core\\Site',
             'domain' => $host,

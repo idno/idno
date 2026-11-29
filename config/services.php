@@ -67,7 +67,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // an exception. Mongo/ (the MongoDB import: its source interface and the extension's source,
         // the importer, the key unescaping helper, its record defaults and stream) is built with new by
         // the import command.
-        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'DocumentCheck.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
+        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
         // The message is a value object; the two interfaces are implemented by Idno\Legacy adapters, aliased below;
         // ResilientTransport decorates the idno transport (below).
         'Queue' => ['EventTrigger.php', 'EntityCache.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],

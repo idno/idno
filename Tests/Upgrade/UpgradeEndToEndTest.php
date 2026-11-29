@@ -675,6 +675,44 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
+     * A 1.x site that had chosen which content types its home page lists is upgraded with the HomepageTypes plugin on, and an administrator who switches
+     * it off under Plugins finds it stays off: through further requests, a settings save and a second `idno:upgrade`. Catches: the plugin coming back
+     * after the administrator switched it off, and a site that chose losing its choice in the upgrade.
+     */
+    public function testAPluginTheAdministratorSwitchedOffAfterTheUpgradeStaysOff(): void
+    {
+        $password = bin2hex(random_bytes(12));
+        $this->fixture = LegacyFixture::create('e2e');
+        $this->connection = $this->fixture->connection;
+        $this->dbname = (string) $this->connection->getDatabase();
+        $site = $this->fixture->insertSite($this->url, plugins: ['Status', 'Text'], password: $password, settings: ['default_feed_content' => ['statusupdates']]);
+        $this->runner()->run(static function (string $line): void {
+        });
+        $stored = fn (): array => (array) json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'plugins'"), true);
+        $this->assertSame(['Status', 'Text', 'HomepageTypes'], $stored(), 'the upgrade enables the plugin for a site that had chosen');
+        $this->startServer();
+        $cookie = $this->logIn($site['handle'], $password);
+        $html = ['Accept: text/html', 'Cookie: ' . $cookie, 'Content-Type: application/x-www-form-urlencoded'];
+        $this->assertSame(200, $this->request('GET', '/admin/homepage/', $html)['status'], 'the plugin is on: its page is there');
+
+        $token = $this->formToken($this->request('GET', '/admin/plugins/', $html)['body'], 'admin/plugins/');
+        $off = $this->request('POST', '/admin/plugins/', $html, http_build_query($token + ['plugin' => 'HomepageTypes', 'plugin_action' => 'uninstall']));
+        $this->assertSame(['action' => 'uninstall', 'status' => true, 'message' => 'The plugin was disabled.'], json_decode($off['body'], true), $off['body']);
+        $this->assertNotContains('HomepageTypes', $stored());
+
+        $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
+        $settings = $this->request('POST', '/admin/', $html, http_build_query($token + ['title' => 'Saved after the upgrade']));
+        $this->assertSame(302, $settings['status'], $settings['body']);
+        $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
+        [$exit] = $this->console('idno:upgrade');
+        $this->assertSame(0, $exit);
+        $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
+
+        $this->assertNotContains('HomepageTypes', $stored(), 'still off (a settings save stores the plugins the server keeps on as well)');
+        $this->assertSame(['statusupdates'], json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'default_feed_content'"), true), 'the choice is kept');
+    }
+
+    /**
      * A delete blocked by a foreign key from a table outside the fourteen (a 1.x plugin's table that
      * referenced `entities` followed the rename): the console says what it deleted before the error,
      * names the referencing table and constraint, and exits 1; the admin page says a table outside

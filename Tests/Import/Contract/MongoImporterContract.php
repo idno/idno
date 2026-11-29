@@ -219,6 +219,20 @@ abstract class MongoImporterContract extends TestCase
         $this->assertSame([], $this->rejects());
     }
 
+    /**
+     * A MongoDB site that had chosen its home page content has the HomepageTypes plugin on the stored list of plugins after the import, with its choice
+     * kept. Catches: an imported site whose home page suddenly lists every content type.
+     */
+    public function testASiteThatHadChosenItsHomePageContentHasThePluginOnItsList(): void
+    {
+        $this->import((new ArrayMongoSource())->add('config', ['_id' => self::id(11), 'title' => 'My site', 'plugins' => ['Status', 'Text'], 'default_feed_content' => ['photos', 'posts']]));
+
+        $settings = PrivateDatabase::recordStore($this->connection)->findLatest(SettingsRecordStore::COLLECTION);
+
+        $this->assertSame(['Status', 'Text', 'HomepageTypes'], $settings['plugins'] ?? null);
+        $this->assertSame(['photos', 'posts'], $settings['default_feed_content'] ?? null);
+    }
+
     public function testAnOlderConfigurationDocumentIsARejectSuperseded(): void
     {
         $source = (new ArrayMongoSource())

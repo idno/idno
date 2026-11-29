@@ -38,7 +38,7 @@ final class MovedController
  * The legacy route table is exactly what it was before any page moved to a controller: core registers a moved page's pattern where and when it always
  * did, with a placeholder (`ControllerRoute`) in place of the class that was deleted (a kept shell is still registered under its own class), so the
  * legacy router's own rules decide what a plugin's registration does to it. This checks the booted site's real table (core and the plugins the rig enables,
- * Styles and StandardSiteSync not among them) against `fixtures/core-routes.php`, the WHOLE core table as it was at commit 69af0d425 (every key core and the
+ * Styles, StandardSiteSync and HomepageTypes not among them) against `fixtures/core-routes.php`, the WHOLE core table as it was at commit 69af0d425 (every key core and the
  * components it builds register, in order, with a marker where the plugins' routes are registered): each key is still there, in that order, on the same side of
  * the marker (a kept legacy page, a shell and a placeholder all count as the key being there), so a page that moves cannot drop its registration or register it
  * on the wrong side of the plugins, whichever component registered it. And for every site page route, from the registrations alone (a route declares no

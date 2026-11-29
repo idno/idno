@@ -336,7 +336,8 @@ final class MongoImporter
                 if ($item['document'] === null) {
                     throw new \InvalidArgumentException($item['reason'] ?? 'the document cannot be read');
                 }
-                $document = MongoDocument::unescapeKeys($item['document']);
+                // a site that had chosen its home page content keeps the choice: the plugin that reads it is on the stored list
+                $document = \Idno\Upgrade\HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document']));
                 SettingsRecordStore::rowsOf($document);
             } catch (\UnexpectedValueException | \InvalidArgumentException $e) {
                 throw new \RuntimeException(sprintf(

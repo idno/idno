@@ -178,50 +178,6 @@ namespace Idno\Core {
                 $this->site_secret = bin2hex($token_generator->generateToken(64));
                 $this->save();
             }
-
-            $this->switchOnHomepageTypesOnce();
-        }
-
-        /**
-         * The one-off step that gives a site that had chosen which content types its home page lists the HomepageTypes plugin (see
-         * `HomepageTypesSwitchOn`). The marker is a stored setting, which the settings the site has just loaded already hold, so once the step has run
-         * it costs nothing: no statement, a request later. Until then it re-reads the stored document and writes it back with the marker (and the
-         * plugin) in it, so another request's change in the same moment is the only thing it can overwrite, and two requests that run it at once
-         * write the same values. A document that cannot be read or written is left for the next load.
-         */
-        function switchOnHomepageTypesOnce()
-        {
-            if (array_key_exists(HomepageTypesSwitchOn::MARKER, $this->config)) {
-                return;
-            }
-            $db     = \Idno\Core\Idno::site()->db();
-            $stored = $db->getAnyRecord('config');
-            if (!is_array($stored)) {
-                return;
-            }
-            $plugins  = isset($this->config['plugins']) && is_array($this->config['plugins']) ? $this->config['plugins'] : array();
-            $document = HomepageTypesSwitchOn::apply(
-                $stored,
-                $this->ini_config,
-                is_dir(dirname(__DIR__, 2) . '/IdnoPlugins/' . HomepageTypesSwitchOn::PLUGIN),
-                time(),
-                $plugins
-            );
-            if ($document === null) {
-                // another request ran it: take its marker, and the plugin list it stored
-                $this->config[HomepageTypesSwitchOn::MARKER] = $stored[HomepageTypesSwitchOn::MARKER];
-
-                return;
-            }
-            if ($db->saveRecord('config', $document)) {
-                $this->config[HomepageTypesSwitchOn::MARKER] = $document[HomepageTypesSwitchOn::MARKER];
-                if (in_array(HomepageTypesSwitchOn::PLUGIN, (array)($document['plugins'] ?? array()), true)
-                    && !in_array(HomepageTypesSwitchOn::PLUGIN, (array)($stored['plugins'] ?? array()), true)
-                ) {
-                    // loaded plugins come from the stored list: this request loads the plugin too
-                    $this->config['plugins'] = array_values(array_unique(array_merge($plugins, array(HomepageTypesSwitchOn::PLUGIN))));
-                }
-            }
         }
 
         /**

@@ -125,13 +125,25 @@ final class ConfigCopier
     }
 
     /**
+     * The settings a 1.x configuration row makes: its document, with the home page plugin on the list of plugins when the site had chosen its home
+     * page content (HomepageTypesPlugin). Worked out from the SOURCE row each time, so the copy and the verify pass's recompute agree.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function settingsOf(string $contents): array
+    {
+        $document = json_decode($contents, true);
+
+        return is_array($document) ? HomepageTypesPlugin::added($document) : [];
+    }
+
+    /**
      * Why the settings table cannot hold the document (SettingsRecordStore::rowsOf()), or null.
      */
     private static function settingsProblem(string $contents): ?string
     {
-        $document = json_decode($contents, true);
         try {
-            SettingsRecordStore::rowsOf(is_array($document) ? $document : []);
+            SettingsRecordStore::rowsOf(self::settingsOf($contents));
         } catch (\InvalidArgumentException $e) {
             return RowWriter::reason('cannot be the settings: ' . $e->getMessage());
         }
@@ -158,13 +170,11 @@ final class ConfigCopier
      */
     private function writeSettings(string $contents): ?string
     {
-        $document = json_decode($contents, true);
         try {
-            $rows = SettingsRecordStore::rowsOf(is_array($document) ? $document : []);
+            $rows = SettingsRecordStore::rowsOf(self::settingsOf($contents));
         } catch (\InvalidArgumentException $e) {
             return RowWriter::reason('cannot be the settings: ' . $e->getMessage());
         }
-        unset($document);
         $this->connection->createSavepoint('idno_upgrade_settings');
         try {
             $insert = 'insert into ' . $this->q(SettingsRecordStore::TABLE) . ' (' . implode(', ', array_map($this->q(...), SettingsRecordStore::COLUMNS)) . ') values (?, ?, ?)';

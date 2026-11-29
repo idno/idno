@@ -250,7 +250,7 @@ The site's home page (`/`, with no search) lists every content type that is regi
     });
 
 * **A listener can only narrow or reorder.** Only classes of registered content types are kept, each once; anything else (a class that is not a content type, text, an empty list) is ignored, and if nothing is left the home page lists every type.
-* **Everything that asks what the home page lists goes through it.** `Config::getHomepageContentTypes()` triggers the event and returns the answer: the home page's stream and the WebSub ping (which tells the hub about the home page's feed only for a post whose type is on it) both read it.
+* **Everything that asks what the home page lists goes through it.** `Config::getHomepageContentTypes()` triggers the event and returns the answer: the home page's stream and the WebSub ping (which tells the hub about the home page's feed only for a post whose type is on it) both read it. A published entity that has no content type is on no home page, so with no plugin the ping no longer names the home feed for it (it used to name it for every entity).
 * The bundled `HomepageTypes` plugin is a listener: it reads the stored setting `default_feed_content` (a list of category-title slugs such as `photos` and `statusupdates`, as before) and has the administrator's page at `/admin/homepage/`. Core no longer has the page or its template (`admin/homepage`); the plugin's is `homepagetypes/admin`. A plugin that extended `Idno\Pages\Admin\Homepage` stops the site booting until it is disabled.
 
 ### Replacing the home page: the `homepage/replace` event

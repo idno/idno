@@ -339,6 +339,24 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * A site that had chosen its home page content has the HomepageTypes plugin on the stored list of plugins after the copy (once, appended), the verify
+     * pass's recompute from `legacy_config` agrees with the copy, and a site that never chose, or already lists the plugin, is copied as it was.
+     * Catches: an upgraded site whose home page suddenly lists every type, a plugin listed twice, and a copy that fails its own verification.
+     */
+    public function testASiteThatHadChosenItsHomePageContentHasThePluginOnItsList(): void
+    {
+        $fixture = $this->fixture();
+        $fixture->insert('config', ['title' => 'My site', 'plugins' => ['Status', 'Text'], 'default_feed_content' => ['photos'], 'created' => 1_700_000_500]);
+
+        $progress = $this->complete($this->copier());
+
+        self::assertTrue($progress->complete);
+        $settings = $this->store()->findLatest('config');
+        self::assertSame(['Status', 'Text', 'HomepageTypes'], $settings['plugins'] ?? null);
+        self::assertSame(['photos'], $settings['default_feed_content'] ?? null);
+    }
+
+    /**
      * A `legacy_<name>` that appears beside its 1.x table once the copy has begun still blocks the
      * rename (the check when the copy starts is not the only one).
      */
