@@ -126,7 +126,7 @@ Fixture Site
 </a>
 </li>
 <li>
-<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="document.getElementById('{form-1}').submit(); return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
+<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
@@ -150,7 +150,7 @@ Edit Photo
 <div class="photo-preview-existing">
 <div class="idno-image-existing">
 <span class="idno-image-delete delete-control">
-<a data-form-id="{form-2}"  class="edit"   href="{site}/attachment/00000000-0000-4000-8000-000000000013/00000000000040008000000000000013/" onclick="if (confirm('Are you sure you want to permanently delete this?')) { document.getElementById('{form-2}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+<a data-form-id="{form-2}"  class="edit"   href="{site}/attachment/00000000-0000-4000-8000-000000000013/00000000000040008000000000000013/" onclick="if (confirm('Are you sure you want to permanently delete this?')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
 </span>
 <img src="{site}/file/00000000000040008000000000000013/photo.png" class="existing"/>
 </div>

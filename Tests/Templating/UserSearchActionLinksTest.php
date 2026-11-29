@@ -47,7 +47,8 @@ final class UserSearchActionLinksTest extends RenderedSiteTestCase
 
         $this->assertSame(1, preg_match_all('/data-form-id="(f[0-9a-f]{13})"[^>]*onclick="([^"]*)"/', $rendered, $links, PREG_SET_ORDER) > 0 ? 1 : 0, 'the rows have action links');
         foreach ($links as [, $id, $onclick]) {
-            $this->assertStringContainsString("document.getElementById('" . $id . "').submit()", $onclick);
+            // a link whose form is not on the page does nothing, and never follows its address
+            $this->assertStringContainsString("var f = document.getElementById('" . $id . "'); if (f) { f.submit(); } return false;", $onclick);
             $this->assertStringNotContainsString('$(', $onclick);
         }
     }

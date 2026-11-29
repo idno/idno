@@ -155,7 +155,7 @@ By blocking email addresses, you prevent people using those email addresses from
 <div>spam@example.org</div>
 <div>
 <small>
-<a data-form-id="{form-1}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">Remove block</a>
+<a data-form-id="{form-1}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">Remove block</a>
 </small>
 </div>
 </div>
@@ -163,7 +163,7 @@ By blocking email addresses, you prevent people using those email addresses from
 <div>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</div>
 <div>
 <small>
-<a data-form-id="{form-2}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { document.getElementById('{form-2}').submit(); return false; } else { return false; } ">Remove block</a>
+<a data-form-id="{form-2}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } ">Remove block</a>
 </small>
 </div>
 </div>

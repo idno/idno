@@ -8,7 +8,7 @@
 <a href="{site}/staticpage/edit/00000000-0000-4000-8000-0000000000bb" class="edit"><i class="fa fa-pencil"></i>Edit</a>
 </span>
 <span class="page-action">
-<a data-form-id="{form-1}"  class="edit"   href="{site}/staticpage/delete/00000000-0000-4000-8000-0000000000bb" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } "><i class="fa fa-trash-o"></i>Delete</a>
+<a data-form-id="{form-1}"  class="edit"   href="{site}/staticpage/delete/00000000-0000-4000-8000-0000000000bb" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } "><i class="fa fa-trash-o"></i>Delete</a>
 </span>
 </div>
 </div>

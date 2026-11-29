@@ -60,7 +60,7 @@ by
 <div class="idno-plugin-description">A theme the tests choose.</div>
 </div>
 <div class="idno-plugin-action">
-<a data-form-id="{form-1}"  class="idno-btn-enable"   href="{site}/admin/themes/" onclick="document.getElementById('{form-1}').submit(); return false; ">Enable</a>
+<a data-form-id="{form-1}"  class="idno-btn-enable"   href="{site}/admin/themes/" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; ">Enable</a>
 </div>
 </div>
 </div>

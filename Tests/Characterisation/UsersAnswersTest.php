@@ -28,7 +28,7 @@ final class UsersAnswersTest extends PermalinkSiteCase
 
     protected const RECORD_MAIN_ONLY = true;
 
-    private const SEARCH_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`); an XHR request gets the headers of the same request that is not XHR; and each action link submits its form with `document.getElementById(...).submit()` (the legacy page called jQuery, which the look does not load, so the link did nothing)';
+    private const SEARCH_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`); an XHR request gets the headers of the same request that is not XHR; and each action link submits its form with `document.getElementById(...)` and submits it when it is there (the legacy page called jQuery, which the look does not load, so the link did nothing)';
 
     /**
      * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
@@ -238,7 +238,9 @@ JS;
                     selectIt();
                 }
 JS;
-        $without = str_replace($legacyCopy, $nowCopy, (string) $without);
+        $without = str_replace($legacyCopy, $nowCopy, (string) $without, $copied);
+        // the pages that list invitations hold the script, and it was found there (the others hold none)
+        $this->assertSame(str_contains($recorded, 'navigator.clipboard') ? 1 : 0, $copied, $case . ': the legacy script of Copy link was found where the recording holds it');
         $this->assertStringNotContainsString('.then(function () {', $without, $case . ': no legacy clipboard call is left in the recording');
         $this->assertSame($without, self::normalise($answer, $this->baseUrl()), $case . ': what the legacy page answered, but for the Older link and the script of Copy link');
     }
@@ -283,7 +285,7 @@ JS;
         $legacy = new SiteResponse(200, [], $body, $lines);
         $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
         // the recording holds the legacy links' jQuery call; the page now submits the form with plain JavaScript
-        $recorded = (string) preg_replace("~\\$\\('#(\\{form-id:\\d+\\})'\\)\\.submit\\(\\)~", "document.getElementById('\$1').submit()", $recorded, -1, $replaced);
+        $recorded = (string) preg_replace("~\\$\\('#(\\{form-id:\\d+\\})'\\)\\.submit\\(\\);~", "var f = document.getElementById('\$1'); if (f) { f.submit(); }", $recorded, -1, $replaced);
         $this->assertGreaterThan(0, $replaced, $case . ': the recording holds links that called jQuery');
         $this->assertSame($recorded, self::normalise($legacy, $this->baseUrl()), $case . ': what the legacy page answered, but for the type, nosniff and, for an XHR request, the caching lines');
     }

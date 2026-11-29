@@ -46,7 +46,7 @@ Just drag the bookmarklet button below into your browser&#039;s Bookmark Bar.
 <input type="hidden" name="__bTa" value="/account/settings/tools/" />
 <input type="text" id="apikey" class="idno-input" name="apikey" value="Click to show" readonly>
 </form>
-<div style="margin-top: 0.5rem;"><a data-form-id="{form-1}"  class="idno-btn-disable"   href="{site}/account/settings/tools/" onclick="if (confirm('Revoking this key will mean you must update any applications that use this key!')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">Revoke</a>
+<div style="margin-top: 0.5rem;"><a data-form-id="{form-1}"  class="idno-btn-disable"   href="{site}/account/settings/tools/" onclick="if (confirm('Revoking this key will mean you must update any applications that use this key!')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">Revoke</a>
 </div>
 </div>
 </div>

@@ -22,6 +22,6 @@
 </div>
 </div>
 <div class="idno-user-actions">
-<a data-form-id="{form-1}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? This will go on deleting this user and all their content.')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">Continue deleting</a>
+<a data-form-id="{form-1}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? This will go on deleting this user and all their content.')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">Continue deleting</a>
 </div>
 </div>

@@ -132,7 +132,7 @@ Fixture Site
 </a>
 </li>
 <li>
-<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="document.getElementById('{form-1}').submit(); return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
+<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
@@ -187,7 +187,7 @@ Ada Admin
                       datetime="2026-03-15T13:00:00+00:00">15 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-2}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-note-to-open-by-its-id-in-a-view#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -252,7 +252,7 @@ Ada Admin
                       datetime="2026-03-15T12:00:00+00:00">15 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-3}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-3}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-3}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/caf%C3%A9-notes#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -320,7 +320,7 @@ Sorry, your browser does not support the audio tag.
                       datetime="2026-03-12T12:00:00+00:00">12 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-4}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-fixture-recording#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -407,7 +407,7 @@ Ada Admin
                       datetime="2026-03-11T12:00:00+00:00">11 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-5}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-5}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-5}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/checked-into-the-library#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -473,7 +473,7 @@ I will be there.</data></p>
                       datetime="2026-03-07T12:00:00+00:00">07 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-6}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/i-will-be-there#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -540,7 +540,7 @@ example.org
                       datetime="2026-03-06T12:00:00+00:00">06 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-7}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-7}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-7}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-reply-to-something-elsewhere#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -626,7 +626,7 @@ Time Zone:
                       datetime="2026-03-05T12:00:00+00:00">05 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-8}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/fixture-meetup#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -717,7 +717,7 @@ Ada Admin
                       datetime="2026-03-04T12:00:00+00:00">04 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-9}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-9}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-9}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/interesting#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -791,7 +791,7 @@ Ada Admin
                       datetime="2026-03-03T12:00:00+00:00">03 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-10}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-10}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-fixture-photo#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -860,7 +860,7 @@ again.</p><p>A second paragraph.</p>
                       datetime="2026-03-02T12:00:00+00:00">02 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-11}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-11}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-11}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-11}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-longer-article-about-templates#comments">0</a>
 </span>
 <span class="idno-entry-action">

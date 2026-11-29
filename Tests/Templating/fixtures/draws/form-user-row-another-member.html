@@ -22,8 +22,8 @@
 </div>
 </div>
 <div class="idno-user-actions">
-<a data-form-id="{form-1}"  class="idno-user-action-link"   href="{site}/admin/users" onclick="document.getElementById('{form-1}').submit(); return false; ">Make admin</a>
-<a data-form-id="{form-2}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be logged out and will no longer be able to log in or post.')) { document.getElementById('{form-2}').submit(); return false; } else { return false; } ">Block</a>
-<a data-form-id="{form-3}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? This will delete this user and all their content.')) { document.getElementById('{form-3}').submit(); return false; } else { return false; } ">Delete</a>
+<a data-form-id="{form-1}"  class="idno-user-action-link"   href="{site}/admin/users" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; ">Make admin</a>
+<a data-form-id="{form-2}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be logged out and will no longer be able to log in or post.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } ">Block</a>
+<a data-form-id="{form-3}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? This will delete this user and all their content.')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
 </div>
 </div>

@@ -31,12 +31,12 @@ Pages are a great way to add content to your site that you want to keep separate
 </td>
 <td style="padding:0.5rem;font-size:0.875rem;color:var(--color-muted,#6b7280);">No Category</td>
 <td style="padding:0.5rem;text-align:right;font-size:0.875rem;white-space:nowrap;">
-<a data-form-id="{form-1}"   title="Remove as homepage"  href="{site}/staticpage/homepage/clear/00000000-0000-4000-8000-000000000023" onclick="if (confirm('Are you sure you want to remove this page from your homepage?')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">🏠</a>
+<a data-form-id="{form-1}"   title="Remove as homepage"  href="{site}/staticpage/homepage/clear/00000000-0000-4000-8000-000000000023" onclick="if (confirm('Are you sure you want to remove this page from your homepage?')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">🏠</a>
 <a href="{site}/staticpage/edit/00000000-0000-4000-8000-000000000023" style="margin-left:0.5rem;" title="Edit page">
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
 <span style="margin-left:0.5rem;color:var(--color-danger,#dc2626);">
-<a data-form-id="{form-2}"   title="Delete page"  href="{site}/staticpage/delete/00000000-0000-4000-8000-000000000023" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { document.getElementById('{form-2}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<a data-form-id="{form-2}"   title="Delete page"  href="{site}/staticpage/delete/00000000-0000-4000-8000-000000000023" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
 </a>
 </span>
 </td>
@@ -56,13 +56,13 @@ Pages are a great way to add content to your site that you want to keep separate
 <td style="padding:0.5rem;font-size:0.875rem;color:var(--color-muted,#6b7280);">Docs</td>
 <td style="padding:0.5rem;text-align:right;font-size:0.875rem;white-space:nowrap;">
 <span style="opacity:0.3;">
-<a data-form-id="{form-3}"   title="Make homepage"  href="{site}/staticpage/homepage/set/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { document.getElementById('{form-3}').submit(); return false; } else { return false; } ">🏠</a>
+<a data-form-id="{form-3}"   title="Make homepage"  href="{site}/staticpage/homepage/set/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">🏠</a>
 </span>
 <a href="{site}/staticpage/edit/0000000000004000800000000000aa01" style="margin-left:0.5rem;" title="Edit page">
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
 <span style="margin-left:0.5rem;color:var(--color-danger,#dc2626);">
-<a data-form-id="{form-4}"   title="Delete page"  href="{site}/staticpage/delete/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { document.getElementById('{form-4}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<a data-form-id="{form-4}"   title="Delete page"  href="{site}/staticpage/delete/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
 </a>
 </span>
 </td>
@@ -137,7 +137,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
 <span style="color:var(--color-danger,#dc2626);">
-<a data-form-id="{form-5}"   href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { document.getElementById('{form-5}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<a data-form-id="{form-5}"   href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
 </a>
 </span>
 </td>
@@ -169,7 +169,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
 <span style="color:var(--color-danger,#dc2626);">
-<a data-form-id="{form-6}"   href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { document.getElementById('{form-6}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<a data-form-id="{form-6}"   href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
 </a>
 </span>
 </td>

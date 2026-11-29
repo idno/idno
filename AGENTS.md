@@ -6007,9 +6007,9 @@ no installer writes one.
   included), and `reset($key)` logs `The count of failed logins could not be reset: <class>` and never throws. Tests:
   `Tests/Unit/Security/LoginAttemptsTest`.
 - Account settings (`Idno\Http\Controller\Account\AccountPages::saveSettings()`, over `MemberSettings`) ask for the member's CURRENT password (`current_password`) whenever the email address
-  submitted differs from the stored one or a new password is given: it is checked with `checkPassword()` under the same throttle key as a
+  submitted differs from the stored one (in more than letter case) or a new password is given: it is checked with `checkPassword()` under the same throttle key as a
   login for the account (an attempt is reserved; a wrong one is a failed attempt and says the current password isn't right; the right one
-  resets the count), and when it is not right NOTHING is changed (the name too). A request that changes neither needs no password. The form
+  resets the count), and when it is not right NOTHING is changed (the name too). The email address is compared with the stored one without regard to letter case, so retyping one's own address in other letters changes nothing and asks for no password. A request that changes neither needs no password. The form
   labels it and has `autocomplete="current-password"` (the new password `new-password`). A stolen session therefore cannot take the account
   over. Tests: `Tests/Characterisation/AccountSettingsCurrentPasswordTest`.
 - The password reset (`/account/password` asks for a link, `/account/password/reset` sets the password; both are served by `Idno\Http\Controller\PasswordResetController` and `Account\PasswordResetPages`, see "THE PASSWORD-RESET PAGES"; public on a private site, closed to a signed-in member: the service sends them home with a message). The request page

@@ -18,9 +18,9 @@
 } ?> <?php if (!empty($vars['title'])) { ?> title="<?php echo htmlspecialchars((string) $vars['title'], ENT_QUOTES) ?>" <?php
 } ?> href="<?php echo htmlspecialchars($linkUrl, ENT_QUOTES) ?>" onclick="<?php
 if ($vars['confirm']) {
-    ?>if (confirm(<?php echo htmlspecialchars($confirmJs, ENT_COMPAT | ENT_SUBSTITUTE) ?>)) { document.getElementById('<?php echo $uniqueID?>').submit(); return false; } else { return false; } <?php
+    ?>if (confirm(<?php echo htmlspecialchars($confirmJs, ENT_COMPAT | ENT_SUBSTITUTE) ?>)) { var f = document.getElementById('<?php echo $uniqueID?>'); if (f) { f.submit(); } return false; } else { return false; } <?php
 } else {
-    ?>document.getElementById('<?php echo $uniqueID?>').submit(); return false; <?php
+    ?>var f = document.getElementById('<?php echo $uniqueID?>'); if (f) { f.submit(); } return false; <?php
 } ?>"><?php echo ($vars['label'])?></a>
 <?php
 

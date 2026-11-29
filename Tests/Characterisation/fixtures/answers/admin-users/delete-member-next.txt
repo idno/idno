@@ -118,7 +118,7 @@ users.
 <div class="idno-admin-list-item">
 <div>carol
 <small>deleted Mar 16, 2026</small></div>
-<div><a data-form-id="{form-1}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address.')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">Release</a>
+<div><a data-form-id="{form-1}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address.')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">Release</a>
 </div>
 </div>
 <p>

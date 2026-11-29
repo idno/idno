@@ -113,9 +113,9 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
         // What a web page of the look can draw although it is not a Twig file: the link template of the `classic` look, which the user search's
         // rows draw (the site's template is on the JSON type there), the user search's row, and the PHP that makes links.
         foreach (['templates/classic/forms/link.tpl.php', 'templates/classic/forms/components/usersearch/user.tpl.php', 'Idno/Core/Actions.php'] as $relative) {
-            if (is_file($root . '/' . $relative)) {
-                $files[$relative] = $root . '/' . $relative;
-            }
+            // a file that is renamed or moved must fail here, not drop out of the scan
+            $this->assertFileExists($root . '/' . $relative, 'a file the scan is told to read');
+            $files[$relative] = $root . '/' . $relative;
         }
         foreach ($directories as $directory) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS));

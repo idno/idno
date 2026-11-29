@@ -139,7 +139,7 @@ Fixture Site
 </a>
 </li>
 <li>
-<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="document.getElementById('{form-1}').submit(); return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
+<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
@@ -183,7 +183,7 @@ example.org
 </div>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-2}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/e84afaab83ecb301b3d97ce4174d2773},," onclick="document.getElementById('{form-2}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-2}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/e84afaab83ecb301b3d97ce4174d2773},," onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div><div class="idno-content">
@@ -206,7 +206,7 @@ on
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/be1ab1632e4285edc3733b142935c60b},," onclick="document.getElementById('{form-3}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/be1ab1632e4285edc3733b142935c60b},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div><div class="idno-content">
@@ -229,7 +229,7 @@ on
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-4}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2},," onclick="document.getElementById('{form-4}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-4}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2},," onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div>

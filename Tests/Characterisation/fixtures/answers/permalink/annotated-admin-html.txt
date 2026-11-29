@@ -141,7 +141,7 @@ Fixture Site
 </a>
 </li>
 <li>
-<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="document.getElementById('{form-1}').submit(); return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
+<a data-form-id="{form-1}"  class="idno-nav-item"   href="{site}/session/logout" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; "><svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="idno-nav-label">Log out</span></a>
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
@@ -178,7 +178,7 @@ Bob Member
                       datetime="2025-12-11T12:00:00+00:00">11 December 2025</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="document.getElementById('{form-2}').submit(); return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2025/bobs-note-that-people-reacted-to#comments">1</a>
 </span>
 <span class="idno-entry-action">
@@ -202,7 +202,7 @@ Bob Member
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
 Edit
 </a>
-<a data-form-id="{form-3}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/status/delete/0000000000004000800000000000006b" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { document.getElementById('{form-3}').submit(); return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+<a data-form-id="{form-3}"  class="idno-entry-kebab-item idno-entry-kebab-danger"   title="Delete"  href="{site}/status/delete/0000000000004000800000000000006b" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
 Delete</a>
 </div>
 </span>
@@ -229,7 +229,7 @@ on
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-4}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/be1ab1632e4285edc3733b142935c60b}" onclick="document.getElementById('{form-4}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-4}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/be1ab1632e4285edc3733b142935c60b}" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 <div class="idno-annotation">
@@ -253,7 +253,7 @@ on
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-5}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/85e47ac07ac9d6416168a97e33fa969a}" onclick="document.getElementById('{form-5}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-5}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/85e47ac07ac9d6416168a97e33fa969a}" onclick="var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 <div class="idno-annotation h-cite" id="annotation-e84afaab83ecb301b3d97ce4174d2773">
@@ -286,7 +286,7 @@ example.org
 </div>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-6}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" onclick="document.getElementById('{form-6}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-6}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 <div class="idno-annotation">
@@ -309,7 +309,7 @@ on
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-7}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/1993ee5cbe82b07a09d8b7320a2ab0b6}" onclick="document.getElementById('{form-7}').submit(); return false; ">Delete</a>
+<a data-form-id="{form-7}"   href="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/1993ee5cbe82b07a09d8b7320a2ab0b6}" onclick="var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div>

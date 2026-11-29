@@ -439,7 +439,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         foreach ($links as $id => $link) {
             $this->assertArrayHasKey($id, $forms, 'the form the link submits is in the response');
             $this->assertSame($link->getAttribute('href'), $forms[$id]->getAttribute('action'), 'and posts to the address of the link');
-            $this->assertStringContainsString("document.getElementById('" . $id . "').submit()", $link->getAttribute('onclick'));
+            $this->assertStringContainsString("var f = document.getElementById('" . $id . "'); if (f) { f.submit(); } return false;", $link->getAttribute('onclick'));
             $this->assertSame('post', strtolower($forms[$id]->getAttribute('method')));
             $names = array_map(static fn (\DOMElement $field): string => $field->getAttribute('name'), iterator_to_array($forms[$id]->getElementsByTagName('input')));
             $this->assertContains('__bTk', $names, 'and the form is signed');

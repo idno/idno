@@ -177,8 +177,8 @@ email sent 15 Mar 2026, 12:30
 </div>
 </div>
 <div class="idno-invite-actions">
-<a data-form-id="{form-1}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to late@example.test again? Its link will work for another 14 days.')) { document.getElementById('{form-1}').submit(); return false; } else { return false; } ">Send again</a>
-<a data-form-id="{form-2}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for late@example.test? Its link will stop working.')) { document.getElementById('{form-2}').submit(); return false; } else { return false; } ">Withdraw</a>
+<a data-form-id="{form-1}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to late@example.test again? Its link will work for another 14 days.')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">Send again</a>
+<a data-form-id="{form-2}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for late@example.test? Its link will stop working.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } ">Withdraw</a>
 </div>
 <div class="idno-invite-link">
 <input type="text" readonly class="idno-input invite-link-field"
@@ -202,8 +202,8 @@ Invited by Ada Admin &middot;                                             email 
 </div>
 </div>
 <div class="idno-invite-actions">
-<a data-form-id="{form-3}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to eve@example.test again? Its link will work for another 14 days.')) { document.getElementById('{form-3}').submit(); return false; } else { return false; } ">Send again</a>
-<a data-form-id="{form-4}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for eve@example.test? Its link will stop working.')) { document.getElementById('{form-4}').submit(); return false; } else { return false; } ">Withdraw</a>
+<a data-form-id="{form-3}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to eve@example.test again? Its link will work for another 14 days.')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Send again</a>
+<a data-form-id="{form-4}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for eve@example.test? Its link will stop working.')) { var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; } else { return false; } ">Withdraw</a>
 </div>
 <div class="idno-invite-link">
 <input type="text" readonly class="idno-input invite-link-field"
@@ -227,8 +227,8 @@ Invited by Ada Admin &middot;                                             email 
 </div>
 </div>
 <div class="idno-invite-actions">
-<a data-form-id="{form-5}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to boss@example.test again? Its link will work for another 14 days.')) { document.getElementById('{form-5}').submit(); return false; } else { return false; } ">Send again</a>
-<a data-form-id="{form-6}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for boss@example.test? Its link will stop working.')) { document.getElementById('{form-6}').submit(); return false; } else { return false; } ">Withdraw</a>
+<a data-form-id="{form-5}"  class="idno-btn idno-btn-sm"   href="{site}/admin/users" onclick="if (confirm('Send the invitation to boss@example.test again? Its link will work for another 14 days.')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } ">Send again</a>
+<a data-form-id="{form-6}"  class="idno-btn idno-btn-sm idno-btn-danger"   href="{site}/admin/users" onclick="if (confirm('Withdraw the invitation for boss@example.test? Its link will stop working.')) { var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; } else { return false; } ">Withdraw</a>
 </div>
 <div class="idno-invite-link">
 <input type="text" readonly class="idno-input invite-link-field"
@@ -294,7 +294,7 @@ By blocking email addresses, you prevent people using those email addresses from
 <div>blocked@example.test</div>
 <div>
 <small>
-<a data-form-id="{form-7}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { document.getElementById('{form-7}').submit(); return false; } else { return false; } ">Remove block</a>
+<a data-form-id="{form-7}"  class="idno-btn idno-btn-small"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; } else { return false; } ">Remove block</a>
 </small>
 </div>
 </div>
