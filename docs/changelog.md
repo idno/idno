@@ -12,8 +12,9 @@ November 28, 2026
 
 The last release of the 1.x line, and the first in nine months. It brings a new theme and new plugins, a long list
 of security fixes, and much more reliable federation. **Read the [upgrade notes](install/upgrade.md) before you
-upgrade**: PHP 8.3 is now required, sample web server configurations have new rules to copy in, and some settings
-given in environment variables change meaning. Authors of plugins and themes should read [the changes for plugin and
+upgrade**: PHP 8.3 is now required, sample web server configurations have new rules to copy in, and a setting
+turned off in an environment variable with a word such as `false` is now really off, which changes what a site
+does if it was running with the setting on without knowing it. Authors of plugins and themes should read [the changes for plugin and
 theme authors](developers/plugins/changes.md).
 
 ### Requirements
@@ -45,7 +46,6 @@ theme authors](developers/plugins/changes.md).
 * The webmention endpoint checks the target before it fetches anything: it must be a page or post of this site that a visitor may read, so a mention of an address that names nothing costs no request to the sender's site. A refusal is sent as JSON, and a mention is handled as a visitor's even when the request carries a member's cookie
 * ActivityPub: a site without the asynchronous event queue no longer logs, on every request, that federation is disabled. It was not: such a site accepts follows and delivers posts, inside the request of the member who published. The log now says so once for each post delivered that way, and the ActivityPub administration page explains what that costs and how to deliver in the background instead
 * The row of post kinds above a member's posts on their profile (All, Status updates, Photos...) is one consistent control in the built-in theme, lines up with the cards and wraps on a phone. On a profile, "Status updates" lists a member's replies as well as their notes
-* Settings in environment variables: an `IDNO_` or `KNOWN_` variable whose whole value is `true`, `on`, `yes`, `false`, `off`, `no`, `none` or `null`, in any letter case, now means what that word means in `config.ini`, and a password, key or token is always read as text. A site that set a switch such as `IDNO_WALLED_GARDEN` to one of the "off" words has been running with it on, and changes when it is upgraded: see the upgrade notes
 * A site at a `www.` address now also finds the per-domain configuration file named for its host without `www.` (`configuration/example.com.ini`). A file named with `www.` is still read, and is the only one read when both exist
 * Link previews are fetched by the server instead of the browser
 * Core's translations are in the gettext domain `idno`, like their template `idno.pot`. A catalogue compiled as `known.mo` is still read, so a translated site needs nothing done
@@ -78,6 +78,7 @@ theme authors](developers/plugins/changes.md).
 
 ### Fixed
 
+* A setting turned off in an environment variable being read as on: an `IDNO_` or `KNOWN_` variable set to `false`, `off`, `no`, `none` or `null`, in any letter case, counted as on, because any value but an empty one or `0` did. These words now mean what they mean in `config.ini`, and a password, key or token is always read as the text that was set. A site that set a switch this way, such as `IDNO_WALLED_GARDEN=false`, has been running with it on, and behaves differently once upgraded: see the upgrade notes
 * A status update posted from the compose form of the built-in theme being stored as a reply, because the form always sends its "Reply to a site" field. Posts already stored that way are left as they are
 * "Make admin", "Block" and "Delete" on the administrators' Users page doing nothing in the built-in theme
 * The administrators' Users page answering with an error page when an action named something that is not a member
