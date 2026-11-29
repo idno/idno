@@ -270,6 +270,36 @@ namespace Tests\Pages\Admin {
             $this->assertArrayNotHasKey('client_secret', $exported['exporttest']);
         }
 
+        // A settings row copied from 1.x can still hold server paths and proxy settings; sharing the archive's config.json must not reveal them
+        public function testExportedConfigurationHoldsNoServerPathsOrProxySettingsFromAnOldStoredRecord()
+        {
+            $store = Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $record = $store->findLatest('config');
+            $this->assertIsArray($record);
+            $stored = array_merge($record, [
+                'external_plugin_path' => '/srv/exporttest-external',
+                'directloadplugins' => ['/srv/exporttest-direct'],
+                'prerequisiteplugins' => ['ExportTestPlugin'],
+                'trusted_proxies' => ['10.9.8.7'],
+            ]);
+            $this->assertNotFalse($store->save('config', $stored));
+
+            $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'idno-export-test-' . md5(rand() . microtime(true));
+            mkdir($dir);
+            try {
+                $path = Migration::exportToFolder($dir);
+                $json = file_get_contents($path . DIRECTORY_SEPARATOR . 'config.json');
+            } finally {
+                Migration::cleanUpFolder($dir);
+                $store->save('config', $record);
+            }
+            $exported = json_decode($json, true)['config'];
+            foreach (['external_plugin_path', 'directloadplugins', 'prerequisiteplugins', 'trusted_proxies'] as $name) {
+                $this->assertArrayNotHasKey($name, $exported);
+            }
+            $this->assertStringNotContainsString('exporttest-external', $json);
+        }
+
         public function testDiagnosticsAndExportAgreeOnWhatIsSecret()
         {
             $settings = [
