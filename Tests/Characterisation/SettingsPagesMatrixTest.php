@@ -269,11 +269,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      * @var array<string, string>
      */
     public const ENVIRONMENT = [
-        'get /admin/diagnostics/ as admin' => 'the report holds the server\'s paths, the date, whether it is on HTTPS or in a git checkout, what the version fetch finds, and the whole running configuration',
-        'json /admin/diagnostics/ as admin' => 'the report holds the server\'s paths, the date, whether it is on HTTPS or in a git checkout, what the version fetch finds, and the whole running configuration',
-        'jsonp /admin/diagnostics/ as admin' => 'the report holds the server\'s paths, the date, whether it is on HTTPS or in a git checkout, what the version fetch finds, and the whole running configuration',
-        'xhr /admin/diagnostics/ as admin' => 'the report holds the server\'s paths, the date, whether it is on HTTPS or in a git checkout, what the version fetch finds, and the whole running configuration',
-        'get /admin/diagnostics/ as admin@private' => 'the report holds the server\'s paths, the date, whether it is on HTTPS or in a git checkout, what the version fetch finds, and the whole running configuration',
+        'json /admin/diagnostics/ as admin' => 'the JSON holds the PHP version installed and whether the site runs from a git checkout and over HTTPS',
+        'xhr /admin/diagnostics/ as admin' => 'the report holds the server\'s paths, the date, the PHP version and the whole running configuration',
     ];
 
     /**
@@ -303,12 +300,24 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         ],
         '* /admin/version/ as admin' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],
         '* /admin/version/ as admin@private' => [['/"installed":"[^"]*"/', '"installed":"{version}"', 'the version of the release']],
+        '{get,jsonp} /admin/diagnostics/ as admin' => [
+            ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
+            ['~<span class="idno-badge idno-badge-ok">[0-9][^ <]* installed</span>~', '<span class="idno-badge idno-badge-ok">{php} installed</span>', 'the PHP version installed'],
+            ['~\n?<div class="alert alert-warning">You appear to be running directly from a git checkout\.[^<]*</div>~', '', 'the warning of a site run from a git checkout (a release is not one)'],
+            ['~\n?<div class="alert alert-warning">Your site doesn\'t seem to be loaded over HTTPS\.[^<]*</div>~', '', 'the warning of a site that is not on HTTPS (the test sites are not)'],
+        ],
+        'get /admin/diagnostics/ as admin@private' => [
+            ['/Version: [0-9][^<\n]*/', 'Version: {release}', 'the version and the build of the release'],
+            ['~<span class="idno-badge idno-badge-ok">[0-9][^ <]* installed</span>~', '<span class="idno-badge idno-badge-ok">{php} installed</span>', 'the PHP version installed'],
+            ['~\n?<div class="alert alert-warning">You appear to be running directly from a git checkout\.[^<]*</div>~', '', 'the warning of a site run from a git checkout (a release is not one)'],
+            ['~\n?<div class="alert alert-warning">Your site doesn\'t seem to be loaded over HTTPS\.[^<]*</div>~', '', 'the warning of a site that is not on HTTPS (the test sites are not)'],
+        ],
         '* /admin/export/ as admin' => [
-            ['~(<strong>Keep it as carefully as a database backup\.</strong>.*?</p>\n).*?(</div>\n</div>\n</main>)~s', "$1{the archive: a form where this PHP has the zip extension, a notice where it has not}\n$2", 'whether this PHP has the zip extension'],
+            ['~(<strong>Keep it as carefully as a database backup\.</strong>.*?</p>\n).*?(</div>\n</div>\n</main>)~s', "$1{the archive: a form where this PHP has the zip extension, a notice where it has not}\n$2", 'what follows the warning about the archive: a form (with its token and the Create archive button) where this PHP has the zip extension, a notice where it has not'],
             ['/"zip_available": (?:true|false)/', '"zip_available": {zip}', 'whether this PHP has the zip extension'],
         ],
         '* /admin/export/ as admin@private' => [
-            ['~(<strong>Keep it as carefully as a database backup\.</strong>.*?</p>\n).*?(</div>\n</div>\n</main>)~s', "$1{the archive: a form where this PHP has the zip extension, a notice where it has not}\n$2", 'whether this PHP has the zip extension'],
+            ['~(<strong>Keep it as carefully as a database backup\.</strong>.*?</p>\n).*?(</div>\n</div>\n</main>)~s', "$1{the archive: a form where this PHP has the zip extension, a notice where it has not}\n$2", 'what follows the warning about the archive: a form (with its token and the Create archive button) where this PHP has the zip extension, a notice where it has not'],
             ['/"zip_available": (?:true|false)/', '"zip_available": {zip}', 'whether this PHP has the zip extension'],
         ],
     ];
