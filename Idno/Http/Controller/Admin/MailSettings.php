@@ -42,11 +42,11 @@ interface MailSettings
 
     /**
      * Stores the settings of the form (`MailSettingsInput::FIELDS`, the port as a number) and saves them. A `$password` that is not empty becomes the stored
-     * password; `$removePassword` empties it; with neither the stored password is as it was.
+     * password; `$removePassword` empties it; with neither the stored password is as it was. False when the settings could not be stored.
      *
      * @param array<string, string> $values
      */
-    public function save(array $values, string $password, bool $removePassword): void;
+    public function save(array $values, string $password, bool $removePassword): bool;
 
     /** Sends the test mail to the address, with the stored settings. Never throws. */
     public function sendTest(string $to): MailTestResult;

@@ -63,7 +63,7 @@ final class LegacyMailSettings implements MailSettings
         return $user ? (string) $user->email : '';
     }
 
-    public function save(array $values, string $password, bool $removePassword): void
+    public function save(array $values, string $password, bool $removePassword): bool
     {
         $config = Idno::site()->config();
         foreach ($values as $field => $value) {
@@ -74,7 +74,8 @@ final class LegacyMailSettings implements MailSettings
         } elseif ($removePassword) {
             $config->config['smtp_password'] = '';
         }
-        $config->save();
+
+        return (bool) $config->save();
     }
 
     public function sendTest(string $to): MailTestResult

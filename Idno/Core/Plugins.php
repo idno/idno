@@ -74,7 +74,7 @@ namespace Idno\Core {
         private function loadFromExternalPath(string $plugin): void
         {
             $path = \Idno\Core\Idno::site()->config()->external_plugin_path;
-            if (empty($path) || !is_string($path) || !preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+            if (empty($path) || !is_string($path) || !preg_match('/\A[a-zA-Z0-9]+\z/', $plugin)) {
                 return;
             }
             if (class_exists("IdnoPlugins\\{$plugin}\\Main")) {
@@ -312,7 +312,7 @@ namespace Idno\Core {
         public function exists($plugin)
         {
 
-            if (!preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+            if (!preg_match('/\A[a-zA-Z0-9]+\z/', $plugin)) {
                 return false;
             }
             if ((file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $plugin))

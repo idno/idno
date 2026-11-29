@@ -102,11 +102,16 @@ final class MailSettingsPages
         $password = $page->text('smtp_password');
         $remove = $page->text('smtp_password_remove');
         if (trim($password) !== '') {
-            $this->mail->save($values, $password, false);
+            $saved = $this->mail->save($values, $password, false);
         } elseif (($remove !== '' && $remove !== '0') || $values['smtp_username'] === '') {
-            $this->mail->save($values, '', true);
+            $saved = $this->mail->save($values, '', true);
         } else {
-            $this->mail->save($values, '', false);
+            $saved = $this->mail->save($values, '', false);
+        }
+        if (!$saved) {
+            $this->messages->addError($this->translation->translate('The email settings could not be saved.'));
+
+            return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/email');
         }
         $this->messages->add($this->translation->translate('The email settings were saved. Send a test email to check them.'));
 

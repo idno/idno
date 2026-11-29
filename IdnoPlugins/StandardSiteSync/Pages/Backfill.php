@@ -23,7 +23,7 @@ class Backfill extends Page
 
         // Nothing posted on a private site is written to a PDS
         if (!\Idno\Core\Idno::site()->config()->isPublicSite()) {
-            \Idno\Core\Idno::site()->session()->addErrorMessage('This site is private, so its posts are not synced to a PDS.');
+            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('This site is private, so its posts are not synced to a PDS.'));
             $this->forward($settingsUrl);
             return;
         }

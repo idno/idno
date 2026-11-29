@@ -81,6 +81,22 @@ final class MailSettingsPagesTest extends TestCase
     }
 
     /**
+     * Catches: the page saying "saved" (and sending the administrator to the test mail) when the database refused the settings.
+     */
+    public function testASaveTheDatabaseRefusesIsSaidSoAndNeverCalledSaved(): void
+    {
+        $pages = $this->pages();
+        $this->site->saveWorks = false;
+
+        $answer = $pages->save(self::posted('/admin/email/', self::valid()));
+
+        $this->assertSame(302, $answer->getStatusCode());
+        $this->assertCount(1, $this->messages->messages);
+        $this->assertSame('alert-danger', $this->messages->messages[0][1]);
+        $this->assertStringNotContainsString('#test', (string) $answer->headers->get('Location'));
+    }
+
+    /**
      * A form with a wrong value stores nothing and is drawn again at 400 with a message for the wrong field. Catches: a bad mail host saved and every mail
      * silently lost afterwards, and a refused form that loses what the administrator typed.
      */
@@ -204,9 +220,13 @@ final class MailDouble implements MailSettings
         return '';
     }
 
-    public function save(array $values, string $password, bool $removePassword): void
+    public bool $saveWorks = true;
+
+    public function save(array $values, string $password, bool $removePassword): bool
     {
         $this->saves[] = [$values, $password, $removePassword];
+
+        return $this->saveWorks;
     }
 
     public function sendTest(string $to): MailTestResult
