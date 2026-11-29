@@ -78,16 +78,43 @@ final class LegacyMembersTest extends PrivateSiteTestCase
 
         return [
             'handles' => count($page['items']),
-            'count' => $page['count'], 'per' => $page['items_per_page'], 'reserved' => array_column($page['reserved_handles'], 'handle'), 'total' => $page['reserved_total'] === \Idno\Entities\ReservedHandle::total(),
+            'count' => $page['count'], 'per' => $page['items_per_page'], 'reserved' => array_column($page['reserved_handles'], 'handle'), 'total' => $page['reserved_total'],
             'offset' => $page['reserved_offset'], 'reserved_per_page' => $page['reserved_per_page'],
             'invitations' => count($page['invitations']), 'days' => $page['invitation_days'], 'batch' => $page['invitation_batch'],
-            'mail' => $page['mail_configured'], 'current' => $members->currentMemberUuid() === \Idno\Entities\User::getByHandle('ada')->getUUID(),
+            'mail' => $page['mail_configured'],
             'all' => count($members->listing(100, 0, 0)['items']),
             'past' => count($members->listing(2, 5, 0)['items']),
         ];
         PHP);
 
-        $this->assertSame(['handles' => 2, 'count' => 3, 'per' => 2, 'reserved' => ['Gone'], 'total' => true, 'offset' => 0, 'reserved_per_page' => 25, 'invitations' => 1, 'days' => 14, 'batch' => 50, 'mail' => $out['mail'], 'current' => true, 'all' => 3, 'past' => 0], $out);
+        $this->assertSame(['handles' => 2, 'count' => 3, 'per' => 2, 'reserved' => ['Gone'], 'total' => 1, 'offset' => 0, 'reserved_per_page' => 25, 'invitations' => 1, 'days' => 14, 'batch' => 50, 'mail' => $out['mail'], 'all' => 3, 'past' => 0], $out);
+    }
+
+    /**
+     * Catches: the Newer and Older links of the kept-back usernames showing when there is only one page of them, because the total counted every entity
+     * of the site (every member, post and invitation) and not only the reserved usernames.
+     */
+    public function testTheTotalOfReservedUsernamesCountsOnlyReservedUsernames(): void
+    {
+        $this->prepare();
+        $this->addUser('bea');
+        $total = $this->act(<<<'PHP'
+        foreach (['one', 'two'] as $name) {
+            $r = new \Idno\Entities\ReservedHandle();
+            $r->handle = $name;
+            $r->display = ucfirst($name);
+            $r->save(true);
+        }
+        foreach (range(1, 30) as $n) {
+            $note = new \IdnoPlugins\Status\Status();
+            $note->body = 'note ' . $n;
+            $note->save(true);
+        }
+
+        return $members->listing(100, 0, 0)['reserved_total'];
+        PHP);
+
+        $this->assertSame(2, $total);
     }
 
     /**

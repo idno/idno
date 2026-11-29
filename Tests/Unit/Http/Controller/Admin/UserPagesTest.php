@@ -29,9 +29,20 @@ final class UserPagesTest extends TestCase
 
     private RecordingMessages $messages;
 
+    private string $acting = 'admin-uuid';
+
+    /** The administrator the firewall says is making the request. */
+    private function signedInAs(string $uuid): void
+    {
+        $this->acting = $uuid;
+    }
+
     private function pages(): UserPages
     {
         $this->members = new MembersDouble();
+        $this->acting = 'admin-uuid';
+        $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
+        $security->method('getUser')->willReturnCallback(fn () => new \Idno\Security\SessionUser($this->acting, 'ada', true));
         $this->drawer = new UsersDrawer();
         $this->messages = new RecordingMessages();
         $translation = new class implements \Idno\Templating\TemplateTranslation {
@@ -41,7 +52,7 @@ final class UserPagesTest extends TestCase
             }
         };
 
-        return new UserPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses());
+        return new UserPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses(), $security);
     }
 
     /** @param array<string, mixed> $fields */
@@ -83,7 +94,7 @@ final class UserPagesTest extends TestCase
     public function testRightsAndDeletionAreAskedAsTheSignedInAdministratorAndTheNameIsEscaped(): void
     {
         $this->members->title = '<b>Eve</b> & Co';
-        $this->members->current = 'ada-uuid';
+        $this->signedInAs('ada-uuid');
 
         $this->act(['action' => 'add_rights', 'user' => 'eve-uuid']);
         $this->act(['action' => 'remove_rights', 'user' => 'eve-uuid']);
@@ -225,6 +236,21 @@ final class UserPagesTest extends TestCase
         $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
         $this->assertSame('{"count":2,"rendered":"<div class=\"row\">x<\/div>"}', $answer->getContent());
     }
+
+    /**
+     * A member whose name is not UTF-8 shows a replacement character in the search and the answer is still JSON. Catches: one such row making the whole
+     * search a reported server error.
+     */
+    public function testAMemberNameThatIsNotUtf8DoesNotFailTheSearch(): void
+    {
+        $this->members->found = ['count' => 1, 'rendered' => "<div>Bad \xB1 name</div>"];
+        $page = new PageContext(Request::create('/search/users/', 'GET', ['query' => 'bad']), new SitePage('Idno\Pages\Search\User', settingsPage: true, defaultType: 'json'));
+
+        $answer = $this->pages->search($page);
+
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertSame("<div>Bad \u{FFFD} name</div>", json_decode((string) $answer->getContent(), true)['rendered']);
+    }
 }
 
 final class MembersDouble implements Members
@@ -233,8 +259,6 @@ final class MembersDouble implements Members
     public array $calls = [];
 
     public ?string $title = 'Fake Member';
-
-    public string $current = 'admin-uuid';
 
     public ?string $address = null;
 
@@ -250,11 +274,6 @@ final class MembersDouble implements Members
         $this->calls[] = ['listing', $limit, $offset, $reservedOffset];
 
         return ['items' => []];
-    }
-
-    public function currentMemberUuid(): string
-    {
-        return $this->current;
     }
 
     public function grantAdmin(string $uuid): ?string

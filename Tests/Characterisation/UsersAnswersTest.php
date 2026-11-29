@@ -34,7 +34,28 @@ final class UsersAnswersTest extends PermalinkSiteCase
      * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recordings are the legacy page's and are kept as they
      * were, and the scenario holds each answer to its recording but for what changed.
      */
+    private const OLDER_WHY = 'the Older link of the kept-back usernames shows only when there is more than one page of them (the legacy page counted every entity of the site, so it showed the link on a site with a few dozen posts)';
+
     private const CHANGED = [
+        'add-rights-next' => self::OLDER_WHY,
+        'add-user-mismatched-passwords-next' => self::OLDER_WHY,
+        'add-user-taken-handle-next' => self::OLDER_WHY,
+        'add-user-next' => self::OLDER_WHY,
+        'delete-member-next' => self::OLDER_WHY,
+        'block-emails-next' => self::OLDER_WHY,
+        'delete-self-next' => self::OLDER_WHY,
+        'invite-admin-confirmed-next' => self::OLDER_WHY,
+        'invite-admin-unconfirmed-next' => self::OLDER_WHY,
+        'invite-blocked-and-member-next' => self::OLDER_WHY,
+        'invite-member-next' => self::OLDER_WHY,
+        'invite-too-many-next' => self::OLDER_WHY,
+        'remove-rights-self-next' => self::OLDER_WHY,
+        'remove-rights-last-admin-next' => self::OLDER_WHY,
+        'remove-rights-next' => self::OLDER_WHY,
+        'resend-next' => self::OLDER_WHY,
+        'unblock-emails-next' => self::OLDER_WHY,
+        'withdraw-next' => self::OLDER_WHY,
+        'unknown-action-next' => self::OLDER_WHY,
         'search-admin' => self::SEARCH_WHY,
         'search-admin-xhr' => self::SEARCH_WHY,
         'search-by-email' => self::SEARCH_WHY,
@@ -170,7 +191,24 @@ final class UsersAnswersTest extends PermalinkSiteCase
     {
         $this->record($case, 'POST', '/admin/users/', [], 'admin', ['__bTk' => $this->tokenOf('admin')] + $fields);
         $this->settle();
+        if (isset(self::CHANGED[$next])) {
+            $this->assertRecordedWithoutTheOlderLink($next, $this->labelled($this->site()->request('GET', '/admin/users/', $this->asViewer('admin'))));
+
+            return;
+        }
         $this->record($next, 'GET', '/admin/users/', [], 'admin', null, fn (SiteResponse $r): SiteResponse => $this->labelled($r));
+    }
+
+    /**
+     * The page held to what the legacy page answered but for the Older link of the kept-back usernames, which the legacy page showed on a site with no
+     * more than a page of them (it counted every entity of the site).
+     */
+    private function assertRecordedWithoutTheOlderLink(string $case, SiteResponse $answer): void
+    {
+        $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
+        $without = preg_replace('~<p>\n<a href="\{site\}/admin/users\?reserved_offset=25\#reserved-handles">Older</a>\n</p>\n~', '', $recorded, -1, $removed);
+        $this->assertSame(1, $removed, $case . ': the recording holds the link the legacy page showed');
+        $this->assertSame($without, self::normalise($answer, $this->baseUrl()), $case . ': what the legacy page answered, but for the Older link');
     }
 
     /**

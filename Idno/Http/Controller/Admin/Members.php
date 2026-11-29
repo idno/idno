@@ -31,9 +31,6 @@ interface Members
      */
     public function listing(int $limit, int $offset, int $reservedOffset): array;
 
-    /** The uuid of the member who is signed in, '' for none. */
-    public function currentMemberUuid(): string;
-
     /** Gives the member administration rights. The member's name, or null when no member has the uuid. */
     public function grantAdmin(string $uuid): ?string;
 

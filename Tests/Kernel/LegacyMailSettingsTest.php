@@ -167,7 +167,12 @@ final class LegacyMailSettingsTest extends PrivateSiteTestCase
             $loud = $mail->sendTest('admin@example.net');
             $r[$name] = [$quiet->sent, $quiet->threw, $quiet->explanation, $loud->explanation];
         }
+        // (the directory made for the draw is removed, whatever the draws did)
         unlink($directory . '/templates/email/admin/emailtest.tpl.php');
+        rmdir($directory . '/templates/email/admin');
+        rmdir($directory . '/templates/email');
+        rmdir($directory . '/templates');
+        rmdir($directory);
 
         return $r;
         PHP);

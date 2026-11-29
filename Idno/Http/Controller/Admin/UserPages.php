@@ -9,6 +9,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Templating\TemplateTranslation;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -30,12 +31,16 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class UserPages
 {
+    /** The most rows the search answers with at once. */
+    private const MAX_ROWS = 100;
+
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
         private readonly TemplateTranslation $translation,
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
+        private readonly Security $security,
     )
     {
     }
@@ -65,22 +70,28 @@ final class UserPages
         if ($order !== 'asc' && $order !== 'desc') {
             return $this->refused($this->translation->translate('Invalid sort order %s', [self::shortened($order)]));
         }
+        // a page of at most 100 rows: a number above that is cut to it, and nothing, a number below one or text is a full page
         $limit = (int) $page->text('limit');
-        $limit = $limit > 0 ? $limit : 100;
+        $limit = $limit > 0 ? min($limit, self::MAX_ROWS) : self::MAX_ROWS;
 
         // (written as the page always wrote it, with no escapes of `<`, `>`, `&` and quotes: the type is JSON and `nosniff` is sent, so it is never read as markup)
-        return (new JsonResponse(
-            $this->members->search(
-                trim($page->text('query')),
-                $limit,
-                max(0, (int) $page->text('offset')),
-                $sort,
-                $order,
-                $this->field($page, 'template', 'forms/components/usersearch/user'),
-            ),
-            200,
-            ['X-Content-Type-Options' => 'nosniff'],
-        ))->setEncodingOptions(0);
+        $found = $this->members->search(
+            trim($page->text('query')),
+            $limit,
+            max(0, (int) $page->text('offset')),
+            $sort,
+            $order,
+            $this->field($page, 'template', 'forms/components/usersearch/user'),
+        );
+
+        // (the options come first: a name that is not UTF-8 shows a replacement character and never fails the answer)
+        return (new JsonResponse(null, 200, ['X-Content-Type-Options' => 'nosniff']))->setEncodingOptions(JSON_INVALID_UTF8_SUBSTITUTE)->setData($found);
+    }
+
+    /** The administrator who is signed in, as the firewall knows them (never from the request: the class asks for an administrator's browser session). */
+    private function actingMember(): string
+    {
+        return (string) $this->security->getUser()?->getUserIdentifier();
     }
 
     /** A field of the request as text, or the default when the request has none. */
@@ -140,7 +151,7 @@ final class UserPages
 
     private function removeRights(string $uuid): void
     {
-        $name = $this->members->revokeAdmin($uuid, $this->members->currentMemberUuid());
+        $name = $this->members->revokeAdmin($uuid, $this->actingMember());
         if ($name !== null) {
             $this->messages->add($this->escaped('%s was stripped of their administration rights.', [$name]));
         }
@@ -148,7 +159,7 @@ final class UserPages
 
     private function deleteMember(string $uuid): void
     {
-        $name = $this->members->delete($uuid, $this->members->currentMemberUuid());
+        $name = $this->members->delete($uuid, $this->actingMember());
         if ($name !== null) {
             $this->messages->add($this->escaped('%s was removed from your site.', [$name]));
         }

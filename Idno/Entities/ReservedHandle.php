@@ -115,7 +115,7 @@ namespace Idno\Entities {
 
         static function total(): int
         {
-            return (int) static::unrestricted(static fn () => static::countFromAll([]));
+            return (int) static::unrestricted(static fn () => static::count([]));
         }
 
         /**

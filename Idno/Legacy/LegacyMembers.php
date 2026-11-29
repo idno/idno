@@ -51,11 +51,6 @@ final class LegacyMembers implements Members
         ];
     }
 
-    public function currentMemberUuid(): string
-    {
-        return (string) Idno::site()->session()->currentUserUUID();
-    }
-
     public function grantAdmin(string $uuid): ?string
     {
         if (($user = User::getByUUID($uuid)) instanceof User) {
