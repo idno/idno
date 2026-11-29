@@ -1310,7 +1310,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
 
     /**
      * What the plugins' posts write inside a script, they write for a script: the address of an audio file (with an apostrophe in it),
-     * the id of the check-in's map, the address a bookmark form asks for a title and the one the page editor's file picker opens.
+     * the id of the check-in's map and the address a bookmark form asks for a title.
      */
     public function testThePluginPostsScriptsAndPlayersWriteTheirValuesSafely(): void
     {

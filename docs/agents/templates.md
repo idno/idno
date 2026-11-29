@@ -277,7 +277,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     the list (an old defect, kept). A `|raw` is the HTML an entity's own `draw()` or `drawEdit()` produced, or the page's body (`raw-allowlist.php`).
     On purpose different from the look they replaced (each pinned by a `TemplateEscapingTest` method): `entity/shell` links an
     in-reply-to address only if it is http(s); `content/syndication/links` escapes the identifier and links only http(s); `entity/annotations/rsvps`
-    lists an unknown answer as "Other responses" (the old one stopped);  `entity/User/profile/contact` draws only the schemes it has an icon for. The htmlentities() of the old templates (`é` as
+    lists an unknown answer as "Other responses" (the old one stopped); `entity/User/profile/contact` draws only the schemes it has an icon for. The htmlentities() of the old templates (`é` as
     `&eacute;`) is Twig's escape (`é`): the same text. `Tests/Fixtures/HostilePageController`
     (`/_test/hostile/hcard`, test environment only) serves another site's page whose h-card names itself with a script.
   - The form templates are Twig too (`templates/default/forms/**`: 28 files). Things to know when you change one.

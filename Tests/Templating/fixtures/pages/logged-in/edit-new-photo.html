@@ -165,49 +165,6 @@ type="file" name="photo[]" id="photo-{1}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="1" style="display: none;">
 <div class="image-file-input">
@@ -229,49 +186,6 @@ type="file" name="photo[]" id="photo-{2}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="2" style="display: none;">
 <div class="image-file-input">
@@ -293,49 +207,6 @@ type="file" name="photo[]" id="photo-{3}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="3" style="display: none;">
 <div class="image-file-input">
@@ -357,49 +228,6 @@ type="file" name="photo[]" id="photo-{4}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="4" style="display: none;">
 <div class="image-file-input">
@@ -421,49 +249,6 @@ type="file" name="photo[]" id="photo-{5}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="5" style="display: none;">
 <div class="image-file-input">
@@ -485,49 +270,6 @@ type="file" name="photo[]" id="photo-{6}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="6" style="display: none;">
 <div class="image-file-input">
@@ -549,49 +291,6 @@ type="file" name="photo[]" id="photo-{7}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="7" style="display: none;">
 <div class="image-file-input">
@@ -613,49 +312,6 @@ type="file" name="photo[]" id="photo-{8}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="8" style="display: none;">
 <div class="image-file-input">
@@ -677,49 +333,6 @@ type="file" name="photo[]" id="photo-{9}" accept="image/jpeg,image/png,image/gif
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <div class="idno-image-file" data-number="9" style="display: none;">
 <div class="image-file-input">
@@ -741,49 +354,6 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
 </label>
 </p>
 </div>
-<script>
-    // A preview of the picture chosen in each file field, before anything is posted. Drawn with each field and run once.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            var label = holder.querySelector('.photo-filename');
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
-    })();
-</script>
 </div>
 <p class="idno-form-help idno-upload-limits" data-upload-limits data-max-file="2097152" data-max-total="8388608" data-message-file="&quot;{name}&quot; is {size}, and this site accepts files of up to 2 MB. Please choose a smaller file." data-message-total="Together these files are {size}, and this site accepts 8 MB at once. Please choose smaller files, or fewer of them." data-message-required="A photo post needs a photo. Choose one before you publish.">JPEG, PNG, GIF, WebP, AVIF or SVG. Up to 2 MB per file, 8 MB in all.</p>
 <p class="idno-form-error" data-upload-error role="alert" hidden></p>
@@ -878,6 +448,56 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
                 say(form, '');
             }
         }, true);
+    })();
+</script>
+<script>
+    // A preview of the picture chosen in each picture field of the page (forms/input/image-file), before anything is posted.
+    (function () {
+        if (window.idnoImagePreview) {
+            return;
+        }
+        window.idnoImagePreview = true;
+
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file') {
+                return;
+            }
+            var holder = input.closest('.image-file-input');
+            var preview = holder ? holder.querySelector('img.preview') : null;
+            if (!preview) {
+                return;
+            }
+            var label = holder.querySelector('.photo-filename');
+            if (label && !label.hasAttribute('data-firsttext')) {
+                label.setAttribute('data-firsttext', label.textContent);
+            }
+            // The picture chosen before is let go of
+            if (preview.dataset.objectUrl) {
+                URL.revokeObjectURL(preview.dataset.objectUrl);
+                delete preview.dataset.objectUrl;
+            }
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            preview.alt = '';
+            var file = input.files && input.files[0];
+            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
+            if (!file || file.type.indexOf('image/') !== 0) {
+                // a field that holds no picture now says what it said before one was chosen
+                if (label && !file) {
+                    label.textContent = label.getAttribute('data-firsttext');
+                }
+                return;
+            }
+            var url = URL.createObjectURL(file);
+            preview.dataset.objectUrl = url;
+            preview.src = url;
+            preview.alt = file.name;
+            preview.hidden = false;
+            if (label && label.getAttribute('data-nexttext')) {
+                label.textContent = label.getAttribute('data-nexttext');
+            }
+        });
     })();
 </script>
 </div>

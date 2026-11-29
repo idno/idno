@@ -1699,7 +1699,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     }
 
     /**
-     * What a post's text embeds, a share page and the file picker.
+     * What a post's text embeds and a share page.
      */
     private function drawEmbedAndFileCases(): void
     {

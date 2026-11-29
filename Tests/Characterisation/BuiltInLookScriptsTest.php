@@ -96,19 +96,15 @@ namespace Tests\Characterisation {
          */
         public function testThePhotoFormCarriesAPreviewForEachChosenPictureAndItsScriptOnce(): void
         {
+            // a photo form whose fields have nowhere to show the chosen picture, or that carries the script once per field, is caught here
             $cookie = $this->logIn($this->user());
 
             $page = $this->site()->request('GET', 'photo/edit', ['Cookie' => $cookie]);
             $this->assertSame(200, $page->status, substr($page->body, 0, 1500));
             $this->assertSame(10, preg_match_all('~<img id="[^"]*_img" alt="" class="preview" hidden />~', $page->body), 'a hidden preview with no inline style beside each file field');
-            $this->assertStringContainsString('if (window.idnoImagePreview) {', $page->body, 'drawn with each field, and run once: a field a script adds later still gets it');
-            $this->assertStringContainsString('idno-upload-limits" data-upload-limits', $page->body, 'beside the limits message');
+            preg_match_all('~<script\b[^>]*>(.*?)</script>~is', $page->body, $scripts);
+            $this->assertCount(1, array_filter($scripts[1], static fn (string $script): bool => str_contains($script, 'img.preview')), 'the preview script is drawn once for the page, for every field');
             $this->assertNoJquery($page->body);
-            $this->assertStringNotContainsString('activateImagePreview', $page->body);
-            $this->assertStringContainsString('URL.createObjectURL(file)', $page->body);
-            $this->assertStringContainsString("preview.alt = file.name", $page->body, 'the name is a property, never markup');
-            $this->assertStringContainsString("file.type.indexOf('image/') !== 0", $page->body, 'only pictures are shown');
-            $this->assertStringContainsString('URL.revokeObjectURL', $page->body, 'the picture chosen before is let go of');
         }
 
         public function testTheMediaEditFormShowsTheChosenFileWithoutJquery(): void

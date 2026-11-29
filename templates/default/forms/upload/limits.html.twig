@@ -4,6 +4,7 @@
    kinds:    the kinds of file accepted, as a list of names (default: the kinds of picture the site shows)
    several:  true when the form takes more than one file
    required: when not empty, the form must carry a file, and this is said when it does not
+   preview:  true when the form has picture fields (forms/input/image-file): the script that shows the chosen picture is drawn here, once
 #}
 {% set limits = upload_limits(several ?? false) %}
 {% set names = kinds ?? limits.image_kinds %}
@@ -105,4 +106,56 @@
         }, true);
     })();
 </script>
-{% do forget_variables(['kinds', 'several', 'required']) %}
+{% if preview ?? false %}
+<script>
+    // A preview of the picture chosen in each picture field of the page (forms/input/image-file), before anything is posted.
+    (function () {
+        if (window.idnoImagePreview) {
+            return;
+        }
+        window.idnoImagePreview = true;
+
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file') {
+                return;
+            }
+            var holder = input.closest('.image-file-input');
+            var preview = holder ? holder.querySelector('img.preview') : null;
+            if (!preview) {
+                return;
+            }
+            var label = holder.querySelector('.photo-filename');
+            if (label && !label.hasAttribute('data-firsttext')) {
+                label.setAttribute('data-firsttext', label.textContent);
+            }
+            // The picture chosen before is let go of
+            if (preview.dataset.objectUrl) {
+                URL.revokeObjectURL(preview.dataset.objectUrl);
+                delete preview.dataset.objectUrl;
+            }
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            preview.alt = '';
+            var file = input.files && input.files[0];
+            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
+            if (!file || file.type.indexOf('image/') !== 0) {
+                // a field that holds no picture now says what it said before one was chosen
+                if (label && !file) {
+                    label.textContent = label.getAttribute('data-firsttext');
+                }
+                return;
+            }
+            var url = URL.createObjectURL(file);
+            preview.dataset.objectUrl = url;
+            preview.src = url;
+            preview.alt = file.name;
+            preview.hidden = false;
+            if (label && label.getAttribute('data-nexttext')) {
+                label.textContent = label.getAttribute('data-nexttext');
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% do forget_variables(['kinds', 'several', 'required', 'preview']) %}
