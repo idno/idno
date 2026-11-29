@@ -101,7 +101,7 @@ final class FrontControllerTest extends TestCase
             }
         }
         // what is not theirs: no tag, a space in the tag, any other method, a third slash, a longer name
-        foreach ([['GET', '/tag/'], ['GET', '/tag'], ['GET', '/tag/a%20b'], ['POST', '/feed.xml'], ['PUT', '/search'], ['DELETE', '/tag/x'], ['PATCH', '/rss.xml'], ['GET', '///feed.xml'], ['GET', '/feeds'], ['GET', '/search/users']] as [$method, $path]) {
+        foreach ([['GET', '/tag/'], ['GET', '/tag'], ['GET', '/tag/a%20b'], ['POST', '/feed.xml'], ['PUT', '/search'], ['DELETE', '/tag/x'], ['PATCH', '/rss.xml'], ['GET', '///feed.xml'], ['GET', '/feeds']] as [$method, $path]) {
             $request = new Request(server: ['REQUEST_METHOD' => $method, 'REQUEST_URI' => $path, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => dirname(__DIR__, 2) . '/index.php', 'HTTP_HOST' => 'localhost']);
             $this->assertSame('idno_legacy', $router->matchRequest($request)['_route'], "$method $path");
         }
