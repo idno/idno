@@ -37,8 +37,8 @@ namespace Idno\Core {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', '\Idno\Pages\Admin\Email');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', '\Idno\Pages\Admin\EmailTest');
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', \Idno\Legacy\ControllerRoute::class);
+            \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/about/?', \Idno\Legacy\ControllerRoute::class);
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', '\Idno\Pages\Admin\Users');
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', '\Idno\Pages\Admin\Export');

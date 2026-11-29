@@ -204,7 +204,7 @@ final class MailFlowsTest extends CharacterisationTestCase
 
     public function testTheAdminTestMail(): void
     {
-        // As Idno\Pages\Admin\EmailTest::postContent() builds it.
+        // As Idno\Legacy\LegacyMailSettings::sendTest() builds it.
         $message = new \Idno\Core\Email();
         $message->addTo('admin@example.net');
         $message->setBodyFromTemplate('admin/emailtest');

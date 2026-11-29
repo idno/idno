@@ -15,7 +15,6 @@ namespace Tests\Core {
         public static function pages()
         {
             return [
-                ['Idno/Pages/Admin/EmailTest.php'],
                 ['IdnoPlugins/StandardSiteSync/Pages/UserSettings.php'],
                 ['IdnoPlugins/StandardSiteSync/Pages/Backfill.php'],
                 ['IdnoPlugins/StandardSiteSync/Pages/OAuthCallback.php'],

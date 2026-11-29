@@ -325,7 +325,7 @@ final class SmtpWireTest extends IdnoTestCase
         }
         $expected["You've been invited to join Parity Site"] = ['invitee@example.org', 'code='];
 
-        // The admin's test mail (Idno\Pages\Admin\EmailTest).
+        // The admin's test mail (Idno\Legacy\LegacyMailSettings::sendTest()).
         $message = new Email();
         $message->addTo('admin@example.net');
         $message->setBodyFromTemplate('admin/emailtest');
