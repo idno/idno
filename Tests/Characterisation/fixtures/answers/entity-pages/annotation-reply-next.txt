@@ -73,16 +73,16 @@ liked this post
 </span>
 <br>
 <span class="idno-entry-meta">
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like-xhr}" rel="nofollow">Apr 2, 2026</a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">Apr 2, 2026</a>
 on
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like-xhr}" rel="nofollow">127.0.0.1</a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">127.0.0.1</a>
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like-xhr}},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
+<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
-<div class="idno-annotation h-cite" id="annotation-{annotation-1:annotation-reply}">
+<div class="idno-annotation h-cite" id="annotation-a8446fa1484696514f77dbb79ff4ba8f">
 <a href="{site}/profile/carol" class="u-url">
 <img class="idno-annotation-avatar u-photo"
                  src="{site}/gfx/users/default-02.png"
@@ -94,7 +94,7 @@ on
 Carol Member
 </a>
 <span class="idno-entry-meta">
-<a href="#annotation-{annotation-1:annotation-reply}" rel="nofollow" class="u-url">
+<a href="#annotation-a8446fa1484696514f77dbb79ff4ba8f" rel="nofollow" class="u-url">
 <time class="dt-published" datetime="2026-04-02T12:00:00+00:00">
 Apr 2, 2026
 </time>
@@ -106,7 +106,7 @@ Apr 2, 2026
 </div>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-4}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-reply}},," onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; ">Delete</a>
+<a data-form-id="{form-4}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/a8446fa1484696514f77dbb79ff4ba8f},," onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div>

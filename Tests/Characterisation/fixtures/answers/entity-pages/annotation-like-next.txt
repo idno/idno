@@ -73,13 +73,13 @@ liked this post
 </span>
 <br>
 <span class="idno-entry-meta">
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}" rel="nofollow">Apr 2, 2026</a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">Apr 2, 2026</a>
 on
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}" rel="nofollow">127.0.0.1</a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">127.0.0.1</a>
 </span>
 </div>
 <span class="idno-annotation-delete">
-<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{annotation-1:annotation-like}},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
+<a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div>
