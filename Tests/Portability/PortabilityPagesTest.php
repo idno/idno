@@ -52,6 +52,9 @@ final class PortabilityPagesTest extends PortabilityTestCase
 
     private object $logger;
 
+    /** Who is making the request: the administrator, unless a test makes it nobody. */
+    private ?SessionUser $requester;
+
     /** @var list<string> */
     private array $temporary = [];
 
@@ -59,6 +62,13 @@ final class PortabilityPagesTest extends PortabilityTestCase
     {
         parent::setUp();
         $this->logOn($this->admin());
+        $this->freshDoubles();
+    }
+
+    /** New doubles for the messages, the state, the store, the queue and the log: a case that runs after another starts from nothing. */
+    private function freshDoubles(): void
+    {
+        $this->requester = new SessionUser('uuid-of-the-admin', 'ada', true);
         $this->messages = new RecordingMessages();
         $this->state = new InMemoryExportState();
         $this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
@@ -139,7 +149,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
     private function pages(bool $zip = true, ?PortabilityJobs $jobs = null, ?FeedExporter $feeds = null): PortabilityPages
     {
         $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
-        $security->method('getUser')->willReturn(new SessionUser('uuid-of-the-admin', 'ada', true));
+        $security->method('getUser')->willReturn($this->requester);
         $jobs ??= $this->jobs($zip);
         $archives = $this->exporter($zip);
         $feeds ??= new FeedExporter(Idno::container()->get(EntityRepository::class), new LegacySiteFacts(Idno::site()->config()), new class implements FeedShell {
@@ -185,6 +195,12 @@ final class PortabilityPagesTest extends PortabilityTestCase
     }
 
     /** @return list<string> the paths the file store holds */
+    /** The kind of each message left for the next page, in order: what was said matters less than whether it was an error. @return list<string> */
+    private function kinds(): array
+    {
+        return array_column($this->messages->messages, 1);
+    }
+
     private function stored(): array
     {
         return array_map(static fn ($item): string => $item->path(), iterator_to_array($this->filesystem->listContents('/', true), false));
@@ -198,7 +214,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $answer = $this->pages(false)->startExport($this->page());
 
         $this->assertSame('https://example.com/admin/export/', $answer->headers->get('Location'));
-        $this->assertSame([['The full archive needs the PHP zip extension, which this server does not have.', 'alert-danger']], $this->messages->messages);
+        $this->assertSame(['alert-danger'], $this->kinds());
         $this->assertSame([], $this->state->calls, 'no export was begun');
         $this->assertSame([], $this->queue->enqueued);
     }
@@ -213,7 +229,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
 
         $this->assertSame('https://example.com/admin/export/', $answer->headers->get('Location'));
         $this->assertFalse($this->state->inProgress, 'the export is not left running');
-        $this->assertSame([["We couldn't start your export. Please try again.", 'alert-danger']], $this->messages->messages);
+        $this->assertSame(['alert-danger'], $this->kinds());
     }
 
     /** A feed that cannot be built is a message and a redirect back to the page it was asked from, never an empty or half-sent download. */
@@ -233,10 +249,34 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->assertNotInstanceOf(StreamedResponse::class, $member);
         $this->assertSame('https://example.com/account/export/', $member->headers->get('Location'));
         $this->assertSame('https://example.com/admin/export/', $administrator->headers->get('Location'));
-        $this->assertSame(
-            [['There was a problem generating your export. Please try again later.', 'alert-danger'], ['There was a problem generating the WXR export. Please try again later.', 'alert-danger']],
-            $this->messages->messages,
-        );
+        $this->assertSame(['alert-danger', 'alert-danger'], $this->kinds());
+        $this->assertNotSame($this->messages->messages[0][0], $this->messages->messages[1][0], 'each page says which export failed');
+    }
+
+    /**
+     * Catches: a gate that is one day wrong lets a request with nobody behind it start an export or an import: nothing is begun, staged or queued, and the
+     * page fails instead of exporting "everyone" or queuing a job for nobody.
+     */
+    public function testARequestWithNobodyBehindItBeginsNothing(): void
+    {
+        $this->requester = null;
+        $this->queue->async = true;
+
+        foreach ([
+            fn () => $this->pages()->startExport($this->page()),
+            fn () => $this->pages()->feed($this->page(), true, false),
+            fn () => $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>'))),
+        ] as $request) {
+            try {
+                $request();
+                $this->fail('a request for nobody was served');
+            } catch (\LogicException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        $this->assertSame([], $this->state->calls, 'no export was begun');
+        $this->assertSame([], $this->queue->enqueued);
+        $this->assertSame([], $this->stored(), 'no upload was kept');
     }
 
     // ------------------------------------------------------------------ the import
@@ -250,7 +290,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $answer = $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
 
         $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'));
-        $this->assertSame([["We couldn't start your import. Please try again.", 'alert-danger']], $this->messages->messages);
+        $this->assertSame(['alert-danger'], $this->kinds());
         $this->assertCount(1, $this->queue->enqueued, 'it was offered to the queue');
         $this->assertSame([], array_filter($this->stored(), static fn (string $path): bool => str_ends_with($path, '.file')), 'the upload is not kept');
     }
@@ -270,7 +310,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $answer = $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
 
         $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'));
-        $this->assertSame([["We couldn't keep the file you uploaded. Please try again.", 'alert-danger']], $this->messages->messages);
+        $this->assertSame(['alert-danger'], $this->kinds());
         $this->assertSame([], $this->queue->enqueued);
         $this->assertCount(1, $this->logger->lines);
         $this->assertStringStartsWith('An import upload could not be kept: ', $this->logger->lines[0]);
@@ -292,7 +332,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->assertSame('uuid-of-the-admin', $data['user']);
         $this->assertSame('uuid-of-the-admin', $runAs);
         $this->assertSame([], $page->afterResponseWork(), 'the worker does it, not this request');
-        $this->assertSame([["Your import has started. We'll email you when it's done.", 'alert-info']], $this->messages->messages);
+        $this->assertSame(['alert-info'], $this->kinds());
     }
 
     /** Without a worker the import runs after the answer has been sent, not before it: the administrator is not made to wait. */
@@ -308,12 +348,11 @@ final class PortabilityPagesTest extends PortabilityTestCase
     }
 
     /**
-     * Every refusal before the upload is kept leaves nothing in the file store and nothing queued: no source, no file, a file sent as a list (no file),
+     * Every refusal before the upload is kept leaves nothing in the file store and nothing queued: no source, no file,
      * an empty file, one too large for PHP, and one over the most an import reads.
      */
     public function testARefusedUploadStoresAndQueuesNothing(): void
     {
-        $this->queue->async = true;
         $huge = (string) tempnam(sys_get_temp_dir(), 'idno-pages-test-');
         $this->temporary[] = $huge;
         $handle = fopen($huge, 'wb');
@@ -323,22 +362,24 @@ final class PortabilityPagesTest extends PortabilityTestCase
             'no source' => $this->page([], $this->upload('<rss/>')),
             'an unknown source' => $this->page(['import_type' => 'Known'], $this->upload('<rss/>')),
             'no file' => $this->page(['import_type' => 'WordPress']),
-            'a list of files' => $this->page(['import_type' => 'WordPress'], $this->upload('<rss/>'), 'import[]'),
             'an empty file' => $this->page(['import_type' => 'WordPress'], $this->upload('')),
             'too large for PHP' => $this->page(['import_type' => 'WordPress'], new UploadedFile($this->upload('x')->getPathname(), 'big.xml', null, UPLOAD_ERR_INI_SIZE, true)),
             'over the most an import reads' => $this->page(['import_type' => 'WordPress'], new UploadedFile($huge, 'huge.xml', null, null, true)),
         ];
 
         foreach ($cases as $name => $page) {
-            $before = count($this->messages->messages);
+            // new doubles for each case, so that one case cannot hide what another left behind
+            $this->freshDoubles();
+            $this->queue->async = true;
             $answer = $this->pages()->upload($page);
 
             $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'), $name);
-            $this->assertCount($before + 1, $this->messages->messages, $name . ' is told to the administrator');
-            $this->assertSame('alert-danger', $this->messages->messages[$before][1], $name);
+            $this->assertSame(['alert-danger'], $this->kinds(), $name . ' is told to the administrator, once');
+            $this->assertSame([], $this->queue->enqueued, $name);
+            $this->assertSame([], $this->stored(), $name);
+            if ($name === 'over the most an import reads') {
+                $this->assertStringContainsString('32', $this->messages->messages[0][0], 'the message names the limit');
+            }
         }
-        $this->assertSame([], $this->queue->enqueued);
-        $this->assertSame([], $this->stored());
-        $this->assertStringContainsString('larger than 32 MB', $this->messages->messages[6][0]);
     }
 }

@@ -116,14 +116,15 @@ final class PortabilityPages
             return $this->renderer->redirect($page, $back);
         }
 
+        // (asked first: nothing is begun for nobody)
+        $user = $this->requester();
+
         // One export at a time
         if (!$jobs->beginExport()) {
             $this->messages->addError($this->translation->translate('An export is already being made. Please wait for it to finish: we will email you.'));
 
             return $this->renderer->redirect($page, $back);
         }
-
-        $user = (string) $this->security->getUser()?->getUserIdentifier();
 
         if ($this->queue->isAsynchronous()) {
             if (!$this->queue->enqueue(PortabilityJobs::EXPORT_EVENT, ['user' => $user], $user)) {
@@ -152,7 +153,7 @@ final class PortabilityPages
 
         $everything = $page->text('allposts');
         $hidePrivate = $everything === '' || $everything === '0';
-        $uuid = $ofTheRequester ? (string) $this->security->getUser()?->getUserIdentifier() : null;
+        $uuid = $ofTheRequester ? $this->requester() : null;
         $stream = ($this->feeds)()->stream($hidePrivate, $uuid, $wxr);
 
         if (!is_resource($stream)) {
@@ -217,6 +218,9 @@ final class PortabilityPages
             return $refuse($this->translation->translate('That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another.', [WordPressImporter::MAX_BYTES / 1048576]));
         }
 
+        // (asked before anything is kept: nothing is staged for nobody)
+        $user = $this->requester();
+
         // The upload waits in the file store (where only administrators can fetch it) until the import has run.
         $jobs = ($this->jobs)();
         try {
@@ -226,8 +230,6 @@ final class PortabilityPages
 
             return $refuse($this->translation->translate("We couldn't keep the file you uploaded. Please try again."));
         }
-
-        $user = (string) $this->security->getUser()?->getUserIdentifier();
 
         // With the asynchronous queue the worker does the import; without it, it is done after this answer.
         if ($this->queue->isAsynchronous()) {
@@ -251,5 +253,19 @@ final class PortabilityPages
         $this->messages->addError($message);
 
         return $this->renderer->redirect($page, $back);
+    }
+
+    /**
+     * The uuid of the member whose request this is. The controller's gate makes a request with nobody unreachable; the check keeps a future mistake in the gate
+     * from exporting "everyone" or queuing a job for nobody.
+     */
+    private function requester(): string
+    {
+        $uuid = (string) $this->security->getUser()?->getUserIdentifier();
+        if ($uuid === '') {
+            throw new \LogicException('An export or an import is only made for a signed-in member.');
+        }
+
+        return $uuid;
     }
 }
