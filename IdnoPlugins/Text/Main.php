@@ -7,10 +7,11 @@ namespace IdnoPlugins\Text {
 
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/edit/?', '\IdnoPlugins\Text\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/edit/:id/?', '\IdnoPlugins\Text\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/delete/:id/?', '\IdnoPlugins\Text\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/:id/.*', '\Idno\Pages\Entity\View');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/entry/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/entry/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/entry/delete/:id/?', ContentType::class);
+            $routes->addRoute('/entry/:id/.*', '\Idno\Pages\Entity\View');
         }
 
         function registerTranslations()

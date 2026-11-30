@@ -102,11 +102,12 @@ namespace IdnoPlugins\Text {
                 $new = false;
             }
             $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
+            // The words typed are in the post even when it cannot be saved (an article with no body), so the form drawn again shows them
+            $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
+            $this->short_description = \Idno\Core\Idno::site()->currentPage()->getInput('subtitle');
             if (!empty($body)) {
 
                 $this->body  = $body;
-                $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-                $this->short_description = \Idno\Core\Idno::site()->currentPage()->getInput('subtitle');
 
                 $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
                 if (is_array($inreplyto)) {

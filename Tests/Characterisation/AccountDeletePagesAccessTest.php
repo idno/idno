@@ -33,8 +33,8 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
 
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
 
-    /** The delete pages that take any entity's id. */
-    private const ROUTES = ['/delete/', '/status/delete/', '/entry/delete/', '/staticpages/delete/'];
+    /** The delete pages that take an id: the site's own, a content type's (which take posts of the type) and the static pages'. */
+    private const ROUTES = ['/delete/', '/status/delete/', '/entry/delete/', '/photo/delete/', '/media/delete/', '/staticpages/delete/'];
 
     private function stored(string $id): bool
     {
@@ -95,10 +95,6 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         $answer = $this->site()->request('POST', '/status/delete/' . $bob . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
         $this->assertSame(404, $answer->status);
         $this->assertTrue($this->stored($bob), 'not by the status update\'s delete');
-
-        $answer = $this->site()->request('POST', '/entry/delete/' . $bob . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
-        $this->assertLessThan(400, $answer->status);
-        $this->assertFalse($this->stored($bob), 'by a content type\'s own delete page, from a script');
     }
 
     public function testAPostThatIsNotThereIsAnsweredWithNoErrorAndNothingMailed(): void

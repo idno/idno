@@ -368,7 +368,7 @@ A delete page of your own ends with `$this->forwardAfterDelete($object)` instead
 
 ## The site's own form and delete for a content type
 
-The status update's form and delete (`/status/edit/`, `/status/edit/<id>`, `/status/delete/<id>`, and the same under `/reply/`) are served by one page of the site, `ContentController`, which serves any content type that asks for it. `IdnoPlugins\Status\Pages\Edit` and `IdnoPlugins\Status\Pages\Delete` are deleted: a plugin that extends them stops the site booting until it is disabled.
+The form and delete of status updates (`/status/edit/`, `/status/edit/<id>`, `/status/delete/<id>`, and the same under `/reply/`), articles (`/entry/`), photos (`/photo/`) and audio or video posts (`/media/`) are served by one page of the site, `ContentController`, which serves any content type that asks for it. `IdnoPlugins\Status\Pages\Edit` and `Delete`, and the same classes of the Text, Photo and Media plugins, are deleted: a plugin that extends them stops the site booting until it is disabled.
 
 A content type of yours keeps whatever page it registers for its addresses. To use the site's form and delete instead, register the addresses with `addContentEditRoute()` and `addContentDeleteRoute()` in your plugin's `registerPages()`:
 

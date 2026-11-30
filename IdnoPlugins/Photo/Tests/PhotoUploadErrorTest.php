@@ -58,13 +58,16 @@ final class PhotoUploadErrorTest extends PrivateSiteTestCase
     // A photo over the server's limit used to be published as a post with no photo and no message
     public function testAPhotoOverTheLimitStoresNothingAndSaysTheLimit(): void
     {
-        $response = $this->postFiles($this->cookie, 'photo/edit', ['title' => 'Too big'], ['photo[]' => $this->bigFile()]);
+        $response = $this->postFiles($this->cookie, 'photo/edit', ['title' => 'Too big', 'body' => 'A caption I typed'], ['photo[]' => $this->bigFile()]);
 
-        $this->assertSame(302, $response->status, $this->serverLog());
+        // the form is drawn again where it was posted, with what was typed, the reason and the limit (the member does not retype the post)
+        $this->assertSame(400, $response->status, $this->serverLog());
         $this->assertSame(0, $this->photoPosts(), 'no post was made');
-        $page = $this->followRedirect($this->cookie, $response);
-        $this->assertStringContainsString('idno-message', $page->body, 'the member is told why');
-        $this->assertStringContainsString('1 KB', $page->body, 'and what the limit is');
+        $this->assertSame(0, $this->storedFiles(), 'no file was left behind');
+        $this->assertStringContainsString('idno-message', $response->body, 'the member is told why');
+        $this->assertStringContainsString('1 KB', $response->body, 'and what the limit is');
+        $this->assertStringContainsString('value="Too big"', $response->body, 'and what was typed is still in the form');
+        $this->assertStringContainsString('A caption I typed', $response->body, 'the words of the caption too');
     }
 
     // A new photo post with no photo chosen (the form sends empty slots) used to be published without one
@@ -72,9 +75,10 @@ final class PhotoUploadErrorTest extends PrivateSiteTestCase
     {
         $response = $this->postFiles($this->cookie, 'photo/edit', ['title' => 'No photo'], ['photo[]' => ['name' => '', 'type' => 'application/octet-stream', 'content' => '']]);
 
-        $this->assertSame(302, $response->status, $this->serverLog());
+        $this->assertSame(400, $response->status, $this->serverLog());
         $this->assertSame(0, $this->photoPosts());
-        $this->assertStringContainsString('idno-message', $this->followRedirect($this->cookie, $response)->body);
+        $this->assertStringContainsString('idno-message', $response->body);
+        $this->assertStringContainsString('value="No photo"', $response->body);
     }
 
     // One refused file among good ones must not leave the good ones stored (a stray file, or a post with some of its photos)
@@ -82,7 +86,7 @@ final class PhotoUploadErrorTest extends PrivateSiteTestCase
     {
         $response = $this->postFiles($this->cookie, 'photo/edit', ['title' => 'Two photos'], [['field' => 'photo[]', 'name' => 'a.png', 'type' => 'image/png', 'content' => self::png()], ['field' => 'photo[]'] + $this->bigFile()]);
 
-        $this->assertSame(302, $response->status, $this->serverLog());
+        $this->assertSame(400, $response->status, $this->serverLog());
         $this->assertSame(0, $this->photoPosts());
         $this->assertSame(0, $this->storedFiles(), 'the good photo was not stored either');
     }

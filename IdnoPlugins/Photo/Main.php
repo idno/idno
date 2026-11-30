@@ -17,9 +17,10 @@ namespace IdnoPlugins\Photo {
 
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/photo/edit/?', '\IdnoPlugins\Photo\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/photo/edit/:id/?', '\IdnoPlugins\Photo\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/photo/delete/:id/?', '\IdnoPlugins\Photo\Pages\Delete');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/photo/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/photo/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/photo/delete/:id/?', ContentType::class);
         }
 
         /**

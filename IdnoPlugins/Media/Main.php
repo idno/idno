@@ -17,9 +17,10 @@ namespace IdnoPlugins\Media {
 
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/edit/?', '\IdnoPlugins\Media\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/edit/:id/?', '\IdnoPlugins\Media\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/delete/:id/?', '\IdnoPlugins\Media\Pages\Delete');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/media/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/media/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/media/delete/:id/?', ContentType::class);
         }
 
         /**

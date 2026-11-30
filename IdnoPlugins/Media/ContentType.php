@@ -10,6 +10,15 @@ namespace IdnoPlugins\Media {
         public $entity_class = 'IdnoPlugins\\Media\\Media';
         public $indieWebContentType = array('media','audio','video');
 
+        function formTitle(\Idno\Common\Entity $entity)
+        {
+            if (empty($entity->_id)) {
+                return \Idno\Core\Idno::site()->language()->_('Upload audio');
+            }
+
+            return \Idno\Core\Idno::site()->language()->_('Edit audio details');
+        }
+
     }
 
 }

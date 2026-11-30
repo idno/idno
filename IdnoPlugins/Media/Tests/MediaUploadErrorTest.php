@@ -35,11 +35,19 @@ final class MediaUploadErrorTest extends PrivateSiteTestCase
 
     public function testARefusedFileIsReportedNotDropped(): void
     {
-        $response = $this->postFiles($this->cookie, 'media/edit', ['title' => 'Too big'], ['media' => $this->bigFile()]);
+        $response = $this->postFiles($this->cookie, 'media/edit', ['title' => 'Too big', 'body' => 'Words I typed'], ['media' => $this->bigFile()]);
 
-        $this->assertSame(302, $response->status, $this->serverLog());
+        // the form is drawn again with what was typed and the reason
+        $this->assertSame(400, $response->status, $this->serverLog());
         $this->assertSame(0, (int) $this->runInSite('return count(\IdnoPlugins\Media\Media::get([], [], 50) ?: []);'), 'no post was made');
-        $this->assertStringContainsString('idno-message', $this->followRedirect($this->cookie, $response)->body, 'the member is told why');
+        $this->assertStringContainsString('idno-message', $response->body, 'the member is told why');
+        $this->assertStringContainsString('value="Too big"', $response->body, 'and what was typed is still in the form');
+        $this->assertStringContainsString('Words I typed', $response->body, 'the words too');
+        $files = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->uploadDirectory(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $files += str_ends_with($file->getFilename(), '.file') ? 1 : 0;
+        }
+        $this->assertSame(0, $files, 'no file was left behind, so sending the form again does not leave two');
     }
 
     public function testAReplacementFileThatWasRefusedChangesNothing(): void
@@ -48,8 +56,8 @@ final class MediaUploadErrorTest extends PrivateSiteTestCase
 
         $response = $this->postFiles($this->cookie, 'media/edit/' . $id, ['title' => 'Renamed'], ['media' => $this->bigFile()]);
 
-        $this->assertSame(302, $response->status, $this->serverLog());
+        $this->assertSame(400, $response->status, $this->serverLog());
         $this->assertSame('Earlier recording', $this->runInSite('return \IdnoPlugins\Media\Media::getByID(' . $this->literal($id) . ')->title;'), 'the other changes were not saved');
-        $this->assertStringContainsString('idno-message', $this->followRedirect($this->cookie, $response)->body);
+        $this->assertStringContainsString('idno-message', $response->body);
     }
 }

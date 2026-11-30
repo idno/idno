@@ -271,7 +271,6 @@ namespace Tests\Pages {
                 '/'                              => 'Idno\Pages\Homepage',
                 '/profile/testuser'              => 'Idno\Pages\User\View',
                 '/view/abc123'                   => 'Idno\Pages\Entity\View',
-                '/entry/edit/abc123'             => 'IdnoPlugins\Text\Pages\Edit',
                 "/$year/café-notes"              => 'Idno\Pages\Entity\View',
                 "/$year/caf%C3%A9-notes/"        => 'Idno\Pages\Entity\View',
             ];
@@ -282,6 +281,7 @@ namespace Tests\Pages {
                 "/view/abc123/annotations/abc"                => 'Idno\Legacy\Placeholder\AnnotationView',
                 "/$year/café-notes/annotations/abc123/delete" => 'Idno\Legacy\Placeholder\AnnotationDelete',
                 "/$year/café-notes/annotation/delete"         => 'Idno\Legacy\Placeholder\AnnotationDelete',
+                '/entry/edit/abc123'                          => 'Idno\Legacy\Placeholder\ContentEdit',
                 '/s/abc123'                                   => 'Idno\Legacy\ControllerRoute',
                 '/session/login'                              => 'Idno\Legacy\ControllerRoute',
                 '/admin/'                                     => 'Idno\Legacy\ControllerRoute',
