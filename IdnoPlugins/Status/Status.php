@@ -84,14 +84,18 @@ namespace IdnoPlugins\Status {
                 }
             }
 
+            // What the member chose and typed is in the post even when it cannot be saved (no words), so the form drawn again shows it
+            $this->tags = $tags;
+            $this->setAccess($access);
+            if (!empty($inreplyto)) {
+                $this->inreplyto = $inreplyto;
+            }
+
             if (!empty($body) || ('0' === $body)) {
                 $this->body      = $body;
-                $this->tags      = $tags;
 
                 // TODO fetch syndicated reply targets asynchronously (or maybe on-demand, when syndicating?)
                 if (!empty($inreplyto)) {
-
-                    $this->inreplyto = $inreplyto;
 
                     if (is_array($inreplyto)) {
                         foreach ($inreplyto as $inreplytourl) {
@@ -103,7 +107,6 @@ namespace IdnoPlugins\Status {
                         $this->syndicatedto = \Idno\Core\Webmention::addSyndicatedReplyTargets($inreplyto);
                     }
                 }
-                $this->setAccess($access);
 
                 $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
 

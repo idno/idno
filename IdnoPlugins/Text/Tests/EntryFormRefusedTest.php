@@ -28,4 +28,16 @@ final class EntryFormRefusedTest extends PrivateSiteTestCase
         $this->assertStringContainsString('idno-message', $response->body, 'the member is told why');
         $this->assertSame(0, (int) $this->runInSite('return count(\IdnoPlugins\Text\Entry::get([], [], 50) ?: []);'), 'no post was made');
     }
+
+    // A member who chose Members only and gave a reply address, then sent no body, saw the form again as Public with no address (and could publish publicly)
+    public function testAnArticleWithNoBodyKeepsTheChosenAccessAndTheReplyAddress(): void
+    {
+        $cookie = $this->registerUser('ada');
+
+        $response = $this->postFiles($cookie, 'entry/edit/', ['title' => 'T', 'body' => '', 'access' => 'SITE', 'inreplyto[]' => 'https://example.org/post-i-answer'], []);
+
+        $this->assertSame(400, $response->status, $this->serverLog());
+        $this->assertMatchesRegularExpression('~name="access"[^>]*value="SITE"~', $response->body);
+        $this->assertStringContainsString('https://example.org/post-i-answer', $response->body);
+    }
 }

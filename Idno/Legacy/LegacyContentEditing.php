@@ -30,7 +30,7 @@ final class LegacyContentEditing implements ContentEditing
 
     public function newPost(string $contentType, PageContext $page): Entity
     {
-        $post = $this->type($contentType)->newEntity($this->input($page));
+        $post = $this->type($contentType)->newEntity();
         if (!$post instanceof Entity) {
             throw new \LogicException('The content type ' . $contentType . ' makes no post.');
         }

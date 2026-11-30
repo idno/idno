@@ -33,8 +33,35 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
 
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
 
-    /** The delete pages that take an id: the site's own, a content type's (which take posts of the type) and the static pages'. */
-    private const ROUTES = ['/delete/', '/status/delete/', '/entry/delete/', '/photo/delete/', '/media/delete/', '/staticpages/delete/'];
+    /** The delete pages that take an id besides the content types': the site's own and the static pages'. */
+    private const OTHER_ROUTES = ['/delete/', '/staticpages/delete/'];
+
+    /**
+     * Every delete page that takes an id: the two above and each delete address a content type registered with the site (read from the route table, so a
+     * content type added later is held to the same rule), as the address up to the id.
+     *
+     * @return list<string>
+     */
+    private function routes(): array
+    {
+        $registered = $this->runInSite(<<<'PHP'
+        $property = new \ReflectionProperty(\Idno\Core\Idno::site()->routes(), 'routes');
+        $found = [];
+        foreach ($property->getValue(\Idno\Core\Idno::site()->routes()) as $key => $handler) {
+            if (ltrim((string) $handler, '\\') === \Idno\Legacy\Placeholder\ContentDelete::class) {
+                // (the key may start with the directory of a site in a subdirectory, which the script runs under)
+                if (preg_match('~(/[a-z]+/delete/)\(~', (string) $key, $m) === 1) {
+                    $found[] = $m[1];
+                }
+            }
+        }
+        return $found;
+        PHP);
+        $this->assertIsArray($registered);
+        $this->assertGreaterThanOrEqual(8, count($registered), 'the content types register their delete addresses');
+
+        return array_values(array_unique([...self::OTHER_ROUTES, ...$registered]));
+    }
 
     private function stored(string $id): bool
     {
@@ -59,7 +86,7 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         $cookie = self::sessionCookie($this->site()->request('GET', '/'));
         $visitorToken = $this->tokenWith(['Cookie' => $cookie]);
         $memberToken = $this->tokenOf('member');
-        foreach (self::ROUTES as $route) {
+        foreach ($this->routes() as $route) {
             foreach ([true, false] as $script) {
                 $extra = $script ? self::XHR : [];
                 $kind = $route . ($script ? ' by a script' : '');
@@ -95,6 +122,17 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         $answer = $this->site()->request('POST', '/status/delete/' . $bob . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
         $this->assertSame(404, $answer->status);
         $this->assertTrue($this->stored($bob), 'not by the status update\'s delete');
+
+        // and so for every content type's delete: an administrator at it with an account's id (not their own) gets the missing page, and the account stays
+        $account = $bob;
+        foreach ($this->routes() as $route) {
+            if (in_array($route, self::OTHER_ROUTES, true)) {
+                continue;
+            }
+            $answer = $this->site()->request('POST', $route . $account . '?__bTk=' . $this->tokenOf('admin'), $this->asViewer('admin', $referer + self::XHR));
+            $this->assertSame(404, $answer->status, $route);
+            $this->assertTrue($this->stored($account), $route . ': the account stays');
+        }
     }
 
     public function testAPostThatIsNotThereIsAnsweredWithNoErrorAndNothingMailed(): void

@@ -138,6 +138,15 @@ namespace IdnoPlugins\Like {
                 }
             }
 
+            // What the member typed is in the post even when it cannot be saved (not an address), so the form drawn again shows it
+            $this->description = $description;
+            $this->tags = $tags;
+            $this->setAccess($access);
+            if (!empty($title)) {
+                $this->pageTitle = $title;
+            }
+            $this->body = $body;
+
             // The address is printed as a link, so only an http or https one is accepted
             // (FILTER_VALIDATE_URL, below, also accepts "javascript://...")
             $body = \Idno\Core\UrlValidator::httpUrl($body);

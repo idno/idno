@@ -124,10 +124,9 @@ namespace IdnoPlugins\Media {
                         }
                         $this->media_type = $media_file['type'];
 
-                        // Replace any existing photos
-                        $this->deleteAttachments();
-
+                        // Store the new file first: the existing one is replaced only once there is another to replace it with
                         if ($media = \Idno\Entities\File::createFromFile($media_file['tmp_name'], $media_file['name'], $media_file['type'], true)) {
+                            $this->deleteAttachments();
                             $this->attachFile($media);
                             $ok = true;
                         } else {

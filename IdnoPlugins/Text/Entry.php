@@ -81,7 +81,11 @@ namespace IdnoPlugins\Text {
         {
             $doc = new \DOMDocument();
             if (!empty($this->getDescription())) {
+                // The description is text a member typed: markup that does not parse is no icon, never a warning
+                $previous = libxml_use_internal_errors(true);
                 $doc->loadHTML($this->getDescription());
+                libxml_clear_errors();
+                libxml_use_internal_errors($previous);
                 if ($doc) {
                     $xpath = new \DOMXPath($doc);
                     $src   = $xpath->evaluate("string(//img/@src)");
@@ -105,17 +109,24 @@ namespace IdnoPlugins\Text {
             // The words typed are in the post even when it cannot be saved (an article with no body), so the form drawn again shows them
             $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
             $this->short_description = \Idno\Core\Idno::site()->currentPage()->getInput('subtitle');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            if (is_array($inreplyto)) {
+                $inreplyto = array_values(array_filter($inreplyto, function ($v) {
+                    return !empty(trim($v));
+                }));
+            }
+            $this->inreplyto = $inreplyto;
+            $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
+            $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $this->setAccess($access);
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+                if ($time = strtotime($time)) {
+                    $this->created = $time;
+                }
+            }
             if (!empty($body)) {
 
                 $this->body  = $body;
-
-                $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
-                if (is_array($inreplyto)) {
-                    $inreplyto = array_values(array_filter($inreplyto, function ($v) {
-                        return !empty(trim($v));
-                    }));
-                }
-                $this->inreplyto = $inreplyto;
 
                 // TODO fetch syndicated reply targets asynchronously (or maybe on-demand, when syndicating?)
                 if (!empty($inreplyto)) {
@@ -128,17 +139,7 @@ namespace IdnoPlugins\Text {
                     }
                 }
 
-                $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-                $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
-                $this->setAccess($access);
-
                 $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
-
-                if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
-                    if ($time = strtotime($time)) {
-                        $this->created = $time;
-                    }
-                }
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {

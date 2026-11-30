@@ -85,7 +85,7 @@ final class UploadedFilesTest extends PrivateSiteTestCase
         $this->assertSame(400, $response->status, 'the form is drawn again, where it was posted');
         $this->assertStringContainsString('idno-message', $response->body, 'the member is told why, in a message');
         $this->assertStringContainsString('value="No picture here"', $response->body, 'and what was typed is still there');
-        $this->assertStringNotContainsString('/20', (string) $response->header('Location'), 'and no post was made');
+        $this->assertSame(0, (int) $this->runInSite('return count(\IdnoPlugins\Photo\Photo::get([], [], 50) ?: []);'), 'and no post was made');
     }
 
     // A file that is not an image must not become a photo

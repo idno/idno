@@ -82,12 +82,12 @@ namespace Idno\Common {
         }
 
         /**
-         * A new post of this content type, which the site's form describes before it is saved (`$input` as for formVariables()).
+         * A new post of this content type, which the site's form describes before it is saved. It is also built when a form is posted, so it must have NO
+         * side effect (nothing fetched, nothing stored): whatever fills the form from the request belongs in formVariables(), which only drawing the form calls.
          *
-         * @param  \Closure $input
          * @return \Idno\Common\Entity|false
          */
-        function newEntity(\Closure $input)
+        function newEntity()
         {
             return $this->createEntity();
         }

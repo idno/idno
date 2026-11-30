@@ -106,16 +106,17 @@ namespace IdnoPlugins\Event {
             $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
             $rsvp = \Idno\Core\Idno::site()->currentPage()->getInput('rsvp');
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            // What the member chose and typed is in the post even when it cannot be saved (no answer), so the form drawn again shows it
+            $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
+            // The address of the event is printed as a link: only an http or https one is kept
+            $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getInput('inreplyto'));
+            $this->setAccess($access);
             if (!empty($rsvp)) {
-                $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
                 $rsvp = strtolower($rsvp);
                 if ($rsvp != 'yes' && $rsvp != 'maybe') {
                     $rsvp = 'no';
                 }
                 $this->rsvp = $rsvp;
-                // The address of the event is printed as a link: only an http or https one is kept
-                $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getInput('inreplyto'));
-                $this->setAccess($access);
                 if ($this->publish($new)) {
                     if ($access == 'PUBLIC') {
                         \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));

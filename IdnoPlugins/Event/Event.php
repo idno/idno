@@ -62,23 +62,24 @@ namespace IdnoPlugins\Event {
                 $new = false;
             }
             $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            if (!empty($body)) {
-                $this->body = \Idno\Core\Idno::site()->template()->sanitize_html($body);
-                $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-                $this->summary = \Idno\Core\Idno::site()->currentPage()->getInput('summary');
-                $this->location = \Idno\Core\Idno::site()->currentPage()->getInput('location');
-                $this->starttime = \Idno\Core\Idno::site()->currentPage()->getInput('starttime');
-                $this->endtime = \Idno\Core\Idno::site()->currentPage()->getInput('endtime');
-                $this->timezone = \Idno\Core\Idno::site()->currentPage()->getInput('timezone');
-                $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            // What the member chose and typed is in the post even when it cannot be saved (no description), so the form drawn again shows it
+            $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
+            $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
+            $this->summary = \Idno\Core\Idno::site()->currentPage()->getInput('summary');
+            $this->location = \Idno\Core\Idno::site()->currentPage()->getInput('location');
+            $this->starttime = \Idno\Core\Idno::site()->currentPage()->getInput('starttime');
+            $this->endtime = \Idno\Core\Idno::site()->currentPage()->getInput('endtime');
+            $this->timezone = \Idno\Core\Idno::site()->currentPage()->getInput('timezone');
+            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $this->setAccess($access);
 
-                if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
-                    if ($time = strtotime($time)) {
-                        $this->created = $time;
-                    }
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+                if ($time = strtotime($time)) {
+                    $this->created = $time;
                 }
+            }
 
-                $this->setAccess($access);
+            if (!empty($body)) {
 
                 $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
 

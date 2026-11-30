@@ -231,15 +231,17 @@ namespace IdnoPlugins\Checkin {
                 }
             }
 
+            // What the member chose and typed is in the post even when it cannot be saved (no position), so the form drawn again shows it
+            $this->lat       = $lat;
+            $this->long      = $long;
+            $this->placename = $placename;
+            $this->body      = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
+            $this->address   = $user_address;
+            $this->setAccess($access);
+            $this->tags = $tags;
+            $this->anonymity = ($anonymity == 'Yes' ? 'Yes' : false);
+
             if (!empty($lat) && !empty($long)) {
-                $this->lat       = $lat;
-                $this->long      = $long;
-                $this->placename = $placename;
-                $this->body      = \Idno\Core\Idno::site()->template()->sanitize_html($body);
-                $this->address   = $user_address;
-                $this->setAccess($access);
-                $this->tags = $tags;
-                $this->anonymity = ($anonymity == 'Yes' ? 'Yes' : false);
                 // The stored title is what search looks in, so it names the place only when
                 // a visitor may be told the place
                 $this->title     = $this->getPublicTitle();
