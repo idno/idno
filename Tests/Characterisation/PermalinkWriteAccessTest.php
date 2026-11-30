@@ -253,4 +253,68 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
             $this->assertSame(302, $answer->status, "an administrator $page");
         }
     }
+
+    /** @return list<string> the static pages categories, in order, as the site stored them */
+    private function staticPagesCategories(): array
+    {
+        return $this->runInSite('return \Idno\Core\Idno::site()->plugins()->get(\'StaticPages\')->getCategories();');
+    }
+
+    /**
+     * Another site that makes an administrator's browser POST to the reorder addresses reorders the menu unless the form token is asked for: a request
+     * with no token changes nothing, the administrator's own request with the token does.
+     */
+    public function testReorderingStaticPagesNeedsTheAdministratorsFormToken(): void
+    {
+        $this->seedPermalinkContent();
+        $token = $this->tokenOf('admin');
+        $saved = $this->site()->request('POST', '/admin/staticpages/categories/', $this->asViewer('admin'), ['categories' => "A\nB", '__bTk' => $token]);
+        $this->assertSame(302, $saved->status);
+        $this->assertSame(['A', 'B'], $this->staticPagesCategories());
+
+        $answer = $this->site()->request('POST', '/admin/staticpages/reorder/', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['category' => 'B', 'position' => '0']);
+        $this->assertNotSame(202, $answer->status, 'no token, no reorder');
+        $this->assertSame(['A', 'B'], $this->staticPagesCategories());
+
+        $answer = $this->site()->request('POST', '/admin/staticpages/reorder/', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['category' => 'B', 'position' => '0', '__bTk' => $token]);
+        $this->assertSame(202, $answer->status);
+        $this->assertSame(['B', 'A'], $this->staticPagesCategories());
+    }
+
+    /** The same rule for ordering the pages inside a category: with no token the page is not found, moved or saved. */
+    public function testReorderingAStaticPageNeedsTheAdministratorsFormToken(): void
+    {
+        $this->seedPermalinkContent();
+        $token = $this->tokenOf('admin');
+        $ids = $this->runInSite('$ids = []; foreach (["First", "Second"] as $title) { $p = new \IdnoPlugins\StaticPages\StaticPage(); $p->title = $title; $p->body = "x"; $p->category = "A"; $p->setAccess("PUBLIC"); $p->save(true); $ids[] = $p->getID(); } return $ids;');
+        $order = fn (): array => $this->runInSite('$out = []; foreach (\Idno\Core\Idno::site()->plugins()->get(\'StaticPages\')->getPagesByCategory("A") as $p) { $out[] = $p->title; } return $out;');
+        $before = $order();
+
+        $answer = $this->site()->request('POST', '/admin/staticpages/reorder/page', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['page' => $ids[1], 'position' => '0']);
+        $this->assertNotSame(202, $answer->status, 'no token, no reorder');
+        $this->assertSame($before, $order());
+
+        $answer = $this->site()->request('POST', '/admin/staticpages/reorder/page', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['page' => $ids[1], 'position' => '0', '__bTk' => $token]);
+        $this->assertSame(202, $answer->status);
+        $this->assertNotSame($before, $order());
+    }
+
+    /**
+     * The form's title lookup is a GET and stays one (it only reads an address the member typed); a POST to it takes the form token like every other
+     * POST, so another site cannot make a member's browser ask the site to fetch an address.
+     */
+    public function testTheBookmarkTitleLookupIsAGetOnly(): void
+    {
+        $this->seedPermalinkContent();
+        $sink = 'title-lookup-' . bin2hex(random_bytes(4));
+        $address = $this->baseUrl() . '_test/sink/' . $sink;
+
+        $this->site()->request('POST', '/like/callback/', $this->asViewer('member'), ['url' => $address]);
+        $this->assertSame([], $this->sinkRequests($sink), 'a POST with no token makes the site fetch nothing');
+
+        $answer = $this->site()->request('GET', '/like/callback/?url=' . rawurlencode($address), $this->asViewer('member'));
+        $this->assertSame(200, $answer->status);
+        $this->assertArrayHasKey('value', $answer->json());
+        $this->assertCount(1, $this->sinkRequests($sink), 'the form\'s GET still looks the address up');
+    }
 }

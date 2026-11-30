@@ -89,7 +89,17 @@ If you plan on adding many pages, you may want to group them under categories. H
 </tbody>
 </table>
 </div>
+<form id="staticpages-reorder-token" hidden><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/reorder" />
+</form>
 <script>
+function reorderToken() {
+    var field = document.querySelector('#staticpages-reorder-token [name="__bTk"]');
+    return field ? field.value : '';
+}
+
 function handlePageDrop(event, targetRow) {
     var draggedId = event.dataTransfer.getData('text/plain');
     var tbody = targetRow.closest('tbody');
@@ -100,8 +110,8 @@ function handlePageDrop(event, targetRow) {
     var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
     fetch('{site}\/admin\/staticpages\/reorder\/page', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ page: draggedId, position: newIndex })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ page: draggedId, position: newIndex, __bTk: reorderToken() })
     });
 }
 
@@ -115,8 +125,8 @@ function handleCategoryDrop(event, targetRow) {
     var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
     fetch('{site}\/admin\/staticpages\/reorder\/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ category: draggedCategory, position: newIndex })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ category: draggedCategory, position: newIndex, __bTk: reorderToken() })
     });
 }
 </script>

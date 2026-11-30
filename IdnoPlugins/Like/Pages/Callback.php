@@ -37,13 +37,6 @@ namespace IdnoPlugins\Like\Pages {
 
         }
 
-        function post()
-        {
-
-            $this->getContent();
-
-        }
-
     }
 
 }

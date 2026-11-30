@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* Reordering static pages and categories, and the POST to the bookmark title lookup, take the session's form token, like every other page that changes something. The lookup's GET is unchanged.
 * The share bookmarklet's page (`/share/`) is served by the site's content pages: it works out what kind of post fits (as before, from the shared page's microformats, fetched only through the remote client) and sends the member to that post form's own address with what it found in the address, where it used to draw the form inside itself. A POST, PUT or DELETE to `/share/` is the 404 page.
 * A member's like, unlike and reply on a post (`/annotation/post`) are served by the site's annotation pages. A script's like is answered with the number of likes and its words only, and PUT and DELETE to the address are the 404 page.
 * The pages that edit, delete and remove a file from any post by its id (`/edit/<id>`, `/delete/<id>`, `/attachment/<post>/<file>`) are served by the site's content pages: a delete and the removal of a file are POST-only (a GET is the 404 page), an edit address for a post you may not read behaves as if the post were not there, the post is saved only when a file was actually removed (the legacy page saved it whatever the id), and a failed delete tells the member so.

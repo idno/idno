@@ -133,7 +133,13 @@
     {% endif %}
 </div>
 
+<form id="staticpages-reorder-token" hidden>{{ form_token('/admin/staticpages/reorder') }}</form>
 <script>
+function reorderToken() {
+    var field = document.querySelector('#staticpages-reorder-token [name="__bTk"]');
+    return field ? field.value : '';
+}
+
 function handlePageDrop(event, targetRow) {
     var draggedId = event.dataTransfer.getData('text/plain');
     var tbody = targetRow.closest('tbody');
@@ -144,8 +150,8 @@ function handlePageDrop(event, targetRow) {
     var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
     fetch('{{ (site_url() ~ 'admin/staticpages/reorder/page')|e('js') }}', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ page: draggedId, position: newIndex })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ page: draggedId, position: newIndex, __bTk: reorderToken() })
     });
 }
 
@@ -159,8 +165,8 @@ function handleCategoryDrop(event, targetRow) {
     var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
     fetch('{{ (site_url() ~ 'admin/staticpages/reorder/')|e('js') }}', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ category: draggedCategory, position: newIndex })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ category: draggedCategory, position: newIndex, __bTk: reorderToken() })
     });
 }
 </script>

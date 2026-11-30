@@ -328,6 +328,10 @@ The rules:
 
 The bundled StaticPages plugin works this way: `IdnoPlugins\StaticPages\Pages\Homepage` (a subclass of the shell that hijacked the root) is gone, and `IdnoPlugins\StaticPages\HomepageReplacement` answers the event. What changes for the page a static home page serves: the body class and the `page_class` of the page's events (`page/ready`, `page/head`, `page/get`) are `idno_pages_homepage` and `Idno\Pages\Homepage`, where they were `idnoplugins_staticpages_pages_homepage` and `IdnoPlugins\StaticPages\Pages\Homepage`: a theme that styled the home page by the old body class, or a listener that filtered on the old `page_class`, must use the new names. A chosen page the viewer may not read (private, in a group they are not in, a draft that is not theirs) now gives the ordinary home page; the old class redirected to `/`, which for a visitor was an endless redirect. A page that is gone, or is no static page, is unset when an administrator asks for the home page, and the stream is served with no redirect.
 
+## Reordering static pages needs the form token
+
+`/admin/staticpages/reorder/` and `/admin/staticpages/reorder/page` now check the session's form token (`__bTk`) like every other page, and `/like/callback/` no longer answers a POST without one (its GET, which looks up a page title, is unchanged). A script of yours that posts to them must send the token; read it from a `form_token()` field on the page, and send `X-Requested-With: XMLHttpRequest` if you want a status code back rather than a redirect.
+
 ## Whether a request is secure
 
 `Page::sslGatekeeper()` and `Config::hasSSL()` no longer redirect: `sslGatekeeper()` is deprecated and does nothing, and `hasSSL()` and the `force_ssl` and `ignore_ssl_gatekeeper` settings are gone. Redirect http to https in the web server or proxy.

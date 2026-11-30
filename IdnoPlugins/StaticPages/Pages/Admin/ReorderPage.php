@@ -7,7 +7,7 @@ namespace IdnoPlugins\StaticPages\Pages\Admin {
     class ReorderPage extends Page
     {
 
-        function post()
+        function postContent()
         {
             $this->adminGatekeeper();
 
