@@ -10,6 +10,18 @@ namespace IdnoPlugins\Checkin {
         public $entity_class = 'IdnoPlugins\\Checkin\\Checkin';
         public $indieWebContentType = array('checkin');
 
+        // The check-in's form is a whole form, not drawn in the edit wrapper
+        protected $editWrapper = false;
+
+        function formTitle(\Idno\Common\Entity $entity)
+        {
+            if (empty($entity->_id)) {
+                return \Idno\Core\Idno::site()->language()->_('Where are you?');
+            }
+
+            return \Idno\Core\Idno::site()->language()->_('Edit checkin');
+        }
+
         function getDescription()
         {
             return 'Share location';

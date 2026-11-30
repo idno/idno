@@ -8,16 +8,17 @@ namespace IdnoPlugins\Event {
         {
 
             // Events
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/edit/?', '\IdnoPlugins\Event\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/edit/:id/?', '\IdnoPlugins\Event\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/delete/:id/?', '\IdnoPlugins\Event\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/:id/.*', '\Idno\Pages\Entity\View');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/event/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/event/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/event/delete/:id/?', ContentType::class);
+            $routes->addRoute('/event/:id/.*', '\Idno\Pages\Entity\View');
 
             // RSVPs
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/edit/?', '\IdnoPlugins\Event\Pages\RSVP\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/edit/:id/?', '\IdnoPlugins\Event\Pages\RSVP\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/delete/:id/?', '\IdnoPlugins\Event\Pages\RSVP\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/:id/.*', '\Idno\Pages\Entity\View');
+            $routes->addContentEditRoute('/rsvp/edit/?', RSVPContentType::class);
+            $routes->addContentEditRoute('/rsvp/edit/:id/?', RSVPContentType::class);
+            $routes->addContentDeleteRoute('/rsvp/delete/:id/?', RSVPContentType::class);
+            $routes->addRoute('/rsvp/:id/.*', '\Idno\Pages\Entity\View');
 
         }
 

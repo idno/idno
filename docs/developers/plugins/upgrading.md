@@ -368,7 +368,7 @@ A delete page of your own ends with `$this->forwardAfterDelete($object)` instead
 
 ## The site's own form and delete for a content type
 
-The form and delete of status updates (`/status/edit/`, `/status/edit/<id>`, `/status/delete/<id>`, and the same under `/reply/`), articles (`/entry/`), photos (`/photo/`) and audio or video posts (`/media/`) are served by one page of the site, `ContentController`, which serves any content type that asks for it. `IdnoPlugins\Status\Pages\Edit` and `Delete`, and the same classes of the Text, Photo and Media plugins, are deleted: a plugin that extends them stops the site booting until it is disabled.
+The form and delete of status updates (`/status/edit/`, `/status/edit/<id>`, `/status/delete/<id>`, and the same under `/reply/`), articles (`/entry/`), photos (`/photo/`), audio or video posts (`/media/`), bookmarks (`/like/`), check-ins (`/checkin/`), events (`/event/`) and RSVPs (`/rsvp/`) are served by one page of the site, `ContentController`, which serves any content type that asks for it. `IdnoPlugins\Status\Pages\Edit` and `Delete`, and the same classes of the Text, Photo, Media, Like, Checkin and Event plugins (and the Event plugin's `Pages\RSVP\Edit` and `Delete`), are deleted: a plugin that extends them stops the site booting until it is disabled.
 
 A content type of yours keeps whatever page it registers for its addresses. To use the site's form and delete instead, register the addresses with `addContentEditRoute()` and `addContentDeleteRoute()` in your plugin's `registerPages()`:
 
@@ -383,7 +383,7 @@ The form draws `entity/<YourEntityClass>/edit` and saves with your entity's `sav
 
 - `formTitle(Entity $entity)`: the page's title (`New <title>` for a new post, `Edit <title>` for a stored one).
 - `formVariables(Entity $entity, \Closure $input)`: the template's variables (`['object' => $entity]`); `$input('name')` is a field of the request as text, or null when it has none.
-- `newEntity(\Closure $input)`: the post a new form describes (`createEntity()`). It is also built when the form is posted, so it must have no side effect: fetch a page or look something up in `formVariables()` instead.
+- `newEntity()`: the post a new form describes (`createEntity()`). It is also built when the form is posted, so it must have no side effect: fetch a page or look something up in `formVariables()` instead.
 - `protected $editWrapper`: whether the form is drawn inside `entity/editwrapper` (true).
 
 What these pages do that a plugin's own edit page may not have: the form of a stored post is refused to a member who may not edit it (the save always was); an edit or delete address that names a post of another type, or an id that names no post, is the site's 404 page and stores nothing (a POST to `/status/edit/<an id no post has>` used to publish a new post: a client that makes a new post posts to the address without an id); a form that cannot be saved is drawn again with what was typed, at status 400; a new post's form is titled as new; after a delete the message is `<title> was deleted.`; a `GET` of a delete address, and `PUT`, `DELETE` and `PATCH` of either address, are the site's 404 page; an XHR `GET` of the form is the whole page; the page's name, in the body's classes and in the `page_class` of the `page/get` event, is `Idno\Pages\Entity\Edit` or `Idno\Pages\Entity\Delete`. The share page sends the member to the status form with what it found in the form's address, instead of drawing the form itself.

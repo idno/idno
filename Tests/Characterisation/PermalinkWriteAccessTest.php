@@ -193,6 +193,9 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
             ['/status/edit/' . $ids['status'], ['body' => 'Changed', 'inreplyto' => $address], []],
             ['/entry/edit/' . $ids['article'], ['body' => '<p>Changed</p>', 'title' => 'Changed', 'inreplyto' => $address], []],
             ['/like/edit/' . $ids['bookmark'], ['bookmark-of' => $address, 'description' => 'Changed'], []],
+            ['/checkin/edit/' . $ids['checkin'], ['lat' => '10', 'long' => '20', 'placename' => 'Changed', 'body' => 'Changed'], []],
+            ['/event/edit/' . $ids['event'], ['title' => 'Changed', 'body' => 'Changed', 'inreplyto' => $address], []],
+            ['/rsvp/edit/' . $ids['rsvp'], ['rsvp' => 'no', 'body' => 'Changed', 'inreplyto' => $address], []],
         ];
         foreach ($requests as [$path, $fields, $files]) {
             [$headers, $body] = $this->asWriter($member, $fields, $files);
@@ -201,6 +204,21 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         }
         $this->assertSame($before, $this->filesStored(), 'no file was stored');
         $this->assertSame([], $this->sinkRequests($sink), 'nothing was fetched');
+    }
+
+    // A member who does not own a post cannot delete it through its type's delete address, whichever of the nine types it is
+    public function testAnotherMembersDeleteOfAnyTypesPostLeavesThePostInPlace(): void
+    {
+        $paths = $this->seedPermalinkContent();
+        $ids = $paths['ids'];
+        $member = $this->asViewer('member') + ['token' => $this->tokenOf('member')];
+        $token = $member['token'];
+        unset($member['token']);
+        foreach (['status' => 'status', 'article' => 'entry', 'photo' => 'photo', 'media' => 'media', 'bookmark' => 'like', 'checkin' => 'checkin', 'event' => 'event', 'rsvp' => 'rsvp'] as $key => $segment) {
+            $answer = $this->site()->request('POST', '/' . $segment . '/delete/' . $ids[$key], $member, ['__bTk' => $token]);
+            $this->assertSame(403, $answer->status, $segment);
+            $this->assertSame('1', (string) $this->runInSite('return \\Idno\\Common\\Entity::getByID(' . $this->literal((string) $ids[$key]) . ') ? "1" : "0";'), $segment . ' is still there');
+        }
     }
 
     public function testARedirectAfterAWriteOrADeleteStaysOnTheSite(): void

@@ -6,9 +6,10 @@ namespace IdnoPlugins\Checkin {
     {
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/checkin/edit/?', '\IdnoPlugins\Checkin\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/checkin/edit/:id/?', '\IdnoPlugins\Checkin\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/checkin/delete/:id/?', '\IdnoPlugins\Checkin\Pages\Delete');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/checkin/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/checkin/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/checkin/delete/:id/?', ContentType::class);
 
             \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'checkin/head');
         }

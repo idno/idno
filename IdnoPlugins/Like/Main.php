@@ -6,11 +6,12 @@ namespace IdnoPlugins\Like {
     {
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/like/edit/?', '\IdnoPlugins\Like\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/like/callback/?', '\IdnoPlugins\Like\Pages\Callback');
-            \Idno\Core\Idno::site()->routes()->addRoute('/like/edit/:id/?', '\IdnoPlugins\Like\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/like/delete/:id/?', '\IdnoPlugins\Like\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/like/edit/?', ContentType::class);
+            $routes->addRoute('/like/callback/?', '\IdnoPlugins\Like\Pages\Callback');
+            $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
+            $routes->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');
         }
 
         function registerTranslations()

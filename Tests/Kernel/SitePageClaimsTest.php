@@ -294,6 +294,14 @@ final class SitePageClaimsTest extends TestCase
             '/photo/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Photo: the form of a stored photo',
             '/media/edit/?' => 'IdnoPlugins\Media: the form of a new audio or video post',
             '/media/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Media: the form of a stored audio or video post',
+            '/like/edit/?' => 'IdnoPlugins\Like: the form of a new bookmark',
+            '/like/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Like: the form of a stored bookmark',
+            '/checkin/edit/?' => 'IdnoPlugins\Checkin: the form of a new check-in',
+            '/checkin/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Checkin: the form of a stored check-in',
+            '/event/edit/?' => 'IdnoPlugins\Event: the form of a new event',
+            '/event/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Event: the form of a stored event',
+            '/rsvp/edit/?' => 'IdnoPlugins\Event: the form of a new RSVP',
+            '/rsvp/edit/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Event: the form of a stored RSVP',
         ],
         \Idno\Legacy\Placeholder\ContentDelete::class => [
             '/status/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Status: the delete of a status update',
@@ -301,6 +309,10 @@ final class SitePageClaimsTest extends TestCase
             '/entry/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Text: the delete of an article',
             '/photo/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Photo: the delete of a photo',
             '/media/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Media: the delete of an audio or video post',
+            '/like/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Like: the delete of a bookmark',
+            '/checkin/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Checkin: the delete of a check-in',
+            '/event/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Event: the delete of an event',
+            '/rsvp/delete/([A-Za-z0-9\\-]+)/?' => 'IdnoPlugins\Event: the delete of an RSVP',
         ],
         // (core registers `/actor/...` for the profile page too: in a site with the ActivityPub plugin enabled that plugin replaces the handler of the key in place, so
         // the key is not the profile's there; it is listed so that a site without the plugin, which holds it, is not a violation either: see OPTIONAL_KNOWN_KEYS)

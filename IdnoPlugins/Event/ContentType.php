@@ -11,6 +11,15 @@ namespace IdnoPlugins\Event {
         public $logo = '<i class="icon-calendar"></i>';
         public $indieWebContentType = array('event');
 
+        function formTitle(\Idno\Common\Entity $entity)
+        {
+            if (empty($entity->_id)) {
+                return \Idno\Core\Idno::site()->language()->_('Write an event');
+            }
+
+            return \Idno\Core\Idno::site()->language()->_('Edit event');
+        }
+
         function getDescription()
         {
             return 'Date & location';
