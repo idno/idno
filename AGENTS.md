@@ -93,7 +93,7 @@ Idno/Config/                    Boot configuration and site settings
 Idno/Http/                      Front controller, page attributes and lifecycle, controllers of site pages, HTTP clients
 Idno/Legacy/                    Shims between the kernel and the legacy application (adapters, placeholders, shells)
 Idno/Core/, Common/             Legacy singletons, services and base classes (Idno, Config, Session, Entity, Plugin, ...)
-Idno/Pages/                     Legacy page handlers and the three deprecated shells
+Idno/Pages/                     The three deprecated shells (and the login helpers); no legacy page handler is left
 Idno/Entities/                  Core entity types (User, File, AccessGroup, ...)
 Idno/Storage/                   Record stores, entity repository, schema migrations, file store
 Idno/Queue/, Mail/, Cache/      Event queue on Messenger, mail on Symfony Mailer, the cache pool
@@ -111,7 +111,7 @@ docs/agents/                    The area reference files this file points to
 
 Four kinds of request take four paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
 
-- A **legacy page** (`Idno\Common\Page`, a plugin's, or a core page not yet moved): the router, the
+- A **legacy page** (`Idno\Common\Page`: a plugin's page; no core page is one any more): the router, the
   catch-all route, `LegacyController`, a `LegacyResponse`. The page writes with `header()`, `echo`
   and `exit`, and its exceptions are the legacy handler's.
 - A **site page** (a controller marked `#[SitePage]`): the controller calls a page service, which draws

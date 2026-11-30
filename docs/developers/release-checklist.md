@@ -117,4 +117,17 @@ Passes when:
 - the HTML and SVG files are offered as downloads (or shown as text), and no script in them runs on the site's origin;
 - a file attached to a private post answers the "not found" page to a visitor who is not signed in, and to a member who may not read the post.
 
+## 9. The editing forms' scripts, in a real browser
+
+The tests cover what the server does with the forms, not the small scripts that help in the browser. On a staging copy, as a member who can publish, with the Checkin, Photo, Status and StaticPages plugins on:
+
+- **Check-in form.** Open `/checkin/edit/`. The place, address, latitude and longitude fields are shown at once, with "Find my location" and "Find this place" buttons. Type a place name and a position by hand and publish: it saves. Press "Find my location" and allow it: the fields fill in, the credit to OpenStreetMap appears and a map with a marker is shown. Press it twice quickly: the second press says to try again. Deny the location: you get a message and the fields still work. Drag the marker: the position changes, and a place name you typed yourself stays. Type an address and press "Find this place": the position fills in, once for each press, and nothing is asked while you type. Enter a latitude such as `51°30'N`, or only one of the two numbers: the form comes back with a message and your text.
+- **Maps.** A page with no check-in on it loads no map files (view source). A page with a check-in loads Leaflet from your site and tiles from `tile.openstreetmap.org`, shows "© OpenStreetMap contributors", and a protected check-in seen by a visitor shows the rounded position. With `map_tile_url = ''` no map appears and the address and position are shown as text. With `geocoder_url = ''` both buttons say lookups are off.
+- **Photo form.** Choose a picture: a preview appears. Choose a file that is not a picture: the preview goes away and the form says so. Choose one larger than the limit the form states: you are told before anything is sent.
+- **Share page.** Open `/share/?share_url=https://example.org/` from the bookmarklet (and from Firefox's share button, which asks for no navigation): the form for the kind of post opens with the address filled in and the cursor in the text field.
+- **Delete from the edit page.** Open the edit page of a saved post and press Delete: the browser asks you to confirm, then the post is gone and you land on your drafts (for a draft) or the page you came from.
+- **Static pages.** On the static pages admin page, reorder two pages and two categories, then reload: the order is kept. As a visitor or a member the same requests are refused.
+
+Passes when every line above does what it says, and the browser's console shows no script errors on these pages.
+
 If any check fails, do not release: write down what you saw, the Idno version and the server, and open an issue.

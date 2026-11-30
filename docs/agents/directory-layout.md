@@ -151,8 +151,8 @@ Idno/
                                ExtMongoSource on the mongodb extension, MongoDocument, ChunkStream,
                                ImportRecordDefaults): see "Importing a MongoDB site" (docs/agents/upgrade.md)
   Entities/                    Core entity types (User, BaseObject, File, AccessGroup, etc.)
-  Pages/                       Built-in legacy page handlers (Account, Admin, Entity, etc.), and the three deprecated shells (Homepage, Entity\View and
-                               User\View); the pages that moved to controllers (Http/Controller/) are not here
+  Pages/                       The three deprecated shells (Homepage, Entity\View and User\View) and `Session\Login`, a class of static helpers kept for
+                               plugins; every page that moved to a controller (Http/Controller/) is gone from here
 config/                        Kernel configuration: bundles.php, services.php, routes.php,
                                packages/ (framework, monolog, doctrine, twig), routes/test/ (test-only routes),
                                services_test.php (test-only services)
