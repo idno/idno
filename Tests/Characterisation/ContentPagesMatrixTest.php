@@ -62,8 +62,23 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const JSON_LOCATION_WHY = 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)';
 
+    private const PROFILE_EDIT_POST_WHY = 'a POST to the profile\'s edit address is the legacy router\'s 404 page: the address is a form to read, and the form posts to the profile\'s own address (the legacy page answered the missing form token\'s refusal)';
+
     /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
     public const CHANGED = [
+        'xhr /profile/bob/edit/ as {admin,member,owner,readonly,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'post /profile/bob/edit/ as {admin,member,owner,readonly,visitor}' => [self::PROFILE_EDIT_POST_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
+        'put /profile/bob/edit/ as {admin,member,owner,readonly,visitor}' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.', 'vary' => '-']],
+        'delete /profile/bob/edit/ as {admin,member,owner,readonly,visitor}' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.', 'vary' => '-']],
+        'host /profile/bob/edit/ as visitor' => [self::HOST_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.', 'vary' => '-']],
+        'xhr /profile/bob/edit/ as {member-signed,owner-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
+        'put /profile/bob/edit/ as {member-signed,owner-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'delete /profile/bob/edit/ as {member-signed,owner-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'host /profile/bob/edit/ as owner-signed' => [self::HOST_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'host /profile/bob/edit/ as member-signed' => [self::HOST_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
+        'post /profile/bob/edit/ as visitor@private' => [self::PROFILE_EDIT_POST_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
+        'put /profile/bob/edit/ as visitor@private' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
+        'delete /profile/bob/edit/ as visitor@private' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
         'get /share/ as {admin,member,owner,readonly}' => [self::SHARE_WHY, ['access-control-allow-origin' => '-', 'location' => '{site}/status/edit?body=+&hidenav=&sharing=1&share_type=note', 'main' => '-', 'shell' => 'none', 'status' => '302', 'title' => '-', 'type' => 'text/html; charset=UTF-8']],
         'get /status/edit/0000000000004000800000000000006a as {admin,member,owner}' => [self::OTHER_TYPE_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_entity_edit', 'status' => '404', 'title' => 'This page can\'t be found.']],
         'get {/reply/delete/00000000000040008000000000000061,/status/delete/00000000000040008000000000000041,/status/delete/0000000000004000800000000000006a} as visitor@private' => [self::DELETE_GET_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],

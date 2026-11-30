@@ -59,6 +59,11 @@ interface Profiles
     public function saveFromInput(User $user): bool;
 
     /**
+     * Whether the signed-in member may edit the account (`User::canEdit()`): the account's own member, nobody else.
+     */
+    public function canEdit(User $user): bool;
+
+    /**
      * The address of the account's profile.
      */
     public function url(User $user): string;

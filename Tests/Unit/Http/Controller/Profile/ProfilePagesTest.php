@@ -207,6 +207,32 @@ final class ProfilePagesTest extends TestCase
         $this->assertSame(404, $this->pages->save($this->context([], 'POST'))->getStatusCode(), 'no handle');
     }
 
+    public function testTheEditFormIsDrawnForTheAccountsOwnMemberAndOnlyThem(): void
+    {
+        $response = $this->pages->editForm($this->context(['ada']), 'ada');
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(['entity/User/edit'], array_column($this->drawer->templates, 0));
+        $this->assertSame(['user' => $this->site->user], $this->drawer->templates[0][1]);
+        $this->assertSame('Edit profile: Ada Admin', $this->drawer->pages[0][0]['title']);
+
+        // a requester who may not edit the account (another member, an administrator, a visitor) is refused and never shown the form
+        $this->site->mayEdit = false;
+        $this->drawer->templates = [];
+        $this->assertSame(403, $this->pages->editForm($this->context(['ada']), 'ada')->getStatusCode());
+        $this->assertNotContains('entity/User/edit', array_column($this->drawer->templates, 0));
+    }
+
+    public function testTheEditFormOfAProfileNobodyHasSendsTheRequesterHome(): void
+    {
+        $this->site->user = null;
+
+        foreach (['nobody', '0', ''] as $handle) {
+            $response = $this->pages->editForm($this->context([$handle]), $handle);
+            $this->assertSame(302, $response->getStatusCode(), $handle);
+        }
+        $this->assertNotContains('canEdit', $this->site->calls);
+    }
+
     public function testNothingIsStoredBeforeTheSiteSaysWhoMayEdit(): void
     {
         // the permission is the site's (the account's own `canEdit()`), asked inside the one call that stores: the service stores nothing itself
@@ -314,6 +340,8 @@ final class ProfilesDouble implements Profiles
 
     public bool $saved = true;
 
+    public bool $mayEdit = true;
+
     public string $url = 'https://example.com/profile/ada';
 
     public string $referrer = 'https://example.com/';
@@ -377,6 +405,13 @@ final class ProfilesDouble implements Profiles
         $this->calls[] = 'saveFromInput';
 
         return $this->saved;
+    }
+
+    public function canEdit(User $user): bool
+    {
+        $this->calls[] = 'canEdit';
+
+        return $this->mayEdit;
     }
 
     public function url(User $user): string

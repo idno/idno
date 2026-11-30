@@ -10,6 +10,7 @@ use Idno\Http\Page\RoutedByLegacyTable;
 use Idno\Http\Page\SitePage;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * A member's profile page, at `/profile/<handle>` (and its friendly content paths) and at `/actor/<handle>` where the ActivityPub plugin does not take that
@@ -29,5 +30,16 @@ final class ProfileController
     public function view(PageContext $page): Response
     {
         return $this->pages->view($page);
+    }
+
+    /**
+     * The edit form of a profile, at `/profile/<handle>/edit`. No gate of its own: a requester who may not edit the account (a visitor, another member,
+     * an administrator) is answered by the page with its 403, as the legacy page answered.
+     */
+    #[Route('/{lead}profile/{handle}/edit{slash}', name: 'idno_profile_edit', requirements: ['lead' => '/?', 'slash' => '/?', 'handle' => '[^/]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
+    #[SitePage(name: 'Idno\Pages\User\Edit')]
+    public function edit(PageContext $page, string $handle): Response
+    {
+        return $this->pages->editForm($page, $handle);
     }
 }

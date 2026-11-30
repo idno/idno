@@ -148,6 +148,12 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $out['otherName'] = \Idno\Entities\User::getByHandle('ada')->getTitle();
         $carol = $profiles->byHandle('carol');
         $out['ownSaved'] = $profiles->saveFromInput($carol);
+        $out['canEditOther'] = [$profiles->canEdit($ada), (bool) $ada->canEdit()];
+        $out['canEditOwn'] = [$profiles->canEdit($carol), (bool) $carol->canEdit()];
+        $site->session()->logUserOn($ada);
+        $out['adminCanEditOther'] = [$profiles->canEdit($carol), (bool) $carol->canEdit()];
+        $site->session()->logUserOff();
+        $out['visitorCanEdit'] = [$profiles->canEdit($carol), (bool) $carol->canEdit()];
 
         $referrer = static function (string $header) use ($profiles): string {
             $request = \Symfony\Component\HttpFoundation\Request::create('/profile/ada', 'POST', [], [], [], $header === '' ? [] : ['HTTP_REFERER' => $header]);
@@ -169,6 +175,14 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $this->assertFalse($answers['otherSaved'], 'another member does not save the account');
         $this->assertSame('Ada Admin', $answers['otherName']);
         $this->assertTrue($answers['ownSaved'], 'the member saves their own account');
+        // who is offered the edit form: the account's own member, nobody else (an administrator and a visitor included)
+        foreach (['canEditOther', 'canEditOwn', 'adminCanEditOther', 'visitorCanEdit'] as $case) {
+            $this->assertSame($answers[$case][1], $answers[$case][0], $case);
+        }
+        $this->assertFalse($answers['canEditOther'][0]);
+        $this->assertTrue($answers['canEditOwn'][0]);
+        $this->assertFalse($answers['adminCanEditOther'][0]);
+        $this->assertFalse($answers['visitorCanEdit'][0]);
         foreach ($answers['referrer'] as $kind => [$asked, $legacy]) {
             $this->assertSame($legacy, $asked, $kind);
         }

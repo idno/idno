@@ -96,6 +96,26 @@ final class ProfilePages implements ReceivesWebmentions
     }
 
     /**
+     * The profile's edit form: the account's own member gets it, drawn with the account; any other requester (a visitor, another member, an
+     * administrator) gets the page's 403, and the form of an account nobody has sends the requester to the home page, as the legacy page did.
+     */
+    public function editForm(PageContext $page, string $handle): Response
+    {
+        $user = !in_array($handle, ['', '0'], true) ? $this->profiles->byHandle($handle) : null;
+        if ($user === null) {
+            return $this->renderer->redirect($page);
+        }
+        if (!$this->profiles->canEdit($user)) {
+            return $this->renderer->denied($page);
+        }
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Edit profile: %s', [$this->profiles->title($user)]),
+            'body' => $this->renderer->template('entity/User/edit', ['user' => $user]),
+        ]);
+    }
+
+    /**
      * A profile takes a webmention on its own route (`idno_profile`).
      */
     public function receivesFor(string $route): bool

@@ -96,6 +96,11 @@ final class LegacyProfiles implements Profiles
         return (bool) $user->saveDataFromInput();
     }
 
+    public function canEdit(User $user): bool
+    {
+        return (bool) $user->canEdit();
+    }
+
     public function url(User $user): string
     {
         return (string) $user->getURL();
