@@ -200,6 +200,27 @@ a `socks5` proxy (names resolved by the server) or no proxy, the address checked
 A prefix length of 0 (`0.0.0.0/0`, `::/0`) is refused as an invalid entry: `*` is the way to switch the check off.
 Set `http_allow_private = *` if the server cannot resolve external names at all.
 
+**geocoder_url**<br>
+The place lookup of the check-in form. When a member asks for their location (the "Find my location" button, or by
+moving the marker on the map), Idno sends the position to this address and fills in the name and address of the place
+that comes back. By default it is the public server of [OpenStreetMap's Nominatim](https://nominatim.openstreetmap.org/),
+which you may use under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/): Idno asks only
+when a member asks (never as they type), at most once a second, keeps each answer for thirty days (a failed lookup for
+ten minutes), sends nothing but the position, rounded to about eleven metres, and names itself as Idno in the request.
+It needs your cache to be working (see `cachepath`), because that is where the answers and the once-a-second count are
+kept; without a cache no lookup is made. The form works without the lookup: members can always type the place, the
+address and the position.
+
+If many members use it, run your own Nominatim and point the setting at its `reverse` address, or set the value to
+nothing to switch the lookup off, and no request is ever made:
+
+    geocoder_url = 'https://nominatim.example.org/reverse'
+    ; or, to switch the place lookup off
+    geocoder_url = ''
+
+It can be set in `config.ini`, in the environment (`IDNO_GEOCODER_URL`) or in the saved settings, and must be an
+`http` or `https` address.
+
 **external_plugin_path**<br>
 A directory outside the Idno folder that holds an `IdnoPlugins/` folder of more plugins, which the plugins page can then
 enable. Like `http_allow_private`, it is read from `config.ini` or the environment (`IDNO_EXTERNAL_PLUGIN_PATH`) only, never

@@ -30,6 +30,36 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
         $this->assertSame([], $offenders, 'the built-in look loads no jQuery: write the script in plain DOM JavaScript or Alpine');
     }
 
+    // A form whose script calls jQuery stops at its first line in the look, which loads none: the form stays behind whatever the script was to remove (the check-in's did)
+    public function testNoScriptTheLookLoadsCallsJquery(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $scripts = [];
+        foreach ($this->templates($root) as $path) {
+            if (!str_ends_with($path, '.twig')) {
+                continue;
+            }
+            preg_match_all('~static_url\(\s*[\'"]((?:IdnoPlugins|js)/[^\'"]+\.js)[\'"]\s*\)~', (string) file_get_contents($path), $found);
+            foreach ($found[1] as $script) {
+                $scripts[$script] = true;
+            }
+        }
+        $offenders = [];
+        foreach (array_keys($scripts) as $script) {
+            // a vendor library under external/ is the library's own; the look's own bundle is built from frontend/
+            if (str_contains($script, '/external/') || $script === 'js/idno-2026.min.js') {
+                continue;
+            }
+            $this->assertFileExists($root . '/' . $script, 'a script a template loads');
+            $hits = self::calls((string) file_get_contents($root . '/' . $script));
+            if ($hits !== []) {
+                $offenders[] = $script . ': ' . implode(', ', array_slice($hits, 0, 3));
+            }
+        }
+
+        $this->assertSame([], $offenders, 'a script the look loads calls jQuery, which the look does not load');
+    }
+
     public function testNoShellOfTheLookLoadsJquery(): void
     {
         $root = dirname(__DIR__, 3);

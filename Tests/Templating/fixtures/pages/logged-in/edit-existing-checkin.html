@@ -144,19 +144,13 @@ Fixture Site
 <h4 class="idno-editor-heading">
 Edit Location
 </h4>
-<div id="geoplaceholder">
-<p style="text-align: center; color: var(--color-text-muted);">
-Hang tight ... searching for your location.
-</p>
-<div class="geospinner">
-<div class="rect1"></div>
-<div class="rect2"></div>
-<div class="rect3"></div>
-<div class="rect4"></div>
-<div class="rect5"></div>
-</div>
-</div>
-<div id="geofields" class="map" style="display:none">
+<div id="geofields" class="map" data-lookup-url="{site}/service/geo/geocoder/"
+             data-message-looking="Looking for the place..."
+             data-message-locating="Finding your location..."
+             data-message-denied="Your browser didn&#039;t share your location. You can type the place instead."
+             data-message-off="This site does not look places up. You can type the place instead."
+             data-message-busy="Try again in a moment."
+             data-message-unavailable="The place couldn&#039;t be found. You can type it instead.">
 <div class="geolocation idno-form-field">
 <div class="idno-form-field">
 <label class="idno-label" for="placename">
@@ -166,30 +160,35 @@ Location
 type="text" name="placename" id="placename"     class="idno-input idno-input"
 placeholder="Where are you?"     value="The Library"
     />
-<input
-type="hidden" name="lat" id="lat"     class="idno-input input-hidden"
-    value="51.5072"
-    />
-<input
-type="hidden" name="long" id="long"     class="idno-input input-hidden"
-    value="-0.1276"
-    />
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="user_address">
 Address
-<small style="display:block;color:var(--color-text-muted)">You can edit the address if it&#039;s wrong.</small>
 </label>
 <input
 type="text" name="user_address" id="user_address"     class="idno-input idno-input"
     value="1 Library Road, Springfield"
     />
-<input
-type="hidden" name="address" id="address"     class="idno-input input-hidden"
-    value=""
-    />
+<p class="idno-form-help">You can edit the address if it&#039;s wrong.</p>
 </div>
-<div id="checkinMap" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden;"></div>
+<div class="idno-field-row">
+<div class="idno-form-field">
+<label class="idno-label" for="lat">Latitude</label>
+<input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="51.5072" autocomplete="off" required>
+</div>
+<div class="idno-form-field">
+<label class="idno-label" for="long">Longitude</label>
+<input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="-0.1276" autocomplete="off" required>
+</div>
+</div>
+<p>
+<button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>Find my location</button>
+</p>
+<p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
+<div id="checkinMap" class="idno-checkin-map" hidden></div>
+<p id="checkin-attribution" class="idno-form-help" hidden>&copy;
+<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>
+contributors</p>
 </div>
 </div>
 <div class="idno-editor" x-data="tiptapEditor('editor-{1}')">
@@ -244,7 +243,7 @@ type="hidden" name="address" id="address"     class="idno-input input-hidden"
 <textarea name="body" id="editor-{1}" style="display:none" >A quiet afternoon with a book.</textarea>
 </div>
 <div class="idno-form-field">
-<label class="idno-label" for="anonymity" style="display:flex;align-items:center;gap:0.5rem;cursor:pointer">
+<label class="idno-label idno-checkbox-group" for="anonymity">
 <input name="anonymity" type="checkbox"
                        value="Yes"                        title="When selected, your precise location will only be shown to logged out users after 24 hours have passed">
 Protect my location for 24 hours
@@ -301,7 +300,7 @@ Private
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/checkin/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-form-buttons">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -398,7 +397,7 @@ Delete</a>
 <div class="bounce2"></div>
 <div class="bounce3"></div>
 </div>
-<script src="{site}/IdnoPlugins/Checkin/checkin.min.js"></script>
+<script src="{site}/IdnoPlugins/Checkin/checkin.js"></script>
 </div>
 </main>
 <div class="idno-spacer" aria-hidden="true"></div>

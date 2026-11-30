@@ -5,20 +5,14 @@
             {% if not entity_value(object, '_id') %}{{ t('New Location') }}{% else %}{{ t('Edit Location') }}{% if object.getPublishStatus() == 'draft' %} <span class="idno-badge-draft">{{ t('Draft') }}</span>{% endif %}{% endif %}
         </h4>
 
-        <div id="geoplaceholder">
-            <p style="text-align: center; color: var(--color-text-muted);">
-                {{ t('Hang tight ... searching for your location.') }}
-            </p>
-            <div class="geospinner">
-                <div class="rect1"></div>
-                <div class="rect2"></div>
-                <div class="rect3"></div>
-                <div class="rect4"></div>
-                <div class="rect5"></div>
-            </div>
-        </div>
-
-        <div id="geofields" class="map" style="display:none">
+        {# The place, its address and its position are fields at once: the form works with no script, and the script (and the member's browser) only fills them in #}
+        <div id="geofields" class="map" data-lookup-url="{{ site_url('service/geo/geocoder/') }}"
+             data-message-looking="{{ t('Looking for the place...') }}"
+             data-message-locating="{{ t('Finding your location...') }}"
+             data-message-denied="{{ t("Your browser didn't share your location. You can type the place instead.") }}"
+             data-message-off="{{ t('This site does not look places up. You can type the place instead.') }}"
+             data-message-busy="{{ t('Try again in a moment.') }}"
+             data-message-unavailable="{{ t("The place couldn't be found. You can type it instead.") }}">
             <div class="geolocation idno-form-field">
 
                 <div class="idno-form-field">
@@ -32,22 +26,11 @@
                         value: entity_value(object, 'placename'),
                         class: 'idno-input'
                     }) }}
-                    {{ idno_include('forms/input/hidden', {
-                        name: 'lat',
-                        id: 'lat',
-                        value: entity_value(object, 'lat')
-                    }) }}
-                    {{ idno_include('forms/input/hidden', {
-                        name: 'long',
-                        id: 'long',
-                        value: entity_value(object, 'long')
-                    }) }}
                 </div>
 
                 <div class="idno-form-field">
                     <label class="idno-label" for="user_address">
                         {{ t('Address') }}
-                        <small style="display:block;color:var(--color-text-muted)">{{ t("You can edit the address if it's wrong.") }}</small>
                     </label>
                     {{ idno_include('forms/input/input', {
                         name: 'user_address',
@@ -55,13 +38,26 @@
                         value: entity_value(object, 'address'),
                         class: 'idno-input'
                     }) }}
-                    {{ idno_include('forms/input/hidden', {
-                        name: 'address',
-                        id: 'address'
-                    }) }}
+                    <p class="idno-form-help">{{ t("You can edit the address if it's wrong.") }}</p>
                 </div>
 
-                <div id="checkinMap" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden;"></div>
+                <div class="idno-field-row">
+                    <div class="idno-form-field">
+                        <label class="idno-label" for="lat">{{ t('Latitude') }}</label>
+                        <input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="{{ entity_value(object, 'lat') }}" autocomplete="off" required>
+                    </div>
+                    <div class="idno-form-field">
+                        <label class="idno-label" for="long">{{ t('Longitude') }}</label>
+                        <input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="{{ entity_value(object, 'long') }}" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <p>
+                    <button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>{{ t('Find my location') }}</button>
+                </p>
+                <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
+                <div id="checkinMap" class="idno-checkin-map" hidden></div>
+                <p id="checkin-attribution" class="idno-form-help" hidden>&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> {{ t('contributors') }}</p>
             </div>
         </div>
 
@@ -76,7 +72,7 @@
         }) }}
 
         <div class="idno-form-field">
-            <label class="idno-label" for="anonymity" style="display:flex;align-items:center;gap:0.5rem;cursor:pointer">
+            <label class="idno-label idno-checkbox-group" for="anonymity">
                 <input name="anonymity" type="checkbox"
                        value="Yes" {% if entity_value(object, 'anonymity') and entity_value(object, 'anonymity') == 'Yes' %}checked{% endif %}
                        title="{{ t('When selected, your precise location will only be shown to logged out users after 24 hours have passed') }}">
@@ -92,7 +88,7 @@
 
         {{ form_token('/checkin/edit') }}
 
-        <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+        <div class="idno-form-buttons">
             <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
                 {{ t('Publish') }}
             </button>
@@ -109,4 +105,4 @@
 
 {{ idno_include('entity/edit/footer') }}
 
-<script src="{{ static_url('IdnoPlugins/Checkin/checkin.min.js') }}"></script>
+<script src="{{ static_url('IdnoPlugins/Checkin/checkin.js') }}"></script>

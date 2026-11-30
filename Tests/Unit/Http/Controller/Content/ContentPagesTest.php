@@ -8,6 +8,8 @@ use Idno\Common\Entity;
 use Idno\Entities\User;
 use Idno\Http\Controller\Content\ContentEditing;
 use Idno\Http\Controller\Content\ContentPages;
+use Idno\Http\Controller\Content\Geocoding;
+use Idno\Http\Controller\Content\PlaceLookup;
 use Idno\Http\Controller\Permalink\PostDeletion;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -67,7 +69,53 @@ final class ContentPagesTest extends TestCase
                 return 'https://example.com/';
             }
         };
-        $this->pages = new ContentPages($renderer, $this->site, new PostDeletion($renderer, $this->permalinks), $this->messages, $addresses, $translation);
+        $this->pages = new ContentPages($renderer, $this->site, new PostDeletion($renderer, $this->permalinks), $this->messages, $addresses, $translation, $this->places(''));
+    }
+
+    /** A place lookup that is switched off (its setting is empty): nothing is asked of anyone. */
+    private function places(string $setting): PlaceLookup
+    {
+        $geocoding = new class ($setting) implements Geocoding {
+            public function __construct(private readonly string $setting)
+            {
+            }
+
+            public function endpoint(): ?string
+            {
+                return $this->setting;
+            }
+        };
+        $nothing = static fn (): never => throw new \LogicException('a lookup that is off asks no one');
+
+        return new PlaceLookup($geocoding, $nothing, $nothing, static fn (): \Psr\Log\LoggerInterface => new \Psr\Log\NullLogger());
+    }
+
+    // Catches: a form that sends no position (the page answered nothing, and the script reads that as "no place")
+    public function testAPlaceRequestWithNoPositionIsAnsweredWithNothing(): void
+    {
+        $answer = $this->pages->geocode($this->context('GET', [], []));
+
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertSame('', $answer->getContent());
+    }
+
+    // Catches: a value that is no position reaching the server the site asks (a script's typo, or a probe)
+    public function testAPositionThatIsNoLatitudeAndLongitudeIsABadRequestAndAsksNoOne(): void
+    {
+        foreach ([['lat' => '91', 'long' => '0'], ['lat' => '0', 'long' => '181'], ['lat' => 'abc', 'long' => '1'], ['lat' => '1e5', 'long' => '1'], ['lat' => '51.5 ', 'long' => '1;rm']] as $query) {
+            $answer = $this->pages->geocode($this->context('GET', [], $query));
+            $this->assertSame(400, $answer->getStatusCode(), json_encode($query));
+        }
+    }
+
+    // Catches: a site whose owner switched the lookup off still answering with a place (or erroring)
+    public function testASwitchedOffLookupAnswersOffToAGoodPosition(): void
+    {
+        $answer = $this->pages->geocode($this->context('GET', [], ['lat' => '51.5033', 'long' => '-0.1195']));
+
+        $this->assertSame(200, $answer->getStatusCode());
+        $this->assertSame('off', json_decode((string) $answer->getContent(), true)['status']);
+        $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
     }
 
     private function context(string $method = 'GET', array $headers = [], array $fields = []): PageContext

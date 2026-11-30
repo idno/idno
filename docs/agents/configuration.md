@@ -67,7 +67,7 @@ no installer writes one.
   are copied into the legacy config, which is saved to the database.
 - Key settings: `account_removal_seconds` (the time one run of an account's removal works; clamped to 0 to 60% of `max_execution_time`; `docs/install/config.md`), `database`, `dbname`, `dbhost`, `dbuser`, `dbpass`, `event_queue`,
   `filesystem`, `uploadpath`, `site_secret`, `language` (the site's language, which mails are written in; `en_US` unless set), `trusted_proxies` (above),
-  `session_path` (where PHP's session files are kept; with none, and none in PHP's `session.save_path`, `Idno\Security\SessionDirectory` chooses `IDNO_SESSION_DIR`, else `var/sessions/`, else a per-project
+  `geocoder_url` (the check-in form's place lookup: the address of a Nominatim `reverse` endpoint; unset is the public server's, empty is off; boot or stored; see "The place lookup" (docs/agents/pages/content-editing.md)), `session_path` (where PHP's session files are kept; with none, and none in PHP's `session.save_path`, `Idno\Security\SessionDirectory` chooses `IDNO_SESSION_DIR`, else `var/sessions/`, else a per-project
   temporary directory: see the SQLite bullet under "Kernel and services" (docs/agents/kernel-and-services.md)) and `invitation_lifetime_days` (stored: how long an invitation lasts, 14 by default)
 - `event_queue = 'AsynchronousQueue'` enables the async pipeline (required for ActivityPub)
 - `url` is a boot setting (`config.ini`, `config.json` or `IDNO_URL`; never stored in the database). The queue

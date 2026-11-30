@@ -461,6 +461,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(\Idno\Legacy\LegacyStoredFiles::class);
     $services->alias(\Idno\Http\Controller\File\StoredFiles::class, \Idno\Legacy\LegacyStoredFiles::class);
     // The form and the delete of every content type that registers its addresses with PageHandler::addContentRoute(), over the legacy content types and posts
+    $services->set(\Idno\Legacy\LegacyGeocoding::class);
+    $services->alias(\Idno\Http\Controller\Content\Geocoding::class, \Idno\Legacy\LegacyGeocoding::class);
     $services->set(\Idno\Legacy\LegacyContentEditing::class);
     $services->alias(\Idno\Http\Controller\Content\ContentEditing::class, \Idno\Legacy\LegacyContentEditing::class);
     // The annotation pages and the shortlink, over the same finders; the controllers take the services

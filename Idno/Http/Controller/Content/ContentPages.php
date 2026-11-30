@@ -12,6 +12,7 @@ use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\RedirectTarget;
 use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,6 +32,7 @@ final class ContentPages
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
         private readonly TemplateTranslation $translation,
+        private readonly PlaceLookup $places,
     )
     {
     }
@@ -105,6 +107,44 @@ final class ContentPages
         }
 
         return $this->renderer->redirect($page, $this->afterDelete($page, $own, $draft));
+    }
+
+    /**
+     * The name and address of the place at a position, for the check-in form (`PlaceLookup`, which holds the rules that keep the lookup within the usage
+     * policy of the server it asks): JSON with `status` `ok`, `off`, `unavailable` or `busy` (a 429, try again in a second). A request with no position is
+     * answered with nothing, as the page was before it asked anyone anything; a position that is no latitude and longitude is a 400. Never cached by anyone but the site.
+     */
+    public function geocode(PageContext $page): Response
+    {
+        $latitude = $page->text('lat');
+        $longitude = $page->text('long');
+        if ($latitude === '' || $longitude === '') {
+            return new Response('');
+        }
+        $page->setCaching(['Cache-Control' => 'private, no-store']);
+        $valid = preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $latitude) === 1 && preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $longitude) === 1
+            && abs((float) $latitude) <= 90 && abs((float) $longitude) <= 180;
+        if (!$valid) {
+            return $this->json(['error' => 'invalid_request'], 400);
+        }
+        $found = $this->places->at((float) $latitude, (float) $longitude);
+        if ($found['status'] === 'busy') {
+            $response = $this->json($found, 429);
+            $response->headers->set('Retry-After', '1');
+
+            return $response;
+        }
+
+        return $this->json($found, 200);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function json(array $data, int $status): JsonResponse
+    {
+        $response = new JsonResponse($data, $status);
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
     }
 
     /**

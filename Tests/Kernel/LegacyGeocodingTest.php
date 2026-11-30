@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Kernel;
+
+use Idno\Core\Idno;
+use Idno\Legacy\LegacyGeocoding;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * What the place lookup asks the site (`Idno\Legacy\LegacyGeocoding`): the `geocoder_url` setting as it is held, against the configuration it reads.
+ * A site that never set it is not the same as a site that set it empty (the first uses the public server, the second switched the lookup off).
+ */
+final class LegacyGeocodingTest extends TestCase
+{
+    private mixed $before;
+
+    protected function setUp(): void
+    {
+        $this->before = Idno::site()->config()->geocoder_url;
+    }
+
+    protected function tearDown(): void
+    {
+        Idno::site()->config()->geocoder_url = $this->before;
+    }
+
+    // Catches: a site that never set the setting being told it switched the lookup off (or the reverse)
+    public function testASettingThatWasNeverSetIsNullAndAnEmptyOneIsEmpty(): void
+    {
+        $adapter = new LegacyGeocoding();
+
+        Idno::site()->config()->geocoder_url = null;
+        $this->assertNull($adapter->endpoint());
+        Idno::site()->config()->geocoder_url = '';
+        $this->assertSame('', $adapter->endpoint());
+    }
+
+    // Catches: the lookup not following the address an owner configured (their own Nominatim)
+    public function testTheConfiguredAddressIsTheOneAsked(): void
+    {
+        Idno::site()->config()->geocoder_url = 'https://nominatim.example.org/reverse';
+
+        $this->assertSame('https://nominatim.example.org/reverse', (new LegacyGeocoding())->endpoint());
+    }
+
+    // Catches: a setting of the wrong shape (a list from config.ini) breaking the page instead of switching the lookup off
+    public function testASettingThatIsNotTextIsEmpty(): void
+    {
+        Idno::site()->config()->geocoder_url = ['https://a.example/', 'https://b.example/'];
+
+        $this->assertSame('', (new LegacyGeocoding())->endpoint());
+    }
+}

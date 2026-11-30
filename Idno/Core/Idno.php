@@ -217,7 +217,7 @@ namespace Idno\Core {
              * Add some services
             */
             $this->routes()->addRoute('/service/security/csrftoken/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/service/geo/geocoder/?', '\Idno\Pages\Service\Geo\Geocoder');
+            $this->routes()->addRoute('/service/geo/geocoder/?', \Idno\Legacy\ControllerRoute::class);
             // Shared inbox route is registered by the ActivityPub plugin
 
             // These must be loaded last

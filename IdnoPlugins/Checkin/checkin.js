@@ -1,104 +1,141 @@
-var CheckinMap, CheckinMarker;
+/*
+ * The check-in form's place finding, in plain DOM JavaScript.
+ *
+ * The form works without this script: the place, address and position are fields the member can always fill in by hand. The script only helps. When the
+ * member asks (the "Find my location" button, or by moving the marker of the map) it asks the browser for the position and the site for the name and
+ * address of the place there, and fills the fields in. It never asks on its own, on a timer or as the member types: one request for each thing the member
+ * does (the site passes it on to a place lookup server that allows no more, and keeps what it was told).
+ */
+(function () {
+    'use strict';
 
-$(function () {
-    function initMap(latitude, longitude) {
-	$('#geoplaceholder').hide();
-	$('#geofields').slideDown();
-
-	var map = L.map('checkinMap').setView([latitude, longitude], 15);
-	var layer = new L.StamenTileLayer("toner-lite");
-	map.addLayer(layer);
-	var marker = L.marker([latitude, longitude], {dragging: true});
-	CheckinMap = map;
-	CheckinMarker = marker;
-	marker.addTo(map);
-	marker.dragging.enable();
-
-	// Set base values
-	$('#lat').val(latitude.toString());
-	$('#long').val(longitude.toString());
-
-	marker.on("dragend", function (e) {
-	    var coords = e.target.getLatLng();
-	    console.log(coords);
-	    $('#lat').val(coords.lat.toString());
-	    $('#long').val(coords.lng.toString());
-	    queryLocation(coords.lat, coords.lng);
-	});
-
-	$('#user_address').change(function () {
-	    queryAddress($('#user_address').val(), function () {
-		map.remove();
-		initMap($('#lat').val(), $('#long').val());
-	    });
-
-	});
+    var area = document.getElementById('geofields');
+    if (!area) {
+        return;
     }
 
-    function queryLocation(latitude, longitude, cb) {
-	$.ajax({
-	    url: wwwroot() + 'service/geo/geocoder/',
-	    data: {
-		lat: latitude.toString(), 
-		long: longitude.toString()
-	    }
-	}).done(function (data) {
-	    console.log(data);
-	    $('#lat').val(latitude);
-	    $('#long').val(longitude);
-	    $('#placename').val(data.name);
-	    $('#address').val(data.display_name);
-	    $('#user_address').val(data.display_name);
-	    if (cb) {
-		cb();
-	    }
-	});
+    var lookupUrl = area.getAttribute('data-lookup-url') || '';
+    var latField = document.getElementById('lat');
+    var longField = document.getElementById('long');
+    var placeField = document.getElementById('placename');
+    var addressField = document.getElementById('user_address');
+    var button = document.getElementById('checkin-locate');
+    var status = document.getElementById('checkin-status');
+    var attribution = document.getElementById('checkin-attribution');
+    var mapBox = document.getElementById('checkinMap');
+    var map = null;
+    var marker = null;
+    var asking = false;
+    // what a lookup put in a field: a later lookup replaces that, and never what the member typed
+    var filled = {place: '', address: ''};
+
+    function message(name) {
+        status.textContent = name ? (area.getAttribute('data-message-' + name) || '') : '';
     }
 
-    function queryAddress(address, cb) {
-	$.ajax({
-	    url: wwwroot() + 'service/geo/geocoder/',
-	    data: {
-		address: address.toString()
-	    }
-	}).done(function (data) {
-	    console.log(data);
-	    $('#lat').val(data.latitude);
-	    $('#long').val(data.longitude);
-	    $('#placename').val(data.name);
-	    $('#address').val(data.display_name);
-	    $('#user_address').val(data.display_name);
-	    if (cb) {
-		cb();
-	    }
-	});
+    function position() {
+        var latitude = parseFloat(latField.value);
+        var longitude = parseFloat(longField.value);
+        if (!isFinite(latitude) || !isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+            return null;
+        }
+        return {latitude: latitude, longitude: longitude};
     }
 
-    function handlePositionFromNavigator(position) {
-	var latitude = position.coords.latitude,
-		longitude = position.coords.longitude;
-	queryLocation(latitude, longitude, initMap.bind(this, latitude, longitude));
+    function round(value) {
+        return String(Math.round(value * 1000000) / 1000000);
     }
 
-    function handleErrorFromNavigator(err) {
-	addErrorMessage(err.message);
-	//$('#geoplaceholder').html('<p>Could not find your location: '+err.message +'</p>');
-	initMap("51.478791", "-0.01068"); // Allow failures to allow manual entry. Default to the center of the universe.
+    function setPosition(latitude, longitude) {
+        latField.value = round(latitude);
+        longField.value = round(longitude);
+        showMap();
     }
 
-    var latitude = $('#lat').val();
-    var longitude = $('#long').val();
-
-    if (latitude && longitude) {
-	initMap(latitude, longitude);
-    } else {
-	if (navigator.geolocation) {
-	    // If so, get the current position and feed it to handlePositionFromNavigator
-	    // (or handleErrorFromNavigator if there was a problem)
-	    navigator.geolocation.getCurrentPosition(handlePositionFromNavigator, handleErrorFromNavigator, {enableHighAccuracy: true, timeout: 10000});
-	} else {
-	    // If the browser isn't geo-capable, tell the user.
-	    $('#geoplaceholder').html('<p>Oh no! It looks like your browser does not support geolocation.</p>');
-	}
+    // The map is a help: it needs the map library the check-in pages load, and a position to show
+    function showMap() {
+        var where = position();
+        if (!mapBox || !where || typeof window.L === 'undefined') {
+            return;
+        }
+        mapBox.hidden = false;
+        if (map === null) {
+            map = window.L.map(mapBox);
+            if (typeof window.L.StamenTileLayer === 'function') {
+                map.addLayer(new window.L.StamenTileLayer('toner-lite'));
+            }
+            marker = window.L.marker([where.latitude, where.longitude], {draggable: true}).addTo(map);
+            marker.on('dragend', function () {
+                var moved = marker.getLatLng();
+                setPosition(moved.lat, moved.lng);
+                lookup();
+            });
+        } else {
+            marker.setLatLng([where.latitude, where.longitude]);
+        }
+        map.setView([where.latitude, where.longitude], 15);
     }
-});
+
+    function fill(field, key, value) {
+        if (value && (field.value === '' || field.value === filled[key])) {
+            field.value = value;
+            filled[key] = value;
+        }
+    }
+
+    // One request, for the position in the fields, because the member asked
+    function lookup() {
+        var where = position();
+        if (!where || lookupUrl === '' || asking) {
+            return;
+        }
+        asking = true;
+        message('looking');
+        fetch(lookupUrl + '?lat=' + encodeURIComponent(latField.value) + '&long=' + encodeURIComponent(longField.value), {
+            credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+        }).then(function (response) {
+            if (response.status === 429) {
+                return {status: 'busy'};
+            }
+            return response.ok ? response.json() : {status: 'unavailable'};
+        }).then(function (found) {
+            if (found && found.status === 'ok') {
+                fill(placeField, 'place', found.name);
+                fill(addressField, 'address', found.display_name);
+                if (attribution) {
+                    attribution.hidden = false;
+                }
+                message('');
+            } else {
+                message(found && (found.status === 'off' || found.status === 'busy') ? found.status : 'unavailable');
+            }
+        }).catch(function () {
+            message('unavailable');
+        }).then(function () {
+            asking = false;
+        });
+    }
+
+    if (button) {
+        if (navigator.geolocation) {
+            button.hidden = false;
+            button.addEventListener('click', function () {
+                message('locating');
+                navigator.geolocation.getCurrentPosition(function (found) {
+                    setPosition(found.coords.latitude, found.coords.longitude);
+                    message('');
+                    lookup();
+                }, function () {
+                    message('denied');
+                }, {enableHighAccuracy: true, timeout: 10000});
+            });
+        }
+    }
+
+    // A position typed by hand moves the marker and nothing else: no request is made for it
+    latField.addEventListener('change', showMap);
+    longField.addEventListener('change', showMap);
+
+    showMap();
+}());

@@ -79,12 +79,15 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     private const SHARE_WHY = 'the share page sends the member to the status form with what it found in the form\'s address, because that form is a page of the site now (the legacy share page drew the status plugin\'s own edit page inside itself, which no longer exists)';
 
-    /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED`, not to its recording. */
+    private const LOOKUP_WHY = 'the place lookup answers JSON that says what happened (`{"status": "unavailable"}` when the server gave no place, with `nosniff` and no caching by anyone but the site), where the legacy page printed `false` as HTML';
+
+    /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED` (a share) or to the JSON of the lookup, not to its recording. */
     protected const CHANGED = [
         'share-no-url' => self::SHARE_WHY,
         'share-note' => self::SHARE_WHY,
         'share-reply-page' => self::SHARE_WHY,
         'share-type-bookmark' => self::SHARE_WHY,
+        'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
     ];
 
     /** Where each share of CHANGED sends the member now, and what the form it sends them to holds. */
@@ -289,7 +292,14 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
             $this->assertStringNotContainsString($key, $labelled->body . implode("\n", $labelled->lines), $case . ': an annotation\'s key is replaced by its label everywhere');
         }
         if (array_key_exists($case, self::CHANGED)) {
-            $this->assertSharedToTheForm($case, $labelled);
+            if ($case === 'geocoder-refused-by-the-test-client') {
+                $this->assertSame(200, $labelled->status);
+                $this->assertStringContainsString('application/json', (string) $labelled->header('Content-Type'));
+                $this->assertSame('nosniff', $labelled->header('X-Content-Type-Options'));
+                $this->assertSame(['status' => 'unavailable'], $labelled->json());
+            } else {
+                $this->assertSharedToTheForm($case, $labelled);
+            }
         }
         $this->assertRecordedAnswer(self::GROUP, $case, $labelled);
     }

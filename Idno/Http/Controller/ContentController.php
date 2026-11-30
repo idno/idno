@@ -11,6 +11,7 @@ use Idno\Http\Page\SitePage;
 use Idno\Security\SitePermission;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -46,5 +47,17 @@ final class ContentController
     public function delete(PageContext $page): Response
     {
         return $this->pages->delete($page, (string) ($page->arguments()[0] ?? ''));
+    }
+
+    /**
+     * What the check-in form asks for the place at a position, when the member asks for it. A page that was a legacy class (the `#[SitePage]` names it); a
+     * member the site lets write, as the check-in's own pages ask.
+     */
+    #[Route('/{lead}service/geo/geocoder{slash}', name: 'idno_geocoder', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Service\Geo\Geocoder')]
+    #[IsGranted(SitePermission::WRITE)]
+    public function geocode(PageContext $page): Response
+    {
+        return $this->pages->geocode($page);
     }
 }

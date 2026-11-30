@@ -118,6 +118,7 @@ final class SettingsPagesGateTest extends TestCase
     private const CONTENT_PAGES = [
         \Idno\Http\Controller\ContentController::class . '::edit' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::delete' => [SitePermission::WRITE],
+        \Idno\Http\Controller\ContentController::class . '::geocode' => [SitePermission::WRITE],
     ];
 
     /** The gates an account page may ask for: a member, or a member the site lets write. */

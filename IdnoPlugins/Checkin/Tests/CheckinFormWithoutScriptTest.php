@@ -32,7 +32,9 @@ final class CheckinFormWithoutScriptTest extends PrivateSiteTestCase
                 $this->assertFalse($ancestor->hasAttribute('style'), $id . ' is not inside anything styled inline');
             }
         }
-        $this->assertSame(0, $document->getElementById('geofields')->getElementsByTagName('*')->length > 0 ? count(array_filter(iterator_to_array($document->getElementById('geofields')->getElementsByTagName('*')), static fn ($element): bool => $element->hasAttribute('style'))) : 0, 'no inline style in the place fields');
+        foreach ($document->getElementById('geofields')->getElementsByTagName('*') as $element) {
+            $this->assertFalse($element->hasAttribute('style'), 'no inline style in the place fields');
+        }
     }
 
     // Catches: a member with no script (or a browser that refuses location) who types the place and position being unable to save a check-in

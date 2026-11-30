@@ -59,7 +59,7 @@ worker as the web server's user.
   only the URL's own scheme (anchored, case-insensitive), never an `http://` inside the path or query.
   `isHSTS()` treats a stored value that is not an array with `stored_ts` and
   `max-age` as no entry and deletes it.
-- Idno keeps two things in the cache. The second is the answer to "is there a newer Idno" under the key `idno_latest_release` (`Admin\ReleaseCheck`: 12 hours, a failed lookup 1 hour; see "THE CHECK FOR A NEWER VERSION" (docs/agents/pages/admin-pages.md)). The first is per-host HSTS state (`Webservice::isHSTS()` and `checkForHSTSHeader()`),
+- Idno keeps three things in the cache. The third is the check-in form's place lookup (`Content\PlaceLookup`: `idno_geocode_<8 hex of the endpoint's SHA-1>_<latitude>_<longitude>` for 30 days, or 10 minutes for a failed lookup, and `idno_geocoder_gate`, a one-second item that is the one-request-a-second rate: a pool that cannot keep it, such as the disabled one, makes the lookup answer `off`). The second is the answer to "is there a newer Idno" under the key `idno_latest_release` (`Admin\ReleaseCheck`: 12 hours, a failed lookup 1 hour; see "THE CHECK FOR A NEWER VERSION" (docs/agents/pages/admin-pages.md)). The first is per-host HSTS state (`Webservice::isHSTS()` and `checkForHSTSHeader()`),
   keyed by the bare host name, the value `serialize(['stored_ts', 'max-age', 'includeSubDomains'])` as before. The
   entry is stored with a pool TTL of its `max-age` (at most a year), and `isHSTS()` still compares `stored_ts + max-age`
   on every read (an entry that outlives its max-age upgrades nothing). A header with `max-age=0` deletes the host's
