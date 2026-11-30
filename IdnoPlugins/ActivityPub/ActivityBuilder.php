@@ -194,7 +194,7 @@ class ActivityBuilder
         // visitor may be told (Entity::publicLocation()), whoever is signed in while this is
         // built; and an inexact position is of no use to them, so then they get none at all.
         $location = $entity->publicLocation();
-        if ($location['precise'] && !empty($location['latitude']) && !empty($location['longitude'])) {
+        if ($location['precise'] && is_numeric($location['latitude'] ?? null) && is_numeric($location['longitude'] ?? null)) {
             $place = [
                 'type' => 'Place',
             ];

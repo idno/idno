@@ -12,9 +12,9 @@
 
     <span class="p-location u-checkin h-card">
         <data class="p-name" value="The Library"></data>
-        <data class="p-latitude" value="51.5072"></data>
+                <data class="p-latitude" value="51.5072"></data>
         <data class="p-longitude" value="-0.1276"></data>
-    </span>
+            </span>
 
             <div id="map_00000000-0000-4000-8000-000000000021" style="height: 250px"></div>
     

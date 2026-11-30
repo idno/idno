@@ -180,7 +180,22 @@ namespace IdnoPlugins\Checkin {
          */
         private static function isCoordinate($value) : bool
         {
-            return !empty($value) && is_numeric($value) && is_finite((float) $value);
+            return $value !== null && $value !== '' && $value !== false && is_numeric($value) && is_finite((float) $value) && abs((float) $value) <= 180;
+        }
+
+        /**
+         * Whether what a member typed is a position: a latitude from -90 to 90 and a longitude from -180 to 180, each a plain decimal number
+         * ("51.5033", "-0.1195", "0"; not "51°30'N", "1e2" or "0x1F").
+         */
+        public static function isPosition(string $latitude, string $longitude) : bool
+        {
+            foreach ([[$latitude, 90], [$longitude, 180]] as [$value, $limit]) {
+                if (preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $value) !== 1 || abs((float) $value) > $limit) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         function lat() : ?float
@@ -217,10 +232,10 @@ namespace IdnoPlugins\Checkin {
             }
             $body         = \Idno\Core\Idno::site()->currentPage()->getInput('body');
             $tags         = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $lat          = \Idno\Core\Idno::site()->currentPage()->getInput('lat');
-            $long         = \Idno\Core\Idno::site()->currentPage()->getInput('long');
-            $user_address = \Idno\Core\Idno::site()->currentPage()->getInput('user_address');
-            $placename    = \Idno\Core\Idno::site()->currentPage()->getInput('placename');
+            $lat          = trim(\Idno\Core\Idno::site()->currentPage()->getTextInput('lat'));
+            $long         = trim(\Idno\Core\Idno::site()->currentPage()->getTextInput('long'));
+            $user_address = \Idno\Core\Idno::site()->currentPage()->getTextInput('user_address');
+            $placename    = \Idno\Core\Idno::site()->currentPage()->getTextInput('placename');
             $tags         = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access       = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $anonymity       = \Idno\Core\Idno::site()->currentPage()->getInput('anonymity');
@@ -241,7 +256,12 @@ namespace IdnoPlugins\Checkin {
             $this->tags = $tags;
             $this->anonymity = ($anonymity == 'Yes' ? 'Yes' : false);
 
-            if (!empty($lat) && !empty($long)) {
+            // A check-in has a position or a place, or both. A position that is not one (text, one of the two, out of range) is never stored: the form is drawn
+            // again with what was typed
+            $hasPosition = $lat !== '' || $long !== '';
+            if ($hasPosition && !self::isPosition($lat, $long)) {
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place.'));
+            } elseif ($hasPosition || trim((string) $placename) !== '' || trim((string) $user_address) !== '') {
                 // The stored title is what search looks in, so it names the place only when
                 // a visitor may be told the place
                 $this->title     = $this->getPublicTitle();
@@ -288,11 +308,13 @@ namespace IdnoPlugins\Checkin {
             if ($location['placename'] !== '') {
                 $place['name'] = $location['placename'];
             }
-            $place['geo'] = [
-                "@type"     => "GeoCoordinates",
-                "latitude"  => $location['latitude'],
-                "longitude" => $location['longitude']
-            ];
+            if ($location['latitude'] !== null && $location['longitude'] !== null) {
+                $place['geo'] = [
+                    "@type"     => "GeoCoordinates",
+                    "latitude"  => $location['latitude'],
+                    "longitude" => $location['longitude']
+                ];
+            }
 
             $json = [
                 "@context" => "http://schema.org",

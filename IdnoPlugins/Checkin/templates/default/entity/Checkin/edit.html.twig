@@ -45,11 +45,11 @@
                 <div class="idno-field-row">
                     <div class="idno-form-field">
                         <label class="idno-label" for="lat">{{ t('Latitude') }}</label>
-                        <input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="{{ entity_value(object, 'lat') }}" autocomplete="off" required>
+                        <input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="{{ entity_value(object, 'lat') }}" autocomplete="off">
                     </div>
                     <div class="idno-form-field">
                         <label class="idno-label" for="long">{{ t('Longitude') }}</label>
-                        <input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="{{ entity_value(object, 'long') }}" autocomplete="off" required>
+                        <input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="{{ entity_value(object, 'long') }}" autocomplete="off">
                     </div>
                 </div>
 
@@ -57,6 +57,7 @@
                     <button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>{{ t('Find my location') }}</button>
                     <button type="button" class="idno-btn idno-btn-ghost" id="checkin-search" hidden>{{ t('Find this place') }}</button>
                 </p>
+                <p class="idno-form-help">{{ t('The position is optional: leave latitude and longitude empty to check in to a place with no position.') }}</p>
                 <p class="idno-form-help">{{ t('"Find this place" looks up the address (or the place) you typed, once each time you press it.') }}</p>
                 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
                 <div id="checkinMap" class="idno-checkin-map" hidden></div>

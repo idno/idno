@@ -10,11 +10,14 @@
 
     <span class="p-location u-checkin h-card">
         {% if location.placename != '' %}<data class="p-name" value="{{ location.placename }}"></data>{% endif %}
+        {% if location.latitude is not null and location.longitude is not null %}
         <data class="p-latitude" value="{{ location.latitude }}"></data>
         <data class="p-longitude" value="{{ location.longitude }}"></data>
+        {% endif %}
     </span>
 
-    {% if not feed_view %}
+    {% set has_position = location.latitude is not null and location.longitude is not null %}
+    {% if not feed_view and has_position %}
         <div id="map_{{ map_id }}" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden; margin: var(--spacing-gap) 0;"></div>
     {% endif %}
 
@@ -23,7 +26,7 @@
     </div>
 
 </div>
-{% if not feed_view %}
+{% if not feed_view and has_position %}
         <script>
             (function () {
                 var map = L.map('map_{{ map_id|e('js') }}', {

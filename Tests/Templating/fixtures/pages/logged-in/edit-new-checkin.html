@@ -175,17 +175,18 @@ type="text" name="user_address" id="user_address"     class="idno-input idno-inp
 <div class="idno-field-row">
 <div class="idno-form-field">
 <label class="idno-label" for="lat">Latitude</label>
-<input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="" autocomplete="off" required>
+<input type="text" inputmode="decimal" name="lat" id="lat" class="idno-input" value="" autocomplete="off">
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="long">Longitude</label>
-<input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="" autocomplete="off" required>
+<input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="" autocomplete="off">
 </div>
 </div>
 <p class="idno-form-buttons">
 <button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>Find my location</button>
 <button type="button" class="idno-btn idno-btn-ghost" id="checkin-search" hidden>Find this place</button>
 </p>
+<p class="idno-form-help">The position is optional: leave latitude and longitude empty to check in to a place with no position.</p>
 <p class="idno-form-help">&quot;Find this place&quot; looks up the address (or the place) you typed, once each time you press it.</p>
 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
 <div id="checkinMap" class="idno-checkin-map" hidden></div>

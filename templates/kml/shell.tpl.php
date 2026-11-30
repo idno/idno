@@ -22,7 +22,7 @@ if (!empty($vars['items'])) {
     foreach($vars['items'] as $item) {
         // Where the item is, as far as whoever asks may be told
         $location = $item instanceof \Idno\Common\Entity ? $item->location() : [];
-        if (!empty($location['latitude']) && !empty($location['longitude'])) {
+        if (is_numeric($location['latitude'] ?? null) && is_numeric($location['longitude'] ?? null)) {
             $kmlItem = $page->createElement('Placemark');
             if ($title = $item->getTitle()) {
                 $kmlItem->appendChild($page->createElement('name', $item->getTitle()));

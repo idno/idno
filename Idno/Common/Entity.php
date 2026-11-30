@@ -2370,7 +2370,7 @@ namespace Idno\Common {
             unset($drawn_content);
 
             $location = $item->location();
-            if (!empty($location['latitude']) && !empty($location['longitude'])) {
+            if (is_numeric($location['latitude'] ?? null) && is_numeric($location['longitude'] ?? null)) {
                 $rssItem->appendChild($page->createElement('geo:lat', (string) $location['latitude']));
                 $rssItem->appendChild($page->createElement('geo:long', (string) $location['longitude']));
             }

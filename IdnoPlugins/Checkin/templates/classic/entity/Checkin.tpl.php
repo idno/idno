@@ -20,11 +20,13 @@
 
     <span class="p-location u-checkin h-card">
         <?php echo $location['placename'] !== '' ? '<data class="p-name" value="' . htmlspecialchars($location['placename']) . '"></data>' . "\n" : ''; ?>
+        <?php if ($location['latitude'] !== null && $location['longitude'] !== null) { ?>
         <data class="p-latitude" value="<?php echo $location['latitude'] ?>"></data>
         <data class="p-longitude" value="<?php echo $location['longitude'] ?>"></data>
+        <?php } ?>
     </span>
 
-    <?php if (empty($vars['feed_view'])) { ?>
+    <?php if (empty($vars['feed_view']) && $location['latitude'] !== null && $location['longitude'] !== null) { ?>
         <div id="map_<?php echo $object->_id ?>" style="height: 250px"></div>
     <?php } ?>
 
@@ -40,7 +42,7 @@
     </div>
 
 </div>
-<?php if (empty($vars['feed_view'])) { ?>
+<?php if (empty($vars['feed_view']) && $location['latitude'] !== null && $location['longitude'] !== null) { ?>
         <script>
             (function () {
                 var map = L.map('map_<?php echo $object->_id?>', {
