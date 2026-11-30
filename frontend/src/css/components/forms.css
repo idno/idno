@@ -254,4 +254,19 @@
     width: 14px;
     height: 14px;
   }
+
+  /* A row of buttons that ends a form */
+  .idno-form-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
+
+  /* The map of the check-in form: shown once there is a position to show */
+  .idno-checkin-map {
+    height: 250px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: var(--spacing-gap) 0;
+  }
 }
