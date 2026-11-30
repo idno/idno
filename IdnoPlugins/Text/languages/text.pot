@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: text\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,96 +21,76 @@ msgstr ""
 msgid "Posts"
 msgstr ""
 
-#: ./Entry.php:163
-msgid "You can't save an empty entry."
-msgstr ""
-
-#: ./Pages/Delete.php:27
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:41
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:46
-msgid "%s was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-msgid "We couldn't delete %s."
-msgstr ""
-
-#: ./Pages/Edit.php:42
+#: ./ContentType.php:17
 msgid "Write an entry"
 msgstr ""
 
-#: ./Pages/Edit.php:44
+#: ./ContentType.php:20
 msgid "Edit entry"
 msgstr ""
 
-#: ./Pages/Edit.php:69
-msgid "Your draft has been saved."
+#: ./Entry.php:163
+msgid "You can't save an empty entry."
 msgstr ""
 
 #: ./templates/classic/entity/Entry.tpl.php:39
 msgid "%d min read"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:53
+#: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
 msgid "New Post"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:59
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit Post"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:67
+#: ./templates/classic/entity/Entry/edit.tpl.php:66
 #: ./templates/default/entity/Entry/edit.html.twig:19
 msgid "Title"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:68
+#: ./templates/classic/entity/Entry/edit.tpl.php:67
 #: ./templates/default/entity/Entry/edit.html.twig:20
 msgid "Give it a title"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:72
+#: ./templates/classic/entity/Entry/edit.tpl.php:71
 #: ./templates/default/entity/Entry/edit.html.twig:24
 msgid "Subtitle"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:73
+#: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
 msgid "Optional sub title for this post"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:107
-#: ./templates/classic/entity/Entry/edit.tpl.php:119
-#: ./templates/classic/entity/Entry/edit.tpl.php:168
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:118
+#: ./templates/classic/entity/Entry/edit.tpl.php:167
 #: ./templates/default/entity/Entry/edit.html.twig:60
 msgid "Add the URL that you're replying to"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:107
-#: ./templates/classic/entity/Entry/edit.tpl.php:123
-#: ./templates/classic/entity/Entry/edit.tpl.php:171
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:122
+#: ./templates/classic/entity/Entry/edit.tpl.php:170
 msgid "Remove URL"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:108
+#: ./templates/classic/entity/Entry/edit.tpl.php:107
 #: ./templates/default/entity/Entry/edit.html.twig:56
 msgid "Reply to a site"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:142
+#: ./templates/classic/entity/Entry/edit.tpl.php:141
 #: ./templates/default/entity/Entry/edit.html.twig:82
 msgid "Cancel"
 msgstr ""
 
-#: ./templates/classic/entity/Entry/edit.tpl.php:143
+#: ./templates/classic/entity/Entry/edit.tpl.php:142
 #: ./templates/default/entity/Entry/edit.html.twig:76
 msgid "Publish"
 msgstr ""

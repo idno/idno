@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: status\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,6 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ./ContentType.php:8
+#: ./Status.php:13
 msgid "Status update"
 msgstr ""
 
@@ -21,37 +22,16 @@ msgstr ""
 msgid "Status updates"
 msgstr ""
 
-#: ./Pages/Delete.php:29
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-msgid "Your status update was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:50
-msgid "We couldn't delete %s."
-msgstr ""
-
-#: ./Pages/Edit.php:37
+#: ./ContentType.php:21
 msgid "What are you up to?"
 msgstr ""
 
-#: ./Pages/Edit.php:39
+#: ./ContentType.php:24
 msgid "Edit status update"
 msgstr ""
 
-#: ./Pages/Edit.php:63
-msgid "Your draft has been saved."
-msgstr ""
-
-#: ./RepliesContentType.php:8
-#: ./RepliesContentType.php:9
-msgid "Replies"
+#: ./Status.php:132
+msgid "You can't save an empty status update."
 msgstr ""
 
 #: ./templates/classic/entity/Status/edit.tpl.php:30

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: event\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,66 +21,42 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
+#: ./ContentType.php:17
+msgid "Write an event"
+msgstr ""
+
+#: ./ContentType.php:20
+msgid "Edit event"
+msgstr ""
+
 #: ./Event.php:11
 msgid "Untitled"
 msgstr ""
 
-#: ./Event.php:99
+#: ./Event.php:100
 msgid "You can't save an event with no description."
 msgstr ""
 
-#: ./Pages/Delete.php:29
-#: ./Pages/RSVP/Delete.php:29
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:43
-#: ./Pages/RSVP/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-#: ./Pages/RSVP/Delete.php:48
-msgid "%s was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:50
-#: ./Pages/RSVP/Delete.php:50
-msgid "We couldn't delete %s."
-msgstr ""
-
-#: ./Pages/Edit.php:42
-msgid "Write an event"
-msgstr ""
-
-#: ./Pages/Edit.php:44
-msgid "Edit event"
-msgstr ""
-
-#: ./Pages/Edit.php:69
-msgid "Your draft has been saved."
-msgstr ""
-
-#: ./Pages/RSVP/Edit.php:31
-msgid "Write an RSVP"
-msgstr ""
-
-#: ./Pages/RSVP/Edit.php:33
-#: ./templates/classic/entity/RSVP/edit.tpl.php:14
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "Edit RSVP"
-msgstr ""
-
-#: ./RSVP.php:123
+#: ./RSVP.php:124
 msgid "Your RSVP was successfully saved."
 msgstr ""
 
-#: ./RSVP.php:127
+#: ./RSVP.php:128
 msgid "You can't save an RSVP with no status."
 msgstr ""
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
+msgstr ""
+
+#: ./RSVPContentType.php:19
+msgid "Write an RSVP"
+msgstr ""
+
+#: ./RSVPContentType.php:22
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "Edit RSVP"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:21

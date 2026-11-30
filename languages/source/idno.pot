@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 23:37+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,43 +13,50 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Idno/Common/Entity.php:923
+#: ./Idno/Common/ContentType.php:65
+msgid "New %s"
+msgstr ""
+
+#: ./Idno/Common/ContentType.php:68
+msgid "Edit %s"
+msgstr ""
+
+#: ./Idno/Common/Entity.php:933
 msgid "There was a problem syndicating."
 msgstr ""
 
-#: ./Idno/Common/Page.php:391
-#: ./Idno/Common/Page.php:392
-#: ./Idno/Legacy/LegacyPageLifecycle.php:160
-#: ./Idno/Legacy/LegacyPageLifecycle.php:161
+#: ./Idno/Common/Page.php:431
+#: ./Idno/Common/Page.php:432
+#: ./Idno/Legacy/LegacyPageLifecycle.php:181
+#: ./Idno/Legacy/LegacyPageLifecycle.php:182
 msgid "Invalid token."
 msgstr ""
 
-#: ./Idno/Common/Page.php:409
+#: ./Idno/Common/Page.php:449
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr ""
 
-#: ./Idno/Common/Page.php:604
-#: ./Idno/Legacy/LegacyPageLifecycle.php:158
+#: ./Idno/Common/Page.php:677
+#: ./Idno/Legacy/LegacyPageLifecycle.php:179
 msgid "The page you were on timed out."
 msgstr ""
 
-#: ./Idno/Common/Page.php:644
-#: ./Idno/Common/Page.php:733
+#: ./Idno/Common/Page.php:717
+#: ./Idno/Common/Page.php:806
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr ""
 
-#: ./Idno/Common/Page.php:803
+#: ./Idno/Common/Page.php:876
 msgid "This content isn't here."
 msgstr ""
 
-#: ./Idno/Common/Page.php:816
+#: ./Idno/Common/Page.php:889
 msgid "This page can't be found."
 msgstr ""
 
-#: ./Idno/Common/Page.php:997
-#: ./Idno/Legacy/LegacyPermalinks.php:129
-#: ./Idno/Pages/Entity/Delete.php:62
+#: ./Idno/Common/Page.php:1078
+#: ./Idno/Legacy/LegacyPermalinks.php:143
 msgid "%s was deleted."
 msgstr ""
 
@@ -65,17 +72,81 @@ msgstr ""
 msgid "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\nUpdate now: https://github.com/idno/idno\n"
 msgstr ""
 
+#: ./Idno/Core/Email.php:516
+msgid "The mail setting %s cannot be used. Check it on this page."
+msgstr ""
+
+#: ./Idno/Core/Email.php:523
+msgid "The site has no address to send mail from. Set one in the email settings."
+msgstr ""
+
+#: ./Idno/Core/Email.php:526
+msgid "The message could not be sent: one of the addresses in it is not a valid email address."
+msgstr ""
+
+#: ./Idno/Core/Email.php:539
+msgid "port %d"
+msgstr ""
+
+#: ./Idno/Core/Email.php:541
+msgid "The server said: %s"
+msgstr ""
+
+#: ./Idno/Core/Email.php:544
+msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
+msgstr ""
+
+#: ./Idno/Core/Email.php:545
+msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
+msgstr ""
+
+#: ./Idno/Core/Email.php:546
+msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
+msgstr ""
+
+#: ./Idno/Core/Email.php:547
+msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
+msgstr ""
+
+#: ./Idno/Core/Email.php:548
+msgid "The mail server %s could not be found. Check the spelling of the host name."
+msgstr ""
+
+#: ./Idno/Core/Email.php:549
+msgid "The mail server refused the connection (%s). Check the host name and the port."
+msgstr ""
+
+#: ./Idno/Core/Email.php:550
+msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
+msgstr ""
+
+#: ./Idno/Core/Email.php:551
+msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
+msgstr ""
+
+#: ./Idno/Core/Email.php:552
+msgid "The mail server refused the message."
+msgstr ""
+
+#: ./Idno/Core/Email.php:553
+msgid "The mail server could not take the message just now. Try again in a few minutes."
+msgstr ""
+
+#: ./Idno/Core/Email.php:554
+msgid "The mail could not be sent."
+msgstr ""
+
 #: ./Idno/Core/ExceptionMessage.php:101
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr ""
 
-#: ./Idno/Core/Idno.php:443
+#: ./Idno/Core/Idno.php:432
 msgid "Site entity for \"%s\" could not be created"
 msgstr ""
 
-#: ./Idno/Core/PageHandler.php:411
-#: ./Idno/Legacy/LegacyPageLifecycle.php:97
+#: ./Idno/Core/PageHandler.php:414
+#: ./Idno/Legacy/LegacyPageLifecycle.php:101
 #: ./Idno/Legacy/PageShell.php:97
 msgid "Account pages are not available to API requests."
 msgstr ""
@@ -104,11 +175,11 @@ msgstr ""
 msgid "No result from endpoint."
 msgstr ""
 
-#: ./Idno/Core/Session.php:673
+#: ./Idno/Core/Session.php:708
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr ""
 
-#: ./Idno/Core/Session.php:839
+#: ./Idno/Core/Session.php:875
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr ""
 
@@ -144,6 +215,42 @@ msgstr ""
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr ""
 
+#: ./Idno/Core/Upload.php:130
+msgid "Up to %s per file, %s in all."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:133
+msgid "Up to %s."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:177
+msgid "The file"
+msgstr ""
+
+#: ./Idno/Core/Upload.php:183
+msgid "No file arrived, so nothing was saved."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:186
+msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:189
+msgid "%s is larger than this site accepts. Nothing was saved."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:192
+msgid "%s did not finish uploading. Nothing was saved: please try again."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:197
+msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
+msgstr ""
+
+#: ./Idno/Core/Upload.php:270
+msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
+msgstr ""
+
 #: ./Idno/Core/Webservice.php:798
 msgid "Your version of PHP doesn't support CURLFile."
 msgstr ""
@@ -152,12 +259,52 @@ msgstr ""
 msgid "GenericDataItem classes must have a datatype label set."
 msgstr ""
 
-#: ./Idno/Entities/Invitation.php:118
-msgid "You've been invited to join %s"
-msgstr ""
-
 #: ./Idno/Entities/Mutate.php:21
 msgid "%s is not a parent or child of %s"
+msgstr ""
+
+#: ./Idno/Entities/User.php:1254
+msgid "Your picture was not changed."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1257
+msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1447
+msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1452
+msgid "%s could not be closed, so nothing was deleted. Please try again."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1458
+msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1460
+msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1483
+msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1485
+msgid "%s is being deleted by another job already."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1487
+msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1757
+msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
+msgstr ""
+
+#: ./Idno/Entities/User.php:1759
+msgid "%s is the only administrator, so nothing was changed."
 msgstr ""
 
 #: ./Idno/Files/FileSystem.php:81
@@ -200,541 +347,65 @@ msgstr ""
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr ""
 
-#: ./Idno/Legacy/LegacyAnnotations.php:52
+#: ./Idno/Legacy/LegacyAnnotations.php:57
 msgid "Annotations on: %s"
 msgstr ""
 
-#: ./Idno/Pages/Account/Export.php:20
-#: ./templates/classic/account/menu.tpl.php:8
-#: ./templates/default/account/menu.html.twig:18
-msgid "Export Data"
+#: ./Idno/Legacy/LegacyMembers.php:140
+msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr ""
 
-#: ./Idno/Pages/Account/Export/RSS.php:39
-msgid "There was a problem generating your export. Please try again later."
+#: ./Idno/Legacy/LegacyMembers.php:145
+msgid "%s is already a member, so the invitation was not sent."
 msgstr ""
 
-#: ./Idno/Pages/Account/Export/WXR.php:43
-msgid "There was a problem generating your WXR export. Please try again later."
-msgstr ""
-
-#: ./Idno/Pages/Account/Password.php:26
-msgid "Password recovery email sent"
-msgstr ""
-
-#: ./Idno/Pages/Account/Password.php:29
-msgid "Recover password"
-msgstr ""
-
-#: ./Idno/Pages/Account/Password/Reset.php:29
-#: ./templates/default/account/password/reset.html.twig:37
-msgid "Reset password"
-msgstr ""
-
-#: ./Idno/Pages/Account/Password/Reset.php:38
-#: ./Idno/Pages/Account/Password/Reset.php:71
-msgid "The password reset code wasn't valid. They expire after three hours, so you might need to try again."
-msgstr ""
-
-#: ./Idno/Pages/Account/Password/Reset.php:64
-msgid "Your password was reset!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Password/Reset.php:74
-msgid "Sorry, your passwords either don't match, or are too weak"
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:28
-msgid "This site is closed to new users."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:34
-#: ./Idno/Pages/Account/Register.php:83
-msgid "Your invitation doesn't seem to be valid, or has expired."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:43
-msgid "Create a new account"
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:96
-#: ./Idno/Pages/Admin/Users.php:140
-msgid "Please enter a username and email address."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:134
-#: ./Idno/Pages/Admin/Users.php:158
-msgid "Please create a username."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:137
-#: ./Idno/Pages/Admin/Users.php:161
-msgid "Your username is too long."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:140
-msgid "Usernames can only have letters, numbers and underscores."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:143
-#: ./Idno/Pages/Admin/Users.php:164
-msgid "Usernames can't contain a slash %s character."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:146
-#: ./Idno/Pages/Admin/Users.php:167
-msgid "Unfortunately, someone is already using that username. Please choose another."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:149
-#: ./Idno/Pages/Admin/Users.php:170
-msgid "Hey, it looks like there's already an account with that email address. Did you forget your login?"
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:152
-msgid "Please check that your passwords match and that your password is at least 7 characters long."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:156
-#: ./Idno/Pages/Admin/Users.php:174
-msgid "That doesn't seem like it's a valid email address."
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:160
-msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
-msgstr ""
-
-#: ./Idno/Pages/Account/Register.php:164
-msgid "We couldn't register you."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:20
-msgid "Account settings"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:45
-#: ./Idno/Pages/Session/Login.php:81
-msgid "Too many failed sign-in attempts for that username or email address. Please wait a few minutes and try again."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:51
-msgid "Your current password isn't right, so nothing was changed. Please enter it to change your email address or password."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:71
-msgid "Someone is already using %s as their email address."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:77
-msgid "Your password has been updated."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:80
-msgid "Sorry, your password is too weak"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings.php:87
-msgid "Your details were saved."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Feedback.php:19
-#: ./templates/default/account/settings/feedback.html.twig:37
-msgid "Send feedback"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Feedback.php:43
-msgid "Thanks! We received your feedback."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/FeedbackConfirm.php:17
-msgid "Thank you for your feedback!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following.php:20
-msgid "Following settings"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:51
-msgid "Page did not contain any <a href=\\\"http://microformats.org/wiki/microformats-2\\\">Microformats</a> markup... doing my best with what I have!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:61
-msgid "Found users"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:65
-msgid "Sorry, there was a problem parsing the page!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:68
-msgid "Sorry, %s could not be retrieved!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:158
-msgid "There was a problem saving the new remote user."
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:178
-msgid "You are now following %s"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:183
-msgid "You're already following %s"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:186
-msgid "Sorry, that user doesn't exist!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Following/Bookmarklet.php:189
-msgid "No UUID, please try that again!"
-msgstr ""
-
-#: ./Idno/Pages/Account/Settings/Tools.php:26
-#: ./templates/classic/account/menu.tpl.php:5
-#: ./templates/classic/account/settings/tools.tpl.php:9
-#: ./templates/default/account/settings/tools.html.twig:3
-msgid "Tools and Apps"
-msgstr ""
-
-#: ./Idno/Pages/Admin/About.php:20
-#: ./templates/default/admin/about.html.twig:5
-msgid "About Idno"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Dependencies.php:20
-#: ./templates/classic/admin/dependencies.tpl.php:4
-#: ./templates/default/admin/dependencies.html.twig:4
-msgid "Dependencies"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Diagnostics.php:60
-#: ./templates/classic/admin/menu.tpl.php:14
-#: ./templates/default/admin/diagnostics.html.twig:4
-msgid "Diagnostics"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Email.php:24
-#: ./templates/classic/admin/menu.tpl.php:7
-#: ./templates/default/account/settings/following/mf2user.html.twig:67
-#: ./templates/default/admin/email.html.twig:1
-#: ./templates/default/admin/menu.html.twig:25
-msgid "Email"
-msgstr ""
-
-#: ./Idno/Pages/Admin/EmailTest.php:26
-msgid "Test email sent to %s"
-msgstr ""
-
-#: ./Idno/Pages/Admin/EmailTest.php:28
-msgid "There was a problem sending a test message to %s."
-msgstr ""
-
-#: ./Idno/Pages/Admin/EmailTest.php:31
-msgid "The mail setting %s cannot be used. Check it on this page."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export.php:23
-msgid "Export data"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export/Generate.php:28
-msgid "The full archive needs the PHP zip extension, which this server does not have."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export/Generate.php:35
-msgid "An export is already being made. Please wait for it to finish: we will email you."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export/Generate.php:47
-msgid "We couldn't start your export. Please try again."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export/RSS.php:39
-msgid "There was a problem generating the export. Please try again later."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Export/WXR.php:39
-msgid "There was a problem generating the WXR export. Please try again later."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Home.php:21
-msgid "Administration"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Homepage.php:25
-#: ./templates/classic/admin/menu.tpl.php:6
-msgid "Homepage"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Homepage.php:42
-msgid "The default homepage content types were saved."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:25
-msgid "Import data"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:45
-msgid "Choose where your file comes from: WordPress or Blogger."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:53
-msgid "You need to upload an import file to continue."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:59
-msgid "That file is larger than this server accepts for uploads. Export a shorter period, and import the files one after another."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:65
-msgid "We couldn't open the file you uploaded. Please try again."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:70
-msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:80
-msgid "We couldn't keep the file you uploaded. Please try again."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:92
-msgid "We couldn't start your import. Please try again."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Import.php:94
-#: ./Idno/Pages/Admin/Import.php:101
-msgid "Your import has started. We'll email you when it's done."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:55
-#: ./templates/classic/admin/legacytables.tpl.php:4
-#: ./templates/classic/admin/menu.tpl.php:12
-#: ./templates/default/admin/legacytables.html.twig:1
-#: ./templates/default/admin/menu.html.twig:48
-msgid "Legacy tables"
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:67
-msgid "Nothing was deleted: type delete in the box to confirm."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:70
-msgid "Nothing was deleted."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:72
-msgid "There were no legacy tables to delete."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:74
-msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:78
-msgid "Deleted %d legacy tables: %s."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:81
-msgid "Deleted before the error: %s."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:83
-msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
-msgstr ""
-
-#: ./Idno/Pages/Admin/LegacyTables.php:85
-msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Logs.php:19
-#: ./templates/classic/admin/logs.tpl.php:4
-msgid "Log capture"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Plugins.php:27
-#: ./templates/classic/admin/menu.tpl.php:3
-#: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/classic/admin/plugins/plugin.tpl.php:119
-#: ./templates/default/admin/menu.html.twig:15
-#: ./templates/default/admin/plugins.html.twig:1
-msgid "Plugins"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Plugins.php:66
-#: ./Idno/Pages/Admin/Plugins.php:72
-msgid "The plugin was enabled."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Plugins.php:82
-#: ./Idno/Pages/Admin/Plugins.php:88
-msgid "The plugin was disabled."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Plugins.php:136
-msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Statistics.php:16
-msgid "Something went wrong, either no statistics were returned or it wasn't in the correct format."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Statistics.php:28
-#: ./templates/classic/admin/statistics.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:35
-#: ./templates/default/admin/statistics.html.twig:1
-msgid "Statistics"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Themes.php:26
-#: ./templates/classic/admin/menu.tpl.php:4
-#: ./templates/classic/admin/themes.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:10
-#: ./templates/default/admin/themes.html.twig:1
-msgid "Themes"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:29
-msgid "User Management"
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:47
-msgid "%s was given administration rights."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:55
-msgid "%s was stripped of their administration rights."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:62
-msgid "%s was removed from your site."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:88
-msgid "%d invitations were sent."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:90
-msgid "Your invitation was sent."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:92
-msgid "Something went wrong and we couldn't send emails to your recipients."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:94
-msgid "No email addresses were found or all the people you invited are already members of this site."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:102
-msgid "The invitation was removed."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:116
-msgid "The invitation was resent."
-msgstr ""
-
-#: ./Idno/Pages/Admin/Users.php:125
+#: ./Idno/Legacy/LegacyMembers.php:151
+#: ./Idno/Legacy/LegacyMembers.php:198
 msgid "You can't add any more users to your site."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:138
-msgid "Please make sure your passwords match and aren't empty."
+#: ./Idno/Legacy/LegacyMembers.php:158
+msgid "The invitation was sent to %s again."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:178
-msgid "User %s was created. You may wish to email them to let them know."
+#: ./Idno/Legacy/LegacyMembers.php:160
+msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:201
-msgid "%d emails were blocked."
+#: ./Idno/Legacy/LegacyMembers.php:178
+msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:203
-msgid "The email address was blocked."
+#: ./Idno/Legacy/LegacyMembers.php:185
+msgid "These don't look like email addresses and were skipped: %s"
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:205
-#: ./Idno/Pages/Admin/Users.php:230
-msgid "No email addresses were found."
+#: ./Idno/Legacy/LegacyMembers.php:188
+msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:226
-msgid "%d emails were unblocked."
+#: ./Idno/Legacy/LegacyMembers.php:193
+msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr ""
 
-#: ./Idno/Pages/Admin/Users.php:228
-msgid "The email address was unblocked."
+#: ./Idno/Legacy/LegacyMembers.php:241
+msgid "Invited as administrators: %s"
 msgstr ""
 
-#: ./Idno/Pages/Admin/Welcome.php:36
-#: ./templates/default/admin/welcome.html.twig:1
-msgid "Your site is ready"
+#: ./Idno/Legacy/LegacyMembers.php:243
+msgid "Invited: %s"
 msgstr ""
 
-#: ./Idno/Pages/Entity/Attachment/Delete.php:21
-msgid "We couldn't find the post."
+#: ./Idno/Legacy/LegacyMembers.php:247
+msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr ""
 
-#: ./Idno/Pages/Entity/Delete.php:51
-msgid "We couldn't find the post to delete."
+#: ./Idno/Legacy/LegacyMembers.php:250
+msgid "Already members, so not invited: %s"
 msgstr ""
 
-#: ./Idno/Pages/Entity/Withdraw.php:48
-msgid "We removed copies on all the syndicated sites."
-msgstr ""
-
-#: ./Idno/Pages/File/Mint.php:26
-msgid "\"name\" (name of file) field needs to be supplied"
-msgstr ""
-
-#: ./Idno/Pages/File/Mint.php:30
-msgid "\"type\" (mime type) field needs to be supplied"
-msgstr ""
-
-#: ./Idno/Pages/File/Mint.php:34
-msgid "\"size\" (size in bytes) field needs to be supplied"
-msgstr ""
-
-#: ./Idno/Pages/File/Mint.php:50
-msgid "There was a problem getting an upload URL for the newly minted file"
-msgstr ""
-
-#: ./Idno/Pages/File/Picker.php:56
-msgid "You can only upload images."
-msgstr ""
-
-#: ./Idno/Pages/Search/User.php:24
-msgid "Invalid sort type %s"
-msgstr ""
-
-#: ./Idno/Pages/Search/User.php:28
-msgid "Invalid sort order %s"
-msgstr ""
-
-#: ./Idno/Pages/Session/CurrentUser.php:39
-msgid "The %s profile for %s"
-msgstr ""
-
-#: ./Idno/Pages/Session/Login.php:53
-#: ./templates/classic/account/login.tpl.php:7
-#: ./templates/classic/account/login.tpl.php:21
-#: ./templates/default/account/login.html.twig:23
-msgid "Sign in"
-msgstr ""
-
-#: ./Idno/Pages/Session/Login.php:93
-#: ./Idno/Pages/Session/Login.php:105
-msgid "Oops! That username or password isn't right. Please try again."
-msgstr ""
-
-#: ./Idno/Pages/Session/Logout.php:30
-msgid "You've signed out. See you soon!"
-msgstr ""
-
-#: ./Idno/Pages/User/Edit.php:33
-msgid "Edit profile: %s"
+#: ./Idno/Legacy/LegacyMembers.php:253
+msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr ""
 
 #: ./Idno/Stats/Timer.php:41
@@ -822,14 +493,24 @@ msgstr ""
 msgid "Welcome back!"
 msgstr ""
 
+#: ./templates/classic/account/login.tpl.php:7
+#: ./templates/classic/account/login.tpl.php:21
+#: ./templates/default/account/login.html.twig:28
+#: ./templates/default/account/register/refused.html.twig:16
+#: ./templates/default/pages/403.html.twig:13
+msgid "Sign in"
+msgstr ""
+
 #: ./templates/classic/account/login.tpl.php:14
-#: ./templates/default/account/login.html.twig:11
+#: ./templates/default/account/login.html.twig:16
 msgid "Your email address or username"
 msgstr ""
 
 #: ./templates/classic/account/login.tpl.php:17
 #: ./templates/classic/account/settings.tpl.php:68
-#: ./templates/default/account/login.html.twig:16
+#: ./templates/default/account/login.html.twig:21
+#: ./templates/default/admin/email.html.twig:73
+#: ./templates/default/admin/email/services.html.twig:38
 msgid "Password"
 msgstr ""
 
@@ -838,16 +519,26 @@ msgid "New here? Register for an account."
 msgstr ""
 
 #: ./templates/classic/account/login.tpl.php:40
-#: ./templates/default/account/login.html.twig:33
-#: ./templates/email-text/account/password.txt.twig:1
-#: ./templates/email/account/password.html.twig:2
+#: ./templates/default/account/login.html.twig:38
+#: ./templates/default/pages/403.html.twig:16
 msgid "Forgot your password?"
 msgstr ""
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:40
+#: ./templates/default/shell/nav.html.twig:44
 msgid "Settings"
+msgstr ""
+
+#: ./templates/classic/account/menu.tpl.php:5
+#: ./templates/classic/account/settings/tools.tpl.php:9
+#: ./templates/default/account/settings/tools.html.twig:3
+msgid "Tools and Apps"
+msgstr ""
+
+#: ./templates/classic/account/menu.tpl.php:8
+#: ./templates/default/account/menu.html.twig:18
+msgid "Export Data"
 msgstr ""
 
 #: ./templates/classic/account/settings.tpl.php:9
@@ -863,7 +554,7 @@ msgstr ""
 #: ./templates/classic/account/settings.tpl.php:27
 #: ./templates/classic/account/settings.tpl.php:30
 #: ./templates/classic/entity/User/edit.tpl.php:37
-#: ./templates/default/account/register.html.twig:14
+#: ./templates/default/account/register.html.twig:37
 #: ./templates/default/account/settings.html.twig:12
 #: ./templates/default/account/settings.html.twig:13
 #: ./templates/default/entity/User/edit.html.twig:29
@@ -872,7 +563,8 @@ msgstr ""
 
 #: ./templates/classic/account/settings.tpl.php:39
 #: ./templates/classic/account/settings.tpl.php:42
-#: ./templates/default/account/password/reset.html.twig:16
+#: ./templates/default/account/password.html.twig:11
+#: ./templates/default/account/password/reset.html.twig:8
 #: ./templates/default/account/register.html.twig:27
 #: ./templates/default/account/settings.html.twig:17
 #: ./templates/default/account/settings.html.twig:18
@@ -926,7 +618,7 @@ msgstr ""
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:124
+#: ./templates/default/admin/home.html.twig:127
 msgid "Save updates"
 msgstr ""
 
@@ -1000,141 +692,93 @@ msgstr ""
 msgid "Revoking this key will mean you must update any applications that use this key!"
 msgstr ""
 
-#: ./templates/classic/admin/dependencies.tpl.php:8
-#: ./templates/default/admin/dependencies.html.twig:8
-msgid "The following are system components that are required for Idno to fully run. It's worth checking to make sure that they're all installed. If you need help installing any required packages, ask your web host or system administrator."
-msgstr ""
-
-#: ./templates/classic/admin/dependencies.tpl.php:17
-#: ./templates/default/admin/dependencies.html.twig:17
-msgid "PHP"
-msgstr ""
-
-#: ./templates/classic/admin/dependencies.tpl.php:19
-#: ./templates/default/admin/dependencies.html.twig:19
-msgid "Version %s or greater"
-msgstr ""
-
-#: ./templates/classic/admin/dependencies.tpl.php:27
-#: ./templates/default/admin/dependencies.html.twig:23
-msgid "PHP extensions required"
-msgstr ""
-
-#: ./templates/classic/admin/dependencies.tpl.php:28
-#: ./templates/default/admin/dependencies.html.twig:24
-msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
-msgstr ""
-
 #: ./templates/classic/admin/email.tpl.php:5
 msgid "Email settings"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:9
-#: ./templates/default/admin/email.html.twig:3
 msgid "Idno tries to send email using your server's default email settings. If you'd like it to do something else - for example, if you'd like to send email using an external provider - enter the new SMTP settings below."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:12
-#: ./templates/default/admin/email.html.twig:6
+#: ./templates/default/admin/email.html.twig:23
 msgid "After changing the mail settings, restart the queue worker: the mails it sends (the export and import results) use the settings it read when it started."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:23
-#: ./templates/default/admin/email.html.twig:13
 msgid "Fill in the site email address if you would like your site to send email."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:29
-#: ./templates/default/admin/email.html.twig:16
-#: ./templates/default/admin/email.html.twig:18
 msgid "Site email address"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:36
-#: ./templates/default/admin/email.html.twig:20
 msgid "This is the address that every email will be sent from."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:43
-#: ./templates/default/admin/email.html.twig:27
 msgid "You can often leave the following settings blank. However, you may wish to set them if you're using a third-party service to send email."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:51
-#: ./templates/default/admin/email.html.twig:30
-#: ./templates/default/admin/email.html.twig:32
 msgid "SMTP host"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:58
-#: ./templates/default/admin/email.html.twig:34
 msgid "This is the address of the server that will send email for you."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:65
-#: ./templates/default/admin/email.html.twig:38
-#: ./templates/default/admin/email.html.twig:40
 msgid "SMTP username"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:72
-#: ./templates/default/admin/email.html.twig:42
 msgid "If your mail server needs a username, enter it here."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:79
-#: ./templates/default/admin/email.html.twig:46
-#: ./templates/default/admin/email.html.twig:48
 msgid "SMTP password"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:87
-#: ./templates/default/admin/email.html.twig:50
 msgid "If your mail server needs a password, enter it here."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:94
-#: ./templates/default/admin/email.html.twig:54
 msgid "SMTP port"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:110
-#: ./templates/default/admin/email.html.twig:59
 msgid "This is normally 25 or 587."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:117
-#: ./templates/default/admin/email.html.twig:63
 msgid "Secure connection"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:138
-#: ./templates/default/admin/email.html.twig:69
 msgid "Select yes if you use secure logins to your mail server."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:145
-#: ./templates/default/admin/email.html.twig:74
+#: ./templates/default/admin/email.html.twig:95
 msgid "Save settings"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:160
-#: ./templates/default/admin/email.html.twig:86
 msgid "Send a test message to"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:163
-#: ./templates/default/admin/email.html.twig:88
 msgid "To address"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:167
-#: ./templates/default/admin/email.html.twig:90
 msgid "Check your email settings by sending a test email."
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:173
-#: ./templates/default/admin/email.html.twig:94
 msgid "Test settings"
 msgstr ""
 
@@ -1369,17 +1013,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:103
+#: ./templates/default/admin/home.html.twig:106
 msgid "Backup share image"
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:105
+#: ./templates/default/admin/home.html.twig:108
 msgid "Backup share image URL"
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:107
+#: ./templates/default/admin/home.html.twig:110
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr ""
 
@@ -1502,14 +1146,11 @@ msgstr ""
 msgid "Click on Export Blog"
 msgstr ""
 
-#: ./templates/classic/admin/logs.tpl.php:9
-#: ./templates/default/admin/logs.html.twig:3
-msgid "This page provides you with captured PHP logs. These contain sensitive information, so be very careful how you disclose the information and to whom."
-msgstr ""
-
-#: ./templates/classic/admin/logs.tpl.php:19
-#: ./templates/default/admin/logs.html.twig:10
-msgid "Refresh..."
+#: ./templates/classic/admin/legacytables.tpl.php:4
+#: ./templates/classic/admin/menu.tpl.php:11
+#: ./templates/default/admin/legacytables.html.twig:1
+#: ./templates/default/admin/menu.html.twig:41
+msgid "Legacy tables"
 msgstr ""
 
 #: ./templates/classic/admin/menu.tpl.php:2
@@ -1517,30 +1158,55 @@ msgstr ""
 msgid "Site configuration"
 msgstr ""
 
-#: ./templates/classic/admin/menu.tpl.php:8
+#: ./templates/classic/admin/menu.tpl.php:3
+#: ./templates/classic/admin/plugins.tpl.php:5
+#: ./templates/classic/admin/plugins/plugin.tpl.php:119
+#: ./templates/default/admin/menu.html.twig:15
+#: ./templates/default/admin/plugins.html.twig:1
+msgid "Plugins"
+msgstr ""
+
+#: ./templates/classic/admin/menu.tpl.php:4
+#: ./templates/classic/admin/themes.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:10
+#: ./templates/default/admin/themes.html.twig:1
+msgid "Themes"
+msgstr ""
+
+#: ./templates/classic/admin/menu.tpl.php:6
+#: ./templates/default/account/settings/following/mf2user.html.twig:67
+#: ./templates/default/admin/email.html.twig:18
+#: ./templates/default/admin/menu.html.twig:25
+msgid "Email"
+msgstr ""
+
+#: ./templates/classic/admin/menu.tpl.php:7
 #: ./templates/classic/admin/users.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:20
 #: ./templates/default/admin/users.html.twig:1
 msgid "Users"
 msgstr ""
 
-#: ./templates/classic/admin/menu.tpl.php:9
+#: ./templates/classic/admin/menu.tpl.php:8
 #: ./templates/default/admin/export.html.twig:1
-#: ./templates/default/admin/menu.html.twig:59
+#: ./templates/default/admin/menu.html.twig:52
 msgid "Export"
 msgstr ""
 
-#: ./templates/classic/admin/menu.tpl.php:10
+#: ./templates/classic/admin/menu.tpl.php:9
 #: ./templates/default/admin/import.html.twig:1
-#: ./templates/default/admin/menu.html.twig:54
+#: ./templates/default/admin/menu.html.twig:47
 msgid "Import"
 msgstr ""
 
-#: ./templates/classic/admin/menu.tpl.php:16
-msgid "Captured Logs"
+#: ./templates/classic/admin/menu.tpl.php:13
+#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/menu.html.twig:57
+msgid "Diagnostics"
 msgstr ""
 
-#: ./templates/classic/admin/menu.tpl.php:18
+#: ./templates/classic/admin/menu.tpl.php:14
+#: ./templates/default/admin/menu.html.twig:62
 msgid "About"
 msgstr ""
 
@@ -1574,15 +1240,21 @@ msgid "Extensions"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:149
-#: ./templates/default/admin/plugins/plugin.html.twig:35
+#: ./templates/default/admin/plugins/plugin.html.twig:38
 msgid "Disable"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:162
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:43
+#: ./templates/default/admin/plugins/plugin.html.twig:46
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
+msgstr ""
+
+#: ./templates/classic/admin/statistics.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:35
+#: ./templates/default/admin/statistics.html.twig:1
+msgid "Statistics"
 msgstr ""
 
 #: ./templates/classic/admin/statistics.tpl.php:9
@@ -1600,7 +1272,7 @@ msgid "(Selected)"
 msgstr ""
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:14
+#: ./templates/default/admin/plugins/plugin.html.twig:15
 #: ./templates/default/admin/themes/theme.html.twig:25
 msgid "by"
 msgstr ""
@@ -1631,44 +1303,39 @@ msgid "user"
 msgstr ""
 
 #: ./templates/classic/admin/users.tpl.php:45
-#: ./templates/default/admin/users.html.twig:19
 msgid "Invite new users"
 msgstr ""
 
 #: ./templates/classic/admin/users.tpl.php:48
-#: ./templates/default/admin/users.html.twig:21
 msgid "To invite new users to the site, enter one or more email addresses below."
 msgstr ""
 
 #: ./templates/classic/admin/users.tpl.php:54
-#: ./templates/default/admin/users.html.twig:27
 msgid "Send invite"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:111
-#: ./templates/default/admin/users.html.twig:37
+#: ./templates/classic/admin/users.tpl.php:74
 msgid "Invitations"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:130
-#: ./templates/default/admin/users.html.twig:44
+#: ./templates/classic/admin/users.tpl.php:93
 msgid "Sent"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:171
-#: ./templates/classic/admin/users.tpl.php:180
-#: ./templates/default/admin/users.html.twig:62
-#: ./templates/default/admin/users.html.twig:70
+#: ./templates/classic/admin/users.tpl.php:134
+#: ./templates/classic/admin/users.tpl.php:143
+#: ./templates/default/admin/users.html.twig:51
+#: ./templates/default/admin/users.html.twig:59
 msgid "Block email addresses"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:174
-#: ./templates/default/admin/users.html.twig:64
+#: ./templates/classic/admin/users.tpl.php:137
+#: ./templates/default/admin/users.html.twig:53
 msgid "By blocking email addresses, you prevent people using those email addresses from registering on your site. Enter the email addresses you want to block below."
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:196
-#: ./templates/default/admin/users.html.twig:80
+#: ./templates/classic/admin/users.tpl.php:159
+#: ./templates/default/admin/users.html.twig:69
 msgid "Blocked email addresses"
 msgstr ""
 
@@ -1694,7 +1361,9 @@ msgstr ""
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/entity/edit/delete.html.twig:14
+#: ./templates/default/entity/edit/delete.html.twig:16
+#: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Delete"
 msgstr ""
 
@@ -1772,7 +1441,6 @@ msgstr ""
 #: ./templates/classic/entity/User/edit.tpl.php:81
 #: ./templates/classic/entity/User/edit.tpl.php:97
 #: ./templates/classic/entity/User/edit.tpl.php:130
-#: ./templates/default/admin/users.html.twig:52
 #: ./templates/default/entity/User/edit.html.twig:53
 msgid "Remove"
 msgstr ""
@@ -1855,7 +1523,10 @@ msgid "Remote member"
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:62
+#: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
+#: ./templates/email-text/account/invite.txt.twig:24
+#: ./templates/email/account/invite.html.twig:32
 msgid "Administrator"
 msgstr ""
 
@@ -1868,7 +1539,7 @@ msgid "Standard member"
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:36
+#: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr ""
 
@@ -1877,22 +1548,22 @@ msgid "Clear"
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
-#: ./templates/default/forms/components/usersearch/user.html.twig:40
+#: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:42
+#: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:42
+#: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr ""
 
@@ -1965,14 +1636,16 @@ msgstr ""
 msgid "We couldn't find anything that matches your search."
 msgstr ""
 
-#: ./templates/classic/shell/pagination.tpl.php:35
+#: ./templates/classic/shell/pagination.tpl.php:34
+#: ./templates/default/admin/users.html.twig:29
 #: ./templates/default/drafts.html.twig:34
 #: ./templates/default/shell/pagination.html.twig:9
 #: ./templates/markdown/shell.tpl.php:171
 msgid "Newer"
 msgstr ""
 
-#: ./templates/classic/shell/pagination.tpl.php:36
+#: ./templates/classic/shell/pagination.tpl.php:35
+#: ./templates/default/admin/users.html.twig:30
 #: ./templates/default/drafts.html.twig:39
 #: ./templates/default/shell/pagination.html.twig:14
 #: ./templates/markdown/shell.tpl.php:174
@@ -1992,7 +1665,11 @@ msgstr ""
 msgid "Export as RSS"
 msgstr ""
 
-#: ./templates/default/account/login.html.twig:38
+#: ./templates/default/account/login.html.twig:8
+msgid "%s is a private community. Sign in to read it. If you have been invited, use the link in your invitation email to create your account."
+msgstr ""
+
+#: ./templates/default/account/login.html.twig:43
 msgid "Register"
 msgstr ""
 
@@ -2000,134 +1677,145 @@ msgstr ""
 msgid "Tools & Apps"
 msgstr ""
 
-#: ./templates/default/account/password.html.twig:6
-#: ./templates/default/account/password/reset.html.twig:5
+#: ./templates/default/account/password.html.twig:4
+#: ./templates/email-text/account/password.txt.twig:4
+#: ./templates/email/account/password.html.twig:9
 msgid "Reset your password"
 msgstr ""
 
-#: ./templates/default/account/password.html.twig:9
-msgid "Forgot your password? Don't worry! It happens to the best of us."
+#: ./templates/default/account/password.html.twig:5
+msgid "Enter the email address of your %s account, and we will send you a link to choose a new password."
 msgstr ""
 
-#: ./templates/default/account/password.html.twig:10
-msgid "Just enter the email address associated with your %s account below, and we'll send you a top secret link to your email account so that you can create a new password."
-msgstr ""
-
-#: ./templates/default/account/password.html.twig:27
+#: ./templates/default/account/password.html.twig:17
 msgid "Send password reset email"
 msgstr ""
 
-#: ./templates/default/account/password/reset.html.twig:7
-msgid "To change your password, enter your new password below:"
+#: ./templates/default/account/password.html.twig:23
+#: ./templates/default/account/password/sent.html.twig:8
+msgid "Back to sign in"
 msgstr ""
 
-#: ./templates/default/account/password/reset.html.twig:17
-msgid "The address associated with your %s account."
+#: ./templates/default/account/password/nomail.html.twig:4
+msgid "This site isn't set up to send email yet, so a reset email may not reach you. If it doesn't arrive, ask an administrator of the site for help."
 msgstr ""
 
-#: ./templates/default/account/password/reset.html.twig:23
-msgid "New password (7 characters or more)"
+#: ./templates/default/account/password/reset.html.twig:4
+#: ./templates/email-text/account/password.txt.twig:7
+#: ./templates/email/account/password.html.twig:12
+msgid "Choose a new password"
 msgstr ""
 
-#: ./templates/default/account/password/reset.html.twig:29
-msgid "Retype password"
-msgstr ""
-
-#: ./templates/default/account/password/reset.html.twig:30
-msgid "We ask you to enter the password twice to protect against typos."
-msgstr ""
-
-#: ./templates/default/account/password/sent.html.twig:5
-msgid "Your password reset email has been sent"
-msgstr ""
-
-#: ./templates/default/account/password/sent.html.twig:15
-msgid "Check your inbox! You'll find an email containing a special link that will help you reset your password."
-msgstr ""
-
-#: ./templates/default/account/password/sent.html.twig:18
-msgid "Did you remember your password? That's okay too. You can <a href=\"%s\">click here to sign in.</a>"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:5
-msgid "Hello there!"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:7
-msgid "Create a new account to get started."
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:20
-msgid "Choose a handle"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:21
-msgid "Handles identify you throughout the site. Something simple is best: for example, <em>janedoe</em>."
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:23
-msgid "username"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:33
-msgid "Create a password"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:34
-msgid "At least 7 characters please."
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:37
-#: ./templates/default/account/register.html.twig:44
-msgid "secret-password"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:42
-msgid "Your password again"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:49
-msgid "Create Account"
-msgstr ""
-
-#: ./templates/default/account/settings.html.twig:29
-msgid "Your new password"
-msgstr ""
-
+#: ./templates/default/account/password/reset.html.twig:13
 #: ./templates/default/account/settings.html.twig:30
 msgid "New password"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback.html.twig:5
-msgid "Share your feedback"
+#: ./templates/default/account/password/reset.html.twig:16
+#: ./templates/default/account/register.html.twig:53
+msgid "At least 7 characters."
 msgstr ""
 
-#: ./templates/default/account/settings/feedback.html.twig:9
-msgid "Want to share something with the Idno team? We'd love to read your thoughts, suggestions, or ideas. We will personally read all of your feedback."
+#: ./templates/default/account/password/reset.html.twig:19
+msgid "Your new password again"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback.html.twig:21
-msgid "From"
+#: ./templates/default/account/password/reset.html.twig:24
+msgid "Save new password"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback.html.twig:29
-msgid "Feedback for the Idno team"
+#: ./templates/default/account/password/sent.html.twig:4
+msgid "Check your inbox"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback.html.twig:32
-msgid "Let us know what you think."
+#: ./templates/default/account/password/sent.html.twig:5
+msgid "If there is an account with that email address, we have sent it a link to choose a new password. The link works for three hours."
 msgstr ""
 
-#: ./templates/default/account/settings/feedback/confirm.html.twig:5
-msgid "Message received!"
+#: ./templates/default/account/register.html.twig:6
+msgid "Join %s"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback/confirm.html.twig:9
-msgid "Thanks for sending along your thoughts. We'll read them right away."
+#: ./templates/default/account/register.html.twig:6
+#: ./templates/email-text/account/invite.txt.twig:21
+#: ./templates/email/account/invite.html.twig:29
+msgid "Create your account"
 msgstr ""
 
-#: ./templates/default/account/settings/feedback/confirm.html.twig:22
-msgid "Feedback is a gift.  For more information about Idno, <a href=\"https://idno.co/\">please visit our homepage</a>"
+#: ./templates/default/account/register.html.twig:12
+msgid "%s invited you. Choose a name, a handle and a password to finish setting up your account."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:14
+msgid "You have been invited. Choose a name, a handle and a password to finish setting up your account."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:19
+msgid "You are invited as an administrator."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:20
+msgid "Administrators can change the site's settings, manage its members and see everything posted here."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:32
+msgid "The invitation is for this address, so it can't be changed here. You can change it in your settings afterwards."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:42
+msgid "Choose a handle"
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:46
+msgid "Your handle identifies you on the site and is part of your profile's address. Letters, numbers and underscores: for example, janedoe."
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:50
+msgid "Create a password"
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:57
+msgid "Your password again"
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:64
+msgid "Create account"
+msgstr ""
+
+#: ./templates/default/account/register.html.twig:71
+msgid "Already have an account? Sign in"
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:6
+msgid "This invitation has expired"
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:7
+msgid "Invitations to %s work for a limited time, and this one is too old. Ask the person who invited you to send it again."
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:9
+msgid "You need an invitation to join"
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:10
+msgid "%s is open to people who have been invited. If you were invited, use the link in your invitation email."
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:12
+msgid "This invitation can't be used"
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:13
+msgid "The link may be incomplete, or the invitation may have been used already or withdrawn. Try the link in your invitation email again, or ask the person who invited you for a new one."
+msgstr ""
+
+#: ./templates/default/account/register/refused.html.twig:18
+msgid "Already have an account? Sign in with it instead."
+msgstr ""
+
+#: ./templates/default/account/settings.html.twig:29
+msgid "Your new password"
 msgstr ""
 
 #: ./templates/default/account/settings/following.html.twig:5
@@ -2163,25 +1851,40 @@ msgstr ""
 msgid "Profile URL"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:15
+#: ./templates/default/admin/about.html.twig:4
+msgid "About Idno"
+msgstr ""
+
+#: ./templates/default/admin/about.html.twig:14
 msgid "Idno"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:15
+#: ./templates/default/admin/about.html.twig:14
 msgid "is a social publishing platform for groups and individuals."
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:17
+#: ./templates/default/admin/about.html.twig:16
 msgid "Open source project details"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:20
+#: ./templates/default/admin/about.html.twig:19
+#: ./templates/default/admin/diagnostics.html.twig:4
 msgid "Version: %s+%s"
+msgstr ""
+
+#: ./templates/default/admin/about.html.twig:28
+#: ./templates/default/admin/home.html.twig:140
+msgid "A newer version of Idno is available: %s"
+msgstr ""
+
+#: ./templates/default/admin/about.html.twig:29
+msgid "You are running the newest version of Idno."
 msgstr ""
 
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
+#: ./templates/default/admin/diagnostics.html.twig:31
 msgid "%s installed"
 msgstr ""
 
@@ -2197,25 +1900,275 @@ msgstr ""
 msgid "Basic checks on installation discovered no problems."
 msgstr ""
 
+#: ./templates/default/admin/diagnostics.html.twig:28
+msgid "What Idno needs from this server"
+msgstr ""
+
+#: ./templates/default/admin/diagnostics.html.twig:30
+msgid "Version %s or greater"
+msgstr ""
+
 #: ./templates/default/admin/diagnostics.html.twig:31
-#: ./templates/default/admin/diagnostics.html.twig:62
+msgid "too old"
+msgstr ""
+
+#: ./templates/default/admin/diagnostics.html.twig:34
+msgid "PHP extensions required"
+msgstr ""
+
+#: ./templates/default/admin/diagnostics.html.twig:35
+msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
+msgstr ""
+
+#: ./templates/default/admin/diagnostics.html.twig:36
+msgid "missing"
+msgstr ""
+
+#: ./templates/default/admin/diagnostics.html.twig:44
+#: ./templates/default/admin/diagnostics.html.twig:75
 msgid "Generate detailed report"
 msgstr ""
 
-#: ./templates/default/admin/diagnostics.html.twig:46
+#: ./templates/default/admin/diagnostics.html.twig:59
 msgid "Generating..."
 msgstr ""
 
-#: ./templates/default/admin/email.html.twig:11
-msgid "Email Settings"
+#: ./templates/default/admin/email.html.twig:20
+msgid "Your site sends email to invite people, to reset passwords and to notify members. It sends it through a mail server: usually a mail service you have an account with."
 msgstr ""
 
-#: ./templates/default/admin/email.html.twig:25
-msgid "SMTP Settings"
+#: ./templates/default/admin/email.html.twig:28
+msgid "Mail is sent through %s, from %s."
 msgstr ""
 
-#: ./templates/default/admin/email.html.twig:83
-msgid "Test Email"
+#: ./templates/default/admin/email.html.twig:32
+msgid "No mail service is set up yet."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:33
+msgid "Until you enter a mail server and a From address below, invitations and password reset emails will probably not arrive."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:39
+msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:45
+msgid "Who the mail is from"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:47
+msgid "From address"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:47
+msgid "Every email is sent from this address. It must be one your mail service lets you send from."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:48
+msgid "From name"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:48
+msgid "The name people see beside the address. Leave it empty to use the site's name."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:49
+msgid "Reply-To address (optional)"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:49
+msgid "Where replies go, if not to the From address: for example your own inbox."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:53
+msgid "Mail server"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:55
+msgid "Server (SMTP host)"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:55
+msgid "The name of the mail server, as your mail service gives it: for example smtp.sendgrid.net."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:59
+msgid "Security"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:61
+msgid "STARTTLS (usual, port 587)"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:61
+msgid "TLS (port 465)"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:61
+msgid "None (port 25)"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:65
+msgid "How the connection is encrypted. Mail services expect STARTTLS on port 587."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:67
+msgid "Port"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:67
+msgid "Usually 587. Leave it empty to use the usual port for the security you chose."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:70
+#: ./templates/default/admin/email/services.html.twig:36
+msgid "User name"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:70
+msgid "The user name your mail service gives you for SMTP. For some services it is a fixed word such as \"apikey\"."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:76
+msgid "Saved. Type a new one to replace it"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:79
+msgid "Saved"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:80
+msgid "A password is saved and is not shown here. Leave this empty to keep it, or type a new one to replace it."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:82
+msgid "The password or API key for SMTP. It is stored on your site and never shown again."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:88
+msgid "Remove the saved password"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:105
+msgid "Send a test email"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:106
+msgid "This sends one email with the settings as they are saved, and tells you what the mail server answered. Save your changes first."
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:109
+msgid "Send it to"
+msgstr ""
+
+#: ./templates/default/admin/email.html.twig:116
+msgid "Send test email"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:2
+msgid "587 with STARTTLS"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:3
+msgid "587 with STARTTLS, or 465 with TLS"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:5
+#: ./templates/default/admin/email/services.html.twig:20
+msgid "The word <code>%s</code>, exactly as written"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:6
+msgid "An API key that has the \"Mail Send\" permission"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:7
+msgid "The From address must be a verified sender, or on a domain you have authenticated with SendGrid."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:8
+msgid "Your Server API token"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:9
+msgid "The same Server API token"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:10
+msgid "The From address needs a confirmed sender signature or a verified domain. Until Postmark approves a new account it sends only to addresses on your own domain."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:11
+msgid "The SMTP login from the domain's SMTP credentials in Mailgun"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:12
+msgid "The password of that SMTP login"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:13
+msgid "Domains in Mailgun's EU region use the EU host shown with the credentials. A sandbox domain sends only to recipients you have authorised."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:14
+msgid "The SMTP user name made under \"SMTP settings\" in the SES console"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:15
+msgid "The SMTP password made with it (not your AWS access keys)"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:16
+msgid "Put your own region in the host name. A new SES account is in a sandbox and sends only to addresses you have verified, until Amazon grants production access."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:17
+msgid "The SMTP login shown with your SMTP keys in Brevo"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:18
+msgid "An SMTP key (not an API key)"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:19
+msgid "The From address must be a verified sender on a domain you have authenticated with Brevo."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:21
+msgid "An API key"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:22
+msgid "The From address must be on a domain you have verified with Resend."
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:25
+msgid "Using a mail service"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:27
+msgid "A mail service delivers your site's email so that it reaches inboxes. Create an account with one, then enter its values here. These are the values for the common ones:"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:32
+msgid "Server"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:34
+msgid "Port and security"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:43
+msgid "Fill in the values for %s"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:47
+msgid "So that your mail is not treated as spam"
+msgstr ""
+
+#: ./templates/default/admin/email/services.html.twig:48
+msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr ""
 
 #: ./templates/default/admin/home.html.twig:1
@@ -2230,40 +2183,20 @@ msgstr ""
 msgid "Show profile info on homepage."
 msgstr ""
 
-#: ./templates/default/admin/home.html.twig:98
+#: ./templates/default/admin/home.html.twig:93
+msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
+msgstr ""
+
+#: ./templates/default/admin/home.html.twig:101
 msgid "Avatar as favicon"
 msgstr ""
 
-#: ./templates/default/admin/home.html.twig:114
+#: ./templates/default/admin/home.html.twig:117
 msgid "Include permalinks when syndicating"
 msgstr ""
 
 #: ./templates/default/admin/home/description.html.twig:5
 msgid "On this page you can change the basic settings for your site, like the site name and the number of posts visible on each page."
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:6
-msgid "Homepage content"
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:11
-msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:16
-msgid "Turn off content types to hide them from the homepage of your site."
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:39
-msgid "On"
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:40
-msgid "Off"
-msgstr ""
-
-#: ./templates/default/admin/homepage.html.twig:55
-msgid "Save"
 msgstr ""
 
 #: ./templates/default/admin/import.html.twig:34
@@ -2350,29 +2283,172 @@ msgstr ""
 msgid "These tables have the names of the Idno 1.x tables, but they were created after the upgrade, by a process still running the old version of Idno (a queue or cron service, for example). Nothing in them is part of this site, and the site never reads them. Stop that process. These tables are not deleted from here."
 msgstr ""
 
-#: ./templates/default/admin/logs.html.twig:1
-#: ./templates/default/admin/menu.html.twig:41
-msgid "Logs"
-msgstr ""
-
 #: ./templates/default/admin/menu.html.twig:5
 msgid "Dashboard"
 msgstr ""
 
-#: ./templates/default/admin/plugins/plugin.html.twig:48
+#: ./templates/default/admin/plugins/plugin.html.twig:31
+msgid "Turned off"
+msgstr ""
+
+#: ./templates/default/admin/plugins/plugin.html.twig:51
 msgid "Always on"
+msgstr ""
+
+#: ./templates/default/admin/themes.html.twig:9
+msgid "The theme is set in the server's configuration, so it cannot be changed here."
+msgstr ""
+
+#: ./templates/default/admin/themes.html.twig:10
+msgid "In use: %s"
 msgstr ""
 
 #: ./templates/default/admin/themes/theme.html.twig:34
 msgid "Active"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:51
-msgid "Resend"
+#: ./templates/default/admin/users.html.twig:17
+msgid "Usernames kept back"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:86
+#: ./templates/default/admin/users.html.twig:18
+msgid "These belonged to accounts that were deleted. Nobody can register them, so that nobody is taken for the member who had them. Release one to let someone register it."
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:21
+msgid "deleted"
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:22
+msgid "Release"
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:22
+msgid "Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address."
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:25
+msgid "No usernames are kept back."
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:37
+msgid "Invite people"
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:44
+msgid "Invitations waiting to be accepted"
+msgstr ""
+
+#: ./templates/default/admin/users.html.twig:75
 msgid "Remove block"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:14
+#: ./templates/default/forms/components/usersearch/user.html.twig:27
+#: ./templates/email-text/account/invite.txt.twig:24
+#: ./templates/email/account/invite.html.twig:32
+msgid "Member"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:17
+msgid "Expired"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:21
+msgid "Invited by %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:23
+msgid "email not sent"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:25
+msgid "email sent %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:27
+msgid "made %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:31
+msgid "expired %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:33
+msgid "expires %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:38
+msgid "Send again"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:38
+msgid "Send the invitation to %s again? Its link will work for another %d days."
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:39
+msgid "Withdraw"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:39
+msgid "Withdraw the invitation for %s? Its link will stop working."
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:44
+msgid "Invitation link for %s"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:48
+msgid "Copied"
+msgstr ""
+
+#: ./templates/default/admin/users/invitations.html.twig:48
+msgid "Copy link"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:5
+msgid "No mail service is set up, so invitation emails will probably not arrive."
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:6
+msgid "You can still invite people: each invitation gets a link that you can copy from the list below and send yourself."
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:7
+#: ./templates/default/admin/welcome.html.twig:16
+msgid "Set up email"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:12
+msgid "Email addresses"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:16
+msgid "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d days and for their address only."
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:21
+msgid "Invite them as"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:24
+msgid "Members: they can post, comment and read the site"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:28
+msgid "Administrators: they can also change settings, manage members and invite others"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:32
+msgid "I understand that administrators have full control of this site (needed to invite administrators)"
+msgstr ""
+
+#: ./templates/default/admin/users/invite.html.twig:37
+msgid "Send invitations"
+msgstr ""
+
+#: ./templates/default/admin/welcome.html.twig:1
+msgid "Your site is ready"
 msgstr ""
 
 #: ./templates/default/admin/welcome.html.twig:2
@@ -2397,10 +2473,6 @@ msgstr ""
 
 #: ./templates/default/admin/welcome.html.twig:13
 msgid "The description of the site, and who can sign up."
-msgstr ""
-
-#: ./templates/default/admin/welcome.html.twig:16
-msgid "Set up email"
 msgstr ""
 
 #: ./templates/default/admin/welcome.html.twig:17
@@ -2471,10 +2543,6 @@ msgstr ""
 msgid "Change photo"
 msgstr ""
 
-#: ./templates/default/entity/User/edit.html.twig:22
-msgid "JPG, PNG or GIF"
-msgstr ""
-
 #: ./templates/default/entity/User/edit.html.twig:38
 msgid "Tell people about yourself..."
 msgstr ""
@@ -2485,6 +2553,31 @@ msgstr ""
 
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
+msgstr ""
+
+#: ./templates/default/entity/edit/delete.html.twig:10
+msgid "Delete this draft? This can't be undone."
+msgstr ""
+
+#: ./templates/default/entity/edit/delete.html.twig:10
+msgid "Delete this post? This can't be undone."
+msgstr ""
+
+#: ./templates/default/entity/edit/delete.html.twig:12
+msgid "Delete the draft \"%s\"? This can't be undone."
+msgstr ""
+
+#: ./templates/default/entity/edit/delete.html.twig:12
+msgid "Delete \"%s\"? This can't be undone."
+msgstr ""
+
+#: ./templates/default/entity/edit/delete.html.twig:14
+#: ./templates/default/entity/edit/delete.html.twig:16
+msgid "Delete draft"
+msgstr ""
+
+#: ./templates/default/entity/share.html.twig:3
+msgid "That address is too long to share."
 msgstr ""
 
 #: ./templates/default/entity/share.html.twig:3
@@ -2503,48 +2596,84 @@ msgstr ""
 msgid "Replied to"
 msgstr ""
 
-#: ./templates/default/file/picker/image.html.twig:19
-msgid "Select an image"
-msgstr ""
-
-#: ./templates/default/file/picker/image.html.twig:29
-msgid "Upload this image"
-msgstr ""
-
-#: ./templates/default/file/picker/image.html.twig:49
-msgid "Choose a different image"
-msgstr ""
-
 #: ./templates/default/forms/components/usersearch/user.html.twig:18
 msgid "Last post"
 msgstr ""
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
-msgid "Member"
+msgid "Being deleted"
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:32
+msgid "Not everything could be deleted. What remains:"
 msgstr ""
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:34
-msgid "Remove admin"
+msgid "The database could not be read."
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:34
+msgid "The records left do not add up: try again."
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:35
+msgid "A plugin's listener may have refused to delete them: disable that plugin and press Continue deleting, or delete the records by hand."
 msgstr ""
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:40
+msgid "Continue deleting"
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:40
+msgid "Are you sure? This will go on deleting this user and all their content."
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:44
+msgid "Remove admin"
+msgstr ""
+
+#: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Unblock"
 msgstr ""
 
-#: ./templates/default/pages/403.html.twig:3
-msgid "Click here to log in."
+#: ./templates/default/forms/upload/limits.html.twig:11
+msgid "%s or %s"
+msgstr ""
+
+#: ./templates/default/forms/upload/limits.html.twig:12
+msgid "\"%s\" is %s, and this site accepts files of up to %s. Please choose a smaller file."
+msgstr ""
+
+#: ./templates/default/forms/upload/limits.html.twig:13
+msgid "Together these files are %s, and this site accepts %s at once. Please choose smaller files, or fewer of them."
+msgstr ""
+
+#: ./templates/default/pages/403.html.twig:6
+msgid "%s is private"
+msgstr ""
+
+#: ./templates/default/pages/403.html.twig:7
+msgid "Only members can read this community. If you are a member, sign in. If you have been invited, use the link in your invitation email to create your account."
 msgstr ""
 
 #: ./templates/default/pages/403.html.twig:9
-msgid "Hold on. You don't have access to this content."
+msgid "Sign in to continue"
 msgstr ""
 
-#: ./templates/default/pages/403.html.twig:11
-msgid "It's nothing personal. You just don't have the right permissions to see what's here."
+#: ./templates/default/pages/403.html.twig:10
+msgid "You need to be signed in to see this page."
 msgstr ""
 
-#: ./templates/default/pages/403.html.twig:13
-msgid "Find something else to view on the <a href=\"%s\">%s homepage</a>."
+#: ./templates/default/pages/403.html.twig:19
+msgid "You don't have access to this page"
+msgstr ""
+
+#: ./templates/default/pages/403.html.twig:20
+msgid "Your account doesn't have the permissions this page needs."
+msgstr ""
+
+#: ./templates/default/pages/403.html.twig:22
+msgid "Go to the home page"
 msgstr ""
 
 #: ./templates/default/pages/404.html.twig:5
@@ -2580,38 +2709,38 @@ msgid "Click here to see the technical details."
 msgstr ""
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:70
+#: ./templates/default/shell/nav.html.twig:74
 msgid "New Post"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:11
+#: ./templates/default/shell/nav.html.twig:12
 msgid "Home"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:18
+#: ./templates/default/shell/nav.html.twig:20
 msgid "Profile"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:25
+#: ./templates/default/shell/nav.html.twig:28
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:32
+#: ./templates/default/shell/nav.html.twig:36
 msgid "Drafts"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:48
+#: ./templates/default/shell/nav.html.twig:52
 msgid "Admin"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:54
+#: ./templates/default/shell/nav.html.twig:58
 msgid "Log out"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:63
+#: ./templates/default/shell/nav.html.twig:67
 msgid "Log in"
 msgstr ""
 
@@ -2619,54 +2748,340 @@ msgstr ""
 msgid "Search posts..."
 msgstr ""
 
-#: ./templates/email-text/account/invite.txt.twig:1
-#: ./templates/email/account/invite.html.twig:2
-msgid "Join us!"
+#: ./templates/email-text/account/invite.txt.twig:8
+#: ./templates/email/account/invite.html.twig:16
+msgid "You're invited to join %s"
 msgstr ""
 
-#: ./templates/email-text/account/invite.txt.twig:6
-msgid "Hi there! Your friend *%s* has invited you to join %s"
-msgstr ""
-
-#: ./templates/email-text/account/invite.txt.twig:9
-#: ./templates/email/account/invite.html.twig:9
-msgid "You can use this space to publish your stories, share things that interest you, and discuss things that matter."
-msgstr ""
-
-#: ./templates/email-text/account/invite.txt.twig:11
-msgid "Get started with *%s* by setting up your account"
-msgstr ""
-
-#: ./templates/email-text/account/invite.txt.twig:14
-#: ./templates/email/account/invite.html.twig:14
-msgid "Sign up now"
-msgstr ""
-
-#: ./templates/email-text/account/invite.txt.twig:16
+#: ./templates/email-text/account/invite.txt.twig:10
 #: ./templates/email/account/invite.html.twig:18
-msgid "If you have any questions at all, please don't hesitate to contact us by sending an email to %s"
+msgid "%s has invited you to join %s as an administrator."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:10
+#: ./templates/email/account/invite.html.twig:18
+msgid "%s has invited you to join %s."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:12
+#: ./templates/email/account/invite.html.twig:20
+msgid "You have been invited to join %s as an administrator."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:12
+#: ./templates/email/account/invite.html.twig:20
+msgid "You have been invited to join %s."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:18
+#: ./templates/email/account/invite.html.twig:26
+msgid "As an administrator you will be able to change the site's settings, manage its members and invite others."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:20
+#: ./templates/email/account/invite.html.twig:28
+msgid "To accept, create your account:"
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:23
+#: ./templates/email/account/invite.html.twig:31
+msgid "Invitation for"
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:24
+#: ./templates/email/account/invite.html.twig:32
+msgid "Role"
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:25
+#: ./templates/email/account/invite.html.twig:33
+msgid "Works until"
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:27
+#: ./templates/email/account/invite.html.twig:35
+msgid "This invitation is for %s only and works until %s."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:27
+#: ./templates/email/account/invite.html.twig:35
+msgid "This invitation is for %s only."
+msgstr ""
+
+#: ./templates/email-text/account/invite.txt.twig:27
+#: ./templates/email/account/invite.html.twig:35
+msgid "If you weren't expecting it, you can ignore this email."
+msgstr ""
+
+#: ./templates/email-text/account/password.txt.twig:5
+#: ./templates/email/account/password.html.twig:10
+msgid "Somebody, probably you, asked to reset the password of your account on %s."
 msgstr ""
 
 #: ./templates/email-text/account/password.txt.twig:6
-#: ./templates/email/account/password.html.twig:6
-msgid "We heard you forgot your password. Don't worry. It happens to the best of us."
+#: ./templates/email/account/password.html.twig:11
+msgid "To choose a new password, use this link within three hours:"
 msgstr ""
 
 #: ./templates/email-text/account/password.txt.twig:8
-#: ./templates/email/account/password.html.twig:8
-msgid "You can reset your password by clicking the link below (or copy and paste it into your browser)."
+#: ./templates/email/account/password.html.twig:13
+msgid "If you didn't ask for this, you can ignore this email: your password stays as it is."
 msgstr ""
 
-#: ./templates/email/account/invite.html.twig:7
-msgid "Hi there! Your friend <strong>%s</strong> has invited you to join <%s>"
+#: ./templates/email-text/admin/emailtest.txt.twig:3
+#: ./templates/email/admin/emailtest.html.twig:8
+msgid "The email settings work"
 msgstr ""
 
-#: ./templates/email/account/invite.html.twig:11
-msgid "Get started with <strong>%s</strong> by setting up your account"
+#: ./templates/email-text/admin/emailtest.txt.twig:4
+#: ./templates/email/admin/emailtest.html.twig:9
+msgid "If you can read this, %s can send email."
 msgstr ""
 
-#: ./templates/email/shell.html.twig:63
-msgid "Powered by"
+#: ./templates/email-text/admin/emailtest.txt.twig:5
+#: ./templates/email/admin/emailtest.html.twig:10
+msgid "If it arrived in the spam folder, check the DNS records your mail service asks for (SPF, DKIM and DMARC)."
+msgstr ""
+
+#: ./templates/email-text/admin/emailtest.txt.twig:6
+#: ./templates/email/admin/emailtest.html.twig:11
+msgid "Back to the email settings"
+msgstr ""
+
+#: ./templates/email-text/admin/export.txt.twig:3
+#: ./templates/email/admin/export.html.twig:8
+msgid "Your export is ready"
+msgstr ""
+
+#: ./templates/email-text/admin/export.txt.twig:4
+#: ./templates/email/admin/export.html.twig:9
+msgid "Everything on %s has been gathered into one archive. Sign in as an administrator to download it."
+msgstr ""
+
+#: ./templates/email-text/admin/export.txt.twig:6
+#: ./templates/email/admin/export.html.twig:11
+msgid "%s entries could not be rendered and are included as data only."
+msgstr ""
+
+#: ./templates/email-text/admin/export.txt.twig:8
+#: ./templates/email/admin/export.html.twig:13
+msgid "Get your export"
+msgstr ""
+
+#: ./templates/email-text/admin/export.txt.twig:9
+#: ./templates/email/admin/export.html.twig:14
+msgid "The archive is a full copy of the site, so keep it somewhere safe."
+msgstr ""
+
+#: ./templates/email-text/admin/export_failure.txt.twig:3
+#: ./templates/email/admin/export_failure.html.twig:8
+msgid "Your export did not finish"
+msgstr ""
+
+#: ./templates/email-text/admin/export_failure.txt.twig:4
+#: ./templates/email/admin/export_failure.html.twig:9
+msgid "The archive of %s could not be made."
+msgstr ""
+
+#: ./templates/email-text/admin/export_failure.txt.twig:5
+#: ./templates/email/admin/export_failure.html.twig:10
+msgid "You can try the export again. If it fails again, the site's error log may say why."
+msgstr ""
+
+#: ./templates/email-text/admin/export_failure.txt.twig:6
+#: ./templates/email/admin/export_failure.html.twig:11
+msgid "Try the export again"
+msgstr ""
+
+#: ./templates/email-text/admin/import.txt.twig:3
+#: ./templates/email/admin/import.html.twig:8
+msgid "Your import is complete"
+msgstr ""
+
+#: ./templates/email-text/admin/import.txt.twig:4
+#: ./templates/email/admin/import.html.twig:9
+msgid "The file you uploaded has been turned into posts on %s."
+msgstr ""
+
+#: ./templates/email-text/admin/import.txt.twig:6
+#: ./templates/email/admin/import.html.twig:11
+msgid "%s posts were imported, and %s items in the file were not (pages, attachments, other types, or items that could not be imported)."
+msgstr ""
+
+#: ./templates/email-text/admin/import.txt.twig:6
+#: ./templates/email/admin/import.html.twig:11
+msgid "%s posts were imported."
+msgstr ""
+
+#: ./templates/email-text/admin/import.txt.twig:8
+#: ./templates/email/admin/import.html.twig:13
+msgid "Visit your site"
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:3
+#: ./templates/email/admin/import_failure.html.twig:8
+msgid "Your import did not finish"
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:5
+#: ./templates/email/admin/import_failure.html.twig:10
+msgid "The import was stopped after repeated errors. %s posts were imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:7
+#: ./templates/email/admin/import_failure.html.twig:12
+msgid "This import was started before and did not finish, so it was not run again: running it again would import its posts twice. Some posts may already have been imported. Check your posts first; if posts are missing, upload the file again."
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:9
+#: ./templates/email/admin/import_failure.html.twig:14
+msgid "Some or all of the file you uploaded to %s could not be imported."
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:10
+#: ./templates/email/admin/import_failure.html.twig:15
+msgid "Some posts may already have been imported. Check your posts before you import the file again, or it may add them twice. If it fails again, the site's error log may say why."
+msgstr ""
+
+#: ./templates/email-text/admin/import_failure.txt.twig:12
+#: ./templates/email/admin/import_failure.html.twig:17
+msgid "Try the import again"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:4
+#: ./templates/email/admin/oops.html.twig:10
+msgid "An error occurred on %s"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:10
+#: ./templates/email/admin/oops.html.twig:16
+msgid "Signed-in member"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:10
+#: ./templates/email/admin/oops.html.twig:16
+msgid "Nobody"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:11
+#: ./templates/email/admin/oops.html.twig:17
+msgid "Browser"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:12
+#: ./templates/email/admin/oops.html.twig:18
+msgid "Query string"
+msgstr ""
+
+#: ./templates/email-text/admin/oops.txt.twig:13
+#: ./templates/email/admin/oops.html.twig:19
+msgid "Referrer"
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:12
+msgid "You've been invited to join %s"
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:13
+msgid "%s invited you. The invitation works until %s."
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:13
+msgid "%s invited you to join %s."
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:13
+msgid "Create your account. The invitation works until %s."
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:13
+msgid "Create your account."
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:14
+msgid "You got this email because %s invited this address to join %s."
+msgstr ""
+
+#: ./templates/email/account/invite.html.twig:14
+msgid "You got this email because an administrator invited this address to join %s."
+msgstr ""
+
+#: ./templates/email/account/password.html.twig:5
+msgid "Reset your password for %s"
+msgstr ""
+
+#: ./templates/email/account/password.html.twig:6
+msgid "Choose a new password within three hours."
+msgstr ""
+
+#: ./templates/email/account/password.html.twig:7
+msgid "You got this email because somebody asked to reset the password of the account with this address on %s."
+msgstr ""
+
+#: ./templates/email/admin/emailtest.html.twig:4
+msgid "Test email from %s"
+msgstr ""
+
+#: ./templates/email/admin/emailtest.html.twig:5
+msgid "If you can read this, the email settings work."
+msgstr ""
+
+#: ./templates/email/admin/emailtest.html.twig:6
+msgid "You got this email because an administrator of %s sent a test to this address."
+msgstr ""
+
+#: ./templates/email/admin/export.html.twig:4
+msgid "Your export of %s is ready"
+msgstr ""
+
+#: ./templates/email/admin/export.html.twig:5
+msgid "The archive is ready to download."
+msgstr ""
+
+#: ./templates/email/admin/export.html.twig:6
+#: ./templates/email/admin/export_failure.html.twig:6
+msgid "You got this email because you asked for an export of %s."
+msgstr ""
+
+#: ./templates/email/admin/export_failure.html.twig:4
+msgid "Your export of %s did not finish"
+msgstr ""
+
+#: ./templates/email/admin/export_failure.html.twig:5
+msgid "The archive could not be made."
+msgstr ""
+
+#: ./templates/email/admin/import.html.twig:4
+msgid "Your import into %s is complete"
+msgstr ""
+
+#: ./templates/email/admin/import.html.twig:5
+msgid "The posts from your file are on the site."
+msgstr ""
+
+#: ./templates/email/admin/import.html.twig:6
+#: ./templates/email/admin/import_failure.html.twig:6
+msgid "You got this email because you started an import into %s."
+msgstr ""
+
+#: ./templates/email/admin/import_failure.html.twig:4
+msgid "Your import into %s did not finish"
+msgstr ""
+
+#: ./templates/email/admin/import_failure.html.twig:5
+msgid "Some or all of the file could not be imported."
+msgstr ""
+
+#: ./templates/email/admin/oops.html.twig:6
+msgid "Error on %s"
+msgstr ""
+
+#: ./templates/email/admin/oops.html.twig:8
+msgid "You got this email because this address is set to be told about errors on %s (the oops_notify setting)."
+msgstr ""
+
+#: ./templates/email/parts/button.html.twig:26
+msgid "Or copy this address into your browser:"
 msgstr ""
 
 #: ./templates/markdown/shell.tpl.php:52

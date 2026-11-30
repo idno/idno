@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -22,19 +22,15 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
-#: ./Pages/Delete.php:29
+#: ./Pages/Delete.php:35
 msgid "Delete %s"
 msgstr ""
 
-#: ./Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
+#: ./Pages/Delete.php:51
 msgid "Your page was deleted."
 msgstr ""
 
-#: ./Pages/Delete.php:50
+#: ./Pages/Delete.php:53
 msgid "We couldn't delete %s."
 msgstr ""
 
@@ -42,10 +38,6 @@ msgstr ""
 #: ./templates/classic/staticpages/admin.tpl.php:100
 #: ./templates/default/staticpages/admin.html.twig:48
 msgid "Edit page"
-msgstr ""
-
-#: ./Pages/View.php:110
-msgid "%s was deleted."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage.tpl.php:10
@@ -100,12 +92,12 @@ msgid "Give it a title"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
-#: ./templates/default/entity/StaticPage/edit.html.twig:30
+#: ./templates/default/entity/StaticPage/edit.html.twig:29
 msgid "Share something brilliant..."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
-#: ./templates/default/entity/StaticPage/edit.html.twig:31
+#: ./templates/default/entity/StaticPage/edit.html.twig:27
 msgid "Body"
 msgstr ""
 
@@ -120,43 +112,43 @@ msgid "No Category"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
-#: ./templates/default/entity/StaticPage/edit.html.twig:52
+#: ./templates/default/entity/StaticPage/edit.html.twig:51
 msgid "Show advanced options"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:109
-#: ./templates/default/entity/StaticPage/edit.html.twig:62
+#: ./templates/default/entity/StaticPage/edit.html.twig:56
 msgid "Hide advanced options"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
-#: ./templates/default/entity/StaticPage/edit.html.twig:68
+#: ./templates/default/entity/StaticPage/edit.html.twig:62
 msgid "Forward URL"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
-#: ./templates/default/entity/StaticPage/edit.html.twig:70
+#: ./templates/default/entity/StaticPage/edit.html.twig:64
 msgid "Website to forward users to"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
-#: ./templates/default/entity/StaticPage/edit.html.twig:72
+#: ./templates/default/entity/StaticPage/edit.html.twig:66
 msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
-#: ./templates/default/entity/StaticPage/edit.html.twig:76
+#: ./templates/default/entity/StaticPage/edit.html.twig:70
 msgid "Show the page title as a heading?"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:158
-#: ./templates/default/entity/StaticPage/edit.html.twig:99
+#: ./templates/default/entity/StaticPage/edit.html.twig:89
 #: ./templates/default/staticpages/admin.html.twig:113
 msgid "Cancel"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:159
-#: ./templates/default/entity/StaticPage/edit.html.twig:100
+#: ./templates/default/entity/StaticPage/edit.html.twig:90
 msgid "Publish"
 msgstr ""
 
@@ -239,6 +231,10 @@ msgstr ""
 #: ./templates/classic/staticpages/admin.tpl.php:222
 #: ./templates/default/staticpages/admin.html.twig:125
 msgid "Are you sure you want to permanently delete this category?"
+msgstr ""
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:27
+msgid "HTML"
 msgstr ""
 
 #: ./templates/default/staticpages/admin.html.twig:9

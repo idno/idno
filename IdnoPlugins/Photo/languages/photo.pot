@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,52 +21,32 @@ msgstr ""
 msgid "Photos"
 msgstr ""
 
-#: ./Pages/Delete.php:29
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-msgid "Your photo was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:50
-msgid "We couldn't delete your photo."
-msgstr ""
-
-#: ./Pages/Edit.php:34
+#: ./ContentType.php:16
 msgid "Upload a picture"
 msgstr ""
 
-#: ./Pages/Edit.php:36
+#: ./ContentType.php:19
 msgid "Edit picture details"
-msgstr ""
-
-#: ./Pages/Edit.php:60
-msgid "Your draft has been saved."
 msgstr ""
 
 #: ./Photo.php:15
 msgid "Untitled"
 msgstr ""
 
-#: ./Photo.php:162
+#: ./Photo.php:161
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr ""
+
+#: ./Photo.php:167
 msgid "Image seems to contain malicious code and cannot be uploaded."
 msgstr ""
 
-#: ./Photo.php:214
-msgid "Image wasn't attached."
+#: ./Photo.php:177
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr ""
 
-#: ./Photo.php:218
-msgid "This doesn't seem to be an image..."
-msgstr ""
-
-#: ./Photo.php:236
-msgid "We couldn't access your image for an unknown reason. Please try again."
+#: ./Photo.php:238
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr ""
 
 #: ./templates/classic/entity/Photo.tpl.php:41
@@ -85,32 +65,32 @@ msgid "Edit Photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:28
+#: ./templates/default/entity/Photo/edit.html.twig:29
 msgid "Title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:32
+#: ./templates/default/entity/Photo/edit.html.twig:33
 msgid "Give it a title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:44
+#: ./templates/default/entity/Photo/edit.html.twig:45
 msgid "Describe your photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:46
 msgid "Description"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:67
+#: ./templates/default/entity/Photo/edit.html.twig:68
 msgid "Cancel"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:61
+#: ./templates/default/entity/Photo/edit.html.twig:62
 msgid "Publish"
 msgstr ""
 
@@ -118,7 +98,11 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:64
+#: ./templates/default/entity/Photo/edit.html.twig:22
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:65
 msgid "Save as Draft"
 msgstr ""
 
