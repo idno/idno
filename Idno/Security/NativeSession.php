@@ -115,6 +115,11 @@ final class NativeSession
      */
     public function useHandler(\SessionHandlerInterface $handler): void
     {
+        // Where `php` is the CGI binary, run from a shell, PHP counts headers as sent from the first line and refuses a new save handler; the
+        // console has no browser session to store, so it goes without the database's handler there (the command-line binary is unaffected).
+        if (defined('IDNO_CONSOLE') && headers_sent()) {
+            return;
+        }
         session_set_save_handler($handler, true);
     }
 
