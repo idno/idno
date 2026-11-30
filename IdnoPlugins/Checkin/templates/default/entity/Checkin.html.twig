@@ -10,11 +10,9 @@
 
     <span class="p-location u-checkin h-card">
         {% if location.placename != '' %}<data class="p-name" value="{{ location.placename }}"></data>{% endif %}
-        {% if location.latitude is not null and location.longitude is not null %}
-        <data class="p-latitude" value="{{ location.latitude }}"></data>
+{% if location.latitude is not null and location.longitude is not null %}        <data class="p-latitude" value="{{ location.latitude }}"></data>
         <data class="p-longitude" value="{{ location.longitude }}"></data>
-        {% endif %}
-    </span>
+{% endif %}    </span>
 
     {% if not feed_view %}
         {{ idno_include('checkin/map', {form: false, location: location, map_id: map_id}) }}

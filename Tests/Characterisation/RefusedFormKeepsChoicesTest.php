@@ -24,8 +24,8 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
     public static function refusedForms(): iterable
     {
         $canary = self::CANARY;
-        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto' => 'https://example.org/' . $canary, 'tags' => $canary]];
-        yield 'article' => ['entry/edit/', ['title' => $canary, 'subtitle' => $canary, 'body' => '', 'inreplyto' => 'https://example.org/' . $canary, 'tags' => $canary]];
+        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto[]' => 'https://example.org/' . $canary, 'tags' => $canary]];
+        yield 'article' => ['entry/edit/', ['title' => $canary, 'subtitle' => $canary, 'body' => '', 'inreplyto[]' => 'https://example.org/' . $canary, 'tags' => $canary]];
         yield 'photo' => ['photo/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'audio or video' => ['media/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'bookmark' => ['like/edit/', ['body' => 'not an address ' . $canary, 'title' => $canary, 'description' => $canary, 'tags' => $canary]];

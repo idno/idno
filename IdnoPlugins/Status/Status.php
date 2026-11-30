@@ -69,11 +69,14 @@ namespace IdnoPlugins\Status {
                 $new = false;
             }
             $body      = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            // One address, or the list the form posts: only text is kept, so a field sent as something else is empty
             if (is_array($inreplyto)) {
                 $inreplyto = array_values(array_filter($inreplyto, function ($v) {
-                    return !empty(trim($v));
+                    return is_string($v) && trim($v) !== '';
                 }));
+            } elseif (!is_string($inreplyto)) {
+                $inreplyto = '';
             }
             $tags      = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access    = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');

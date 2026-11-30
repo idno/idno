@@ -30,10 +30,11 @@ x-powered-by: https://idno.co
 
     <span class="p-location u-checkin h-card">
         <data class="p-name" value="The Cafe"></data>
-                <data class="p-latitude" value="51.5033"></data>
+        <data class="p-latitude" value="51.5033"></data>
         <data class="p-longitude" value="-0.1195"></data>
-            </span>
+    </span>
 
+    
     <div class="e-content entry-content">
         
 <p>Coffee with Bob.</p>

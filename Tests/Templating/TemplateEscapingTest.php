@@ -1232,7 +1232,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
 
         $this->assertStringNotContainsString('<script>alert(1)', $drawn);
         $this->assertStringContainsString('<data class="p-name" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"></data>', $drawn);
-        $this->assertSame(1, substr_count($drawn, '<script>'), 'the one script is the map\'s own');
+        $this->assertSame(0, preg_match('~<script(?![^>]*\bsrc=)~', $drawn), 'the only script is the map script, loaded by its address');
     }
 
     /**
@@ -1272,8 +1272,8 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
-     * The coordinates of a check-in are put into the post's map script as numbers: a stored latitude that is script (a member or a
-     * remote client can send one) leaves nothing in the script but an empty place, and a real one is written as the number it is.
+     * The coordinates of a check-in are given to the map as numbers: a stored latitude that is script (a member or a remote client can
+     * send one) draws no map, and a real one is written as the number it is.
      */
     public function testACheckinsCoordinatesAreNumbersInTheMapScript(): void
     {
@@ -1299,18 +1299,14 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $views = [];
         foreach ($out as $html) {
             $this->assertStringNotContainsString('alert(', $html);
-            $this->assertSame(1, preg_match('/setView\(\[([^\]]*)\], 16\)/', (string) $html, $view));
-            $views[] = $view[1];
-            $this->assertMatchesRegularExpression('/^(-?[0-9]+(\.[0-9]+)?)?, (-?[0-9]+(\.[0-9]+)?)?$/', $view[1], 'a number or nothing, each');
-            $this->assertSame(1, preg_match('/L\.marker\(\[([^\]]*)\]\)/', (string) $html, $marker));
-            $this->assertSame($view[1], $marker[1]);
+            $views[] = preg_match('/data-latitude="([^"]*)" data-longitude="([^"]*)"/', (string) $html, $view) === 1 ? $view[1] . ',' . $view[2] : null;
         }
-        $this->assertSame([', ', '51.5072, -0.1276', '40.7, -74', ', ', ', 3'], $views);
+        $this->assertSame([null, '51.5072,-0.1276', '40.7,-74', null, null], $views);
     }
 
     /**
      * What the plugins' posts write inside a script, they write for a script: the address of an audio file (with an apostrophe in it),
-     * the id of the check-in's map and the address a bookmark form asks for a title.
+     * the id of the check-in's map box and the address a bookmark form asks for a title.
      */
     public function testThePluginPostsScriptsAndPlayersWriteTheirValuesSafely(): void
     {
@@ -1350,7 +1346,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $this->assertSame(1, substr_count($media, '<audio'), 'an address that is not http gets no player');
         $this->assertStringNotContainsString('javascript:', $media);
         $this->assertStringNotContainsString('<script', $media, 'the browser\'s own player needs no script');
-        $this->assertStringContainsString("L.map('map_00000000\\u002D0000\\u002D4000\\u002D8000\\u002D000000000021'", $checkin);
+        $this->assertStringContainsString('id="map_00000000-0000-4000-8000-000000000021"', $checkin);
         $this->assertStringNotContainsString('alert(7)', $checkin, 'the body of the check-in is purified');
         $written = strtr($site, [':' => '\\u003A', '/' => '\\/']);
         $this->assertStringContainsString("fetch('" . $written . "like\\/callback\\/\\u003Furl\\u003D'", $like);

@@ -109,11 +109,14 @@ namespace IdnoPlugins\Text {
             // The words typed are in the post even when it cannot be saved (an article with no body), so the form drawn again shows them
             $this->title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
             $this->short_description = \Idno\Core\Idno::site()->currentPage()->getTextInput('subtitle');
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            // One address, or the list the form posts: only text is kept, so a field sent as something else is empty
             if (is_array($inreplyto)) {
                 $inreplyto = array_values(array_filter($inreplyto, function ($v) {
-                    return !empty(trim($v));
+                    return is_string($v) && trim($v) !== '';
                 }));
+            } elseif (!is_string($inreplyto)) {
+                $inreplyto = '';
             }
             $this->inreplyto = $inreplyto;
             $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
