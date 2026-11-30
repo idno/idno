@@ -230,17 +230,17 @@ namespace IdnoPlugins\Checkin {
             } else {
                 $new = false;
             }
-            $body         = \Idno\Core\Idno::site()->currentPage()->getInput('body');
+            $body         = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
             $tags         = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $lat          = trim(\Idno\Core\Idno::site()->currentPage()->getTextInput('lat'));
             $long         = trim(\Idno\Core\Idno::site()->currentPage()->getTextInput('long'));
             $user_address = \Idno\Core\Idno::site()->currentPage()->getTextInput('user_address');
             $placename    = \Idno\Core\Idno::site()->currentPage()->getTextInput('placename');
             $tags         = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access       = \Idno\Core\Idno::site()->currentPage()->getInput('access');
-            $anonymity       = \Idno\Core\Idno::site()->currentPage()->getInput('anonymity');
+            $access       = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $anonymity       = \Idno\Core\Idno::site()->currentPage()->getTextInput('anonymity');
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
@@ -266,7 +266,7 @@ namespace IdnoPlugins\Checkin {
                 // a visitor may be told the place
                 $this->title     = $this->getPublicTitle();
 
-                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {

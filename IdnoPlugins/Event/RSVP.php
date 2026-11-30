@@ -103,13 +103,13 @@ namespace IdnoPlugins\Event {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $rsvp = \Idno\Core\Idno::site()->currentPage()->getInput('rsvp');
-            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            $rsvp = \Idno\Core\Idno::site()->currentPage()->getTextInput('rsvp');
+            $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
             // What the member chose and typed is in the post even when it cannot be saved (no answer), so the form drawn again shows it
             $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
             // The address of the event is printed as a link: only an http or https one is kept
-            $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getInput('inreplyto'));
+            $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto'));
             $this->setAccess($access);
             if (!empty($rsvp)) {
                 $rsvp = strtolower($rsvp);

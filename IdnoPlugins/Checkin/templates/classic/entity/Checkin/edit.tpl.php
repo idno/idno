@@ -111,5 +111,3 @@
 </form>
 
 <?php echo $this->draw('entity/edit/footer');?>
-
-<script src="<?php echo \Idno\Core\Idno::site()->config()->getStaticURL() ?>IdnoPlugins/Checkin/checkin.js"></script>

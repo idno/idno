@@ -24,12 +24,12 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
     public static function refusedForms(): iterable
     {
         $canary = self::CANARY;
-        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto[]' => 'https://example.org/' . $canary, 'tags' => $canary]];
-        yield 'article' => ['entry/edit/', ['title' => $canary, 'subtitle' => $canary, 'body' => '', 'inreplyto[]' => 'https://example.org/' . $canary, 'tags' => $canary]];
+        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto' => 'https://example.org/' . $canary, 'tags' => $canary]];
+        yield 'article' => ['entry/edit/', ['title' => $canary, 'subtitle' => $canary, 'body' => '', 'inreplyto' => 'https://example.org/' . $canary, 'tags' => $canary]];
         yield 'photo' => ['photo/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'audio or video' => ['media/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'bookmark' => ['like/edit/', ['body' => 'not an address ' . $canary, 'title' => $canary, 'description' => $canary, 'tags' => $canary]];
-        yield 'check-in' => ['checkin/edit/', ['lat' => '', 'long' => '', 'placename' => $canary, 'user_address' => $canary, 'body' => $canary, 'tags' => $canary]];
+        yield 'check-in' => ['checkin/edit/', ['lat' => '91', 'long' => '0', 'placename' => $canary, 'user_address' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'event' => ['event/edit/', ['title' => $canary, 'summary' => $canary, 'location' => $canary, 'starttime' => $canary, 'endtime' => $canary, 'body' => '', 'tags' => $canary]];
         yield 'RSVP' => ['rsvp/edit/', ['rsvp' => '', 'body' => $canary, 'inreplyto' => 'https://example.org/event']];
     }
@@ -55,6 +55,30 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
         // (the RSVP's words are purified rich text, which drops the element: its typed event address is what comes back)
         $this->assertStringContainsString($path === 'rsvp/edit/' ? 'https://example.org/event' : '&lt;x-canary', $response->body, $path . ': what was typed is back in the form');
         $this->assertSame([], $this->canariesIn($response->body), $path . ': what was typed starts no element or attribute');
+    }
+
+    /**
+     * Catches: `access[]=x` (or any text field sent as a list) putting an array on the post, so the form drawn again prints "Array" or fails with a server error
+     * where the field should simply be empty.
+     *
+     * @dataProvider refusedForms
+     *
+     * @param array<string, string> $fields
+     */
+    public function testAFieldSentAsAListIsAnEmptyFieldOnARefusedForm(string $path, array $fields): void
+    {
+        $cookie = $this->registerUser('ada');
+        $lists = ['access[]' => 'x'];
+        foreach (array_keys($fields) as $name) {
+            if ($name !== 'tags' && !str_ends_with($name, '[]')) {
+                $lists[$name . '[]'] = 'x';
+            }
+        }
+
+        $response = $this->postFiles($cookie, $path, ['rsvp' => '', 'lat' => '', 'long' => ''] + $lists, []);
+
+        $this->assertSame(400, $response->status, $path . ': ' . $this->serverLog());
+        $this->assertDoesNotMatchRegularExpression('~value="Array"|>Array<~', $response->body, $path . ': a list is not printed as "Array"');
     }
 
     /** @return list<string> */

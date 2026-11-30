@@ -20,7 +20,8 @@ namespace IdnoPlugins\Like {
         }
 
         // The form of a new bookmark is filled from the request: the address, and the title of the page at that address. The title is fetched here, by
-        // drawing the form (the address is one a member typed, so the remote client fetches it), and never by making the post.
+        // drawing the form (the address is one a member typed, so the remote client fetches it), and never by building the post object. Saving a bookmark with no
+        // title still fetches it once more (Like::saveDataFromInput(), as it always did), by the same remote client.
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
             $url = $input('url');

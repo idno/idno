@@ -129,13 +129,13 @@ namespace IdnoPlugins\Photo {
                 }
             }
 
-            $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-            $this->body  = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getInput('body'));
+            $this->title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
+            $this->body  = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getTextInput('body'));
             $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
             $this->setAccess($access);
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
@@ -241,7 +241,7 @@ namespace IdnoPlugins\Photo {
                 }
             }
 
-            $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+            $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
             if ($publish_status === 'draft') {
                 return $this->saveAsDraft();

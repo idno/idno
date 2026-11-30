@@ -123,16 +123,16 @@ namespace IdnoPlugins\Like {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $description = \Idno\Core\Idno::site()->currentPage()->getInput('description');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            $description = \Idno\Core\Idno::site()->currentPage()->getTextInput('description');
             $tags = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
-            $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getInput('bookmark-of');
-            $likeof = \Idno\Core\Idno::site()->currentPage()->getInput('like-of');
-            $repostof = \Idno\Core\Idno::site()->currentPage()->getInput('repost-of');
+            $title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
+            $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getTextInput('bookmark-of');
+            $likeof = \Idno\Core\Idno::site()->currentPage()->getTextInput('like-of');
+            $repostof = \Idno\Core\Idno::site()->currentPage()->getTextInput('repost-of');
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
@@ -194,7 +194,7 @@ namespace IdnoPlugins\Like {
 
                     $this->setAccess($access);
 
-                    $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                    $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                     if ($publish_status === 'draft') {
                         if ($this->saveAsDraft()) {

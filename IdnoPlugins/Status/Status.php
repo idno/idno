@@ -68,17 +68,17 @@ namespace IdnoPlugins\Status {
             } else {
                 $new = false;
             }
-            $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            $body      = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto');
             if (is_array($inreplyto)) {
                 $inreplyto = array_values(array_filter($inreplyto, function ($v) {
                     return !empty(trim($v));
                 }));
             }
             $tags      = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access    = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $access    = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
@@ -108,7 +108,7 @@ namespace IdnoPlugins\Status {
                     }
                 }
 
-                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {

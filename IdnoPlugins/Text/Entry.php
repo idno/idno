@@ -105,11 +105,11 @@ namespace IdnoPlugins\Text {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
             // The words typed are in the post even when it cannot be saved (an article with no body), so the form drawn again shows them
-            $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-            $this->short_description = \Idno\Core\Idno::site()->currentPage()->getInput('subtitle');
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            $this->title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
+            $this->short_description = \Idno\Core\Idno::site()->currentPage()->getTextInput('subtitle');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto');
             if (is_array($inreplyto)) {
                 $inreplyto = array_values(array_filter($inreplyto, function ($v) {
                     return !empty(trim($v));
@@ -117,9 +117,9 @@ namespace IdnoPlugins\Text {
             }
             $this->inreplyto = $inreplyto;
             $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $access      = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
             $this->setAccess($access);
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
@@ -139,7 +139,7 @@ namespace IdnoPlugins\Text {
                     }
                 }
 
-                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {
