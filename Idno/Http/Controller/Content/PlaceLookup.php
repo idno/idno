@@ -32,6 +32,12 @@ final class PlaceLookup
     /** The public Nominatim server's reverse address, used while the setting is not set. */
     public const DEFAULT_ENDPOINT = 'https://nominatim.openstreetmap.org/reverse';
 
+    /** What the search lookup asks while only the reverse address is set: the same server's search address. */
+    public const MAX_QUERY = 200;
+
+    /** How many lookups that reach another server one member may cause in a minute (a lookup answered from the cache costs none). */
+    public const PER_MEMBER_PER_MINUTE = 10;
+
     public const FOUND_SECONDS = 30 * 86400;
 
     public const FAILED_SECONDS = 600;
@@ -48,6 +54,9 @@ final class PlaceLookup
 
     private bool $warned = false;
 
+    /** @var \Closure(): int the time in seconds (a test's) */
+    private readonly \Closure $now;
+
     /**
      * @param \Closure(): HttpClientInterface    $client
      * @param \Closure(): CacheItemPoolInterface $pool
@@ -61,8 +70,10 @@ final class PlaceLookup
         private readonly \Closure $pool,
         #[AutowireServiceClosure(LoggerInterface::class)]
         private readonly \Closure $logger,
+        ?\Closure $now = null,
     )
     {
+        $this->now = $now ?? static fn (): int => time();
     }
 
     /**
@@ -81,11 +92,48 @@ final class PlaceLookup
         $longitude = round($longitude, 4);
         $key = 'idno_geocode_' . substr(sha1($endpoint), 0, 8) . '_' . $this->coordinate($latitude) . '_' . $this->coordinate($longitude);
 
+        return $this->answer($this->kept($key, fn (): array => $this->ask($endpoint, $latitude, $longitude)));
+    }
+
+    /**
+     * The position of the place a member typed, for the check-in form's "Find this place" button: the first result of the search address, as `ok` with `latitude`,
+     * `longitude`, `name` and `display_name`; or `off`, `busy` or `unavailable` as at() says. The text is trimmed, cut to `MAX_QUERY` characters and
+     * kept under its normalised form (case and spaces folded), so the same words asked again ask no one.
+     *
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
+     */
+    public function search(string $text): array
+    {
+        $endpoint = $this->searchEndpoint();
+        $query = mb_substr(trim((string) preg_replace('~[\p{Cc}\s]+~u', ' ', $text)), 0, self::MAX_QUERY);
+        if ($endpoint === null) {
+            return ['status' => 'off'];
+        }
+        if ($query === '') {
+            return ['status' => 'unavailable'];
+        }
+        $key = 'idno_geosearch_' . substr(sha1($endpoint), 0, 8) . '_' . sha1(mb_strtolower($query));
+
+        return $this->answer($this->kept($key, fn (): array => $this->find($endpoint, $query)));
+    }
+
+    /**
+     * What the pool keeps for a key, else (when this member and the site may ask someone) what `$ask` finds, which is then kept.
+     *
+     * @param \Closure(): array<mixed> $ask
+     *
+     * @return array<mixed>
+     */
+    private function kept(string $key, \Closure $ask): array
+    {
         try {
             $pool = ($this->pool)();
             $kept = $pool->getItem($key);
             if ($kept->isHit() && is_array($kept->get()) && is_string($kept->get()['status'] ?? null)) {
-                return $this->answer($kept->get());
+                return $kept->get();
+            }
+            if (!$this->memberMayAsk($pool)) {
+                return ['status' => 'busy'];
             }
             if (!$this->mayAsk($pool)) {
                 return ['status' => $this->gateIsKept($pool) ? 'busy' : 'off'];
@@ -96,7 +144,7 @@ final class PlaceLookup
             return ['status' => 'off'];
         }
 
-        $found = $this->ask($endpoint, $latitude, $longitude);
+        $found = $ask();
         try {
             $kept->set($found)->expiresAfter($found['status'] === 'ok' ? self::FOUND_SECONDS : self::FAILED_SECONDS);
             $pool->save($kept);
@@ -104,7 +152,7 @@ final class PlaceLookup
             // a pool that cannot be written to only means the next request asks again (after a second)
         }
 
-        return $this->answer($found);
+        return $found;
     }
 
     /**
@@ -114,7 +162,34 @@ final class PlaceLookup
     private function endpoint(): ?string
     {
         $setting = $this->geocoding->endpoint();
-        $url = $setting === null ? self::DEFAULT_ENDPOINT : trim($setting);
+
+        return $this->validAddress($setting === null ? self::DEFAULT_ENDPOINT : trim($setting), 'geocoder_url');
+    }
+
+    /**
+     * The address of the search: the `geocoder_search_url` setting when it is set, else the reverse address with its last part `reverse` made `search` (the
+     * public server's and a Nominatim's own are laid out so), else none. An empty `geocoder_url` switches both off.
+     */
+    private function searchEndpoint(): ?string
+    {
+        if ($this->endpoint() === null) {
+            return null;
+        }
+        $explicit = $this->geocoding->searchEndpoint();
+        if ($explicit !== null) {
+            return $this->validAddress(trim($explicit), 'geocoder_search_url');
+        }
+        $reverse = $this->endpoint();
+        $parts = parse_url((string) $reverse);
+        if (!is_array($parts) || preg_match('~/reverse/?\z~', (string) ($parts['path'] ?? '')) !== 1) {
+            return null;
+        }
+
+        return preg_replace('~/reverse(/?)(\?|\z)~', '/search$1$2', (string) $reverse, 1);
+    }
+
+    private function validAddress(string $url, string $setting): ?string
+    {
         if ($url === '') {
             return null;
         }
@@ -128,7 +203,7 @@ final class PlaceLookup
             || isset($parts['pass'])
             || isset($parts['fragment'])
         ) {
-            $this->warn('the geocoder_url setting is not a plain web address, so the place lookup is off');
+            $this->warn('the ' . $setting . ' setting is not a plain web address, so the place lookup is off');
 
             return null;
         }
@@ -146,9 +221,35 @@ final class PlaceLookup
         if ($gate->isHit()) {
             return false;
         }
-        $pool->save($gate->set(1)->expiresAfter(self::MIN_SECONDS_BETWEEN_REQUESTS));
+        // Each caller writes a token of its own and takes the place only if its own is what is there when it reads again: two callers that read a miss in the
+        // same moment do not both pass unless the pool keeps both writes apart (a shared pool answered by a server that writes last wins narrows this, never closes it)
+        $token = bin2hex(random_bytes(8));
+        $pool->save($gate->set($token)->expiresAfter(self::MIN_SECONDS_BETWEEN_REQUESTS));
+        $held = $pool->getItem(self::GATE_KEY);
 
-        return $this->gateIsKept($pool);
+        return $held->isHit() && $held->get() === $token;
+    }
+
+    /**
+     * Counts a lookup that would reach another server against the member who asks: at most `PER_MEMBER_PER_MINUTE` in any minute, so one member cannot use
+     * the whole site's rate or fill the cache. The count is the member's own item in the pool (the times of their last lookups).
+     */
+    private function memberMayAsk(CacheItemPoolInterface $pool): bool
+    {
+        $member = $this->geocoding->member();
+        if ($member === '') {
+            return false;
+        }
+        $item = $pool->getItem('idno_geocode_member_' . substr(sha1($member), 0, 16));
+        $now = ($this->now)();
+        $times = $item->isHit() && is_array($item->get()) ? array_values(array_filter($item->get(), static fn ($t): bool => is_int($t) && $t > $now - 60)) : [];
+        if (count($times) >= self::PER_MEMBER_PER_MINUTE) {
+            return false;
+        }
+        $times[] = $now;
+        $pool->save($item->set($times)->expiresAfter(60));
+
+        return true;
     }
 
     private function gateIsKept(CacheItemPoolInterface $pool): bool
@@ -198,14 +299,72 @@ final class PlaceLookup
     }
 
     /**
+     * The position of the first place the search found.
+     *
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
+     */
+    private function find(string $endpoint, string $query): array
+    {
+        $parameters = http_build_query(['format' => 'json', 'q' => $query, 'limit' => 1]);
+        try {
+            $client = ($this->client)();
+            $response = $client->request('GET', $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . $parameters, [
+                'timeout' => self::TIMEOUT_SECONDS,
+                'max_duration' => self::TIMEOUT_SECONDS,
+                'max_redirects' => 0,
+                'headers' => ['Accept' => 'application/json'],
+            ]);
+            if ($response->getStatusCode() !== 200) {
+                return ['status' => 'unavailable'];
+            }
+            $places = json_decode(BoundedBody::read($client, $response, self::MAX_BYTES), true);
+        } catch (\Throwable $e) {
+            $this->warn('the search failed (' . $e::class . ')');
+
+            return ['status' => 'unavailable'];
+        }
+        $place = is_array($places) && is_array($places[0] ?? null) ? $places[0] : null;
+        $latitude = $place === null ? null : $this->degrees($place['lat'] ?? null, 90);
+        $longitude = $place === null ? null : $this->degrees($place['lon'] ?? null, 180);
+        if ($latitude === null || $longitude === null) {
+            return ['status' => 'unavailable'];
+        }
+
+        return ['status' => 'ok', 'latitude' => $latitude, 'longitude' => $longitude, 'name' => $this->text($place['name'] ?? null), 'display_name' => $this->text($place['display_name'] ?? null)];
+    }
+
+    /** A latitude or longitude another server sent: a finite number within the range, to six decimal places (about a tenth of a metre), else null. */
+    private function degrees(mixed $value, int $limit): ?float
+    {
+        if (!(is_string($value) || is_int($value) || is_float($value)) || !is_numeric($value) || !is_finite((float) $value) || abs((float) $value) > $limit) {
+            return null;
+        }
+
+        return round((float) $value, 6);
+    }
+
+    /**
      * @param array<mixed> $found
      *
-     * @return array{status: string, name?: string, display_name?: string}
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
      */
     private function answer(array $found): array
     {
+        if (($found['status'] ?? '') === 'busy' || ($found['status'] ?? '') === 'off') {
+            return ['status' => (string) $found['status']];
+        }
         if (($found['status'] ?? '') === 'ok') {
-            return ['status' => 'ok', 'name' => $this->text($found['name'] ?? null), 'display_name' => $this->text($found['display_name'] ?? null)];
+            $answer = ['status' => 'ok', 'name' => $this->text($found['name'] ?? null), 'display_name' => $this->text($found['display_name'] ?? null)];
+            if (array_key_exists('latitude', $found)) {
+                $latitude = $this->degrees($found['latitude'], 90);
+                $longitude = $this->degrees($found['longitude'] ?? null, 180);
+                if ($latitude === null || $longitude === null) {
+                    return ['status' => 'unavailable'];
+                }
+                $answer = ['status' => 'ok', 'latitude' => $latitude, 'longitude' => $longitude] + $answer;
+            }
+
+            return $answer;
         }
 
         return ['status' => 'unavailable'];

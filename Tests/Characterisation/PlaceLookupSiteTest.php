@@ -107,4 +107,42 @@ final class PlaceLookupSiteTest extends PrivateSiteTestCase
         $this->assertSame(400, $answer->status);
         $this->assertSame([], $this->fetched());
     }
+
+    private function useSearchAt(string $path): void
+    {
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->geocoder_url = ' . $this->literal($this->baseUrl() . '_test/remote/unused') . '; $config->geocoder_search_url = ' . $this->literal($this->baseUrl() . $path) . '; $config->save();');
+    }
+
+    // Catches: a typed place not being found when the member presses the button, and the same words asking the server again
+    public function testAMemberFindsATypedPlaceAndTheSameWordsAreAnsweredFromTheCache(): void
+    {
+        $cookie = $this->registerUser('ada');
+        $this->useSearchAt('_test/remote/nominatim-search');
+        $this->site()->request('PUT', '_test/remote/nominatim-search?type=application/json', ['Content-Type' => 'application/json'], '[{"lat":"51.5033","lon":"-0.1195","name":"The Cafe","display_name":"The Cafe, Springfield"}]');
+        $this->fetched();
+
+        $first = $this->ask($cookie, 'q=' . rawurlencode('The Cafe'));
+        $second = $this->ask($cookie, 'q=' . rawurlencode('  the cafe'));
+
+        $this->assertSame(['status' => 'ok', 'latitude' => 51.5033, 'longitude' => -0.1195, 'name' => 'The Cafe', 'display_name' => 'The Cafe, Springfield'], $first->json());
+        $this->assertSame($first->json(), $second->json());
+        $this->assertSame(['nominatim-search'], $this->fetched());
+    }
+
+    // Catches: a stranger, or a page opened without the script (a HEAD, a plain navigation), making the site ask a third party for a place
+    public function testAVisitorAndANavigationMakeNoSearch(): void
+    {
+        $cookie = $this->registerUser('ada');
+        $this->useSearchAt('_test/remote/nominatim-search');
+        $this->fetched();
+
+        $visitor = $this->site()->request('GET', 'service/geo/geocoder/?q=cafe', ['X-Requested-With' => 'XMLHttpRequest']);
+        $plain = $this->site()->request('GET', 'service/geo/geocoder/?q=cafe', ['Cookie' => $cookie]);
+        $head = $this->site()->request('HEAD', 'service/geo/geocoder/?q=cafe', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);
+
+        $this->assertSame(403, $visitor->status);
+        $this->assertSame('', $plain->body);
+        $this->assertSame('', $head->body);
+        $this->assertSame([], $this->fetched());
+    }
 }

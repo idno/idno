@@ -79,7 +79,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     private const SHARE_WHY = 'the share page sends the member to the status form with what it found in the form\'s address, because that form is a page of the site now (the legacy share page drew the status plugin\'s own edit page inside itself, which no longer exists)';
 
-    private const LOOKUP_WHY = 'the place lookup answers JSON that says what happened (`{"status": "unavailable"}` when the server gave no place, with `nosniff` and no caching by anyone but the site), where the legacy page printed `false` as HTML';
+    private const LOOKUP_WHY = 'a place lookup is made only for a script\'s GET (this request is a plain navigation, which asks no one and is answered with nothing), where the legacy page asked the geocoding server for any GET and printed `false` as HTML';
 
     private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page (the address is a form to read: the legacy page answered the POST with a redirect home); the post is not changed';
 
@@ -300,9 +300,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
                 $this->assertSame(404, $labelled->status, $case);
             } elseif ($case === 'geocoder-refused-by-the-test-client') {
                 $this->assertSame(200, $labelled->status);
-                $this->assertStringContainsString('application/json', (string) $labelled->header('Content-Type'));
-                $this->assertSame('nosniff', $labelled->header('X-Content-Type-Options'));
-                $this->assertSame(['status' => 'unavailable'], $labelled->json());
+                $this->assertSame('', $labelled->body, 'a plain navigation asks no one for a place');
             } else {
                 $this->assertSharedToTheForm($case, $labelled);
             }

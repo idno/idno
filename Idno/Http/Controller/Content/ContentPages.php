@@ -182,24 +182,34 @@ final class ContentPages
     }
 
     /**
-     * The name and address of the place at a position, for the check-in form (`PlaceLookup`, which holds the rules that keep the lookup within the usage
-     * policy of the server it asks): JSON with `status` `ok`, `off`, `unavailable` or `busy` (a 429, try again in a second). A request with no position is
-     * answered with nothing, as the page was before it asked anyone anything; a position that is no latitude and longitude is a 400. Never cached by anyone but the site.
+     * What the check-in form asks of a place lookup (`PlaceLookup`, which holds the rules that keep the lookup within the usage policy of the server it
+     * asks), when the member asks for it: `q` (the place as typed) finds a position, `lat` and `long` find the name and address at a position. JSON with
+     * `status` `ok`, `off`, `unavailable` or `busy` (a 429, try again in a moment). A request with nothing to look up, and any request that is not a script's
+     * GET (a HEAD, a page opened in the browser), is answered with nothing and asks no one; a position that is no latitude and longitude is a 400. Never
+     * cached by anyone but the site.
      */
     public function geocode(PageContext $page): Response
     {
+        $text = $page->text('q');
         $latitude = $page->text('lat');
         $longitude = $page->text('long');
-        if ($latitude === '' || $longitude === '') {
+        if ($text === '' && ($latitude === '' || $longitude === '')) {
             return new Response('');
         }
         $page->setCaching(['Cache-Control' => 'private, no-store']);
-        $valid = preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $latitude) === 1 && preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $longitude) === 1
-            && abs((float) $latitude) <= 90 && abs((float) $longitude) <= 180;
-        if (!$valid) {
-            return $this->json(['error' => 'invalid_request'], 400);
+        if ($page->request()->getRealMethod() !== 'GET' || !$page->isXhr()) {
+            return new Response('');
         }
-        $found = $this->places->at((float) $latitude, (float) $longitude);
+        if ($text === '') {
+            $valid = preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $latitude) === 1 && preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $longitude) === 1
+                && abs((float) $latitude) <= 90 && abs((float) $longitude) <= 180;
+            if (!$valid) {
+                return $this->json(['error' => 'invalid_request'], 400);
+            }
+        }
+        // The lookup waits for another server for some seconds: the member's other requests are not held up meanwhile
+        $this->editing->releaseSession();
+        $found = $text !== '' ? $this->places->search($text) : $this->places->at((float) $latitude, (float) $longitude);
         if ($found['status'] === 'busy') {
             $response = $this->json($found, 429);
             $response->headers->set('Retry-After', '1');

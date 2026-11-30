@@ -72,6 +72,8 @@ final class ContentPagesTest extends TestCase
         $this->pages = new ContentPages($renderer, $this->site, new PostDeletion($renderer, $this->permalinks), $this->messages, $addresses, $translation, $this->places(''));
     }
 
+    private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
+
     /** A place lookup that is switched off (its setting is empty): nothing is asked of anyone. */
     private function places(string $setting): PlaceLookup
     {
@@ -83,6 +85,16 @@ final class ContentPagesTest extends TestCase
             public function endpoint(): ?string
             {
                 return $this->setting;
+            }
+
+            public function searchEndpoint(): ?string
+            {
+                return null;
+            }
+
+            public function member(): string
+            {
+                return 'a-member';
             }
         };
         $nothing = static fn (): never => throw new \LogicException('a lookup that is off asks no one');
@@ -103,7 +115,7 @@ final class ContentPagesTest extends TestCase
     public function testAPositionThatIsNoLatitudeAndLongitudeIsABadRequestAndAsksNoOne(): void
     {
         foreach ([['lat' => '91', 'long' => '0'], ['lat' => '0', 'long' => '181'], ['lat' => 'abc', 'long' => '1'], ['lat' => '1e5', 'long' => '1'], ['lat' => '51.5 ', 'long' => '1;rm']] as $query) {
-            $answer = $this->pages->geocode($this->context('GET', [], $query));
+            $answer = $this->pages->geocode($this->context('GET', self::XHR, $query));
             $this->assertSame(400, $answer->getStatusCode(), json_encode($query));
         }
     }
@@ -111,11 +123,28 @@ final class ContentPagesTest extends TestCase
     // Catches: a site whose owner switched the lookup off still answering with a place (or erroring)
     public function testASwitchedOffLookupAnswersOffToAGoodPosition(): void
     {
-        $answer = $this->pages->geocode($this->context('GET', [], ['lat' => '51.5033', 'long' => '-0.1195']));
+        $answer = $this->pages->geocode($this->context('GET', self::XHR, ['lat' => '51.5033', 'long' => '-0.1195']));
 
         $this->assertSame(200, $answer->getStatusCode());
         $this->assertSame('off', json_decode((string) $answer->getContent(), true)['status']);
         $this->assertSame('nosniff', $answer->headers->get('X-Content-Type-Options'));
+    }
+
+    // Catches: a HEAD or a page opened in the browser making the site ask a third party for a place (only a script's GET is a lookup)
+    public function testOnlyAScriptsGetMakesALookup(): void
+    {
+        foreach ([['GET', []], ['HEAD', self::XHR], ['POST', self::XHR]] as [$method, $headers]) {
+            $answer = $this->pages->geocode($this->context($method, $headers, ['q' => 'The Cafe']));
+            $this->assertSame('', $answer->getContent(), $method);
+        }
+    }
+
+    // Catches: a typed place being looked up on a site whose owner switched the lookup off
+    public function testASwitchedOffLookupAnswersOffToATypedPlace(): void
+    {
+        $answer = $this->pages->geocode($this->context('GET', self::XHR, ['q' => 'The Cafe']));
+
+        $this->assertSame('off', json_decode((string) $answer->getContent(), true)['status']);
     }
 
     private function context(string $method = 'GET', array $headers = [], array $fields = []): PageContext

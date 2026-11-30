@@ -40,7 +40,7 @@ final class PlaceLookupTest extends TestCase
     /**
      * @param list<MockResponse>|null $answers what the server answers, in order (the last repeats)
      */
-    private function lookup(?string $setting, ?array $answers = null, $pool = null): PlaceLookup
+    private function lookup(?string $setting, ?array $answers = null, $pool = null, ?string $searchSetting = null, string $member = 'ada'): PlaceLookup
     {
         $answers ??= [new MockResponse(self::CAFE)];
         $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$answers): MockResponse {
@@ -48,8 +48,8 @@ final class PlaceLookupTest extends TestCase
 
             return count($answers) > 1 ? array_shift($answers) : $answers[0];
         });
-        $geocoding = new class ($setting) implements Geocoding {
-            public function __construct(private readonly ?string $setting)
+        $geocoding = new class ($setting, $searchSetting, $member) implements Geocoding {
+            public function __construct(private readonly ?string $setting, private readonly ?string $search, private readonly string $member)
             {
             }
 
@@ -57,10 +57,21 @@ final class PlaceLookupTest extends TestCase
             {
                 return $this->setting;
             }
+
+            public function searchEndpoint(): ?string
+            {
+                return $this->search;
+            }
+
+            public function member(): string
+            {
+                return $this->member;
+            }
         };
+        $clock = $this->clock;
         $pool ??= $this->pool;
 
-        return new PlaceLookup($geocoding, static fn () => $client, static fn () => $pool, static fn () => new NullLogger());
+        return new PlaceLookup($geocoding, static fn () => $client, static fn () => $pool, static fn () => new NullLogger(), static fn (): int => $clock->now()->getTimestamp());
     }
 
     // Catches: a lookup repeated for the same place asking the public server again (the policy asks for a cache)
@@ -186,5 +197,117 @@ final class PlaceLookupTest extends TestCase
         $this->assertStringStartsWith('AB', $found['display_name']);
         $this->assertSame('', $found['name']);
         $this->assertSame(['status' => 'unavailable'], $none);
+    }
+
+    private const SEARCH = '[{"lat":"51.503300","lon":"-0.119500","name":"The Cafe","display_name":"The Cafe, 2 Cafe Road, Springfield"},{"lat":"1","lon":"2","display_name":"Another"}]';
+
+    // Catches: a typed place not being found, or the same words asked again (in other letters or spaces) asking the server again
+    public function testATypedPlaceIsFoundAndTheSameWordsAreAnsweredFromTheCache(): void
+    {
+        $lookup = $this->lookup(null, [new MockResponse(self::SEARCH)]);
+
+        $first = $lookup->search('The Cafe, Springfield');
+        $second = $lookup->search("  the  CAFE,\tSpringfield ");
+
+        $this->assertSame(['status' => 'ok', 'latitude' => 51.5033, 'longitude' => -0.1195, 'name' => 'The Cafe', 'display_name' => 'The Cafe, 2 Cafe Road, Springfield'], $first);
+        $this->assertSame($first, $second);
+        $this->assertCount(1, $this->requests);
+        parse_str((string) parse_url($this->requests[0][0], PHP_URL_QUERY), $query);
+        $this->assertSame(['format', 'q', 'limit'], array_keys($query));
+        $this->assertSame('1', $query['limit']);
+        $this->assertStringStartsWith('https://nominatim.openstreetmap.org/search?', $this->requests[0][0]);
+    }
+
+    // Catches: a long text being sent whole to the public server (the question is cut to 200 characters)
+    public function testAVeryLongQuestionIsCutBeforeItIsAsked(): void
+    {
+        $this->lookup(null, [new MockResponse(self::SEARCH)])->search(str_repeat('a', 500));
+
+        parse_str((string) parse_url($this->requests[0][0], PHP_URL_QUERY), $query);
+        $this->assertSame(PlaceLookup::MAX_QUERY, strlen($query['q']));
+    }
+
+    // Catches: a search on a site whose owner switched the lookup off, or whose setting names an address the search cannot be made from
+    public function testASearchIsOffWhenTheLookupIsOffOrNoSearchAddressCanBeMade(): void
+    {
+        $this->assertSame(['status' => 'off'], $this->lookup('')->search('x'));
+        $this->assertSame(['status' => 'off'], $this->lookup('https://nominatim.example.org/lookup')->search('x'));
+        $this->assertSame(['status' => 'off'], $this->lookup('', null, null, 'https://nominatim.example.org/search')->search('x'));
+        $this->assertSame([], $this->requests);
+    }
+
+    // Catches: an owner's own search address not being used, or the one made from the reverse address being wrong
+    public function testTheSearchAddressIsMadeFromTheReverseAddressOrSetOnItsOwn(): void
+    {
+        $this->lookup('https://nominatim.example.org/nominatim/reverse')->search('a');
+        $this->clock->sleep(2);
+        $this->lookup('https://nominatim.example.org/lookup', null, null, 'https://search.example.org/find?key=k')->search('b');
+
+        $this->assertStringStartsWith('https://nominatim.example.org/nominatim/search?', $this->requests[0][0]);
+        $this->assertStringStartsWith('https://search.example.org/find?key=k&', $this->requests[1][0]);
+    }
+
+    // Catches: a result with a position that is no position (text, out of range) being passed to the form
+    public function testAResultWithNoUsablePositionIsUnavailable(): void
+    {
+        foreach (['[]', '[{"lat":"x","lon":"1"}]', '[{"lat":"91","lon":"1"}]', '[{"lat":"1","lon":"181"}]', '{"error":"x"}', '[{"lat":["1"],"lon":"1"}]'] as $body) {
+            $this->clock->sleep(2);
+            $this->assertSame(['status' => 'unavailable'], $this->lookup(null, [new MockResponse($body)])->search('q' . $body), $body);
+        }
+    }
+
+    // Catches: one member using the whole site's rate or filling the cache: more than ten lookups in a minute are refused for that member only
+    public function testOneMemberMayCauseTenLookupsAMinuteAndAnotherMemberIsNotAffected(): void
+    {
+        $ada = $this->lookup(null, [new MockResponse(self::SEARCH)], null, null, 'ada');
+        for ($i = 1; $i <= PlaceLookup::PER_MEMBER_PER_MINUTE; $i++) {
+            $this->clock->sleep(2);
+            $this->assertSame('ok', $ada->search('place ' . $i)['status'], (string) $i);
+        }
+        $this->clock->sleep(2);
+
+        $this->assertSame(['status' => 'busy'], $ada->search('one too many'));
+        $this->assertSame('ok', $this->lookup(null, [new MockResponse(self::SEARCH)], null, null, 'bob')->search('bob asks')['status']);
+        $this->clock->sleep(60);
+        $this->assertSame('ok', $ada->search('a minute later')['status']);
+    }
+
+    // Catches: a lookup answered from the cache being counted against the member (it asks no one)
+    public function testAnAnswerFromTheCacheCostsTheMemberNothing(): void
+    {
+        $ada = $this->lookup(null, [new MockResponse(self::SEARCH)]);
+        for ($i = 0; $i < 30; $i++) {
+            $this->assertSame('ok', $ada->search('the same words')['status']);
+        }
+        $this->assertCount(1, $this->requests);
+    }
+
+    // Catches: two lookups in the same moment both passing the once-a-second gate when the pool shows the other one's write
+    public function testTheOneASecondGateIsGivenToTheCallerWhoseWriteStands(): void
+    {
+        $pool = new class ($this->clock) extends ArrayAdapter {
+            private bool $raced = false;
+
+            public function __construct($clock)
+            {
+                parent::__construct(0, false, 0, 0, $clock);
+            }
+
+            public function save(\Psr\Cache\CacheItemInterface $item): bool
+            {
+                $saved = parent::save($item);
+                if (!$this->raced && $item->getKey() === 'idno_geocoder_gate') {
+                    $this->raced = true;
+                    // another process writes its own token straight after
+                    $other = parent::getItem('idno_geocoder_gate')->set('someone else')->expiresAfter(1);
+                    parent::save($other);
+                }
+
+                return $saved;
+            }
+        };
+
+        $this->assertSame(['status' => 'busy'], $this->lookup(null, null, $pool)->at(1.0, 2.0));
+        $this->assertSame([], $this->requests);
     }
 }

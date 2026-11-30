@@ -203,10 +203,13 @@ Set `http_allow_private = *` if the server cannot resolve external names at all.
 **geocoder_url**<br>
 The place lookup of the check-in form. When a member asks for their location (the "Find my location" button, or by
 moving the marker on the map), Idno sends the position to this address and fills in the name and address of the place
-that comes back. By default it is the public server of [OpenStreetMap's Nominatim](https://nominatim.openstreetmap.org/),
+that comes back. The "Find this place" button sends the address or place the member typed to the same server's `search`
+address (made from this one by changing its last part, `reverse`, to `search`) and fills in the position that comes back. By default it is the public server of [OpenStreetMap's Nominatim](https://nominatim.openstreetmap.org/),
 which you may use under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/): Idno asks only
 when a member asks (never as they type), at most once a second, keeps each answer for thirty days (a failed lookup for
-ten minutes), sends nothing but the position, rounded to about eleven metres, and names itself as Idno in the request.
+ten minutes), sends nothing but the position (rounded to about eleven metres) or the typed words (at most 200 characters),
+allows one member at most ten lookups a minute, and names itself as Idno in the request. Every Idno site names itself the same
+way, so OpenStreetMap can only treat all Idno sites together: a busy site should run its own Nominatim.
 It needs your cache to be working (see `cachepath`), because that is where the answers and the once-a-second count are
 kept; without a cache no lookup is made. The form works without the lookup: members can always type the place, the
 address and the position.
@@ -220,6 +223,11 @@ nothing to switch the lookup off, and no request is ever made:
 
 It can be set in `config.ini`, in the environment (`IDNO_GEOCODER_URL`) or in the saved settings, and must be an
 `http` or `https` address.
+
+**geocoder_search_url**<br>
+The address the "Find this place" button asks. Leave it unset when `geocoder_url` ends in `/reverse`: the search address is
+then made from it. Set it when your lookup server lays its addresses out differently. An empty `geocoder_url` switches the
+search off whatever this holds. Same sources and rules as `geocoder_url`.
 
 **external_plugin_path**<br>
 A directory outside the Idno folder that holds an `IdnoPlugins/` folder of more plugins, which the plugins page can then

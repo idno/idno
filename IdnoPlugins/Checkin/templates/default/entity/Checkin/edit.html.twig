@@ -11,6 +11,7 @@
              data-message-locating="{{ t('Finding your location...') }}"
              data-message-denied="{{ t("Your browser didn't share your location. You can type the place instead.") }}"
              data-message-off="{{ t('This site does not look places up. You can type the place instead.') }}"
+             data-message-nothing="{{ t('Type a place or an address first.') }}"
              data-message-busy="{{ t('Try again in a moment.') }}"
              data-message-unavailable="{{ t("The place couldn't be found. You can type it instead.") }}">
             <div class="geolocation idno-form-field">
@@ -52,9 +53,11 @@
                     </div>
                 </div>
 
-                <p>
+                <p class="idno-form-buttons">
                     <button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>{{ t('Find my location') }}</button>
+                    <button type="button" class="idno-btn idno-btn-ghost" id="checkin-search" hidden>{{ t('Find this place') }}</button>
                 </p>
+                <p class="idno-form-help">{{ t('"Find this place" looks up the address (or the place) you typed, once each time you press it.') }}</p>
                 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
                 <div id="checkinMap" class="idno-checkin-map" hidden></div>
                 <p id="checkin-attribution" class="idno-form-help" hidden>&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> {{ t('contributors') }}</p>

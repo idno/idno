@@ -10,6 +10,7 @@ Edit Location
              data-message-locating="Finding your location..."
              data-message-denied="Your browser didn&#039;t share your location. You can type the place instead."
              data-message-off="This site does not look places up. You can type the place instead."
+             data-message-nothing="Type a place or an address first."
              data-message-busy="Try again in a moment."
              data-message-unavailable="The place couldn&#039;t be found. You can type it instead.">
 <div class="geolocation idno-form-field">
@@ -42,9 +43,11 @@ type="text" name="user_address" id="user_address"     class="idno-input idno-inp
 <input type="text" inputmode="decimal" name="long" id="long" class="idno-input" value="-0.12" autocomplete="off" required>
 </div>
 </div>
-<p>
+<p class="idno-form-buttons">
 <button type="button" class="idno-btn idno-btn-ghost" id="checkin-locate" hidden>Find my location</button>
+<button type="button" class="idno-btn idno-btn-ghost" id="checkin-search" hidden>Find this place</button>
 </p>
+<p class="idno-form-help">&quot;Find this place&quot; looks up the address (or the place) you typed, once each time you press it.</p>
 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
 <div id="checkinMap" class="idno-checkin-map" hidden></div>
 <p id="checkin-attribution" class="idno-form-help" hidden>&copy;

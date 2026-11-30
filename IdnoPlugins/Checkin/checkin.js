@@ -4,7 +4,8 @@
  * The form works without this script: the place, address and position are fields the member can always fill in by hand. The script only helps. When the
  * member asks (the "Find my location" button, or by moving the marker of the map) it asks the browser for the position and the site for the name and
  * address of the place there, and fills the fields in. It never asks on its own, on a timer or as the member types: one request for each thing the member
- * does (the site passes it on to a place lookup server that allows no more, and keeps what it was told).
+ * does (the site passes it on to a place lookup server that allows no more, and keeps what it was told). The "Find this place" button looks up the address (or
+ * the place) the member typed: one request when it is pressed, never as the member types.
  */
 (function () {
     'use strict';
@@ -20,6 +21,7 @@
     var placeField = document.getElementById('placename');
     var addressField = document.getElementById('user_address');
     var button = document.getElementById('checkin-locate');
+    var searchButton = document.getElementById('checkin-search');
     var status = document.getElementById('checkin-status');
     var attribution = document.getElementById('checkin-attribution');
     var mapBox = document.getElementById('checkinMap');
@@ -115,6 +117,50 @@
         }).then(function () {
             asking = false;
         });
+    }
+
+    // One request, for the place or address typed in the fields, because the member pressed the button
+    function search() {
+        var text = (addressField.value.trim() !== '' ? addressField.value : placeField.value).trim();
+        if (lookupUrl === '' || asking) {
+            return;
+        }
+        if (text === '') {
+            message('nothing');
+            return;
+        }
+        asking = true;
+        message('looking');
+        fetch(lookupUrl + '?q=' + encodeURIComponent(text), {
+            credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+        }).then(function (response) {
+            if (response.status === 429) {
+                return {status: 'busy'};
+            }
+            return response.ok ? response.json() : {status: 'unavailable'};
+        }).then(function (found) {
+            if (found && found.status === 'ok' && typeof found.latitude === 'number' && typeof found.longitude === 'number') {
+                setPosition(found.latitude, found.longitude);
+                fill(placeField, 'place', found.name);
+                fill(addressField, 'address', found.display_name);
+                if (attribution) {
+                    attribution.hidden = false;
+                }
+                message('');
+            } else {
+                message(found && (found.status === 'off' || found.status === 'busy') ? found.status : 'unavailable');
+            }
+        }).catch(function () {
+            message('unavailable');
+        }).then(function () {
+            asking = false;
+        });
+    }
+
+    if (searchButton && lookupUrl !== '') {
+        searchButton.hidden = false;
+        searchButton.addEventListener('click', search);
     }
 
     if (button) {

@@ -16,14 +16,18 @@ final class LegacyGeocodingTest extends TestCase
 {
     private mixed $before;
 
+    private mixed $beforeSearch;
+
     protected function setUp(): void
     {
         $this->before = Idno::site()->config()->geocoder_url;
+        $this->beforeSearch = Idno::site()->config()->geocoder_search_url;
     }
 
     protected function tearDown(): void
     {
         Idno::site()->config()->geocoder_url = $this->before;
+        Idno::site()->config()->geocoder_search_url = $this->beforeSearch;
     }
 
     // Catches: a site that never set the setting being told it switched the lookup off (or the reverse)
@@ -51,5 +55,18 @@ final class LegacyGeocodingTest extends TestCase
         Idno::site()->config()->geocoder_url = ['https://a.example/', 'https://b.example/'];
 
         $this->assertSame('', (new LegacyGeocoding())->endpoint());
+    }
+
+    // Catches: the search address being taken for the reverse one, or an unset search setting for a switched-off one
+    public function testTheSearchSettingIsHeldOnItsOwn(): void
+    {
+        $adapter = new LegacyGeocoding();
+
+        Idno::site()->config()->geocoder_search_url = null;
+        $this->assertNull($adapter->searchEndpoint());
+        Idno::site()->config()->geocoder_search_url = 'https://search.example.org/find';
+        $this->assertSame('https://search.example.org/find', $adapter->searchEndpoint());
+        Idno::site()->config()->geocoder_search_url = '';
+        $this->assertSame('', $adapter->searchEndpoint());
     }
 }
