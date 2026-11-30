@@ -219,7 +219,7 @@ final class LegacyRoutedPagesTest extends TestCase
     {
         $core = new PageHandler();
         $core->addRoute('/profile/([^\\/]+)/?', \Idno\Pages\User\View::class);
-        $core->addRoute('/profile/([^\\/]+)/edit/?', \Idno\Pages\User\Edit::class);
+        $core->addRoute('/profile/([^\\/]+)/edit/?', \Idno\Legacy\ControllerRoute::class);
         $core->addRoute('/profile/([^\\/]+)/([A-Za-z\\-\\/]+)+', \Idno\Pages\User\View::class);
         $core->addRoute('/actor/([^\\/]+)/?', \Idno\Pages\User\View::class);
 
@@ -231,10 +231,10 @@ final class LegacyRoutedPagesTest extends TestCase
             $this->assertSame(\Idno\Http\Controller\ProfileController::class . '::view', $request->attributes->get('_controller'), $path . ' is the profile controller\'s');
             $this->assertSame('idno_profile', $request->attributes->get('_route'), $path);
         }
-        // the edit form's POST is the legacy router's (the controller takes GET, HEAD and OPTIONS), and so is the edit page
+        // the edit form's POST is the legacy router's (the controller takes GET, HEAD and OPTIONS), and the edit address is held by core's own registration ahead of the friendly-path pattern
         $post = $this->served($core, '/profile/ada', 'POST');
         $this->assertSame(LegacyController::class, $post->attributes->get('_controller'));
-        $this->assertSame(LegacyController::class, $this->served($core, '/profile/ada/edit')->attributes->get('_controller'), 'the edit page is another class');
+        $this->assertSame(LegacyController::class, $this->served($core, '/profile/ada/edit')->attributes->get('_controller'), 'the edit address is held by its own registration, not the profile\'s');
 
         // the plugin's registration of the actor's key replaces core's handler in place: the plugin's page serves it, and the profile's own addresses are unchanged
         $plugin = new PageHandler();
