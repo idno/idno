@@ -62,6 +62,8 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const JSON_LOCATION_WHY = 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)';
 
+    private const PROFILE_EDIT_POST_WALLED_WHY = 'a POST to the profile\'s edit address is the legacy router\'s 404 page: the address is a form to read, and the form posts to the profile\'s own address (the legacy page\'s walled garden refused a visitor with its 403 before anything else)';
+
     private const PROFILE_EDIT_POST_WHY = 'a POST to the profile\'s edit address is the legacy router\'s 404 page: the address is a form to read, and the form posts to the profile\'s own address (the legacy page answered the missing form token\'s refusal)';
 
     /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
@@ -76,7 +78,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         'delete /profile/bob/edit/ as {member-signed,owner-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
         'host /profile/bob/edit/ as owner-signed' => [self::HOST_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
         'host /profile/bob/edit/ as member-signed' => [self::HOST_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'post /profile/bob/edit/ as visitor@private' => [self::PROFILE_EDIT_POST_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
+        'post /profile/bob/edit/ as visitor@private' => [self::PROFILE_EDIT_POST_WALLED_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
         'put /profile/bob/edit/ as visitor@private' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
         'delete /profile/bob/edit/ as visitor@private' => [self::METHOD_WHY, ['main' => 'db2831805e5de5f5', 'shell' => 'idno_pages_homepage', 'status' => '404', 'title' => 'This page can\'t be found.']],
         'get /share/ as {admin,member,owner,readonly}' => [self::SHARE_WHY, ['access-control-allow-origin' => '-', 'location' => '{site}/status/edit?body=+&hidenav=&sharing=1&share_type=note', 'main' => '-', 'shell' => 'none', 'status' => '302', 'title' => '-', 'type' => 'text/html; charset=UTF-8']],

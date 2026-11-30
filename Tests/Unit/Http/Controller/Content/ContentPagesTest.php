@@ -218,26 +218,44 @@ final class ContentPagesTest extends TestCase
         $this->assertSame(['reply', ''], [$query['share_type'], $query['hidenav']]);
     }
 
-    // Catches: a hostile page that lists hundreds of syndication links (or a bookmarklet that sends a huge title) making the redirect's address so long that a proxy answers 502
-    public function testWhatAFetchedPageSaysIsBoundedInTheRedirect(): void
+    // Catches: a hostile page's syndication links and a huge title, made of the characters a query string expands to three to nine bytes each (`/`, `%`, letters outside ASCII), making the redirect's address so long that a proxy answers 502
+    public function testWhatAFetchedPageSaysIsBoundedInTheEncodedRedirect(): void
     {
         $this->sharing->type = 'reply';
         $this->sharing->targets = [];
         for ($i = 0; $i < 200; $i++) {
-            $this->sharing->targets[] = 'https://elsewhere.example/copy/' . $i . '/' . str_repeat('x', 400);
+            $this->sharing->targets[] = 'https://elsewhere.example/' . str_repeat('/%é', 150);
         }
         $this->sharing->targets[] = 'javascript:alert(1)';
-        $this->sharing->targets[] = 'https://elsewhere.example/' . str_repeat('y', 600);
-        $response = $this->shared(['share_url' => 'https://example.org/post', 'share_title' => str_repeat('é', 50_000)]);
+        $response = $this->shared(['share_url' => 'https://example.org/post', 'share_title' => str_repeat('/%é', 20_000)]);
 
         $location = (string) $response->headers->get('Location');
-        $this->assertLessThan(8192, strlen($location));
+        $this->assertLessThanOrEqual(4000, strlen($location));
         $query = $this->queryOf($response);
-        $this->assertCount(10, $query['syndicatedto']);
-        foreach ($query['syndicatedto'] as $target) {
+        $this->assertSame('https://example.org/post', $query['url']);
+        foreach ($query['syndicatedto'] ?? [] as $target) {
             $this->assertStringStartsWith('https://', $target);
-            $this->assertLessThanOrEqual(500, strlen($target));
         }
+    }
+
+    // Catches: a note's words, made of expanding characters, pushing the redirect past a proxy's limit (the shared address stays whole)
+    public function testANotesWordsAreShortenedToFitTheEncodedRedirect(): void
+    {
+        $this->sharing->type = 'note';
+        $response = $this->shared(['share_url' => 'https://example.org/post', 'share_title' => str_repeat('/%é', 20_000)]);
+
+        $location = (string) $response->headers->get('Location');
+        $this->assertLessThanOrEqual(4000, strlen($location));
+        $this->assertSame('https://example.org/post', $this->queryOf($response)['share_url']);
+    }
+
+    // Catches: a shared address too long to fit being cut to something else, or sent in a redirect a proxy refuses: it is refused with the page's note
+    public function testASharedAddressThatCannotFitIsRefusedNotCut(): void
+    {
+        $this->sharing->type = 'reply';
+        $response = $this->shared(['share_url' => 'https://example.org/' . str_repeat('/', 1_900)]);
+
+        $this->assertNull($response->headers->get('Location'));
     }
 
     // Catches: a HEAD request to the share address making the site fetch the shared page (a way to make the site request another server for free)

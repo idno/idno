@@ -317,4 +317,37 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         $this->assertArrayHasKey('value', $answer->json());
         $this->assertCount(1, $this->sinkRequests($sink), 'the form\'s GET still looks the address up');
     }
+
+    /**
+     * A HEAD of the profile's edit address is answered as its GET is, without the form: the owner is told the form is there, another member is refused.
+     * Catches: a HEAD that is not served by the page, or that hands the form's headers to someone who may not have it.
+     */
+    public function testAHeadOfTheProfileEditAddressIsAnsweredAsItsGetIs(): void
+    {
+        $this->seedPermalinkContent();
+        $path = '/profile/' . self::MEMBER . '/edit/';
+        foreach (['owner' => 200, 'member' => 403, 'visitor' => 403] as $viewer => $status) {
+            $get = $this->site()->request('GET', $path, $this->asViewer($viewer));
+            $head = $this->site()->request('HEAD', $path, $this->asViewer($viewer));
+            $this->assertSame($status, $get->status, "$viewer GET");
+            $this->assertSame($get->status, $head->status, "$viewer HEAD");
+            $this->assertSame('', $head->body, "$viewer HEAD has no body");
+        }
+    }
+
+    /**
+     * The edit form of an account that is being deleted is offered to nobody: a visitor is sent home as for a handle nobody has (the account is not
+     * said to exist) and an administrator, who can find it, is refused.
+     */
+    public function testTheEditFormOfAnAccountBeingDeletedIsOfferedToNobody(): void
+    {
+        $this->seedPermalinkContent();
+        $this->asViewer('admin');
+        $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal(self::MEMBER_OTHER) . ')->close();');
+        $path = '/profile/' . self::MEMBER_OTHER . '/edit/';
+
+        $visitor = $this->site()->request('GET', $path);
+        $this->assertSame(302, $visitor->status);
+        $this->assertSame(403, $this->site()->request('GET', $path, $this->asViewer('admin'))->status);
+    }
 }

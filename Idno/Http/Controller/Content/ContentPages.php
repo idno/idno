@@ -32,6 +32,8 @@ final class ContentPages
     private const SHARE_BODY_BYTES = 2000;
     private const SHARE_TARGETS = 10;
     private const SHARE_TARGET_BYTES = 500;
+    /** The longest redirect address the share page sends, encoded: a proxy refuses a header much longer than this. */
+    private const SHARE_LOCATION_BYTES = 4000;
 
     public function __construct(
         private readonly PageRenderer $renderer,
@@ -234,7 +236,9 @@ final class ContentPages
      * app puts around it; the words, from `share_title` or else `title`) and what kind of post fits (the `share_type` when a content type is registered for it,
      * else what the shared page is: a `reply` to an `h-entry`, an `rsvp` to an `h-event`, else a `note`), and sends the member to that content type's form,
      * at the form's own address, with what the form is filled with in its query. A kind of post no content type is registered for is said so. The redirect only
-     * ever goes to an address the content type gave, and its query is built from text.
+     * ever goes to an address the content type gave, its query is built from text, and the whole address is at most `SHARE_LOCATION_BYTES` encoded (the words
+     * and then the reply targets are shortened to fit; a shared address that alone cannot fit is refused with the page's note). A HEAD makes no fetch: where the
+     * `share_type` names a content type it answers the redirect a GET would; where only the fetch of the shared page would decide the kind, it answers the note form's.
      */
     public function share(PageContext $page): Response
     {
@@ -264,34 +268,53 @@ final class ContentPages
         $hideNav = $page->text('via') === 'ff_social';
 
         $form = $this->sharing->editUrlFor($shareType);
+        $refused = fn (): Response => $this->renderer->page($page, [
+            'title' => $this->translation->translate('Share'),
+            'body' => $this->renderer->template('entity/share', ['share_type' => $shareType, 'content_type' => null, 'sharing' => true]),
+            'hidenav' => $hideNav,
+        ]);
         if ($form === null) {
-            $body = $this->renderer->template('entity/share', ['share_type' => $shareType, 'content_type' => null, 'sharing' => true]);
-
-            return $this->renderer->page($page, ['title' => $this->translation->translate('Share'), 'body' => $body, 'hidenav' => $hideNav]);
+            return $refused();
         }
 
-        $query = [];
-        if ($shareType === 'note') {
-            $query['body'] = $title . ' ' . $short;
-        } else {
-            $query['url'] = $url;
-            if ($targets !== []) {
-                $query['syndicatedto'] = $targets;
+        // The redirect's whole address is bounded (the query's encoding makes a byte of `/`, `%` or a letter outside ASCII three to nine), by shortening
+        // what the shared page supplied: the words first, then the reply targets. The shared address itself is never cut: one that cannot fit is refused.
+        $shareUrl = $page->text('share_url') !== '' ? self::cut($page->text('share_url'), self::SHARE_ADDRESS_BYTES) : '';
+        $names = $shareType === 'note' ? [] : $this->namesToAnswer($url, $targets, $title);
+        $words = $shareType === 'note' ? $title : implode(' ', $names) . ($names === [] ? '' : ' ');
+        $build = function (string $words, array $targets) use ($shareType, $form, $url, $short, $shareUrl, $hideNav): string {
+            $query = [];
+            if ($shareType === 'note') {
+                $query['body'] = self::cut($words . ' ' . $short, self::SHARE_BODY_BYTES);
+            } else {
+                $query['url'] = $url;
+                if ($targets !== []) {
+                    $query['syndicatedto'] = $targets;
+                }
+                if ($words !== '') {
+                    $query['body'] = self::cut($words, self::SHARE_BODY_BYTES);
+                }
             }
-            $names = $this->namesToAnswer($url, $targets, $title);
-            if ($names !== []) {
-                $query['body'] = self::cut(implode(' ', $names) . ' ', self::SHARE_BODY_BYTES);
+            if ($shareUrl !== '') {
+                $query['share_url'] = $shareUrl;
             }
-        }
-        if (isset($query['body']) && $shareType === 'note') {
-            $query['body'] = self::cut($query['body'], self::SHARE_BODY_BYTES);
-        }
-        if ($page->text('share_url') !== '') {
-            $query['share_url'] = self::cut($page->text('share_url'), self::SHARE_ADDRESS_BYTES);
-        }
-        $query += ['hidenav' => $hideNav ? 1 : '', 'sharing' => 1, 'share_type' => $shareType];
+            $query += ['hidenav' => $hideNav ? 1 : '', 'sharing' => 1, 'share_type' => $shareType];
 
-        return $this->renderer->redirect($page, $form . (str_contains($form, '?') ? '&' : '?') . http_build_query($query));
+            return $form . (str_contains($form, '?') ? '&' : '?') . http_build_query($query);
+        };
+        $location = $build($words, $targets);
+        while (strlen($location) > self::SHARE_LOCATION_BYTES) {
+            if ($words !== '') {
+                $words = mb_strcut($words, 0, intdiv(strlen($words), 2), 'UTF-8');
+            } elseif ($targets !== []) {
+                array_pop($targets);
+            } else {
+                return $refused();
+            }
+            $location = $build($words, $targets);
+        }
+
+        return $this->renderer->redirect($page, $location);
     }
 
     /**

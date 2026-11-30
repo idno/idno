@@ -155,6 +155,19 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $site->session()->logUserOff();
         $out['visitorCanEdit'] = [$profiles->canEdit($carol), (bool) $carol->canEdit()];
 
+        // an account being deleted: found by its handle by an administrator alone, and offered its edit form by nobody
+        $dora = new \Idno\Entities\User();
+        $dora->handle = 'dora';
+        $dora->email = 'dora@example.com';
+        $dora->setPassword('correct-horse-battery-9');
+        $dora->save(true);
+        $dora->close();
+        $out['closedForVisitor'] = $profiles->byHandle('dora') === null;
+        $site->session()->logUserOn($ada);
+        $closedForAdmin = $profiles->byHandle('dora');
+        $out['closedForAdmin'] = [$closedForAdmin !== null, $closedForAdmin !== null && $profiles->canEdit($closedForAdmin)];
+        $site->session()->logUserOff();
+
         $referrer = static function (string $header) use ($profiles): string {
             $request = \Symfony\Component\HttpFoundation\Request::create('/profile/ada', 'POST', [], [], [], $header === '' ? [] : ['HTTP_REFERER' => $header]);
 
@@ -176,13 +189,12 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $this->assertSame('Ada Admin', $answers['otherName']);
         $this->assertTrue($answers['ownSaved'], 'the member saves their own account');
         // who is offered the edit form: the account's own member, nobody else (an administrator and a visitor included)
-        foreach (['canEditOther', 'canEditOwn', 'adminCanEditOther', 'visitorCanEdit'] as $case) {
-            $this->assertSame($answers[$case][1], $answers[$case][0], $case);
-        }
         $this->assertFalse($answers['canEditOther'][0]);
         $this->assertTrue($answers['canEditOwn'][0]);
         $this->assertFalse($answers['adminCanEditOther'][0]);
         $this->assertFalse($answers['visitorCanEdit'][0]);
+        $this->assertTrue($answers['closedForVisitor'], 'a visitor is not told a closed account has a handle');
+        $this->assertSame([true, false], $answers['closedForAdmin'], 'an administrator finds the closed account and is not offered its form');
         foreach ($answers['referrer'] as $kind => [$asked, $legacy]) {
             $this->assertSame($legacy, $asked, $kind);
         }

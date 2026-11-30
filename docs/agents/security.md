@@ -329,13 +329,13 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   URL, a Bridgy page): on a multi-user site a member is not the admin, and a page can redirect
   anywhere. `isSafeUrl($url)` alone does not cover redirects: it checks the first URL only. Calls to
   `\Idno\Core\UrlValidator::isSafeUrl()` stay before those fetches, to refuse early with a log line of
-  their own (the share page's probe, `Idno\Legacy\LegacySharing`, makes no such early check: it fetches only an http(s) address, through the remote client alone); `Idno\Entities\UnfurledUrl::unfurl()` also keeps its own `gethostbyname()` check of the
+  their own (the share page's probe, in the list below, makes no such early check: it fetches only an http(s) address, through the remote client alone); `Idno\Entities\UnfurledUrl::unfurl()` also keeps its own `gethostbyname()` check of the
   first URL (it refuses a host that resolves to a private or reserved address before any request
   is made; it does not see redirects, which the remote client now does). The fetches are
   `Idno\Legacy\LegacyWebmentionSources::fetch()` (the webmention endpoint's), `Idno\Core\MentionClient`,
   `Idno\Core\Webmention` (`getIconFromURL()`, `addSyndicatedReplyTargets()`), `Idno\Core\WebSub` (feed and topic fetches and
   the subscribe and unsubscribe requests to a hub a feed advertised; its publish ping to the hub of
-  the site's own `hub` setting stays on the site client), the following
+  the site's own `hub` setting stays on the site client), the share page's probe (`Idno\Legacy\LegacySharing`), the following
   bookmarklet (`Idno\Legacy\LegacyFollows::fetch()`), `UnfurledUrl::unfurl()`, `IdnoPlugins\Like\Like::getTitleFromURL()`,
   `IdnoPlugins\Bridgy\Pages\Check`, `IdnoPlugins\ActivityPub\RemoteActor::fetchDocument()` (actor
   and key documents), `IdnoPlugins\ActivityPub\Delivery::deliver()` and
