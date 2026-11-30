@@ -286,9 +286,10 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     {
         $this->seedPermalinkContent();
         $token = $this->tokenOf('admin');
-        $ids = $this->runInSite('$ids = []; foreach (["First", "Second"] as $title) { $p = new \IdnoPlugins\StaticPages\StaticPage(); $p->title = $title; $p->body = "x"; $p->category = "A"; $p->setAccess("PUBLIC"); $p->save(true); $ids[] = $p->getID(); } return $ids;');
+        $ids = $this->runInSite('$ids = []; foreach (["First" => 10, "Second" => 5] as $title => $priority) { $p = new \IdnoPlugins\StaticPages\StaticPage(); $p->title = $title; $p->body = "x"; $p->category = "A"; $p->priority = $priority; $p->setAccess("PUBLIC"); $p->save(true); $ids[] = $p->getID(); } return $ids;');
         $order = fn (): array => $this->runInSite('$out = []; foreach (\Idno\Core\Idno::site()->plugins()->get(\'StaticPages\')->getPagesByCategory("A") as $p) { $out[] = $p->title; } return $out;');
         $before = $order();
+        $this->assertSame(['First', 'Second'], $before);
 
         $answer = $this->site()->request('POST', '/admin/staticpages/reorder/page', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['page' => $ids[1], 'position' => '0']);
         $this->assertNotSame(202, $answer->status, 'no token, no reorder');
@@ -296,7 +297,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
 
         $answer = $this->site()->request('POST', '/admin/staticpages/reorder/page', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['page' => $ids[1], 'position' => '0', '__bTk' => $token]);
         $this->assertSame(202, $answer->status);
-        $this->assertNotSame($before, $order());
+        $this->assertSame(['Second', 'First'], $order());
     }
 
     /**
