@@ -24,7 +24,7 @@ namespace Idno\Core {
         /// Page classes registered under /account/ or /admin/ (the settings pages), as lower-case class names without a leading backslash
         private $settings_pages = [];
 
-        /// The content type each pattern registered with addContentRoute() is for: the pattern as the table keys it => the content type's class
+        /// The content type each pattern registered with addContentEditRoute() or addContentDeleteRoute() is for: the pattern as the table keys it => the content type's class
         private $content_types = [];
 
         /// Whether the request being served asked for a post's Markdown form with the `.md` suffix
@@ -474,16 +474,30 @@ namespace Idno\Core {
         }
 
         /**
-         * Registers one of a content type's addresses for the site's own pages of a content type: its form (`\Idno\Legacy\Placeholder\ContentEdit`) or
-         * its delete (`\Idno\Legacy\Placeholder\ContentDelete`). It is `addRoute()`, and records which content type the pattern is for, which the
-         * pages read from the pattern the router matched (`contentTypeForPattern()`). A content type that does not register its addresses this way keeps
-         * whatever page its plugin registers for them.
+         * Registers the address of a content type's form (a new post's and a stored post's) for the site's own form page. It is `addRoute()`, and records
+         * which content type the pattern is for, which the page reads from the pattern the router matched (`contentTypeForPattern()`). A content type that
+         * does not register its addresses this way keeps whatever page its plugin registers for them.
          *
          * @param string $pattern          The pattern to match, as addRoute() takes it
-         * @param string $placeholder      `\Idno\Legacy\Placeholder\ContentEdit` or `ContentDelete`
          * @param string $contentTypeClass The class of the content type (a subclass of \Idno\Common\ContentType)
          */
-        function addContentRoute(string $pattern, string $placeholder, string $contentTypeClass)
+        function addContentEditRoute(string $pattern, string $contentTypeClass)
+        {
+            $this->addContentRoute($pattern, \Idno\Legacy\Placeholder\ContentEdit::class, $contentTypeClass);
+        }
+
+        /**
+         * Registers the address that deletes a content type's post for the site's own delete page (see addContentEditRoute()).
+         *
+         * @param string $pattern          The pattern to match, as addRoute() takes it
+         * @param string $contentTypeClass The class of the content type (a subclass of \Idno\Common\ContentType)
+         */
+        function addContentDeleteRoute(string $pattern, string $contentTypeClass)
+        {
+            $this->addContentRoute($pattern, \Idno\Legacy\Placeholder\ContentDelete::class, $contentTypeClass);
+        }
+
+        private function addContentRoute(string $pattern, string $placeholder, string $contentTypeClass)
         {
             if (!is_a($contentTypeClass, \Idno\Common\ContentType::class, true)) {
                 \Idno\Core\Idno::site()->logging()->error("Could not add $pattern. $contentTypeClass is no content type");
@@ -498,7 +512,7 @@ namespace Idno\Core {
         }
 
         /**
-         * The content type a pattern was registered for with addContentRoute(), the pattern as the router's table keys it (what it matched); null for
+         * The content type a pattern was registered for with addContentEditRoute() or addContentDeleteRoute(), the pattern as the router's table keys it (what it matched); null for
          * any other pattern.
          */
         function contentTypeForPattern(string $pattern): ?string

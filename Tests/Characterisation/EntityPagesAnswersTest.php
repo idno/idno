@@ -89,8 +89,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
     /** Where each share of CHANGED sends the member now, and what the form it sends them to holds. */
     private const SHARED = [
         'share-no-url' => ['status/edit?body=+&hidenav=&sharing=1&share_type=note', 'name="body"'],
-        'share-note' => ['status/edit?body=A+page+worth+sharing+https%3A%2F%2Fexample.org%2Fshared-page&hidenav=&sharing=1&share_type=note', 'A page worth sharing https://example.org/shared-page'],
-        'share-reply-page' => ['status/edit?short-url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
+        'share-note' => ['status/edit?body=A+page+worth+sharing+https%3A%2F%2Fexample.org%2Fshared-page&share_url=https%3A%2F%2Fexample.org%2Fshared-page&hidenav=&sharing=1&share_type=note', 'A page worth sharing https://example.org/shared-page'],
+        'share-reply-page' => ['status/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
     ];
 
     /** Bob's public note, his note for the members and his photo, and the photo's file (`PermalinkSiteCase`). */

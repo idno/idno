@@ -15,7 +15,7 @@ use Idno\Http\Page\PageContext;
 interface ContentEditing
 {
     /**
-     * The content type (its class) the address of the request was registered for with `PageHandler::addContentRoute()`; null when it was registered for none.
+     * The content type (its class) the address of the request was registered for with `PageHandler::addContentEditRoute()` and `addContentDeleteRoute()`; null when it was registered for none.
      */
     public function contentTypeFor(PageContext $page): ?string;
 
@@ -71,7 +71,7 @@ interface ContentEditing
     public function displayUrl(Entity $post): string;
 
     /**
-     * The post's own addresses: its address, its edit address and its delete address.
+     * The post's own addresses: its address, its edit address, its delete address and its uuid (the address `/view/<id>` that names it).
      *
      * @return list<string>
      */

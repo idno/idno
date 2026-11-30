@@ -98,7 +98,7 @@ final class LegacyContentEditingTest extends PrivateSiteTestCase
             'wrapper' => [$editing->drawsInEditWrapper($status), $type->drawsFormInEditWrapper()],
             'draft' => [$editing->isDraft($note), $editing->isDraft($draft), $draft->getPublishStatus()],
             'displayUrl' => [$editing->displayUrl($note), $note->getDisplayURL()],
-            'own' => [$editing->ownAddresses($note), [$note->getURL(), $note->getEditURL(), $note->getDeleteURL()]],
+            'own' => [$editing->ownAddresses($note), [$note->getURL(), $note->getEditURL(), $note->getDeleteURL(), $note->getUUID()]],
             'title-of-post' => [$editing->title($note), $note->getTitle()],
         ];
         PHP);

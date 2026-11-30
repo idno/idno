@@ -15,7 +15,7 @@ use Idno\Templating\TemplateTranslation;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The form and the delete of every content type that registers its addresses with `PageHandler::addContentRoute()`: one implementation for all of them.
+ * The form and the delete of every content type that registers its addresses with `PageHandler::addContentEditRoute()` and `addContentDeleteRoute()`: one implementation for all of them.
  * The content type is the one the address the legacy router matched was registered for, never anything in the request.
  *
  * The order of each page is its rule, and nothing of the request is read into a post before the site says the member may edit it: a post the address names

@@ -25,7 +25,7 @@ Idno/
                                HomepageController, with Home/HomePages, the one implementation of the home page, the feeds, the search
                                and the tag pages, and HomeStream, the interface of what it lists, see "Querying entities in new code" (docs/agents/kernel-and-services.md);
                                PermalinkController, with Permalink/PermalinkPages, the one implementation of a post's permalink, and Permalinks, the interface of what it asks the site;
-                               ContentController, with Content/ContentPages, the one implementation of a content type's form and delete (for every content type registered with addContentRoute()), ContentEditing, the interface of what it asks the site, and Permalink/PostDeletion, the one rule of who may delete a post;
+                               ContentController, with Content/ContentPages, the one implementation of a content type's form and delete (for every content type registered with addContentEditRoute() and addContentDeleteRoute()), ContentEditing, the interface of what it asks the site, and Permalink/PostDeletion, the one rule of who may delete a post;
                                ShortlinkController and AnnotationController, with Permalink/ShortlinkPages and AnnotationPages and Annotations, the interface of what the annotation pages ask the site;
                                ProfileController, with Profile/ProfilePages, the one implementation of a member's profile page, and Profiles, the interface of what it asks the site;
                                MemberPagesController, with Member/MemberPages, the one implementation of the member's drafts page, and MemberLists, the interface of what it asks the site;

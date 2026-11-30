@@ -81,7 +81,7 @@ namespace Idno\Pages\Entity {
             if (!empty($content_type)) {
 
                 // What the form is filled with: given to the content type's own edit page, or, for a content type whose form is the site's own (its
-                // address registered with addContentRoute()), carried in the address of the form the member is sent to
+                // address registered with addContentEditRoute() and addContentDeleteRoute()), carried in the address of the form the member is sent to
                 $inputs = [];
                 if ($share_type == 'note' /*&& !substr_count($url, 'twitter.com')*/) {
                     $inputs['body'] = $title . ' ' . $short_url;
@@ -130,9 +130,13 @@ namespace Idno\Pages\Entity {
                     }
                     $page->get();
                 } else if (\Idno\Core\PageHandler::handlerFor(\Idno\Core\Idno::site()->routes(), (string) parse_url($content_type->getEditURL(), PHP_URL_PATH)) === \Idno\Legacy\Placeholder\ContentEdit::class) {
-                    $inputs['hidenav'] = $hide_nav ? 1 : '';
-                    $inputs['sharing'] = 1;
-                    $this->forward($content_type->getEditURL() . '?' . http_build_query($inputs));
+                    // only what the form reads (its words, the address replied to, and the address shared, which puts the cursor in the form)
+                    $query = array_intersect_key($inputs, array_flip(['body', 'url']));
+                    if ((string) $this->getInput('share_url') !== '') {
+                        $query['share_url'] = (string) $this->getInput('share_url');
+                    }
+                    $query += ['hidenav' => $hide_nav ? 1 : '', 'sharing' => 1, 'share_type' => $share_type];
+                    $this->forward($content_type->getEditURL() . '?' . http_build_query($query));
                 }
             } else {
                 $t    = \Idno\Core\Idno::site()->template();

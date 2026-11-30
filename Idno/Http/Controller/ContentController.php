@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The form and the delete of every content type that registers its addresses with `PageHandler::addContentRoute()` (the bundled ones, and a plugin's that
+ * The form and the delete of every content type that registers its addresses with `PageHandler::addContentEditRoute()` and `addContentDeleteRoute()` (the bundled ones, and a plugin's that
  * opts in). They have no `#[Route]`: a content type's addresses are registered by its plugin when the site boots, so the legacy route table says which requests
  * are these pages' and hands them to these actions (`#[RoutedByLegacyTable]`); the placeholders the plugins register (`ContentEdit`, `ContentDelete`) name them.
  * Both ask that the member may write, as the content types' own pages did.

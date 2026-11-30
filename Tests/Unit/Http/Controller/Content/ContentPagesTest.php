@@ -102,6 +102,22 @@ final class ContentPagesTest extends TestCase
         $this->assertNotContains('entity/Status/edit', array_column($this->drawer->templates, 0), 'the form is not drawn');
     }
 
+    // Catches: a member who may not read a post being told it exists (a 403, or its form) instead of getting the page of a post that is not there
+    public function testAStoredPostTheMemberMayNotReadIsNotFoundWhetherOrNotTheyMayEditIt(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->site->readable = false;
+        $this->site->editable = true;
+
+        $this->assertSame(404, $this->pages->form($this->context(), 'abc')->getStatusCode());
+        $this->assertSame(404, $this->pages->save($this->context('POST'), 'abc')->getStatusCode());
+        $this->site->editable = false;
+        $this->assertSame(404, $this->pages->form($this->context(), 'abc')->getStatusCode(), 'not a 403, which would say the post is there');
+        $this->assertNotContains('canEdit', $this->site->calls);
+        $this->assertNotContains('saveFromInput', $this->site->calls);
+        $this->assertNotContains('newPost', $this->site->calls);
+    }
+
     // Catches: a photo edited, or deleted, through the status form's address (the form of one type around a post of another)
     public function testAPostOfAnotherTypeIsNotFound(): void
     {
@@ -149,6 +165,10 @@ final class ContentPagesTest extends TestCase
 
         $this->site->draft = true;
         $this->assertSame('https://example.com/drafts/', $this->pages->delete($this->context('POST', $fromItsEditPage), 'abc')->headers->get('Location'), 'a draft: the drafts');
+
+        $fromItsViewAddress = ['Referer' => 'https://example.com/view/abc'];
+        $this->site->draft = false;
+        $this->assertSame('https://example.com/', $this->pages->delete($this->context('POST', $fromItsViewAddress), 'abc')->headers->get('Location'), 'from the post\'s /view/ address: not back to the post that is gone');
 
         $elsewhere = ['Referer' => 'https://example.com/content/all/'];
         $this->assertSame('https://example.com/content/all/', $this->pages->delete($this->context('POST', $elsewhere), 'abc')->headers->get('Location'), 'from another page: back there');
@@ -268,7 +288,7 @@ final class ContentEditingDouble implements ContentEditing
 
     public function ownAddresses(Entity $post): array
     {
-        return ['https://example.com/2026/a-post', 'https://example.com/status/edit/abc', 'https://example.com/status/delete/abc'];
+        return ['https://example.com/2026/a-post', 'https://example.com/status/edit/abc', 'https://example.com/status/delete/abc', 'https://example.com/view/abc'];
     }
 
     public function title(Entity $post): string

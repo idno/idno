@@ -38,9 +38,9 @@ A content type can use the site's own form and delete instead of writing those p
 
     function registerPages() {
         $routes = \Idno\Core\Idno::site()->routes();
-        $routes->addContentRoute('/status/edit/?', \Idno\Legacy\Placeholder\ContentEdit::class, ContentType::class);
-        $routes->addContentRoute('/status/edit/:id/?', \Idno\Legacy\Placeholder\ContentEdit::class, ContentType::class);
-        $routes->addContentRoute('/status/delete/:id/?', \Idno\Legacy\Placeholder\ContentDelete::class, ContentType::class);
+        $routes->addContentEditRoute('/status/edit/?', ContentType::class);
+        $routes->addContentEditRoute('/status/edit/:id/?', ContentType::class);
+        $routes->addContentDeleteRoute('/status/delete/:id/?', ContentType::class);
     }
 
 See [pages](pages.md) for more on routes.

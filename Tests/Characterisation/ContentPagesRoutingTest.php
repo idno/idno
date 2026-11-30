@@ -7,7 +7,7 @@ namespace Tests\Characterisation;
 use Tests\Support\PrivateSiteTestCase;
 
 /**
- * The site's own form and delete serve a content type's addresses only where its plugin asked for them (`PageHandler::addContentRoute()`), and a plugin's
+ * The site's own form and delete serve a content type's addresses only where its plugin asked for them (`PageHandler::addContentEditRoute()` and `addContentDeleteRoute()`), and a plugin's
  * own page keeps its addresses: on a site with `IDNO_TEST_CLAIM_ROUTES=content-pages` (`Tests\Fixtures\TestEventHooks`), a third-party content type with an
  * edit page of its own (`/thirdparty/edit/`), one that opts in (`/optedin/edit/`, `/optedin/delete/<id>`) and a plugin that registers the status form's own
  * pattern for its page after the Status plugin did.
