@@ -125,6 +125,15 @@ final class PageNormaliserTest extends TestCase
         $this->assertSame('?code=85de43ff741566c71b36f2db35c20015', $this->normalise('?code=85de43ff741566c71b36f2db35c20015'), 'only the reset link\'s');
     }
 
+    public function testTheStateOfABridgyCallbackAddress(): void
+    {
+        $this->assertSame(
+            '<input value="http://example.org/account/bridgy/enabled/?service=twitter&amp;state={state}">',
+            $this->normalise('<input value="http://example.org/account/bridgy/enabled/?service=twitter&amp;state=85de43ff741566c71b36f2db35c20015">')
+        );
+        $this->assertSame('?state=85de43ff741566c71b36f2db35c20015', $this->normalise('?state=85de43ff741566c71b36f2db35c20015'), 'only the Bridgy callback\'s');
+    }
+
     public function testTheNumbersTheMediaTemplateDrawsFromRand(): void
     {
         $html = '<a id="player4821" class="p"></a><div id="waveform4821"></div><script>var wavesurfer4821 = 1; $("#player4821"); var wavesurfer77 = 2;</script>';
