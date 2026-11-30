@@ -159,7 +159,7 @@ namespace Idno\Core {
             $this->routes()->addRoute($permalink_route . '/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationView::class);
             $this->routes()->addRoute($permalink_route . '/annotations/:id/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation
             $this->routes()->addRoute($permalink_route .'/annotation/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation alternate
-            $this->routes()->addRoute('/annotation/post/?', '\Idno\Pages\Annotation\Post');
+            $this->routes()->addRoute('/annotation/post/?', \Idno\Legacy\ControllerRoute::class);
             // the other layouts a site could choose for a post's address, before it had one: a post's address, and the address of one of its annotations, are
             // sent to the address they have now. After the annotation routes, so that an address of the one layout is never taken for another's (the list of
             // the annotations of a post whose slug is two digits, `/2026/12/annotations/`, is the annotation route's)

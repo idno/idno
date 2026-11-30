@@ -8,13 +8,15 @@ use Idno\Http\Controller\Permalink\AnnotationPages;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\RoutedByLegacyTable;
 use Idno\Http\Page\SitePage;
+use Idno\Security\SitePermission;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The annotation pages of a post: the list of its annotations and one annotation (under the post's address and under `/view/<id>`), the delete of an
- * annotation, and the redirect of an annotation's address in a layout the site no longer has. They have no `#[Route]`: a post's address is
+ * The annotation pages of a post: the list of its annotations and one annotation (under the post's address and under `/view/<id>`), the like and the reply a
+ * member makes (`/annotation/post`, a fixed address), the delete of an annotation, and the redirect of an annotation's address in a layout the site no longer has. They have no `#[Route]`: a post's address is
  * registered by the content types and the plugins when the site boots, so the legacy route table says which requests are these pages' and hands them
  * to these actions (`#[RoutedByLegacyTable]`); the placeholders core registers in the table name the actions.
  */
@@ -30,6 +32,27 @@ final class AnnotationController
     public function show(PageContext $page): Response
     {
         return $this->pages->show($page);
+    }
+
+    /**
+     * A GET of the address a like or a reply is posted to: sent back to the page it came from.
+     */
+    #[Route('/{lead}annotation/post{slash}', name: 'idno_annotation_post', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Annotation\Post')]
+    public function backFromPost(PageContext $page): Response
+    {
+        return $this->pages->backFromPost($page);
+    }
+
+    /**
+     * A member's like (a second like is an unlike) or reply on a post.
+     */
+    #[Route('/{lead}annotation/post{slash}', name: 'idno_annotation_post_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Annotation\Post', methods: ['POST'])]
+    #[IsGranted(SitePermission::WRITE)]
+    public function post(PageContext $page): Response
+    {
+        return $this->pages->post($page);
     }
 
     #[SitePage(name: 'Idno\Pages\Annotation\Delete', methods: ['POST'])]

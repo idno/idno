@@ -7,6 +7,8 @@ namespace Idno\Http\Controller\Permalink;
 use Idno\Common\Entity;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SiteAddresses;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,6 +20,7 @@ final class AnnotationPages
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Annotations $annotations,
+        private readonly SiteAddresses $addresses,
     )
     {
     }
@@ -41,6 +44,40 @@ final class AnnotationPages
         }
 
         return $this->list($page, $entity);
+    }
+
+    /**
+     * A GET of the address a like or a reply is posted to sends the visitor back to the page they came from.
+     */
+    public function backFromPost(PageContext $page): Response
+    {
+        return $this->renderer->redirect($page, $this->addresses->back($page));
+    }
+
+    /**
+     * A member's like or reply on the post `object` names (a like is a toggle: a second one takes the first away). A post that is not there, and one the
+     * member may not read, are the same answer, the missing-content page (410), before anything is stored. A script's request is answered with the number
+     * of likes the post has now and its words; any other with the post's comments.
+     */
+    public function post(PageContext $page): Response
+    {
+        $post = $this->annotations->byUuid($page->text('object'));
+        if ($post === null || !$this->annotations->canRead($post)) {
+            return $this->renderer->gone($page);
+        }
+        $type = $page->text('type') === 'like' ? 'like' : 'reply';
+
+        $this->annotations->annotate($post, $type, $page->text('body'));
+
+        if ($page->isXhr()) {
+            $likes = $this->annotations->likeCount($post);
+            $response = new JsonResponse(['number' => $likes, 'text' => $likes . ($likes === 1 ? ' star' : ' stars')]);
+            $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+            return $response;
+        }
+
+        return $this->renderer->redirect($page, $this->annotations->url($post) . '#comments');
     }
 
     /**

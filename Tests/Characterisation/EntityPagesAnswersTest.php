@@ -83,6 +83,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page (the address is a form to read: the legacy page answered the POST with a redirect home); the post is not changed';
 
+    private const STARS_WHY = 'a script\'s like or unlike is answered with the number of likes and its words and nothing else, as `application/json` with `nosniff` (the legacy page drew the whole JSON shell: the member\'s own profile, the messages and the cross-origin headers, which the script that reads it never used)';
+
     /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED` (a share) or to the JSON of the lookup, not to its recording. */
     protected const CHANGED = [
         'share-no-url' => self::SHARE_WHY,
@@ -92,6 +94,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
         'edit-any-post-readonly' => self::POST_EDIT_WHY,
         'edit-any-post-member' => self::POST_EDIT_WHY,
+        'annotation-like-xhr' => self::STARS_WHY,
+        'annotation-unlike-xhr' => self::STARS_WHY,
     ];
 
     /** Where each share of CHANGED sends the member now, and what the form it sends them to holds. */
@@ -298,6 +302,13 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         if (array_key_exists($case, self::CHANGED)) {
             if (str_starts_with($case, 'edit-any-post-')) {
                 $this->assertSame(404, $labelled->status, $case);
+            } elseif (str_starts_with($case, 'annotation-')) {
+                // the script's like (first 1 star, then taken away: 0 stars): the two numbers the page's script reads and nothing else
+                $this->assertSame(200, $labelled->status, $case);
+                $this->assertSame('application/json', $labelled->header('Content-Type'), $case);
+                $this->assertSame('nosniff', $labelled->header('X-Content-Type-Options'), $case);
+                $likes = $case === 'annotation-like-xhr' ? 1 : 0;
+                $this->assertSame(['number' => $likes, 'text' => $likes . ($likes === 1 ? ' star' : ' stars')], json_decode(trim($labelled->body), true), $case . ': only what the script reads');
             } elseif ($case === 'geocoder-refused-by-the-test-client') {
                 $this->assertSame(200, $labelled->status);
                 $this->assertSame('', $labelled->body, 'a plain navigation asks no one for a place');

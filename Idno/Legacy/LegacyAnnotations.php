@@ -125,6 +125,49 @@ final class LegacyAnnotations implements Annotations
         return $key !== null && $entity->removeAnnotationByKey($key) && (bool) $entity->saveAnnotations(true);
     }
 
+    public function byUuid(string $uuid): ?Entity
+    {
+        $entity = Entity::getByUUID($uuid);
+
+        return $entity instanceof Entity ? $entity : null;
+    }
+
+    public function annotate(Entity $post, string $type, string $body): void
+    {
+        $user = Idno::site()->session()->currentUser();
+        if (!$user instanceof User) {
+            return;
+        }
+
+        $hasLiked = false;
+        if ($type === 'like') {
+            $likes = $post->getAnnotations('like');
+            foreach ($likes ? array_keys($likes) : [] as $key) {
+                // The member's own like is one they are the author of by the rule that lets an author delete an annotation (made on this site, by them):
+                // a like a webmention sent in their name is not theirs, and the toggle then adds their own. Exactly that annotation is removed, as an
+                // annotation-only save made once (an unlike is no change of the post, whoever owns it).
+                $authored = $post->authoredAnnotationKey((string) $key);
+                if ($authored !== null) {
+                    if ($post->removeAnnotationByKey($authored)) {
+                        $post->saveAnnotations(true);
+                    }
+                    $hasLiked = true;
+                    break;
+                }
+            }
+        }
+
+        if (!$hasLiked) {
+            // (addAnnotation() saves the annotation, marked as annotation-only: a second save here would be an unmarked update of the post)
+            $post->addAnnotation($type, $user->getTitle(), $user->getURL(), $user->getIcon(), $body, null, null, '', [], true, true);
+        }
+    }
+
+    public function likeCount(Entity $post): int
+    {
+        return (int) $post->countAnnotations('like');
+    }
+
     public function templateType(): string
     {
         return (string) Idno::site()->template()->getTemplateType();

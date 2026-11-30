@@ -15,6 +15,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Http\Page\FixedAddresses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -39,7 +40,7 @@ final class AnnotationPagesTest extends TestCase
                 return $text;
             }
         };
-        $this->pages = new AnnotationPages(new PageRenderer($this->drawer, $translation), $this->site);
+        $this->pages = new AnnotationPages(new PageRenderer($this->drawer, $translation), $this->site, new FixedAddresses());
         $this->site->entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
     }
 
@@ -53,6 +54,58 @@ final class AnnotationPagesTest extends TestCase
         $context->setArguments($arguments);
 
         return $context;
+    }
+
+    // ------------------------------------------------------------------ a like or a reply
+
+    public function testAReplyToAPostIsMadeAndTheMemberIsSentToItsComments(): void
+    {
+        $response = $this->pages->post($this->context([], 'POST', ['object' => 'https://example.com/view/abc', 'type' => 'reply', 'body' => 'Well said']));
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame('https://example.com/2026/a-note#comments', $response->headers->get('Location'));
+        $this->assertSame([['reply', 'Well said']], $this->site->annotated);
+    }
+
+    public function testAnyTypeButLikeIsAReplyAndAnArrayFieldIsAnEmptyOne(): void
+    {
+        $this->pages->post($this->context([], 'POST', ['object' => 'u', 'type' => ['like'], 'body' => ['x']]));
+
+        $this->assertSame([['reply', '']], $this->site->annotated, 'a field sent as a list is empty: it neither makes a like nor an error');
+    }
+
+    public function testAPostThatIsNotThereOrThatTheMemberMayNotReadIsGoneAndNothingIsStored(): void
+    {
+        $this->site->entity = null;
+        $this->assertSame(410, $this->pages->post($this->context([], 'POST', ['object' => 'u', 'type' => 'like']))->getStatusCode());
+
+        $this->site->entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
+        $this->site->readable = false;
+        $this->assertSame(410, $this->pages->post($this->context([], 'POST', ['object' => 'u', 'type' => 'like']))->getStatusCode(), 'a post the member may not read is as missing as one that is not there');
+
+        $this->assertSame([], $this->site->annotated, 'a member cannot annotate what they cannot read');
+    }
+
+    public function testAScriptsLikeIsAnsweredWithTheNumberOfStarsAndNothingElse(): void
+    {
+        $this->site->likes = 1;
+        $request = Request::create('/annotation/post/', 'POST', ['object' => 'u', 'type' => 'like'], [], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        $context = new PageContext($request, new SitePage('Idno\Pages\Annotation\Post', methods: ['POST']));
+
+        $response = $this->pages->post($context);
+
+        $this->assertSame('{"number":1,"text":"1 star"}', $response->getContent());
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->site->likes = 0;
+        $this->assertSame('{"number":0,"text":"0 stars"}', $this->pages->post($context)->getContent());
+    }
+
+    public function testAGetOfTheAddressSendsTheVisitorBackToWhereTheyCameFrom(): void
+    {
+        $request = Request::create('/annotation/post/', 'GET', [], [], [], ['HTTP_REFERER' => 'https://example.com/elsewhere']);
+        $response = $this->pages->backFromPost(new PageContext($request, new SitePage('Idno\Pages\Annotation\Post')));
+
+        $this->assertSame('https://example.com/elsewhere', $response->headers->get('Location'));
     }
 
     // ------------------------------------------------------------------ show: what is not there, and what may not be read
@@ -451,6 +504,26 @@ final class AnnotationsDouble implements Annotations
         $this->removed[] = $permalink;
 
         return true;
+    }
+
+    /** @var list<array{0: string, 1: string}> */
+    public array $annotated = [];
+
+    public int $likes = 0;
+
+    public function byUuid(string $uuid): ?Entity
+    {
+        return $this->entity;
+    }
+
+    public function annotate(Entity $post, string $type, string $body): void
+    {
+        $this->annotated[] = [$type, $body];
+    }
+
+    public function likeCount(Entity $post): int
+    {
+        return $this->likes;
     }
 
     public function templateType(): string

@@ -99,4 +99,20 @@ interface Annotations
      * @param list<string> $names
      */
     public function forgetTemplateVariables(array $names): void;
+
+    /**
+     * The post a uuid names, for a like or a reply. Null for none.
+     */
+    public function byUuid(string $uuid): ?Entity;
+
+    /**
+     * A like or a reply by the member who is signed in. A like that the member already made (a like of their own, made on this site: not one a webmention sent
+     * in their name) is taken away instead, and exactly that one. Either is ONE save of the post's annotations alone, and announces nothing.
+     */
+    public function annotate(Entity $post, string $type, string $body): void;
+
+    /**
+     * How many likes the post has.
+     */
+    public function likeCount(Entity $post): int;
 }
