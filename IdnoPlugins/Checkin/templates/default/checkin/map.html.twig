@@ -1,12 +1,11 @@
-{# A check-in's map, drawn from the tile address the site's administrator chose (the setting map_tile_url: unset is OpenStreetMap's, empty is no map). Without
+{# A check-in's map, drawn from the tile address the site's administrator chose (the setting map_tile_url: unset is OpenStreetMap's, empty is no map; map_attribution is what a map from another source shows). Without
    a map the place is shown as text. Variables: form (the check-in form's box, which the script draws when there is a position), location (as the reader may
    be told it) and map_id. The map library is loaded by checkin-map.js, only on a page that has such a box. #}
-{% set configured = setting('map_tile_url') %}
-{% set tiles = configured is null ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' : (configured|http_url) %}
+{% set tiles = map_tile_url() %}
 {% set has_position = location.latitude is not null and location.longitude is not null %}
 {% if tiles matches '~^https?://~i' %}
 {% if form or has_position %}
-<div class="idno-checkin-map"{% if form %} id="checkinMap" hidden{% else %} id="map_{{ map_id }}" data-latitude="{{ location.latitude }}" data-longitude="{{ location.longitude }}"{% endif %} data-checkin-map data-tiles="{{ tiles }}" data-leaflet-css="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.min.css') }}" data-leaflet-js="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.js') }}"></div>
+<div class="idno-checkin-map"{% if form %} id="checkinMap" hidden{% else %} id="map_{{ map_id }}" data-latitude="{{ location.latitude }}" data-longitude="{{ location.longitude }}"{% endif %} data-checkin-map data-tiles="{{ tiles }}"{% if tiles != 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' %} data-attribution="{{ setting('map_attribution') }}"{% endif %} data-leaflet-css="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.min.css') }}" data-leaflet-js="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.js') }}"></div>
 <script src="{{ static_url('IdnoPlugins/Checkin/checkin-map.js') }}"></script>
 {% endif %}
 {% elseif not form and (location.address != '' or has_position) %}

@@ -82,6 +82,27 @@ final class CheckinPositionTest extends PrivateSiteTestCase
         $this->assertArrayNotHasKey('location', $federated, 'other servers are given no position that does not exist');
     }
 
+    // Catches: a Micropub client's float (it reaches the form's code as text such as "1.0E-5", or with a dozen decimals) being refused as no position
+    public function testAPositionWrittenAsAFloatIsStoredAsThePlainNumberItIs(): void
+    {
+        $this->assertSame('0.00001', \IdnoPlugins\Checkin\Checkin::plainCoordinate('1.0E-5', 90));
+        $this->assertSame('51.5033', \IdnoPlugins\Checkin\Checkin::plainCoordinate(' 51.5033 ', 90));
+        $this->assertSame('0', \IdnoPlugins\Checkin\Checkin::plainCoordinate('-0.0', 90));
+        $this->assertNotNull(\IdnoPlugins\Checkin\Checkin::plainCoordinate('51.123456789012345678', 90));
+        foreach (['91', '1e3', '0x1F', "51°30'N", 'NAN', 'INF', ''] as $bad) {
+            $this->assertNull(\IdnoPlugins\Checkin\Checkin::plainCoordinate($bad, 90), $bad);
+        }
+        $this->assertSame('-179.5', \IdnoPlugins\Checkin\Checkin::plainCoordinate('-179.5', 180));
+    }
+
+    // Catches: a stored latitude of 120 (an old or imported record) being drawn as a position: a latitude is at most 90
+    public function testAStoredLatitudeOutOfRangeIsNoPosition(): void
+    {
+        $location = $this->runInSite('$c = new \IdnoPlugins\Checkin\Checkin(); $c->lat = "120"; $c->long = "10"; return $c->locationFor(null);');
+        $this->assertNull($location['latitude']);
+        $this->assertEquals(10.0, $location['longitude']);
+    }
+
     // Catches: the equator or the prime meridian (a latitude or longitude of 0) being taken for "no position"
     public function testAPositionWithAZeroIsAPosition(): void
     {

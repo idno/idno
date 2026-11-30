@@ -12,6 +12,16 @@
     var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors';
     var loading = null;
 
+    // OpenStreetMap's own tiles (the box has no `data-attribution`) carry its attribution; another tile source shows the administrator's words (plain text, none when empty).
+    function attributionOf(box) {
+        if (!box.hasAttribute('data-attribution')) {
+            return ATTRIBUTION;
+        }
+        var text = document.createElement('span');
+        text.textContent = box.getAttribute('data-attribution') || '';
+        return text.innerHTML;
+    }
+
     function load(box) {
         if (window.L) {
             return Promise.resolve(window.L);
@@ -47,7 +57,7 @@
                 L.Icon.Default.imagePath = script + 'images';
             }
             var map = L.map(box, options.draggable ? {} : {touchZoom: false, scrollWheelZoom: false});
-            L.tileLayer(tiles, {attribution: ATTRIBUTION, maxZoom: 19}).addTo(map);
+            L.tileLayer(tiles, {attribution: attributionOf(box), maxZoom: 19}).addTo(map);
             var marker = L.marker([latitude, longitude], {draggable: !!options.draggable}).addTo(map);
             if (options.draggable && options.onMove) {
                 marker.on('dragend', function () {

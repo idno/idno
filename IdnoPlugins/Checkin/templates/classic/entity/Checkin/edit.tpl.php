@@ -110,4 +110,4 @@
     </div>
 </form>
 
-<?php echo $this->draw('entity/edit/footer');?>
+<?php echo $this->draw('entity/edit/footer');

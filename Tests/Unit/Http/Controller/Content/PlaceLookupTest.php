@@ -272,6 +272,20 @@ final class PlaceLookupTest extends TestCase
         $this->assertSame('ok', $ada->search('a minute later')['status']);
     }
 
+    // Catches: a "busy" answer from the site's one-a-second gate using up one of the member's ten lookups a minute
+    public function testABusyAnswerFromTheSitesGateCostsTheMemberNothing(): void
+    {
+        $ada = $this->lookup(null, [new MockResponse(self::SEARCH)]);
+        $this->clock->sleep(2);
+        $this->assertSame('ok', $ada->search('first')['status']);
+        for ($i = 0; $i < 30; $i++) {
+            $this->assertSame(['status' => 'busy'], $ada->search('too soon ' . $i), 'the gate is kept for a second');
+        }
+        $this->clock->sleep(2);
+
+        $this->assertSame('ok', $ada->search('a second later')['status'], 'thirty busy answers left the member their lookups');
+    }
+
     // Catches: a lookup answered from the cache being counted against the member (it asks no one)
     public function testAnAnswerFromTheCacheCostsTheMemberNothing(): void
     {

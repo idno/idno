@@ -20,7 +20,8 @@
 
     <span class="p-location u-checkin h-card">
         <?php echo $location['placename'] !== '' ? '<data class="p-name" value="' . htmlspecialchars($location['placename']) . '"></data>' . "\n" : ''; ?>
-<?php if ($location['latitude'] !== null && $location['longitude'] !== null) { ?>        <data class="p-latitude" value="<?php echo $location['latitude'] ?>"></data>
+<?php if ($location['latitude'] !== null && $location['longitude'] !== null) {
+    ?>        <data class="p-latitude" value="<?php echo $location['latitude'] ?>"></data>
         <data class="p-longitude" value="<?php echo $location['longitude'] ?>"></data>
 <?php } ?>    </span>
 

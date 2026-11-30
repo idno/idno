@@ -244,9 +244,13 @@ own tile server:
     map_tile_url = ''
 
 It can be set in `config.ini`, in the environment (`IDNO_MAP_TILE_URL`) or in the saved settings, and must be an `http` or
-`https` address. Like other settings that hold addresses, a query parameter named `key`, `token`, `code`, `sig` or
-`signature` is taken out of it when pages are drawn, so a provider that wants its key under another name (`apikey`,
-`api_key`) works and one that wants `key` does not.
+`https` address with no spaces or quotation marks. A key in the address, under any parameter name (`apikey`, `key`,
+`access_token`), is sent as it is to every visitor's browser, which is how tile providers work: use a key that is meant
+to be public, restricted to your site's address if the provider allows it.
+
+**map_attribution**<br>
+The credit a map shows when `map_tile_url` is not OpenStreetMap's (most tile providers ask for one). Plain text, such as
+`© Example Tiles`. Empty, or not set, shows no credit.
 
 **external_plugin_path**<br>
 A directory outside the Idno folder that holds an `IdnoPlugins/` folder of more plugins, which the plugins page can then

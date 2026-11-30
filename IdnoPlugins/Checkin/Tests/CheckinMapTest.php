@@ -44,12 +44,11 @@ final class CheckinMapTest extends PrivateSiteTestCase
         foreach (['account/settings/', 'checkin/edit/'] as $other) {
             $page = $this->site()->request('GET', $other, ['Cookie' => $this->cookie]);
             $this->assertSame(200, $page->status, $other);
-            $this->assertStringNotContainsString('stamen', strtolower($page->body), $other);
             if ($other !== 'checkin/edit/') {
                 $this->assertStringNotContainsString('leaflet', strtolower($page->body), $other . ' draws no map');
             }
         }
-        $this->assertStringContainsString('data-checkin-map', $this->visitor($path)->body, 'the check-in\'s own page draws one');
+        $this->assertStringContainsString('data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png"', $this->visitor($path)->body, 'the check-in\'s own page draws a map from the tile address that is configured');
     }
 
     // Catches: a map asking a tile host nobody chose; the default is OpenStreetMap's, and the page names the files of the map library and the map script
@@ -66,6 +65,29 @@ final class CheckinMapTest extends PrivateSiteTestCase
         $custom = $this->visitor($path)->body;
         $this->assertStringContainsString('data-tiles="https://tiles.example.org/{z}/{x}/{y}.png?apikey=k&amp;v=1"', $custom);
         $this->assertStringNotContainsString('tile.openstreetmap.org', $custom);
+    }
+
+    // Catches: a tile address with its provider's key under `access_token` or `key` (Mapbox, MapTiler) drawing a broken map because the setting's value was
+    // redacted like a secret: a tile key is public, every viewer's browser sends it
+    public function testATileAddressWithItsKeyInTheQueryReachesTheMapBoxWhole(): void
+    {
+        $path = $this->checkIn();
+
+        foreach (['https://tiles.example.org/{z}/{x}/{y}.png?access_token=abc' => 'access_token=abc', 'https://tiles.example.org/{z}/{x}/{y}.png?key=xyz&style=1' => 'key=xyz&amp;style=1'] as $setting => $held) {
+            $this->setting('map_tile_url', $setting);
+            $this->assertStringContainsString('data-tiles="https://tiles.example.org/{z}/{x}/{y}.png?' . $held . '"', $this->visitor($path)->body);
+        }
+    }
+
+    // Catches: another tile source's map crediting OpenStreetMap (or nobody): the box carries the administrator's attribution, escaped, only for another source
+    public function testAnotherTileSourceCarriesTheAdministratorsAttributionAndOpenStreetMapsCarriesNone(): void
+    {
+        $path = $this->checkIn();
+        $this->assertStringNotContainsString('data-attribution', $this->visitor($path)->body, 'OpenStreetMap\'s own tiles are credited by the script');
+
+        $this->setting('map_tile_url', 'https://tiles.example.org/{z}/{x}/{y}.png');
+        $this->setting('map_attribution', '© Example <b>Tiles</b>');
+        $this->assertStringContainsString('data-attribution="© Example &lt;b&gt;Tiles&lt;/b&gt;"', $this->visitor($path)->body);
     }
 
     // Catches: an owner who switched maps off (an empty setting), or set something that is not a web address, still having a position sent to a tile host

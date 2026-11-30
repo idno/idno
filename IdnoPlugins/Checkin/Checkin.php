@@ -125,8 +125,8 @@ namespace IdnoPlugins\Checkin {
          */
         function locationFor($viewer = null): array
         {
-            $latitude  = self::isCoordinate($this->lat) ? (float) $this->lat : null;
-            $longitude = self::isCoordinate($this->long) ? (float) $this->long : null;
+            $latitude  = self::isCoordinate($this->lat, 90) ? (float) $this->lat : null;
+            $longitude = self::isCoordinate($this->long, 180) ? (float) $this->long : null;
 
             if ($this->isLocationProtected() && !($viewer instanceof \Idno\Entities\User)) {
                 return [
@@ -175,27 +175,45 @@ namespace IdnoPlugins\Checkin {
         }
 
         /**
-         * Whether a stored latitude or longitude is a number: one that is not (a value a member or another site sent with
-         * the check-in) is no coordinate, so that the map script of the post can only ever hold a number.
+         * Whether a stored latitude or longitude is a number in range (`$limit`: 90 for a latitude, 180 for a longitude): one that is not (a value a member or
+         * another site sent with the check-in, or an old record's) is no coordinate, so that the map script of the post can only ever hold a position.
          */
-        private static function isCoordinate($value) : bool
+        private static function isCoordinate($value, float $limit) : bool
         {
-            return $value !== null && $value !== '' && $value !== false && is_numeric($value) && is_finite((float) $value) && abs((float) $value) <= 180;
+            return $value !== null && $value !== '' && $value !== false && is_numeric($value) && is_finite((float) $value) && abs((float) $value) <= $limit;
         }
 
         /**
-         * Whether what a member typed is a position: a latitude from -90 to 90 and a longitude from -180 to 180, each a plain decimal number
-         * ("51.5033", "-0.1195", "0"; not "51°30'N", "1e2" or "0x1F").
+         * A latitude or longitude as a plain decimal number ("51.5033", "-0.1195", "0"), or null when it is none: a number in range, which may be written in
+         * any form PHP reads as one (a Micropub client's float arrives as text such as "1.0E-5" or with many decimals), is stored as the number it is, to at
+         * most 15 decimals. Words, degrees and minutes, hexadecimal and a value out of range are none.
+         */
+        public static function plainCoordinate(string $value, float $limit) : ?string
+        {
+            $value = trim($value);
+            if ($value === '' || !is_numeric($value) || !is_finite((float) $value) || abs((float) $value) > $limit) {
+                return null;
+            }
+            if (preg_match('~\A[+-]?(\d+)(?:\.(\d+))?\z~', $value, $m) === 1) {
+                // already a plain decimal: kept as typed (a float's own text would show its binary rounding), cut to 15 decimals
+                $plain = ltrim($value, '+');
+                $plain = isset($m[2]) ? substr($plain, 0, strlen($plain) - strlen($m[2])) . substr($m[2], 0, 15) : $plain;
+                if (str_contains($plain, '.')) {
+                    $plain = rtrim(rtrim($plain, '0'), '.');
+                }
+            } else {
+                $plain = rtrim(rtrim(sprintf('%.15F', (float) $value), '0'), '.');
+            }
+
+            return $plain === '' || $plain === '-0' ? '0' : $plain;
+        }
+
+        /**
+         * Whether what a member typed is a position: a latitude from -90 to 90 and a longitude from -180 to 180, each a number (see `plainCoordinate()`).
          */
         public static function isPosition(string $latitude, string $longitude) : bool
         {
-            foreach ([[$latitude, 90], [$longitude, 180]] as [$value, $limit]) {
-                if (preg_match('~\A-?\d{1,3}(?:\.\d{1,15})?\z~', $value) !== 1 || abs((float) $value) > $limit) {
-                    return false;
-                }
-            }
-
-            return true;
+            return self::plainCoordinate($latitude, 90) !== null && self::plainCoordinate($longitude, 180) !== null;
         }
 
         function lat() : ?float
@@ -247,8 +265,9 @@ namespace IdnoPlugins\Checkin {
             }
 
             // What the member chose and typed is in the post even when it cannot be saved (no position), so the form drawn again shows it
-            $this->lat       = $lat;
-            $this->long      = $long;
+            // (a position is stored as a plain decimal number: "1.0E-5" from a client is 0.00001)
+            $this->lat       = self::plainCoordinate($lat, 90) ?? $lat;
+            $this->long      = self::plainCoordinate($long, 180) ?? $long;
             $this->placename = $placename;
             $this->body      = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
             $this->address   = $user_address;

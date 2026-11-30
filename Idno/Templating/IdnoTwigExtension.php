@@ -45,6 +45,9 @@ use Twig\TwigFunction;
  */
 final class IdnoTwigExtension extends AbstractExtension
 {
+    /** What check-in maps ask for tiles while the `map_tile_url` setting is not set. */
+    public const DEFAULT_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
     /** What the engine and Twig itself put in a template's context: not variables of the template object. */
     public const BOOKKEEPING = ['_idno_type', '_idno_context', '_parent', '_seq', '_key', '_iterated', 'loop'];
 
@@ -72,6 +75,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('site_title', $this->siteTitle(...)),
             new TwigFunction('site_icons', $this->siteIcons(...)),
             new TwigFunction('setting', $this->setting(...)),
+            new TwigFunction('map_tile_url', $this->mapTileUrl(...)),
             new TwigFunction('can_write', $this->canWrite(...)),
             new TwigFunction('can_add_users', $this->canAddUsers(...)),
             new TwigFunction('can_make_site_private', $this->canMakeSitePrivate(...)),
@@ -784,6 +788,22 @@ final class IdnoTwigExtension extends AbstractExtension
         $value = $this->helpers->setting($name);
 
         return SettingsRedactor::redact([$name => $value], null)[$name] ?? null;
+    }
+
+    /**
+     * The address check-in maps ask their tiles from: OpenStreetMap's public tile server while the setting is not set, the setting when it is a web address, and
+     * an empty string (no map) when it is empty or is anything else. A tile address is public (every viewer's browser sends it, key included), so it is not
+     * redacted as a setting is; it may hold no white space, control character, quote or angle bracket, so it can be written into an attribute.
+     */
+    public function mapTileUrl(): string
+    {
+        $configured = $this->helpers->mapTileSetting();
+        if ($configured === null) {
+            return self::DEFAULT_TILE_URL;
+        }
+        $configured = trim($configured);
+
+        return preg_match('~\Ahttps?://[^\s"\'<>\\\\\x00-\x1f\x7f]+\z~i', $configured) === 1 ? $configured : '';
     }
 
     public function currentUrl(): string

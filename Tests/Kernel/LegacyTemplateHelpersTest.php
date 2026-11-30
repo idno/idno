@@ -116,6 +116,20 @@ final class LegacyTemplateHelpersTest extends TestCase
         }
     }
 
+    public function testTheMapTileSettingIsReadAsStoredAndNullWhenItIsNotSet(): void
+    {
+        $config = Idno::site()->config();
+        $was = $config->config;
+        try {
+            unset($config->config['map_tile_url']);
+            $this->assertNull($this->helpers()->mapTileSetting());
+            $config->config['map_tile_url'] = 'https://t.example.org/{z}/{x}/{y}.png?access_token=abc';
+            $this->assertSame('https://t.example.org/{z}/{x}/{y}.png?access_token=abc', $this->helpers()->mapTileSetting(), 'not redacted: a tile key is public');
+        } finally {
+            $config->config = $was;
+        }
+    }
+
     public function testSettingsThatDescribeTheServerOrAreSecretAreNullWhateverTheyHold(): void
     {
         $config = Idno::site()->config();

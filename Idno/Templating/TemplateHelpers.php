@@ -49,6 +49,12 @@ interface TemplateHelpers
     public function setting(string $name): mixed;
 
     /**
+     * The `map_tile_url` setting as it is stored, not redacted (a tile address may carry its provider's key in the query: it is public, every viewer's browser
+     * sends it); null when it is not set. `IdnoTwigExtension::mapTileUrl()` decides what may be drawn from it.
+     */
+    public function mapTileSetting(): ?string;
+
+    /**
      * Lets templates read the named settings of a plugin (a plugin's `Main` calls it with its own setting names). A name the redactor calls a
      * secret, or that is not a plain name, is an \InvalidArgumentException.
      */

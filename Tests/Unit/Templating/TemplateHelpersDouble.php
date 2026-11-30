@@ -91,6 +91,13 @@ final class TemplateHelpersDouble implements TemplateHelpers
         return $this->settings[$name] ?? null;
     }
 
+    public ?string $mapTile = null;
+
+    public function mapTileSetting(): ?string
+    {
+        return $this->mapTile;
+    }
+
     public function allowSettings(string ...$names): void
     {
         $this->note(__FUNCTION__, ...$names);

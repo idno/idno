@@ -32,7 +32,7 @@ final class PlaceLookup
     /** The public Nominatim server's reverse address, used while the setting is not set. */
     public const DEFAULT_ENDPOINT = 'https://nominatim.openstreetmap.org/reverse';
 
-    /** What the search lookup asks while only the reverse address is set: the same server's search address. */
+    /** The most characters of a typed place a search lookup sends (the rest is cut). */
     public const MAX_QUERY = 200;
 
     /** How many lookups that reach another server one member may cause in a minute (a lookup answered from the cache costs none). */
@@ -132,12 +132,15 @@ final class PlaceLookup
             if ($kept->isHit() && is_array($kept->get()) && is_string($kept->get()['status'] ?? null)) {
                 return $kept->get();
             }
-            if (!$this->memberMayAsk($pool)) {
+            // a member over their limit is refused without touching the site's gate; the member is charged only once the site has let the lookup through, so an
+            // answer of "busy" from the gate costs them nothing
+            if (!$this->memberMayAsk($pool, false)) {
                 return ['status' => 'busy'];
             }
             if (!$this->mayAsk($pool)) {
                 return ['status' => $this->gateIsKept($pool) ? 'busy' : 'off'];
             }
+            $this->memberMayAsk($pool, true);
         } catch (\Throwable $e) {
             $this->warn('the cache could not be used (' . $e::class . ')');
 
@@ -234,7 +237,7 @@ final class PlaceLookup
      * Counts a lookup that would reach another server against the member who asks: at most `PER_MEMBER_PER_MINUTE` in any minute, so one member cannot use
      * the whole site's rate or fill the cache. The count is the member's own item in the pool (the times of their last lookups).
      */
-    private function memberMayAsk(CacheItemPoolInterface $pool): bool
+    private function memberMayAsk(CacheItemPoolInterface $pool, bool $spend): bool
     {
         $member = $this->geocoding->member();
         if ($member === '') {
@@ -246,8 +249,10 @@ final class PlaceLookup
         if (count($times) >= self::PER_MEMBER_PER_MINUTE) {
             return false;
         }
-        $times[] = $now;
-        $pool->save($item->set($times)->expiresAfter(60));
+        if ($spend) {
+            $times[] = $now;
+            $pool->save($item->set($times)->expiresAfter(60));
+        }
 
         return true;
     }

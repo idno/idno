@@ -37,7 +37,7 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         'the site\'s name, address and look, drawn in the page shell and the mails' => ['title', 'description', 'homepagetitle', 'url', 'items_per_page', 'user_avatar_favicons', 'assets'],
         'who may register, post and see the site' => ['open_registration', 'walled_garden', 'single_user', 'show_privacy', 'blocked_emails'],
         'what the site says to the IndieWeb and when it shares' => ['hub', 'indieweb_citation', 'indieweb_reference', 'share_backup_url'],
-        'where a check-in\'s map is drawn from: the tile address the administrator chose (empty is no map), which the visitor\'s browser asks for' => ['map_tile_url'],
+        'the attribution a check-in\'s map shows when the administrator chose another tile source' => ['map_attribution'],
         'what the administration pages show and edit' => ['alwaysplugins', 'debug', 'from_email', 'smtp_host', 'smtp_port', 'smtp_secure'],
     ];
 
@@ -126,6 +126,14 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         $settings = Idno::site()->config()->config;
 
         return is_array($settings) ? ($settings[$name] ?? null) : null;
+    }
+
+    public function mapTileSetting(): ?string
+    {
+        $settings = Idno::site()->config()->config;
+        $value = is_array($settings) ? ($settings['map_tile_url'] ?? null) : null;
+
+        return is_string($value) ? $value : null;
     }
 
     public function canWrite(): bool
