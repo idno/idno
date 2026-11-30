@@ -70,7 +70,7 @@ namespace Tests\Characterisation {
             $token = $this->formToken($page->body, 'entry/edit/');
             $title = 'Empty body ' . bin2hex(random_bytes(4));
             $post  = $this->site()->request('POST', 'entry/edit/', ['Cookie' => $cookie], $token + ['title' => $title, 'body' => '']);
-            $this->assertContains($post->status, [200, 302]);
+            $this->assertSame(400, $post->status, 'the form is drawn again');
             \Idno\Common\Entity::clearEntityCache();
             $this->assertFalse(\IdnoPlugins\Text\Entry::getOne(['title' => $title]), 'the server stores no article with an empty body');
         }

@@ -82,12 +82,10 @@ final class UploadedFilesTest extends PrivateSiteTestCase
     {
         $response = $this->post('photo/edit', ['title' => 'No picture here'], ['photo[]' => ['name' => '', 'type' => 'application/octet-stream', 'content' => '']]);
 
-        $this->assertSame(302, $response->status, 'the form is drawn again');
-        $location = (string) $response->header('Location');
-        $this->assertStringNotContainsString('/20', $location, 'and no post was made');
-        $back = $this->site()->request('GET', (string) parse_url($location, PHP_URL_PATH), ['Cookie' => $this->cookie]);
-        $this->assertStringContainsString('idno-message', $back->body, 'the member is told why, in a message');
-        $this->assertStringNotContainsString('No picture here', $back->body);
+        $this->assertSame(400, $response->status, 'the form is drawn again, where it was posted');
+        $this->assertStringContainsString('idno-message', $response->body, 'the member is told why, in a message');
+        $this->assertStringContainsString('value="No picture here"', $response->body, 'and what was typed is still there');
+        $this->assertStringNotContainsString('/20', (string) $response->header('Location'), 'and no post was made');
     }
 
     // A file that is not an image must not become a photo
