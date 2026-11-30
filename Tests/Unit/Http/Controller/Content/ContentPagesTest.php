@@ -10,6 +10,7 @@ use Idno\Http\Controller\Content\ContentEditing;
 use Idno\Http\Controller\Content\ContentPages;
 use Idno\Http\Controller\Content\Geocoding;
 use Idno\Http\Controller\Content\PlaceLookup;
+use Idno\Http\Controller\Content\Sharing;
 use Idno\Http\Controller\Permalink\PostDeletion;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -40,9 +41,12 @@ final class ContentPagesTest extends TestCase
 
     private ContentPages $pages;
 
+    private SharingDouble $sharing;
+
     protected function setUp(): void
     {
         $this->site = new ContentEditingDouble();
+        $this->sharing = new SharingDouble();
         $this->permalinks = new PermalinksDouble();
         $this->messages = new ContentMessages();
         $this->drawer = new PermalinkDrawerDouble();
@@ -69,7 +73,7 @@ final class ContentPagesTest extends TestCase
                 return 'https://example.com/';
             }
         };
-        $this->pages = new ContentPages($renderer, $this->site, new PostDeletion($renderer, $this->permalinks), $this->messages, $addresses, $translation, $this->places(''));
+        $this->pages = new ContentPages($renderer, $this->site, new PostDeletion($renderer, $this->permalinks), $this->messages, $addresses, $translation, $this->places(''), $this->sharing);
     }
 
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
@@ -145,6 +149,125 @@ final class ContentPagesTest extends TestCase
         $answer = $this->pages->geocode($this->context('GET', self::XHR, ['q' => 'The Cafe']));
 
         $this->assertSame('off', json_decode((string) $answer->getContent(), true)['status']);
+    }
+
+    // ------------------------------------------------------------------ the share page
+
+    /** @param array<string, string> $query */
+    private function shared(array $query): \Symfony\Component\HttpFoundation\Response
+    {
+        return $this->pages->share(new PageContext(Request::create('/share/', 'GET', $query), new SitePage('Idno\Pages\Entity\Share')));
+    }
+
+    /** @return array<string, mixed> */
+    private function queryOf(\Symfony\Component\HttpFoundation\Response $response): array
+    {
+        $this->assertSame(302, $response->getStatusCode());
+        $location = (string) $response->headers->get('Location');
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+        return $query;
+    }
+
+    // Catches: a shared page that is no post being sent to a form for something else, or its words and address being lost on the way
+    public function testAPageThatIsNoPostIsSharedAsANoteWhoseWordsAreTheTitleAndTheShortAddress(): void
+    {
+        $this->sharing->short = 'https://short.example/a';
+        $response = $this->shared(['share_url' => 'https://example.org/page', 'share_title' => 'Worth reading']);
+
+        $this->assertStringStartsWith('https://example.com/note/edit?', (string) $response->headers->get('Location'));
+        $query = $this->queryOf($response);
+        $this->assertSame('Worth reading https://short.example/a', $query['body']);
+        $this->assertSame(['note', '1', 'https://example.org/page'], [$query['share_type'], $query['sharing'], $query['share_url']]);
+    }
+
+    // Catches: `url` and `title` being ignored (a bookmarklet that sends them under those names), and `share_url` not winning when both are sent
+    public function testTheAddressAndTheWordsFallBackToUrlAndTitle(): void
+    {
+        $query = $this->queryOf($this->shared(['url' => 'https://example.org/page', 'title' => 'Plain']));
+        $this->assertSame('Plain https://example.org/page', $query['body']);
+        $this->assertArrayNotHasKey('share_url', $query);
+
+        $this->sharing->short = 'S';
+        $query = $this->queryOf($this->shared(['url' => 'https://a.example/', 'share_url' => 'https://b.example/', 'share_title' => 'T', 'title' => 'U']));
+        $this->assertSame('T S', $query['body']);
+        $this->assertSame('https://b.example', end($this->sharing->shortened), 'the address a bookmarklet names wins over `url`');
+    }
+
+    // Catches: a mobile app's "Look at this https://... via App" text making the address the whole text, which is then fetched and posted
+    public function testTheCruftAMobileAppPutsAroundAnAddressIsRemoved(): void
+    {
+        $this->sharing->type = 'reply';
+        $query = $this->queryOf($this->shared(['share_url' => 'Look at this https://example.org/post?a=1 via App']));
+
+        $this->assertSame('https://example.org/post?a=1', $query['url']);
+        $this->assertSame(['https://example.org/post?a=1'], $this->sharing->probed);
+    }
+
+    // Catches: a page with an h-entry opening the note form instead of a reply's, or its syndicated copies being forgotten
+    public function testAPageThatIsAnEntryIsARepliedToWithTheCopiesItSaysItHas(): void
+    {
+        $this->sharing->type = 'reply';
+        $this->sharing->targets = ['https://elsewhere.example/copy'];
+        $response = $this->shared(['share_url' => 'https://example.org/post']);
+
+        $this->assertStringStartsWith('https://example.com/reply/edit?', (string) $response->headers->get('Location'));
+        $query = $this->queryOf($response);
+        $this->assertSame(['https://elsewhere.example/copy'], $query['syndicatedto']);
+        $this->assertSame(['https://example.org/post', 'https://example.org/post'], [$query['url'], $query['short-url']]);
+        $this->assertSame(['reply', ''], [$query['share_type'], $query['hidenav']]);
+    }
+
+    // Catches: a share that names a registered kind of post fetching the page anyway (a request to another server for nothing), or an unregistered kind being trusted
+    public function testAKindOfPostThatHasAContentTypeIsNotProbedAndOneThatHasNoneIs(): void
+    {
+        $query = $this->queryOf($this->shared(['share_type' => 'bookmark', 'share_url' => 'https://example.org/a']));
+        $this->assertSame('bookmark', $query['share_type']);
+        $this->assertSame([], $this->sharing->probed);
+
+        $this->sharing->type = 'rsvp';
+        $query = $this->queryOf($this->shared(['share_type' => 'made-up', 'share_url' => 'https://example.org/e']));
+        $this->assertSame('rsvp', $query['share_type'], 'a kind no content type is registered for is worked out from the page');
+    }
+
+    // Catches: a reply to a Twitter address starting without the @-name of the person answered (and with the member's own name in it)
+    public function testAReplyToATwitterAddressStartsWithTheirNameAndNotTheMembersOwn(): void
+    {
+        $this->sharing->type = 'reply';
+        $this->sharing->handles = ['bob'];
+        $query = $this->queryOf($this->shared(['share_url' => 'https://twitter.com/ada/status/1', 'share_title' => 'cc @bob @carol']));
+
+        $this->assertSame('@ada @carol ', $query['body']);
+    }
+
+    // Catches: the Firefox share popup showing the site's navigation again (it asks for none), and any other caller hiding it
+    public function testTheFirefoxSocialPopupAsksForNoNavigation(): void
+    {
+        $this->assertSame('1', $this->queryOf($this->shared(['share_url' => 'https://example.org/', 'via' => 'ff_social']))['hidenav']);
+        $this->assertSame('', $this->queryOf($this->shared(['share_url' => 'https://example.org/', 'via' => 'other']))['hidenav']);
+    }
+
+    // Catches: an address with `&` or `#` in it spilling into the form's own query (adding fields, or a fragment, to the redirect)
+    public function testWhatIsSharedCannotAddToTheRedirectsQueryOrChangeItsTarget(): void
+    {
+        $this->sharing->type = 'reply';
+        $response = $this->shared(['share_url' => 'https://example.org/a?x=1&sharing=0&hidenav=9#frag']);
+        $query = $this->queryOf($response);
+
+        $this->assertSame('https://example.org/a?x=1&sharing=0&hidenav=9#frag', $query['url']);
+        $this->assertSame('1', $query['sharing']);
+        $this->assertStringStartsWith('https://example.com/reply/edit?', (string) $response->headers->get('Location'));
+        $this->assertStringNotContainsString('#', (string) $response->headers->get('Location'));
+    }
+
+    // Catches: a share of a kind of post no content type exists for ending in an empty page or a redirect to nowhere
+    public function testAKindOfPostNoContentTypeIsRegisteredForIsSaidSo(): void
+    {
+        $this->sharing->forms = [];
+        $response = $this->shared(['share_url' => 'https://example.org/']);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('entity/share', $this->drawer->templates[0][0]);
     }
 
     private function context(string $method = 'GET', array $headers = [], array $fields = []): PageContext
@@ -527,5 +650,56 @@ final class ContentMessages implements SessionMessages
     public function addAtStart(string $html, string $type = 'alert-info'): void
     {
         $this->added[] = $html;
+    }
+}
+
+final class SharingDouble implements Sharing
+{
+    public string $short = '';
+
+    public string $type = 'note';
+
+    /** @var list<string> */
+    public array $targets = [];
+
+    /** @var list<string> */
+    public array $handles = [];
+
+    /** @var array<string, string> */
+    public array $forms = ['note' => 'https://example.com/note/edit', 'reply' => 'https://example.com/reply/edit', 'rsvp' => 'https://example.com/rsvp/edit', 'bookmark' => 'https://example.com/like/edit'];
+
+    /** @var list<string> */
+    public array $probed = [];
+
+    /** @var list<string> */
+    public array $shortened = [];
+
+    public function shortUrl(string $url): string
+    {
+        $this->shortened[] = $url;
+
+        return $this->short !== '' ? $this->short : $url;
+    }
+
+    public function postTypeOf(string $url): string
+    {
+        $this->probed[] = $url;
+
+        return $this->type;
+    }
+
+    public function replyTargetsOf(string $url): array
+    {
+        return $this->targets;
+    }
+
+    public function editUrlFor(string $postType): ?string
+    {
+        return $this->forms[$postType] ?? null;
+    }
+
+    public function twitterHandlesOfMember(): array
+    {
+        return $this->handles;
     }
 }

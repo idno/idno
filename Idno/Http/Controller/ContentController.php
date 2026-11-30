@@ -93,4 +93,16 @@ final class ContentController
     {
         return $this->pages->geocode($page);
     }
+
+    /**
+     * The share bookmarklet's page: a member arrives with an address (and maybe words) to share, and is sent to the form of the kind of post that fits,
+     * at the form's own address, with what was found in its query. Any member; the form asks for the right to write.
+     */
+    #[Route('/{lead}share{slash}', name: 'idno_share', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Entity\Share')]
+    #[IsGranted('ROLE_USER')]
+    public function share(PageContext $page): Response
+    {
+        return $this->pages->share($page);
+    }
 }

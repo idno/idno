@@ -171,7 +171,7 @@ namespace Idno\Core {
             /**
              * Bookmarklets and sharing
             */
-            $this->routes()->addRoute('/share/?', '\Idno\Pages\Entity\Share');
+            $this->routes()->addRoute('/share/?', \Idno\Legacy\ControllerRoute::class);
 
             /**
              * Mobile integrations

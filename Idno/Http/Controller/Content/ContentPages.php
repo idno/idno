@@ -33,6 +33,7 @@ final class ContentPages
         private readonly SiteAddresses $addresses,
         private readonly TemplateTranslation $translation,
         private readonly PlaceLookup $places,
+        private readonly Sharing $sharing,
     )
     {
     }
@@ -218,6 +219,93 @@ final class ContentPages
         }
 
         return $this->json($found, 200);
+    }
+
+    /**
+     * What the share bookmarklet's page does: it works out what the member is sharing (the address, from `share_url` or else `url`, cleaned of what a mobile
+     * app puts around it; the words, from `share_title` or else `title`) and what kind of post fits (the `share_type` when a content type is registered for it,
+     * else what the shared page is: a `reply` to an `h-entry`, an `rsvp` to an `h-event`, else a `note`), and sends the member to that content type's form,
+     * at the form's own address, with what the form is filled with in its query. A kind of post no content type is registered for is said so. The redirect only
+     * ever goes to an address the content type gave, and its query is built from text.
+     */
+    public function share(PageContext $page): Response
+    {
+        $url = $page->text('share_url') !== '' ? $page->text('share_url') : $page->text('url');
+        $title = $page->text('share_title') !== '' ? $page->text('share_title') : $page->text('title');
+        $type = $page->text('share_type');
+
+        // remove cruft added by mobile apps
+        if (preg_match('~\b(?:f|ht)tps?://[^\s]+\b~i', $url, $matches) === 1) {
+            $url = $matches[0];
+        }
+        $short = $this->sharing->shortUrl($url);
+
+        $targets = [];
+        if ($type === '' || $this->sharing->editUrlFor($type) === null) {
+            // The shared page is fetched, which waits for another server: the member's other requests are not held up meanwhile
+            $this->editing->releaseSession();
+            $shareType = $this->sharing->postTypeOf($url);
+            $targets = $this->sharing->replyTargetsOf($url);
+        } else {
+            $shareType = $type;
+        }
+        $hideNav = $page->text('via') === 'ff_social';
+
+        $form = $this->sharing->editUrlFor($shareType);
+        if ($form === null) {
+            $body = $this->renderer->template('entity/share', ['share_type' => $shareType, 'content_type' => null, 'sharing' => true]);
+
+            return $this->renderer->page($page, ['title' => $this->translation->translate('Share'), 'body' => $body, 'hidenav' => $hideNav]);
+        }
+
+        $query = [];
+        if ($shareType === 'note') {
+            $query['body'] = $title . ' ' . $short;
+        } else {
+            $query['url'] = $url;
+            $query['short-url'] = $short;
+            if ($targets !== []) {
+                $query['syndicatedto'] = $targets;
+            }
+            $names = $this->namesToAnswer($url, $targets, $title);
+            if ($names !== []) {
+                $query['body'] = implode(' ', $names) . ' ';
+            }
+        }
+        if ($page->text('share_url') !== '') {
+            $query['share_url'] = $page->text('share_url');
+        }
+        $query += ['hidenav' => $hideNav ? 1 : '', 'sharing' => 1, 'share_type' => $shareType];
+
+        return $this->renderer->redirect($page, $form . (str_contains($form, '?') ? '&' : '?') . http_build_query($query));
+    }
+
+    /**
+     * The @-names to start a reply with: the account of a Twitter address among the shared ones, and the names the shared words mention, less the member's own.
+     *
+     * @param list<string> $targets
+     * @return list<string>
+     */
+    private function namesToAnswer(string $url, array $targets, string $title): array
+    {
+        $names = [];
+        foreach (array_merge([$url], $targets) as $address) {
+            if (!str_contains($address, 'twitter.com')) {
+                continue;
+            }
+            if (preg_match('|https?://([a-z]+\.)?twitter\.com/(#!/)?@?([^/]*)|', $address, $matches) === 1 && !empty($matches[3])) {
+                $names[] = '@' . $matches[3];
+            }
+            if (preg_match_all('|@([^\s^\)]+)|', $title, $matches) > 0) {
+                $names = array_merge($names, $matches[0]);
+            }
+        }
+        if ($names === []) {
+            return [];
+        }
+        $mine = array_map(static fn (string $handle): string => '@' . $handle, $this->sharing->twitterHandlesOfMember());
+
+        return array_values(array_unique(array_diff($names, $mine)));
     }
 
     /** @param array<string, mixed> $data */

@@ -124,6 +124,7 @@ final class SettingsPagesGateTest extends TestCase
         \Idno\Http\Controller\ContentController::class . '::editAny' => [],
         \Idno\Http\Controller\ContentController::class . '::deleteAny' => ['ROLE_USER'],
         \Idno\Http\Controller\ContentController::class . '::deleteAttachment' => ['ROLE_USER'],
+        \Idno\Http\Controller\ContentController::class . '::share' => ['ROLE_USER'],
     ];
 
     /** The gates an account page may ask for: a member, or a member the site lets write. */

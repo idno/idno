@@ -465,6 +465,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(\Idno\Http\Controller\Content\Geocoding::class, \Idno\Legacy\LegacyGeocoding::class);
     $services->set(\Idno\Legacy\LegacyContentEditing::class);
     $services->alias(\Idno\Http\Controller\Content\ContentEditing::class, \Idno\Legacy\LegacyContentEditing::class);
+    $services->set(\Idno\Legacy\LegacySharing::class);
+    $services->alias(\Idno\Http\Controller\Content\Sharing::class, \Idno\Legacy\LegacySharing::class);
     // The annotation pages and the shortlink, over the same finders; the controllers take the services
     $services->set(\Idno\Legacy\LegacyAnnotations::class);
     $services->alias(\Idno\Http\Controller\Permalink\Annotations::class, \Idno\Legacy\LegacyAnnotations::class);

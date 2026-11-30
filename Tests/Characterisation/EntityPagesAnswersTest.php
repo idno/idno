@@ -77,7 +77,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'attachment-delete-readonly', 'attachment-delete-anonymous', 'annotation-readonly', 'annotation-anonymous',
     ];
 
-    private const SHARE_WHY = 'the share page sends the member to the status form with what it found in the form\'s address, because that form is a page of the site now (the legacy share page drew the status plugin\'s own edit page inside itself, which no longer exists)';
+    private const SHARE_WHY = 'the share page sends the member to the form of the kind of post that fits, at the form\'s own address, with what it found in the address\'s query (the legacy share page ran the content type\'s edit page inside itself, which a form that is a page of the site cannot be)';
+
+    private const SHARE_POST_WHY = 'a POST to the share address is the legacy router\'s 404 page (the share page is a link to follow: the legacy page answered the POST with a redirect home); nothing is stored';
 
     private const LOOKUP_WHY = 'a place lookup is made only for a script\'s GET (this request is a plain navigation, which asks no one and is answered with nothing), where the legacy page asked the geocoding server for any GET and printed `false` as HTML';
 
@@ -91,6 +93,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'share-note' => self::SHARE_WHY,
         'share-reply-page' => self::SHARE_WHY,
         'share-type-bookmark' => self::SHARE_WHY,
+        'share-post-readonly' => self::SHARE_POST_WHY,
         'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
         'edit-any-post-readonly' => self::POST_EDIT_WHY,
         'edit-any-post-member' => self::POST_EDIT_WHY,
@@ -102,8 +105,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
     private const SHARED = [
         'share-no-url' => ['status/edit?body=+&hidenav=&sharing=1&share_type=note', 'name="body"'],
         'share-note' => ['status/edit?body=A+page+worth+sharing+https%3A%2F%2Fexample.org%2Fshared-page&share_url=https%3A%2F%2Fexample.org%2Fshared-page&hidenav=&sharing=1&share_type=note', 'A page worth sharing https://example.org/shared-page'],
-        'share-type-bookmark' => ['like/edit?url=https%3A%2F%2Fexample.org%2Fa-bookmark&share_url=https%3A%2F%2Fexample.org%2Fa-bookmark&hidenav=&sharing=1&share_type=bookmark', 'value="https://example.org/a-bookmark"'],
-        'share-reply-page' => ['status/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
+        'share-type-bookmark' => ['like/edit?url=https%3A%2F%2Fexample.org%2Fa-bookmark&short-url=https%3A%2F%2Fexample.org%2Fa-bookmark&share_url=https%3A%2F%2Fexample.org%2Fa-bookmark&hidenav=&sharing=1&share_type=bookmark', 'value="https://example.org/a-bookmark"'],
+        'share-reply-page' => ['status/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&short-url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
     ];
 
     /** Bob's public note, his note for the members and his photo, and the photo's file (`PermalinkSiteCase`). */
@@ -300,7 +303,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
             $this->assertStringNotContainsString($key, $labelled->body . implode("\n", $labelled->lines), $case . ': an annotation\'s key is replaced by its label everywhere');
         }
         if (array_key_exists($case, self::CHANGED)) {
-            if (str_starts_with($case, 'edit-any-post-')) {
+            if (str_starts_with($case, 'edit-any-post-') || $case === 'share-post-readonly') {
                 $this->assertSame(404, $labelled->status, $case);
             } elseif (str_starts_with($case, 'annotation-')) {
                 // the script's like (first 1 star, then taken away: 0 stars): the two numbers the page's script reads and nothing else
