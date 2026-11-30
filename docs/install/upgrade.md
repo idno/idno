@@ -798,6 +798,8 @@ What a site sends to other servers may change when the change is an improvement 
 
 * **A quote of a post can be verified by other servers.** The address of the QuoteAuthorization stamp held the two posts' addresses percent-encoded in its query string, which Mastodon rewrites before it requests it and then rejects, so a quote of a post of this site showed as unavailable to everyone but the person who quoted. A stamp's address is now `/activitypub/quote-stamp/<quoted>/<quoting>/<signature>` (the earlier address is still served). A quote request is accepted, and a stamp served, only for a public, published post of this site; the Accept sent back holds the request's ids only.
 
+* **Maps of check-ins come from OpenStreetMap's tile server.** They used to ask Stamen's tile host, which no longer serves maps but was still told each position, and the check-in plugin loaded its map files on every page. Maps now load only where one is drawn, from the address in the new `map_tile_url` setting (see the configuration notes): set it to your own tile provider, or to nothing to draw no maps.
+
 ### What behaves differently
 
 On a MySQL, MariaDB or SQLite site, `db()` and the entity finders behave differently from the old

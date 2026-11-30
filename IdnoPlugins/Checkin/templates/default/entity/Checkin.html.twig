@@ -16,9 +16,8 @@
         {% endif %}
     </span>
 
-    {% set has_position = location.latitude is not null and location.longitude is not null %}
-    {% if not feed_view and has_position %}
-        <div id="map_{{ map_id }}" style="height: 250px; border-radius: var(--radius-sm); overflow: hidden; margin: var(--spacing-gap) 0;"></div>
+    {% if not feed_view %}
+        {{ idno_include('checkin/map', {form: false, location: location, map_id: map_id}) }}
     {% endif %}
 
     <div class="idno-entry-body e-content entry-content">
@@ -26,20 +25,3 @@
     </div>
 
 </div>
-{% if not feed_view and has_position %}
-        <script>
-            (function () {
-                var map = L.map('map_{{ map_id|e('js') }}', {
-                    touchZoom: false,
-                    scrollWheelZoom: false
-                }).setView([{{ location.latitude }}, {{ location.longitude }}], 16);
-                var layer = new L.StamenTileLayer("toner-lite");
-                map.addLayer(layer);
-                var marker = L.marker([{{ location.latitude }}, {{ location.longitude }}]);
-                marker.addTo(map);
-                map.scrollWheelZoom.disable();
-                map.touchZoom.disable();
-                map.doubleClickZoom.disable();
-            })();
-        </script>
-{% endif %}

@@ -230,7 +230,7 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
         $this->assertStringContainsString('-1.26', $rss);
 
         $this->assertStringContainsString('-1.26,51.75', $this->get($path . '?_t=kml')->body);
-        $this->assertStringContainsString('setView([51.75, -1.26], 16)', $this->get($path)->body);
+        $this->assertStringContainsString('data-latitude="51.75" data-longitude="-1.26"', $this->get($path)->body);
 
         foreach (['', '?_t=rss', '?_t=kml', '?_t=json', '?_t=jsonfeed', '?_t=markdown'] as $form) {
             $body = $this->get($path . $form)->body;
@@ -255,7 +255,7 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
     public function testTheMapAndTheMicroformatsOfAVisitorHoldNumbersAndNoPlace(): void
     {
         $page = $this->get(self::$paths['protected'])->body;
-        $this->assertSame(1, preg_match('/setView\(\[(-?[0-9.]+), (-?[0-9.]+)\], 16\)/', $page, $m), 'the map is set to two numbers');
+        $this->assertSame(1, preg_match('/data-latitude="(-?[0-9.]+)" data-longitude="(-?[0-9.]+)"/', $page, $m), 'the map is set to two numbers');
         $this->assertEqualsWithDelta((float) self::LATITUDE, (float) $m[1], 0.011);
         $this->assertEqualsWithDelta((float) self::LONGITUDE, (float) $m[2], 0.011);
         $this->assertStringContainsString('class="p-latitude" value="' . $m[1] . '"', $page);
@@ -295,7 +295,7 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
             $this->assertStringContainsString('value="' . self::$place . '"', $page, $who);
             $this->assertStringContainsString(self::LATITUDE, $page, $who);
             $this->assertStringContainsString(self::LONGITUDE, $page, $who);
-            $this->assertStringContainsString('setView([' . self::LATITUDE . ', ' . self::LONGITUDE . '], 16)', $page, $who);
+            $this->assertStringContainsString('data-latitude="' . self::LATITUDE . '" data-longitude="' . self::LONGITUDE . '"', $page, $who);
 
             $object = $this->get($path . '?_t=json', $cookie)->json()['object'];
             $this->assertSame(self::$place, $object['placeName'], $who);

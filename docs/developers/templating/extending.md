@@ -8,9 +8,9 @@ after the page footer, or add a new feature to user profiles.
 [Plugins](../plugins/index.md) extend templates as part of their [main plugin class](../plugins/class.md),
 usually in the `registerPages()` method.
 
-This is how the `Checkin` plugin adds some mapping JavaScript to the HTML page header:
+This is how the `Styles` plugin adds a link to its custom style sheet to the HTML page header:
 
-    \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'checkin/head');
+    \Idno\Core\Idno::site()->template()->extendTemplate('shell/head/final', 'styles/shell/head');
 
 `extendTemplate($templateName, $extensionTemplateName, $to_front = false, $templateType = '*')` draws the extension template after the template it extends, with the same variables. Pass `true` as the third argument to put it ahead of other extensions. The template object has two related methods: `prependTemplate($templateName, $prependTemplateName)` draws the other template before the original, and `replaceTemplate($templateName, $replacementTemplateName)` draws the replacement instead of the original.
 

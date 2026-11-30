@@ -229,6 +229,25 @@ The address the "Find this place" button asks. Leave it unset when `geocoder_url
 then made from it. Set it when your lookup server lays its addresses out differently. An empty `geocoder_url` switches the
 search off whatever this holds. Same sources and rules as `geocoder_url`.
 
+**map_tile_url**<br>
+The maps of check-ins (on a check-in's page, in streams and on the check-in form). Idno loads the map library from your own
+site, only on a page that draws a map. The map pictures (tiles) are asked for by the visitor's own browser from this address,
+a tile URL template with `{z}`, `{x}` and `{y}`, so the tile server sees the visitor's address and which part of the world the
+map shows. A protected check-in shows visitors only a position rounded to about a kilometre, so that is all a tile server can
+learn from it. By default it is OpenStreetMap's public tile server, `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, which
+you may use under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) (it is meant for light use;
+every map shows "© OpenStreetMap contributors", linked to its copyright page). A busy site should use a tile provider or its
+own tile server:
+
+    map_tile_url = 'https://tiles.example.org/{z}/{x}/{y}.png?apikey=abc'
+    ; or, to draw no maps at all (the place, address and position are shown as text)
+    map_tile_url = ''
+
+It can be set in `config.ini`, in the environment (`IDNO_MAP_TILE_URL`) or in the saved settings, and must be an `http` or
+`https` address. Like other settings that hold addresses, a query parameter named `key`, `token`, `code`, `sig` or
+`signature` is taken out of it when pages are drawn, so a provider that wants its key under another name (`apikey`,
+`api_key`) works and one that wants `key` does not.
+
 **external_plugin_path**<br>
 A directory outside the Idno folder that holds an `IdnoPlugins/` folder of more plugins, which the plugins page can then
 enable. Like `http_allow_private`, it is read from `config.ini` or the environment (`IDNO_EXTERNAL_PLUGIN_PATH`) only, never

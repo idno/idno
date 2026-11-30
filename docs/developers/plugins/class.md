@@ -46,9 +46,9 @@ A content type can use the site's own form and delete instead of writing those p
 See [pages](pages.md) for more on routes.
 
 This is also where plugins should [extend templates](../templating/extending.md). For example, this is how the
-`Checkin` plugin adds some mapping JavaScript to the HTML page header:
+`Styles` plugin adds a link to its custom style sheet to the HTML page header:
 
-    \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'checkin/head');
+    \Idno\Core\Idno::site()->template()->extendTemplate('shell/head/final', 'styles/shell/head');
 
 ### registerEventHooks()
 

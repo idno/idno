@@ -10,8 +10,6 @@ namespace IdnoPlugins\Checkin {
             $routes->addContentEditRoute('/checkin/edit/?', ContentType::class);
             $routes->addContentEditRoute('/checkin/edit/:id/?', ContentType::class);
             $routes->addContentDeleteRoute('/checkin/delete/:id/?', ContentType::class);
-
-            \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'checkin/head');
         }
 
         function registerTranslations()

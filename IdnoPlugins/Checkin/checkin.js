@@ -25,8 +25,6 @@
     var status = document.getElementById('checkin-status');
     var attribution = document.getElementById('checkin-attribution');
     var mapBox = document.getElementById('checkinMap');
-    var map = null;
-    var marker = null;
     var asking = false;
     // what a lookup put in a field: a later lookup replaces that, and never what the member typed
     var filled = {place: '', address: ''};
@@ -54,28 +52,33 @@
         showMap();
     }
 
-    // The map is a help: it needs the map library the check-in pages load, and a position to show
+    // The map is a help: it needs the map box the page draws (there is none when the site's administrator switched maps off), the map script, and a
+    // position to show. The map library is loaded by the map script, from the site, and the tiles by this browser from the address the administrator chose.
+    var handle = null;
+    var drawing = false;
+
     function showMap() {
         var where = position();
-        if (!mapBox || !where || typeof window.L === 'undefined') {
+        if (!mapBox || !where || !window.IdnoCheckinMap) {
             return;
         }
         mapBox.hidden = false;
-        if (map === null) {
-            map = window.L.map(mapBox);
-            if (typeof window.L.StamenTileLayer === 'function') {
-                map.addLayer(new window.L.StamenTileLayer('toner-lite'));
-            }
-            marker = window.L.marker([where.latitude, where.longitude], {draggable: true}).addTo(map);
-            marker.on('dragend', function () {
-                var moved = marker.getLatLng();
-                setPosition(moved.lat, moved.lng);
-                lookup();
+        if (handle !== null) {
+            handle.move(where.latitude, where.longitude);
+        } else if (!drawing) {
+            drawing = true;
+            window.IdnoCheckinMap.draw(mapBox, where.latitude, where.longitude, {
+                draggable: true,
+                onMove: function (latitude, longitude) {
+                    setPosition(latitude, longitude);
+                    lookup();
+                }
+            }).then(function (drawn) {
+                handle = drawn;
+            }).catch(function () {
+                drawing = false;
             });
-        } else {
-            marker.setLatLng([where.latitude, where.longitude]);
         }
-        map.setView([where.latitude, where.longitude], 15);
     }
 
     function fill(field, key, value) {

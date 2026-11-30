@@ -84,13 +84,7 @@ x-powered-by: https://idno.co
 <link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css"/>
-<!--[if lte IE 8]>
-<link rel="stylesheet" href="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.ie.css"/>
-<![endif]-->
-<script type="text/javascript" src="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></script>
-<script type="text/javascript" src="{site}/IdnoPlugins/Checkin/external/stamen-maps/tile.stamen.min.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_homepage page-2026 page-2026-bob-publishes-a-note-anyone-can-read logged-in">
 <div class="idno-shell">

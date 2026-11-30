@@ -26,10 +26,6 @@
         <?php } ?>
     </span>
 
-    <?php if (empty($vars['feed_view']) && $location['latitude'] !== null && $location['longitude'] !== null) { ?>
-        <div id="map_<?php echo $object->_id ?>" style="height: 250px"></div>
-    <?php } ?>
-
     <div class="e-content entry-content">
         <?php
         if (!empty($object->body)) {
@@ -42,20 +38,3 @@
     </div>
 
 </div>
-<?php if (empty($vars['feed_view']) && $location['latitude'] !== null && $location['longitude'] !== null) { ?>
-        <script>
-            (function () {
-                var map = L.map('map_<?php echo $object->_id?>', {
-                    touchZoom: false,
-                    scrollWheelZoom: false
-                }).setView([<?php echo $location['latitude'] ?>, <?php echo $location['longitude'] ?>], 16);
-                var layer = new L.StamenTileLayer("toner-lite");
-                map.addLayer(layer);
-                var marker = L.marker([<?php echo $location['latitude']?>, <?php echo $location['longitude']?>]);
-                marker.addTo(map);
-                map.scrollWheelZoom.disable();
-                map.touchZoom.disable();
-                map.doubleClickZoom.disable();
-            })();
-        </script>
-<?php }

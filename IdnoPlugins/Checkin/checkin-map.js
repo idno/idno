@@ -1,0 +1,82 @@
+/*
+ * The maps of check-ins, in plain DOM JavaScript.
+ *
+ * A page that draws a map has a box with `data-checkin-map`, the tile address (`data-tiles`, a tile URL template the site's administrator chose) and where
+ * the map library's files are (`data-leaflet-js`, `data-leaflet-css`). The library is loaded only when such a box is on the page, and only once. A box with a
+ * latitude and longitude is drawn at once, with a marker; the check-in form draws its own box with IdnoCheckinMap.draw() when it has a position. The tiles
+ * are asked for by the visitor's browser from the tile address, which therefore sees the visitor's address and the area of the map.
+ */
+(function () {
+    'use strict';
+
+    var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors';
+    var loading = null;
+
+    function load(box) {
+        if (window.L) {
+            return Promise.resolve(window.L);
+        }
+        if (loading === null) {
+            loading = new Promise(function (resolve, reject) {
+                var style = document.createElement('link');
+                style.rel = 'stylesheet';
+                style.href = box.getAttribute('data-leaflet-css') || '';
+                document.head.appendChild(style);
+                var script = document.createElement('script');
+                script.src = box.getAttribute('data-leaflet-js') || '';
+                script.onload = function () {
+                    resolve(window.L);
+                };
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+        return loading;
+    }
+
+    // Draws a map in the box at a position. Resolves to {move(latitude, longitude)}, or never when the map cannot be drawn (the page works without it).
+    function draw(box, latitude, longitude, options) {
+        options = options || {};
+        var tiles = box.getAttribute('data-tiles') || '';
+        if (tiles === '') {
+            return new Promise(function () {});
+        }
+        return load(box).then(function (L) {
+            var script = (box.getAttribute('data-leaflet-js') || '').replace(/leaflet[^\/]*\.js.*$/, '');
+            if (L.Icon && L.Icon.Default && script !== '') {
+                L.Icon.Default.imagePath = script + 'images';
+            }
+            var map = L.map(box, options.draggable ? {} : {touchZoom: false, scrollWheelZoom: false});
+            L.tileLayer(tiles, {attribution: ATTRIBUTION, maxZoom: 19}).addTo(map);
+            var marker = L.marker([latitude, longitude], {draggable: !!options.draggable}).addTo(map);
+            if (options.draggable && options.onMove) {
+                marker.on('dragend', function () {
+                    var moved = marker.getLatLng();
+                    options.onMove(moved.lat, moved.lng);
+                });
+            }
+            if (!options.draggable) {
+                map.doubleClickZoom.disable();
+            }
+            map.setView([latitude, longitude], options.draggable ? 15 : 16);
+
+            return {
+                move: function (newLatitude, newLongitude) {
+                    marker.setLatLng([newLatitude, newLongitude]);
+                    map.setView([newLatitude, newLongitude], 15);
+                }
+            };
+        });
+    }
+
+    window.IdnoCheckinMap = {draw: draw};
+
+    var boxes = document.querySelectorAll('[data-checkin-map][data-latitude]');
+    for (var i = 0; i < boxes.length; i++) {
+        var latitude = parseFloat(boxes[i].getAttribute('data-latitude'));
+        var longitude = parseFloat(boxes[i].getAttribute('data-longitude'));
+        if (isFinite(latitude) && isFinite(longitude)) {
+            draw(boxes[i], latitude, longitude, {}).catch(function () {});
+        }
+    }
+}());

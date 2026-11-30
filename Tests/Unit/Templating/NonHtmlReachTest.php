@@ -138,7 +138,6 @@ final class NonHtmlReachTest extends TestCase
      * `classic` copy where JSON needs what it left, a place in this list where it leaves nothing.
      */
     private const PORTED_BODIES_THAT_LEAVE_NOTHING = [
-        'IdnoPlugins/Checkin/templates/default/checkin/head.html.twig',
         'IdnoPlugins/Checkin/templates/default/entity/Checkin/icon.html.twig',
         'IdnoPlugins/Event/templates/default/entity/Event/icon.html.twig',
         'IdnoPlugins/Event/templates/default/entity/RSVP/icon.html.twig',
