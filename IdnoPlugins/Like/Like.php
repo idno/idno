@@ -145,7 +145,8 @@ namespace IdnoPlugins\Like {
             if (!empty($title)) {
                 $this->pageTitle = $title;
             }
-            $this->body = $body;
+            // (the address is kept only when it is an http or https one: a refused post never holds anything else)
+            $this->body = \Idno\Core\UrlValidator::httpUrl($body);
 
             // The address is printed as a link, so only an http or https one is accepted
             // (FILTER_VALIDATE_URL, below, also accepts "javascript://...")
