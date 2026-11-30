@@ -50,6 +50,39 @@ final class ContentController
     }
 
     /**
+     * The form of any post by its id, drawn by the post itself. No gate of its own: a visitor, and a member who may not edit the post, are sent on by the
+     * page, as the legacy page sent them.
+     */
+    #[Route('/{lead}edit/{id}{slash}', name: 'idno_entity_edit', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Entity\Edit')]
+    public function editAny(PageContext $page, string $id): Response
+    {
+        return $this->pages->editAny($page, $id);
+    }
+
+    /**
+     * The delete of any post by its id, an account included (which only an administrator's session may delete: `PostDeletion`).
+     */
+    #[Route('/{lead}delete/{id}{slash}', name: 'idno_entity_delete', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Entity\Delete', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function deleteAny(PageContext $page, string $id): Response
+    {
+        return $this->pages->deleteAny($page, $id);
+    }
+
+    /**
+     * The removal of one file from a post.
+     */
+    #[Route('/{lead}attachment/{id}/{file}{slash}', name: 'idno_attachment_delete', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+', 'file' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
+    #[SitePage(name: 'Idno\Pages\Entity\Attachment\Delete', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function deleteAttachment(PageContext $page, string $id, string $file): Response
+    {
+        return $this->pages->deleteAttachment($page, $id, $file);
+    }
+
+    /**
      * What the check-in form asks for the place at a position, when the member asks for it. A page that was a legacy class (the `#[SitePage]` names it); a
      * member the site lets write, as the check-in's own pages ask.
      */

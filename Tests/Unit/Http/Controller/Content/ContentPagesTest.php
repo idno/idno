@@ -221,6 +221,120 @@ final class ContentPagesTest extends TestCase
         $elsewhere = ['Referer' => 'https://example.com/content/all/'];
         $this->assertSame('https://example.com/content/all/', $this->pages->delete($this->context('POST', $elsewhere), 'abc')->headers->get('Location'), 'from another page: back there');
     }
+
+    // Catches: the edit address of a post the member may not read sending them to the post's own address (which says it exists) instead of home
+    public function testTheEditAddressOfAPostTheMemberMayNotReadIsAnsweredAsOneThatIsNotThere(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->site->readable = false;
+        $this->site->editable = false;
+
+        $this->assertSame('https://example.com/', $this->pages->editAny($this->context(), 'abc')->headers->get('Location'));
+        $this->site->post = null;
+        $this->assertSame('https://example.com/', $this->pages->editAny($this->context(), 'abc')->headers->get('Location'));
+    }
+
+    // Catches: a member who may not edit a post being shown its form instead of sent to the post
+    public function testTheEditAddressOfAPostTheMemberMayNotEditSendsThemToThePost(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->site->editable = false;
+
+        $response = $this->pages->editAny($this->context(), 'abc');
+
+        $this->assertSame('https://example.com/2026/a-post', $response->headers->get('Location'));
+        $this->assertSame([], $this->drawer->templates);
+    }
+
+    // Catches: the generic edit page drawing the post without its own form (the edit wrapper takes the post and asks it)
+    public function testTheEditAddressOfAPostTheMemberMayEditDrawsThePostsOwnForm(): void
+    {
+        $this->site->post = new ContentPost();
+
+        $response = $this->pages->editAny($this->context(), 'abc');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('entity/editwrapper', $this->drawer->templates[0][0]);
+        $this->assertSame($this->site->post, $this->drawer->templates[0][1]['object']);
+        $this->assertContains('releaseSession', $this->site->calls, 'the form is drawn after the session is let go of, as the legacy page did');
+    }
+
+    // Catches: a delete of a post that is not there saying nothing (the member is sent home with no word)
+    public function testDeletingAPostThatIsNotThereSaysSoAndSendsTheMemberHome(): void
+    {
+        $this->site->post = null;
+
+        $response = $this->pages->deleteAny($this->context('POST'), 'abc');
+
+        $this->assertSame('https://example.com/', $response->headers->get('Location'));
+        $this->assertCount(1, $this->messages->added);
+        $this->assertNotContains('delete', $this->site->calls);
+    }
+
+    // Catches: a post another member may not edit being deleted through the generic address
+    public function testDeletingThroughTheGenericAddressNeedsTheRightToEditThePost(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->permalinks->entity = $this->site->post;
+        $this->permalinks->editable = false;
+
+        $this->assertSame(403, $this->pages->deleteAny($this->context('POST'), 'abc')->getStatusCode());
+        $this->assertNotContains('delete', $this->site->calls);
+    }
+
+    // Catches: the generic delete address refusing a post of any content type (it takes every kind, accounts included)
+    public function testTheGenericDeleteAddressDeletesAPostOfAnyType(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->site->ofType = false;
+        $this->permalinks->entity = $this->site->post;
+
+        $response = $this->pages->deleteAny($this->context('POST'), 'abc');
+
+        $this->assertContains('delete', $this->site->calls);
+        $this->assertSame('https://example.com/', $response->headers->get('Location'));
+        $this->assertStringContainsString('A &lt;post&gt; was deleted.', $this->messages->added[0]);
+    }
+
+    // Catches: a file being removed from a post by someone who may not edit it, or one that is not there
+    public function testAnAttachmentIsRemovedOnlyFromAPostTheMemberMayEdit(): void
+    {
+        $this->site->post = null;
+        $this->assertSame(410, $this->pages->deleteAttachment($this->context('POST'), 'abc', 'file1')->getStatusCode());
+
+        $this->site->post = new ContentPost();
+        $this->site->readable = false;
+        $this->assertSame(410, $this->pages->deleteAttachment($this->context('POST'), 'abc', 'file1')->getStatusCode(), 'a post the member may not read is a post that is not there');
+
+        $this->site->readable = true;
+        $this->site->editable = false;
+        $this->assertSame(403, $this->pages->deleteAttachment($this->context('POST'), 'abc', 'file1')->getStatusCode());
+        $this->assertNotContains('deleteAttachment', $this->site->calls);
+        $this->assertNotContains('save', $this->site->calls);
+    }
+
+    // Catches: a request naming a file the post does not have re-saving the post (it fires the updated event and federates for nothing)
+    public function testAFileThePostDoesNotHaveChangesAndSavesNothing(): void
+    {
+        $this->site->post = new ContentPost();
+        $this->site->attached = false;
+
+        $response = $this->pages->deleteAttachment($this->context('POST', ['Referer' => 'https://example.com/2026/a-post']), 'abc', 'someone-elses-file');
+
+        $this->assertSame('https://example.com/', $response->headers->get('Location'));
+        $this->assertContains('deleteAttachment:someone-elses-file', $this->site->calls);
+        $this->assertNotContains('save', $this->site->calls);
+    }
+
+    // Catches: a removed attachment that is not saved (the post still lists the file that is gone)
+    public function testAnAttachmentThePostHasIsRemovedAndThePostSaved(): void
+    {
+        $this->site->post = new ContentPost();
+
+        $this->pages->deleteAttachment($this->context('POST'), 'abc', 'file1');
+
+        $this->assertSame(['post:abc', 'canEdit', 'deleteAttachment:file1', 'save'], array_slice($this->site->calls, -4));
+    }
 }
 
 final class ContentPost extends Entity
@@ -248,6 +362,8 @@ final class ContentEditingDouble implements ContentEditing
     public bool $saved = true;
 
     public bool $draft = false;
+
+    public bool $attached = true;
 
     public function contentTypeFor(PageContext $page): ?string
     {
@@ -346,6 +462,21 @@ final class ContentEditingDouble implements ContentEditing
 
     public function releaseSession(): void
     {
+        $this->calls[] = 'releaseSession';
+    }
+
+    public function deleteAttachment(Entity $post, string $fileId): bool
+    {
+        $this->calls[] = 'deleteAttachment:' . $fileId;
+
+        return $this->attached;
+    }
+
+    public function save(Entity $post): bool
+    {
+        $this->calls[] = 'save';
+
+        return true;
     }
 }
 

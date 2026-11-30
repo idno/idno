@@ -129,4 +129,22 @@ final class LegacyContentEditingTest extends PrivateSiteTestCase
 
         $this->assertSame([true, 'gone'], $answers);
     }
+
+    // Catches: a file being taken off a post through an id that is another post's, and a removal that is not kept when the post is saved
+    public function testAnAttachmentIsRemovedOnlyIfItIsOneOfThePostsOwnAndTheSaveKeepsIt(): void
+    {
+        $answers = $this->runInSite(self::SEED . <<<'PHP'
+        \Idno\Core\Idno::site()->session()->logUserOn(\Idno\Entities\User::getByHandle('bob'));
+        $photo->attachments = [['_id' => '00000000000040008000000000000013', 'filename' => 'one.jpg'], ['_id' => '00000000000040008000000000000014', 'filename' => 'two.jpg']];
+        $photo->save(true);
+        $strange = $editing->deleteAttachment($photo, '00000000000040008000000000000099');
+        $own = $editing->deleteAttachment($photo, '00000000000040008000000000000013');
+        $saved = $editing->save($photo);
+        $stored = \Idno\Common\Entity::getByID('00000000000040008000000000000063');
+
+        return [$strange, $own, $saved, array_column($stored->getAttachments(), '_id')];
+        PHP);
+
+        $this->assertSame([false, true, true, ['00000000000040008000000000000014']], $answers);
+    }
 }

@@ -103,6 +103,28 @@ final class LegacyContentEditing implements ContentEditing
         return (bool) $post->delete();
     }
 
+    public function deleteAttachment(Entity $post, string $fileId): bool
+    {
+        $attachments = $post->getAttachments();
+        if (!is_array($attachments)) {
+            return false;
+        }
+        foreach ($attachments as $attachment) {
+            if (is_array($attachment) && isset($attachment['_id']) && (string) $attachment['_id'] === $fileId) {
+                $post->deleteAttachment($fileId);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function save(Entity $post): bool
+    {
+        return (bool) $post->save();
+    }
+
     public function isDraft(Entity $post): bool
     {
         return $post->getPublishStatus() === 'draft';

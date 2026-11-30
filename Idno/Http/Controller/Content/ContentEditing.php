@@ -66,6 +66,16 @@ interface ContentEditing
 
     public function delete(Entity $post): bool;
 
+    /**
+     * Removes one of the post's own attachments (and its stored file), if the id is one of THIS post's: whether there was such an attachment. Saves nothing.
+     */
+    public function deleteAttachment(Entity $post, string $fileId): bool;
+
+    /**
+     * Saves the post as it is.
+     */
+    public function save(Entity $post): bool;
+
     public function isDraft(Entity $post): bool;
 
     public function displayUrl(Entity $post): string;

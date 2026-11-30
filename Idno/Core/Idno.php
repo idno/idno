@@ -144,10 +144,11 @@ namespace Idno\Core {
             $this->routes()->addRoute('/view/:id/?', '\Idno\Pages\Entity\View');
             $this->routes()->addRoute('/s/:id/?', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute($permalink_route . '/?', '\Idno\Pages\Entity\View');
-            $this->routes()->addRoute('/edit/:id/?', '\Idno\Pages\Entity\Edit');
-            $this->routes()->addRoute('/delete/:id/?', '\Idno\Pages\Entity\Delete');
+            // (the edit, delete and attachment pages are served by controllers: core's registrations stay where they were, held by the placeholder)
+            $this->routes()->addRoute('/edit/:id/?', \Idno\Legacy\ControllerRoute::class);
+            $this->routes()->addRoute('/delete/:id/?', \Idno\Legacy\ControllerRoute::class);
 
-            $this->routes()->addRoute('/attachment/:id/:id/?', '\Idno\Pages\Entity\Attachment\Delete');
+            $this->routes()->addRoute('/attachment/:id/:id/?', \Idno\Legacy\ControllerRoute::class);
 
             /**
              * Annotations

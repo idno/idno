@@ -97,6 +97,78 @@ final class ContentPages
         if ($type === null || !$this->editing->isOfType($post, $type)) {
             return $this->renderer->notFound($page);
         }
+
+        return $this->remove($page, $post);
+    }
+
+    /**
+     * The form of any post, at `/edit/<id>`, drawn by the post itself: a post that is not there, or that the member may not read, sends them home (the
+     * address does not tell which posts exist); one they may not edit sends them to the post.
+     */
+    public function editAny(PageContext $page, string $id): Response
+    {
+        $post = $this->editing->post($id);
+        if ($post === null || !$this->editing->canRead($post)) {
+            return $this->renderer->redirect($page);
+        }
+        if (!$this->editing->canEdit($post)) {
+            return $this->renderer->redirect($page, $this->editing->displayUrl($post));
+        }
+        $page->setOwner($this->editing->owner($post));
+        $this->editing->releaseSession();
+        $body = $this->renderer->template('entity/editwrapper', ['object' => $post]);
+
+        return $this->renderer->page($page, ['body' => $body, 'title' => $this->editing->title($post)]);
+    }
+
+    /**
+     * What a POST of `/delete/<id>` does: any kind of post, deleted by the one rule of every delete (`PostDeletion`: an account only by an administrator's
+     * session, never one's own or the last administrator's; any other post only by who may edit it); a post that is not there is said so.
+     */
+    public function deleteAny(PageContext $page, string $id): Response
+    {
+        $post = $this->editing->post($id);
+        if ($post === null) {
+            $this->messages->add($this->translation->translate("We couldn't find the post to delete."));
+
+            return $this->renderer->redirect($page);
+        }
+        $refusal = $this->deletion->refusal($page, $post);
+        if ($refusal !== null) {
+            return $refusal;
+        }
+
+        return $this->remove($page, $post);
+    }
+
+    /**
+     * What a POST of `/attachment/<post>/<file>` does: a file is taken off a post only by a member who may edit THAT post, and only when the file is one of that
+     * post's own attachments (the two ids in the address are never trusted apart); the post is saved only if something was removed; the member goes back
+     * where they came from.
+     */
+    public function deleteAttachment(PageContext $page, string $id, string $file): Response
+    {
+        $post = $this->editing->post($id);
+        if ($post === null || !$this->editing->canRead($post)) {
+            $this->messages->add($this->translation->translate("We couldn't find the post."));
+
+            return $this->renderer->gone($page);
+        }
+        if (!$this->editing->canEdit($post)) {
+            return $this->renderer->denied($page);
+        }
+        if ($this->editing->deleteAttachment($post, $file)) {
+            $this->editing->save($post);
+        }
+
+        return $this->renderer->redirect($page, $this->addresses->back($page));
+    }
+
+    /**
+     * Deletes a post the requester may delete, says so, and sends them on (`afterDelete()`).
+     */
+    private function remove(PageContext $page, Entity $post): Response
+    {
         $own = $this->editing->ownAddresses($post);
         $draft = $this->editing->isDraft($post);
         $title = htmlspecialchars($this->editing->title($post), ENT_QUOTES, 'UTF-8');

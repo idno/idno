@@ -112,13 +112,18 @@ final class SettingsPagesGateTest extends TestCase
     private const ADMIN_PAGES = ['idno_search_users'];
 
     /**
-     * The pages that edit, delete and upload content, which no route of their own names (they are routed by the legacy table), with the gate each asks
+     * The pages that edit, delete and upload content (most are routed by the legacy table and have no route of their own), with the gate each asks
      * for: what its legacy page asked (`createGatekeeper()`: a member the site lets write).
      */
     private const CONTENT_PAGES = [
         \Idno\Http\Controller\ContentController::class . '::edit' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::delete' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::geocode' => [SitePermission::WRITE],
+        // the pages that act on any post by its id: a visitor is refused the delete and the removal of a file by the gate (the legacy page asked `gatekeeper()`),
+        // and the form asks nothing of its own (the legacy page sent a visitor on, and drew the 403 itself when the member could not edit)
+        \Idno\Http\Controller\ContentController::class . '::editAny' => [],
+        \Idno\Http\Controller\ContentController::class . '::deleteAny' => ['ROLE_USER'],
+        \Idno\Http\Controller\ContentController::class . '::deleteAttachment' => ['ROLE_USER'],
     ];
 
     /** The gates an account page may ask for: a member, or a member the site lets write. */

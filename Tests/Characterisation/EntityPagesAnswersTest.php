@@ -81,6 +81,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     private const LOOKUP_WHY = 'the place lookup answers JSON that says what happened (`{"status": "unavailable"}` when the server gave no place, with `nosniff` and no caching by anyone but the site), where the legacy page printed `false` as HTML';
 
+    private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page (the address is a form to read: the legacy page answered the POST with a redirect home); the post is not changed';
+
     /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED` (a share) or to the JSON of the lookup, not to its recording. */
     protected const CHANGED = [
         'share-no-url' => self::SHARE_WHY,
@@ -88,6 +90,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'share-reply-page' => self::SHARE_WHY,
         'share-type-bookmark' => self::SHARE_WHY,
         'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
+        'edit-any-post-readonly' => self::POST_EDIT_WHY,
+        'edit-any-post-member' => self::POST_EDIT_WHY,
     ];
 
     /** Where each share of CHANGED sends the member now, and what the form it sends them to holds. */
@@ -292,7 +296,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
             $this->assertStringNotContainsString($key, $labelled->body . implode("\n", $labelled->lines), $case . ': an annotation\'s key is replaced by its label everywhere');
         }
         if (array_key_exists($case, self::CHANGED)) {
-            if ($case === 'geocoder-refused-by-the-test-client') {
+            if (str_starts_with($case, 'edit-any-post-')) {
+                $this->assertSame(404, $labelled->status, $case);
+            } elseif ($case === 'geocoder-refused-by-the-test-client') {
                 $this->assertSame(200, $labelled->status);
                 $this->assertStringContainsString('application/json', (string) $labelled->header('Content-Type'));
                 $this->assertSame('nosniff', $labelled->header('X-Content-Type-Options'));

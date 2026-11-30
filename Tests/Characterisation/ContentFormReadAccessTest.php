@@ -38,4 +38,54 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
         $owner = $this->site()->request('GET', '/status/edit/' . $id, $this->asViewer('owner'));
         $this->assertSame(200, $owner->status, 'the post\'s own owner still has its form');
     }
+
+    /** The id of a note private to Bob, which only he may read. */
+    private function privateNote(): string
+    {
+        $id = $this->runInSite('$bob = \Idno\Entities\User::getByHandle("bob"); $found = [];'
+            . ' foreach (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["owner" => $bob->getUUID()]), 1000, 0) as $r) {'
+        . ' if (($r["access"] ?? "") === $bob->getUUID() && str_ends_with((string) ($r["entity_subtype"] ?? ""), "Status")) { $found[] = $r["_id"]; } } return $found[0] ?? null;');
+        $this->assertIsString($id, 'the site has a note private to Bob');
+
+        return $id;
+    }
+
+    // Catches: the pages that act on any post by its id telling another member a private post exists (the edit page sent them to the post, the file removal answered 403)
+    // or acting on it (a delete, a file removed)
+    public function testTheEditDeleteAndFileAddressesOfAPrivatePostOfAnotherMemberAnswerAsOneThatIsNotThere(): void
+    {
+        $this->seedPermalinkContent();
+        $id = $this->privateNote();
+        $before = $this->entitiesFingerprint();
+
+        $edit = $this->site()->request('GET', '/edit/' . $id, $this->asViewer('member'));
+        $this->assertSame(302, $edit->status);
+        $this->assertSame($this->baseUrl(), $edit->header('Location'), 'home, not the post\'s own address, which would say it is there');
+
+        $delete = $this->site()->request('POST', '/delete/' . $id, $this->asViewer('member'), ['__bTk' => $this->tokenOf('member')]);
+        $this->assertSame(302, $delete->status);
+        $this->assertSame($this->baseUrl(), $delete->header('Location'));
+
+        $file = $this->site()->request('POST', '/attachment/' . $id . '/00000000000040008000000000000013/', $this->asViewer('member'), ['__bTk' => $this->tokenOf('member')]);
+        $this->assertSame(410, $file->status, 'the missing page, not a 403');
+        $this->assertSame($before, $this->entitiesFingerprint(), 'nothing was changed or deleted');
+    }
+
+    // Catches: a post of a member's own being used to remove a file of another post (the two ids of the address trusted apart): Bob names his note and his photo's file
+    public function testAFileIsRemovedOnlyFromThePostItIsAttachedTo(): void
+    {
+        $paths = $this->seedPermalinkContent();
+        $this->assertNotEmpty($paths);
+        $note = '00000000000040008000000000000041';
+        $photo = '00000000000040008000000000000063';
+        $file = '00000000000040008000000000000013';
+        $before = $this->entitiesFingerprint();
+
+        $answer = $this->site()->request('POST', '/attachment/' . $note . '/' . $file . '/', $this->asViewer('owner'), ['__bTk' => $this->tokenOf('owner')]);
+
+        $this->assertSame(302, $answer->status);
+        $this->assertSame($before, $this->entitiesFingerprint(), 'neither post was saved');
+        $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
+        $this->assertSame([$file], $stored, 'the photo keeps its file');
+    }
 }
