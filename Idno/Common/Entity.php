@@ -1256,7 +1256,7 @@ namespace Idno\Common {
         {
             if ($attachments = $this->getAttachments()) {
                 foreach ($attachments as $key => $attachment) {
-                    if ($id == (string)$attachment['_id']) {
+                    if ((string) $id === (string) $attachment['_id']) {
                         if ($file = \Idno\Entities\File::getByID($attachment['_id'])) {
                             $file->delete();
                         }

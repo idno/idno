@@ -52,9 +52,9 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const SHARE_WHY = 'the share page sends the member to the status form with what it found in the form\'s address, because that form is a page of the site now (the legacy share page drew the status plugin\'s own edit page inside itself)';
 
-    private const ATTACHMENT_GET_WHY = 'a GET of the address that removes a file from a post is the legacy router\'s 404 page: a removal is a POST (the legacy page answered a GET with a redirect, or the form token\'s refusal)';
+    private const ATTACHMENT_GET_WHY = 'a GET of the address that removes a file from a post is the legacy router\'s 404 page: a removal is a POST (the legacy page answered a GET with 501, and on a private site the walled garden\'s 403)';
 
-    private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page: the address is a form to read, and a post is saved at its content type\'s own address (the legacy page answered the POST with a redirect home)';
+    private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page: the address is a form to read, and a post is saved at its content type\'s own address (the legacy page answered the signed POST with 501)';
 
     private const JSON_LOCATION_WHY = 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)';
 

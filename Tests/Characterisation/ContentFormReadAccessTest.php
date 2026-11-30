@@ -71,8 +71,8 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
         $this->assertSame($before, $this->entitiesFingerprint(), 'nothing was changed or deleted');
     }
 
-    // Catches: a post of a member's own being used to remove a file of another post (the two ids of the address trusted apart): Bob names his note and his photo's file
-    public function testAFileIsRemovedOnlyFromThePostItIsAttachedTo(): void
+    // Catches: a removal naming a file the post does not hold still saving the post (the legacy page saved it whatever the id, firing `updated` and federation)
+    public function testNamingAFileThePostDoesNotHoldSavesNothing(): void
     {
         $paths = $this->seedPermalinkContent();
         $this->assertNotEmpty($paths);
@@ -87,5 +87,33 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
         $this->assertSame($before, $this->entitiesFingerprint(), 'neither post was saved');
         $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
         $this->assertSame([$file], $stored, 'the photo keeps its file');
+    }
+
+    // Catches: the editor's removal of a file not taking effect (the file still on the post)
+    public function testThePostsEditorRemovesAFileAndThePostNoLongerListsIt(): void
+    {
+        $this->seedPermalinkContent();
+        $photo = '00000000000040008000000000000063';
+        $file = '00000000000040008000000000000013';
+
+        $answer = $this->site()->request('POST', '/attachment/' . $photo . '/' . $file . '/', $this->asViewer('owner'), ['__bTk' => $this->tokenOf('owner')]);
+
+        $this->assertSame(302, $answer->status);
+        $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
+        $this->assertSame([], $stored, 'the post no longer lists the file');
+    }
+
+    // Catches: a member who may read a post but not edit it (valid token) removing its file
+    public function testAMemberWhoMayNotEditThePostCannotRemoveItsFile(): void
+    {
+        $this->seedPermalinkContent();
+        $photo = '00000000000040008000000000000063';
+        $file = '00000000000040008000000000000013';
+
+        $answer = $this->site()->request('POST', '/attachment/' . $photo . '/' . $file . '/', $this->asViewer('member'), ['__bTk' => $this->tokenOf('member')]);
+
+        $this->assertSame(403, $answer->status);
+        $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
+        $this->assertSame([$file], $stored);
     }
 }
