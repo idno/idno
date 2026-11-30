@@ -77,7 +77,7 @@ final class AnnotationPages
             return $response;
         }
 
-        return $this->renderer->redirect($page, $this->annotations->url($post) . '#comments');
+        return $this->renderer->redirect($page, $this->annotations->displayUrl($post) . '#comments');
     }
 
     /**

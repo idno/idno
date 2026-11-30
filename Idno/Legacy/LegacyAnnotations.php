@@ -42,6 +42,11 @@ final class LegacyAnnotations implements Annotations
         return (string) $entity->getURL();
     }
 
+    public function displayUrl(Entity $entity): string
+    {
+        return (string) $entity->getDisplayURL();
+    }
+
     public function title(Entity $entity): string
     {
         return (string) $entity->getTitle();

@@ -34,6 +34,12 @@ interface Annotations
      */
     public function url(Entity $entity): string;
 
+    /**
+     * The address the post is shown at (`Entity::getDisplayURL()`: the address with the cache-buster a site with `unique_urls` adds), where a member is sent
+     * after a like or a reply.
+     */
+    public function displayUrl(Entity $entity): string;
+
     public function title(Entity $entity): string;
 
     /**

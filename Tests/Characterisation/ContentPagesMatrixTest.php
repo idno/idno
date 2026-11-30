@@ -56,6 +56,8 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const POST_EDIT_WHY = 'a POST to the edit address of any post is the legacy router\'s 404 page: the address is a form to read, and a post is saved at its content type\'s own address (the legacy page answered the signed POST with 501)';
 
+    private const ANNOTATION_XHR_WHY = 'an XHR GET of the like and reply address is the plain redirect back to where the member came from (the legacy router answered it with the redirect carrying application/json, a Last-Modified and a second Cache-Control line)';
+
     private const JSON_LOCATION_WHY = 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)';
 
     /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
@@ -84,8 +86,8 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         'post /status/edit/0000000000004000800000000000006a as member-signed' => [self::OTHER_TYPE_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404']],
         'post {/reply/delete/00000000000040008000000000000061,/status/delete/00000000000040008000000000000041,/status/delete/0000000000004000800000000000006a} as visitor@private' => [self::PAGE_NAME_WHY, ['shell' => 'idno_pages_entity_delete']],
         'post {/reply/edit/,/reply/edit/00000000000040008000000000000061,/status/edit/,/status/edit/00000000000040008000000000000041,/status/edit/0000000000004000800000000000006a} as visitor@private' => [self::PAGE_NAME_WHY, ['shell' => 'idno_pages_entity_edit']],
-        'xhr /annotation/post/ as {admin,member,owner,readonly,visitor}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead', 'shell' => 'none', 'type' => 'text/html; charset=UTF-8']],
-        'xhr /annotation/post/ as {member-signed,owner-signed,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /annotation/post/ as {admin,member,owner,readonly,visitor}' => [self::ANNOTATION_XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead', 'shell' => 'none', 'type' => 'text/html; charset=UTF-8']],
+        'xhr /annotation/post/ as {member-signed,owner-signed,visitor@private}' => [self::ANNOTATION_XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /reply/edit/00000000000040008000000000000061 as admin' => [self::XHR_WHY . '; ' . self::PAGE_NAME_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => 'aac8d9ae008675b8', 'other' => 'link,x-clacks-overhead', 'shell' => 'idno_pages_entity_edit', 'title' => 'Edit status update', 'type' => 'text/html;charset=UTF-8']],
         'xhr /reply/edit/00000000000040008000000000000061 as owner' => [self::XHR_WHY . '; ' . self::PAGE_NAME_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '07de3128998a71ee', 'other' => 'link,x-clacks-overhead', 'shell' => 'idno_pages_entity_edit', 'title' => 'Edit status update', 'type' => 'text/html;charset=UTF-8']],
         'xhr /reply/edit/00000000000040008000000000000061 as owner-signed' => [self::XHR_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'content_type,formFields,messages,object,posseLinks,services,tags,title,url', 'main' => 'body:9a6d7e64d520fb2d', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],

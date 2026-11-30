@@ -63,7 +63,8 @@ final class AnnotationPagesTest extends TestCase
         $response = $this->pages->post($this->context([], 'POST', ['object' => 'https://example.com/view/abc', 'type' => 'reply', 'body' => 'Well said']));
 
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame('https://example.com/2026/a-note#comments', $response->headers->get('Location'));
+        // Catches: a site with `unique_urls` losing its cache-buster after a like or a reply (the member is sent to the address the post is shown at)
+        $this->assertSame('https://example.com/2026/a-note?rnd=1#comments', $response->headers->get('Location'));
         $this->assertSame([['reply', 'Well said']], $this->site->annotated);
     }
 
@@ -84,6 +85,19 @@ final class AnnotationPagesTest extends TestCase
         $this->assertSame(410, $this->pages->post($this->context([], 'POST', ['object' => 'u', 'type' => 'like']))->getStatusCode(), 'a post the member may not read is as missing as one that is not there');
 
         $this->assertSame([], $this->site->annotated, 'a member cannot annotate what they cannot read');
+    }
+
+    // Catches: a script's like on a post that is not there or that the member may not read being answered with anything but the page's 410 (it would leak that the post exists)
+    public function testAScriptsLikeOnAPostThatIsNotThereOrNotReadableIsGone(): void
+    {
+        $xhr = static fn (): PageContext => new PageContext(Request::create('/annotation/post/', 'POST', ['object' => 'u', 'type' => 'like'], [], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']), new SitePage('Idno\Pages\Annotation\Post', methods: ['POST']));
+        $this->site->entity = null;
+        $this->assertSame(410, $this->pages->post($xhr())->getStatusCode());
+
+        $this->site->entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
+        $this->site->readable = false;
+        $this->assertSame(410, $this->pages->post($xhr())->getStatusCode());
+        $this->assertSame([], $this->site->annotated);
     }
 
     public function testAScriptsLikeIsAnsweredWithTheNumberOfStarsAndNothingElse(): void
@@ -419,6 +433,11 @@ final class AnnotationsDouble implements Annotations
     public function owner(Entity $entity): ?User
     {
         return $this->owner;
+    }
+
+    public function displayUrl(Entity $entity): string
+    {
+        return 'https://example.com/2026/a-note?rnd=1';
     }
 
     public function url(Entity $entity): string
