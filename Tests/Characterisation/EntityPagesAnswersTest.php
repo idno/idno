@@ -39,6 +39,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'share-no-url' => null,
         'share-note' => null,
         'share-reply-page' => null,
+        'share-event-page' => null,
         'share-type-bookmark' => null,
         'profile-edit-owner' => null,
         'profile-edit-member' => null,
@@ -92,6 +93,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'share-no-url' => self::SHARE_WHY,
         'share-note' => self::SHARE_WHY,
         'share-reply-page' => self::SHARE_WHY,
+        'share-event-page' => self::SHARE_WHY,
         'share-type-bookmark' => self::SHARE_WHY,
         'share-post-readonly' => self::SHARE_POST_WHY,
         'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
@@ -105,8 +107,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
     private const SHARED = [
         'share-no-url' => ['status/edit?body=+&hidenav=&sharing=1&share_type=note', 'name="body"'],
         'share-note' => ['status/edit?body=A+page+worth+sharing+https%3A%2F%2Fexample.org%2Fshared-page&share_url=https%3A%2F%2Fexample.org%2Fshared-page&hidenav=&sharing=1&share_type=note', 'A page worth sharing https://example.org/shared-page'],
-        'share-type-bookmark' => ['like/edit?url=https%3A%2F%2Fexample.org%2Fa-bookmark&short-url=https%3A%2F%2Fexample.org%2Fa-bookmark&share_url=https%3A%2F%2Fexample.org%2Fa-bookmark&hidenav=&sharing=1&share_type=bookmark', 'value="https://example.org/a-bookmark"'],
-        'share-reply-page' => ['status/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&short-url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
+        'share-event-page' => ['rsvp/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-event-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-event-page&hidenav=&sharing=1&share_type=rsvp', 'value="http://93.184.216.34/entity-pages-event-page"'],
+        'share-type-bookmark' => ['like/edit?url=https%3A%2F%2Fexample.org%2Fa-bookmark&share_url=https%3A%2F%2Fexample.org%2Fa-bookmark&hidenav=&sharing=1&share_type=bookmark', 'value="https://example.org/a-bookmark"'],
+        'share-reply-page' => ['status/edit?url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&share_url=http%3A%2F%2F93.184.216.34%2Fentity-pages-reply-page&hidenav=&sharing=1&share_type=reply', 'value="http://93.184.216.34/entity-pages-reply-page"'],
     ];
 
     /** Bob's public note, his note for the members and his photo, and the photo's file (`PermalinkSiteCase`). */
@@ -129,6 +132,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     /** The page of another site that is a post, as that site serves it. */
     private const REMOTE = 'http://93.184.216.34/entity-pages-reply-page';
+
+    /** The page of another site that is an event. */
+    private const REMOTE_EVENT = 'http://93.184.216.34/entity-pages-event-page';
 
     /** @var array<string, list<string>> the keys of the annotations the scenario has made, by the case that made them */
     private array $annotations = [];
@@ -179,6 +185,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         $this->disposableNote();
         $this->site()->request('PUT', '/_test/remote/entity-pages-reply-page', [], '<!doctype html><html><head><title>A post elsewhere</title></head><body>'
         . '<div class="h-entry"><a class="p-author h-card" href="https://example.org/erin">Erin</a><p class="e-content p-name">Erin writes a post worth answering.</p></div></body></html>');
+        $this->site()->request('PUT', '/_test/remote/entity-pages-event-page', [], '<!doctype html><html><head><title>An event elsewhere</title></head><body>'
+        . '<div class="h-event"><a class="p-name u-url" href="http://93.184.216.34/entity-pages-event-page">Meetup</a></div></body></html>');
         $note = $this->uuidOf(self::NOTE);
         $siteNote = $this->uuidOf(self::SITE_NOTE);
         $photoAddress = $this->baseUrl() . ltrim((string) $paths['bob-photo'], '/');
@@ -204,6 +212,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
             'share-no-url' => $this->ask('GET', '/share/', 'owner'),
             'share-note' => $this->ask('GET', '/share/?share_url=' . rawurlencode('https://example.org/shared-page') . '&share_title=' . rawurlencode('A page worth sharing'), 'owner'),
             'share-reply-page' => $this->ask('GET', '/share/?share_url=' . rawurlencode(self::REMOTE), 'owner'),
+            'share-event-page' => $this->ask('GET', '/share/?share_url=' . rawurlencode(self::REMOTE_EVENT), 'owner'),
             'share-type-bookmark' => $this->ask('GET', '/share/?share_type=bookmark&share_url=' . rawurlencode('https://example.org/a-bookmark'), 'owner'),
             'profile-edit-owner' => $this->ask('GET', '/profile/bob/edit/', 'owner'),
             'profile-edit-member' => $this->ask('GET', '/profile/bob/edit/', 'member'),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Http\Controller\Content;
 
 use Idno\Common\Entity;
+use Idno\Core\UrlValidator;
 use Idno\Http\Controller\Permalink\PostDeletion;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -25,6 +26,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ContentPages
 {
+    /** What the share redirect carries is bounded, because the shared page is another server's: bytes of the words, of an address, of the form's text, and the reply targets (their number and size). */
+    private const SHARE_TITLE_BYTES = 300;
+    private const SHARE_ADDRESS_BYTES = 2000;
+    private const SHARE_BODY_BYTES = 2000;
+    private const SHARE_TARGETS = 10;
+    private const SHARE_TARGET_BYTES = 500;
+
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly ContentEditing $editing,
@@ -231,21 +239,25 @@ final class ContentPages
     public function share(PageContext $page): Response
     {
         $url = $page->text('share_url') !== '' ? $page->text('share_url') : $page->text('url');
-        $title = $page->text('share_title') !== '' ? $page->text('share_title') : $page->text('title');
+        $title = self::cut($page->text('share_title') !== '' ? $page->text('share_title') : $page->text('title'), self::SHARE_TITLE_BYTES);
         $type = $page->text('share_type');
 
         // remove cruft added by mobile apps
         if (preg_match('~\b(?:f|ht)tps?://[^\s]+\b~i', $url, $matches) === 1) {
             $url = $matches[0];
         }
-        $short = $this->sharing->shortUrl($url);
+        $url = self::cut($url, self::SHARE_ADDRESS_BYTES);
+        $short = self::cut($this->sharing->shortUrl($url), self::SHARE_ADDRESS_BYTES);
 
         $targets = [];
-        if ($type === '' || $this->sharing->editUrlFor($type) === null) {
+        if ($page->request()->isMethod('HEAD')) {
+            // A HEAD asks only where the share goes: it is not made to fetch another server's page
+            $shareType = $type !== '' && $this->sharing->editUrlFor($type) !== null ? $type : 'note';
+        } elseif ($type === '' || $this->sharing->editUrlFor($type) === null) {
             // The shared page is fetched, which waits for another server: the member's other requests are not held up meanwhile
             $this->editing->releaseSession();
             $shareType = $this->sharing->postTypeOf($url);
-            $targets = $this->sharing->replyTargetsOf($url);
+            $targets = self::sharedTargets($this->sharing->replyTargetsOf($url));
         } else {
             $shareType = $type;
         }
@@ -263,21 +275,53 @@ final class ContentPages
             $query['body'] = $title . ' ' . $short;
         } else {
             $query['url'] = $url;
-            $query['short-url'] = $short;
             if ($targets !== []) {
                 $query['syndicatedto'] = $targets;
             }
             $names = $this->namesToAnswer($url, $targets, $title);
             if ($names !== []) {
-                $query['body'] = implode(' ', $names) . ' ';
+                $query['body'] = self::cut(implode(' ', $names) . ' ', self::SHARE_BODY_BYTES);
             }
         }
+        if (isset($query['body']) && $shareType === 'note') {
+            $query['body'] = self::cut($query['body'], self::SHARE_BODY_BYTES);
+        }
         if ($page->text('share_url') !== '') {
-            $query['share_url'] = $page->text('share_url');
+            $query['share_url'] = self::cut($page->text('share_url'), self::SHARE_ADDRESS_BYTES);
         }
         $query += ['hidenav' => $hideNav ? 1 : '', 'sharing' => 1, 'share_type' => $shareType];
 
         return $this->renderer->redirect($page, $form . (str_contains($form, '?') ? '&' : '?') . http_build_query($query));
+    }
+
+    /**
+     * The addresses another page says it was also published at, for the form to carry: only http and https ones, at most `SHARE_TARGETS`, each at most
+     * `SHARE_TARGET_BYTES` (the page is another server's: it can list any number of any length, and they go into the redirect's address).
+     *
+     * @param list<string> $targets
+     * @return list<string>
+     */
+    private static function sharedTargets(array $targets): array
+    {
+        $kept = [];
+        foreach ($targets as $target) {
+            if (count($kept) >= self::SHARE_TARGETS) {
+                break;
+            }
+            if (strlen($target) <= self::SHARE_TARGET_BYTES && UrlValidator::httpUrl($target) !== '') {
+                $kept[] = $target;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * At most `$bytes` bytes of the text, cut on a character boundary.
+     */
+    private static function cut(string $text, int $bytes): string
+    {
+        return strlen($text) <= $bytes ? $text : mb_strcut($text, 0, $bytes, 'UTF-8');
     }
 
     /**

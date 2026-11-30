@@ -214,8 +214,40 @@ final class ContentPagesTest extends TestCase
         $this->assertStringStartsWith('https://example.com/reply/edit?', (string) $response->headers->get('Location'));
         $query = $this->queryOf($response);
         $this->assertSame(['https://elsewhere.example/copy'], $query['syndicatedto']);
-        $this->assertSame(['https://example.org/post', 'https://example.org/post'], [$query['url'], $query['short-url']]);
+        $this->assertSame('https://example.org/post', $query['url']);
         $this->assertSame(['reply', ''], [$query['share_type'], $query['hidenav']]);
+    }
+
+    // Catches: a hostile page that lists hundreds of syndication links (or a bookmarklet that sends a huge title) making the redirect's address so long that a proxy answers 502
+    public function testWhatAFetchedPageSaysIsBoundedInTheRedirect(): void
+    {
+        $this->sharing->type = 'reply';
+        $this->sharing->targets = [];
+        for ($i = 0; $i < 200; $i++) {
+            $this->sharing->targets[] = 'https://elsewhere.example/copy/' . $i . '/' . str_repeat('x', 400);
+        }
+        $this->sharing->targets[] = 'javascript:alert(1)';
+        $this->sharing->targets[] = 'https://elsewhere.example/' . str_repeat('y', 600);
+        $response = $this->shared(['share_url' => 'https://example.org/post', 'share_title' => str_repeat('é', 50_000)]);
+
+        $location = (string) $response->headers->get('Location');
+        $this->assertLessThan(8192, strlen($location));
+        $query = $this->queryOf($response);
+        $this->assertCount(10, $query['syndicatedto']);
+        foreach ($query['syndicatedto'] as $target) {
+            $this->assertStringStartsWith('https://', $target);
+            $this->assertLessThanOrEqual(500, strlen($target));
+        }
+    }
+
+    // Catches: a HEAD request to the share address making the site fetch the shared page (a way to make the site request another server for free)
+    public function testAHeadRequestIsNotMadeToFetchTheSharedPage(): void
+    {
+        $this->sharing->type = 'reply';
+        $response = $this->pages->share(new PageContext(Request::create('/share/', 'HEAD', ['share_url' => 'https://example.org/post']), new SitePage('Idno\Pages\Entity\Share')));
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame([], $this->sharing->probed);
     }
 
     // Catches: a share that names a registered kind of post fetching the page anyway (a request to another server for nothing), or an unregistered kind being trusted
