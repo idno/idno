@@ -3,29 +3,34 @@
 namespace IdnoPlugins\Bridgy\Pages {
 
     use Idno\Common\Page;
+    use IdnoPlugins\Bridgy\ConnectionState;
 
     class Enabled extends Page
     {
 
         function getContent()
         {
-            $user = \Idno\Core\Idno::site()->session()->currentUser();
-            // these will be set if this is a callback from bridgy
-            $service = $this->getInput('service');
+            $site = \Idno\Core\Idno::site();
+            $user = $site->session()->currentUser();
+            // These are set when this is the callback from Bridgy; the state ties it to the member's own account page (ConnectionState).
+            $service = $this->getTextInput('service');
+            $result  = $this->getTextInput('result');
 
-            if ($user && $service) {
-                // update the user's bridgy-connection status for this service
-                $user->bridgy[$service] = array(
-                    'status' => $this->getInput('result') == 'success' ? 'enabled' : 'disabled',
-                    'user' => $this->getInput('user'),
-                    'key' => $this->getInput('key'));
-                $user->save();
+            if ($user && $service !== '') {
+                if ($result === 'success') {
+                    $problem = ConnectionState::record($user, $service, $this->getTextInput('state'), 'enabled', $this->getTextInput('user'), $this->getTextInput('key'));
+                } else {
+                    // Bridgy reports the connection was not made: the status is off, and what was stored before stays.
+                    $problem = ConnectionState::record($user, $service, $this->getTextInput('state'), 'disabled', '', '');
+                }
+                if ($problem !== null) {
+                    $site->session()->addErrorMessage($problem);
+                }
             }
 
-            $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'account/bridgy/');
+            $this->forward($site->config()->getDisplayURL() . 'account/bridgy/');
         }
 
     }
 
 }
-

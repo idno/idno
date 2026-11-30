@@ -31,6 +31,10 @@ namespace IdnoPlugins\Bridgy\Pages {
             // The Bridgy keys are secrets: they go to the body's own draw, on a copy of the page's template, so they are never a variable of
             // the page (the JSON output of a page prints every variable of it).
             $keys = [];
+            // (the callback's one-use state is one too: it is what lets Bridgy's answer change the member's status)
+            foreach (self::$SERVICES as $service) {
+                $keys[$service . '_state'] = \IdnoPlugins\Bridgy\ConnectionState::issue($service);
+            }
             foreach (self::$SERVICES as $service) {
                 if (array_key_exists($service . '_key', $vars)) {
                     $keys[$service . '_key'] = $vars[$service . '_key'];

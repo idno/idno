@@ -33,7 +33,7 @@ final class NativeSession
 
         ini_set('session.use_only_cookies', true); // Only cookies for session
         ini_set('session.cookie_httponly', true); // Restrict cookies to HTTP only (help reduce XSS attack profile)
-        ini_set('session.cookie_samesite', 'Lax'); // Not sent with cross-site POSTs: the general defence for handlers that skip the form token
+        ini_set('session.cookie_samesite', 'Lax'); // Not sent with cross-site subrequests or POSTs, but it IS sent on a top-level GET navigation (a link or redirect from another site): a GET that changes state needs a token or a one-use state of its own
         ini_set('session.use_strict_mode', true); // Help mitigate session fixation
         ini_set('session.use_trans_sid', false); // Prevent transparent IDs
         if ($settings->secure) {

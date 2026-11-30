@@ -256,6 +256,8 @@ final class ContentPagesTest extends TestCase
         $response = $this->shared(['share_url' => 'https://example.org/' . str_repeat('/', 1_900)]);
 
         $this->assertNull($response->headers->get('Location'));
+        $this->assertSame(400, $response->getStatusCode(), 'a share that cannot be sent is refused, not answered as a page that worked');
+        $this->assertTrue($this->drawer->templates[0][1]['too_long'], 'the page says why, and not that no kind of post was found');
     }
 
     // Catches: a HEAD request to the share address making the site fetch the shared page (a way to make the site request another server for free)
@@ -318,6 +320,7 @@ final class ContentPagesTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('entity/share', $this->drawer->templates[0][0]);
+        $this->assertFalse($this->drawer->templates[0][1]['too_long']);
     }
 
     private function context(string $method = 'GET', array $headers = [], array $fields = []): PageContext

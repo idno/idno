@@ -1,5 +1,5 @@
 {% if not content_type %}
         <p>
-        {{ t("This content can't be shared right now.") }}
+        {% if too_long %}{{ t("That address is too long to share.") }}{% else %}{{ t("This content can't be shared right now.") }}{% endif %}
         </p>
     {% endif %}

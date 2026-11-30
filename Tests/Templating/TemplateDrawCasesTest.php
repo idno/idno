@@ -1361,9 +1361,9 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         }
 
         foreach ([
-            'not connected' => ['twitter_enabled' => false],
-            'connected' => ['twitter_enabled' => true, 'twitter_user' => 'ada', 'twitter_key' => 'key-123'],
-            'connected, hostile key' => ['twitter_enabled' => true, 'twitter_key' => $hostile],
+            'not connected' => ['twitter_enabled' => false, 'twitter_state' => 'state-123'],
+            'connected' => ['twitter_enabled' => true, 'twitter_user' => 'ada', 'twitter_key' => 'key-123', 'twitter_state' => 'state-123'],
+            'connected, hostile key' => ['twitter_enabled' => true, 'twitter_key' => $hostile, 'twitter_state' => 'state-123'],
         ] as $label => $vars) {
             $out['bridgy, ' . $label] = $draw('bridgy/account', $vars);
         }

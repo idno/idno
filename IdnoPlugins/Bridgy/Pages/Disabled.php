@@ -3,30 +3,28 @@
 namespace IdnoPlugins\Bridgy\Pages {
 
     use Idno\Common\Page;
+    use IdnoPlugins\Bridgy\ConnectionState;
 
     class Disabled extends Page
     {
 
         function getContent()
         {
-            $user = \Idno\Core\Idno::site()->session()->currentUser();
-            // these will be set if this is a callback from bridgy
-            $service = $this->getInput('service');
-            $bresult = $this->getInput('result');
+            $site = \Idno\Core\Idno::site();
+            $user = $site->session()->currentUser();
+            // These are set when this is the callback from Bridgy; the state ties it to the member's own account page (ConnectionState).
+            $service = $this->getTextInput('service');
 
-            if ($user && $service && $bresult == 'success') {
-                // update the user's bridgy-connection status for this service
-                $user->bridgy[$service] = array(
-                    'status' =>  'disabled',
-                    'user' => $this->getInput('user'),
-                    'key' => $this->getInput('key'));
-                $user->save();
+            if ($user && $service !== '' && $this->getTextInput('result') === 'success') {
+                $problem = ConnectionState::record($user, $service, $this->getTextInput('state'), 'disabled', $this->getTextInput('user'), $this->getTextInput('key'));
+                if ($problem !== null) {
+                    $site->session()->addErrorMessage($problem);
+                }
             }
 
-            $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'account/bridgy/');
+            $this->forward($site->config()->getDisplayURL() . 'account/bridgy/');
         }
 
     }
 
 }
-

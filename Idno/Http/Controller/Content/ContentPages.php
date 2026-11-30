@@ -268,11 +268,11 @@ final class ContentPages
         $hideNav = $page->text('via') === 'ff_social';
 
         $form = $this->sharing->editUrlFor($shareType);
-        $refused = fn (): Response => $this->renderer->page($page, [
+        $refused = fn (bool $tooLong = false): Response => $this->renderer->page($page, [
             'title' => $this->translation->translate('Share'),
-            'body' => $this->renderer->template('entity/share', ['share_type' => $shareType, 'content_type' => null, 'sharing' => true]),
+            'body' => $this->renderer->template('entity/share', ['share_type' => $shareType, 'content_type' => null, 'sharing' => true, 'too_long' => $tooLong]),
             'hidenav' => $hideNav,
-        ]);
+        ], $tooLong ? 400 : 200);
         if ($form === null) {
             return $refused();
         }
@@ -309,7 +309,7 @@ final class ContentPages
             } elseif ($targets !== []) {
                 array_pop($targets);
             } else {
-                return $refused();
+                return $refused(true);
             }
             $location = $build($words, $targets);
         }

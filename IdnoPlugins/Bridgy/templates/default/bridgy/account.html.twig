@@ -15,7 +15,7 @@
         <form action="https://www.brid.gy/delete/start" method="post" style="margin-top:1rem;">
             <input type="hidden" name="feature" value="listen">
             <input type="hidden" name="key" value="{{ twitter_key }}">
-            <input type="hidden" name="callback" value="{{ site_url() ~ 'account/bridgy/disabled/?service=twitter' }}">
+            <input type="hidden" name="callback" value="{{ site_url() ~ 'account/bridgy/disabled/?service=twitter&state=' ~ twitter_state }}">
             <button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);">
                 {{ t('Disconnect Twitter + Bridgy') }}
             </button>
@@ -25,7 +25,7 @@
         <p>{{ t('To get started, activate Bridgy for the social network.') }}</p>
         <form action="https://www.brid.gy/twitter/start" method="post" style="margin-top:1rem;">
             <input type="hidden" name="feature" value="listen">
-            <input type="hidden" name="callback" value="{{ site_url() ~ 'account/bridgy/enabled/?service=twitter' }}">
+            <input type="hidden" name="callback" value="{{ site_url() ~ 'account/bridgy/enabled/?service=twitter&state=' ~ twitter_state }}">
             <input type="hidden" name="user_url" value="{{ site_url() }}">
             <button type="submit" class="idno-btn idno-btn-primary">
                 {{ t('Activate Twitter + Bridgy') }}
