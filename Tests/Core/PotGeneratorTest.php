@@ -69,6 +69,17 @@ class PotGeneratorTest extends TestCase
         $this->assertSame([], $this->generator->getStrings());
     }
 
+    // The controllers write their messages through `$this->translation->translate('...')`: a catalogue that left them out would start translators without them
+    public function testAStringGivenToTheTranslationServiceIsExtracted()
+    {
+        $code = "<?php class Pages {\n    public function title(): string {\n        return \$this->translation->translate('Account settings');\n    }\n    public function other(string \$name): string {\n        return \$this->translation->translate(\$name) . \$this->translation->translate('Save', ['x']);\n    }\n}";
+        $this->generator->extractFromSource($code, 'Pages.php');
+        $strings = $this->generator->getStrings();
+
+        $this->assertSame(['Account settings', 'Save'], array_keys($strings), 'a variable is not a string to translate');
+        $this->assertSame(3, $strings['Account settings'][0]['line']);
+    }
+
     public function testExtractBasicSingleQuotedString()
     {
         $code = '<?php $language->_(\'Hello World\'); ?>';
@@ -207,7 +218,7 @@ class PotGeneratorTest extends TestCase
 
     public function testDoesNotExtractWrongMethodName()
     {
-        $code = '<?php $obj->translate(\'Not extracted\'); ?>';
+        $code = '<?php $obj->gettext(\'Not extracted\'); ?>';
         $this->generator->extractFromSource($code, 'test.php');
         $strings = $this->generator->getStrings();
 

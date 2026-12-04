@@ -7,7 +7,7 @@ namespace Idno\Core;
  * gettext .pot (Portable Object Template) files.
  *
  * Uses PHP's built-in token_get_all() for reliable parsing, looking
- * for ->_() and ->esc_() method calls used by the Idno i18n system, for the
+ * for ->_(), ->esc_() and ->translate() method calls used by the Idno i18n system, for the
  * `$title` and `$category_title` of a class that extends a ContentType (the
  * base class translates them when it is asked for them, so no call names
  * them), and,
@@ -29,13 +29,13 @@ class PotGenerator
      * Method names to extract translations from.
      * @var string[]
      */
-    private array $methodNames = ['_', 'esc_'];
+    private array $methodNames = ['_', 'esc_', 'translate'];
 
     /**
      * Extract translatable strings from a single PHP file (or a Twig one, by its `.twig` extension).
      *
      * Tokenizes the file and scans for the pattern:
-     *   -> _( 'string' )  or  -> esc_( 'string' )
+     *   -> _( 'string' ), -> esc_( 'string' ) or -> translate( 'string' )
      *
      * @param string $filePath Absolute path to the PHP file
      * @param string $basePath Base path to compute relative file references
@@ -94,7 +94,7 @@ class PotGenerator
 
                 $nextToken = $tokens[$nextIdx];
 
-                // Check if it's a method name we're interested in (_ or esc_)
+                // Check if it's a method name we're interested in (_, esc_ or translate)
                 if (is_array($nextToken) && $nextToken[0] === T_STRING
                     && in_array($nextToken[1], $this->methodNames, true)) {
 
