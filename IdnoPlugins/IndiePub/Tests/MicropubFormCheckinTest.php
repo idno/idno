@@ -62,4 +62,26 @@ final class MicropubFormCheckinTest extends PrivateSiteTestCase
         $this->assertSame('invalid_request', $answer->json()['error'] ?? null);
         $this->assertSame([null, null, null], $this->stored(), 'no check-in was made');
     }
+
+    // A client may name the place by the address of its h-card in `location`: the check-in is published at its latitude and longitude, not refused
+    public function testAFormCheckinWhoseLocationIsAPlaceAddressUsesItsLatitudeAndLongitude(): void
+    {
+        $this->member();
+
+        $answer = $this->send(['h' => 'checkin', 'place_name' => 'The Cafe', 'location' => 'https://foursquare.com/v/the-cafe,4b5', 'latitude' => '48.8584', 'longitude' => '2.2945']);
+
+        $this->assertSame(201, $answer->status, $this->serverLog());
+        $this->assertSame(['48.8584', '2.2945', 'The Cafe'], array_map('strval', $this->stored()));
+    }
+
+    // The same place address with no position is a check-in at a named place and nowhere in particular
+    public function testAFormCheckinWhoseLocationIsAPlaceAddressAndHasNoPositionIsPublished(): void
+    {
+        $this->member();
+
+        $answer = $this->send(['h' => 'checkin', 'place_name' => 'The Cafe', 'location' => 'https://foursquare.com/v/the-cafe']);
+
+        $this->assertSame(201, $answer->status, $this->serverLog());
+        $this->assertSame('The Cafe', (string) $this->stored()[2]);
+    }
 }

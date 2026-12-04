@@ -291,7 +291,11 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                 $lat = null;
                 $long = null;
                 $location = $this->getInput('location');
-                if (is_string($location) && preg_match('~^\s*(?:geo:)?([^,;]+),([^,;]+)~i', $location, $position) === 1) {
+                if (is_string($location) && preg_match('~^\s*https?://~i', $location) === 1) {
+                    // The address of the place's h-card, not a position
+                    $lat = $this->getInput('latitude');
+                    $long = $this->getInput('longitude');
+                } elseif (is_string($location) && preg_match('~^\s*(?:geo:)?([^,;]+),([^,;]+)~i', $location, $position) === 1) {
                     $lat = trim($position[1]);
                     $long = trim($position[2]);
                 } elseif ($location !== null && $location !== '' && $location !== []) {
