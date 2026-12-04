@@ -249,8 +249,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * A reply address that is not http or https (a `javascript:` one) is kept nowhere, so no feed, page or other site is handed it in a link; a good
-     * address is fetched for the pages it says it was syndicated to.
+     * A reply address that is not http or https (a `javascript:` one) is kept nowhere, so no feed, page or other site is handed it in a link.
      *
      * @dataProvider replyingPostProvider
      */

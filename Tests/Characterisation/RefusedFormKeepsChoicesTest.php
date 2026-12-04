@@ -24,7 +24,8 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
     public static function refusedForms(): iterable
     {
         $canary = self::CANARY;
-        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto[]' => 'https://example.org/reply?x=1', 'tags' => $canary]];
+        // (an address with a quote in it that is still a web address: the one field of a refused status update that is drawn again)
+        yield 'status update' => ['status/edit/', ['body' => '', 'inreplyto[]' => "https://example.org/reply?x=1'a='1", 'tags' => $canary]];
         yield 'article' => ['entry/edit/', ['title' => $canary, 'subtitle' => $canary, 'body' => '', 'inreplyto[]' => 'https://example.org/reply?x=1', 'tags' => $canary]];
         yield 'photo' => ['photo/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
         yield 'audio or video' => ['media/edit/', ['title' => $canary, 'body' => $canary, 'tags' => $canary]];
@@ -53,7 +54,7 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
         }
         $this->assertSame($before, (string) $this->runInSite('return (string) count(\Idno\Common\Entity::get([], [], 500) ?: []);'), $path . ': a refusal makes no post');
         // (the RSVP's words are purified rich text, which drops the element: its typed event address is what comes back)
-        // (a status update refused for want of words has only its reply address, and an address with markup in it is not kept)
+        // (a status update refused for want of words has only its reply address)
         $needle = match ($path) {
             'rsvp/edit/' => 'https://example.org/event',
             'status/edit/' => 'https://example.org/reply?x=1',
