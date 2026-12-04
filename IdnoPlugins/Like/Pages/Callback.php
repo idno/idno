@@ -8,18 +8,26 @@ namespace IdnoPlugins\Like\Pages {
     class Callback extends Page
     {
 
+        /**
+         * A value from a request or from another site, for a log line: control characters replaced and at most 200 bytes.
+         */
+        private static function forLog($value): string
+        {
+            return substr((string) preg_replace('/[\x00-\x1F\x7F]/', '?', (string) $value), 0, 200);
+        }
+
         function getContent()
         {
 
             $this->gatekeeper();
             if ($url = $this->getInput('url')) {
 
-                \Idno\Core\Idno::site()->logging()->debug("Attempting to pull title from $url");
+                \Idno\Core\Idno::site()->logging()->debug('Attempting to pull title from ' . self::forLog($url));
 
                 $like = new Like();
                 $title = $like->getTitleFromURL($url);
 
-                \Idno\Core\Idno::site()->logging()->debug("Title has been pulled: $title");
+                \Idno\Core\Idno::site()->logging()->debug('Title has been pulled: ' . self::forLog($title));
 
                 if (strlen($title) > 128) {
                     $title = '';    // Don't return overlong titles
