@@ -619,7 +619,7 @@ final class IdnoTwigExtensionTest extends TestCase
         $this->assertSame('a+b%2Fc%7E', $this->render("{{ 'a b/c~'|form_urlencode }}"), 'urlencode(), a space is a plus');
         // The counter of ids, the token, the zones and the blocked addresses are the site's: the extension passes them on
         $this->assertSame('1 2', $this->render('{{ next_input_id() }} {{ next_input_id() }}', [], $helpers));
-        $this->assertSame('Up to 2 MB per file, 8 MB in all.|Up to 2 MB.|2097152', $this->render('{{ upload_limits(true).text }}|{{ upload_limits().text }}|{{ upload_limits().max_file }}', [], $helpers));
+        $this->assertSame('several|one|2097152', $this->render('{{ upload_limits(true).text }}|{{ upload_limits().text }}|{{ upload_limits().max_file }}', [], $helpers));
         $this->assertSame('token-/a?b=1-1773000000|token--', $this->render("{{ security_token('/a?b=1', 1773000000) }}|{{ security_token(null, null) }}", [], $helpers));
         $this->assertSame('UTC=(GMT) UTC,Europe/London=(GMT) Europe, London,', $this->render("{% for zone, label in timezone_options() %}{{ zone }}={{ label }},{% endfor %}", [], $helpers));
         $this->assertSame('3600 +01:00 null', $this->render("{% set info = timezone_info('Europe/London') %}{{ info.offset }} {{ info.gmt }} {{ info.diff is null ? 'null' : info.diff }}", [], $helpers));

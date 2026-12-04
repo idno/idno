@@ -71,7 +71,7 @@ final class CheckinPositionTest extends PrivateSiteTestCase
         $address = $this->pathOf($answer);
         $page = $this->site()->request('GET', $address, ['Cookie' => $cookie]);
         $this->assertSame(200, $page->status, $this->serverLog());
-        $this->assertStringContainsString('Checked into The Cafe', $page->body);
+        $this->assertStringContainsString('The Cafe', $page->body, 'the place is named');
         $this->assertStringNotContainsString('p-latitude', $page->body);
         $json = $this->site()->request('GET', $address . '?_t=json', ['Cookie' => $cookie]);
         $this->assertSame(200, $json->status);

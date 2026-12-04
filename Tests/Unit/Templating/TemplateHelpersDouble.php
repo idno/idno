@@ -245,7 +245,7 @@ final class TemplateHelpersDouble implements TemplateHelpers
     {
         $this->note(__FUNCTION__);
 
-        return ['max_file' => 2097152, 'max_total' => 8388608, 'file_size' => '2 MB', 'total_size' => '8 MB', 'text' => $several ? 'Up to 2 MB per file, 8 MB in all.' : 'Up to 2 MB.', 'image_kinds' => ['JPEG', 'PNG'], 'image_accept' => 'image/jpeg,image/png'];
+        return ['max_file' => 2097152, 'max_total' => 8388608, 'file_size' => '2 MB', 'total_size' => '8 MB', 'text' => $several ? 'several' : 'one', 'image_kinds' => ['JPEG', 'PNG'], 'image_accept' => 'image/jpeg,image/png'];
     }
 
     public function nextInputId(): int
