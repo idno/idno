@@ -53,6 +53,12 @@
     padding-top: 0.5rem;
   }
 
+  .idno-file-choose {
+    width: 100%;
+    justify-content: center;
+    cursor: pointer;
+  }
+
   .idno-checkbox-group {
     display: flex;
     align-items: center;
