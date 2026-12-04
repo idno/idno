@@ -36,6 +36,7 @@ class Kernel extends BaseKernel
     private ?string $baseDir = null;
     private ?string $cacheDir = null;
     private bool $legacyBooted = false;
+    private bool $legacyBooting = false;
     private bool $stepRequest = false;
     private bool $installed = true;
 
@@ -79,6 +80,16 @@ class Kernel extends BaseKernel
     public function legacyBooted(): bool
     {
         return $this->legacyBooted;
+    }
+
+    /**
+     * Whether boot() is booting the legacy application right now: true while the legacy
+     * application builds its services, loads the plugins and runs the events of its own boot
+     * (`plugins/loaded`, `user/auth/request`, `upgrade`), before legacyBooted() is true.
+     */
+    public function legacyBooting(): bool
+    {
+        return $this->legacyBooting;
     }
 
     /**
@@ -161,7 +172,12 @@ class Kernel extends BaseKernel
                 return;
             }
         }
-        $bootstrap->boot();
+        $this->legacyBooting = true;
+        try {
+            $bootstrap->boot();
+        } finally {
+            $this->legacyBooting = false;
+        }
         $this->legacyBooted = true;
     }
 

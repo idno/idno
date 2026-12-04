@@ -66,6 +66,35 @@ final class PluginListenerGateTest extends PrivateSiteTestCase
             PHP];
     }
 
+    /**
+     * A listener of `user/auth/request`, which the legacy application triggers while it boots: it authenticates a request that names a member
+     * in the header `X-Fixture-User`, the way a plugin that signs people in with a token does.
+     */
+    private const HEADER_AUTH = <<<'PHP'
+        <?php
+
+        declare(strict_types=1);
+
+        namespace IdnoPlugins\FixtureListener\Service;
+
+        use Idno\Core\Event;
+        use Idno\Entities\User;
+        use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+        final class HeaderAuth
+        {
+            #[AsEventListener(event: 'user/auth/request')]
+            public function authenticate(Event $event): void
+            {
+                $handle = (string) ($_SERVER['HTTP_X_FIXTURE_USER'] ?? '');
+                $user = $handle === '' ? null : User::getByHandle($handle);
+                if ($user instanceof User) {
+                    $event->setResponse($user);
+                }
+            }
+        }
+        PHP;
+
     private function marks(): string
     {
         $file = $this->externalPluginPath() . '/IdnoPlugins/' . self::PLUGIN . '/marks';
@@ -98,5 +127,17 @@ final class PluginListenerGateTest extends PrivateSiteTestCase
         $this->saveSomething();
 
         $this->assertSame("saved cli\n", $this->marks());
+    }
+
+    /** Catches: an enabled plugin's listener of an event the site triggers while it starts (signing a request in) never being called. */
+    public function testAnEnabledPluginsListenerHearsTheEventsOfTheBoot(): void
+    {
+        $this->writePlugin(self::PLUGIN, ['Service/HeaderAuth.php' => self::HEADER_AUTH]);
+        $this->assertTrue($this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable(' . $this->literal(self::PLUGIN) . ');'));
+
+        $response = $this->site()->request('GET', '_test/whoami', ['X-Fixture-User' => 'owner']);
+
+        $this->assertSame(200, $response->status, $this->serverLog());
+        $this->assertSame('owner', $response->json()['handle']);
     }
 }

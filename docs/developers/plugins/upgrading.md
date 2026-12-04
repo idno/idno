@@ -473,7 +473,7 @@ A plugin can listen to Idno's events (`saved`, `updated`, `deleted`, `syndicate`
         }
     }
 
-Both kinds hear the same events, under the same names, and run in the order of their priorities (higher first; at the same priority, listeners declared with the attribute run before those added with `addListener()`). A listener declared with the attribute is called only while your plugin is enabled, and it gets the event in the queue's worker too, when an event that was queued runs. If its method does not exist, your plugin is left out as one that could not be loaded, with the reason on the plugins page.
+Both kinds hear the same events, under the same names, and run in the order of their priorities (higher first; at the same priority, listeners declared with the attribute run before those added with `addListener()`). A listener declared with the attribute is called only while your plugin is enabled, and it gets the event in the queue's worker too, when an event that was queued runs. It also hears the events Idno triggers while it starts, from `plugins/loaded` on, so it can sign a request in on `user/auth/request`. The same goes for a listener of one of Symfony's own events, such as `kernel.request`; in debug mode the profiler lists it as `PluginListener::__invoke`, the wrapper that checks your plugin is enabled. If its method does not exist, your plugin is left out as one that could not be loaded, with the reason on the plugins page.
 
 An event's `forward()` is gone: setting it used to send a `Location` header and end the request from inside the event. To send someone elsewhere, return a redirect from your controller (or from a `homepage/replace` listener, `$renderer->redirect()`).
 

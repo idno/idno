@@ -67,7 +67,7 @@ final class PluginListenerPass implements CompilerPassInterface
         }
         foreach (array_keys($container->findTaggedServiceIds(self::LISTENER)) as $id) {
             if (!isset($plugins[$id])) {
-                $this->renameListener($container->getDefinition($id));
+                $this->renameListener($container, $container->getDefinition($id));
             }
         }
 
@@ -102,14 +102,21 @@ final class PluginListenerPass implements CompilerPassInterface
     }
 
     /**
-     * A core listener tag of an earlier event name listens under the name of today (a method on both is kept once).
+     * A core listener tag of an earlier event name listens under the name of today (a method on both is kept once). A tag that names no
+     * method keeps the one Symfony would have called for the earlier name.
      */
-    private function renameListener(Definition $definition): void
+    private function renameListener(ContainerBuilder $container, Definition $definition): void
     {
         $tags = $definition->getTag(self::LISTENER);
         $renamed = false;
         foreach ($tags as $key => $attributes) {
             if (isset($attributes['event']) && is_string($attributes['event']) && isset(RenamedEvents::NAMES[$attributes['event']])) {
+                if (!isset($attributes['method'])) {
+                    $reflection = $container->getReflectionClass((string) $definition->getClass(), false);
+                    if ($reflection !== null) {
+                        $tags[$key]['method'] = self::methodFor($reflection, $attributes['event']);
+                    }
+                }
                 $tags[$key]['event'] = RenamedEvents::NAMES[$attributes['event']];
                 $renamed = true;
             }

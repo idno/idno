@@ -14,7 +14,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 
 /**
  * Whether a plugin is on, from the legacy application: false while this kernel has not booted it (the installer, the upgrade, a closed schema gate),
- * false for a plugin whose code did not load (`BrokenPlugins`), else whether the legacy loader loaded it (`Plugins::get()`: the list
+ * false while it is booting and has not yet loaded the plugins (the answer is real from `plugins/loaded` on, so a plugin hears that event,
+ * `user/auth/request` and `upgrade`), false for a plugin whose code did not load (`BrokenPlugins`), else whether the legacy loader loaded it (`Plugins::get()`: the list
  * `Plugins::init()` filled from `plugins`, `alwaysplugins` and `prerequisiteplugins`, less `antiplugins`), never the configuration's lists.
  *
  * The first time it is asked after the container was built (once per compiled container, whichever process asks first), it writes one warning line
@@ -41,7 +42,13 @@ final class LegacyPluginGate implements PluginGate
 
     public function isEnabled(string $plugin): bool
     {
-        if (!$this->kernel->legacyBooted()) {
+        if (!$this->kernel->legacyBooted() && !$this->kernel->legacyBooting()) {
+            return false;
+        }
+        // While the legacy application boots, the list of loaded plugins is known once Plugins::init() has built them (just before
+        // `plugins/loaded`); before that the answer is no.
+        $plugins = Idno::site()?->plugins();
+        if ($plugins === null) {
             return false;
         }
         $this->warnOnce();
@@ -49,7 +56,7 @@ final class LegacyPluginGate implements PluginGate
             return false;
         }
 
-        return Idno::site()->plugins()->get($plugin) !== false;
+        return $plugins->get($plugin) !== false;
     }
 
     /**

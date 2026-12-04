@@ -49,8 +49,10 @@ A plugin listens to events in two ways, both on the kernel's one dispatcher unde
 `#[AsEventListener(event: 'saved', priority: N)]` (or a subscriber) on a service of its own, which receives the `Idno\Core\Event` and
 is called only while the plugin is on (`Idno\Kernel\PluginListener`; a plugin that is disabled, broken, or not yet runnable because the
 site is being installed or upgraded hears nothing). Both run by priority, higher first; at one priority container listeners run before
-the ones `addListener()` added. A queued event is replayed by the worker under its name and reaches both kinds. A listener whose method
-does not exist leaves the plugin out as broken. See "One event path" and "A plugin's listeners" (docs/agents/kernel-and-services.md).
+the ones `addListener()` added. Such a listener hears the events of the site's start too, from `plugins/loaded` on (`user/auth/request`,
+`upgrade`). A listener of a kernel event (`kernel.request`, ...) is wrapped the same way, and in debug mode the profiler's event tracer
+shows it as `PluginListener::__invoke`. A queued event is replayed by the worker under its name and reaches both kinds. A listener whose
+method does not exist leaves the plugin out as broken. See "One event path" and "A plugin's listeners" (docs/agents/kernel-and-services.md).
 
 ## Feature Plugins
 

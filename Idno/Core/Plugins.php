@@ -77,6 +77,8 @@ namespace Idno\Core {
                 }
             }
 
+            // The site knows its plugins from here on, so a listener of `plugins/loaded` (a plugin's container listener among them) can ask.
+            \Idno\Core\Idno::site()->setPlugins($this);
             \Idno\Core\Idno::site()->events()->triggerEvent('plugins/loaded');
         }
 

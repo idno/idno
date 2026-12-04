@@ -355,6 +355,16 @@ namespace Idno\Core {
         }
 
         /**
+         * Called by the plugin handler once it has loaded the plugins, before `plugins/loaded`
+         *
+         * @param \Idno\Core\Plugins $plugins
+         */
+        function setPlugins(Plugins $plugins): void
+        {
+            $this->plugins = $plugins;
+        }
+
+        /**
          * Return the theme handler associated with this site
          *
          * @return \Idno\Core\Themes

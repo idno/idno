@@ -47,7 +47,7 @@ namespace Idno\Core {
          * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface|null $dispatcher the dispatcher to dispatch on. The site's
          *        (`LegacyServiceFactory::events()`) is the kernel's own, undecorated, so that the container's listeners
          *        (`#[AsEventListener]`) hear the legacy events with the listeners added here, in one order; without one
-         *        (tests, the installer), a dispatcher of its own.
+         *        (tests), a dispatcher of its own.
          */
         public function __construct(?\Symfony\Component\EventDispatcher\EventDispatcherInterface $dispatcher = null)
         {

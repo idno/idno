@@ -486,10 +486,12 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   then plugins' in the order of the plugins' names), then the legacy ones in the order `addListener()` was called. Legacy events
   never go through the tracer: tracing them kept tens of megabytes and made each event many times slower (debug mode is how the
   tests and many development sites run); the kernel's own events still go through it. `Idno\Core\EventDispatcher` constructed
-  without an argument (tests, the installer) has a dispatcher of its own, as before. `addListener()`'s check that keeps a listener
+  without an argument (tests) has a dispatcher of its own, as before. `addListener()`'s check that keeps a listener
   added under both names of a renamed event once compares with the listeners it added itself, never `getListeners()`, which on the
   shared object would build every container listener of the event. Because the legacy events share the object with the kernel's,
-  no legacy event may have the name of an event a Symfony component dispatches: `Tests/Kernel/LegacyEventNamesTest` is the guard.
+  no legacy event may have the name of an event a Symfony component dispatches: `Tests/Unit/Kernel/LegacyEventNamesTest` is the guard
+  (it reads the names, string literals and class constants, given to `triggerEvent()` and `addListener()` in the working copy's
+  `Idno/`, `IdnoPlugins/`, `ConsolePlugins/`, `Themes/` and `templates/`, untracked plugins included).
   `Event::forward()` and the redirect it made in `triggerEvent()` are gone. Pinned by `Tests/Kernel/EventBridgeTest` (the order,
   the response, a renamed event, the tracer) and `Tests/Core/WebSubCompatibilityTest`.
 - **Renamed events.** `Idno\Kernel\RenamedEvents::NAMES` (earlier name => name now; `EventDispatcher::RENAMED` is the same list)
@@ -822,9 +824,17 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     lazy: the plugin's service is built only when called) and the gate (`Idno\Kernel\PluginGate`, its alias resolved: Symfony has
     resolved references to aliases already). `__invoke(object $event, string $name, EventDispatcherInterface $dispatcher)` calls
     through only while `PluginGate::isEnabled()` says the plugin is on, so a plugin that is off, broken, or cannot run yet (the
-    installer, the upgrade, a closed schema gate: the gate says no while legacy has not booted) hears nothing, on a legacy event or a
-    kernel one. Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Queue/QueuedPluginEventTest`
-    and `Tests/Kernel/BrokenPluginTest`.
+    installer, the upgrade, a closed schema gate: the gate says no while legacy neither boots nor has booted) hears nothing, on a
+    legacy event or a kernel one. A plugin's listener of a kernel event is wrapped the same way, so in debug mode the profiler's
+    event tracer shows it as `PluginListener::__invoke`. While the kernel boots the legacy application (`Kernel::legacyBooting()`,
+    set around `LegacyBootstrap::boot()`), `LegacyPluginGate` answers for real from the moment the legacy loader has built the
+    plugins: `Plugins::init()` hands itself to the site (`Idno::setPlugins()`) just before it triggers `plugins/loaded`. So a plugin
+    hears `plugins/loaded`, `user/auth/request` (a plugin that signs a request in) and `upgrade`; before that point the answer is no
+    (no event a plugin could hear is triggered there). A kernel built after another one in the same process (the tests do this; the
+    site's entry points build one, and `cache:clear` reboots that one) does not boot the legacy application again: the legacy events
+    keep the first kernel's dispatcher and gate, so the plugins' container listeners go quiet if that first kernel is shut down.
+    Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Unit/Kernel/PluginListenerPassTest`,
+    `Tests/Queue/QueuedPluginEventTest` and `Tests/Kernel/BrokenPluginTest`.
   - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`; a public service, as
     the legacy loader `Idno\Core\Plugins::init()` fetches it to load none of them, and loads every plugin as before where the container is
     not set or lacks it), which reads
