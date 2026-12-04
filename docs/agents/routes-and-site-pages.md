@@ -44,6 +44,34 @@ and `Tests/Upgrade/UpgradeEndToEndTest`. Do not add another.
   imported with a `FileExistenceResource`, skipped while it does not exist; `Idno/Http` is in
   `CodeFingerprint::SERVICE_DIRECTORIES`; a directory outside them is added to `config/routes.php` AND to
   `CodeFingerprint::SERVICE_DIRECTORIES` so the container and route cache are rebuilt when it changes).
+- A plugin ships controllers the same way, under its own `Http/` directory (`IdnoPlugins/<Name>/Http/`, or the same
+  directory of a plugin installed outside the checkout). They are site pages like core's: `#[Route]` plus `#[SitePage]`, served by
+  the same lifecycle, with the same rules. `Idno\Http\PluginRouteLoader` (a routing loader, imported last by `config/routes.php`) reads
+  each installed plugin's `Http/` directory (a plugin left out because its code does not load, `Idno\Kernel\BrokenPlugins`, has no
+  routes) and:
+  - names every route `plugin_<name>_<route name>` (the plugin's name in lower case), so a plugin route never replaces a core route of the same name;
+  - marks every route with the default `_idno_plugin` (the plugin's name), which is how the site knows whose route it is;
+  - lowers any priority above 0 to 0, and plugin routes are added after core's, so where a plugin route and a core route match the same
+    address and method, core's wins;
+  - leaves out a site page under `/account/` that does not say `accountPage: true`, and one under `/admin/` that says neither
+    `settingsPage` nor `accountPage`, with a warning in the log: those addresses hold credentials and settings, and the flags are what keep
+    them closed to signed API requests;
+  - imports each plugin's directory on its own: a plugin whose routes cannot be read (an attribute that names a missing class, say) is
+    skipped with a warning in the log when the routes are compiled, and the other plugins' routes load as usual. That plugin then has no
+    routes, so its addresses answer as addresses nobody registered.
+- A plugin's routes are compiled whether the plugin is enabled or not (the route cache does not change when an administrator enables a
+  plugin). `Idno\Http\PluginRouteGate` (`kernel.request`, priority 31, just after `RouterListener` at 32) asks `Idno\Kernel\PluginGate`
+  whether the plugin that owns the matched route is on (enabled, and not left out as broken; `Idno\Legacy\LegacyPluginGate` answers from the
+  legacy plugin list). When it is not, the request is handed to the legacy catch-all exactly as `LegacyRouteOverride` hands one back, so the
+  address answers as one nobody registered: the same 404 page, status and headers. While the schema gate is closed no plugin code runs:
+  `UpgradeGateListener` (priority 300) answers before routing. `Tests/Kernel/PluginGateTest` and `Tests/Kernel/PluginRoutesTest` pin this.
+- When a plugin's controller serves an address the legacy route table also has (a core page's pattern, or a pattern a broader one would
+  match first), the plugin reserves it in its `Main::registerPages()` with
+  `\Idno\Core\Idno::site()->routes()->reserveForController('<pattern>')`: an existing key is replaced in place by the
+  `ControllerRoute` placeholder, and a new one goes in front of every other key, so `LegacyRouteOverride` lets the controller serve it.
+  Reserving changes only the legacy table: it cannot take an address from a core Symfony route (core's route matches first, as above),
+  and it is a no-op for an address core already serves from a controller (its key is already the placeholder). Plugin code is trusted
+  code; `hijackRoute()` could always take any address of the legacy table. `Tests/Kernel/ReserveForControllerTest` pins it.
 - A page whose address the site decides at RUN TIME (content types and plugins register their own permalink patterns for the same page at boot) cannot be a `#[Route]`, which is compiled: its action
   carries `#[Idno\Http\Page\RoutedByLegacyTable(route: 'idno_<name>')]` and its `#[SitePage]`, and the legacy class that served it names the action in a public constant `ACTION = [Controller::class, 'method']`
   (its kept shell, or a placeholder of its own under `Idno\Legacy\Placeholder\` where the class was deleted); see "Legacy pages and routes". A NEW page, whose address the site does not decide at run time,
@@ -216,7 +244,7 @@ also records the content type of each pattern (see docs/agents/pages/content-edi
 under the keys of the class it replaces, and a kept shell under the keys it held. `SitePageClaimsTest` holds each class that names a routed action to an explicit map (`ROUTED_KEYS`: the core snapshot keys it must hold, the
 handler at each asserted); a class registered under no key, one that lost a key, one that names an action and is not in the map, and a registration under a key that is neither core's nor listed in `KNOWN_PLUGIN_KEYS` (with a reason: the bundled
 plugins register `Idno\Pages\Entity\View` under `/entry/`, `/event/`, `/rsvp/` and `/bookmark/`) all fail; the lists are pinned against the booted table, and the real-table path runs with the fixtures' namers registered in it.
-`Idno\Legacy\LegacyRoutedPages` (`kernel.request`, priority 30; it takes the kernel and the dispatcher as a service closure and acts only when the legacy application booted, for a main request whose `_route` is `idno_legacy`) asks
+`Idno\Legacy\LegacyRoutedPages` (`kernel.request`, priority 29; it takes the kernel and the dispatcher as a service closure and acts only when the legacy application booted, for a main request whose `_route` is `idno_legacy`) asks
 `PageHandler::choiceFor($table, $request)` (`routedFor()` for `toroPath()` and the REAL method, kept on the request as `_idno_legacy_choice`, with what it was asked in `_idno_legacy_subject`; `claimsOf()` reads the same answer for the path
 the router is given, so `LegacyRouteOverride` and this listener share the one lookup of a handed-back request). It routes the request only when the class chosen declares `ACTION` ITSELF (a subclass of a shell inherits the constant and is a plugin's
 page, served through the shell), is no deprecated shell but with its own class as `SHELL`, names an action marked `#[RoutedByLegacyTable]` whose `#[SitePage]` allows both the real method and the method an override header names;
@@ -275,7 +303,7 @@ page class `name` is kept and core still registers it for the path) and the lega
   first and one registered after loses (core registers `Idno::registerPages()`' pages before the plugins are built, at its end: `Idno.php` "These must be loaded last"; the routes of
   `Webfinger`, `Account`, `Admin`, `Webmention` and `WebSub` are registered after the plugins', so there a plugin's broader pattern, and a plugin's `hijackRoute()` core's
   later `addRoute()` of the same key overwrites, behave as before); a registration core makes later overwrites an earlier one under the same key.
-  `Idno\Legacy\LegacyRouteOverride` (`kernel.request`, priority 31, just after `RouterListener` at 32) therefore asks ONE question of the legacy router's own lookup over the whole table
+  `Idno\Legacy\LegacyRouteOverride` (`kernel.request`, priority 30, after `RouterListener` at 32 and `PluginRouteGate` at 31) therefore asks ONE question of the legacy router's own lookup over the whole table
   (`PageHandler::claimsOf()` over `handlerFor()`: the exact key first, then the patterns in order, Toro's algorithm, pinned against Toro by `Tests/Unit/Markdown/RouteLookupTest`): which
   page would you choose for this path? When it is a placeholder, or the controller's own kept shell (the `#[SitePage]` `name` when it says `shell`), core's place is held and the controller
   serves; when it is anything else (a handler that is no class name too), a plugin took the path and the request is handed to the legacy controller: `_controller` becomes

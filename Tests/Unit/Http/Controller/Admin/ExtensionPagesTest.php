@@ -8,7 +8,11 @@ use Idno\Http\Controller\Admin\ExtensionPages;
 use Idno\Http\Controller\Admin\Extensions;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
+use Idno\Kernel\BrokenPlugins;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\DependencyInjection\ParameterBag\ContainerBag;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
@@ -40,7 +44,7 @@ final class ExtensionPagesTest extends TestCase
             {
                 return $text;
             }
-        }, $this->messages, new FixedAddresses());
+        }, $this->messages, new FixedAddresses(), new BrokenPlugins(new ContainerBag(new Container(new ParameterBag(['idno.broken_plugins' => []])))));
     }
 
     /** @param array<string, mixed> $fields */

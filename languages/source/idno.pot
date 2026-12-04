@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"POT-Creation-Date: 2026-12-04 20:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -471,7 +471,7 @@ msgstr ""
 msgid "Diagnostics"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:49
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:55
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
 #: ./templates/classic/admin/plugins/plugin.tpl.php:119
@@ -480,27 +480,31 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:119
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:136
 msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:122
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:139
 msgid "The plugin was disabled."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:127
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:144
 msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:131
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:147
+msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:151
 msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:134
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
 msgid "The plugin was enabled."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:171
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:191
 #: ./templates/classic/admin/menu.tpl.php:4
 #: ./templates/classic/admin/themes.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:10
@@ -508,7 +512,7 @@ msgstr ""
 msgid "Themes"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:213
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:233
 #: ./templates/default/admin/themes.html.twig:9
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr ""
@@ -1560,6 +1564,11 @@ msgstr ""
 msgid "Plugins allow you to add features to your site. These include new kinds of content, options to syndicate content to different sites, and features to change the way Idno behaves. To enable or disable a plugin, just click its enable or disable button."
 msgstr ""
 
+#: ./templates/classic/admin/plugins.tpl.php:19
+#: ./templates/default/admin/plugins.html.twig:11
+msgid "This plugin could not be loaded: %s"
+msgstr ""
+
 #: ./templates/classic/admin/plugins/plugin.tpl.php:36
 msgid "Enabled"
 msgstr ""
@@ -1585,13 +1594,13 @@ msgid "Extensions"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:149
-#: ./templates/default/admin/plugins/plugin.html.twig:38
+#: ./templates/default/admin/plugins/plugin.html.twig:41
 msgid "Disable"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:162
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:46
+#: ./templates/default/admin/plugins/plugin.html.twig:49
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
 msgstr ""
@@ -1611,7 +1620,7 @@ msgid "(Selected)"
 msgstr ""
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:15
+#: ./templates/default/admin/plugins/plugin.html.twig:16
 #: ./templates/default/admin/themes/theme.html.twig:25
 msgid "by"
 msgstr ""
@@ -2622,11 +2631,16 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: ./templates/default/admin/plugins/plugin.html.twig:31
+#: ./templates/default/admin/plugins.html.twig:14
+#: ./templates/default/admin/plugins/plugin.html.twig:34
+msgid "Could not be loaded"
+msgstr ""
+
+#: ./templates/default/admin/plugins/plugin.html.twig:32
 msgid "Turned off"
 msgstr ""
 
-#: ./templates/default/admin/plugins/plugin.html.twig:51
+#: ./templates/default/admin/plugins/plugin.html.twig:54
 msgid "Always on"
 msgstr ""
 

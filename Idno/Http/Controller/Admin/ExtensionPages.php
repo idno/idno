@@ -8,6 +8,7 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
+use Idno\Kernel\BrokenPlugins;
 use Idno\Templating\TemplateTranslation;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
  * What a save may name is checked here before anything is stored: to enable a plugin or choose a theme the name is letters and digits only and must be a directory
  * the site has (`Extensions::pluginExists()`, `themeExists()`: found in the directory's own listing, never by building a path from the name); to disable a plugin
  * it must be exactly an entry of the stored list (`Extensions::pluginIsStored()`), so a name stored in other letters or of a plugin whose directory is gone can be taken
- * off. Anything else is a request that changes nothing: a name that is not text is no name. Enabling a plugin stores it, and its code runs from the next request; the indexes
+ * off. Anything else is a request that changes nothing: a name that is not text is no name. A plugin whose code could not be loaded (`BrokenPlugins`) is listed with the
+ * reason and cannot be enabled. Enabling a plugin stores it, and its code runs from the next request; the indexes
  * it declares are created now, and a failure to create them is shown and never stops the plugin from being enabled. The stored settings are one
  * document, written whole by a save: a save made while another changed them can write the older version back.
  *
@@ -36,11 +38,15 @@ final class ExtensionPages
         private readonly TemplateTranslation $translation,
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
+        private readonly BrokenPlugins $brokenPlugins,
     )
     {
     }
 
-    /** The plugins: each with its description and a button that enables or disables it (a plugin the configuration keeps on has none). */
+    /**
+     * The plugins: each with its description and a button that enables or disables it (a plugin the configuration keeps on has none), and the plugins
+     * that could not be loaded, each with the reason (no button enables one).
+     */
     public function plugins(PageContext $page): Response
     {
         $stored = $this->extensions->storedPlugins();
@@ -53,8 +59,19 @@ final class ExtensionPages
                 'plugins_visible' => $this->visiblePlugins($stored),
                 'plugins_always_on' => $this->pluginsWhere($stored, $this->extensions->pluginIsAlwaysOn(...)),
                 'plugins_barred' => $this->pluginsWhere($stored, $this->extensions->pluginIsBarred(...)),
+                'plugins_broken' => $this->brokenPlugins(),
             ]),
         ]);
+    }
+
+    /**
+     * The plugins that could not be loaded and that the site does not hide: name => the reason, written for the administrator.
+     *
+     * @return array<string, string>
+     */
+    private function brokenPlugins(): array
+    {
+        return array_filter($this->brokenPlugins->all(), fn (string $name): bool => !$this->extensions->pluginIsHidden($name), ARRAY_FILTER_USE_KEY);
     }
 
     /**
@@ -125,6 +142,9 @@ final class ExtensionPages
             if ($action === 'install' && preg_match(self::NAME, $name) === 1 && $this->extensions->pluginExists($name)) {
                 if ($this->extensions->pluginIsBarred($name)) {
                     return $this->refused($action, $this->translation->translate("This plugin is turned off in the server's configuration, so it cannot be enabled here."));
+                }
+                if ($this->brokenPlugins->has($name)) {
+                    return $this->refused($action, $this->translation->translate('This plugin could not be loaded, so it cannot be enabled. The plugins page says why.'));
                 }
                 if ($this->extensions->enablePlugin($name)) {
                     if (!$this->extensions->reconcilePluginIndexes($name)) {

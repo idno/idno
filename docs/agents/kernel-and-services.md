@@ -784,6 +784,13 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
     by `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Unit/Kernel/PluginIsolationPassTest`, `Tests/Kernel/BrokenPluginTest` and
     `Tests/Kernel/PluginServicesTest`.
+  - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`), which reads
+    the parameter from the compiled container when first asked. It does not take `%idno.broken_plugins%` as an argument: Symfony
+    resolves a parameter placeholder in an argument before the isolation pass has written the final list, so such an argument holds
+    the list as it was before the pass. `Idno\Legacy\LegacyPluginGate` (the `Idno\Kernel\PluginGate` that says whether a plugin is on)
+    logs one warning line per broken plugin, with its reason, the first time it is asked after the container is built (once per cache
+    directory: it creates `<kernel cache dir>/broken-plugins-logged`). A plugin's routes are read by `Idno\Http\PluginRouteLoader`, which
+    skips a broken plugin; see "Adding a route" (docs/agents/routes-and-site-pages.md).
   - **Testing a site with plugins of its own.** A `PrivateSiteTestCase` that uses `Tests\Support\ExternalPlugins` passes
     `externalPluginPath()` as `IDNO_EXTERNAL_PLUGIN_PATH` in `siteEnvironment()`, writes plugins with `writePlugin()`, reads the
     site's container parameters with `siteParameter()` and calls `removeExternalPlugins()` in `tearDown()`: the site compiles a

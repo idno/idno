@@ -138,6 +138,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
     $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
+    // Whether a plugin is on, for its routes, listeners, commands and webmention targets: the legacy application's loaded plugins, less the broken ones.
+    $services->set(\Idno\Kernel\BrokenPlugins::class);
+    $services->set(\Idno\Legacy\LegacyPluginGate::class);
+    $services->alias(\Idno\Kernel\PluginGate::class, \Idno\Legacy\LegacyPluginGate::class);
+    // The routes of the plugins' controllers (config/routes.php imports them after core's); a plugin that is not on answers as the legacy router does.
+    $services->set(\Idno\Http\PluginRouteLoader::class)
+        ->tag('routing.loader');
+    $services->set(\Idno\Http\PluginRouteGate::class)
+        ->arg('$legacyController', \Idno\Legacy\LegacyController::class);
+
     // BootConfig is built at runtime from config files and the environment by a
     // factory, so none of its values are compiled into the cached container.
     $services->set(BootConfig::class)

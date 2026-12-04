@@ -16,6 +16,7 @@ use Idno\Http\Webmention\ReceivesWebmentions;
 use Idno\Http\Webmention\WebmentionTarget;
 use Idno\Http\Webmention\WebmentionTargets;
 use Idno\Kernel;
+use Idno\Kernel\PluginGate;
 use Idno\Legacy\LegacyDispatcher;
 use Idno\Legacy\LegacyWebmentionTargets;
 use Idno\Portability\SiteFacts;
@@ -397,6 +398,7 @@ final class WebmentionTargetsTest extends TestCase
             $this->createStub(SiteFacts::class),
             new ServiceLocator(['Idno\\Pages\\Homepage' => static fn (): HomePages => Idno::container()->get(HomePages::class)]),
             static fn (): LoggerInterface => new NullLogger(),
+            $this->createStub(PluginGate::class),
         );
 
         $this->assertNull($resolver->resolve('https://old.example/'));
@@ -622,6 +624,7 @@ final class WebmentionTargetsTest extends TestCase
                 'Idno\Pages\Entity\View' => static fn (): PermalinkPages => Idno::container()->get(PermalinkPages::class),
             ]),
             static fn (): LoggerInterface => $logger,
+            $this->createStub(PluginGate::class),
         );
     }
 
@@ -693,7 +696,7 @@ final class WebmentionTargetsTest extends TestCase
         $kernel->boot();
         $resolver = new LegacyWebmentionTargets($kernel->getContainer()->get('router'), static function (): never {
             throw new \LogicException('the legacy dispatcher is not built without the legacy application');
-        }, $kernel, new BootConfig(['url' => 'https://example.com/'], false), $this->createStub(SiteFacts::class), new ServiceLocator([]), static fn (): LoggerInterface => new NullLogger());
+        }, $kernel, new BootConfig(['url' => 'https://example.com/'], false), $this->createStub(SiteFacts::class), new ServiceLocator([]), static fn (): LoggerInterface => new NullLogger(), $this->createStub(PluginGate::class));
 
         $this->assertNull($resolver->resolve('https://example.com/'));
     }

@@ -3,6 +3,7 @@
 {% set isEnabled = shortname in plugins_loaded|keys %}
 {% set isAlwaysOn = shortname in (plugins_always_on ?? []) %}
 {% set isBarred = shortname in (plugins_barred ?? []) %}
+{% set isBroken = shortname in (plugins_broken ?? {})|keys %}
 <div class="idno-admin-card" id="plugin-{{ shortname|lower }}">
     <div class="idno-plugin-row">
         <div class="idno-plugin-info">
@@ -29,6 +30,8 @@
         <div class="idno-plugin-action">
             {% if isBarred %}
                 <span class="idno-plugin-always-on">{{ t('Turned off') }}</span>
+            {% elseif isBroken and not isEnabled %}
+                <span class="idno-plugin-always-on">{{ t('Could not be loaded') }}</span>
             {% elseif not isAlwaysOn %}
                 {% if isEnabled %}
                 <form action="{{ site_url() }}admin/plugins/" method="post">

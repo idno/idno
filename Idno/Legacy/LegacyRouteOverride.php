@@ -56,7 +56,8 @@ final class LegacyRouteOverride
     {
     }
 
-    #[AsEventListener(event: KernelEvents::REQUEST, priority: 31)]
+    // After RouterListener (32) and PluginRouteGate (31), which hands a disabled plugin's route to the catch-all; before LegacyRoutedPages (29)
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 30)]
     public function onRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest() || !$this->kernel->legacyBooted()) {

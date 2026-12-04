@@ -18,8 +18,10 @@ Idno/
                                MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
                                the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
                                code loads (PluginCodeCheck); Compiler/ (PluginIsolationPass: a plugin whose services cannot be
-                               wired is left out, its decorations undone with what PluginDecoratorsPass noted). None of these is a service (CodeFingerprint::NOT_SERVICES)
-  Http/                        FrontController (what index.php runs); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
+                               wired is left out, its decorations undone with what PluginDecoratorsPass noted). None of these is a service (CodeFingerprint::NOT_SERVICES).
+                               Two that are: PluginGate (the interface that says whether a plugin is on; LegacyPluginGate answers it) and
+                               BrokenPlugins (the plugins left out, with the reasons, read from the compiled container)
+  Http/                        FrontController (what index.php runs); PluginRouteLoader (the routes of the plugins' controllers) and PluginRouteGate (a plugin that is not on answers as the legacy router does); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
                                BoundedBody: the site's HTTP clients, see "Kernel and services" (docs/agents/kernel-and-services.md)); Page/ (SitePage, PageContext,
                                PageContextResolver, Upload and UploadState (an uploaded file as a controller reads it), SessionMessages, SiteAddresses, PageRedirect, PageEnded, PageNotModified, PageError, PageLifecycle, PageRequestListener,
                                PageExceptionListener, PageRenderer, PageDrawer, ExactShellDrawer, DrawnPage, AddedHeaders, ConditionalRequest, HttpDate, RoutedByLegacyTable: what a controller
@@ -58,7 +60,8 @@ Idno/
   Legacy/                      Shims between the kernel and the legacy application (see below), among them
                                MessengerEventQueue (the site's queue), LegacyEventTrigger / LegacyUserContext and
                                the shims of the site pages controllers serve: ControllerPage (the current page of such a request),
-                               BarePage, ControllerRoute (the placeholder in the legacy route table), LegacyRouteOverride, LegacyRoutedPages (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout, PermalinkOtherLayout, ContentEdit and ContentDelete),
+                               BarePage, ControllerRoute (the placeholder in the legacy route table), LegacyRouteOverride, LegacyRoutedPages, LegacyPluginGate (whether a plugin
+                               is on) (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout, PermalinkOtherLayout, ContentEdit and ContentDelete),
                                LegacyPageLifecycle, LegacyPageDrawer, LegacyHeaderReconciler (with HeaderQueue and PhpHeaders:
                                the headers of a site page), the adapters of what the controllers' services ask the site
                                (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources) and

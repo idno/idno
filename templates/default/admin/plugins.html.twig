@@ -3,6 +3,20 @@
         {{ t('Plugins allow you to add features to your site. These include new kinds of content, options to syndicate content to different sites, and features to change the way Idno behaves. To enable or disable a plugin, just click its enable or disable button.') }}
     </p>
 
+    {% for name, reason in plugins_broken ?? {} %}
+    <div class="idno-admin-card" id="plugin-broken-{{ name|lower }}">
+        <div class="idno-plugin-row">
+            <div class="idno-plugin-info">
+                <div class="idno-plugin-name">{{ name }}</div>
+                <div class="idno-plugin-description">{{ t('This plugin could not be loaded: %s', [reason]) }}</div>
+            </div>
+            <div class="idno-plugin-action">
+                <span class="idno-plugin-always-on">{{ t('Could not be loaded') }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
     {% for listed in plugins_visible ?? [] %}{{ idno_include('admin/plugins/plugin', {plugin: listed}) }}{% endfor %}
 
 <script>

@@ -33,6 +33,13 @@ or whose services cannot be wired is left out (named in the parameter `idno.brok
 "Plugin services" (docs/agents/kernel-and-services.md), which also gives the order plugins are found in (the checkout, then
 `external_plugin_path`, then `directloadplugins`).
 
+A plugin's controllers in `Http/` are site pages, routed as `plugin_<name>_*` and served only while the plugin is enabled: while it is
+disabled, or left out as broken, its addresses answer exactly as addresses nobody registered. A plugin route never comes before a core
+route, and a page under `/account/` or `/admin/` must carry its `accountPage` or `settingsPage` flag or it is not served. A controller that
+serves an address the legacy route table also has reserves it with `routes()->reserveForController()` in `Main::registerPages()`. Whether a
+plugin is on is one question, `Idno\Kernel\PluginGate::isEnabled()`; webmention targets ask it too, so a disabled plugin's page takes no
+webmention of its own. See "Adding a route" (docs/agents/routes-and-site-pages.md).
+
 ## Feature Plugins
 
 | Plugin | Purpose |

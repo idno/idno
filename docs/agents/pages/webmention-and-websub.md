@@ -4,7 +4,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 
 **Webmention targets.** The webmention endpoint finds the page an address belongs to through `Idno\Http\Webmention\WebmentionTargets::resolve(string $target): ?WebmentionTarget`
 (a public alias of `Idno\Legacy\LegacyWebmentionTargets`: `RouterInterface`, the legacy dispatcher as a service closure, the kernel, `BootConfig`, `Idno\Portability\SiteFacts`, the tagged receivers as a locator
-and the logger as a service closure), which asks what serves the address as a GET of it is routed and builds no page class (`PageHandler::getRoute()`, which the endpoint used, built the class with its constructor's
+the logger as a service closure and `Idno\Kernel\PluginGate`), which asks what serves the address as a GET of it is routed and builds no page class (`PageHandler::getRoute()`, which the endpoint used, built the class with its constructor's
 side effects, which can send a header, and cannot find a page that has no class). A TARGET IS A PAGE THAT TAKES MENTIONS: an address whose page cannot receive one is null, so a caller answers `target_not_found` BEFORE it
 makes any request for the source. In order:
 1. WHOSE ADDRESS (`Idno\Http\Webmention\TargetHosts`, pure, `locate()`): ONLY the site's own configured host, strictly. The address must be http or https with a host, and hold no control character, NUL or space anywhere (`parse_url()` turns
@@ -18,7 +18,9 @@ makes any request for the source. In order:
    host that is accepted: a site must set `url` for the check to mean anything. ONE warning a process says the `url` setting is not configured (naming the setting, never a host). An address is never matched by its path alone.
 2. A PAGE A CONTROLLER SERVES. A GET `Request::create()` for the address (the site's directory as the front controller's; an address Symfony refuses to make a request of, a backslash in it, is no target) is matched by Symfony's
    router, the router's `RequestContext` set from it and restored in a `finally`, whatever the match does. A route whose controller is a site page (`#[SitePage]`) that `LegacyRouteOverride::handsBack()` (the listener's own rule)
-   does not hand back is the page: `page` the `#[SitePage]` name, `route` the route's name, `arguments` the route's path parameters but `lead` and `slash`, in the order of the PATH (the matcher's array puts defaults first).
+   does not hand back, and whose plugin (the route's `_idno_plugin`, for a plugin's controller) is on, is the page: `page` the `#[SitePage]` name, `route` the route's name, `arguments` the route's path parameters but `lead` and `slash`, in the order of the PATH (the matcher's array puts defaults first).
+   A plugin's route while that plugin is disabled or broken is the legacy router's, as `PluginRouteGate` makes it for the request: the address is looked up in the legacy table (step 3),
+   so a disabled plugin's page takes no webmention (`Tests/Kernel/PluginGateTest`).
    A route of Symfony's that is no site page's (a plain controller) is no page of the site's, though the legacy table may have a pattern for the path. The page is a target only when the service tagged `idno.webmention_receiver`
    (`Idno\Http\Webmention\ReceivesWebmentions`, tagged by `#[AutoconfigureTag]` on the interface) under the page's name (`#[AsTaggedItem(index: 'Idno\Pages\Homepage')]`) says `receivesFor($route)`: `HomePages` takes `idno_home` and
    `idno_content`, `PermalinkPages` `idno_permalink`, `ShortlinkPages` `idno_shortlink` and `ProfilePages` `idno_profile`, so `/feed.xml`, `/search`, `/tag/x` and the small public endpoints, which have no receiver or whose receiver refuses the route, are no target.

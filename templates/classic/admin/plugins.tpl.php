@@ -10,6 +10,18 @@
             </p>
         </div>
         <?php
+        if (!empty($vars['plugins_broken']) && is_array($vars['plugins_broken'])) {
+            foreach ($vars['plugins_broken'] as $name => $reason) {
+                ?>
+        <div class="plugin" id="plugin-broken-<?php echo htmlspecialchars(strtolower((string) $name)) ?>">
+            <p>
+                <strong><?php echo htmlspecialchars((string) $name) ?></strong><br>
+                <?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('This plugin could not be loaded: %s', [(string) $reason])) ?>
+            </p>
+        </div>
+                <?php
+            }
+        }
 
             $display = [];
         if (!empty($vars['plugins_stored']) && is_array($vars['plugins_stored'])) {

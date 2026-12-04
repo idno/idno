@@ -73,7 +73,7 @@ anything else, or unset, is false), both read from `$_SERVER`.
    (and, in the `test` environment only, `Tests\Fixtures\`) are tried first. Anything
    they do not match goes to the lowest-priority catch-all route `idno_legacy`
    (`/{path}`, any path, any HTTP method): `Idno\Legacy\LegacyController`. When the match is a site page's route,
-   `Idno\Legacy\LegacyRouteOverride` (priority 31) hands the request back to the catch-all if the legacy router has a page of its own for the path
+   `Idno\Legacy\LegacyRouteOverride` (priority 30) hands the request back to the catch-all if the legacy router has a page of its own for the path
    that the controller does not replace (a plugin took it). A controller marked
    `#[SitePage]` is a page of the site: before it runs, `Idno\Http\Page\PageRequestListener` (`kernel.controller`, main
    requests only, and only when the kernel booted the legacy application) begins the page as `Page::init()` did, refuses
@@ -111,7 +111,7 @@ Four kinds of request therefore take four paths through the kernel:
 - A LEGACY PAGE (`Idno\Common\Page`, a plugin's, or a core page that is still a legacy class): router, the catch-all, `LegacyController`, a `LegacyResponse`; the page runs while the response is sent, writes
   with `header()`/`echo`/`exit`, and its exceptions are the legacy handler's (`Page::exception()`, the 500 page).
 - A SITE PAGE (a controller with `#[SitePage]`: the home page, the feeds, the search, the tag pages, `robots.txt`, the manifest, the service worker, WebFinger, the mention search, the form token endpoint, the shortlink, the annotation pages, a stored file, the webmention endpoint, the WebSub callback, the member's drafts page, the login page and the logout, the current-user page, the registration page, the two password-reset pages and the member's settings, tools, following, follow bookmarklet and export pages, and the administrator's About, Welcome, Statistics, Diagnostics, site settings, plugins, themes, legacy tables, email settings, test mail, users, user search, export and import pages and the version check's JSON):
-  1. Symfony's router matches the controller's route (`RouterListener`, priority 32); 2. `LegacyRouteOverride` (31) asks the legacy router which page it would choose for the path and hands the request to the
+  1. Symfony's router matches the controller's route (`RouterListener`, priority 32); 2. `Idno\Http\PluginRouteGate` (31) hands a plugin's route to the catch-all while that plugin is off or broken (so its address answers as one nobody registered); `LegacyRouteOverride` (30) asks the legacy router which page it would choose for the path and hands the request to the
   catch-all when that is a plugin's page (then the legacy path above applies); 3. `PageRequestListener::onController()` (`kernel.controller`, priority 0) refuses an undeclared method (405), begins the page
   (`LegacyPageLifecycle`: `page/ready`, the template type), refuses an API request on an account page, answers OPTIONS, applies the walled garden and enters it (`page/head`, the form token for a state-changing
   method, `page/<method>`); 4. `onControllerArguments()` (priority -10100) wraps the controller so an `\Error` becomes a `PageError`; 5. the controller calls its page service, which draws through
@@ -121,7 +121,7 @@ Four kinds of request therefore take four paths through the kernel:
 - A SHELL (a deprecated class under `Idno\Pages\` that extends `PageShell`, reached through the catch-all when the controller's route does not take the request, or a plugin's subclass of it): the legacy path
   with its handlers delegating to the same page service, then writing the response as a legacy page does, `exit`ing after every one.
 - A ROUTED PAGE (a controller action marked `#[RoutedByLegacyTable]`, with a `#[SitePage]` and no `#[Route]`: for an address the site decides at run time, such as a permalink's pattern, which content types and plugins register at boot and add
-  their own to; the post permalink, the annotation pages and the profile are these): Symfony's router matches only the catch-all (`idno_legacy`); `LegacyRoutedPages` (`kernel.request`, priority 30, after `LegacyRouteOverride` at 31) asks the legacy router once what it will do with the request
+  their own to; the post permalink, the annotation pages and the profile are these): Symfony's router matches only the catch-all (`idno_legacy`); `LegacyRoutedPages` (`kernel.request`, priority 29, after `LegacyRouteOverride` at 30) asks the legacy router once what it will do with the request
   (`PageHandler::choiceFor()`: the page class, the captured arguments, the `.md` rule), and when that page is one that NAMES an action (a placeholder of its own, or a kept shell and never a subclass of one) whose
   `#[SitePage]` takes the method, sets `_controller`, `_route`, `argument0`... and `_idno_markdown_suffix` on the request: from there it is a site page (the lifecycle, the renderer and the response rules above). Any
   other request stays the legacy router's, and the one entry it chose is all the dispatcher gives Toro.

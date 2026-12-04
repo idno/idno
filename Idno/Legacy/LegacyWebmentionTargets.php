@@ -15,6 +15,7 @@ use Idno\Http\Webmention\WebmentionTargets;
 use Idno\Core\Idno;
 use Idno\Core\PageHandler;
 use Idno\Kernel;
+use Idno\Kernel\PluginGate;
 use Idno\Portability\SiteFacts;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,8 @@ use Symfony\Component\Routing\RouterInterface;
  *    router's `RequestContext` set from it and put back as it was, whatever happens; a route whose controller is a site page (`#[SitePage]`) that
  *    `LegacyRouteOverride::handsBack()` does not hand back is the page: its `#[SitePage]` name, the route's name and its path parameters (but `lead` and `slash`) in the
  *    order of the path. A route that is no site page's is no page of the site's. The page is a target only when the service tagged `idno.webmention_receiver` under its
- *    name takes mentions for that route (`ReceivesWebmentions::receivesFor()`).
+ *    name takes mentions for that route (`ReceivesWebmentions::receivesFor()`). A plugin's route (`_idno_plugin`) whose plugin is not on (`PluginGate`) is the legacy
+ *    router's, as a GET of it is: what the legacy route table serves there (3.), never the plugin's page.
  * 3. A page the legacy route table serves. `PageHandler::routedFor()` (the legacy router's own lookup) says the class and the arguments. A class that names a
  *    routed action in its own `ACTION` (`#[RoutedByLegacyTable]`) is that action's page, a target when its receiver takes the route. Any other class that is a
  *    `Page` which declares a `webmentionContent()` of its own is a LEGACY target (a plugin's page, a subclass of a shell, StaticPages' `Pages\View`, a page
@@ -74,6 +76,7 @@ final class LegacyWebmentionTargets implements WebmentionTargets
         private readonly ContainerInterface $receivers,
         #[AutowireServiceClosure(LoggerInterface::class)]
         private readonly \Closure $logger,
+        private readonly PluginGate $plugins,
     )
     {
     }
@@ -99,6 +102,11 @@ final class LegacyWebmentionTargets implements WebmentionTargets
             $page = is_string($controller) || is_array($controller) ? SitePage::of($controller) : null;
             if ($page === null || !is_string($route)) {
                 return null;
+            }
+            // a plugin that is not on has no page here: the address is the legacy router's (PluginRouteGate)
+            $plugin = $match['_idno_plugin'] ?? null;
+            if (is_string($plugin) && !$this->plugins->isEnabled($plugin)) {
+                return $this->legacyTarget($request);
             }
             if (LegacyRouteOverride::handsBack($page, ($this->dispatcher)()->routes(), $request)) {
                 return $this->legacyTarget($request);

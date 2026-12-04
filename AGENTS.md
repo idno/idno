@@ -126,7 +126,8 @@ Four kinds of request take four paths through the kernel (`docs/agents/entry-poi
 
 New HTTP endpoints are Symfony controllers, not `Idno\Common\Page` classes. A controller that changes
 state for a logged-in browser asks for both a user (`#[IsGranted]`) and the form token
-(`#[IsCsrfTokenValid]`). To replace the home page from a plugin, listen to `homepage/replace`.
+(`#[IsCsrfTokenValid]`). A plugin's controllers go in its `Http/` directory and are served only while the
+plugin is enabled (`docs/agents/routes-and-site-pages.md`). To replace the home page from a plugin, listen to `homepage/replace`.
 
 Console commands are classes under `Idno/Console/` with `#[AsCommand]`; run them as
 `composer console -- <command>` against the rig (`docs/agents/console.md`).

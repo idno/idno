@@ -563,6 +563,27 @@ namespace Idno\Core {
         }
 
         /**
+         * Reserves an address for a plugin's controller (a `#[Route]` of the plugin's `Http/` folder) where the table has a page of its own for it, so
+         * that the legacy router's choice for the address is the controller's: the pattern's page class becomes the placeholder
+         * `\Idno\Legacy\ControllerRoute` IN PLACE when the table has the key (core's profile page at `/actor/...`), or the pattern is added IN FRONT of
+         * every other with it when it does not (so a broader pattern registered earlier does not take it). Call it from `Main::registerPages()`: it runs
+         * only for a loaded plugin, so a disabled plugin reserves nothing and the table's page answers. A component core builds after the plugins
+         * (`Account`, `Admin`, `Webfinger`, `Webmention`, `WebSub`) registers its own patterns afterwards and replaces a reservation of the same key.
+         *
+         * @param string $pattern The pattern, as addRoute() takes it
+         */
+        function reserveForController(string $pattern): void
+        {
+            $key = $this->keyOf($pattern);
+            if (array_key_exists($key, $this->routes)) {
+                $this->routes[$key] = \Idno\Legacy\ControllerRoute::class;
+
+                return;
+            }
+            $this->routes = [$key => \Idno\Legacy\ControllerRoute::class] + $this->routes;
+        }
+
+        /**
          * Mark a page handler class as offering public content even on walled garden sites
          *
          * @param $class

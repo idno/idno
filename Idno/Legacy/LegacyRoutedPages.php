@@ -50,8 +50,8 @@ final class LegacyRoutedPages
     {
     }
 
-    // After RouterListener (32) and LegacyRouteOverride (31), which may hand a request to the catch-all; before the firewall (8)
-    #[AsEventListener(event: KernelEvents::REQUEST, priority: 30)]
+    // After RouterListener (32), PluginRouteGate (31) and LegacyRouteOverride (30), which may hand a request to the catch-all; before the firewall (8)
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 29)]
     public function onRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest() || !$this->kernel->legacyBooted()) {
