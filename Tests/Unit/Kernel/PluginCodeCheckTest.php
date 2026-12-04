@@ -110,8 +110,8 @@ final class PluginCodeCheckTest extends TestCase
     {
         $plugin = $this->plugin(['Service/Greeter.php' => "<?php\nnamespace IdnoPlugins\\NAME\\Service;\nfinal class Greeter {}\n"]);
 
-        $this->assertNotSame(0, $this->checkInChild($plugin, 'memory'));
-        $this->assertNotSame(0, $this->checkInChild($plugin, 'memory'));
+        $this->assertTrue($this->checkInChild($plugin, 'memory'));
+        $this->assertTrue($this->checkInChild($plugin, 'memory'));
 
         $this->assertNull(PluginCodeCheck::check($plugin, $this->root . '/records'));
     }
@@ -121,7 +121,7 @@ final class PluginCodeCheckTest extends TestCase
     {
         $plugin = $this->plugin(['Service/Greeter.php' => "<?php\nnamespace IdnoPlugins\\NAME\\Service;\nfinal class Greeter {}\n"]);
 
-        $this->assertNotSame(0, $this->checkInChild($plugin, 'kill'));
+        $this->assertTrue($this->checkInChild($plugin, 'kill'));
 
         $this->assertNull(PluginCodeCheck::check($plugin, $this->root . '/records'));
     }
@@ -131,19 +131,31 @@ final class PluginCodeCheckTest extends TestCase
     {
         $plugin = $this->plugin(['Service/Greeter.php' => "<?php\nnamespace IdnoPlugins\\NAME\\Service;\nfinal class Greeter {}\n"]);
 
-        $this->assertNotSame(0, $this->checkInChild($plugin, 'kill'));
-        $this->assertNotSame(0, $this->checkInChild($plugin, 'kill'));
+        $this->assertTrue($this->checkInChild($plugin, 'kill'));
+        $this->assertTrue($this->checkInChild($plugin, 'kill'));
+
+        $this->assertNotNull(PluginCodeCheck::check($plugin, $this->root . '/records'));
+    }
+
+    /** Catches: a plugin whose file ends the process with `exit` leaving every page blank, request after request. */
+    public function testAPluginWhoseFileExitsIsSetAsideAfterTwoTries(): void
+    {
+        $plugin = $this->plugin(['Service/Greeter.php' => "<?php\nnamespace IdnoPlugins\\NAME\\Service;\nfinal class Greeter {}\n"]);
+
+        $this->assertTrue($this->checkInChild($plugin, 'exit'));
+        $this->assertTrue($this->checkInChild($plugin, 'exit'));
 
         $this->assertNotNull(PluginCodeCheck::check($plugin, $this->root . '/records'));
     }
 
     /**
      * Checks the plugin, with a record under the test's directory, in another PHP process that stops while the plugin's first class
-     * loads: 'memory' runs out of memory in code outside the plugin, 'kill' is killed outright (no shutdown function runs).
+     * loads: 'memory' runs out of memory in code outside the plugin, 'kill' is killed outright (no shutdown function runs), 'exit' calls
+     * `exit` (as a plugin file's `defined('X') or die;` guard would). The fatal error page is registered first, as index.php does.
      *
-     * @return int the process's exit code
+     * @return bool whether the process stopped before the check completed
      */
-    private function checkInChild(InstalledPlugin $plugin, string $how): int
+    private function checkInChild(InstalledPlugin $plugin, string $how): bool
     {
         if ($how === 'kill' && !function_exists('posix_kill')) {
             $this->markTestSkipped('Needs the posix extension to kill a process.');
@@ -152,6 +164,9 @@ final class PluginCodeCheckTest extends TestCase
         file_put_contents($script, <<<'PHP'
             <?php
             [, $autoload, $name, $directory, $records, $how] = $argv;
+            // As index.php: the fatal error page's shutdown function is registered first.
+            require dirname($autoload, 2) . '/Idno/Legacy/FatalErrorPage.php';
+            Idno\Legacy\FatalErrorPage::register();
             require $autoload;
             $plugin = new Idno\Kernel\InstalledPlugin($name, $directory, 'external');
             Idno\Kernel\PluginAutoloader::register([$plugin]);
@@ -163,12 +178,16 @@ final class PluginCodeCheckTest extends TestCase
                     posix_kill(getmypid(), 9);
                     sleep(5);
                 }
+                if ($how === 'exit') {
+                    exit(3);
+                }
                 $hog = [];
                 while (true) {
                     $hog[] = str_repeat('x', 1 << 20);
                 }
             }, true, true);
             Idno\Kernel\PluginCodeCheck::check($plugin, $records);
+            echo 'check completed';
             PHP);
         $process = proc_open(
             [PHP_BINARY, '-d', 'memory_limit=64M', '-d', 'display_errors=0', $script, dirname(__DIR__, 3) . '/vendor/autoload.php', $plugin->name, $plugin->directory, $this->root . '/records', $how],
@@ -176,10 +195,11 @@ final class PluginCodeCheckTest extends TestCase
             $pipes
         );
         $this->assertIsResource($process);
-        stream_get_contents($pipes[1]);
+        $output = (string) stream_get_contents($pipes[1]);
         stream_get_contents($pipes[2]);
+        proc_close($process);
 
-        return proc_close($process);
+        return !str_contains($output, 'check completed');
     }
 
     /** Catches: a healthy plugin (an interface, a listener with its attribute, a class in a subdirectory) left out of the site. */

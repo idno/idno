@@ -76,7 +76,9 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `Tests/_bootstrap_unit.php` loads only `vendor/autoload.php`: a unit test must not use
   `Idno::site()`, boot the kernel, read `configuration/` or the environment's site settings,
   connect to a database SERVER, open a database FILE outside a temporary directory it creates and
-  removes, touch the network, or need the web server. An in-memory SQLite database (`:memory:`) is
+  removes, touch the network, or need the web server. It may start a short child PHP process
+  (`PHP_BINARY`, given only the autoloader), as `PluginCodeCheckTest` does to see what a process
+  that stops leaves behind. An in-memory SQLite database (`:memory:`) is
   allowed: the storage contract runs on one in the unit tier. It must not depend on which
   bootstrap ran: `Tests/Unit/` is also part of `composer test` (it falls under the `Idno Basic
   Unit Tests` suite's `Tests/` directory, once), where it runs after the full bootstrap.

@@ -729,10 +729,12 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        method or class declared twice, any other compile-time error. For these the check keeps a record,
        `<kernel cache dir>/plugin-check/<Name>` (the directory is made group-writable): under an exclusive `flock` it writes the
        attempt and the plugin-relative path of each file before loading it (`1 Http/X.php`), and empties and removes the record when
-       the check ends. When PHP stops during the check, a shutdown function reads `error_get_last()`: an error in a file inside the
-       plugin's folder marks the record `fatal Http/X.php`; any other (memory or time running out in core or vendor code) removes the
-       record, so a slow or memory-starved build never switches off a working plugin. Memory or time running out inside the plugin's
-       own file leaves the record unmarked. A process killed outright (SIGKILL, the OOM killer, an FPM timeout or reload) runs no
+       the check ends. When PHP stops during the check, `PluginCodeCheck::stopped()` reads `error_get_last()`. It is a shutdown
+       function, and on the web `Idno\Legacy\FatalErrorPage` (registered first by `index.php`, and ending the process with `exit`
+       after drawing its page) calls it too, since a shutdown function's `exit` stops the ones after it. A fatal error in a file inside
+       the plugin's folder marks the record `fatal Http/X.php`; one elsewhere (memory or time running out in core or vendor code)
+       removes the record, so a slow or memory-starved build never switches off a working plugin. Memory or time running out inside
+       the plugin's own file, and a stop with no fatal error (`exit` or `die` in a plugin's file), leave the record unmarked. A process killed outright (SIGKILL, the OOM killer, an FPM timeout or reload) runs no
        shutdown function and leaves the record unmarked too: the next build checks the plugin once more, writing `2 ...`, and only a
        second stop in a row sets it aside. The request (or command) that stops PHP fails; the next build that finds `fatal` or `2`
        does not load that plugin and names it with the file ("Loading Http/X.php stopped PHP ..."). The plugin is tried again when
@@ -761,9 +763,12 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        A plugin service that decorates another (`#[AsDecorator]`) has its decoration undone first: Symfony has pointed the decorated
        id, and the references to it, at the decorator, and moved the decorated service's tags onto it (and, when two decorate one
        service, the inner decorator's tags onto the outer). `Idno\Kernel\Compiler\PluginDecoratorsPass` (`TYPE_OPTIMIZE`, priority
-       100, before Symfony's optimisation passes) notes each plugin decorator's plugin and own tags in the parameter
-       `idno.plugin_decorators`; the isolation pass points the aliases and references back at the service decorated, gives it back
-       the tags that were not the decorator's own, takes the decorator's own tags off an outer decorator, and removes the parameter.
+       100, before Symfony's optimisation passes) adds `idno.plugin` to `container.behavior_describing_tags`, the tags Symfony leaves
+       on the decorated service, so the tag stays on the plugin's own service (a core decorator wrapped around a plugin's is never
+       counted as the plugin's, and a plugin's service that another plugin decorates is still its own: that plugin is then left out as
+       needing it); and it notes every decorator's own tags, core ones included, in `idno.plugin_decorators`. The isolation pass
+       points the aliases and references back at the service decorated, gives it back the tags that were not the decorator's own,
+       takes the decorator's own tags off whichever decorator wrapped it, and removes both parameters.
        Then,
        until nothing changes, every other plugin whose services need a removed one is removed too ("Needs X, which could not be
        loaded."). Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory or
@@ -773,7 +778,10 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     whose own validation throws in a later pass (`#[AsEventListener(method: 'nope')]` on a class without that method, `#[AsCommand]`
     on a class that is not a command); top-level code in a plugin's class file that needs a booted site (the container is shared by
     kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
-    when it throws); and a change in how Symfony records autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
+    when it throws); a tag of a decorated service with the same name as one of a broken plugin decorator's own (Symfony's decoration
+    replaced it, and it is not given back); a decorator made by `#[AsTagDecorator]`/`container.tag_decorator` (its clones are made after
+    the decorators are noted, so a broken plugin's leaves the decorated ids pointing at nothing); and a change in how Symfony records
+    autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
     by `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Unit/Kernel/PluginIsolationPassTest`, `Tests/Kernel/BrokenPluginTest` and
     `Tests/Kernel/PluginServicesTest`.
   - **Testing a site with plugins of its own.** A `PrivateSiteTestCase` that uses `Tests\Support\ExternalPlugins` passes

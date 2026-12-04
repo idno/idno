@@ -21,11 +21,12 @@ namespace Idno\Kernel;
  * a class that extends a final class or leaves an abstract method unimplemented, a readonly property without a type, a method or a
  * class declared twice. Given a record directory (config/services.php passes `<kernel cache dir>/plugin-check`), the file about to be
  * loaded is written to `<directory>/<plugin name>`, under an exclusive lock, and the record is removed once the check is over. When PHP
- * stops during the check, a shutdown function looks at the error: one in a file inside the plugin's folder marks the record `fatal`,
- * and the next check sets the plugin aside, with a reason that names the file; any other (memory or time running out in the site's own
- * code) removes the record. A process killed outright runs no shutdown function and leaves the record unmarked: the next check loads
- * the plugin once more, and sets it aside only if that process stops too. Running out of memory or time inside the plugin's own file
- * counts as such a stop. The cache directory is keyed on the plugin's controllers, services, commands, Main.php and plugin.ini
+ * stops during the check, a shutdown function looks at the error (on the web the fatal error page, whose shutdown function runs first
+ * and ends the process, calls it): one in a file inside the plugin's folder marks the record `fatal`, and the next check sets the
+ * plugin aside, with a reason that names the file; one elsewhere (memory or time running out in the site's own code) removes the
+ * record. A process killed outright runs no shutdown function and leaves the record unmarked: the next check loads the plugin once
+ * more, and sets it aside only if that process stops too. Running out of memory or time inside the plugin's own file, and a stop with
+ * no fatal error (`exit` in a plugin's file), count as such a stop. The cache directory is keyed on the plugin's controllers, services, commands, Main.php and plugin.ini
  * (CodeFingerprint), so a changed plugin is tried again; clearing the cache, or deleting the record, does too. A process that finds the
  * record locked waits for the other process's check; one that finds a record its writer has just removed starts again, so two requests
  * building the container at once never count as a stop. A record this process may not change (another system user wrote it) is still
@@ -143,10 +144,14 @@ final class PluginCodeCheck
     }
 
     /**
-     * Run when PHP stops. A check under way was stopped by an error, or a process killed: the record is marked when the error is in the
-     * plugin's folder, kept unmarked when the plugin's file ran out of memory or time, and removed for any other.
+     * Run when PHP stops, by a shutdown function this class registers, and by the fatal error page's (which index.php registers first and
+     * which ends the process). A check under way that stopped:
+     * - with a fatal error in a file outside the plugin's folder (memory or time running out in the site's own code): the record is removed;
+     * - with one inside it: the record is marked `fatal`, unless that file ran out of memory or time;
+     * - without a fatal error (`exit` in a plugin's file), or out of memory or time inside the plugin: the record is kept unmarked, and the
+     *   next check is the one retry.
      */
-    private static function stopped(): void
+    public static function stopped(): void
     {
         $checking = self::$checking;
         if ($checking === null) {
@@ -154,15 +159,21 @@ final class PluginCodeCheck
         }
         self::$checking = null;
         $error = error_get_last();
-        if ($error !== null && ($error['type'] & self::FATAL) !== 0 && self::inside($error['file'], $checking['directory'])) {
-            if (!str_starts_with($error['message'], 'Allowed memory size') && !str_starts_with($error['message'], 'Maximum execution time')) {
-                self::write($checking['handle'], 'fatal ' . $checking['path']);
-            }
+        if ($error === null || ($error['type'] & self::FATAL) === 0) {
+            return;
+        }
+        if (!self::inside($error['file'], $checking['directory'])) {
+            ftruncate($checking['handle'], 0);
+            @unlink($checking['record']);
 
             return;
         }
-        ftruncate($checking['handle'], 0);
-        @unlink($checking['record']);
+        foreach (['Allowed memory size', 'Out of memory', 'Maximum execution time'] as $outOfResources) {
+            if (str_starts_with($error['message'], $outOfResources)) {
+                return;
+            }
+        }
+        self::write($checking['handle'], 'fatal ' . $checking['path']);
     }
 
     private static function inside(string $file, string $directory): bool

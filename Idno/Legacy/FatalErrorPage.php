@@ -45,6 +45,10 @@ final class FatalErrorPage
             function () {
                 $error = error_get_last();
                 if (is_array($error) && $error["type"] == E_ERROR) {
+                    // This function ends the process, so the shutdown function of a plugin check that was under way would not run.
+                    if (class_exists(\Idno\Kernel\PluginCodeCheck::class, false)) {
+                        \Idno\Kernel\PluginCodeCheck::stopped();
+                    }
 
                     try {
                         ob_clean();

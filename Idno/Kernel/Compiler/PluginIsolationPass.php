@@ -60,17 +60,14 @@ final class PluginIsolationPass implements CompilerPassInterface
         foreach ($container->findTaggedServiceIds(self::TAG) as $id => $tags) {
             $owners[$id] = (string) ($tags[0]['name'] ?? '');
         }
-        /** @var array<string, array{plugin: string, tags: list<string>}> $decorators */
+        /** @var array<string, list<string>> $decorators decorator id => its own tag names */
         $decorators = [];
         if ($container->hasParameter(PluginDecoratorsPass::PARAMETER)) {
             $decorators = (array) $container->getParameter(PluginDecoratorsPass::PARAMETER);
             $container->getParameterBag()->remove(PluginDecoratorsPass::PARAMETER);
         }
-        foreach ($decorators as $id => $decorator) {
-            // A decorator of a decorator took the inner one's tags, `idno.plugin` with them.
-            if ($container->hasDefinition($id)) {
-                $owners[$id] = $decorator['plugin'];
-            }
+        if ($container->hasParameter(PluginDecoratorsPass::KEPT_TAGS)) {
+            $container->getParameterBag()->remove(PluginDecoratorsPass::KEPT_TAGS);
         }
 
         $needed = $this->neededIds($container);
@@ -187,7 +184,7 @@ final class PluginIsolationPass implements CompilerPassInterface
      * service it decorated again, which gets back the tags Symfony moved onto the decorator; a decorator that wrapped this one loses the
      * tags it took from it.
      *
-     * @param array<string, array{plugin: string, tags: list<string>}> $decorators
+     * @param array<string, list<string>> $decorators
      */
     private function undoDecoration(ContainerBuilder $container, string $id, array $decorators): void
     {
@@ -196,7 +193,7 @@ final class PluginIsolationPass implements CompilerPassInterface
         if (!isset($decorators[$id]) || $inner === null || !$container->has($inner)) {
             return;
         }
-        $own = $decorators[$id]['tags'];
+        $own = $decorators[$id];
 
         // Symfony has already resolved aliases to aliases, and pointed the references to the decorated id (and an outer decorator's to
         // its inner one) at this service: they all go to the service it decorates.
@@ -218,7 +215,7 @@ final class PluginIsolationPass implements CompilerPassInterface
         }
         foreach ($decorators as $outerId => $outer) {
             if ($container->hasDefinition($outerId) && in_array($container->getDefinition($outerId)->innerServiceId, $pointing, true)) {
-                foreach (array_diff($own, $outer['tags'], [self::TAG]) as $tag) {
+                foreach (array_diff($own, $outer, [self::TAG]) as $tag) {
                     $container->getDefinition($outerId)->clearTag($tag);
                 }
             }
