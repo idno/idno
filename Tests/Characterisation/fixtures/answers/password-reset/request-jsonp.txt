@@ -35,7 +35,6 @@ x-powered-by: https://idno.co
 <li  role="presentation">
 <a href="{site}/account/indiepub/">IndiePub</a>
 </li>
-<li ><a href="{site}/account/bridgy/">Interactions</a></li>
 <li  role="presentation">
 <a href="{site}/account/export/">Export Data</a></li>
 </ul>
