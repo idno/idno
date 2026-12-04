@@ -8,6 +8,7 @@ use Idno\Config\BootConfig;
 use Idno\Http\TrustedProxies;
 use Idno\Kernel\CacheDirResolver;
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\Compiler\PluginDecoratorsPass;
 use Idno\Kernel\Compiler\PluginIsolationPass;
 use Idno\Kernel\DoctrineTrimPass;
 use Idno\Kernel\InstalledPlugin;
@@ -100,7 +101,7 @@ class Kernel extends BaseKernel
      * Removes the console commands and the request listener DoctrineBundle registers that Idno
      * does not use (see DoctrineTrimPass), and the Messenger command that creates tables (see
      * MessengerTrimPass), and what TwigBundle registers that Idno does not use (see TwigTrimPass). Leaves out a plugin whose
-     * services cannot be wired (see PluginIsolationPass).
+     * services cannot be wired, undoing its decorations (see PluginDecoratorsPass and PluginIsolationPass).
      */
     protected function build(ContainerBuilder $container): void
     {
@@ -109,6 +110,8 @@ class Kernel extends BaseKernel
         // After the bundle's extension pass (priority 10), which tags the extensions this pass removes, and before the pass that
         // collects the loaders and the one that collects the extensions (priority 0)
         $container->addCompilerPass(new TwigTrimPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 9);
+        // Before Symfony applies decorations (its optimisation passes, priority 0), which move tags between services.
+        $container->addCompilerPass(new PluginDecoratorsPass(), PassConfig::TYPE_OPTIMIZE, 100);
         // After autowiring has recorded its errors on the definitions, and before the passes that collect listeners, commands and
         // controllers (priority 0); what earlier collectors put into core services it takes out itself.
         $container->addCompilerPass(new PluginIsolationPass(), PassConfig::TYPE_BEFORE_REMOVING, 100);

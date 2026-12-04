@@ -727,17 +727,25 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     2. Errors that stop PHP while a class is loaded cannot be caught: a method that does not match its parent's or its interface's
        declaration, extending a final class, an abstract or interface method left unimplemented, an untyped readonly property, a
        method or class declared twice, any other compile-time error. For these the check keeps a record,
-       `<kernel cache dir>/plugin-check/<Name>`: under an exclusive `flock` it writes the plugin-relative path of each file before
-       loading it, and removes the record when the check ends. The request (or command) that stops PHP fails; the next build finds the
-       record still there, does not load that plugin, and names it with the file ("Loading Http/X.php stopped PHP ..."). The plugin
-       is tried again when its files change (they key the cache directory, so the next build uses a new directory with no record) or
-       when the record is deleted. Concurrency: a second process that opens the record while a live process holds the lock waits for
-       it; when it then gets the lock, it compares the inode of its handle with the file on disk, and a record its writer has removed
-       meanwhile makes it start again with a fresh record, so a healthy plugin is never set aside by a race. A record left empty (a
-       process stopped before writing) is checked again. This works with no database and no legacy application, on the web and on
-       the console. It does not help when the record directory cannot be created or locked (the check then runs without it), on a
-       file system without working `flock` (some network mounts), or for a fatal outside loading the class (a class whose methods
-       fail when called fails at that call).
+       `<kernel cache dir>/plugin-check/<Name>` (the directory is made group-writable): under an exclusive `flock` it writes the
+       attempt and the plugin-relative path of each file before loading it (`1 Http/X.php`), and empties and removes the record when
+       the check ends. When PHP stops during the check, a shutdown function reads `error_get_last()`: an error in a file inside the
+       plugin's folder marks the record `fatal Http/X.php`; any other (memory or time running out in core or vendor code) removes the
+       record, so a slow or memory-starved build never switches off a working plugin. Memory or time running out inside the plugin's
+       own file leaves the record unmarked. A process killed outright (SIGKILL, the OOM killer, an FPM timeout or reload) runs no
+       shutdown function and leaves the record unmarked too: the next build checks the plugin once more, writing `2 ...`, and only a
+       second stop in a row sets it aside. The request (or command) that stops PHP fails; the next build that finds `fatal` or `2`
+       does not load that plugin and names it with the file ("Loading Http/X.php stopped PHP ..."). The plugin is tried again when
+       its controllers, services, commands, `Main.php` or `plugin.ini` change (they key the cache directory, so the next build uses a
+       new directory with no record), when the cache is cleared, or when the record is deleted; a fix in a file outside those (a
+       `Lib/` class a controller extends) needs the cache cleared. Concurrency: a second process that opens the record while a live
+       process holds the lock waits for it; when it then gets the lock, it compares the inode of its handle with the file on disk,
+       and a record its writer has removed meanwhile makes it start again with a fresh record, so a check still running is never
+       counted as a stop. A record this process cannot open for writing (another system user's build wrote it) is read, and honoured
+       when it sets the plugin aside; the check then runs without a record. This works with no database and no legacy application, on
+       the web and on the console. It does not help when the record directory cannot be created or locked (the check then runs
+       without it), on a file system without working `flock` (some network mounts), or for a fatal outside loading the class (a
+       class whose methods fail when called fails at that call).
     3. Each plugin's `$services->load()` is inside `try`: what still throws is a reason.
     4. `Idno\Kernel\Compiler\PluginIsolationPass` (`TYPE_BEFORE_REMOVING`, priority 100: after autowiring has recorded its errors on the
        definitions, before Symfony's passes that collect listeners, commands and controllers at 0) marks a plugin broken when one of
@@ -748,7 +756,15 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        earlier (`TYPE_BEFORE_OPTIMIZATION`: Twig extensions and runtimes, argument value resolvers, Messenger handlers, locale-aware
        services, ...) have already put the plugin's services into core definitions: method calls that pass a removed service
        (`twig`'s `addExtension()`) are dropped, removed services are taken out of lists, iterators and locators, and a hidden
-       definition Symfony generated around one (an id starting with a dot, such as `.debug.value_resolver.*`) is removed with it. Then,
+       definition Symfony generated around one (an id starting with a dot, such as `.debug.value_resolver.*`) is removed with it; a
+       method call keeps its other arguments, and a list it passes keeps its other entries (Doctrine's one `setMiddlewares()` call).
+       A plugin service that decorates another (`#[AsDecorator]`) has its decoration undone first: Symfony has pointed the decorated
+       id, and the references to it, at the decorator, and moved the decorated service's tags onto it (and, when two decorate one
+       service, the inner decorator's tags onto the outer). `Idno\Kernel\Compiler\PluginDecoratorsPass` (`TYPE_OPTIMIZE`, priority
+       100, before Symfony's optimisation passes) notes each plugin decorator's plugin and own tags in the parameter
+       `idno.plugin_decorators`; the isolation pass points the aliases and references back at the service decorated, gives it back
+       the tags that were not the decorator's own, takes the decorator's own tags off an outer decorator, and removes the parameter.
+       Then,
        until nothing changes, every other plugin whose services need a removed one is removed too ("Needs X, which could not be
        loaded."). Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory or
        configurator) fails the build, with a message naming the plugin and saying to delete or move its folder.

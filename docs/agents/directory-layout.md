@@ -18,7 +18,7 @@ Idno/
                                MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
                                the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
                                code loads (PluginCodeCheck); Compiler/ (PluginIsolationPass: a plugin whose services cannot be
-                               wired is left out). None of these is a service (CodeFingerprint::NOT_SERVICES)
+                               wired is left out, its decorations undone with what PluginDecoratorsPass noted). None of these is a service (CodeFingerprint::NOT_SERVICES)
   Http/                        FrontController (what index.php runs); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
                                BoundedBody: the site's HTTP clients, see "Kernel and services" (docs/agents/kernel-and-services.md)); Page/ (SitePage, PageContext,
                                PageContextResolver, Upload and UploadState (an uploaded file as a controller reads it), SessionMessages, SiteAddresses, PageRedirect, PageEnded, PageNotModified, PageError, PageLifecycle, PageRequestListener,

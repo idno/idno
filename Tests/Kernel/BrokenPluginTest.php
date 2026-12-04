@@ -209,6 +209,48 @@ final class BrokenPluginTest extends PrivateSiteTestCase
         $this->assertSame(['FixtureMissingService'], array_keys($this->siteParameter('idno.broken_plugins')));
     }
 
+    /** Catches: a broken plugin that decorates a core service (`#[AsDecorator]`) failing the build of the whole site. */
+    public function testABrokenPluginDecoratingACoreServiceLeavesTheSiteServing(): void
+    {
+        $this->writePlugin('FixtureDecorator', ['Service/Addresses.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureDecorator\Service;
+
+            use Idno\Http\Page\PageContext;
+            use Idno\Http\Page\SiteAddresses;
+            use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
+
+            #[AsDecorator(SiteAddresses::class)]
+            final class Addresses implements SiteAddresses
+            {
+                public function __construct(private readonly SiteAddresses $inner, private readonly \IdnoPlugins\FixtureDecorator\Missing\Client $client)
+                {
+                }
+
+                public function configuredUrl(): string
+                {
+                    return $this->inner->configuredUrl();
+                }
+
+                public function displayUrl(): string
+                {
+                    return $this->inner->displayUrl();
+                }
+
+                public function back(PageContext $page): string
+                {
+                    return $this->inner->back($page);
+                }
+            }
+            PHP]);
+
+        $this->assertSame(200, $this->site()->request('GET', '')->status);
+        $this->assertSame(['FixtureDecorator'], array_keys($this->siteParameter('idno.broken_plugins')));
+    }
+
     /**
      * Catches: an installed plugin (enabled or not) whose class stops PHP when it is loaded (a method that no longer matches the interface it
      * implements) making every page a 500 until someone deletes its folder: the request after the one that stopped serves the site without it.

@@ -26,7 +26,9 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * Some of Symfony's collectors (Twig extensions, argument value resolvers, Messenger handlers, ...) run before this pass and have put
  * a removed service into a core service already: a method call that passes it (`addExtension()`) is dropped, and it is taken out of
- * the lists and locators that hold it; a definition Symfony generated around it (a hidden id, starting with a dot) is removed with it.
+ * the lists and locators that hold it (a call that passes such a list keeps the rest); a definition Symfony generated around it (a
+ * hidden id, starting with a dot) is removed with it. A removed service that decorated another (`#[AsDecorator]`) has its decoration
+ * undone first, with what PluginDecoratorsPass noted: the decorated service is put back, with its tags.
  * Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory) fails the build, with a
  * message naming the plugin and how to remove it. The passes that collect listeners, commands and controllers run after this one
  * (TYPE_BEFORE_REMOVING, priority 100; theirs are at 0) and never see a removed service. The reasons go into the parameter
@@ -58,6 +60,18 @@ final class PluginIsolationPass implements CompilerPassInterface
         foreach ($container->findTaggedServiceIds(self::TAG) as $id => $tags) {
             $owners[$id] = (string) ($tags[0]['name'] ?? '');
         }
+        /** @var array<string, array{plugin: string, tags: list<string>}> $decorators */
+        $decorators = [];
+        if ($container->hasParameter(PluginDecoratorsPass::PARAMETER)) {
+            $decorators = (array) $container->getParameter(PluginDecoratorsPass::PARAMETER);
+            $container->getParameterBag()->remove(PluginDecoratorsPass::PARAMETER);
+        }
+        foreach ($decorators as $id => $decorator) {
+            // A decorator of a decorator took the inner one's tags, `idno.plugin` with them.
+            if ($container->hasDefinition($id)) {
+                $owners[$id] = $decorator['plugin'];
+            }
+        }
 
         $needed = $this->neededIds($container);
         foreach ($owners as $id => $plugin) {
@@ -85,6 +99,7 @@ final class PluginIsolationPass implements CompilerPassInterface
         while ($toRemove !== []) {
             foreach ($owners as $id => $plugin) {
                 if (in_array($plugin, $toRemove, true)) {
+                    $this->undoDecoration($container, $id, $decorators);
                     $container->removeDefinition($id);
                     $removed[$id] = $plugin;
                     unset($owners[$id]);
@@ -168,6 +183,97 @@ final class PluginIsolationPass implements CompilerPassInterface
     }
 
     /**
+     * Undoes the decoration a plugin's service applied (`#[AsDecorator]`), before the service is removed: the decorated id points at the
+     * service it decorated again, which gets back the tags Symfony moved onto the decorator; a decorator that wrapped this one loses the
+     * tags it took from it.
+     *
+     * @param array<string, array{plugin: string, tags: list<string>}> $decorators
+     */
+    private function undoDecoration(ContainerBuilder $container, string $id, array $decorators): void
+    {
+        $definition = $container->getDefinition($id);
+        $inner = $definition->innerServiceId;
+        if (!isset($decorators[$id]) || $inner === null || !$container->has($inner)) {
+            return;
+        }
+        $own = $decorators[$id]['tags'];
+
+        // Symfony has already resolved aliases to aliases, and pointed the references to the decorated id (and an outer decorator's to
+        // its inner one) at this service: they all go to the service it decorates.
+        $replacement = $inner;
+        while ($container->hasAlias($replacement)) {
+            $replacement = (string) $container->getAlias($replacement);
+        }
+        $pointing = [];
+        foreach ($container->getAliases() as $alias => $target) {
+            if ((string) $target === $id) {
+                $pointing[] = $alias;
+                $container->setAlias($alias, $replacement)->setPublic($target->isPublic());
+            }
+        }
+        foreach ($container->getDefinitions() as $other => $otherDefinition) {
+            if ($other !== $id) {
+                $this->replaceReferences($otherDefinition, $id, $replacement);
+            }
+        }
+        foreach ($decorators as $outerId => $outer) {
+            if ($container->hasDefinition($outerId) && in_array($container->getDefinition($outerId)->innerServiceId, $pointing, true)) {
+                foreach (array_diff($own, $outer['tags'], [self::TAG]) as $tag) {
+                    $container->getDefinition($outerId)->clearTag($tag);
+                }
+            }
+        }
+
+        $restored = $container->findDefinition($inner);
+        foreach ($definition->getTags() as $tag => $entries) {
+            // `container.decorator` marks the outermost decorator, which the restored service may be.
+            if (in_array($tag, $own, true) || ($tag === 'container.decorator' && $restored->innerServiceId === null)) {
+                continue;
+            }
+            foreach ($entries as $attributes) {
+                $restored->addTag($tag, $attributes);
+            }
+        }
+    }
+
+    /**
+     * Points every reference to $from in the value (a definition, its arguments, or a part of them) at $to.
+     */
+    private function replaceReferences(mixed $value, string $from, string $to): mixed
+    {
+        if ($value instanceof Reference) {
+            return (string) $value === $from ? new Reference($to, $value->getInvalidBehavior()) : $value;
+        }
+        if ($value instanceof Definition) {
+            $value->setArguments($this->replaceReferences($value->getArguments(), $from, $to));
+            $value->setProperties($this->replaceReferences($value->getProperties(), $from, $to));
+            $value->setMethodCalls($this->replaceReferences($value->getMethodCalls(), $from, $to));
+            $factory = $value->getFactory();
+            if (is_array($factory)) {
+                $value->setFactory($this->replaceReferences($factory, $from, $to));
+            }
+            $configurator = $value->getConfigurator();
+            if (is_array($configurator)) {
+                $value->setConfigurator($this->replaceReferences($configurator, $from, $to));
+            }
+
+            return $value;
+        }
+        if ($value instanceof ArgumentInterface) {
+            $value->setValues($this->replaceReferences($value->getValues(), $from, $to));
+
+            return $value;
+        }
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->replaceReferences($item, $from, $to);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
      * Removes the aliases to removed services (and aliases to those), counting each as removed.
      *
      * @param array<string, string> $removed
@@ -236,9 +342,16 @@ final class PluginIsolationPass implements CompilerPassInterface
         $direct = false;
         $calls = [];
         foreach ($definition->getMethodCalls() as $call) {
-            if ($this->firstRemovedReferenceIn($call[1] ?? [], $removed) === null) {
-                $calls[] = $call;
+            // A call is dropped when it passes a removed service itself (`addExtension()`); a list it passes only loses it.
+            $arguments = $call[1] ?? [];
+            foreach ($arguments as $key => $argument) {
+                $arguments[$key] = $this->prune($argument, $removed);
+                if ($arguments[$key] === $this->gone) {
+                    continue 2;
+                }
             }
+            $call[1] = $arguments;
+            $calls[] = $call;
         }
         $definition->setMethodCalls($calls);
 

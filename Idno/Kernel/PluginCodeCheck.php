@@ -20,19 +20,36 @@ namespace Idno\Kernel;
  * Some errors stop PHP while a class is loaded, and cannot be caught: a method that does not match the parent's or the interface's,
  * a class that extends a final class or leaves an abstract method unimplemented, a readonly property without a type, a method or a
  * class declared twice. Given a record directory (config/services.php passes `<kernel cache dir>/plugin-check`), the file about to be
- * loaded is written to `<directory>/<plugin name>`, under an exclusive lock, and the record is removed once the check is over. A record
- * left there by a process that stopped means that file stopped PHP: the plugin is then not loaded again, and the reason says so. The
- * cache directory is keyed on the plugins' files (CodeFingerprint), so a changed plugin is tried again; deleting the record does too.
- * A process that finds the record locked waits for the other process's check; one that finds a record its writer has just removed
- * starts again, so two requests building the container at once never set aside a healthy plugin.
+ * loaded is written to `<directory>/<plugin name>`, under an exclusive lock, and the record is removed once the check is over. When PHP
+ * stops during the check, a shutdown function looks at the error: one in a file inside the plugin's folder marks the record `fatal`,
+ * and the next check sets the plugin aside, with a reason that names the file; any other (memory or time running out in the site's own
+ * code) removes the record. A process killed outright runs no shutdown function and leaves the record unmarked: the next check loads
+ * the plugin once more, and sets it aside only if that process stops too. Running out of memory or time inside the plugin's own file
+ * counts as such a stop. The cache directory is keyed on the plugin's controllers, services, commands, Main.php and plugin.ini
+ * (CodeFingerprint), so a changed plugin is tried again; clearing the cache, or deleting the record, does too. A process that finds the
+ * record locked waits for the other process's check; one that finds a record its writer has just removed starts again, so two requests
+ * building the container at once never count as a stop. A record this process may not change (another system user wrote it) is still
+ * read, and honoured when it sets the plugin aside.
  */
 final class PluginCodeCheck
 {
     /** The longest reason, in bytes: it is shown to the site's administrator and written to the log. */
     private const MAX_REASON = 300;
 
+    /** The errors that stop PHP. */
+    private const FATAL = E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_PARSE | E_USER_ERROR;
+
     /** @var array<string, string> real path of a file that failed in this process => the reason */
     private static array $failed = [];
+
+    /**
+     * The check under way, for the shutdown function: the record's handle and path, the plugin's folder, the file loading.
+     *
+     * @var array{handle: resource, record: string, directory: string, path: string}|null
+     */
+    private static ?array $checking = null;
+
+    private static bool $watching = false;
 
     /**
      * @param string|null $recordDirectory where to record the file being loaded, so that a plugin whose file stops PHP is set aside by
@@ -45,7 +62,7 @@ final class PluginCodeCheck
         if ($recordDirectory === null) {
             return self::checkFiles($plugin, null);
         }
-        if (!is_dir($recordDirectory) && !@mkdir($recordDirectory, 0700, true) && !is_dir($recordDirectory)) {
+        if (!is_dir($recordDirectory) && !@mkdir($recordDirectory, 0775, true) && !is_dir($recordDirectory)) {
             return self::checkFiles($plugin, null);
         }
         $record = $recordDirectory . '/' . $plugin->name;
@@ -53,7 +70,9 @@ final class PluginCodeCheck
         for ($attempt = 0; $attempt < 10; $attempt++) {
             $handle = @fopen($record, 'c+');
             if ($handle === false) {
-                break;
+                $left = @file_get_contents($record);
+
+                return (is_string($left) ? self::verdict($left) : null) ?? self::checkFiles($plugin, null);
             }
             if (!flock($handle, LOCK_EX)) {
                 fclose($handle);
@@ -69,24 +88,31 @@ final class PluginCodeCheck
                 continue;
             }
             $left = (string) stream_get_contents($handle, -1, 0);
-            if ($left !== '') {
+            $verdict = self::verdict($left);
+            if ($verdict !== null) {
                 flock($handle, LOCK_UN);
                 fclose($handle);
 
-                return self::bounded(sprintf(
-                    'Loading %s stopped PHP (see the PHP error log). The plugin is tried again when its files change, or when %s is deleted.',
-                    $left,
-                    $record
-                ));
+                return $verdict;
+            }
+            // An unmarked record: the last process to check the plugin was stopped without an error. This is the one retry.
+            $try = $left === '' ? 1 : 2;
+            self::$checking = ['handle' => $handle, 'record' => $record, 'directory' => $plugin->directory, 'path' => ''];
+            if (!self::$watching) {
+                register_shutdown_function(self::stopped(...));
+                self::$watching = true;
             }
             try {
-                $reason = self::checkFiles($plugin, static function (string $path) use ($handle): void {
-                    ftruncate($handle, 0);
-                    rewind($handle);
-                    fwrite($handle, $path);
-                    fflush($handle);
+                $reason = self::checkFiles($plugin, static function (string $path) use ($handle, $try): void {
+                    if (self::$checking !== null) {
+                        self::$checking['path'] = $path;
+                    }
+                    self::write($handle, $try . ' ' . $path);
                 });
             } finally {
+                self::$checking = null;
+                // Emptied first: a record that cannot be removed then sets nothing aside.
+                ftruncate($handle, 0);
                 @unlink($record);
                 flock($handle, LOCK_UN);
                 fclose($handle);
@@ -96,6 +122,65 @@ final class PluginCodeCheck
         }
 
         return self::checkFiles($plugin, null);
+    }
+
+    /**
+     * Why a record sets its plugin aside, or null when it does not: empty, or one unmarked stop (which earns a retry).
+     */
+    private static function verdict(string $left): ?string
+    {
+        [$mark, $path] = array_pad(explode(' ', $left, 2), 2, '');
+        $again = ' The plugin is tried again when its controllers, services, commands, Main.php or plugin.ini change, or when the site\'s '
+            . 'cache (var/cache) is cleared.';
+        if ($mark === 'fatal') {
+            return self::bounded(sprintf('Loading %s stopped PHP (see the PHP error log).', $path) . $again);
+        }
+        if ($mark === '2') {
+            return self::bounded(sprintf('PHP stopped twice in a row while %s was loaded (see the PHP error log).', $path) . $again);
+        }
+
+        return null;
+    }
+
+    /**
+     * Run when PHP stops. A check under way was stopped by an error, or a process killed: the record is marked when the error is in the
+     * plugin's folder, kept unmarked when the plugin's file ran out of memory or time, and removed for any other.
+     */
+    private static function stopped(): void
+    {
+        $checking = self::$checking;
+        if ($checking === null) {
+            return;
+        }
+        self::$checking = null;
+        $error = error_get_last();
+        if ($error !== null && ($error['type'] & self::FATAL) !== 0 && self::inside($error['file'], $checking['directory'])) {
+            if (!str_starts_with($error['message'], 'Allowed memory size') && !str_starts_with($error['message'], 'Maximum execution time')) {
+                self::write($checking['handle'], 'fatal ' . $checking['path']);
+            }
+
+            return;
+        }
+        ftruncate($checking['handle'], 0);
+        @unlink($checking['record']);
+    }
+
+    private static function inside(string $file, string $directory): bool
+    {
+        $real = realpath($file);
+
+        return str_starts_with($real !== false ? $real : $file, $directory . DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * @param resource $handle
+     */
+    private static function write($handle, string $content): void
+    {
+        ftruncate($handle, 0);
+        rewind($handle);
+        fwrite($handle, $content);
+        fflush($handle);
     }
 
     /**
