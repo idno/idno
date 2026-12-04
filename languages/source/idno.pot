@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-04 07:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -48,14 +48,17 @@ msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr ""
 
 #: ./Idno/Common/Page.php:876
+#: ./Idno/Http/Page/PageRenderer.php:119
 msgid "This content isn't here."
 msgstr ""
 
 #: ./Idno/Common/Page.php:889
+#: ./Idno/Http/Page/PageRenderer.php:109
 msgid "This page can't be found."
 msgstr ""
 
 #: ./Idno/Common/Page.php:1078
+#: ./Idno/Http/Controller/Content/ContentPages.php:187
 #: ./Idno/Legacy/LegacyPermalinks.php:143
 msgid "%s was deleted."
 msgstr ""
@@ -339,6 +342,370 @@ msgstr ""
 msgid "A PHP extension stopped the file upload."
 msgstr ""
 
+#: ./Idno/Http/Controller/Account/AccountPages.php:54
+msgid "Account settings"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:75
+#: ./Idno/Http/Controller/Session/SessionPages.php:104
+msgid "Too many failed sign-in attempts for that username or email address. Please wait a few minutes and try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:80
+msgid "Your current password isn't right, so nothing was changed. Please enter it to change your email address or password."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:96
+msgid "That username is taken, reserved, or not made of letters and numbers, so it was not changed."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:104
+msgid "That doesn't look like an email address, so it was not changed."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:110
+msgid "Someone is already using %s as their email address."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:117
+msgid "Your password has been updated."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:120
+msgid "Sorry, your password is too weak"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:127
+msgid "Your details were saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:138
+#: ./templates/classic/account/menu.tpl.php:5
+#: ./templates/classic/account/settings/tools.tpl.php:9
+#: ./templates/default/account/settings/tools.html.twig:3
+msgid "Tools and Apps"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/AccountPages.php:167
+#: ./Idno/Http/Controller/Account/FollowPages.php:113
+msgid "Following settings"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:62
+msgid "Page did not contain any <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a> markup... doing my best with what I have!"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:70
+msgid "Found users"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:126
+msgid "Sorry, your passwords either don't match, or are too weak"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:136
+msgid "Your password was changed. Sign in with your new password."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:146
+msgid "You're already signed in. Sign out first to reset a password."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:156
+msgid "The password reset code wasn't valid. They expire after three hours, so you might need to try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:172
+msgid "Reset password"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:175
+msgid "We couldn't register you."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:188
+msgid "You're already signed in as %s. To create another account, sign out first."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:253
+msgid "Create a new account"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:49
+msgid "Administration"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:86
+msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:92
+msgid "Items per page must be a number from 1 to 100, and was not saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:105
+msgid "Your settings could not be saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:115
+#: ./templates/default/admin/about.html.twig:4
+msgid "About Idno"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:138
+#: ./templates/default/admin/welcome.html.twig:1
+msgid "Your site is ready"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:164
+#: ./templates/classic/admin/statistics.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:35
+#: ./templates/default/admin/statistics.html.twig:1
+msgid "Statistics"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:185
+#: ./templates/classic/admin/menu.tpl.php:13
+#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/menu.html.twig:57
+msgid "Diagnostics"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:49
+#: ./templates/classic/admin/menu.tpl.php:3
+#: ./templates/classic/admin/plugins.tpl.php:5
+#: ./templates/classic/admin/plugins/plugin.tpl.php:119
+#: ./templates/default/admin/menu.html.twig:15
+#: ./templates/default/admin/plugins.html.twig:1
+msgid "Plugins"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:119
+msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:122
+msgid "The plugin was disabled."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:127
+msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:131
+msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:134
+msgid "The plugin was enabled."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:171
+#: ./templates/classic/admin/menu.tpl.php:4
+#: ./templates/classic/admin/themes.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:10
+#: ./templates/default/admin/themes.html.twig:1
+msgid "Themes"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:213
+#: ./templates/default/admin/themes.html.twig:9
+msgid "The theme is set in the server's configuration, so it cannot be changed here."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:65
+#: ./templates/classic/admin/legacytables.tpl.php:4
+#: ./templates/classic/admin/menu.tpl.php:11
+#: ./templates/default/admin/legacytables.html.twig:1
+#: ./templates/default/admin/menu.html.twig:41
+msgid "Legacy tables"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:88
+msgid "Nothing was deleted: type delete in the box to confirm."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:90
+msgid "Nothing was deleted."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
+msgid "There were no legacy tables to delete."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
+msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+msgid "Deleted %d legacy tables: %s."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+msgid "Deleted before the error: %s."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:54
+#: ./templates/classic/admin/menu.tpl.php:6
+#: ./templates/default/account/settings/following/mf2user.html.twig:67
+#: ./templates/default/admin/email.html.twig:18
+#: ./templates/default/admin/menu.html.twig:25
+msgid "Email"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:96
+msgid "The email settings were not saved. Check the marked fields."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:112
+msgid "The email settings could not be saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:116
+msgid "The email settings were saved. Send a test email to check them."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:130
+msgid "Enter the email address to send the test to."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:57
+msgid "User Management"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:67
+msgid "Invalid sort type %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:71
+msgid "Invalid sort order %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:200
+msgid "No email addresses were found."
+msgstr ""
+
+#: ./Idno/Http/Controller/Content/ContentPages.php:86
+msgid "Your draft has been saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/Content/ContentPages.php:143
+msgid "We couldn't find the post to delete."
+msgstr ""
+
+#: ./Idno/Http/Controller/Content/ContentPages.php:164
+msgid "We couldn't find the post."
+msgstr ""
+
+#: ./Idno/Http/Controller/Content/ContentPages.php:189
+msgid "We couldn't delete %s."
+msgstr ""
+
+#: ./Idno/Http/Controller/Content/ContentPages.php:272
+msgid "Share"
+msgstr ""
+
+#: ./Idno/Http/Controller/Member/MemberPages.php:38
+#: ./templates/default/shell/nav.html.twig:36
+msgid "Drafts"
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:74
+#: ./templates/classic/account/menu.tpl.php:8
+#: ./templates/default/account/menu.html.twig:18
+msgid "Export Data"
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:86
+msgid "Export data"
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:114
+msgid "The full archive needs the PHP zip extension, which this server does not have."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:124
+msgid "An export is already being made. Please wait for it to finish: we will email you."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:132
+msgid "We couldn't start your export. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:190
+msgid "Import data"
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:204
+msgid "Choose where your file comes from: WordPress or Blogger."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:209
+msgid "You need to upload an import file to continue."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:212
+msgid "That file is larger than this server accepts for uploads. Export a shorter period, and import the files one after another."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:215
+msgid "We couldn't open the file you uploaded. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:218
+msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:231
+msgid "We couldn't keep the file you uploaded. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:239
+msgid "We couldn't start your import. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:246
+msgid "Your import has started. We'll email you when it's done."
+msgstr ""
+
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:75
+#: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
+msgid "The %s profile for %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:113
+msgid "Edit profile: %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Session/SessionPages.php:79
+#: ./templates/classic/account/login.tpl.php:7
+#: ./templates/classic/account/login.tpl.php:21
+#: ./templates/default/account/login.html.twig:28
+#: ./templates/default/account/register/refused.html.twig:16
+#: ./templates/default/pages/403.html.twig:13
+msgid "Sign in"
+msgstr ""
+
+#: ./Idno/Http/Controller/Session/SessionPages.php:109
+msgid "Oops! That username or password isn't right. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Session/SessionPages.php:150
+msgid "You've signed out. See you soon!"
+msgstr ""
+
+#: ./Idno/Http/Webmention/WebmentionEndpoint.php:53
+msgid "Webmention endpoint"
+msgstr ""
+
 #: ./Idno/Legacy/FlysystemFileSystem.php:156
 msgid "Something went wrong saving your file."
 msgstr ""
@@ -493,14 +860,6 @@ msgstr ""
 msgid "Welcome back!"
 msgstr ""
 
-#: ./templates/classic/account/login.tpl.php:7
-#: ./templates/classic/account/login.tpl.php:21
-#: ./templates/default/account/login.html.twig:28
-#: ./templates/default/account/register/refused.html.twig:16
-#: ./templates/default/pages/403.html.twig:13
-msgid "Sign in"
-msgstr ""
-
 #: ./templates/classic/account/login.tpl.php:14
 #: ./templates/default/account/login.html.twig:16
 msgid "Your email address or username"
@@ -528,17 +887,6 @@ msgstr ""
 #: ./templates/default/account/menu.html.twig:5
 #: ./templates/default/shell/nav.html.twig:44
 msgid "Settings"
-msgstr ""
-
-#: ./templates/classic/account/menu.tpl.php:5
-#: ./templates/classic/account/settings/tools.tpl.php:9
-#: ./templates/default/account/settings/tools.html.twig:3
-msgid "Tools and Apps"
-msgstr ""
-
-#: ./templates/classic/account/menu.tpl.php:8
-#: ./templates/default/account/menu.html.twig:18
-msgid "Export Data"
 msgstr ""
 
 #: ./templates/classic/account/settings.tpl.php:9
@@ -1146,38 +1494,9 @@ msgstr ""
 msgid "Click on Export Blog"
 msgstr ""
 
-#: ./templates/classic/admin/legacytables.tpl.php:4
-#: ./templates/classic/admin/menu.tpl.php:11
-#: ./templates/default/admin/legacytables.html.twig:1
-#: ./templates/default/admin/menu.html.twig:41
-msgid "Legacy tables"
-msgstr ""
-
 #: ./templates/classic/admin/menu.tpl.php:2
 #: ./templates/default/admin/home/description.html.twig:2
 msgid "Site configuration"
-msgstr ""
-
-#: ./templates/classic/admin/menu.tpl.php:3
-#: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/classic/admin/plugins/plugin.tpl.php:119
-#: ./templates/default/admin/menu.html.twig:15
-#: ./templates/default/admin/plugins.html.twig:1
-msgid "Plugins"
-msgstr ""
-
-#: ./templates/classic/admin/menu.tpl.php:4
-#: ./templates/classic/admin/themes.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:10
-#: ./templates/default/admin/themes.html.twig:1
-msgid "Themes"
-msgstr ""
-
-#: ./templates/classic/admin/menu.tpl.php:6
-#: ./templates/default/account/settings/following/mf2user.html.twig:67
-#: ./templates/default/admin/email.html.twig:18
-#: ./templates/default/admin/menu.html.twig:25
-msgid "Email"
 msgstr ""
 
 #: ./templates/classic/admin/menu.tpl.php:7
@@ -1197,12 +1516,6 @@ msgstr ""
 #: ./templates/default/admin/import.html.twig:1
 #: ./templates/default/admin/menu.html.twig:47
 msgid "Import"
-msgstr ""
-
-#: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:3
-#: ./templates/default/admin/menu.html.twig:57
-msgid "Diagnostics"
 msgstr ""
 
 #: ./templates/classic/admin/menu.tpl.php:14
@@ -1249,12 +1562,6 @@ msgstr ""
 #: ./templates/default/admin/plugins/plugin.html.twig:46
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
-msgstr ""
-
-#: ./templates/classic/admin/statistics.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:35
-#: ./templates/default/admin/statistics.html.twig:1
-msgid "Statistics"
 msgstr ""
 
 #: ./templates/classic/admin/statistics.tpl.php:9
@@ -1851,10 +2158,6 @@ msgstr ""
 msgid "Profile URL"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:4
-msgid "About Idno"
-msgstr ""
-
 #: ./templates/default/admin/about.html.twig:14
 msgid "Idno"
 msgstr ""
@@ -2295,10 +2598,6 @@ msgstr ""
 msgid "Always on"
 msgstr ""
 
-#: ./templates/default/admin/themes.html.twig:9
-msgid "The theme is set in the server's configuration, so it cannot be changed here."
-msgstr ""
-
 #: ./templates/default/admin/themes.html.twig:10
 msgid "In use: %s"
 msgstr ""
@@ -2445,10 +2744,6 @@ msgstr ""
 
 #: ./templates/default/admin/users/invite.html.twig:37
 msgid "Send invitations"
-msgstr ""
-
-#: ./templates/default/admin/welcome.html.twig:1
-msgid "Your site is ready"
 msgstr ""
 
 #: ./templates/default/admin/welcome.html.twig:2
@@ -2726,10 +3021,6 @@ msgstr ""
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
-msgstr ""
-
-#: ./templates/default/shell/nav.html.twig:36
-msgid "Drafts"
 msgstr ""
 
 #: ./templates/default/shell/nav.html.twig:52
