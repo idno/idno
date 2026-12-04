@@ -1,69 +1,67 @@
 <?php
 
-namespace ConsolePlugins\BuildLanguage;
+declare(strict_types=1);
 
+namespace ConsolePlugins\BuildLanguage\Console;
+
+use Idno\Console\CommandTranslator;
 use Idno\Core\PotGenerator;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-class Main extends \Idno\Common\ConsolePlugin
+/**
+ * `build-lang [core|all|plugin:Name|theme:Name]`: extracts the translatable strings of the code and templates into `.pot` files, in the
+ * `languages/` folder of what they belong to.
+ */
+#[AsCommand(name: 'build-lang')]
+final class BuildLanguageCommand extends Command
 {
-
-    public function getCommand(): string
-    {
-        return 'build-lang';
+    public function __construct(
+        private readonly CommandTranslator $translator,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+    ) {
+        parent::__construct();
     }
 
-    public function getDescription(): string
+    protected function configure(): void
     {
-        return 'Extract translatable strings from PHP files and generate .pot files';
-    }
-
-    public function getParameters(): array
-    {
-        return [
-            new \Symfony\Component\Console\Input\InputArgument(
+        $this
+            ->setDescription($this->translator->translate('Extract translatable strings from PHP files and generate .pot files'))
+            ->addArgument(
                 'target',
-                \Symfony\Component\Console\Input\InputArgument::OPTIONAL,
-                'Target: "core", "plugin:Name", "theme:Name", or "all"',
+                InputArgument::OPTIONAL,
+                $this->translator->translate('Target: "core", "plugin:Name", "theme:Name", or "all"'),
                 'core'
-            ),
-        ];
+            );
     }
 
-    public function execute(
-        \Symfony\Component\Console\Input\InputInterface $input,
-        \Symfony\Component\Console\Output\OutputInterface $output
-    ): void {
-
-        $target = $input->getArgument('target');
-        $basePath = \Idno\Core\Idno::site()->config()->getPath();
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $target = (string) $input->getArgument('target');
+        $basePath = $this->projectDir;
 
         if ($target === 'all') {
             $this->buildAll($basePath, $output);
-            return;
-        }
-
-        if ($target === 'core') {
+        } elseif ($target === 'core') {
             $this->buildCore($basePath, $output);
-            return;
+        } elseif (str_starts_with($target, 'plugin:')) {
+            $this->buildPlugin($basePath, substr($target, 7), $output);
+        } elseif (str_starts_with($target, 'theme:')) {
+            $this->buildTheme($basePath, substr($target, 6), $output);
+        } else {
+            $output->writeln("<error>Unknown target: {$target}</error>");
+            $output->writeln('Usage: build-lang [core|all|plugin:Name|theme:Name]');
         }
 
-        if (str_starts_with($target, 'plugin:')) {
-            $name = substr($target, 7);
-            $this->buildPlugin($basePath, $name, $output);
-            return;
-        }
-
-        if (str_starts_with($target, 'theme:')) {
-            $name = substr($target, 6);
-            $this->buildTheme($basePath, $name, $output);
-            return;
-        }
-
-        $output->writeln("<error>Unknown target: {$target}</error>");
-        $output->writeln('Usage: build-lang [core|all|plugin:Name|theme:Name]');
+        return Command::SUCCESS;
     }
 
-    private function buildCore(string $basePath, \Symfony\Component\Console\Output\OutputInterface $output): void
+    private function buildCore(string $basePath, OutputInterface $output): void
     {
         $generator = new PotGenerator();
 
@@ -100,7 +98,7 @@ class Main extends \Idno\Common\ConsolePlugin
     private function buildPlugin(
         string $basePath,
         string $name,
-        \Symfony\Component\Console\Output\OutputInterface $output
+        OutputInterface $output
     ): void {
 
         $pluginDir = $basePath . '/IdnoPlugins/' . $name;
@@ -136,7 +134,7 @@ class Main extends \Idno\Common\ConsolePlugin
     private function buildTheme(
         string $basePath,
         string $name,
-        \Symfony\Component\Console\Output\OutputInterface $output
+        OutputInterface $output
     ): void {
 
         $themeDir = $basePath . '/Themes/' . $name;
@@ -162,7 +160,7 @@ class Main extends \Idno\Common\ConsolePlugin
         $output->writeln("{$name}: extracted {$count} strings -> Themes/{$name}/languages/{$domain}.pot");
     }
 
-    private function buildAll(string $basePath, \Symfony\Component\Console\Output\OutputInterface $output): void
+    private function buildAll(string $basePath, OutputInterface $output): void
     {
         $output->writeln('Building all language files...');
         $output->writeln('');

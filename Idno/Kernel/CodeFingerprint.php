@@ -71,6 +71,11 @@ final class CodeFingerprint
             $directories[] = 'Idno/' . $dir;
         }
 
+        // The bundled console plugins' commands are services too.
+        foreach (glob($projectDir . '/ConsolePlugins/*/Console', GLOB_ONLYDIR) ?: [] as $consoleDirectory) {
+            $directories[] = substr($consoleDirectory, strlen($projectDir) + 1);
+        }
+
         foreach ($directories as $relative) {
             foreach (self::phpFiles($projectDir . '/' . $relative) as $tail) {
                 $path = $relative . $tail;

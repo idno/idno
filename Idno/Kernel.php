@@ -8,6 +8,7 @@ use Idno\Config\BootConfig;
 use Idno\Http\TrustedProxies;
 use Idno\Kernel\CacheDirResolver;
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\Compiler\PluginCommandPass;
 use Idno\Kernel\Compiler\PluginDecoratorsPass;
 use Idno\Kernel\Compiler\PluginIsolationPass;
 use Idno\Kernel\Compiler\PluginListenerPass;
@@ -114,7 +115,7 @@ class Kernel extends BaseKernel
      * does not use (see DoctrineTrimPass), and the Messenger command that creates tables (see
      * MessengerTrimPass), and what TwigBundle registers that Idno does not use (see TwigTrimPass). Leaves out a plugin whose
      * services cannot be wired, undoing its decorations (see PluginDecoratorsPass and PluginIsolationPass), and gives a plugin's listeners to the
-     * dispatcher through the plugin's on-switch (see PluginListenerPass).
+     * dispatcher through the plugin's on-switch (see PluginListenerPass) and keeps its commands for the console while it is on (see PluginCommandPass).
      */
     protected function build(ContainerBuilder $container): void
     {
@@ -131,6 +132,8 @@ class Kernel extends BaseKernel
         // After the isolation, before Symfony registers the listeners (priority 0): a plugin's listeners hear only while it is on, and a
         // listener of an event's earlier name hears it under its name of today.
         $container->addCompilerPass(new PluginListenerPass(), PassConfig::TYPE_BEFORE_REMOVING, 50);
+        // Also before Symfony collects the commands (priority 0): a plugin's commands are kept out of its loader, and offered only while the plugin is on.
+        $container->addCompilerPass(new PluginCommandPass(), PassConfig::TYPE_BEFORE_REMOVING, 50);
     }
 
     /**

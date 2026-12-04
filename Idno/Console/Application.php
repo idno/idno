@@ -8,8 +8,11 @@ use Idno\Common\ConsolePlugin;
 use Idno\Core\Idno;
 use Idno\Core\RemoteVersion;
 use Idno\Core\Version;
+use Idno\Kernel\InstalledPlugins;
+use Idno\Kernel\PluginGate;
 use Idno\Upgrade\SchemaGate;
 use Symfony\Bundle\FrameworkBundle\Console\Application as FrameworkApplication;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\HelpCommand;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
@@ -25,12 +28,13 @@ require_once __DIR__ . '/functions.php';
  * The command line application (bin/console, and its aliases idno.php and known.php).
  *
  * It offers Symfony's own commands and the commands tagged "console.command" (classes with
- * #[AsCommand], autowired), plus the legacy commands: every Idno\Common\ConsolePlugin found
- * in ConsolePlugins/ and IdnoPlugins/, and the built-in "version" command. The legacy commands
- * are left out when the kernel has not booted the legacy application: while the schema gate is
- * closed (the database needs creating or upgrading, or the site is configured for MongoDB), when
- * every command but idno:upgrade and idno:import:mongo first prints SchemaGate::closedMessage() on
- * stderr.
+ * #[AsCommand], autowired; the bundled console plugins' are among them), plus the commands that need
+ * the booted legacy application: those of the enabled plugins (PluginCommandLoader), every old-style
+ * Idno\Common\ConsolePlugin found in ConsolePlugins/ and in the enabled plugins' folders, and the
+ * built-in "version" command. Those are left out when the kernel has not booted the legacy
+ * application: while the schema gate is closed (the database needs creating or upgrading, or the site
+ * is configured for MongoDB), when every command but idno:upgrade and idno:import:mongo first prints
+ * SchemaGate::closedMessage() on stderr, and the commands that read the site's content refuse to run.
  *
  * This class takes the kernel, so it is not a container service (see config/services.php).
  */
@@ -42,10 +46,15 @@ final class Application extends FrameworkApplication
     private const RUN_WITH_THE_GATE_CLOSED = ['idno:upgrade', 'idno:import:mongo'];
 
     /**
-     * Symfony commands that run the site's events again, whose listeners are legacy code: they refuse
-     * (exit 1, before they take a message) while the legacy application is not booted.
+     * The commands that need the legacy application (the events' listeners, the site's content and settings): they refuse
+     * (exit 1, before they take, read or write anything) while it is not booted. Each gives what it did not do.
      */
-    private const NEED_THE_LEGACY_APPLICATION = ['messenger:failed:retry'];
+    private const NEED_THE_LEGACY_APPLICATION = [
+        'messenger:failed:retry' => 'Nothing was taken from the queue.',
+        'export' => 'Nothing was exported.',
+        'ghost-export' => 'Nothing was exported.',
+        'build-lang' => 'Nothing was written.',
+    ];
 
     /** What every other command says, and exits 1, on a site that has no configuration. */
     public const NOT_INSTALLED = 'Idno is not installed yet: run php bin/console idno:install';
@@ -88,6 +97,7 @@ final class Application extends FrameworkApplication
         global $console;
         $console = $this;
 
+        $this->registerPluginCommands();
         $this->registerConsolePlugins();
         $this->registerVersionCommand();
     }
@@ -113,8 +123,8 @@ final class Application extends FrameworkApplication
         if (!$this->runsWithTheGateClosed($command, $input)) {
             $this->sayTheGateIsClosed($output);
             $kernel = $this->getKernel();
-            if (in_array($command->getName(), self::NEED_THE_LEGACY_APPLICATION, true) && $kernel instanceof \Idno\Kernel && $kernel->bootsLegacy() && !$kernel->legacyBooted()) {
-                ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln('<error>' . $command->getName() . ' needs the site\'s database to be set up: run php bin/console idno:upgrade first. Nothing was taken from the queue.</error>');
+            if (isset(self::NEED_THE_LEGACY_APPLICATION[(string) $command->getName()]) && $kernel instanceof \Idno\Kernel && $kernel->bootsLegacy() && !$kernel->legacyBooted()) {
+                ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln('<error>' . $command->getName() . ' needs the site\'s database to be set up: run php bin/console idno:upgrade first. ' . self::NEED_THE_LEGACY_APPLICATION[(string) $command->getName()] . '</error>');
 
                 return 1;
             }
@@ -211,60 +221,90 @@ final class Application extends FrameworkApplication
     }
 
     /**
-     * Discovers legacy console plugins, in this order: ConsolePlugins/<Name>/Main.php and
-     * ConsolePlugins/<Name>.php, then IdnoPlugins/<Name>/ConsoleMain.php and
-     * IdnoPlugins/<Name>/Console/*.php.
+     * Offers the commands of the plugins that are on (PluginCommandLoader), under names nothing else has: a plugin's command never
+     * replaces one of core's, nor an earlier plugin's.
+     */
+    private function registerPluginCommands(): void
+    {
+        $container = $this->getKernel()->getContainer();
+        if (!$container->has(PluginCommandLoader::class)) {
+            return;
+        }
+        $loader = $container->get(PluginCommandLoader::class);
+        \assert($loader instanceof PluginCommandLoader);
+        foreach ($loader->enabledCommands() as $command) {
+            $taken = false;
+            foreach ([(string) $command->getName(), ...$command->getAliases()] as $name) {
+                $taken = $taken || $this->has($name);
+            }
+            if (!$taken) {
+                $this->addCommand($command);
+            }
+        }
+    }
+
+    /**
+     * Discovers the old-style console plugins (deprecated: a command is a class with #[AsCommand]), in this order:
+     * ConsolePlugins/<Name>/Main.php and ConsolePlugins/<Name>.php, then, for each installed plugin that is on,
+     * IdnoPlugins/<Name>/ConsoleMain.php and IdnoPlugins/<Name>/Console/*.php. A plugin that is off has no class loaded.
      */
     private function registerConsolePlugins(): void
     {
         $root = dirname(__DIR__, 2);
 
         $directory = $root . '/ConsolePlugins/';
-        if ($scanned_directory = array_diff(scandir($directory), ['..', '.'])) {
+        if ($scanned_directory = array_diff(scandir($directory) ?: [], ['..', '.'])) {
             foreach ($scanned_directory as $file) {
                 if (is_dir($directory . $file)) {
                     $this->registerPlugin("ConsolePlugins\\$file\\Main");
-                } else {
-                    $this->registerPlugin(str_replace('.php', '', "ConsolePlugins\\$file"));
+                } elseif (str_ends_with($file, '.php')) {
+                    $this->registerPlugin(substr("ConsolePlugins\\$file", 0, -4));
                 }
             }
         }
 
-        // Allow regular plugins to contain a ConsoleMain.php
-        $directory = $root . '/IdnoPlugins/';
-        if ($scanned_directory = array_diff(scandir($directory), ['..', '.'])) {
-            foreach ($scanned_directory as $file) {
-                if (is_dir($directory . $file)) {
-                    $this->registerPlugin("IdnoPlugins\\$file\\ConsoleMain");
+        // Allow regular plugins to contain a ConsoleMain.php, and a console subdir for multiple sub commands
+        $gate = $this->getKernel()->getContainer()->get(PluginGate::class);
+        \assert($gate instanceof PluginGate);
+        foreach (InstalledPlugins::discover($root) as $plugin) {
+            if (!$gate->isEnabled($plugin->name)) {
+                continue;
+            }
+            $this->registerPlugin("IdnoPlugins\\{$plugin->name}\\ConsoleMain");
 
-                    // See if there's a console subdir, for multiple sub commands
-                    $scanned = @scandir($directory . $file . '/Console/');
-                    if (!empty($scanned) && $scanned_sub_directory = array_diff($scanned, ['..', '.'])) {
-                        foreach ($scanned_sub_directory as $file2) {
-                            $this->registerPlugin(str_replace('.php', '', "IdnoPlugins\\$file\\Console\\$file2"));
-                        }
+            $scanned = @scandir($plugin->directory . '/Console/');
+            if (!empty($scanned)) {
+                foreach (array_diff($scanned, ['..', '.']) as $file) {
+                    if (str_ends_with($file, '.php')) {
+                        $this->registerPlugin("IdnoPlugins\\{$plugin->name}\\Console\\" . substr($file, 0, -4));
                     }
                 }
             }
         }
     }
 
+    /**
+     * Registers the old-style console plugin the class is, if it is one. Nothing is built that is not: a class under a plugin's Console/
+     * folder may be a helper, or a command that the container offers.
+     */
     private function registerPlugin(string $class): void
     {
-        if (!class_exists($class)) {
+        if (!class_exists($class) || !is_subclass_of($class, ConsolePlugin::class)) {
+            return;
+        }
+        $reflection = new \ReflectionClass($class);
+        if ($reflection->isAbstract() || $reflection->isSubclassOf(Command::class) || $reflection->getAttributes(AsCommand::class) !== []) {
             return;
         }
 
         $c = new $class();
-        if ($c instanceof ConsolePlugin) {
-            $this->register($c->getCommand())
-                ->setDescription($c->getDescription())
-                ->setDefinition($c->getParameters())
-                ->setCode(
-                    // Symfony Console 8 requires an int exit code; legacy plugins return nothing.
-                    fn (InputInterface $input, OutputInterface $output): int => (int) ($c->execute($input, $output) ?? 0)
-                );
-        }
+        $this->register($c->getCommand())
+            ->setDescription($c->getDescription())
+            ->setDefinition($c->getParameters())
+            ->setCode(
+                // Symfony Console 8 requires an int exit code; legacy plugins return nothing.
+                fn (InputInterface $input, OutputInterface $output): int => (int) ($c->execute($input, $output) ?? 0)
+            );
     }
 
     private function registerVersionCommand(): void

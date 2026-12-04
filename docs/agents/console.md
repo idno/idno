@@ -109,13 +109,37 @@ effect here. A legacy `ConsolePlugin` must not define options named `--env`/`-e`
   takes nothing from the legacy application (its logger is the `upgrade` channel, wired by name in
   `config/services.php` with `%kernel.project_dir%`) and builds its target connection
   (`ConnectionFactory::forConfig()`), stores and file store itself.
-- **Legacy console plugins still work**: `Idno\Common\ConsolePlugin` subclasses
+- **A plugin's commands**: a class under the plugin's `Console/` folder (`Http/` and `Service/` work as well) with `#[AsCommand]`,
+  extending `Command` or invokable (Symfony 8's invokable commands), is an autowired service tagged `idno.plugin`, like the rest of
+  the plugin's services. `PluginCommandPass` keeps it out of Symfony's command loader and `Idno\Console\PluginCommandLoader` gives
+  `Application` a lazy command for it only while `PluginGate::isEnabled()` is true for the plugin, once the legacy application has
+  booted (see "Plugin services" in docs/agents/kernel-and-services.md). A plugin that is off, broken or not runnable yet (a closed
+  schema gate, no site) has no command in `list`, and its names answer as unknown commands (exit 1). A command never replaces a
+  command the application already has, and two plugins cannot offer one name (the later is left out as broken). A class with
+  `#[AsCommand]` that cannot be a command, or a malformed name, leaves its plugin out instead of failing the console. The command's
+  constructor can take any service, including those that need the legacy application, but while the schema gate is closed the
+  console still builds every command (to list it), so take such a service as a closure
+  (`#[AutowireServiceClosure(Template::class)]`) and translate through `Idno\Console\CommandTranslator` (English when the site is not
+  there). `Tests/Kernel/PluginCommandsTest` shows a plugin with a command that extends `Command` and an invokable one.
+- **The bundled console plugins** are always-on commands of the container: `ConsolePlugins/<Name>/Console/<Name>Command.php`
+  (`final`, `#[AsCommand]`, descriptions set in `configure()` through `CommandTranslator`), scanned by `config/services.php`
+  and not tagged `idno.plugin`, so they have no on/off switch. `example <text>` echoes the text. `build-lang [core|all|plugin:Name|theme:Name]`
+  writes the `.pot` files of the project (`%kernel.project_dir%`) next to the code they come from. `export` and `ghost-export` read every
+  post of every content type and its author with the entity classes, whatever the post's access setting: with no signed-in member
+  on the command line nothing is filtered, so the output holds members' content and their email addresses. `export` writes one JSON
+  document to standard output and nothing else. `ghost-export` writes `export-1.json`, `export-2.json`, ... (500 posts each; a
+  last group of fewer than 500 posts is not written) to the current directory of the process: run it from a directory no web server
+  serves. `export`, `ghost-export` and `build-lang` are in `Application::NEED_THE_LEGACY_APPLICATION`: with the schema gate closed
+  they refuse with exit 1 (the message says to run `idno:upgrade`) and do nothing, as `messenger:failed:retry` does.
+- **Old-style console plugins still work (deprecated)**: `Idno\Common\ConsolePlugin` subclasses
   (`getCommand()`, `getDescription()`, `getParameters()`, `execute()`) are found by
   `Idno\Console\Application` once the kernel (and so the legacy application) has booted,
-  in this order: `ConsolePlugins/<Name>/Main.php` and `ConsolePlugins/<Name>.php`, then
-  `IdnoPlugins/<Name>/ConsoleMain.php` and `IdnoPlugins/<Name>/Console/*.php`. A legacy
-  `execute()` that returns nothing exits 0. Do not add new ones; add a command class.
-  The built-in `version` command is also registered there.
+  in this order: `ConsolePlugins/<Name>/Main.php` and `ConsolePlugins/<Name>.php`, then, for each installed plugin that
+  is ON (`PluginGate`; from the checkout, `external_plugin_path` or `directloadplugins`), `IdnoPlugins/<Name>/ConsoleMain.php` and
+  `IdnoPlugins/<Name>/Console/*.php`. The class is checked (`class_exists()`, `is_subclass_of(ConsolePlugin::class)`, not
+  abstract, not a `Command`, no `#[AsCommand]`) before it is built, so the scan never runs the constructor of a helper class
+  or of a command the container offers; a plugin that is off has no class loaded. A legacy `execute()` that returns nothing exits 0.
+  Do not add new ones; add a command class. The built-in `version` command is also registered there.
 - `Idno\Console\Application` takes the kernel, so it is excluded from the container's
   service scan in `config/services.php` (as is `Idno/Console/functions.php`, which defines
   the global `application()` function that legacy console plugins call; it returns the

@@ -130,7 +130,9 @@ state for a logged-in browser asks for both a user (`#[IsGranted]`) and the form
 plugin is enabled (`docs/agents/routes-and-site-pages.md`). To replace the home page from a plugin, listen to `homepage/replace`.
 
 Console commands are classes under `Idno/Console/` with `#[AsCommand]`; run them as
-`composer console -- <command>` against the rig (`docs/agents/console.md`).
+`composer console -- <command>` against the rig (`docs/agents/console.md`). A plugin's commands are `#[AsCommand]` classes in its
+`Console/` folder, listed and run only while the plugin is enabled (`PluginCommandPass`, `PluginCommandLoader`); the four bundled
+console plugins (`ConsolePlugins/<Name>/Console/`) are always-on commands.
 
 ## Code Style
 

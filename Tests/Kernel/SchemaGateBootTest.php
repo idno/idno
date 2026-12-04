@@ -120,9 +120,7 @@ final class SchemaGateBootTest extends TestCase
         $this->assertSame(SchemaGate::CLOSED_MESSAGE . "\n", $stderr);
         $this->assertStringContainsString('idno:upgrade', $stdout);
         $this->assertStringContainsString('debug:router', $stdout);
-        foreach (['version', 'export'] as $legacy) {
-            $this->assertDoesNotMatchRegularExpression('/^\s+' . preg_quote($legacy, '/') . '\s/m', $stdout, $legacy);
-        }
+        $this->assertDoesNotMatchRegularExpression('/^\s+version\s/m', $stdout);
         $this->assertSame([], $this->tables(), 'nothing was created');
     }
 
@@ -139,6 +137,25 @@ final class SchemaGateBootTest extends TestCase
         $this->assertStringContainsString(SchemaGate::CLOSED_MESSAGE, $stderr);
         $this->assertStringContainsString('The event queue worker needs the site\'s database to be set up', $stdout . $stderr);
         $this->assertStringNotContainsString('Processing pending events', $stdout . $stderr);
+        $this->assertSame([], $this->tables(), 'nothing was created');
+    }
+
+    /**
+     * The commands that read the site's content (`export`, `ghost-export`) or its settings (`build-lang`) are listed, as the console's own
+     * commands are, but with the gate closed there is no site to read: each refuses with exit 1 and says why, and writes nothing, instead of
+     * ending in a stack trace or a partial export.
+     */
+    public function testDuringTheSchemaGateACommandThatNeedsTheSiteRefusesToRun(): void
+    {
+        foreach (['export', 'ghost-export', 'build-lang'] as $command) {
+            [$exit, $stdout, $stderr] = $this->script('bin/console', $command);
+
+            $this->assertSame(1, $exit, "$command: stdout: $stdout\nstderr: $stderr");
+            $this->assertStringContainsString('needs the site\'s database to be set up', $stdout . $stderr, $command);
+            $this->assertStringNotContainsString('Stack trace', $stdout . $stderr, $command);
+            $this->assertStringNotContainsString('"posts"', $stdout, $command);
+        }
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/export-1.json');
         $this->assertSame([], $this->tables(), 'nothing was created');
     }
 

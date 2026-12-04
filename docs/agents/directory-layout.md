@@ -21,7 +21,7 @@ Idno/
                                the plugin is on) and RenamedEvents (the events' earlier names); Compiler/ (PluginIsolationPass:
                                a plugin whose services cannot be wired is left out, its decorations undone with what
                                PluginDecoratorsPass noted; PluginListenerPass: a plugin's listeners through PluginListener, and
-                               earlier event names renamed). None of these is a service (CodeFingerprint::NOT_SERVICES).
+                               earlier event names renamed; PluginCommandPass: a plugin's commands kept for the console while the plugin is on). None of these is a service (CodeFingerprint::NOT_SERVICES).
                                Two that are: PluginGate (the interface that says whether a plugin is on; LegacyPluginGate answers it) and
                                BrokenPlugins (the plugins left out, with the reasons, read from the compiled container)
   Http/                        FrontController (what index.php runs); PluginRouteLoader (the routes of the plugins' controllers) and PluginRouteGate (a plugin that is not on answers as the legacy router does); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
@@ -58,7 +58,9 @@ Idno/
                                WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md))
   Console/                     Idno\Console\Application, the CLI application (see Entry points), and the
                                commands: UpgradeCommand, ImportMongoCommand, QueueWorkCommand, InstallCommand,
-                               AdminCreateCommand, SetupLinkCommand
+                               AdminCreateCommand, SetupLinkCommand; PluginCommandLoader (the commands of the plugins that
+                               are on, registered by PluginCommandPass) and CommandTranslator (what a command says, translated
+                               when the site is there)
   Config/                      BootConfig, LegacyConfigLoader, SiteSettings (modern style, Symfony-wired)
   Legacy/                      Shims between the kernel and the legacy application (see below), among them
                                MessengerEventQueue (the site's queue), LegacyEventTrigger / LegacyUserContext and
@@ -185,7 +187,8 @@ frontend/                      The sources of Idno 2026's style sheet and script
                                build`); denied over HTTP like config/ (see Code Style)
 IdnoPlugins/                   First-party content & feature plugins. In any plugin, the classes under Http/, Console/ and
                                Service/ are services of the container (see "Plugin services" (docs/agents/kernel-and-services.md))
-ConsolePlugins/                CLI service plugins (BuildLanguage, Example, Export, GhostExport; third-party console plugins load from here too)
+ConsolePlugins/                The always-on commands BuildLanguage, Example, Export and GhostExport (each `<Name>/Console/<Name>Command.php`, a container
+                               command); old-style third-party console plugins (`<Name>/Main.php`) still load from here
 Themes/                        Third-party themes only (a directory of template overrides with a theme.ini): Idno 2026 is
                                built in, not a theme. The `theme` setting `Twenty26` (Themes::BUILT_IN) and a retired name
                                (Themes::RETIRED) are resolved to no theme at load (Themes::resolve()); a retired name is

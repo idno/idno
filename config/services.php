@@ -49,8 +49,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // FrontController: static methods only, used by index.php before the container exists. Client/: the
         // HTTP client factory and the bounded body reader, static helpers (the clients are wired below).
         'Http' => ['Client', 'FrontController.php', 'Page/AddedHeaders.php', 'Page/ConditionalRequest.php', 'Page/DrawnPage.php', 'Page/HttpDate.php', 'Page/SitePage.php', 'Page/PageContext.php', 'Page/PageError.php', 'Page/PageNotModified.php', 'Page/PageRedirect.php', 'Page/RoutedByLegacyTable.php', 'Page/Upload.php', 'Page/UploadState.php', 'RedirectTarget.php', 'TrustedProxies.php', 'Controller/Account/NewAccount.php', 'Controller/Account/FollowOutcome.php', 'Controller/Account/ProfileCards.php', 'Controller/Admin/SiteSettingsForm.php', 'Controller/Account/RegistrationAdmission.php', 'Controller/Account/RegistrationInvitation.php', 'Controller/File/ByteRange.php', 'Controller/File/FileCaching.php', 'Controller/File/FileLookup.php', 'Controller/File/FileOutcome.php', 'Controller/File/FileStream.php', 'Controller/File/ServedFile.php', 'Controller/WebSub/PendingList.php', 'Webmention/ReceivedWebmention.php', 'Webmention/TargetHosts.php', 'Webmention/WebmentionTarget.php'],
-        // Takes the kernel (so cannot be a container service); functions.php is not a class.
-        'Console' => ['Application.php', 'functions.php'],
+        // Application takes the kernel (so cannot be a container service); functions.php is not a class; the loader of the
+        // plugins' commands is registered by PluginCommandPass, which gives it the locator of the commands.
+        'Console' => ['Application.php', 'functions.php', 'PluginCommandLoader.php'],
         // Value and helper classes (a query tree and its nodes, an entity query, the record index
         // derivation, the defaults a store fills in, the connection parameters, the rules MySQL
         // applies that the other stores reproduce, the SQL dialects and the SQLite connection setup
@@ -138,11 +139,21 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
     $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
+    // The bundled console plugins' commands (ConsolePlugins/<Name>/Console/): services of their own, not tagged as a plugin's: they are
+    // always offered, as the console plugins always were.
+    foreach (InstalledPlugins::consolePlugins($projectDir) as $consolePlugin) {
+        $path = $consolePlugin->directory . '/Console';
+        if ($builder->fileExists($path)) {
+            $services->load('ConsolePlugins\\' . $consolePlugin->name . '\\Console\\', $path . '/');
+        }
+    }
+
     // Whether a plugin is on, for its routes, listeners, commands and webmention targets: the legacy application's loaded plugins, less the broken ones.
     // Public: the legacy plugin loader (Idno\Core\Plugins::init()) loads none of them.
     $services->set(\Idno\Kernel\BrokenPlugins::class)->public();
     $services->set(\Idno\Legacy\LegacyPluginGate::class);
-    $services->alias(\Idno\Kernel\PluginGate::class, \Idno\Legacy\LegacyPluginGate::class);
+    // Public: the console application, which is not a service, asks it which old-style console plugins to load.
+    $services->alias(\Idno\Kernel\PluginGate::class, \Idno\Legacy\LegacyPluginGate::class)->public();
     // The routes of the plugins' controllers (config/routes.php imports them after core's); a plugin that is not on answers as the legacy router does.
     $services->set(\Idno\Http\PluginRouteLoader::class)
         ->tag('routing.loader');

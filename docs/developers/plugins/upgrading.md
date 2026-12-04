@@ -477,6 +477,31 @@ Both kinds hear the same events, under the same names, and run in the order of t
 
 An event's `forward()` is gone: setting it used to send a `Location` header and end the request from inside the event. To send someone elsewhere, return a redirect from your controller (or from a `homepage/replace` listener, `$renderer->redirect()`).
 
+## Console commands
+
+A plugin's command is a class in your plugin's `Console/` folder with Symfony's `#[AsCommand]`. It extends `Command`, or it has an `__invoke()` method, and it takes what it needs in its constructor:
+
+    namespace IdnoPlugins\MyPlugin\Console;
+
+    use Symfony\Component\Console\Attribute\AsCommand;
+    use Symfony\Component\Console\Command\Command;
+    use Symfony\Component\Console\Output\OutputInterface;
+
+    #[AsCommand(name: 'myplugin:hello', description: 'Says hello')]
+    final class HelloCommand
+    {
+        public function __invoke(OutputInterface $output): int
+        {
+            $output->writeln('Hello');
+
+            return Command::SUCCESS;
+        }
+    }
+
+`php bin/console list` offers the command only while your plugin is enabled. If the plugin is disabled, or has been left out because its code does not load, `php bin/console myplugin:hello` answers as a command that does not exist, and the same happens while the site's database is being created or upgraded. A command cannot take the name of a command Idno already has or of another plugin's: the plugin that comes second, by name, is left out. A class with `#[AsCommand]` that is not a command, or whose name is not valid (a command name is words separated by single colons), leaves your plugin out, and the site keeps working.
+
+The old way still works, and is deprecated. A class that extends `\Idno\Common\ConsolePlugin`, in `ConsolePlugins/<Name>/Main.php`, or in your plugin as `ConsoleMain.php` or in a file in its `Console/` folder, is found when the console starts. Three things changed. A class in your plugin is loaded only while your plugin is enabled. Idno checks that a class is a `ConsolePlugin` before it builds it, so no other class in `Console/` has its constructor run. And a class that has `#[AsCommand]`, or extends `Command`, is not treated as an old-style plugin. To move one over, make the class a command as above: `getCommand()` is the name, `getDescription()` the description, `getParameters()` the arguments (add them in `configure()`), and `execute()` the body, which must return an exit code (`Command::SUCCESS`).
+
 ## What the tests pin
 
 The permalink is checked by `Tests/Unit/Http/Controller/Permalink/PermalinkPagesTest`, `Tests/Kernel/LegacyPermalinksTest` and the recorded answers of the legacy page in `Tests/Characterisation/fixtures/answers/permalink*` (`PermalinkAnswersTest`, `PermalinkWalledAnswersTest`, `PermalinkStructuresTest`, `PermalinkWritesTest`, `PermalinkWebmentionsTest`). The shell and the controller of the home page are checked by `Tests/Unit/Http/Controller/HomePagesTest`, `Tests/Unit/Http/Controller/HomepageControllerTest` (the routes of the feeds, the search and the tags), `Tests/Characterisation/WebmentionToADeletedPageTest`, `Tests/Characterisation/RouteOverrideTest` (a plugin's page on one of their paths), `Tests/Unit/Http/PageShellsTest`, `Tests/Kernel/PageShellTest`, `Tests/Kernel/StaticPagesHomepageReplacementTest` (the event, answered by StaticPages), `Tests/Characterisation/StaticPagesHomepageTest` and `Tests/Characterisation/HomepageShellTest` (a subclass registered with `hijackRoute()` or `addRoute()`). The rules above are checked by `Tests/Kernel/UpgradingGuideTest` (the example, a PHP template drawn from Twig, a plugin's Twig file extending core's shell), `Tests/Kernel/BuiltInLookTest` (a theme's `.tpl.php` override beats core's Twig file, a theme extends the shell), `Tests/Unit/Templating/TemplateLocatorTest` (the order of the cascade) and `Tests/Unit/Templating/RawUsageTest` (`|raw` and `t_html()` in core).

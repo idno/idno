@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ConsolePlugins\Export\Console;
+
+use Idno\Common\ContentType;
+use Idno\Common\Entity;
+use Idno\Console\CommandTranslator;
+use Idno\Entities\User;
+use mapkyca\autop\MrClayAutoP;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+/**
+ * `export`: prints the site's posts, and the members who wrote them (with their email addresses), as one JSON document on standard output.
+ *
+ * It reads every post of every content type, whatever its access setting (there is no signed-in member on the command line; each post's
+ * `access` is part of the output), and writes nothing: where the output goes is up to whoever runs it.
+ */
+#[AsCommand(name: 'export')]
+final class ExportCommand extends Command
+{
+    /** @var array<string, int|null> member uuid => the id the export gives them */
+    private array $authorMap = [];
+
+    /** @var list<array<string, mixed>> */
+    private array $users = [];
+
+    public function __construct(private readonly CommandTranslator $translator)
+    {
+        parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this->setDescription($this->translator->translate('Exports Idno posts to a simple JSON format.'));
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this->authorMap = [];
+        $this->users = [];
+        $export = ['posts' => [], 'users' => []];
+
+        // Get all the registered content types
+        $types = ContentType::getRegisteredClasses();
+
+        // Initialize autop
+        $autop = new MrClayAutoP();
+
+        // Get all posts
+        $posts = Entity::getFromX($types, [], [], PHP_INT_MAX);
+        foreach ($posts as $post) {
+            $postObject = [
+                'id' => count($export['posts']),
+                'title' => $post->getTitle(),
+                'slug' => $post->getSlug(),
+                'html' => $autop->process($post->getDescription()),
+                'type' => $post->getClassName(),
+                'access' => $post->access,
+                'meta_title' => $post->getTitle(),
+                'meta_description' => $post->getShortDescription(),
+                'created_at' => date('Y-m-d\TH:i:sP', $post->created),
+                'mf2_object_type' => $post->getActivityStreamsObjectType(),
+                'owner_id' => $this->safeAuthorId((string) $post->getOwnerID()),
+            ];
+
+            $tags = $post->getTags();
+            $tags[] = $post->getActivityStreamsObjectType(); // Adding microformat type so it can be added back in Ghost template
+            $postObject['tags'] = str_replace('#', '', $tags);
+
+            $export['posts'][] = $postObject;
+        }
+
+        $export['users'] = $this->users;
+
+        $json = (string) json_encode($export);
+        // Strip command tags
+        $json = str_replace(['\n', '\r', '\t'], '', $json);
+
+        $output->writeln($json);
+
+        return Command::SUCCESS;
+    }
+
+    private function safeAuthorId(string $userId): ?int
+    {
+        if (!isset($this->authorMap[$userId])) {
+            $user = User::getByUUID($userId);
+            if (!$user) {
+                return null;
+            }
+            $id = count($this->authorMap);
+            $this->users[] = [
+                'id' => $id,
+                'username' => $user->getHandle(),
+                'bio' => $user->getDescription(),
+                'website' => $user->profile['url'],
+                'created_at' => date('Y-m-d\TH:i:sP', $user->created),
+                'email' => $user->email,
+                'name' => $user->getName(),
+                'profile_image' => $user->getIcon(),
+            ];
+            $this->authorMap[$userId] = $id;
+
+            return $id;
+        }
+
+        return $this->authorMap[$userId];
+    }
+}

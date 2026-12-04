@@ -804,12 +804,17 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        `PluginListenerPass::recordErrors()` first, which records it with `Definition::addError()`, and the plugin is left out as for
        any error. Without it Symfony fails the build, or every dispatch of the event, whether the plugin is enabled or not.
 
+    6. A plugin class with `#[AsCommand]` that cannot be a command (it neither extends `Command` nor has an `__invoke()` method, a
+       command name or alias is not a valid name or is missing, or a name is already another plugin's) is an error of its service too:
+       the isolation pass asks `PluginCommandPass::recordErrors()`, and the plugin is left out. Without it Symfony's
+       `AddConsoleCommandPass` throws and the build, and so every request and command, fails.
+
     The reasons the isolation pass adds are stored as they are, while those `config/services.php` writes are `%`-escaped (`%%`):
     Symfony resolves the parameters written in the configuration before the pass runs and turns `%%` back into `%`, and does not
     resolve a parameter set after that, so both read the same from the compiled container. Escaping in the pass would show `%%`.
 
     What none of this catches: a controller action argument of a type no service has (that page fails when called); a collected tag
-    whose own validation throws in a later pass (`#[AsCommand]` on a class that is not a command); top-level code in a plugin's
+    whose own validation throws in a later pass; top-level code in a plugin's
     class file that needs a booted site (the container is shared by kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
     when it throws); a tag of a decorated service with the same name as one of a broken plugin decorator's own (Symfony's decoration
     replaced it, and it is not given back); a decorator made by `#[AsTagDecorator]`/`container.tag_decorator` (its clones are made after
@@ -835,6 +840,24 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     keep the first kernel's dispatcher and gate, so the plugins' container listeners go quiet if that first kernel is shut down.
     Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Unit/Kernel/PluginListenerPassTest`,
     `Tests/Queue/QueuedPluginEventTest` and `Tests/Kernel/BrokenPluginTest`.
+  - **A plugin's commands.** `Idno\Kernel\Compiler\PluginCommandPass` (`TYPE_BEFORE_REMOVING`, priority 50, after the listener pass and
+    before `AddConsoleCommandPass` at 0) takes the `console.command` tag off every `idno.plugin` service. It lets Symfony's own
+    `AddConsoleCommandPass` prepare each one on a copy of that one definition (so a class that extends `Command`, an invokable class,
+    the name, the aliases, the description and `hidden` are Symfony's rules, and nothing else changes), copies the result back, and
+    keeps the commands apart: the parameter `idno.plugin_commands` (`name => plugin, id, description, aliases, hidden`; the
+    description as written, with no `%%`) and the public service `Idno\Console\PluginCommandLoader` (a locator of the command services,
+    the map and the gate; registered by the pass, so `Idno/Console/PluginCommandLoader.php` is excluded from the scan). A plugin's
+    command is therefore not in Symfony's loader and not in `debug:container --tag=console.command`. `Idno\Console\Application`
+    adds a `LazyCommand` for each command of a plugin that `PluginGate::isEnabled()` says is on, once the legacy application has
+    booted (the gate says no before that), and never under a name or alias the application already has: a plugin cannot replace a
+    core command, and the first plugin (by name) to claim a name has it, the second being left out (item 6 above). A plugin that is
+    off, broken, or not runnable yet (the schema gate is closed, the installer) has no command in `list`, and its name answers as an
+    unknown command. The commands in `ConsolePlugins/<Name>/Console/` are not a plugin's: `config/services.php` scans them untagged,
+    so they are always offered (`CodeFingerprint` covers those folders). A command that needs the legacy application while the schema
+    gate is closed refuses to run (`Application::NEED_THE_LEGACY_APPLICATION`), and its constructor must not need it: take what the
+    site provides as a closure (`#[AutowireServiceClosure]`) and translate through `Idno\Console\CommandTranslator`, which gives
+    the text as written, in English, while the legacy application is not booted. Pinned by `Tests/Kernel/PluginCommandsTest`,
+    `Tests/Kernel/ConsoleTest` and `Tests/Kernel/SchemaGateBootTest`.
   - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`; a public service, as
     the legacy loader `Idno\Core\Plugins::init()` fetches it to load none of them, and loads every plugin as before where the container is
     not set or lacks it), which reads
