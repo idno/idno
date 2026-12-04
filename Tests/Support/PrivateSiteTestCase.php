@@ -353,6 +353,16 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
+     * What tells this site from every other site the process has made: the key of anything a test keeps for it between tests (a session cookie,
+     * what its seed returned). Never its address: ports are handed out in turn and come round again in a long run, so a later site can have the address
+     * of an earlier one, whose session cookies it never issued and whose content it does not hold.
+     */
+    protected function siteKey(): string
+    {
+        return $this->directory;
+    }
+
+    /**
      * Runs bin/console with the arguments on the test site's database.
      *
      * @return array{0: int, 1: string, 2: string} the exit code, stdout and stderr

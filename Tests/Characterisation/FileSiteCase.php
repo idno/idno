@@ -49,7 +49,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
     /** Why a file of a post the viewer may not read differs: it is a missing file */
     protected const WHY_HIDDEN = 'a file attached to a post the viewer may not read answers exactly what a file that is not there answers (it was a 403)';
 
-    /** @var array<string, string> the id of each seeded file by name: the files of a site, by class and address */
+    /** @var array<string, string> the id of each seeded file by name: the files of a site, by class and site (`siteKey()`) */
     private static array $files = [];
 
     /**
@@ -60,7 +60,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
      */
     protected function seedFiles(): array
     {
-        $key = static::class . '|' . $this->baseUrl();
+        $key = static::class . '|' . $this->siteKey();
         if (isset(self::$files[$key])) {
             return self::$files[$key];
         }

@@ -11,7 +11,7 @@ namespace Tests\Characterisation;
  */
 abstract class ProfileSiteCase extends PermalinkSiteCase
 {
-    /** @var array<string, array<string, mixed>> what the seeding returned, by class and site address */
+    /** @var array<string, array<string, mixed>> what the seeding returned, by class and site (`siteKey()`) */
     private static array $profiles = [];
 
     /**
@@ -21,7 +21,7 @@ abstract class ProfileSiteCase extends PermalinkSiteCase
      */
     protected function seedProfiles(): array
     {
-        $key = static::class . '|' . $this->baseUrl();
+        $key = static::class . '|' . $this->siteKey();
         if (isset(self::$profiles[$key])) {
             return self::$profiles[$key];
         }

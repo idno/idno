@@ -30,10 +30,10 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     /** The fixed time every record last changed: what `Last-Modified` and a conditional request are compared with. */
     protected const UPDATED = '2026-03-20 12:00:00';
 
-    /** @var array<string, array<string, mixed>> what the extras returned, by class and site address */
+    /** @var array<string, array<string, mixed>> what the extras returned, by class and site (`siteKey()`) */
     private static array $extras = [];
 
-    /** @var array<string, string> the session cookie of a viewer, by site address and handle */
+    /** @var array<string, string> the session cookie of a viewer, by site (`siteKey()`) and handle */
     private static array $cookies = [];
 
     public static function tearDownAfterClass(): void
@@ -56,7 +56,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     {
         // a site is seeded ONCE, whether the class shares it or not: seeding again writes the users again (`setPassword()` ends their sessions and the record
         // loses its API key)
-        $key = static::class . '|' . $this->baseUrl();
+        $key = static::class . '|' . $this->siteKey();
         if (isset(self::$extras[$key])) {
             return self::$extras[$key];
         }
@@ -206,7 +206,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     {
         if ($viewer === 'anonymous') {
             // a visitor who holds a session of their own (and so a form token), signed in as nobody
-            return self::$cookies[$this->baseUrl() . '|'] ??= self::sessionCookie($this->site()->request('GET', '/'));
+            return self::$cookies[$this->siteKey() . '|'] ??= self::sessionCookie($this->site()->request('GET', '/'));
         }
         $handle = match ($viewer) {
             'visitor' => null,
@@ -221,10 +221,10 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         }
         if ($handle === self::READ_ONLY) {
             // a member the site lets read and not write has no account settings to check the login with: the current user page says who is signed in
-            return self::$cookies[$this->baseUrl() . '|' . $handle] ??= $this->readOnlyLogin($handle);
+            return self::$cookies[$this->siteKey() . '|' . $handle] ??= $this->readOnlyLogin($handle);
         }
 
-        return self::$cookies[$this->baseUrl() . '|' . $handle] ??= $this->loginCookie($handle, self::PASSWORD);
+        return self::$cookies[$this->siteKey() . '|' . $handle] ??= $this->loginCookie($handle, self::PASSWORD);
     }
 
     private function readOnlyLogin(string $handle): string

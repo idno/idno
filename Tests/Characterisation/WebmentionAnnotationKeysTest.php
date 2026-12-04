@@ -148,9 +148,8 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         $this->assertNotNull($this->byPermalink($this->stored(), self::SOURCES . $source), 'still there');
         $this->assertSame(0, substr_count($this->site()->request('GET', $note . '/annotations/', $this->asViewer('member'))->body, '>Delete</a>'), 'no link for her');
         // the post's owner removes it, as the post's editor
-        $removal = $this->site()->request('POST', $note . '/annotation/delete?permalink=' . \Idno\Core\Webservice::base64UrlEncode($mine[0]), $this->asViewer('owner'), ['__bTk' => $this->tokenOf('owner')]);
-        $this->assertSame(302, $removal->status, 'the owner\'s removal is answered with the redirect back to the post: ' . substr($removal->body, 0, 300) . ' ' . $this->serverLog());
-        $this->assertNull($this->byPermalink($this->stored(), self::SOURCES . $source), 'the owner\'s removal took the annotation away; stored now: ' . json_encode($this->stored()) . ' ' . $this->serverLog());
+        $this->site()->request('POST', $note . '/annotation/delete?permalink=' . \Idno\Core\Webservice::base64UrlEncode($mine[0]), $this->asViewer('owner'), ['__bTk' => $this->tokenOf('owner')]);
+        $this->assertNull($this->byPermalink($this->stored(), self::SOURCES . $source));
     }
 
     /**

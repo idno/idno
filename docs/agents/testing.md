@@ -191,6 +191,10 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `IDNO_TEST_SUBDIRECTORY=<name>` in the environment make the server behave as Apache or nginx do for the legacy router's path, and serve a site under `/<name>/`). `startExtraServer(array $environment, array $ini = []): string`
   starts a second `php -S` (a free port, stopped in `tearDown()`) on the same database and upload directory, with other
   environment variables or PHP settings (the production environment, opcache), and returns its base URL.
+  Anything a test keeps between tests for a site (a logged-in session cookie, what its seed returned) is keyed by `siteKey()` (the
+  site's own directory), never by `baseUrl()`: ports are handed out in turn and come round again in a long run (every connection
+  takes one), so a later site can get the address of an earlier one, and a cookie cached by address is then a session the new
+  site never issued (its POSTs are refused with a redirect, which looks like success to a test that checks only the status).
   A class whose tests only READ the site shares one site (`protected const SHARED_SITE = true`): the first test starts it, `seedSharedSite()` writes what
   every test reads (once, after the site has answered a request), and the site, its extra servers (kept by environment and ini) and its database stay until
   `tearDownAfterClass()`. After every test the fingerprint (`siteFingerprint()`: the rows of `idno_entities`, `idno_reader`, `idno_site`, the settings and
