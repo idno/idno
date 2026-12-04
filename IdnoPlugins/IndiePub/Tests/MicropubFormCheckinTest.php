@@ -17,7 +17,7 @@ final class MicropubFormCheckinTest extends PrivateSiteTestCase
     private function member(): void
     {
         $this->registerUser('ada');
-        $this->runInSite('$u = \Idno\Entities\User::getByHandle("ada"); $u->indieauth_tokens = [' . var_export(self::TOKEN, true) . ' => ["me" => "http://example.com/", "redirect_uri" => "http://client.example.com/callback", "scope" => "create", "client_id" => "http://client.example.com/", "issued_at" => time(), "nonce" => 1]]; $u->save(true); return true;');
+        $this->runInSite('$u = \Idno\Entities\User::getByHandle("ada"); $u->indieauth_tokens = [' . json_encode(self::TOKEN) . ' => ["me" => "http://example.com/", "redirect_uri" => "http://client.example.com/callback", "scope" => "create", "client_id" => "http://client.example.com/", "issued_at" => time(), "nonce" => 1]]; $u->save(true); return true;');
     }
 
     /** @param array<string, string> $fields */
