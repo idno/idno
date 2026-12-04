@@ -40,12 +40,13 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
      *
      * @return list<string>
      */
-    private function links(string $path): array
+    private function links(string $path, bool $headOnly = false): array
     {
         $lines = [];
         $ch = curl_init($this->baseUrl() . ltrim($path, '/'));
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_NOBODY => $headOnly,
             CURLOPT_HEADERFUNCTION => static function ($ch, string $line) use (&$lines): int {
                 $lines[] = trim($line);
 
@@ -84,5 +85,16 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
         foreach (['', 'feed.xml', 'robots.txt', 'tag/x', 'content/all', 'search/mentions.json', 'chrome/manifest.json'] as $path) {
             $this->assertSame($endpoints, $this->links($path), '/' . $path);
         }
+    }
+
+    public function testEndpointsAreAdvertisedOnAPageThatIsNotFoundAndOnAHeadRequest(): void
+    {
+        // A client that sends HEAD, or lands on a page that is not there, still finds where to sign in and publish
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ""; $config->save(); return true;');
+        $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
+
+        $this->assertSame($endpoints, $this->links('no-such-page-here'));
+        $this->assertSame($endpoints, $this->links('no-such-page-here', true));
+        $this->assertSame($endpoints, $this->links('', true));
     }
 }

@@ -44,6 +44,15 @@ webmention of its own. The plugin's name is compared letter for letter: a plugin
 A plugin left out as broken is out as a whole: `Idno\Core\Plugins::init()` does not build its `Main`, so it registers no pages, listeners
 or reserved addresses, even while it is on the stored list. See "Adding a route" (docs/agents/routes-and-site-pages.md).
 
+What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
+`registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it
+sends no header and reads neither the request, the session nor the current user. Work that needs them goes in a closure or a listener,
+which runs when its event fires. IndiePub sends its discovery `Link` headers from a `page/ready` listener (not `page/head`, which a page
+that is refused or not found never reaches), so every page the site draws carries them, error pages and HEAD requests included, and a
+visitor of a private site gets them as before; core's `Webmention` sends its own from a `page/head` listener.
+`Tests/Kernel/PluginRegistrationRulesTest` scans the bundled plugins' `Main.php` for this. The Webhooks plugin calls only the hooks the
+administrator saved in the site's `webhook_syndication` setting; a `webhook_syndication` attribute on a member is not read.
+
 A plugin listens to events in two ways, both on the kernel's one dispatcher under the legacy event names (`saved`, `updated`, ...):
 `Main::registerEventHooks()` with `Idno::site()->events()->addListener()`, added only for a plugin that is loaded, and
 `#[AsEventListener(event: 'saved', priority: N)]` (or a subscriber) on a service of its own, which receives the `Idno\Core\Event` and

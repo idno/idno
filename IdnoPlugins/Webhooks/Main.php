@@ -35,19 +35,9 @@ namespace IdnoPlugins\Webhooks {
             }, array('note', 'bookmark', 'event', 'article'));
 
             if ($this->hasWebhooks()) {
-                if (!empty(\Idno\Core\Idno::site()->config()->webhook_syndication)) {
-                    foreach (\Idno\Core\Idno::site()->config()->webhook_syndication as $hook) {
-                        if (!empty($hook['url']))
-                            \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
-                    }
-                }
-                if (\Idno\Core\Idno::site()->session()->isLoggedIn()) {
-                    if (!empty(\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication)) {
-                        foreach (\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication as $hook) {
-                            if (!empty($hook['url']))
-                                \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
-                        }
-                    }
+                foreach (\Idno\Core\Idno::site()->config()->webhook_syndication as $hook) {
+                    if (!empty($hook['url']))
+                        \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
                 }
             }
 
@@ -69,8 +59,8 @@ namespace IdnoPlugins\Webhooks {
                         $payload['text'] = $object->getPublicTitle() . ' <' . $object->getURL() . '>';
                         $payload['title'] = $object->getPublicTitle();
 
-                        // A hook the admin configured is the site's to call; any other URL is one a member
-                        // typed, and goes through the client that refuses private networks.
+                        // A hook the admin configured is the site's to call; any other URL (one that is
+                        // no longer among them) goes through the client that refuses private networks.
                         $site_hooks = array_column((array) \Idno\Core\Idno::site()->config()->webhook_syndication, 'url');
                         if (in_array($hook_url, $site_hooks, true)) {
                             Webservice::post($hook_url, json_encode($payload), ['Content-Type: application/json']);
@@ -96,11 +86,7 @@ namespace IdnoPlugins\Webhooks {
          */
         function hasWebhooks()
         {
-            if (!empty(\Idno\Core\Idno::site()->config()->webhook_syndication) ||
-                (\Idno\Core\Idno::site()->session()->isLoggedIn() && !empty(\Idno\Core\Idno::site()->session()->currentUser()->webhook_syndication))) {
-                return true;
-            }
-            return false;
+            return !empty(\Idno\Core\Idno::site()->config()->webhook_syndication);
         }
 
         function getAdminIcon()

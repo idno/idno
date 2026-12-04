@@ -12,8 +12,8 @@ use Tests\IdnoTestCase;
 
 /**
  * Which HTTP client a webhook goes through: a hook the admin configured (a stored setting) is the
- * site's to call, so it uses the site's client; any other URL (a member's own) is a URL a member
- * typed, so it goes through the remote client, which refuses private networks.
+ * site's to call, so it uses the site's client; any other URL (one that is no longer among
+ * them) goes through the remote client, which refuses private networks.
  */
 final class WebhooksClientTest extends IdnoTestCase
 {

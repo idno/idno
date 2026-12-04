@@ -318,7 +318,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
 - SSRF protection: the plain client (`Webservice::send()` and its wrappers, the `idno.http_client`
   service) is for the site's own URLs and for services the site's ADMIN configured (the WebSub hub, a
   webhook the admin configured in the site's `webhook_syndication` setting, an API endpoint; a webhook
-  from a member's own `webhook_syndication` list goes through `safeSend()`). Every other URL goes through `Webservice::safeSend()` or
+  address that is no longer one of those goes through `safeSend()`). Every other URL goes through `Webservice::safeSend()` or
   `Webservice::safeFileGetContents()` (new code: the injected `$remoteClient`), which refuse a host
   that resolves to a loopback, private, link-local or reserved address on the first request and on
   every redirect hop. That covers a URL a remote party supplied (a webmention's source, the endpoints

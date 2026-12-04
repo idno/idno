@@ -834,8 +834,9 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     event tracer shows it as `PluginListener::__invoke`. While the kernel boots the legacy application (`Kernel::legacyBooting()`,
     set around `LegacyBootstrap::boot()`), `LegacyPluginGate` answers for real from the moment the legacy loader has built the
     plugins: `Plugins::init()` hands itself to the site (`Idno::setPlugins()`) just before it triggers `plugins/loaded`. So a plugin
-    hears `plugins/loaded`, `user/auth/request` (a plugin that signs a request in) and `upgrade`; before that point the answer is no
-    (no event a plugin could hear is triggered there). A kernel built after another one in the same process (the tests do this; the
+    hears `plugins/loaded`, `user/auth/request` (a plugin that signs a request in) and `upgrade`; before that point the answer is no,
+    so a plugin hears nothing of what fires earlier. Most events do not fire there at all; two can, on demand: `language/translation/missing-string`
+    (when `lang_debug` is on and a string has no translation) and `file/path/host` (when a file's address is built). A kernel built after another one in the same process (the tests do this; the
     site's entry points build one, and `cache:clear` reboots that one) does not boot the legacy application again: the legacy events
     keep the first kernel's dispatcher and gate, so the plugins' container listeners go quiet if that first kernel is shut down.
     Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Unit/Kernel/PluginListenerPassTest`,
