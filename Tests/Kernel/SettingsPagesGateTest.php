@@ -119,11 +119,12 @@ final class SettingsPagesGateTest extends TestCase
         \Idno\Http\Controller\ContentController::class . '::edit' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::delete' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::geocode' => [SitePermission::WRITE],
-        // the pages that act on any post by its id: a visitor is refused the delete and the removal of a file by the gate (the legacy page asked `gatekeeper()`),
-        // and the form asks nothing of its own (the legacy page sent a visitor on, and drew the 403 itself when the member could not edit)
+        // the pages that act on any post by its id: a visitor is refused the delete by the gate (the legacy page asked `gatekeeper()`) and a member the site
+        // lets read and not write is refused it with the page's own 403, a removal of a file asks that the member may write, and the form asks nothing of its own
+        // (the legacy page sent a visitor on, and drew the 403 itself when the member could not edit)
         \Idno\Http\Controller\ContentController::class . '::editAny' => [],
         \Idno\Http\Controller\ContentController::class . '::deleteAny' => ['ROLE_USER'],
-        \Idno\Http\Controller\ContentController::class . '::deleteAttachment' => ['ROLE_USER'],
+        \Idno\Http\Controller\ContentController::class . '::deleteAttachment' => [SitePermission::WRITE],
         \Idno\Http\Controller\ContentController::class . '::share' => ['ROLE_USER'],
     ];
 
