@@ -137,6 +137,9 @@ namespace IdnoPlugins\Media {
                             $ok = true;
                         } else {
                             \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Media wasn\'t attached.'));
+
+                            // The file was not stored: so is nothing else saved
+                            return false;
                         }
                     } else {
                         \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$upload->type]));
@@ -170,7 +173,16 @@ namespace IdnoPlugins\Media {
                 return false;
             }
 
-            if ($this->publish($new)) {
+            $this->setPublishStatus('published');
+            $published = $this->publish($new);
+            $saved = $published;
+            if (!$published && $newFile !== null && !$new) {
+                // publish() answers false when the post was saved but is not published: what counts here is whether the save itself failed
+                $stored = static::getByID((string) $this->getID());
+                $saved = $stored && !empty($stored->getAttachments()[0]['_id']) && $stored->getAttachments()[0]['_id'] == $newFile->file['_id'];
+            }
+
+            if ($saved) {
 
                 // Now we've saved it and got an ID, if it's a video, let's call out to enquue a transcode
                 if (strpos($this->media_type, 'video') !== false) {
@@ -190,7 +202,7 @@ namespace IdnoPlugins\Media {
                     }
                 }
 
-                return true;
+                return $published;
             }
 
             // The post was not saved: it keeps the file it had, and the new one is not left behind

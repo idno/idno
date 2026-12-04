@@ -48,12 +48,16 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         return $file;
     }
 
-    private function replaceWith(string $name): bool
+    private function replaceWith(string $name, bool $fileVanishes = false): bool
     {
         file_put_contents($this->temporary, 'new recording');
         $page = new \Idno\Legacy\BarePage();
         $page->setInput('title', 'Renamed');
         $page->attachUpload('media', \Idno\Http\Page\Upload::serverFile($this->temporary, $name, 'audio/mpeg'));
+        if ($fileVanishes) {
+            // The upload arrived, but the site cannot store it
+            unlink($this->temporary);
+        }
         Idno::site()->setCurrentPage($page);
 
         return $this->post->saveDataFromInput();
@@ -129,5 +133,32 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         $this->assertSame('Earlier recording', Media::getByID((string) $this->post->getID())->title);
         $this->assertNotEmpty(File::getByID($oldId));
         Idno::site()->session()->getAndFlushMessages();
+    }
+
+    // A stored post whose new file cannot be stored is refused as a whole: the rename is not published next to the old file
+    public function testAFileThatCannotBeStoredRefusesTheWholeSaveOfAStoredPost(): void
+    {
+        $oldId = $this->postWithAFile();
+
+        $this->assertFalse($this->replaceWith('after.mp3', true));
+
+        $this->assertSame('Earlier recording', Media::getByID((string) $this->post->getID())->title);
+        $this->assertNotEmpty(File::getByID($oldId));
+        Idno::site()->session()->getAndFlushMessages();
+    }
+
+    // An edit of a post that is not marked published (copied from 1.x, say) keeps the new file the saved post points at
+    public function testAnEditOfAPostThatIsNotPublishedKeepsItsNewFile(): void
+    {
+        $oldId = $this->postWithAFile();
+        $this->post->setPublishStatus('draft');
+        $this->assertNotFalse($this->post->save(true));
+
+        $this->replaceWith('after.mp3');
+
+        $stored = Media::getByID((string) $this->post->getID());
+        $this->assertSame('Renamed', $stored->title);
+        $this->assertNotEmpty(File::getByID((string) $stored->getAttachments()[0]['_id']), 'the file the saved post points at is still stored');
+        $this->assertNotSame($oldId, (string) $stored->getAttachments()[0]['_id']);
     }
 }

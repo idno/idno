@@ -89,4 +89,40 @@ final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
             $post->delete();
         }
     }
+
+    // A failed edit of a published photo post leaves the picture the post already had in place, and drops only the new one
+    public function testAFailedEditKeepsTheFilesTheStoredPostHad(): void
+    {
+        $post = $this->newPhoto();
+        $this->assertTrue($post->saveDataFromInput());
+        try {
+            $firstId = (string) $post->getAttachments()[0]['_id'];
+            $before = $this->files();
+
+            $other = tempnam(sys_get_temp_dir(), 'idno-photo-') ?: '';
+            file_put_contents($other, base64_decode(self::PNG) . 'x');
+            $page = new \Idno\Legacy\BarePage();
+            $page->setInput('title', 'A picture');
+            $page->attachUpload('photo', \Idno\Http\Page\Upload::serverFile($other, 'second.png', 'image/png'));
+            Idno::site()->setCurrentPage($page);
+            $veto = static function ($event): void {
+                if ($event->data()['object'] instanceof Photo) {
+                    $event->setResponse(false);
+                }
+            };
+            Idno::site()->events()->addListener('save', $veto);
+            try {
+                $saved = $post->saveDataFromInput();
+            } finally {
+                Idno::site()->events()->removeListener('save', $veto);
+                unlink($other);
+            }
+
+            $this->assertFalse($saved);
+            $this->assertNotEmpty(\Idno\Entities\File::getByID($firstId), 'the first picture is still stored');
+            $this->assertSame($before, $this->files(), 'and the picture of the failed edit was removed');
+        } finally {
+            $post->delete();
+        }
+    }
 }
