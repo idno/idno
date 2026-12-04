@@ -26,7 +26,18 @@ namespace IdnoPlugins\Like {
         {
             $url = $input('url');
             if (empty($entity->_id) && $entity->pageTitle === null) {
-                $entity->pageTitle = ($url !== null && $url !== '' && $entity instanceof \IdnoPlugins\Like\Like) ? $entity->getTitleFromURL($url) : '';
+                $entity->pageTitle = '';
+                $page = \Idno\Core\Idno::site()->currentPage();
+                // A HEAD draws no form, so it asks no other server for a title
+                $head = $page instanceof \Idno\Legacy\ControllerPage && $page->context()->request()->isMethod('HEAD');
+                if ($url !== null && $url !== '' && $entity instanceof \IdnoPlugins\Like\Like && !$head) {
+                    // The other server may be slow: the member's other requests are not held up meanwhile (when no message waits in the session, which
+                    // the page draws and clears after this)
+                    if (empty(\Idno\Core\Idno::site()->session()->getMessages())) {
+                        \Idno\Core\Idno::site()->session()->finishEarly();
+                    }
+                    $entity->pageTitle = $entity->getTitleFromURL($url);
+                }
             }
 
             return ['object' => $entity, 'url' => $url];

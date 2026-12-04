@@ -358,6 +358,21 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         $this->assertCount(1, $this->sinkRequests($sink), 'the form\'s GET still looks the address up');
     }
 
+    // Catches: a HEAD of the bookmark form (which draws nothing) making the site fetch the address in its query, so any client could have it fetch pages
+    public function testAHeadOfTheBookmarkFormFetchesNothingAndItsGetFetchesOnce(): void
+    {
+        $this->seedPermalinkContent();
+        $sink = 'bookmark-form-' . bin2hex(random_bytes(4));
+        $address = $this->baseUrl() . '_test/sink/' . $sink;
+
+        $this->site()->request('HEAD', '/like/edit?url=' . rawurlencode($address), $this->asViewer('member'));
+        $this->assertSame([], $this->sinkRequests($sink), 'a HEAD looks nothing up');
+
+        $answer = $this->site()->request('GET', '/like/edit?url=' . rawurlencode($address), $this->asViewer('member'));
+        $this->assertSame(200, $answer->status);
+        $this->assertCount(1, $this->sinkRequests($sink), 'the form\'s GET looks the address up once');
+    }
+
     /**
      * A HEAD of the profile's edit address is answered as its GET is, without the form: the owner is told the form is there, another member is refused.
      * Catches: a HEAD that is not served by the page, or that hands the form's headers to someone who may not have it.
