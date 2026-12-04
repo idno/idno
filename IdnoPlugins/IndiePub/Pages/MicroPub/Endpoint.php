@@ -190,12 +190,8 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                 }
 
                 if (!empty($photo_url)) {
-                    if ($this->uploadFromUrl('photo', $photo_url)) {
-                        $upload = $this->uploads('photo')[0];
-                        $id = \Idno\Entities\File::createFromFile($upload->path, $upload->name, $upload->type);
-                        $local_photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
-                        //$htmlPhoto = '<p><img style="display: block; margin-left: auto; margin-right: auto;" src="' . $local_photo . '" alt="' . $place_name . '"  /></p>';
-                    }
+                    // The photo is attached to the post by its own content type, which reads it from this page's uploads
+                    $this->uploadFromUrl('photo', $photo_url);
                 }
 
             } else {
@@ -287,26 +283,26 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
                     $type = 'article';
                 }
             }
-            if ($type == 'checkin' && !$this->jsoninput) {
-                // This is legacy for form-encoded requests. Likely the only server sending this request is OwnYourCheckin.
-                $place_name = $this->getInput('place_name');
+            if ($type == 'checkin' && empty($this->jsoninput)) {
+                // A form-encoded check-in (OwnYourCheckin, OwnYourSwarm): the position is a `geo:` URI in `location` ("geo:51.5,-0.12;u=35"), or the
+                // `latitude` and `longitude` properties. A check-in may have a place and no position, but a position that is given must be one.
+                $place_name = $this->getInput('place_name', $this->getInput('name'));
+                $user_address = '';
+                $lat = null;
+                $long = null;
                 $location = $this->getInput('location');
-                $photo = $this->getInput('photo');
-                $latlong = explode(",", $location);
-                $lat = str_ireplace("geo:", "", $latlong[0]);
-                $long = $latlong[1];
-                $q = \IdnoPlugins\Checkin\Checkin::queryLatLong($lat, $long);
-                $user_address = $q['display_name'];
-
-            }
-
-            if (!empty($this->uploads('photo'))) {
-                $upload = $this->uploads('photo')[0];
-                $id = \Idno\Entities\File::createFromFile($upload->path, $upload->name, $upload->type);
-                $photo = \Idno\Core\Idno::site()->config()->url . 'file/' . $id;
-
-                if (!empty($photo)) {
-                    //$htmlPhoto = '<p><img style="display: block; margin-left: auto; margin-right: auto;" src="' . $photo . '" alt="' . $place_name . '"  /></p>';
+                if (is_string($location) && preg_match('~^\s*(?:geo:)?([^,;]+),([^,;]+)~i', $location, $position) === 1) {
+                    $lat = trim($position[1]);
+                    $long = trim($position[2]);
+                } elseif ($location !== null && $location !== '' && $location !== []) {
+                    $lat = $long = 'invalid';
+                } else {
+                    $lat = $this->getInput('latitude');
+                    $long = $this->getInput('longitude');
+                }
+                if (($lat !== null || $long !== null) && !(is_string($lat) && is_string($long) && \IdnoPlugins\Checkin\Checkin::isPosition($lat, $long))) {
+                    \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/failure', ['page' => $this]);
+                    $this->error(400, 'invalid_request', 'The position of a check-in must be a latitude and a longitude, as a geo: URI in "location" or as "latitude" and "longitude"');
                 }
             }
 
