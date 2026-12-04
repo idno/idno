@@ -244,21 +244,32 @@ namespace IdnoPlugins\Photo {
             $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
             if ($publish_status === 'draft') {
-                return $this->saveAsDraft();
+                $saved = $this->saveAsDraft();
+            } else {
+                $this->setPublishStatus('published');
+                $saved = $this->publish($new);
             }
 
-            $this->setPublishStatus('published');
-            if ($this->publish($new)) {
-
-                if ($this->getAccess() == 'PUBLIC') {
-                    \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
+            if (!$saved) {
+                // The files this save stored belong to no post: remove them (the thumbnails are among them)
+                foreach ($stored as $id) {
+                    try {
+                        if ($file = \Idno\Entities\File::getByID($id)) {
+                            $file->delete();
+                        }
+                    } catch (\Throwable $e) {
+                        \Idno\Core\Idno::site()->logging()->warning('Could not remove a photo of a post that was not saved: ' . get_class($e));
+                    }
                 }
 
-                return true;
-            } else {
                 return false;
             }
 
+            if ($publish_status !== 'draft' && $this->getAccess() == 'PUBLIC') {
+                \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
+            }
+
+            return true;
         }
 
         public function jsonLDSerialise(array $params = array())

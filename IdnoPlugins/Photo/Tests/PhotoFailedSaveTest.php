@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Photo\Tests;
+
+use Idno\Core\Idno;
+use IdnoPlugins\Photo\Photo;
+
+/**
+ * A photo post whose final save fails leaves no files behind: the picture and its thumbnails were already stored when the save was refused, and nothing
+ * points at them, so each failed attempt would otherwise keep them on the site for good.
+ */
+final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
+{
+    /** A 1x1 PNG. */
+    private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+    private mixed $previousPage = null;
+    private string $temporary = '';
+
+    protected function setUp(): void
+    {
+        $this->previousPage = Idno::site()->currentPage();
+        $this->swapUser($this->admin());
+        $this->temporary = tempnam(sys_get_temp_dir(), 'idno-photo-') ?: '';
+        file_put_contents($this->temporary, base64_decode(self::PNG));
+    }
+
+    protected function tearDown(): void
+    {
+        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
+        if (is_file($this->temporary)) {
+            unlink($this->temporary);
+        }
+        Idno::site()->session()->getAndFlushMessages();
+    }
+
+    private function files(): int
+    {
+        $files = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator((string) Idno::site()->config()->uploadpath, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $files += str_ends_with($file->getFilename(), '.file') ? 1 : 0;
+        }
+
+        return $files;
+    }
+
+    private function newPhoto(): Photo
+    {
+        $page = new \Idno\Legacy\BarePage();
+        $page->setInput('title', 'A picture');
+        $page->setInput('access', 'PUBLIC');
+        $page->attachUpload('photo', \Idno\Http\Page\Upload::serverFile($this->temporary, 'picture.png', 'image/png'));
+        Idno::site()->setCurrentPage($page);
+
+        return new Photo();
+    }
+
+    public function testAPostThatCannotBeSavedLeavesNoStoredFiles(): void
+    {
+        $before = $this->files();
+        $post = $this->newPhoto();
+        $veto = static function ($event): void {
+            if ($event->data()['object'] instanceof Photo) {
+                $event->setResponse(false);
+            }
+        };
+        Idno::site()->events()->addListener('save', $veto);
+        try {
+            $saved = $post->saveDataFromInput();
+        } finally {
+            Idno::site()->events()->removeListener('save', $veto);
+        }
+
+        $this->assertFalse($saved);
+        $this->assertSame($before, $this->files(), 'the picture and its thumbnails were removed again');
+    }
+
+    public function testAPostThatIsSavedKeepsItsFiles(): void
+    {
+        $before = $this->files();
+        $post = $this->newPhoto();
+
+        $this->assertTrue($post->saveDataFromInput());
+        try {
+            $this->assertGreaterThan($before, $this->files());
+        } finally {
+            $post->delete();
+        }
+    }
+}
