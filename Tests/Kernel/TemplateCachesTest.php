@@ -13,10 +13,29 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class TemplateCachesTest extends PrivateSiteTestCase
 {
+    /**
+     * Publishes an article (whose body, unlike a status update's plain text, is drawn through the HTML purifier) and returns its address.
+     */
+    private function publishArticle(string $cookie, string $body): string
+    {
+        $form = $this->site()->request('GET', 'entry/edit', ['Cookie' => $cookie]);
+        $this->assertSame(200, $form->status, $this->serverLog());
+        $response = $this->site()->request('POST', 'entry/edit/', ['Cookie' => $cookie], $this->formToken($form->body, 'entry/edit/') + [
+            'title' => 'Purified',
+            'body' => $body,
+            'access' => 'PUBLIC',
+        ]);
+        $this->assertSame(302, $response->status, substr($response->body, 0, 1000) . $this->serverLog());
+        $location = (string) $response->header('Location');
+        $this->assertNotSame('', $location);
+
+        return $location;
+    }
+
     public function testNothingIsWrittenUnderTheUploadPath(): void
     {
         $cookie = $this->registerUser('writer');
-        $permalink = $this->publishStatus($cookie, '<p onclick="x()">A <b>purified</b> post <script>alert(1)</script></p>');
+        $permalink = $this->publishArticle($cookie, '<p onclick="x()">A <b>purified</b> post <script>alert(1)</script></p>');
         $page = $this->site()->request('GET', substr($permalink, strlen($this->baseUrl())));
         $this->assertSame(200, $page->status, $this->serverLog());
         $this->assertStringContainsString('purified', $page->body);
@@ -39,7 +58,7 @@ final class TemplateCachesTest extends PrivateSiteTestCase
     public function testThePurifierCacheIsWrittenInTheKernelCacheDirectory(): void
     {
         $cookie = $this->registerUser('writer');
-        $permalink = $this->publishStatus($cookie, '<p onclick="x()">A <b>purified</b> post</p>');
+        $permalink = $this->publishArticle($cookie, '<p onclick="x()">A <b>purified</b> post</p>');
         $this->assertSame(200, $this->site()->request('GET', substr($permalink, strlen($this->baseUrl())))->status, $this->serverLog());
 
         $directory = $this->runInSite('return \Idno\Core\Idno::container()->get("kernel")->getCacheDir() . "/htmlpurifier";');
