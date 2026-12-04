@@ -61,7 +61,7 @@ if ($object) {
                                                 }
                                             }
                                             ?>
-                                                    <a href="<?php echo $inreplytolink ?>" rel="in-reply-to"
+                                                    <a href="<?php echo htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($inreplytolink), ENT_QUOTES) ?>" rel="in-reply-to"
                                                        class="u-in-reply-to">a post on
                                                         <strong><?php echo parse_url($inreplytolink, PHP_URL_HOST); ?></strong>
                                                         </a><?php

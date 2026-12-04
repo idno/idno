@@ -80,7 +80,10 @@ if (!empty($vars['items'])) {
         } else if ($item instanceof \IdnoPlugins\Status\Status && $item->inreplyto) {
             // A reply (a status update with an address it replies to): JSON Feed wants one address, as a string
             $replyTo = $item->inreplyto;
-            $feedItem['external_url'] = is_array($replyTo) ? (string) reset($replyTo) : (string) $replyTo;
+            $replyTo = \Idno\Core\UrlValidator::httpUrl(is_array($replyTo) ? reset($replyTo) : $replyTo);
+            if ($replyTo !== '') {
+                $feedItem['external_url'] = $replyTo;
+            }
         } else if ($item instanceof \IdnoPlugins\Status\Status) {
             $feedItem['content_text'] = $feedItem['title'];
             unset($feedItem['content_html']);
