@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:25+0000\n"
+"POT-Creation-Date: 2026-12-04 07:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -58,8 +58,8 @@ msgid "This page can't be found."
 msgstr ""
 
 #: ./Idno/Common/Page.php:1078
-#: ./Idno/Http/Controller/Content/ContentPages.php:187
-#: ./Idno/Legacy/LegacyPermalinks.php:143
+#: ./Idno/Http/Controller/Content/ContentPages.php:183
+#: ./Idno/Legacy/LegacyPermalinks.php:148
 msgid "%s was deleted."
 msgstr ""
 
@@ -597,19 +597,15 @@ msgstr ""
 msgid "Your draft has been saved."
 msgstr ""
 
-#: ./Idno/Http/Controller/Content/ContentPages.php:143
-msgid "We couldn't find the post to delete."
-msgstr ""
-
-#: ./Idno/Http/Controller/Content/ContentPages.php:164
+#: ./Idno/Http/Controller/Content/ContentPages.php:160
 msgid "We couldn't find the post."
 msgstr ""
 
-#: ./Idno/Http/Controller/Content/ContentPages.php:189
+#: ./Idno/Http/Controller/Content/ContentPages.php:185
 msgid "We couldn't delete %s."
 msgstr ""
 
-#: ./Idno/Http/Controller/Content/ContentPages.php:272
+#: ./Idno/Http/Controller/Content/ContentPages.php:268
 msgid "Share"
 msgstr ""
 
@@ -905,7 +901,7 @@ msgstr ""
 #: ./templates/default/account/register.html.twig:37
 #: ./templates/default/account/settings.html.twig:12
 #: ./templates/default/account/settings.html.twig:13
-#: ./templates/default/entity/User/edit.html.twig:29
+#: ./templates/default/entity/User/edit.html.twig:28
 msgid "Your name"
 msgstr ""
 
@@ -1731,24 +1727,24 @@ msgid "Select a user picture"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:49
-#: ./templates/default/entity/User/edit.html.twig:36
+#: ./templates/default/entity/User/edit.html.twig:35
 msgid "About you"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:59
-#: ./templates/default/entity/User/edit.html.twig:44
+#: ./templates/default/entity/User/edit.html.twig:43
 msgid "Your websites"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:60
-#: ./templates/default/entity/User/edit.html.twig:45
+#: ./templates/default/entity/User/edit.html.twig:44
 msgid "Other places on the web where people can find you."
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:81
 #: ./templates/classic/entity/User/edit.tpl.php:97
 #: ./templates/classic/entity/User/edit.tpl.php:130
-#: ./templates/default/entity/User/edit.html.twig:53
+#: ./templates/default/entity/User/edit.html.twig:52
 msgid "Remove"
 msgstr ""
 
@@ -1757,12 +1753,12 @@ msgid "Add more"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:112
-#: ./templates/default/entity/User/edit.html.twig:75
+#: ./templates/default/entity/User/edit.html.twig:74
 msgid "Cancel"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:113
-#: ./templates/default/entity/User/edit.html.twig:72
+#: ./templates/default/entity/User/edit.html.twig:71
 msgid "Save Changes"
 msgstr ""
 
@@ -2834,15 +2830,15 @@ msgstr ""
 msgid "Profile photo"
 msgstr ""
 
-#: ./templates/default/entity/User/edit.html.twig:18
+#: ./templates/default/entity/User/edit.html.twig:17
 msgid "Change photo"
 msgstr ""
 
-#: ./templates/default/entity/User/edit.html.twig:38
+#: ./templates/default/entity/User/edit.html.twig:37
 msgid "Tell people about yourself..."
 msgstr ""
 
-#: ./templates/default/entity/User/edit.html.twig:62
+#: ./templates/default/entity/User/edit.html.twig:61
 msgid "Add another website"
 msgstr ""
 
