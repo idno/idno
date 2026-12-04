@@ -11,7 +11,8 @@ namespace Idno\Kernel;
  * Each PHP file under the plugin's InstalledPlugins::SERVICE_DIRECTORIES must declare the class its path names, loaded through the
  * autoloaders (never with `require`, which would declare a class twice when a process builds a second container), with its parent
  * and interfaces; and every attribute on the class, its methods, their parameters and its properties must instantiate (a misspelled
- * argument of `#[Route]` or `#[AsEventListener]` would otherwise fail the build before any plugin could be left out). An attribute
+ * argument of `#[Route]` or `#[AsEventListener]` would otherwise fail the build before any plugin could be left out), and the route of
+ * every `#[Route]` must compile (`PluginRouteCheck`: otherwise compiling the site's routes would fail on every page). An attribute
  * whose class does not exist is not looked at: nothing instantiates it.
  *
  * A file that failed once fails again for the rest of the process (a second container build would otherwise find its class declared
@@ -262,7 +263,14 @@ final class PluginCodeCheck
     {
         foreach ($reflection->getAttributes() as $attribute) {
             if (class_exists($attribute->getName())) {
-                $attribute->newInstance();
+                $instance = $attribute->newInstance();
+                // A route Symfony could not compile would stop every page of the site when the routes are compiled together.
+                if ($instance instanceof \Symfony\Component\Routing\Attribute\Route) {
+                    $reason = PluginRouteCheck::reasonForAttribute($instance);
+                    if ($reason !== null) {
+                        throw new \InvalidArgumentException($reason);
+                    }
+                }
             }
         }
     }

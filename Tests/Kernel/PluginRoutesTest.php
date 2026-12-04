@@ -81,6 +81,35 @@ final class PluginRoutesTest extends TestCase
                 }
             }
             PHP);
+        $clash = self::$directory . '/external/IdnoPlugins/FixtureClash';
+        mkdir($clash . '/Http', 0777, true);
+        file_put_contents($clash . '/Main.php', "<?php\nnamespace IdnoPlugins\\FixtureClash { class Main extends \\Idno\\Common\\Plugin {} }\n");
+        file_put_contents($clash . '/Http/ClashController.php', <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureClash\Http;
+
+            use Symfony\Component\HttpFoundation\Response;
+            use Symfony\Component\Routing\Attribute\Route;
+
+            #[Route('/fixture-clash/{item}')]
+            final class ClashController
+            {
+                #[Route('/{item}', name: 'twice')]
+                public function twice(): Response
+                {
+                    return new Response('');
+                }
+
+                #[Route('/', name: 'fine')]
+                public function fine(): Response
+                {
+                    return new Response('');
+                }
+            }
+            PHP);
     }
 
     public static function tearDownAfterClass(): void
@@ -134,6 +163,19 @@ final class PluginRoutesTest extends TestCase
         $matched = (new UrlMatcher(self::siteRoutes(), new RequestContext()))->match('/session/login');
 
         $this->assertSame('idno_session_login', $matched['_route']);
+    }
+
+    /**
+     * Catches: a plugin route that only its class's prefix makes impossible to compile (a placeholder used twice) failing the compilation of
+     * every route of the site, so that every page answers with a server error; that plugin has no routes, the others keep theirs.
+     */
+    public function testAPluginWithARouteThatCannotBeCompiledHasNoRoutes(): void
+    {
+        $routes = self::siteRoutes();
+
+        $this->assertNull($routes->get('plugin_fixtureclash_fine'), 'none of the plugin\'s routes');
+        $this->assertNotNull($routes->get('plugin_fixturenames_flagged'), 'another plugin\'s routes');
+        (new \Symfony\Component\Routing\Matcher\Dumper\CompiledUrlMatcherDumper($routes))->dump();
     }
 
     /** Catches: a plugin's page under /account that forgot `accountPage` served open to signed API requests. */

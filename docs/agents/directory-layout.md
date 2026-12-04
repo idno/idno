@@ -17,7 +17,7 @@ Idno/
   Kernel/                      Cache directory and code fingerprint for the compiled container; DoctrineTrimPass,
                                MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
                                the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
-                               code loads (PluginCodeCheck); PluginListener (a plugin's container listener, called only while
+                               code loads (PluginCodeCheck) and that each of its routes compiles (PluginRouteCheck); PluginListener (a plugin's container listener, called only while
                                the plugin is on) and RenamedEvents (the events' earlier names); Compiler/ (PluginIsolationPass:
                                a plugin whose services cannot be wired is left out, its decorations undone with what
                                PluginDecoratorsPass noted; PluginListenerPass: a plugin's listeners through PluginListener, and

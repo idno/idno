@@ -39,6 +39,7 @@ final class CodeFingerprint
         'PluginAutoloader.php',
         'PluginCodeCheck.php',
         'PluginListener.php',
+        'PluginRouteCheck.php',
         'RenamedEvents.php',
         'TwigTrimPass.php',
     ];

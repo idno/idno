@@ -742,7 +742,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        autoloaders (`class_exists()`, never `require`, so a second container build in one process declares nothing twice) and
        instantiates every attribute on the class, its methods, their parameters and its properties: a parse error, a missing parent
        or interface, a file that declares another class, an exception thrown by the file's own code, or an attribute with a wrong
-       argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`) is a reason, and none of the plugin's
+       argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`), or a `#[Route]` whose route Symfony could not
+       compile (`PluginRouteCheck`: compiling the site's routes would otherwise fail on every page) is a reason, and none of the plugin's
        services are loaded; an attribute whose class does not exist is skipped (nothing instantiates it). A file that failed once
        fails again for the rest of the process.
     2. Errors that stop PHP while a class is loaded cannot be caught: a method that does not match its parent's or its interface's
@@ -824,7 +825,9 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     installer, the upgrade, a closed schema gate: the gate says no while legacy has not booted) hears nothing, on a legacy event or a
     kernel one. Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Queue/QueuedPluginEventTest`
     and `Tests/Kernel/BrokenPluginTest`.
-  - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`), which reads
+  - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`; a public service, as
+    the legacy loader `Idno\Core\Plugins::init()` fetches it to load none of them, and loads every plugin as before where the container is
+    not set or lacks it), which reads
     the parameter from the compiled container when first asked. It does not take `%idno.broken_plugins%` as an argument: Symfony
     resolves a parameter placeholder in an argument before the isolation pass has written the final list, so such an argument holds
     the list as it was before the pass. `Idno\Legacy\LegacyPluginGate` (the `Idno\Kernel\PluginGate` that says whether a plugin is on)

@@ -26,6 +26,9 @@
                 {{ plugin_description['description'] }}
             </div>
             {% endif %}
+            {% if isBroken %}
+            <div class="idno-plugin-description">{{ t('This plugin could not be loaded: %s', [plugins_broken[shortname]]) }}</div>
+            {% endif %}
         </div>
         <div class="idno-plugin-action">
             {% if isBarred %}

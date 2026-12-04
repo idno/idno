@@ -139,7 +139,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
     // Whether a plugin is on, for its routes, listeners, commands and webmention targets: the legacy application's loaded plugins, less the broken ones.
-    $services->set(\Idno\Kernel\BrokenPlugins::class);
+    // Public: the legacy plugin loader (Idno\Core\Plugins::init()) loads none of them.
+    $services->set(\Idno\Kernel\BrokenPlugins::class)->public();
     $services->set(\Idno\Legacy\LegacyPluginGate::class);
     $services->alias(\Idno\Kernel\PluginGate::class, \Idno\Legacy\LegacyPluginGate::class);
     // The routes of the plugins' controllers (config/routes.php imports them after core's); a plugin that is not on answers as the legacy router does.

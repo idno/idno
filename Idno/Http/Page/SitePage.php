@@ -111,6 +111,32 @@ final class SitePage
     }
 
     /**
+     * What is wrong with a route that serves a site page under `/account` or `/admin`, when its `#[SitePage]` lacks the flag that keeps such a
+     * page closed (an account page is refused to a signed API request; a settings page is never drawn as Markdown or a script); null when the
+     * route is no site page's, is elsewhere, or carries the flag. The one rule for core's routes (`Tests/Kernel/SitePageRoutesTest`) and for
+     * plugins' (`Idno\Http\PluginRouteLoader` leaves such a route out).
+     */
+    public static function missingFlagOf(\Symfony\Component\Routing\Route $route): ?string
+    {
+        $controller = $route->getDefault('_controller');
+        $page = is_string($controller) || is_array($controller) ? self::of($controller) : null;
+        if ($page === null) {
+            return null;
+        }
+        // The path as the router accepts it: the optional leading slash, a subdirectory and the trailing slash are placeholders
+        $path = (string) preg_replace('~\{(?:lead|slash)\}~', '', $route->getPath());
+        $path = ltrim((string) preg_replace('~^(?:/?\{[A-Za-z_]+\})+~', '', $path), '/');
+        if (preg_match('~^account(?:/|$)~i', $path) === 1 && !$page->accountPage) {
+            return 'under /account without accountPage';
+        }
+        if (preg_match('~^admin(?:/|$)~i', $path) === 1 && !$page->settingsPage && !$page->accountPage) {
+            return 'under /admin without settingsPage';
+        }
+
+        return null;
+    }
+
+    /**
      * The attribute of a controller: the method's, else the class's. Takes an invokable object, a `Class::method` string, a
      * class name (invokable) or an `[object|class, method]` array; null for anything else (a closure, an unknown class). A `Class::method` whose method does not exist has the class's attribute.
      */

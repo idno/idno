@@ -46,6 +46,9 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
 
             if (!empty($plugin_description['description'])) { echo $this->autop($plugin_description['description']);
             }
+            if (!empty($vars['plugins_broken']) && is_array($vars['plugins_broken']) && array_key_exists($shortname, $vars['plugins_broken'])) {
+                echo '<p>' . htmlspecialchars(\Idno\Core\Idno::site()->language()->_('This plugin could not be loaded: %s', [(string) $vars['plugins_broken'][$shortname]])) . '</p>';
+            }
 
             if (isset($requirements)) {
 
@@ -151,6 +154,8 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                         <?php echo \Idno\Core\Idno::site()->actions()->signForm(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/plugins/') ?>
                     </form>
                     <?php
+                } else if (!empty($vars['plugins_broken']) && is_array($vars['plugins_broken']) && array_key_exists($shortname, $vars['plugins_broken'])) {
+                    echo '<p><span class="label">' . htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Could not be loaded')) . '</span></p>';
                 } else {
                     ?>
                     <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>admin/plugins/"

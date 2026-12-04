@@ -56,21 +56,29 @@ and `Tests/Upgrade/UpgradeEndToEndTest`. Do not add another.
   - leaves out a site page under `/account/` that does not say `accountPage: true`, and one under `/admin/` that says neither
     `settingsPage` nor `accountPage`, with a warning in the log: those addresses hold credentials and settings, and the flags are what keep
     them closed to signed API requests;
-  - imports each plugin's directory on its own: a plugin whose routes cannot be read (an attribute that names a missing class, say) is
-    skipped with a warning in the log when the routes are compiled, and the other plugins' routes load as usual. That plugin then has no
-    routes, so its addresses answer as addresses nobody registered.
+  - leaves out a route whose address has a placeholder named `_idno_plugin` (the address would choose the plugin the gate asks about);
+  - imports each plugin's directory on its own: a plugin whose routes cannot be read (an attribute that names a missing class, say), or
+    one of whose routes Symfony could not compile (a placeholder used twice, a placeholder that starts with a digit, a requirement that
+    is no regular expression: `Idno\Kernel\PluginRouteCheck`), is skipped with a warning in the log when the routes are compiled, and the
+    other plugins' routes load as usual. That plugin then has no routes, so its addresses answer as addresses nobody registered. Without
+    this one such route would stop every page of the site, since Symfony compiles all routes together. The code check that runs when the
+    container is built asks the same of each `#[Route]` attribute alone, so such a plugin is normally left out as a whole and named on the
+    plugins page; the loader's check catches what only a class's prefix makes wrong.
 - A plugin's routes are compiled whether the plugin is enabled or not (the route cache does not change when an administrator enables a
   plugin). `Idno\Http\PluginRouteGate` (`kernel.request`, priority 31, just after `RouterListener` at 32) asks `Idno\Kernel\PluginGate`
   whether the plugin that owns the matched route is on (enabled, and not left out as broken; `Idno\Legacy\LegacyPluginGate` answers from the
   legacy plugin list). When it is not, the request is handed to the legacy catch-all exactly as `LegacyRouteOverride` hands one back, so the
-  address answers as one nobody registered: the same 404 page, status and headers. While the schema gate is closed no plugin code runs:
+  address answers as one nobody registered: the same 404 page, status and headers. A limit: the router chooses the first route that
+  matches, so a disabled plugin's route hides an enabled plugin's route at the same address and method (the request goes to the legacy
+  router, not to the second route). While the schema gate is closed no plugin code runs:
   `UpgradeGateListener` (priority 300) answers before routing. `Tests/Kernel/PluginGateTest` and `Tests/Kernel/PluginRoutesTest` pin this.
 - When a plugin's controller serves an address the legacy route table also has (a core page's pattern, or a pattern a broader one would
   match first), the plugin reserves it in its `Main::registerPages()` with
   `\Idno\Core\Idno::site()->routes()->reserveForController('<pattern>')`: an existing key is replaced in place by the
   `ControllerRoute` placeholder, and a new one goes in front of every other key, so `LegacyRouteOverride` lets the controller serve it.
   Reserving changes only the legacy table: it cannot take an address from a core Symfony route (core's route matches first, as above),
-  and it is a no-op for an address core already serves from a controller (its key is already the placeholder). Plugin code is trusted
+  and it is a no-op for an address core already serves from a controller (its key is already the placeholder). A broken plugin reserves
+  nothing: the legacy loader does not build its `Main`. Plugin code is trusted
   code; `hijackRoute()` could always take any address of the legacy table. `Tests/Kernel/ReserveForControllerTest` pins it.
 - A page whose address the site decides at RUN TIME (content types and plugins register their own permalink patterns for the same page at boot) cannot be a `#[Route]`, which is compiled: its action
   carries `#[Idno\Http\Page\RoutedByLegacyTable(route: 'idno_<name>')]` and its `#[SitePage]`, and the legacy class that served it names the action in a public constant `ACTION = [Controller::class, 'method']`

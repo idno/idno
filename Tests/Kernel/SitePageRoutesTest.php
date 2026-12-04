@@ -76,18 +76,9 @@ final class SitePageRoutesTest extends TestCase
     {
         $found = [];
         foreach ($routes as $name => $route) {
-            $controller = $route->getDefault('_controller');
-            $page = is_string($controller) || is_array($controller) ? SitePage::of($controller) : null;
-            if ($page === null) {
-                continue;
-            }
-            // The path as the router accepts it: the optional leading slash, a subdirectory and the trailing slash are placeholders
-            $path = preg_replace('~\{(?:lead|slash)\}~', '', $route->getPath());
-            $path = ltrim((string) preg_replace('~^(?:/?\{[A-Za-z_]+\})+~', '', (string) $path), '/');
-            if (preg_match('~^account(?:/|$)~i', $path) === 1 && !$page->accountPage) {
-                $found[] = $name . ' (' . $route->getPath() . '): under /account without accountPage';
-            } elseif (preg_match('~^admin(?:/|$)~i', $path) === 1 && !$page->settingsPage && !$page->accountPage) {
-                $found[] = $name . ' (' . $route->getPath() . '): under /admin without settingsPage';
+            $missing = SitePage::missingFlagOf($route);
+            if ($missing !== null) {
+                $found[] = $name . ' (' . $route->getPath() . '): ' . $missing;
             }
         }
 

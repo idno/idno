@@ -123,8 +123,35 @@ final class PluginGateTest extends PrivateSiteTestCase
         $unknown = $this->site()->request('GET', self::UNKNOWN);
         $this->assertNotSame(200, $answer->status, $what);
         $this->assertSame($unknown->status, $answer->status, $what);
-        $this->assertSame($unknown->header('Content-Type'), $answer->header('Content-Type'), $what);
+        $this->assertSame(self::headers($unknown, self::UNKNOWN), self::headers($answer, self::PATH), $what);
         $this->assertSame(self::page($unknown->body, self::UNKNOWN), self::page($answer->body, self::PATH), $what);
+    }
+
+    /**
+     * The header lines as sent, name in lower case => values, with what changes with every request or with the address taken out: the date,
+     * the length (the address is in the page), a cookie's value and expiry time, a nonce, and the address itself.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function headers(SiteResponse $answer, string $path): array
+    {
+        $headers = [];
+        foreach ($answer->lines as $line) {
+            [$name, $value] = array_map('trim', explode(':', $line, 2) + [1 => '']);
+            $name = strtolower($name);
+            if ($name === 'date' || $name === 'content-length') {
+                continue;
+            }
+            $value = str_replace([$path, rtrim($path, '/')], '{path}', $value);
+            $value = (string) preg_replace("/nonce-[^']+/", 'nonce-{value}', $value);
+            if ($name === 'set-cookie') {
+                $value = (string) preg_replace(['/^([^=;]+)=[^;]*/', '/expires=[^;]*/i'], ['$1={value}', 'expires={time}'], $value);
+            }
+            $headers[$name][] = $value;
+        }
+        ksort($headers);
+
+        return $headers;
     }
 
     /** The page with its address (in it, and in the body's classes) and the values that change with every page (form tokens and their times) taken out. */
@@ -189,6 +216,82 @@ final class PluginGateTest extends PrivateSiteTestCase
 
         $this->assertArrayHasKey(self::PLUGIN, $this->siteParameter('idno.broken_plugins'));
         $this->assertAnsweredAsUnknown($this->site()->request('GET', self::PATH), 'the address of an enabled plugin that could not be loaded');
+    }
+
+    /**
+     * Catches: one installed plugin with a mistake in a route's address or requirements (which Symfony finds only when it compiles every route
+     * together) answering every page of the site with a server error, even while the plugin is not enabled.
+     *
+     * @dataProvider malformedRoutes
+     */
+    public function testAMalformedPluginRouteLeavesTheSiteServing(string $route): void
+    {
+        $this->writeRoutesPlugin(['Http/BadController.php' => <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\\FixtureRoutes\\Http;
+
+            use Symfony\\Component\\HttpFoundation\\Response;
+            use Symfony\\Component\\Routing\\Attribute\\Route;
+
+            final class BadController
+            {
+                {$route}
+                public function bad(): Response
+                {
+                    return new Response('bad');
+                }
+            }
+            PHP]);
+
+        $home = $this->site()->request('GET', '/');
+        $this->assertSame(200, $home->status, 'the home page');
+        $this->assertArrayHasKey(self::PLUGIN, $this->siteParameter('idno.broken_plugins'), 'named, with why, on the plugins page');
+        $this->assertAnsweredAsUnknown($this->site()->request('GET', self::PATH), 'the address of the plugin\'s good route');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function malformedRoutes(): array
+    {
+        return [
+            'a placeholder used twice' => ["#[Route('/fixture-routes/bad/{a}/{a}', name: 'bad')]"],
+            'a placeholder that starts with a digit' => ["#[Route('/fixture-routes/bad/{1abc}', name: 'bad')]"],
+            'a requirement that is no pattern' => ["#[Route('/fixture-routes/bad/{a}', name: 'bad', requirements: ['a' => '('])]"],
+            // (the address would name the plugin the gate asks about: a disabled plugin's page served at /fixture-routes/bad/Status)
+            'a placeholder named for the plugin mark' => ["#[Route('/fixture-routes/bad/{_idno_plugin}', name: 'bad')]"],
+        ];
+    }
+
+    /**
+     * Catches: an enabled plugin left out because its code did not load still reserving a core address for its controller (which is not
+     * served), so that core's page there (here a member's profile) answers "not found".
+     */
+    public function testABrokenPluginLeavesTheAddressesItReservesToCore(): void
+    {
+        $this->writeRoutesPlugin([
+            'Main.php' => <<<'PHP'
+                <?php
+                namespace IdnoPlugins\FixtureRoutes {
+                    class Main extends \Idno\Common\Plugin
+                    {
+                        function registerPages()
+                        {
+                            \Idno\Core\Idno::site()->routes()->reserveForController('/profile/([^\/]+)/?');
+                        }
+                    }
+                }
+                PHP,
+            'Service/Broken.php' => "<?php\nnamespace IdnoPlugins\\FixtureRoutes\\Service;\nfinal class Broken { public function x( }\n",
+        ]);
+        $this->enable();
+        $this->assertArrayHasKey(self::PLUGIN, $this->siteParameter('idno.broken_plugins'));
+
+        $profile = $this->site()->request('GET', '/profile/owner/');
+
+        $this->assertSame(200, $profile->status, 'core\'s profile page');
+        $this->assertStringContainsString('h-card', $profile->body);
     }
 
     /** Catches: a plugin's code running before the site's database is upgraded (the legacy application, which the plugin needs, is not there). */

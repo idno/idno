@@ -12,6 +12,10 @@
         <?php
         if (!empty($vars['plugins_broken']) && is_array($vars['plugins_broken'])) {
             foreach ($vars['plugins_broken'] as $name => $reason) {
+                // A plugin of the list below says it there.
+                if (!empty($vars['plugins_stored'][$name]) && \Idno\Core\Idno::site()->plugins()->isVisible($name)) {
+                    continue;
+                }
                 ?>
         <div class="plugin" id="plugin-broken-<?php echo htmlspecialchars(strtolower((string) $name)) ?>">
             <p>

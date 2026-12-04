@@ -35,10 +35,14 @@ or whose services cannot be wired is left out (named in the parameter `idno.brok
 
 A plugin's controllers in `Http/` are site pages, routed as `plugin_<name>_*` and served only while the plugin is enabled: while it is
 disabled, or left out as broken, its addresses answer exactly as addresses nobody registered. A plugin route never comes before a core
-route, and a page under `/account/` or `/admin/` must carry its `accountPage` or `settingsPage` flag or it is not served. A controller that
+route, and a site page under `/account/` or `/admin/` must carry its `accountPage` or `settingsPage` flag or it is not served (the rule
+covers site pages, as for core: a plain controller there is not refused to signed API requests, so a plugin should not put one there).
+A route Symfony could not compile leaves the plugin out (see "Adding a route"). A controller that
 serves an address the legacy route table also has reserves it with `routes()->reserveForController()` in `Main::registerPages()`. Whether a
 plugin is on is one question, `Idno\Kernel\PluginGate::isEnabled()`; webmention targets ask it too, so a disabled plugin's page takes no
-webmention of its own. See "Adding a route" (docs/agents/routes-and-site-pages.md).
+webmention of its own. The plugin's name is compared letter for letter: a plugin stored in other letters than its folder's name is not on.
+A plugin left out as broken is out as a whole: `Idno\Core\Plugins::init()` does not build its `Main`, so it registers no pages, listeners
+or reserved addresses, even while it is on the stored list. See "Adding a route" (docs/agents/routes-and-site-pages.md).
 
 A plugin listens to events in two ways, both on the kernel's one dispatcher under the legacy event names (`saved`, `updated`, ...):
 `Main::registerEventHooks()` with `Idno::site()->events()->addListener()`, added only for a plugin that is loaded, and

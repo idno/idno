@@ -3,7 +3,9 @@
         {{ t('Plugins allow you to add features to your site. These include new kinds of content, options to syndicate content to different sites, and features to change the way Idno behaves. To enable or disable a plugin, just click its enable or disable button.') }}
     </p>
 
-    {% for name, reason in plugins_broken ?? {} %}
+    {# A plugin of the list below says it there. #}
+    {% set listed_names = (plugins_visible ?? [])|map(listed => listed['shortname']) %}
+    {% for name, reason in plugins_broken ?? {} %}{% if name not in listed_names %}
     <div class="idno-admin-card" id="plugin-broken-{{ name|lower }}">
         <div class="idno-plugin-row">
             <div class="idno-plugin-info">
@@ -15,7 +17,7 @@
             </div>
         </div>
     </div>
-    {% endfor %}
+    {% endif %}{% endfor %}
 
     {% for listed in plugins_visible ?? [] %}{{ idno_include('admin/plugins/plugin', {plugin: listed}) }}{% endfor %}
 

@@ -23,12 +23,16 @@ namespace Idno\Core {
         public function init()
         {
 
+            // A plugin the kernel left out because its code does not load or its services cannot be wired is out as a whole: its Main is
+            // not built, so it registers no pages, listeners or reserved addresses (the plugins page says why).
+            $broken = $this->brokenPlugins();
+
             // A plugin's code comes from the checkout, then from the boot-only external_plugin_path, then from a folder of the server's
             // directloadplugins, as Idno\Kernel\InstalledPlugins finds it: a direct-load folder never replaces a plugin found earlier.
             if (!empty(\Idno\Core\Idno::site()->config()->directloadplugins)) {
                 foreach (\Idno\Core\Idno::site()->config()->directloadplugins as $plugin => $folder) {
                     $plugin = (string) $plugin;
-                    if (!preg_match('/\A[a-zA-Z][a-zA-Z0-9]*\z/', $plugin)) {
+                    if (!preg_match('/\A[a-zA-Z][a-zA-Z0-9]*\z/', $plugin) || isset($broken[$plugin])) {
                         continue;
                     }
                     $this->loadFromExternalPath($plugin);
@@ -41,6 +45,9 @@ namespace Idno\Core {
             if (!empty(\Idno\Core\Idno::site()->config()->prerequisiteplugins)) {
                 \Idno\Core\Idno::site()->config()->prerequisiteplugins = array_unique(\Idno\Core\Idno::site()->config()->prerequisiteplugins);
                 foreach (\Idno\Core\Idno::site()->config()->prerequisiteplugins as $plugin) {
+                    if (isset($broken[(string) $plugin])) {
+                        continue;
+                    }
                     if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                         $class = "IdnoPlugins\\{$plugin}\\Main";
                         if (empty($this->plugins[$plugin])) {
@@ -58,7 +65,7 @@ namespace Idno\Core {
             if (!empty(\Idno\Core\Idno::site()->config()->plugins)) {
                 \Idno\Core\Idno::site()->config()->plugins = array_unique(\Idno\Core\Idno::site()->config()->plugins);
                 foreach (\Idno\Core\Idno::site()->config()->plugins as $plugin) {
-                    if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins)) {
+                    if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins) && !isset($broken[(string) $plugin])) {
                         $this->loadFromExternalPath((string)$plugin);
                         if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                             $class = "IdnoPlugins\\{$plugin}\\Main";
@@ -71,6 +78,23 @@ namespace Idno\Core {
             }
 
             \Idno\Core\Idno::site()->events()->triggerEvent('plugins/loaded');
+        }
+
+        /**
+         * The plugins the kernel left out (name => reason): none when the site runs without the kernel's container, or with one that
+         * does not have the list.
+         *
+         * @return array<string, string>
+         */
+        private function brokenPlugins(): array
+        {
+            try {
+                $container = \Idno\Core\Idno::container();
+            } catch (\LogicException) {
+                return [];
+            }
+
+            return $container->has(\Idno\Kernel\BrokenPlugins::class) ? $container->get(\Idno\Kernel\BrokenPlugins::class)->all() : [];
         }
 
         /**
