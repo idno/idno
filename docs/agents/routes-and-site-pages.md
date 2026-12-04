@@ -62,8 +62,8 @@ and `Tests/Upgrade/UpgradeEndToEndTest`. Do not add another.
     is no regular expression: `Idno\Kernel\PluginRouteCheck`), is skipped with a warning in the log when the routes are compiled, and the
     other plugins' routes load as usual. That plugin then has no routes, so its addresses answer as addresses nobody registered. Without
     this one such route would stop every page of the site, since Symfony compiles all routes together. The code check that runs when the
-    container is built asks the same of each `#[Route]` attribute alone, so such a plugin is normally left out as a whole and named on the
-    plugins page; the loader's check catches what only a class's prefix makes wrong.
+    container is built asks the same of each `#[Route]` attribute, and of each method's route joined to its class's prefix, so such a
+    plugin is normally left out as a whole and named on the plugins page; the loader's check is the net for anything that check misses.
 - A plugin's routes are compiled whether the plugin is enabled or not (the route cache does not change when an administrator enables a
   plugin). `Idno\Http\PluginRouteGate` (`kernel.request`, priority 31, just after `RouterListener` at 32) asks `Idno\Kernel\PluginGate`
   whether the plugin that owns the matched route is on (enabled, and not left out as broken; `Idno\Legacy\LegacyPluginGate` answers from the

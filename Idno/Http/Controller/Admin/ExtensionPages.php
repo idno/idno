@@ -45,11 +45,12 @@ final class ExtensionPages
 
     /**
      * The plugins: each with its description and a button that enables or disables it (a plugin the configuration keeps on has none), and the plugins
-     * that could not be loaded, each with the reason (no button enables one).
+     * that could not be loaded, each with the reason (no button enables one; one on the stored list can be switched off).
      */
     public function plugins(PageContext $page): Response
     {
         $stored = $this->extensions->storedPlugins();
+        $broken = $this->brokenPlugins();
 
         return $this->renderer->page($page, [
             'title' => $this->translation->translate('Plugins'),
@@ -59,7 +60,9 @@ final class ExtensionPages
                 'plugins_visible' => $this->visiblePlugins($stored),
                 'plugins_always_on' => $this->pluginsWhere($stored, $this->extensions->pluginIsAlwaysOn(...)),
                 'plugins_barred' => $this->pluginsWhere($stored, $this->extensions->pluginIsBarred(...)),
-                'plugins_broken' => $this->brokenPlugins(),
+                'plugins_broken' => $broken,
+                // On the stored list though maybe not loaded (one that broke): the page offers to switch it off.
+                'plugins_on_list' => $this->pluginsWhere(array_fill_keys(array_keys($stored), []) + array_fill_keys(array_keys($broken), []), $this->extensions->pluginIsStored(...)),
             ]),
         ]);
     }

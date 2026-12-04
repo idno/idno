@@ -214,9 +214,32 @@ final class PluginCodeCheckTest extends TestCase
                 . "    #[\\Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener(event: 'saved', priority: 5)]\n"
                 . "    public function __invoke(object \$event): void {}\n"
                 . "}\n",
+            'Http/ItemController.php' => "<?php\nnamespace IdnoPlugins\\NAME\\Http;\n"
+                . "#[\\Symfony\\Component\\Routing\\Attribute\\Route('/items/{item}', requirements: ['item' => '\\d+'])]\n"
+                . "final class ItemController {\n"
+                . "    #[\\Symfony\\Component\\Routing\\Attribute\\Route('/edit/{part}', name: 'edit')]\n"
+                . "    public function edit(): void {}\n"
+                . "}\n",
             'templates/default/x.html.twig' => 'not PHP, not looked at',
         ]);
 
         $this->assertNull(PluginCodeCheck::check($plugin));
+    }
+
+    /**
+     * Catches: a plugin whose route only its class's prefix makes impossible (the prefix and the method use one placeholder) staying loaded
+     * with no routes, so that the core addresses its Main reserves for them answer "not found", and nothing on the plugins page says why.
+     */
+    public function testARouteThatItsClassPrefixMakesImpossibleIsAReason(): void
+    {
+        $code = "<?php\nnamespace IdnoPlugins\\NAME\\Http;\n"
+            . "#[\\Symfony\\Component\\Routing\\Attribute\\Route('/items/{item}')]\n"
+            . "final class ClashController {\n"
+            . "    #[\\Symfony\\Component\\Routing\\Attribute\\Route('/{item}', name: 'twice')]\n"
+            . "    public function twice(): void {}\n"
+            . "}\n";
+        $plugin = $this->plugin(['Http/ClashController.php' => $code]);
+
+        $this->assertNotNull(PluginCodeCheck::check($plugin));
     }
 }

@@ -22,6 +22,17 @@
                 <strong><?php echo htmlspecialchars((string) $name) ?></strong><br>
                 <?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('This plugin could not be loaded: %s', [(string) $reason])) ?>
             </p>
+            <?php if (in_array($name, (array) ($vars['plugins_on_list'] ?? []), true)) { ?>
+            <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>admin/plugins/" method="post">
+                <p>
+                    <input type="hidden" name="plugin" value="<?php echo htmlspecialchars((string) $name) ?>"/>
+                    <input type="hidden" name="container" value="plugin-broken-<?php echo htmlspecialchars(strtolower((string) $name)) ?>"/>
+                    <input type="hidden" name="plugin_action" value="uninstall"/>
+                    <input class="btn btn-primary plugin-button" type="submit" value="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Disable')); ?>"/>
+                </p>
+                <?php echo \Idno\Core\Idno::site()->actions()->signForm(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/plugins/') ?>
+            </form>
+            <?php } ?>
         </div>
                 <?php
             }

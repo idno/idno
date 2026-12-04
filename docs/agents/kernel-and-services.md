@@ -745,7 +745,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        instantiates every attribute on the class, its methods, their parameters and its properties: a parse error, a missing parent
        or interface, a file that declares another class, an exception thrown by the file's own code, or an attribute with a wrong
        argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`), or a `#[Route]` whose route Symfony could not
-       compile (`PluginRouteCheck`: compiling the site's routes would otherwise fail on every page) is a reason, and none of the plugin's
+       compile, alone or joined to its class's prefix (`PluginRouteCheck`: compiling the site's routes would otherwise fail on every page), is a reason, and none of the plugin's
        services are loaded; an attribute whose class does not exist is skipped (nothing instantiates it). A file that failed once
        fails again for the rest of the process.
     2. Errors that stop PHP while a class is loaded cannot be caught: a method that does not match its parent's or its interface's

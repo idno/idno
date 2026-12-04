@@ -252,6 +252,10 @@ final class PluginCodeCheck
                     self::instantiateAttributes($parameter);
                 }
             }
+            $reason = PluginRouteCheck::reasonForClass($reflection);
+            if ($reason !== null) {
+                throw new \InvalidArgumentException($reason);
+            }
         } catch (\Throwable $e) {
             return sprintf('%s could not be loaded: %s', $path, $e->getMessage());
         }

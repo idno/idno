@@ -32,7 +32,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                 <br/>
                 <?php
 
-                if (array_key_exists($shortname, $vars['plugins_loaded'])) {
+                if (array_key_exists($shortname, $vars['plugins_loaded']) || in_array($shortname, (array) ($vars['plugins_on_list'] ?? []), true)) {
                     echo '<span class="label label-success">' . \Idno\Core\Idno::site()->language()->_('Enabled') . '</span>';
                 } else {
                     echo '<span class="label">' . \Idno\Core\Idno::site()->language()->_('Disabled') . '</span>';
@@ -141,7 +141,8 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
         <div class="col-md-1 col-md-offset-1">
             <?php
             if (!in_array($shortname, \Idno\Core\Idno::site()->config()->alwaysplugins)) {
-                if (array_key_exists($shortname, $vars['plugins_loaded'])) {
+                // On: loaded, or on the stored list though it is not loaded (one that broke), so that it can be switched off.
+                if (array_key_exists($shortname, $vars['plugins_loaded']) || in_array($shortname, (array) ($vars['plugins_on_list'] ?? []), true)) {
                     ?>
                     <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>admin/plugins/"
                           method="post">

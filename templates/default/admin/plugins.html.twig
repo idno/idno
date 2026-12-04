@@ -13,7 +13,17 @@
                 <div class="idno-plugin-description">{{ t('This plugin could not be loaded: %s', [reason]) }}</div>
             </div>
             <div class="idno-plugin-action">
+                {% if name in (plugins_on_list ?? []) %}
+                <form action="{{ site_url() }}admin/plugins/" method="post">
+                    <input type="hidden" name="plugin" value="{{ name }}">
+                    <input type="hidden" name="container" value="plugin-broken-{{ name|lower }}">
+                    <input type="hidden" name="plugin_action" value="uninstall">
+                    <button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">{{ t('Disable') }}</button>
+                    {{ form_token(site_url() ~ 'admin/plugins/') }}
+                </form>
+                {% else %}
                 <span class="idno-plugin-always-on">{{ t('Could not be loaded') }}</span>
+                {% endif %}
             </div>
         </div>
     </div>
