@@ -67,13 +67,13 @@ final class MailSettingsPages
     /** What is wrong with a field, in words. */
     private function sentence(string $code): string
     {
-        return $this->translation->translate(match ($code) {
-            MailSettingsInput::HOST => 'Enter the name of the mail server only, such as smtp.example.com: no "https://" and no port.',
-            MailSettingsInput::PORT => 'The port is a number between 1 and 65535. Mail services usually use 587 or 465.',
-            MailSettingsInput::FROM_REQUIRED => 'Enter the address mail is sent from.',
-            MailSettingsInput::NAME_TOO_LONG => 'Keep the name under 100 characters.',
-            default => "That doesn't look like an email address.",
-        });
+        return match ($code) {
+            MailSettingsInput::HOST => $this->translation->translate('Enter the name of the mail server only, such as smtp.example.com: no "https://" and no port.'),
+            MailSettingsInput::PORT => $this->translation->translate('The port is a number between 1 and 65535. Mail services usually use 587 or 465.'),
+            MailSettingsInput::FROM_REQUIRED => $this->translation->translate('Enter the address mail is sent from.'),
+            MailSettingsInput::NAME_TOO_LONG => $this->translation->translate('Keep the name under 100 characters.'),
+            default => $this->translation->translate("That doesn't look like an email address."),
+        };
     }
 
     /**

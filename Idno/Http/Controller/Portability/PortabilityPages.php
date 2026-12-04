@@ -157,12 +157,12 @@ final class PortabilityPages
         $stream = ($this->feeds)()->stream($hidePrivate, $uuid, $wxr);
 
         if (!is_resource($stream)) {
-            $this->messages->add($this->translation->translate(match (true) {
-                $ofTheRequester && $wxr => 'There was a problem generating your WXR export. Please try again later.',
-                $ofTheRequester => 'There was a problem generating your export. Please try again later.',
-                $wxr => 'There was a problem generating the WXR export. Please try again later.',
-                default => 'There was a problem generating the export. Please try again later.',
-            }), 'alert-danger');
+            $this->messages->add(match (true) {
+                $ofTheRequester && $wxr => $this->translation->translate('There was a problem generating your WXR export. Please try again later.'),
+                $ofTheRequester => $this->translation->translate('There was a problem generating your export. Please try again later.'),
+                $wxr => $this->translation->translate('There was a problem generating the WXR export. Please try again later.'),
+                default => $this->translation->translate('There was a problem generating the export. Please try again later.'),
+            }, 'alert-danger');
 
             return $this->renderer->redirect($page, $this->addresses->displayUrl() . ($ofTheRequester ? 'account/export/' : 'admin/export/'));
         }

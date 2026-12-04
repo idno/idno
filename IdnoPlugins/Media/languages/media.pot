@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: media\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:25+0000\n"
+"POT-Creation-Date: 2026-12-04 09:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -37,15 +37,15 @@ msgstr ""
 msgid "Media wasn't attached."
 msgstr ""
 
-#: ./Media.php:142
+#: ./Media.php:145
 msgid "This doesn't seem to be a media file .. %s"
 msgstr ""
 
-#: ./Media.php:148
+#: ./Media.php:151
 msgid "We couldn't access your media. Please try again."
 msgstr ""
 
-#: ./Media.php:162
+#: ./Media.php:165
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr ""
 

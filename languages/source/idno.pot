@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:58+0000\n"
+"POT-Creation-Date: 2026-12-04 09:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -561,6 +561,26 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:71
+msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
+msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
+msgid "Enter the address mail is sent from."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:74
+msgid "Keep the name under 100 characters."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:75
+msgid "That doesn't look like an email address."
+msgstr ""
+
 #: ./Idno/Http/Controller/Admin/MailSettingsPages.php:96
 msgid "The email settings were not saved. Check the marked fields."
 msgstr ""
@@ -634,6 +654,22 @@ msgstr ""
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:132
 msgid "We couldn't start your export. Please try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:161
+msgid "There was a problem generating your WXR export. Please try again later."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:162
+msgid "There was a problem generating your export. Please try again later."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:163
+msgid "There was a problem generating the WXR export. Please try again later."
+msgstr ""
+
+#: ./Idno/Http/Controller/Portability/PortabilityPages.php:164
+msgid "There was a problem generating the export. Please try again later."
 msgstr ""
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:190
