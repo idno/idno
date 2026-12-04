@@ -18,14 +18,11 @@ namespace IdnoPlugins\Text {
         {
             $body = $this->body;
             if (!empty($this->inreplyto)) {
-                $anchor = '<a href="';
-                $anchor_class = '" class="u-in-reply-to"></a>';
-                if (is_array($this->inreplyto)) {
-                    foreach ($this->inreplyto as $inreplyto) {
-                        $body = $anchor . $inreplyto . $anchor_class . $body;
+                // This is HTML that feeds and other sites are given: an address is printed only if it is an http or https one, and escaped
+                foreach ((array) $this->inreplyto as $inreplyto) {
+                    if (($address = \Idno\Core\UrlValidator::httpUrl($inreplyto)) !== '') {
+                        $body = '<a href="' . htmlspecialchars($address) . '" class="u-in-reply-to"></a>' . $body;
                     }
-                } else {
-                    $body = $anchor . $this->inreplyto . $anchor_class . $body;
                 }
             }
             return $body;
@@ -118,6 +115,10 @@ namespace IdnoPlugins\Text {
             } elseif (!is_string($inreplyto)) {
                 $inreplyto = '';
             }
+            // Only an http or https address is kept: the address is printed into the post and another site is asked about it
+            $inreplyto = is_array($inreplyto)
+                ? array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], $inreplyto), fn ($v) => $v !== ''))
+                : \Idno\Core\UrlValidator::httpUrl($inreplyto);
             $this->inreplyto = $inreplyto;
             $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access      = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
@@ -140,6 +141,8 @@ namespace IdnoPlugins\Text {
                     } else {
                         $this->syndicatedto = \Idno\Core\Webmention::addSyndicatedReplyTargets($inreplyto);
                     }
+                    // What the other page says it was syndicated to is its own claim: only http and https addresses are kept
+                    $this->syndicatedto = array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], (array) $this->syndicatedto), fn ($v) => $v !== ''));
                 }
 
                 $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');

@@ -240,6 +240,58 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         Idno::site()->session()->getAndFlushMessages();
     }
 
+    public static function replyingPostProvider(): array
+    {
+        return [
+            'status update' => [\IdnoPlugins\Status\Status::class],
+            'article' => [\IdnoPlugins\Text\Entry::class],
+        ];
+    }
+
+    /**
+     * A reply address that is not http or https (a `javascript:` one) is kept nowhere, so no feed, page or other site is handed it in a link; a good
+     * address is fetched for the pages it says it was syndicated to.
+     *
+     * @dataProvider replyingPostProvider
+     */
+    public function testAReplyAddressThatIsNotHttpIsNotKept(string $class)
+    {
+        $page = new \Idno\Legacy\BarePage();
+        foreach (['body' => 'Words', 'title' => 'T', 'access' => 'PUBLIC', 'publish_status' => 'draft', 'inreplyto' => ['javascript:alert(1)', 'data:text/html,x']] as $name => $value) {
+            $page->setInput($name, $value);
+        }
+        Idno::site()->setCurrentPage($page);
+
+        $post = new $class();
+        $saved = $post->saveDataFromInput();
+        if ($post->_id) {
+            $this->toDelete[] = $post;
+        }
+
+        $this->assertNotEmpty($saved);
+        $this->assertEmpty($post->inreplyto);
+        $this->assertStringNotContainsString('javascript:', (string) $post->getDescription());
+    }
+
+    /**
+     * A post stored before addresses were checked may hold a hostile one: the HTML a feed or the JSON is given prints only an http or https address,
+     * escaped, so it cannot end an attribute or start a script.
+     *
+     * @dataProvider replyingPostProvider
+     */
+    public function testAStoredReplyAddressIsPrintedOnlyIfHttpAndEscaped(string $class)
+    {
+        $post = new $class();
+        $post->body = 'Words';
+        $post->inreplyto = ['javascript:alert(1)', 'https://example.org/a?b=1&c=2'];
+        $post->syndicatedto = ['javascript:alert(2)', 'https://example.net/x'];
+
+        $html = (string) $post->getDescription();
+
+        $this->assertStringNotContainsString('javascript:', $html);
+        $this->assertStringContainsString('href="https://example.org/a?b=1&amp;c=2"', $html);
+    }
+
     public function testBookmarkOfAnHttpAddressIsSaved()
     {
         $page = new \Idno\Legacy\BarePage();
