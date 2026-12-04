@@ -140,7 +140,7 @@ as follows:
     directloadplugins[MyPlugin] = '/path/to/MyPlugin'
     directloadplugins[AnotherPlugin] = '/path/to/AnotherPlugin'
 
-Note that paths should not have a trailing slash. Plugins must have been designed to be loaded in this way. This setting is read from `config.ini` or the environment only; a value saved in the database is ignored. A name that Idno already has a plugin for (one it ships, or one in `external_plugin_path`) is ignored, and a name must be letters and digits only.
+Note that paths should not have a trailing slash. Plugins must have been designed to be loaded in this way. This setting is read from `config.ini` or the environment only; a value saved in the database is ignored. A name that Idno already has a plugin for (one it ships, or one in `external_plugin_path`) is ignored, and a name must be letters and digits, starting with a letter.
 
 **experimental**<br>
 Triggers experimental, hidden functionality to be enabled. This is false by default.

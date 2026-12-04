@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Kernel\Compiler;
 
 use Symfony\Component\DependencyInjection\Argument\ArgumentInterface;
+use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -18,14 +19,18 @@ use Symfony\Component\DependencyInjection\Reference;
  * Every service of a plugin carries the tag `idno.plugin` with the plugin's name (config/services.php). A plugin is broken when
  * config/services.php found it so (its code did not load: the parameter `idno.broken_plugins` names it already), or when one of its
  * services that would be used has an error the container recorded on it (an argument that cannot be autowired, a parent class that
- * does not exist). A service is used when it is public, carries a tag a later pass collects (a listener, a command, a controller), or
- * another service needs it; an unused one is removed by Symfony as any unused service is. Every service of a broken plugin is
- * removed, with the aliases to it; then, until nothing changes, every plugin whose services need a removed one is broken too
- * ("needs <X>, which could not be loaded"). A core service that needs a plugin's service fails the build, with a message naming the
- * plugin and how to remove it. The reasons go into the parameter `idno.broken_plugins` (plugin name => reason).
+ * does not exist) or needs a service id the container does not have. A service is used when it is public, carries a tag a later pass
+ * collects (a listener, a command, a controller), or another service needs it; an unused one is removed by Symfony as any unused
+ * service is. Every service of a broken plugin is removed, with the aliases to it; then, until nothing changes, every plugin whose
+ * services need a removed one is broken too ("Needs <X>, which could not be loaded.").
  *
- * It runs before Symfony collects listeners, commands and controllers (TYPE_BEFORE_REMOVING, priority 100; their passes are at 0),
- * so nothing refers to a removed service yet. Registered by Idno\Kernel::build(); not a service.
+ * Some of Symfony's collectors (Twig extensions, argument value resolvers, Messenger handlers, ...) run before this pass and have put
+ * a removed service into a core service already: a method call that passes it (`addExtension()`) is dropped, and it is taken out of
+ * the lists and locators that hold it; a definition Symfony generated around it (a hidden id, starting with a dot) is removed with it.
+ * Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory) fails the build, with a
+ * message naming the plugin and how to remove it. The passes that collect listeners, commands and controllers run after this one
+ * (TYPE_BEFORE_REMOVING, priority 100; theirs are at 0) and never see a removed service. The reasons go into the parameter
+ * `idno.broken_plugins` (plugin name => reason). Registered by Idno\Kernel::build(); not a service.
  */
 final class PluginIsolationPass implements CompilerPassInterface
 {
@@ -35,6 +40,13 @@ final class PluginIsolationPass implements CompilerPassInterface
 
     /** The longest reason, in bytes: it is shown to the site's administrator and written to the log. */
     private const MAX_REASON = 300;
+
+    private readonly \stdClass $gone;
+
+    public function __construct()
+    {
+        $this->gone = new \stdClass();
+    }
 
     public function process(ContainerBuilder $container): void
     {
@@ -53,9 +65,17 @@ final class PluginIsolationPass implements CompilerPassInterface
                 continue;
             }
             $definition = $container->getDefinition($id);
-            if ($definition->hasErrors() && $this->isUsed($id, $definition, $needed)) {
+            if (!$this->isUsed($id, $definition, $needed)) {
+                continue;
+            }
+            if ($definition->hasErrors()) {
                 $errors = $definition->getErrors();
                 $broken[$plugin] = $this->bounded('A service could not be set up: ' . (string) reset($errors));
+                continue;
+            }
+            $unknown = $this->firstUnknownReference($container, $definition);
+            if ($unknown !== null) {
+                $broken[$plugin] = $this->bounded(sprintf('Needs the service "%s", which this site does not have.', $unknown));
             }
         }
 
@@ -72,7 +92,7 @@ final class PluginIsolationPass implements CompilerPassInterface
             }
             $this->removeAliases($container, $removed);
             $this->forgetControllers($container, $removed);
-            $this->removeGeneratedDependants($container, $removed);
+            $this->pruneOthers($container, $owners, $removed, $broken);
 
             $toRemove = [];
             foreach ($owners as $id => $plugin) {
@@ -83,21 +103,6 @@ final class PluginIsolationPass implements CompilerPassInterface
                 if ($missing !== null) {
                     $broken[$plugin] = sprintf('Needs %s, which could not be loaded.', $removed[$missing]);
                     $toRemove[] = $plugin;
-                }
-            }
-        }
-
-        if ($removed !== []) {
-            foreach ($container->getDefinitions() as $id => $definition) {
-                $missing = $this->firstRemovedReference($definition, $removed);
-                if ($missing !== null) {
-                    throw new LogicException(sprintf(
-                        'The service "%s" needs "%s" of the plugin %s, which could not be loaded (%s). Remove the plugin: delete or move its folder.',
-                        $id,
-                        $missing,
-                        $removed[$missing],
-                        $broken[$removed[$missing]] ?? ''
-                    ));
                 }
             }
         }
@@ -149,6 +154,20 @@ final class PluginIsolationPass implements CompilerPassInterface
     }
 
     /**
+     * The first id the definition cannot do without that the container has no service or alias for, or null.
+     */
+    private function firstUnknownReference(ContainerBuilder $container, Definition $definition): ?string
+    {
+        foreach ($this->references($definition) as $reference) {
+            if ($reference->getInvalidBehavior() === ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE && !$container->has((string) $reference)) {
+                return (string) $reference;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Removes the aliases to removed services (and aliases to those), counting each as removed.
      *
      * @param array<string, string> $removed
@@ -168,28 +187,140 @@ final class PluginIsolationPass implements CompilerPassInterface
     }
 
     /**
-     * Removes the definitions Symfony generated for removed services (hidden ids, starting with a dot, such as the service locator
-     * of a controller's arguments) that cannot do without one, until none is left.
+     * Takes removed services out of every definition that is not a plugin's: method calls that pass one are dropped, and lists and
+     * locators lose it. A hidden definition Symfony generated that still needs one directly is removed too, until none is left; a core
+     * definition that needs one directly fails the build.
      *
+     * @param array<string, string> $owners  the plugin services still in the container
      * @param array<string, string> $removed
+     * @param array<string, string> $broken
      */
-    private function removeGeneratedDependants(ContainerBuilder $container, array &$removed): void
+    private function pruneOthers(ContainerBuilder $container, array $owners, array &$removed, array $broken): void
     {
         do {
             $changed = false;
             foreach ($container->getDefinitions() as $id => $definition) {
-                if (!str_starts_with($id, '.')) {
+                if (isset($owners[$id]) || !$this->pruneDefinition($definition, $removed)) {
                     continue;
                 }
-                $missing = $this->firstRemovedReference($definition, $removed);
-                if ($missing !== null) {
+                if (str_starts_with($id, '.')) {
                     $container->removeDefinition($id);
-                    $removed[$id] = $removed[$missing];
+                    $removed[$id] = $removed[$this->firstRemovedReference($definition, $removed) ?? ''] ?? '';
                     $changed = true;
+                    continue;
                 }
+                $missing = (string) $this->firstRemovedReference($definition, $removed);
+                $plugin = $removed[$missing] ?? '';
+                throw new LogicException(sprintf(
+                    'The service "%s" needs "%s" of the plugin %s, which could not be loaded (%s). Remove the plugin: delete or move its folder.',
+                    $id,
+                    $missing,
+                    $plugin,
+                    $broken[$plugin] ?? ''
+                ));
             }
             $this->removeAliases($container, $removed);
         } while ($changed);
+    }
+
+    /**
+     * Prunes the definition (see pruneOthers()) and says whether it still needs a removed service directly.
+     *
+     * @param array<string, string> $removed
+     */
+    private function pruneDefinition(Definition $definition, array $removed): bool
+    {
+        if ($this->firstRemovedReference($definition, $removed) === null) {
+            return false;
+        }
+        $direct = false;
+        $calls = [];
+        foreach ($definition->getMethodCalls() as $call) {
+            if ($this->firstRemovedReferenceIn($call[1] ?? [], $removed) === null) {
+                $calls[] = $call;
+            }
+        }
+        $definition->setMethodCalls($calls);
+
+        $arguments = $definition->getArguments();
+        foreach ($arguments as $key => $argument) {
+            $pruned = $this->prune($argument, $removed);
+            if ($pruned === $this->gone) {
+                $direct = true;
+            } else {
+                $arguments[$key] = $pruned;
+            }
+        }
+        $definition->setArguments($arguments);
+
+        $properties = $definition->getProperties();
+        foreach ($properties as $name => $property) {
+            $pruned = $this->prune($property, $removed);
+            if ($pruned === $this->gone) {
+                $direct = true;
+            } else {
+                $properties[$name] = $pruned;
+            }
+        }
+        $definition->setProperties($properties);
+
+        foreach ([$definition->getFactory(), $definition->getConfigurator()] as $callable) {
+            if ($this->firstRemovedReferenceIn($callable, $removed) !== null) {
+                $direct = true;
+            }
+        }
+
+        return $direct;
+    }
+
+    /**
+     * The value with removed services taken out of its lists and locators, or $this->gone when the value itself is (or directly needs)
+     * a removed service.
+     *
+     * @param array<string, string> $removed
+     */
+    private function prune(mixed $value, array $removed): mixed
+    {
+        if ($value instanceof Reference) {
+            return isset($removed[(string) $value]) && $value->getInvalidBehavior() === ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE ? $this->gone : $value;
+        }
+        if ($value instanceof ServiceClosureArgument) {
+            return $this->firstRemovedReferenceIn($value->getValues(), $removed) !== null ? $this->gone : $value;
+        }
+        if ($value instanceof Definition) {
+            return $this->pruneDefinition($value, $removed) ? $this->gone : $value;
+        }
+        if ($value instanceof ArgumentInterface) {
+            $value->setValues($this->pruneList($value->getValues(), $removed));
+
+            return $value;
+        }
+        if (is_array($value)) {
+            return $this->pruneList($value, $removed);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param array<mixed>          $list
+     * @param array<string, string> $removed
+     *
+     * @return array<mixed>
+     */
+    private function pruneList(array $list, array $removed): array
+    {
+        $isList = array_is_list($list);
+        foreach ($list as $key => $item) {
+            $pruned = $this->prune($item, $removed);
+            if ($pruned === $this->gone) {
+                unset($list[$key]);
+            } else {
+                $list[$key] = $pruned;
+            }
+        }
+
+        return $isList ? array_values($list) : $list;
     }
 
     /**
@@ -199,7 +330,15 @@ final class PluginIsolationPass implements CompilerPassInterface
      */
     private function firstRemovedReference(Definition $definition, array $removed): ?string
     {
-        foreach ($this->references($definition) as $reference) {
+        return $this->firstRemovedReferenceIn($definition, $removed);
+    }
+
+    /**
+     * @param array<string, string> $removed
+     */
+    private function firstRemovedReferenceIn(mixed $value, array $removed): ?string
+    {
+        foreach ($this->references($value) as $reference) {
             if (isset($removed[(string) $reference]) && $reference->getInvalidBehavior() === ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE) {
                 return (string) $reference;
             }

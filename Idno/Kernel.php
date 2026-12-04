@@ -110,7 +110,7 @@ class Kernel extends BaseKernel
         // collects the loaders and the one that collects the extensions (priority 0)
         $container->addCompilerPass(new TwigTrimPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 9);
         // After autowiring has recorded its errors on the definitions, and before the passes that collect listeners, commands and
-        // controllers (priority 0), so that nothing refers yet to a service it removes.
+        // controllers (priority 0); what earlier collectors put into core services it takes out itself.
         $container->addCompilerPass(new PluginIsolationPass(), PassConfig::TYPE_BEFORE_REMOVING, 100);
     }
 

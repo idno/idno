@@ -11,7 +11,7 @@ use Idno\Config\LegacyConfigLoader;
  * The one list of the plugins whose code is on disk: what the container loads services from, what the code fingerprint covers,
  * what the plugin autoloader maps, in the order the legacy loader (`Idno\Core\Plugins::init()`) loads them.
  *
- * A plugin is a folder with a `Main.php`, named `[A-Za-z0-9]+`, found in this order, a name found earlier winning:
+ * A plugin is a folder with a `Main.php`, named `[A-Za-z][A-Za-z0-9]*` (a namespace segment), found in this order, a name found earlier winning:
  * the checkout's `IdnoPlugins/<Name>/`, then `<external_plugin_path>/IdnoPlugins/<Name>/`, then each `Name => folder`
  * of the server's `directloadplugins`. Both settings are read from the boot configuration only (config.ini and the
  * environment), never from the settings stored in the database. The list is of installed plugins, not enabled ones.
@@ -25,7 +25,7 @@ final class InstalledPlugins
      */
     public const SERVICE_DIRECTORIES = ['Http', 'Console', 'Service'];
 
-    private const NAME = '/\A[A-Za-z0-9]+\z/';
+    private const NAME = '/\A[A-Za-z][A-Za-z0-9]*\z/';
 
     /**
      * @param BootConfig|null $boot the boot configuration; null reads it from config.ini and the process's environment
@@ -65,7 +65,7 @@ final class InstalledPlugins
     }
 
     /**
-     * The checkout's console plugins: each folder of `ConsolePlugins/` named `[A-Za-z0-9]+`.
+     * The checkout's console plugins: each folder of `ConsolePlugins/` named `[A-Za-z][A-Za-z0-9]*`.
      *
      * @return list<InstalledPlugin>
      */

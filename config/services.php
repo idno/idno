@@ -110,11 +110,14 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // plugin's name. A plugin whose code does not load (PluginCodeCheck), or whose loading fails, is left out and named, with the
     // reason, in the parameter idno.broken_plugins, which Idno\Kernel\Compiler\PluginIsolationPass extends with the plugins whose
     // services cannot be wired. Discovery reads the boot configuration only, never the settings stored in the database.
+    // A plugin whose file stopped PHP while it was checked is set aside by the next build through the record kept in the cache
+    // directory (see PluginCodeCheck).
     $plugins = InstalledPlugins::discover($projectDir);
     PluginAutoloader::register($plugins);
+    $pluginCheckRecords = $builder->getParameter('kernel.cache_dir') . '/plugin-check';
     $brokenPlugins = [];
     foreach ($plugins as $plugin) {
-        $reason = PluginCodeCheck::check($plugin);
+        $reason = PluginCodeCheck::check($plugin, $pluginCheckRecords);
         if ($reason === null) {
             try {
                 foreach (InstalledPlugins::SERVICE_DIRECTORIES as $dir) {

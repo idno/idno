@@ -46,8 +46,8 @@ final class CodeFingerprint
      * 12 lowercase hex characters. Inputs are version.idno, Idno/Kernel.php, the PHP files in config/
      * (except the generated config/reference.php), the PHP files in each scanned
      * directory (unreadable ones are skipped), and vendor/composer/installed.php. Missing inputs are skipped.
-     * With the installed plugins given, also their names and where they were found, and the PHP files in each
-     * plugin's InstalledPlugins::SERVICE_DIRECTORIES (by absolute path for a plugin outside the checkout), so that
+     * With the installed plugins given, also their names and where they were found, their Main.php and plugin.ini,
+     * and the PHP files in each plugin's InstalledPlugins::SERVICE_DIRECTORIES (by absolute path for a plugin outside the checkout), so that
      * adding, removing or changing a plugin's controllers, services or commands rebuilds the container.
      *
      * PHP caches stat results within a process; a long-running caller that expects to
@@ -85,6 +85,11 @@ final class CodeFingerprint
             // A plugin in the checkout is keyed by its project-relative path, like the rest: the fingerprint does not depend on
             // where the project is.
             $inCheckout = $realProjectDir !== false && str_starts_with($plugin->directory, $realProjectDir . '/');
+            // Main.php and plugin.ini (which carries the version) change with most updates of a plugin.
+            foreach (['Main.php', 'plugin.ini'] as $name) {
+                $file = $plugin->directory . '/' . $name;
+                self::addFile($entries, $inCheckout ? substr($file, strlen($realProjectDir) + 1) : $file, $file);
+            }
             foreach (InstalledPlugins::SERVICE_DIRECTORIES as $directory) {
                 $root = $plugin->directory . '/' . $directory;
                 foreach (self::phpFiles($root) as $tail) {

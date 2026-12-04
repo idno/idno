@@ -93,10 +93,11 @@ final class InstalledPluginsTest extends TestCase
         $this->assertSame('direct', $found['Elsewhere']->origin);
     }
 
-    /** Catches: a folder named `a.b` (or a direct-load name with a slash) becoming part of a class namespace. */
+    /** Catches: a folder named `a.b` or `3D` (or a direct-load name with a slash) becoming part of a class namespace. */
     public function testANameThatIsNotAlphanumericIsSkipped(): void
     {
         $this->plugin($this->root . '/project/IdnoPlugins/a.b');
+        $this->plugin($this->root . '/project/IdnoPlugins/3D');
         $this->plugin($this->root . '/direct/Fine');
 
         $found = $this->discover(['directloadplugins' => ['Not/Fine' => $this->root . '/direct/Fine', 'x-y' => $this->root . '/direct/Fine']]);

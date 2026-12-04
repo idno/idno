@@ -698,37 +698,68 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   entity classes, `Pages/`, `templates/` and the rest stay legacy code, loaded by the legacy loader. A class there that is not a
   service (a value object) is harmless while nothing uses it: Symfony removes an unused service, as it does in core.
   - **Which plugins.** `Idno\Kernel\InstalledPlugins::discover()` is the one list of the plugins on disk (installed, not enabled):
-    a folder with a `Main.php`, named `[A-Za-z0-9]+`, from the checkout's `IdnoPlugins/`, then the `IdnoPlugins/` of the server's
-    `external_plugin_path` for names the checkout lacks, then the server's `directloadplugins` (`Name => folder`) for names neither
-    has. Both settings are read from the boot configuration only (`BootConfig`), so the installer and upgrade kernels, which have no
-    database, discover the same list, and nothing is read from the stored settings while the container is built. The legacy loader
-    (`Idno\Core\Plugins::init()`) uses the same order: a direct-load folder never replaces a plugin the checkout or
-    `external_plugin_path` has. `InstalledPlugins::consolePlugins()` lists `ConsolePlugins/<Name>/`.
-  - **Autoloading.** Composer maps `IdnoPlugins\` to the checkout only. `Idno\Kernel\PluginAutoloader::register()`, called at
-    the start of `Kernel::boot()` (and again, idempotently, by `config/services.php`), maps `IdnoPlugins\<Name>\` to the folder of
-    each `external` and `direct` plugin. It never maps a checkout plugin's name.
+    a folder with a `Main.php`, named `[A-Za-z][A-Za-z0-9]*`, from the checkout's `IdnoPlugins/`, then the `IdnoPlugins/` of the
+    server's `external_plugin_path` for names the checkout lacks, then the server's `directloadplugins` (`Name => folder`) for names
+    neither has. Both settings are read from the boot configuration only (`BootConfig`), so the installer and upgrade kernels, which
+    have no database, discover the same list, and nothing is read from the stored settings while the container is built. The legacy
+    loader (`Idno\Core\Plugins::init()`) uses the same order and name rule: a direct-load folder never replaces a plugin the checkout
+    or `external_plugin_path` has. `InstalledPlugins::consolePlugins()` lists `ConsolePlugins/<Name>/`. Building the container loads
+    the `Http/`, `Console/` and `Service/` classes of EVERY installed plugin, enabled or not.
+  - **Autoloading.** Composer maps `IdnoPlugins\` to the checkout only, and is asked first. `Idno\Kernel\PluginAutoloader::register()`,
+    called at the start of `Kernel::boot()` (and again, idempotently, by `config/services.php`), maps `IdnoPlugins\<Name>\` to the
+    folder of each `external` and `direct` plugin. It never maps a checkout plugin's name. A stray checkout folder
+    `IdnoPlugins/<Name>/` without `Main.php` is not a plugin, but Composer still loads a class from it when the file exists there, ahead
+    of an external plugin of the same name: do not leave such folders.
   - **The fingerprint.** `Kernel::getCacheDir()` passes the installed plugins to `CodeFingerprint::compute()`, which adds their
-    names and origins and the path, size and modification time of every PHP file in their three folders (by absolute path for a
-    plugin outside the checkout): adding, removing or editing a plugin's controller rebuilds the container on the next request.
+    names and origins, their `Main.php` and `plugin.ini`, and the path, size and modification time of every PHP file in their three
+    folders (by absolute path for a plugin outside the checkout): adding, removing or editing a plugin's controller rebuilds the
+    container on the next request. A change only to a plugin's other classes (`Lib/`, `Entities/`, its own `vendor/`) that a
+    service extends or type-hints does not: delete `var/cache/` after such an update.
   - **A broken plugin is left out; the site builds.** The parameter `idno.broken_plugins` (plugin name => a reason written for the
-    administrator) names each plugin left out. Three guards: (1) before a plugin's services are loaded, `Idno\Kernel\PluginCodeCheck`
-    loads every class of the three folders through the autoloaders (`class_exists()`, never `require`, so a second container build in
-    one process declares nothing twice) and instantiates every attribute on the class, its methods, their parameters and its
-    properties: a parse error, a missing parent or interface, a file that declares another class, or an attribute with a wrong
-    argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`) is a reason, and none of the plugin's
-    services are loaded; an attribute whose class does not exist is skipped (nothing instantiates it). (2) Each plugin's
-    `$services->load()` is inside `try`: what still throws is a reason. (3) `Idno\Kernel\Compiler\PluginIsolationPass`
-    (`TYPE_BEFORE_REMOVING`, priority 100: after autowiring has recorded its errors on the definitions, before Symfony's passes
-    that collect listeners, commands and controllers at 0) marks a plugin broken when one of its services that would be used
-    (public, carrying a tag a later pass collects, or needed by another service) has an error (`Definition::hasErrors()`: an argument
-    that cannot be autowired, a parent class that does not exist); it removes all of the plugin's definitions and the aliases to them,
-    takes its controllers out of the controller-argument map and removes the hidden definitions Symfony generated that need them,
-    then, until nothing changes, removes every other plugin whose services need a removed one ("Needs X, which could not be
-    loaded."). A core service that needs a plugin's service fails the build with a message naming the plugin and saying to delete
-    or move its folder. What none of this catches: a fatal error that is not a `\Throwable` while a plugin's file is loaded (a class
-    declared in two files of the plugin is one); a controller action argument of a type no service has (that page fails when called);
-    and a change in how Symfony records autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned by
-    `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Kernel/BrokenPluginTest` and `Tests/Kernel/PluginServicesTest`.
+    administrator) names each plugin left out. Four guards:
+    1. Before a plugin's services are loaded, `Idno\Kernel\PluginCodeCheck` loads every class of the three folders through the
+       autoloaders (`class_exists()`, never `require`, so a second container build in one process declares nothing twice) and
+       instantiates every attribute on the class, its methods, their parameters and its properties: a parse error, a missing parent
+       or interface, a file that declares another class, an exception thrown by the file's own code, or an attribute with a wrong
+       argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`) is a reason, and none of the plugin's
+       services are loaded; an attribute whose class does not exist is skipped (nothing instantiates it). A file that failed once
+       fails again for the rest of the process.
+    2. Errors that stop PHP while a class is loaded cannot be caught: a method that does not match its parent's or its interface's
+       declaration, extending a final class, an abstract or interface method left unimplemented, an untyped readonly property, a
+       method or class declared twice, any other compile-time error. For these the check keeps a record,
+       `<kernel cache dir>/plugin-check/<Name>`: under an exclusive `flock` it writes the plugin-relative path of each file before
+       loading it, and removes the record when the check ends. The request (or command) that stops PHP fails; the next build finds the
+       record still there, does not load that plugin, and names it with the file ("Loading Http/X.php stopped PHP ..."). The plugin
+       is tried again when its files change (they key the cache directory, so the next build uses a new directory with no record) or
+       when the record is deleted. Concurrency: a second process that opens the record while a live process holds the lock waits for
+       it; when it then gets the lock, it compares the inode of its handle with the file on disk, and a record its writer has removed
+       meanwhile makes it start again with a fresh record, so a healthy plugin is never set aside by a race. A record left empty (a
+       process stopped before writing) is checked again. This works with no database and no legacy application, on the web and on
+       the console. It does not help when the record directory cannot be created or locked (the check then runs without it), on a
+       file system without working `flock` (some network mounts), or for a fatal outside loading the class (a class whose methods
+       fail when called fails at that call).
+    3. Each plugin's `$services->load()` is inside `try`: what still throws is a reason.
+    4. `Idno\Kernel\Compiler\PluginIsolationPass` (`TYPE_BEFORE_REMOVING`, priority 100: after autowiring has recorded its errors on the
+       definitions, before Symfony's passes that collect listeners, commands and controllers at 0) marks a plugin broken when one of
+       its services that would be used (public, carrying a tag a later pass collects, or needed by another service) has an error
+       (`Definition::hasErrors()`: an argument that cannot be autowired, a parent class that does not exist) or needs a service id the
+       container does not have (`#[Autowire(service: '...')]` naming a service this site lacks). It removes all of the plugin's
+       definitions and the aliases to them and takes its controllers out of the controller-argument map. Symfony's collectors that run
+       earlier (`TYPE_BEFORE_OPTIMIZATION`: Twig extensions and runtimes, argument value resolvers, Messenger handlers, locale-aware
+       services, ...) have already put the plugin's services into core definitions: method calls that pass a removed service
+       (`twig`'s `addExtension()`) are dropped, removed services are taken out of lists, iterators and locators, and a hidden
+       definition Symfony generated around one (an id starting with a dot, such as `.debug.value_resolver.*`) is removed with it. Then,
+       until nothing changes, every other plugin whose services need a removed one is removed too ("Needs X, which could not be
+       loaded."). Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory or
+       configurator) fails the build, with a message naming the plugin and saying to delete or move its folder.
+
+    What none of this catches: a controller action argument of a type no service has (that page fails when called); a collected tag
+    whose own validation throws in a later pass (`#[AsEventListener(method: 'nope')]` on a class without that method, `#[AsCommand]`
+    on a class that is not a command); top-level code in a plugin's class file that needs a booted site (the container is shared by
+    kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
+    when it throws); and a change in how Symfony records autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
+    by `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Unit/Kernel/PluginIsolationPassTest`, `Tests/Kernel/BrokenPluginTest` and
+    `Tests/Kernel/PluginServicesTest`.
   - **Testing a site with plugins of its own.** A `PrivateSiteTestCase` that uses `Tests\Support\ExternalPlugins` passes
     `externalPluginPath()` as `IDNO_EXTERNAL_PLUGIN_PATH` in `siteEnvironment()`, writes plugins with `writePlugin()`, reads the
     site's container parameters with `siteParameter()` and calls `removeExternalPlugins()` in `tearDown()`: the site compiles a

@@ -133,4 +133,109 @@ final class BrokenPluginTest extends PrivateSiteTestCase
         $this->assertSame(200, $this->site()->request('GET', '')->status);
         $this->assertSame(['FixtureNeeded', 'FixtureNeedsIt'], array_keys($this->siteParameter('idno.broken_plugins')));
     }
+
+    /**
+     * Catches: a broken plugin that also ships a Twig extension and an argument resolver (which the site collects before any plugin is left
+     * out) failing the build of the whole site.
+     */
+    public function testABrokenPluginWithATwigExtensionLeavesTheSiteServing(): void
+    {
+        $this->writePlugin('FixtureCollected', self::unwirableFiles('FixtureCollected') + [
+            'Service/Filters.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace IdnoPlugins\FixtureCollected\Service;
+
+                use Twig\Extension\AbstractExtension;
+                use Twig\TwigFilter;
+
+                final class Filters extends AbstractExtension
+                {
+                    public function getFilters(): array
+                    {
+                        return [new TwigFilter('fixture_shout', static fn (string $text): string => strtoupper($text))];
+                    }
+                }
+                PHP,
+            'Service/Resolver.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace IdnoPlugins\FixtureCollected\Service;
+
+                use Symfony\Component\HttpFoundation\Request;
+                use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
+                use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
+
+                final class Resolver implements ValueResolverInterface
+                {
+                    public function resolve(Request $request, ArgumentMetadata $argument): iterable
+                    {
+                        return [];
+                    }
+                }
+                PHP,
+        ]);
+
+        $this->assertSame(200, $this->site()->request('GET', '')->status);
+        $this->assertSame(['FixtureCollected'], array_keys($this->siteParameter('idno.broken_plugins')));
+    }
+
+    /** Catches: a plugin written for another version that names a service id this site does not have failing the build of the whole site. */
+    public function testAPluginNamingAServiceTheSiteLacksLeavesTheSiteServing(): void
+    {
+        $this->writePlugin('FixtureMissingService', ['Service/UsesMissing.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureMissingService\Service;
+
+            use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+            #[\Symfony\Component\DependencyInjection\Attribute\Autoconfigure(public: true)]
+            final class UsesMissing
+            {
+                public function __construct(#[Autowire(service: 'idno.no_such_service')] private readonly object $missing)
+                {
+                }
+            }
+            PHP]);
+
+        $this->assertSame(200, $this->site()->request('GET', '')->status);
+        $this->assertSame(['FixtureMissingService'], array_keys($this->siteParameter('idno.broken_plugins')));
+    }
+
+    /**
+     * Catches: an installed plugin (enabled or not) whose class stops PHP when it is loaded (a method that no longer matches the interface it
+     * implements) making every page a 500 until someone deletes its folder: the request after the one that stopped serves the site without it.
+     */
+    public function testAPluginWhoseClassStopsPhpIsSetAsideOnTheNextRequest(): void
+    {
+        $this->writePlugin('FixtureFatal', ['Http/Counter.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureFatal\Http;
+
+            final class Counter implements \Countable
+            {
+                public function count(string $what): int
+                {
+                    return 0;
+                }
+            }
+            PHP]);
+
+        $this->site()->request('GET', ''); // may fail: this is the request that stops PHP
+
+        $this->assertSame(200, $this->site()->request('GET', '')->status);
+        $broken = $this->siteParameter('idno.broken_plugins');
+        $this->assertSame(['FixtureFatal'], array_keys($broken));
+        $this->assertStringContainsString('Http/Counter.php', $broken['FixtureFatal']);
+    }
 }
