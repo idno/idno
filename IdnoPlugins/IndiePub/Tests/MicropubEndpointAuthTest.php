@@ -189,6 +189,61 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=[0-9a-f]+&state=#mi', $result['headers']);
         }
 
+        public function testAMemberCannotApproveASignInAsAnotherMember()
+        {
+            $this->logIn();
+            $fields = $this->signInRequest();
+            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+            $codes = $this->storedCodes();
+
+            $fields['me'] .= 'profile/another-member';
+            $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
+
+            $this->assertEquals(403, $result['status']);
+            $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
+            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
+        }
+
+        public function testAnApprovedSignInIsForTheMembersOwnAddress()
+        {
+            // A client that was given the site's name sends the site's address as "me". The
+            // code it gets back stands for the member who approved.
+            $this->logIn();
+            $fields = $this->signInRequest();
+            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+            $own = parse_url(static::$member->getIndieAuthURL(), PHP_URL_PATH);
+
+            $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
+
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=[^&]*&me=(\S+)#mi', $result['headers']);
+            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=[^&]*&me=(\S+)#mi', $result['headers'], $match);
+            $this->assertEquals($own, parse_url(urldecode($match[2]), PHP_URL_PATH));
+
+            $redeemed = $this->request('POST', 'indieauth/auth', [
+                'code' => $match[1],
+                'client_id' => $fields['client_id'],
+                'redirect_uri' => $fields['redirect_uri'],
+            ], [], false);
+            $this->assertEquals($own, parse_url(json_decode($redeemed['body'], true)['me'] ?? '', PHP_URL_PATH));
+        }
+
+        public function testACodeIsNotSentToAnAddressWithNoClient()
+        {
+            $this->logIn();
+            $fields = $this->signInRequest();
+            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+            $codes = $this->storedCodes();
+
+            foreach ([['client_id' => ''], ['redirect_uri' => ''], ['client_id' => 'client.example.com', 'redirect_uri' => 'javascript://client.example.com/']] as $change) {
+                $result = $this->request('POST', 'indieauth/approve', $change + $fields + $this->formFields($form['body']));
+
+                $this->assertEquals(400, $result['status'], json_encode($change));
+                $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
+                $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+            }
+            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
+        }
+
         // -----------------------------------------------------------------
         // A Micropub client
         // -----------------------------------------------------------------
@@ -355,6 +410,35 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->swapUser($old);
 
             return $status;
+        }
+
+        /**
+         * The fields of a sign-in request, as a client sends them when it was given the
+         * site's name.
+         */
+        private function signInRequest()
+        {
+            // "me" must be on the site's host as the web server knows it, which is not always
+            // the name the tests reach it by. Find it as a client does, from the Link header.
+            $page = $this->request('GET', 'session/login');
+            $this->assertMatchesRegularExpression('#^Link: <([^>]+)indieauth/auth>; rel="authorization_endpoint"#mi', $page['headers'], 'The site should advertise its authorization endpoint.');
+            preg_match('#^Link: <([^>]+)indieauth/auth>; rel="authorization_endpoint"#mi', $page['headers'], $match);
+
+            return [
+                'me' => $match[1],
+                'client_id' => 'http://client.example.com/',
+                'redirect_uri' => 'http://client.example.com/callback',
+                'state' => $this->marker(),
+                'scope' => 'create',
+            ];
+        }
+
+        /**
+         * The authorization codes the test user holds
+         */
+        private function storedCodes()
+        {
+            return array_keys((array) User::getByUUID(static::$member->getUUID())->indieauth_codes);
         }
 
         /**
