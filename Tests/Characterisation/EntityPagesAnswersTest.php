@@ -88,6 +88,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
 
     private const STARS_WHY = 'a script\'s like or unlike is answered with the number of likes and its words and nothing else, as `application/json` with `nosniff` (the legacy page drew the whole JSON shell: the member\'s own profile, the messages and the cross-origin headers, which the script that reads it never used)';
 
+    private const MISSING_DELETE_WHY = 'a delete of an id that names no post is sent home with no message, as a delete of a post the member may not read is (the legacy page told the two apart, so an id told the member whether a post of that id exists)';
+
     /** The cases that answer differently ON PURPOSE (case => reason): each is held to `SHARED` (a share) or to the JSON of the lookup, not to its recording. */
     protected const CHANGED = [
         'share-no-url' => self::SHARE_WHY,
@@ -99,6 +101,7 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         'geocoder-refused-by-the-test-client' => self::LOOKUP_WHY,
         'edit-any-post-readonly' => self::POST_EDIT_WHY,
         'edit-any-post-member' => self::POST_EDIT_WHY,
+        'delete-any-missing-next' => self::MISSING_DELETE_WHY,
         'annotation-like-xhr' => self::STARS_WHY,
         'annotation-unlike-xhr' => self::STARS_WHY,
     ];
@@ -321,6 +324,9 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
                 $this->assertSame('nosniff', $labelled->header('X-Content-Type-Options'), $case);
                 $likes = $case === 'annotation-like-xhr' ? 1 : 0;
                 $this->assertSame(['number' => $likes, 'text' => $likes . ($likes === 1 ? ' star' : ' stars')], json_decode(trim($labelled->body), true), $case . ': only what the script reads');
+            } elseif ($case === 'delete-any-missing-next') {
+                $this->assertSame(200, $labelled->status, $case);
+                $this->assertStringNotContainsString('idno-message', $labelled->body, $case . ': no word about the id');
             } elseif ($case === 'geocoder-refused-by-the-test-client') {
                 $this->assertSame(200, $labelled->status);
                 $this->assertSame('', $labelled->body, 'a plain navigation asks no one for a place');

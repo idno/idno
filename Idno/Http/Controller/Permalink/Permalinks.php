@@ -42,6 +42,11 @@ interface Permalinks
     public function isLoggedIn(): bool;
 
     /**
+     * Whether the site lets the signed-in member write (a read-only member, and a member a plugin vetoed, cannot).
+     */
+    public function canWrite(): bool;
+
+    /**
      * Whether the signed-in viewer is an administrator (never for a signed API request).
      */
     public function isAdministrator(): bool;

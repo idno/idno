@@ -464,15 +464,21 @@ final class ContentPagesTest extends TestCase
         $this->assertContains('releaseSession', $this->site->calls, 'the form is drawn after the session is let go of, as the legacy page did');
     }
 
-    // Catches: a delete of a post that is not there saying nothing (the member is sent home with no word)
-    public function testDeletingAPostThatIsNotThereSaysSoAndSendsTheMemberHome(): void
+    // Catches: a delete telling a member whether an id exists (a missing post and one they may not read get the same answer: sent home, no word)
+    public function testDeletingAPostThatIsNotThereAnswersAsOneTheMemberMayNotRead(): void
     {
         $this->site->post = null;
+        $missing = $this->pages->deleteAny($this->context('POST'), 'abc');
 
-        $response = $this->pages->deleteAny($this->context('POST'), 'abc');
+        $this->site->post = new ContentPost();
+        $this->permalinks->entity = $this->site->post;
+        $this->permalinks->readable = false;
+        $unreadable = $this->pages->deleteAny($this->context('POST'), 'abc');
 
-        $this->assertSame('https://example.com/', $response->headers->get('Location'));
-        $this->assertCount(1, $this->messages->added);
+        $this->assertSame('https://example.com/', $missing->headers->get('Location'));
+        $this->assertSame($missing->getStatusCode(), $unreadable->getStatusCode());
+        $this->assertSame($missing->headers->get('Location'), $unreadable->headers->get('Location'));
+        $this->assertSame([], $this->messages->added);
         $this->assertNotContains('delete', $this->site->calls);
     }
 

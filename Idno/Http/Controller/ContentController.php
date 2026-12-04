@@ -76,7 +76,7 @@ final class ContentController
      */
     #[Route('/{lead}attachment/{id}/{file}{slash}', name: 'idno_attachment_delete', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+', 'file' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Entity\Attachment\Delete', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(SitePermission::WRITE)]
     public function deleteAttachment(PageContext $page, string $id, string $file): Response
     {
         return $this->pages->deleteAttachment($page, $id, $file);

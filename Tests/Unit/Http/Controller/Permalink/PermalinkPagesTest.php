@@ -293,6 +293,16 @@ final class PermalinkPagesTest extends TestCase
         $this->assertSame(302, $this->pages->delete($this->context())->getStatusCode());
     }
 
+    // Catches: a read-only member deleting their own post through the permalink while the content types' delete addresses refuse them
+    public function testAMemberTheSiteDoesNotLetWriteDeletesNothing(): void
+    {
+        $this->site->entity = $this->entity();
+        $this->site->writer = false;
+
+        $this->assertSame(403, $this->pages->delete($this->context())->getStatusCode());
+        $this->assertNotContains('delete', $this->site->calls);
+    }
+
     public function testAnAccountIsDeletedOnlyByAnAdministrator(): void
     {
         $this->site->entity = $this->entity();
@@ -402,6 +412,8 @@ final class PermalinksDouble implements Permalinks
 
     public bool $loggedIn = true;
 
+    public bool $writer = true;
+
     public bool $administrator = false;
     public bool $refusesAccount = false;
 
@@ -463,6 +475,13 @@ final class PermalinksDouble implements Permalinks
         $this->calls[] = 'isLoggedIn';
 
         return $this->loggedIn;
+    }
+
+    public function canWrite(): bool
+    {
+        $this->calls[] = 'canWrite';
+
+        return $this->writer;
     }
 
     public function isAdministrator(): bool

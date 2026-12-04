@@ -50,6 +50,11 @@ final class LegacyPermalinks implements Permalinks
         return (bool) Idno::site()->session()->isLoggedIn();
     }
 
+    public function canWrite(): bool
+    {
+        return (bool) Idno::site()->canWrite();
+    }
+
     public function isAdministrator(): bool
     {
         $session = Idno::site()->session();

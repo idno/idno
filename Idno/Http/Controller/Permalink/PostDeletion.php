@@ -10,7 +10,7 @@ use Idno\Http\Page\PageRenderer;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Who may delete a post, the one rule of every page that deletes one (the permalink's DELETE, a content type's delete address): a visitor is refused; a post
+ * Who may delete a post, the one rule of every page that deletes one (the permalink's DELETE, a content type's delete address): a visitor, and a member the site does not let write, are refused (before anything is looked up); a post
  * that is not there, or that the requester may not read, is answered as a missing one is (sent home, so the address does not tell which posts exist); an
  * account is deleted only by an administrator's session, and never one the site must keep (one's own, the last administrator's: the member is sent back with
  * why); any other post only by a member who may edit it.
@@ -27,6 +27,9 @@ final class PostDeletion
     public function refusal(PageContext $page, ?Entity $post): ?Response
     {
         if (!$this->permalinks->isLoggedIn()) {
+            return $this->renderer->denied($page);
+        }
+        if (!$this->permalinks->canWrite()) {
             return $this->renderer->denied($page);
         }
         if ($post === null || !$this->permalinks->canRead($post)) {

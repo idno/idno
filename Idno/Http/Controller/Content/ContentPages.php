@@ -134,16 +134,12 @@ final class ContentPages
 
     /**
      * What a POST of `/delete/<id>` does: any kind of post, deleted by the one rule of every delete (`PostDeletion`: an account only by an administrator's
-     * session, never one's own or the last administrator's; any other post only by who may edit it); a post that is not there is said so.
+     * session, never one's own or the last administrator's; any other post only by who may edit it); a post that is not there is answered as one the member
+     * may not read is.
      */
     public function deleteAny(PageContext $page, string $id): Response
     {
         $post = $this->editing->post($id);
-        if ($post === null) {
-            $this->messages->add($this->translation->translate("We couldn't find the post to delete."));
-
-            return $this->renderer->redirect($page);
-        }
         $refusal = $this->deletion->refusal($page, $post);
         if ($refusal !== null) {
             return $refusal;

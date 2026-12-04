@@ -115,6 +115,7 @@ final class LegacyPermalinksTest extends PrivateSiteTestCase
         $site->session()->logUserOn($bob);
         $out['session'] = [$permalinks->isLoggedIn(), $permalinks->isAdministrator(), $bob->isAdmin()];
         $out['canEdit'] = [$permalinks->canEdit($public), (bool) $public->canEdit()];
+        $out['canWrite'] = [$permalinks->canWrite(), (bool) $site->canWrite()];
         $out['canReadPrivate'] = [$permalinks->canRead($private), (bool) $private->canRead()];
 
         $referrer = static function (string $header) use ($permalinks): string {
@@ -142,6 +143,7 @@ final class LegacyPermalinksTest extends PrivateSiteTestCase
 
         $this->assertSame([true, false, false], $answers['session']);
         $this->assertSame([true, true], $answers['canEdit']);
+        $this->assertSame([true, true], $answers['canWrite'], 'a member the site lets write');
         $this->assertSame([true, true], $answers['canReadPrivate'], 'the owner reads a post private to them');
         foreach ($answers['referrer'] as $kind => [$asked, $legacy]) {
             $this->assertSame($legacy, $asked, $kind);
