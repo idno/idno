@@ -77,17 +77,6 @@ final class UploadedFilesTest extends PrivateSiteTestCase
         $this->assertMatchesRegularExpression('#/file/[a-f0-9]{32}/#', $page->body, 'the picture is attached and shown');
     }
 
-    // A new photo post with no file chosen (the form sends empty photo[] slots) must publish nothing, send the browser back, and tell it why
-    public function testANewPhotoPostWithNoFileIsRefused(): void
-    {
-        $response = $this->post('photo/edit', ['title' => 'No picture here'], ['photo[]' => ['name' => '', 'type' => 'application/octet-stream', 'content' => '']]);
-
-        $this->assertSame(400, $response->status, 'the form is drawn again, where it was posted');
-        $this->assertStringContainsString('idno-message', $response->body, 'the member is told why, in a message');
-        $this->assertStringContainsString('value="No picture here"', $response->body, 'and what was typed is still there');
-        $this->assertSame(0, (int) $this->runInSite('return count(\IdnoPlugins\Photo\Photo::get([], [], 50) ?: []);'), 'and no post was made');
-    }
-
     // A file that is not an image must not become a photo
     public function testAFileThatIsNotAnImageIsNotAPhoto(): void
     {

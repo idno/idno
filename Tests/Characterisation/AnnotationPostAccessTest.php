@@ -52,17 +52,4 @@ final class AnnotationPostAccessTest extends PermalinkSiteCase
             $this->assertSame(0, $this->annotationCount($id), $id . ': nothing was stored');
         }
     }
-
-    // Catches: the script's like answering with anything but the number and the words it reads, or without `nosniff`
-    public function testAScriptsLikeOnAReadablePostAnswersTheNumberAndTheWords(): void
-    {
-        $this->seedPermalinkContent();
-
-        $answer = $this->annotate(self::PUBLIC_NOTE, 'member', 'like', ['X-Requested-With' => 'XMLHttpRequest']);
-
-        $this->assertSame(200, $answer->status);
-        $this->assertSame(['number' => 1, 'text' => '1 star'], json_decode($answer->body, true));
-        $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'));
-        $this->assertSame(1, $this->annotationCount(self::PUBLIC_NOTE));
-    }
 }

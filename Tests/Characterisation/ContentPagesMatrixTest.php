@@ -50,7 +50,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
 
     private const LOOKUP_WRITE_WHY = 'the place lookup of the check-in form asks that the member may write, as every page that makes content does (the legacy page asked only that somebody was signed in)';
 
-    private const SHARE_WHY = 'the share page sends the member to the form of the kind of post that fits, at the form\'s own address, with what it found in the address\'s query (the legacy share page ran the content type\'s edit page inside itself)';
+    private const SHARE_WHY = 'the share page sends the member to the form of the kind of post that fits, at the form\'s own address, with what it found in the address\'s query (the legacy share page ran the content type\'s edit page inside itself); a member the site lets read and not write is sent on as well (the legacy page answered that member 403), and the form it is sent to refuses them with its own 403';
 
     private const ATTACHMENT_GET_WHY = 'a GET of the address that removes a file from a post is the legacy router\'s 404 page: a removal is a POST (the legacy page answered a GET with 501, and on a private site the walled garden\'s 403)';
 

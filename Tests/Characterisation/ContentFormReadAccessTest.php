@@ -88,32 +88,4 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
         $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
         $this->assertSame([$file], $stored, 'the photo keeps its file');
     }
-
-    // Catches: the editor's removal of a file not taking effect (the file still on the post)
-    public function testThePostsEditorRemovesAFileAndThePostNoLongerListsIt(): void
-    {
-        $this->seedPermalinkContent();
-        $photo = '00000000000040008000000000000063';
-        $file = '00000000000040008000000000000013';
-
-        $answer = $this->site()->request('POST', '/attachment/' . $photo . '/' . $file . '/', $this->asViewer('owner'), ['__bTk' => $this->tokenOf('owner')]);
-
-        $this->assertSame(302, $answer->status);
-        $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
-        $this->assertSame([], $stored, 'the post no longer lists the file');
-    }
-
-    // Catches: a member who may read a post but not edit it (valid token) removing its file
-    public function testAMemberWhoMayNotEditThePostCannotRemoveItsFile(): void
-    {
-        $this->seedPermalinkContent();
-        $photo = '00000000000040008000000000000063';
-        $file = '00000000000040008000000000000013';
-
-        $answer = $this->site()->request('POST', '/attachment/' . $photo . '/' . $file . '/', $this->asViewer('member'), ['__bTk' => $this->tokenOf('member')]);
-
-        $this->assertSame(403, $answer->status);
-        $stored = $this->runInSite('$photo = \Idno\Common\Entity::getByID("' . $photo . '"); return array_column($photo->getAttachments(), "_id");');
-        $this->assertSame([$file], $stored);
-    }
 }

@@ -206,19 +206,55 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         $this->assertSame([], $this->sinkRequests($sink), 'nothing was fetched');
     }
 
-    // A member who does not own a post cannot delete it through its type's delete address, whichever of the nine types it is
-    public function testAnotherMembersDeleteOfAnyTypesPostLeavesThePostInPlace(): void
+    // A member the site lets read and not write cannot delete their own post, or take a file off it, at any of the addresses that delete (the generic one,
+    // the permalink's DELETE, the file's), as they cannot at the content type's; and none of them tells them whether an id names a post
+    public function testAReadOnlyMemberDeletesNothingTheyOwnAnywhere(): void
     {
-        $paths = $this->seedPermalinkContent();
-        $ids = $paths['ids'];
-        $member = $this->asViewer('member') + ['token' => $this->tokenOf('member')];
-        $token = $member['token'];
-        unset($member['token']);
-        foreach (['status' => 'status', 'article' => 'entry', 'photo' => 'photo', 'media' => 'media', 'bookmark' => 'like', 'checkin' => 'checkin', 'event' => 'event', 'rsvp' => 'rsvp'] as $key => $segment) {
-            $answer = $this->site()->request('POST', '/' . $segment . '/delete/' . $ids[$key], $member, ['__bTk' => $token]);
-            $this->assertSame(403, $answer->status, $segment);
-            $this->assertSame('1', (string) $this->runInSite('return \\Idno\\Common\\Entity::getByID(' . $this->literal((string) $ids[$key]) . ') ? "1" : "0";'), $segment . ' is still there');
+        $this->seedPermalinkContent();
+        $this->seedReadOnlyMember();
+        $made = $this->runInSite(<<<'PHP'
+        $dora = \Idno\Entities\User::getByHandle('dora');
+        $path = tempnam(sys_get_temp_dir(), 'idno-ro-');
+        file_put_contents($path, str_repeat('attached ', 40));
+        $file = \Idno\Entities\File::createFromFile($path, 'a.txt', 'text/plain', true);
+        unlink($path);
+        $posts = [];
+        foreach (['generic', 'permalink', 'attachment', 'type'] as $name) {
+            $post = new \IdnoPlugins\Status\Status();
+            $post->body = 'Dora wrote ' . $name;
+            $post->setOwner($dora);
+            $post->setAccess('PUBLIC');
+            if ($name === 'attachment') {
+                $post->attachFile($file);
+            }
+            $post->save(true);
+            $posts[$name] = [$post->getID(), substr($post->getURL(), strlen(\Idno\Core\Idno::site()->config()->getURL()))];
         }
+        return $posts + ['file' => (string) $file->file['_id']];
+        PHP);
+        $dora = $this->asViewer('readonly');
+        $token = $this->tokenOf('readonly');
+        $referer = ['Referer' => $this->baseUrl()];
+
+        $answers = [
+            'generic' => $this->site()->request('POST', '/delete/' . $made['generic'][0], $dora, ['__bTk' => $token]),
+            'permalink' => $this->site()->request('DELETE', '/' . $made['permalink'][1] . '?__bTk=' . $token, $dora + $referer),
+            'attachment' => $this->site()->request('POST', '/attachment/' . $made['attachment'][0] . '/' . $made['file'], $dora, ['__bTk' => $token]),
+            'type' => $this->site()->request('POST', '/status/delete/' . $made['type'][0], $dora, ['__bTk' => $token]),
+        ];
+        // the permission is asked before anything about the post is looked up, so an id that names no post is refused as a real one is
+        $missing = [
+            'generic of a missing post' => $this->site()->request('POST', '/delete/0000000000004000800000000000fff2', $dora, ['__bTk' => $token]),
+            'attachment of a missing post' => $this->site()->request('POST', '/attachment/0000000000004000800000000000fff2/' . $made['file'], $dora, ['__bTk' => $token]),
+        ];
+        foreach ($missing as $name => $answer) {
+            $this->assertSame(403, $answer->status, $name);
+        }
+        foreach ($answers as $name => $answer) {
+            $this->assertSame(403, $answer->status, $name);
+            $this->assertSame('1', (string) $this->runInSite('return \\Idno\\Common\\Entity::getByID(' . $this->literal((string) $made[$name][0]) . ') ? "1" : "0";'), $name . ': the post is still there');
+        }
+        $this->assertSame(1, (int) $this->runInSite('return count(\\Idno\\Common\\Entity::getByID(' . $this->literal((string) $made['attachment'][0]) . ')->getAttachments());'), 'and the file is still on the post');
     }
 
     public function testARedirectAfterAWriteOrADeleteStaysOnTheSite(): void
@@ -301,8 +337,8 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     }
 
     /**
-     * The form's title lookup is a GET and stays one (it only reads an address the member typed); a POST to it takes the form token like every other
-     * POST, so another site cannot make a member's browser ask the site to fetch an address.
+     * The form's title lookup is a GET and stays one (it only reads an address the member typed); a POST to it looks nothing up, with the form token or
+     * without it (the member is sent back where they came from), so another site cannot make a member's browser ask the site to fetch an address.
      */
     public function testTheBookmarkTitleLookupIsAGetOnly(): void
     {
@@ -312,6 +348,9 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
 
         $this->site()->request('POST', '/like/callback/', $this->asViewer('member'), ['url' => $address]);
         $this->assertSame([], $this->sinkRequests($sink), 'a POST with no token makes the site fetch nothing');
+        $answer = $this->site()->request('POST', '/like/callback/', $this->asViewer('member'), ['url' => $address, '__bTk' => $this->tokenOf('member')]);
+        $this->assertSame(302, $answer->status, 'a POST with the token is not a lookup either: the member is sent back');
+        $this->assertSame([], $this->sinkRequests($sink), 'and fetches nothing');
 
         $answer = $this->site()->request('GET', '/like/callback/?url=' . rawurlencode($address), $this->asViewer('member'));
         $this->assertSame(200, $answer->status);

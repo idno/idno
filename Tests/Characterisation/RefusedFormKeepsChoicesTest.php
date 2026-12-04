@@ -55,6 +55,10 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
         // (the RSVP's words are purified rich text, which drops the element: its typed event address is what comes back)
         $this->assertStringContainsString($path === 'rsvp/edit/' ? 'https://example.org/event' : '&lt;x-canary', $response->body, $path . ': what was typed is back in the form');
         $this->assertSame([], $this->canariesIn($response->body), $path . ': what was typed starts no element or attribute');
+        // a reply address typed into the form is back in it (a member who chose Members only and gave one saw the form again with neither)
+        if (isset($fields['inreplyto[]'])) {
+            $this->assertStringContainsString('https://example.org/&quot;', $response->body, $path . ': the reply address is back in the form');
+        }
     }
 
     /**
