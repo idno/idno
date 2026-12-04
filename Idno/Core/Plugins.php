@@ -23,9 +23,18 @@ namespace Idno\Core {
         public function init()
         {
 
+            // A plugin's code comes from the checkout, then from the boot-only external_plugin_path, then from a folder of the server's
+            // directloadplugins, as Idno\Kernel\InstalledPlugins finds it: a direct-load folder never replaces a plugin found earlier.
             if (!empty(\Idno\Core\Idno::site()->config()->directloadplugins)) {
                 foreach (\Idno\Core\Idno::site()->config()->directloadplugins as $plugin => $folder) {
-                    @include $folder . '/Main.php';
+                    $plugin = (string) $plugin;
+                    if (!preg_match('/\A[a-zA-Z0-9]+\z/', $plugin)) {
+                        continue;
+                    }
+                    $this->loadFromExternalPath($plugin);
+                    if (!class_exists("IdnoPlugins\\{$plugin}\\Main")) {
+                        @include $folder . '/Main.php';
+                    }
                 }
             }
 

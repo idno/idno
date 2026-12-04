@@ -7,6 +7,10 @@ use Idno\Config\LegacyConfigLoader;
 use Idno\Config\SiteSettings;
 use Idno\Http\Client\HttpClientFactory;
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\Compiler\PluginIsolationPass;
+use Idno\Kernel\InstalledPlugins;
+use Idno\Kernel\PluginAutoloader;
+use Idno\Kernel\PluginCodeCheck;
 use Idno\Legacy\LegacyAccessContext;
 use Idno\Legacy\LegacyBootstrap;
 use Idno\Legacy\LegacyFileStoreFactory;
@@ -39,8 +43,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // keys the cache directory, so it is not repeated here); the rest of Idno/ is legacy
     // code. The excluded files are wired explicitly below, or are not services at all.
     $excludes = [
-        // Compiler passes, registered by Idno\Kernel::build().
-        'Kernel' => ['DoctrineTrimPass.php', 'MessengerTrimPass.php', 'TwigTrimPass.php'],
+        // Compiler passes (registered by Idno\Kernel::build()) and the classes the kernel uses before the container exists.
+        'Kernel' => CodeFingerprint::NOT_SERVICES,
         'Config' => ['BootConfig.php'],
         // FrontController: static methods only, used by index.php before the container exists. Client/: the
         // HTTP client factory and the bounded body reader, static helpers (the clients are wired below).
@@ -101,6 +105,35 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 ->exclude(array_map(static fn (string $file): string => $path . '/' . $file, $excludes[$dir] ?? []));
         }
     }
+
+    // The installed plugins' services: the classes under each plugin's Http/, Console/ and Service/ folders, tagged with the
+    // plugin's name. A plugin whose code does not load (PluginCodeCheck), or whose loading fails, is left out and named, with the
+    // reason, in the parameter idno.broken_plugins, which Idno\Kernel\Compiler\PluginIsolationPass extends with the plugins whose
+    // services cannot be wired. Discovery reads the boot configuration only, never the settings stored in the database.
+    $plugins = InstalledPlugins::discover($projectDir);
+    PluginAutoloader::register($plugins);
+    $brokenPlugins = [];
+    foreach ($plugins as $plugin) {
+        $reason = PluginCodeCheck::check($plugin);
+        if ($reason === null) {
+            try {
+                foreach (InstalledPlugins::SERVICE_DIRECTORIES as $dir) {
+                    $path = $plugin->directory . '/' . $dir;
+                    if ($builder->fileExists($path)) {
+                        $services->load('IdnoPlugins\\' . $plugin->name . '\\' . $dir . '\\', $path . '/')
+                            ->tag(PluginIsolationPass::TAG, ['name' => $plugin->name]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                $reason = 'Its services could not be loaded: ' . (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', mb_strcut($e->getMessage(), 0, 250, 'UTF-8'));
+            }
+        }
+        if ($reason !== null) {
+            // A parameter's value is read for %name% placeholders: a percent sign stays one when doubled.
+            $brokenPlugins[$plugin->name] = str_replace('%', '%%', $reason);
+        }
+    }
+    $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
     // BootConfig is built at runtime from config files and the environment by a
     // factory, so none of its values are compiled into the cached container.

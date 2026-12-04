@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* A plugin folder named in `directloadplugins` no longer replaces a plugin of the same name that Idno ships or that is in `external_plugin_path`: plugins are found in the checkout first, then in `external_plugin_path`, then in the `directloadplugins` folders, and a `directloadplugins` name must be letters and digits only. A plugin whose code does not load, or that needs a plugin whose code does not load, is left out while the rest of the site keeps working
 * Reordering static pages and categories takes the session's form token, like every other page that changes something. A POST to the bookmark title lookup looks nothing up (the member is sent back); the lookup's GET is unchanged.
 * Deleting a post through its address, through `/delete/<id>` and removing a file from a post (`/attachment/<post>/<file>`) are refused to a member the site does not let write, as a content type's own delete address is, before anything about the post is looked up. `/delete/<id>` answers an id that names no post exactly as it answers a post the member may not read: they are sent home, with no message.
 * Replacing the file of an audio or video post keeps the old file until the post has been saved; a save that fails leaves the post and its file as they were, and a file of the wrong kind refuses the whole save.

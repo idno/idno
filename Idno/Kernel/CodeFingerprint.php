@@ -24,15 +24,38 @@ final class CodeFingerprint
     public const SERVICE_DIRECTORIES = ['Kernel', 'Config', 'Http', 'Console', 'Legacy', 'Storage', 'Upgrade', 'Queue', 'Mail', 'Portability', 'Templating', 'Security', 'Install'];
 
     /**
+     * The files and folders of Idno/Kernel/ (relative to it) that are not services, which config/services.php leaves out of its
+     * scan: the compiler passes (Idno\Kernel::build() adds them) and the classes the kernel uses before, or while, the container
+     * is built. A class here with a constructor the container cannot autowire would otherwise fail the build.
+     *
+     * @var list<string>
+     */
+    public const NOT_SERVICES = [
+        'Compiler',
+        'DoctrineTrimPass.php',
+        'InstalledPlugin.php',
+        'InstalledPlugins.php',
+        'MessengerTrimPass.php',
+        'PluginAutoloader.php',
+        'PluginCodeCheck.php',
+        'TwigTrimPass.php',
+    ];
+
+    /**
      * A short, stable identifier for the code the container is compiled from:
      * 12 lowercase hex characters. Inputs are version.idno, Idno/Kernel.php, the PHP files in config/
      * (except the generated config/reference.php), the PHP files in each scanned
      * directory (unreadable ones are skipped), and vendor/composer/installed.php. Missing inputs are skipped.
+     * With the installed plugins given, also their names and where they were found, and the PHP files in each
+     * plugin's InstalledPlugins::SERVICE_DIRECTORIES (by absolute path for a plugin outside the checkout), so that
+     * adding, removing or changing a plugin's controllers, services or commands rebuilds the container.
      *
      * PHP caches stat results within a process; a long-running caller that expects to
      * see edits made during its own lifetime must call clearstatcache() first.
+     *
+     * @param list<InstalledPlugin> $plugins
      */
-    public static function compute(string $projectDir): string
+    public static function compute(string $projectDir, array $plugins = []): string
     {
         $entries = [];
 
@@ -46,31 +69,32 @@ final class CodeFingerprint
         }
 
         foreach ($directories as $relative) {
-            $root = $projectDir . '/' . $relative;
-            if (!is_dir($root)) {
-                continue;
-            }
-            try {
-                // CATCH_GET_CHILD skips a subdirectory that cannot be read instead of throwing.
-                $iterator = new \RecursiveIteratorIterator(
-                    new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
-                    \RecursiveIteratorIterator::LEAVES_ONLY,
-                    \RecursiveIteratorIterator::CATCH_GET_CHILD
-                );
-            } catch (\UnexpectedValueException) {
-                continue; // The root itself is unreadable: it contributes nothing.
-            }
-            foreach ($iterator as $file) {
-                if ($file->getExtension() !== 'php') {
-                    continue;
-                }
-                $path = $relative . substr($file->getPathname(), strlen($root));
+            foreach (self::phpFiles($projectDir . '/' . $relative) as $tail) {
+                $path = $relative . $tail;
                 if ($path === 'config/reference.php') {
                     continue;
                 }
                 self::add($entries, $projectDir, $path);
             }
         }
+
+        $names = [];
+        $realProjectDir = realpath($projectDir);
+        foreach ($plugins as $plugin) {
+            $names[] = $plugin->name . ':' . $plugin->origin;
+            // A plugin in the checkout is keyed by its project-relative path, like the rest: the fingerprint does not depend on
+            // where the project is.
+            $inCheckout = $realProjectDir !== false && str_starts_with($plugin->directory, $realProjectDir . '/');
+            foreach (InstalledPlugins::SERVICE_DIRECTORIES as $directory) {
+                $root = $plugin->directory . '/' . $directory;
+                foreach (self::phpFiles($root) as $tail) {
+                    $file = $root . $tail;
+                    self::addFile($entries, $inCheckout ? substr($file, strlen($realProjectDir) + 1) : $file, $file);
+                }
+            }
+        }
+        sort($names);
+        $entries["\0plugins"] = "\0plugins|" . implode(',', $names);
 
         ksort($entries);
 
@@ -82,7 +106,14 @@ final class CodeFingerprint
      */
     private static function add(array &$entries, string $projectDir, string $relative): void
     {
-        $file = $projectDir . '/' . $relative;
+        self::addFile($entries, $relative, $projectDir . '/' . $relative);
+    }
+
+    /**
+     * @param array<string, string> $entries
+     */
+    private static function addFile(array &$entries, string $key, string $file): void
+    {
         if (!is_file($file)) {
             return;
         }
@@ -91,6 +122,37 @@ final class CodeFingerprint
         if ($size === false || $mtime === false) {
             return;
         }
-        $entries[$relative] = $relative . '|' . $size . '|' . $mtime;
+        $entries[$key] = $key . '|' . $size . '|' . $mtime;
+    }
+
+    /**
+     * The PHP files under $root, each as its path after $root (starting with a slash). A root that does not exist or cannot be
+     * read gives none; a subdirectory that cannot be read is skipped.
+     *
+     * @return list<string>
+     */
+    private static function phpFiles(string $root): array
+    {
+        if (!is_dir($root)) {
+            return [];
+        }
+        try {
+            // CATCH_GET_CHILD skips a subdirectory that cannot be read instead of throwing.
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::LEAVES_ONLY,
+                \RecursiveIteratorIterator::CATCH_GET_CHILD
+            );
+        } catch (\UnexpectedValueException) {
+            return []; // The root itself is unreadable: it contributes nothing.
+        }
+        $files = [];
+        foreach ($iterator as $file) {
+            if ($file->getExtension() === 'php') {
+                $files[] = substr($file->getPathname(), strlen($root));
+            }
+        }
+
+        return $files;
     }
 }

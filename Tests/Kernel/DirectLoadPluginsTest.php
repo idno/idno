@@ -121,6 +121,30 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: a server's direct-load folder silently replacing a plugin Idno ships, which the container (built from the shipped plugin) would
+     * not agree with: the checkout's plugin wins, as it does over `external_plugin_path`.
+     */
+    public function testADirectLoadFolderDoesNotReplaceABundledPlugin(): void
+    {
+        // A bundled plugin the test site does not enable, so that nothing has loaded its class before the loader runs.
+        $copy = $this->makePluginDirectory('StandardSiteSync');
+        $out = $this->runInSite('$folder = ' . $this->literal($copy . '/IdnoPlugins/StandardSiteSync') . ';' . <<<'PHP'
+        $loadedBefore = class_exists('IdnoPlugins\StandardSiteSync\Main', false);
+        $config = \Idno\Core\Idno::site()->config();
+        $config->config['directloadplugins'] = ['StandardSiteSync' => $folder];
+        \Idno\Core\Idno::site()->plugins()->init();
+
+        return [
+            'loadedBefore' => $loadedBefore,
+            'file' => (new \ReflectionClass('IdnoPlugins\StandardSiteSync\Main'))->getFileName(),
+        ];
+        PHP);
+
+        $this->assertFalse($out['loadedBefore']);
+        $this->assertSame(realpath(dirname(__DIR__, 2) . '/IdnoPlugins/StandardSiteSync/Main.php'), $out['file']);
+    }
+
+    /**
      * Catches: a site whose stored plugin list names a plugin that is no longer shipped (an upgrader's site after a bundled plugin was removed) failing
      * to boot, or dropping the plugins that are still there: the entry is skipped, stays in the stored list, and every other plugin loads.
      */

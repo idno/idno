@@ -8,8 +8,12 @@ use Idno\Config\BootConfig;
 use Idno\Http\TrustedProxies;
 use Idno\Kernel\CacheDirResolver;
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\Compiler\PluginIsolationPass;
 use Idno\Kernel\DoctrineTrimPass;
+use Idno\Kernel\InstalledPlugin;
+use Idno\Kernel\InstalledPlugins;
 use Idno\Kernel\MessengerTrimPass;
+use Idno\Kernel\PluginAutoloader;
 use Idno\Kernel\TwigTrimPass;
 use Idno\Legacy\LegacyBootstrap;
 use Idno\Upgrade\SchemaGate;
@@ -32,6 +36,9 @@ class Kernel extends BaseKernel
     private bool $legacyBooted = false;
     private bool $stepRequest = false;
     private bool $installed = true;
+
+    /** @var list<InstalledPlugin>|null */
+    private ?array $installedPlugins = null;
 
     public function __construct(string $environment, bool $debug, private readonly bool $bootLegacy = true)
     {
@@ -92,7 +99,8 @@ class Kernel extends BaseKernel
     /**
      * Removes the console commands and the request listener DoctrineBundle registers that Idno
      * does not use (see DoctrineTrimPass), and the Messenger command that creates tables (see
-     * MessengerTrimPass), and what TwigBundle registers that Idno does not use (see TwigTrimPass).
+     * MessengerTrimPass), and what TwigBundle registers that Idno does not use (see TwigTrimPass). Leaves out a plugin whose
+     * services cannot be wired (see PluginIsolationPass).
      */
     protected function build(ContainerBuilder $container): void
     {
@@ -101,6 +109,9 @@ class Kernel extends BaseKernel
         // After the bundle's extension pass (priority 10), which tags the extensions this pass removes, and before the pass that
         // collects the loaders and the one that collects the extensions (priority 0)
         $container->addCompilerPass(new TwigTrimPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 9);
+        // After autowiring has recorded its errors on the definitions, and before the passes that collect listeners, commands and
+        // controllers (priority 0), so that nothing refers yet to a service it removes.
+        $container->addCompilerPass(new PluginIsolationPass(), PassConfig::TYPE_BEFORE_REMOVING, 100);
     }
 
     /**
@@ -114,6 +125,8 @@ class Kernel extends BaseKernel
      */
     public function boot(): void
     {
+        // Plugins outside the checkout are loaded by their own autoloader, before the container is built or loaded.
+        PluginAutoloader::register($this->installedPlugins());
         parent::boot();
         // A bad setting stops the boot here, whichever entry point built the kernel.
         TrustedProxies::apply($this->getContainer()->get(BootConfig::class)->all());
@@ -171,7 +184,8 @@ class Kernel extends BaseKernel
      * overwriting the files, or changing code without changing the build number, never
      * reuses a container compiled from different code, and two installs sharing one cache
      * base (IDNO_CACHE_DIR) never share a container: it holds the project directory's
-     * absolute path, and so reads that install's config.ini.
+     * absolute path, and so reads that install's config.ini. The fingerprint covers the installed plugins' controllers,
+     * services and commands.
      */
     public function getCacheDir(): string
     {
@@ -181,9 +195,19 @@ class Kernel extends BaseKernel
 
         $projectDir = $this->getProjectDir();
         $realProjectDir = realpath($projectDir);
-        $key = substr(sha1(CodeFingerprint::compute($projectDir) . "\0" . ($realProjectDir !== false ? $realProjectDir : $projectDir)), 0, 12);
+        $key = substr(sha1(CodeFingerprint::compute($projectDir, $this->installedPlugins()) . "\0" . ($realProjectDir !== false ? $realProjectDir : $projectDir)), 0, 12);
 
         return $this->cacheDir = $this->baseDir() . '/' . $this->environment . '/' . $this->buildNumber() . '-' . $key;
+    }
+
+    /**
+     * The plugins whose code is on disk (InstalledPlugins::discover(), from the boot configuration), found once per kernel.
+     *
+     * @return list<InstalledPlugin>
+     */
+    private function installedPlugins(): array
+    {
+        return $this->installedPlugins ??= InstalledPlugins::discover($this->getProjectDir());
     }
 
     public function getLogDir(): string

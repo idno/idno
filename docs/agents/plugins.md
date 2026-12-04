@@ -28,6 +28,11 @@ class), so its title, `idno-statusupdates` class and WebSub feeds are a status u
 `/profile/<handle>/replies` and a stored `default_feed_content` of `replies` listing status updates. The storage layer is unchanged: a query for `Status` alone matches no
 stored `Reply` (`EntityQueryContract`). Pinned by `Tests/Characterisation/RepliesAsStatusUpdatesTest`.
 
+A plugin's classes under `Http/`, `Console/` and `Service/` are services of the container, and a plugin whose code does not load
+or whose services cannot be wired is left out (named in the parameter `idno.broken_plugins`) while the site keeps building: see
+"Plugin services" (docs/agents/kernel-and-services.md), which also gives the order plugins are found in (the checkout, then
+`external_plugin_path`, then `directloadplugins`).
+
 ## Feature Plugins
 
 | Plugin | Purpose |

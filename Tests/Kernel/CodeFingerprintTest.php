@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Kernel;
 
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\InstalledPlugin;
 use PHPUnit\Framework\TestCase;
 
 final class CodeFingerprintTest extends TestCase
@@ -250,6 +251,41 @@ final class CodeFingerprintTest extends TestCase
         // Other files in the same root still count.
         $this->write($dir, 'config/services.php', '<?php return 99999;', 1_700_000_300);
         $this->assertNotSame($after, $this->compute($dir));
+    }
+
+    /** Catches: a plugin update (in the checkout or outside it) that changes a controller not rebuilding the container. */
+    public function testEditingAPluginControllerChangesTheFingerprint(): void
+    {
+        $dir = $this->project();
+        $this->write($dir, 'IdnoPlugins/Shipped/Main.php', '<?php');
+        $this->write($dir, 'IdnoPlugins/Shipped/Http/PageController.php', '<?php class P {}');
+        $outside = $this->tempDir();
+        $this->write($outside, 'Added/Main.php', '<?php');
+        $this->write($outside, 'Added/Service/Thing.php', '<?php class T {}');
+        $plugins = [
+            new InstalledPlugin('Shipped', $dir . '/IdnoPlugins/Shipped', 'checkout'),
+            new InstalledPlugin('Added', $outside . '/Added', 'external'),
+        ];
+        $before = $this->computeWith($dir, $plugins);
+
+        $this->write($dir, 'IdnoPlugins/Shipped/Http/PageController.php', '<?php class P { /* edited */ }', 1_700_000_500);
+        $editedShipped = $this->computeWith($dir, $plugins);
+        $this->write($outside, 'Added/Service/Thing.php', '<?php class T { /* edited */ }', 1_700_000_500);
+        $editedOutside = $this->computeWith($dir, $plugins);
+
+        $this->assertNotSame($before, $editedShipped);
+        $this->assertNotSame($editedShipped, $editedOutside);
+        $this->assertNotSame($editedOutside, $this->computeWith($dir, [$plugins[0]]), 'removing a plugin rebuilds the container');
+    }
+
+    /**
+     * @param list<InstalledPlugin> $plugins
+     */
+    private function computeWith(string $dir, array $plugins): string
+    {
+        clearstatcache();
+
+        return CodeFingerprint::compute($dir, $plugins);
     }
 
     public function testRouteImportDirectoriesAreAllFingerprinted(): void

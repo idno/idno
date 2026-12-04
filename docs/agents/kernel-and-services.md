@@ -50,8 +50,10 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   them. `RecordStore` implementations (`InMemoryRecordStore.php`,
   `JsonRecordStore.php`, `SettingsRecordStore.php`) are excluded too: the container's `RecordStore` is built by a factory (see
   the storage services below). The container's `Idno\Storage\TypeMap` is `AttributeTypeMap` (an alias in `config/services.php`). `BootConfigConnectionFactory.php` is
-  excluded from the scan and wired by hand. In `Idno/Kernel/`, the compiler pass
-  `DoctrineTrimPass.php`, `MessengerTrimPass.php` and `TwigTrimPass.php` are excluded (the kernel adds them in `build()`); in
+  excluded from the scan and wired by hand. In `Idno/Kernel/`, the files in `CodeFingerprint::NOT_SERVICES` are excluded: the
+  compiler passes (`Compiler/`, `DoctrineTrimPass.php`, `MessengerTrimPass.php`, `TwigTrimPass.php`; the kernel adds them in
+  `build()`) and the classes the kernel uses before the container exists (`InstalledPlugin.php`, `InstalledPlugins.php`,
+  `PluginAutoloader.php`, `PluginCodeCheck.php`); in
   `Idno/Queue/`, the message `QueuedEvent.php`, the interfaces `EventTrigger.php`, `EntityCache.php` and
   `UserContext.php`, `ResilientTransport.php` (a decorator) and `KeepFailedMessage.php` (wired by hand),
   `StopWhenQueueIsEmpty.php` (built by the command) and the static helper `WorkerSiteUrl.php`; in
@@ -670,7 +672,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   (`Idno\Kernel\CodeFingerprint`) does not depend on where the project is. The container is
   rebuilt automatically when any of these change: `version.idno`, `Idno/Kernel.php`, any PHP file under
   `config/` (recursively, except the generated `reference.php`), any PHP file under the
-  directories in `CodeFingerprint::SERVICE_DIRECTORIES`, or the installed packages. When you
+  directories in `CodeFingerprint::SERVICE_DIRECTORIES`, the installed packages, the list of installed plugins, or any PHP
+  file under an installed plugin's `Http/`, `Console/` or `Service/` (see "Plugin services" below). When you
   add a directory that the container scans for services OR that `config/routes.php` imports
   attribute routes from, add it to `CodeFingerprint::SERVICE_DIRECTORIES`. In debug mode the
   route cache is also revalidated against its source files on each request. Deleting
@@ -689,6 +692,47 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     deploy, delete everything under `var/cache/` (see `docs/install/upgrade.md`).
 
   If in doubt, delete `var/cache/`.
+- **Plugin services.** Every class under an installed plugin's `Http/`, `Console/` and
+  `Service/` folders (`InstalledPlugins::SERVICE_DIRECTORIES`) is an autowired, autoconfigured service of the container, tagged
+  `idno.plugin` with the plugin's name (`config/services.php`, after core's scan). Nothing else in a plugin is reflected: `Main.php`,
+  entity classes, `Pages/`, `templates/` and the rest stay legacy code, loaded by the legacy loader. A class there that is not a
+  service (a value object) is harmless while nothing uses it: Symfony removes an unused service, as it does in core.
+  - **Which plugins.** `Idno\Kernel\InstalledPlugins::discover()` is the one list of the plugins on disk (installed, not enabled):
+    a folder with a `Main.php`, named `[A-Za-z0-9]+`, from the checkout's `IdnoPlugins/`, then the `IdnoPlugins/` of the server's
+    `external_plugin_path` for names the checkout lacks, then the server's `directloadplugins` (`Name => folder`) for names neither
+    has. Both settings are read from the boot configuration only (`BootConfig`), so the installer and upgrade kernels, which have no
+    database, discover the same list, and nothing is read from the stored settings while the container is built. The legacy loader
+    (`Idno\Core\Plugins::init()`) uses the same order: a direct-load folder never replaces a plugin the checkout or
+    `external_plugin_path` has. `InstalledPlugins::consolePlugins()` lists `ConsolePlugins/<Name>/`.
+  - **Autoloading.** Composer maps `IdnoPlugins\` to the checkout only. `Idno\Kernel\PluginAutoloader::register()`, called at
+    the start of `Kernel::boot()` (and again, idempotently, by `config/services.php`), maps `IdnoPlugins\<Name>\` to the folder of
+    each `external` and `direct` plugin. It never maps a checkout plugin's name.
+  - **The fingerprint.** `Kernel::getCacheDir()` passes the installed plugins to `CodeFingerprint::compute()`, which adds their
+    names and origins and the path, size and modification time of every PHP file in their three folders (by absolute path for a
+    plugin outside the checkout): adding, removing or editing a plugin's controller rebuilds the container on the next request.
+  - **A broken plugin is left out; the site builds.** The parameter `idno.broken_plugins` (plugin name => a reason written for the
+    administrator) names each plugin left out. Three guards: (1) before a plugin's services are loaded, `Idno\Kernel\PluginCodeCheck`
+    loads every class of the three folders through the autoloaders (`class_exists()`, never `require`, so a second container build in
+    one process declares nothing twice) and instantiates every attribute on the class, its methods, their parameters and its
+    properties: a parse error, a missing parent or interface, a file that declares another class, or an attribute with a wrong
+    argument (which would otherwise fail the build in `AttributeAutoconfigurationPass`) is a reason, and none of the plugin's
+    services are loaded; an attribute whose class does not exist is skipped (nothing instantiates it). (2) Each plugin's
+    `$services->load()` is inside `try`: what still throws is a reason. (3) `Idno\Kernel\Compiler\PluginIsolationPass`
+    (`TYPE_BEFORE_REMOVING`, priority 100: after autowiring has recorded its errors on the definitions, before Symfony's passes
+    that collect listeners, commands and controllers at 0) marks a plugin broken when one of its services that would be used
+    (public, carrying a tag a later pass collects, or needed by another service) has an error (`Definition::hasErrors()`: an argument
+    that cannot be autowired, a parent class that does not exist); it removes all of the plugin's definitions and the aliases to them,
+    takes its controllers out of the controller-argument map and removes the hidden definitions Symfony generated that need them,
+    then, until nothing changes, removes every other plugin whose services need a removed one ("Needs X, which could not be
+    loaded."). A core service that needs a plugin's service fails the build with a message naming the plugin and saying to delete
+    or move its folder. What none of this catches: a fatal error that is not a `\Throwable` while a plugin's file is loaded (a class
+    declared in two files of the plugin is one); a controller action argument of a type no service has (that page fails when called);
+    and a change in how Symfony records autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned by
+    `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Kernel/BrokenPluginTest` and `Tests/Kernel/PluginServicesTest`.
+  - **Testing a site with plugins of its own.** A `PrivateSiteTestCase` that uses `Tests\Support\ExternalPlugins` passes
+    `externalPluginPath()` as `IDNO_EXTERNAL_PLUGIN_PATH` in `siteEnvironment()`, writes plugins with `writePlugin()`, reads the
+    site's container parameters with `siteParameter()` and calls `removeExternalPlugins()` in `tearDown()`: the site compiles a
+    container of its own (another fingerprint), which that removes with the folder.
 - PHPUnit and the test rig run the kernel with `APP_ENV=test` and `APP_DEBUG=1`; the
   default is `prod` without debug.
 - Testing: in PHPUnit, `Tests/_bootstrap.php` (through `Idno/start.php`) has already

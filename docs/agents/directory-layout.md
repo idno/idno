@@ -15,7 +15,10 @@ idno.php, known.php            Aliases for bin/console (backwards compatibility)
 Idno/
   Kernel.php                   Idno\Kernel: the Symfony kernel (MicroKernelTrait)
   Kernel/                      Cache directory and code fingerprint for the compiled container; DoctrineTrimPass,
-                               MessengerTrimPass, TwigTrimPass
+                               MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
+                               the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
+                               code loads (PluginCodeCheck); Compiler/ (PluginIsolationPass: a plugin whose services cannot be
+                               wired is left out). None of these is a service (CodeFingerprint::NOT_SERVICES)
   Http/                        FrontController (what index.php runs); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
                                BoundedBody: the site's HTTP clients, see "Kernel and services" (docs/agents/kernel-and-services.md)); Page/ (SitePage, PageContext,
                                PageContextResolver, Upload and UploadState (an uploaded file as a controller reads it), SessionMessages, SiteAddresses, PageRedirect, PageEnded, PageNotModified, PageError, PageLifecycle, PageRequestListener,
@@ -174,7 +177,8 @@ css/, js/                      The shipped style sheets and scripts: Idno 2026's
 frontend/                      The sources of Idno 2026's style sheet and script (Vite, Tailwind CSS, Tiptap, Alpine) and their npm
                                files; built into css/idno-2026.min.css and js/idno-2026.min.js (committed, `npm --prefix frontend run
                                build`); denied over HTTP like config/ (see Code Style)
-IdnoPlugins/                   First-party content & feature plugins
+IdnoPlugins/                   First-party content & feature plugins. In any plugin, the classes under Http/, Console/ and
+                               Service/ are services of the container (see "Plugin services" (docs/agents/kernel-and-services.md))
 ConsolePlugins/                CLI service plugins (BuildLanguage, Example, Export, GhostExport; third-party console plugins load from here too)
 Themes/                        Third-party themes only (a directory of template overrides with a theme.ini): Idno 2026 is
                                built in, not a theme. The `theme` setting `Twenty26` (Themes::BUILT_IN) and a retired name
@@ -183,7 +187,8 @@ Themes/                        Third-party themes only (a directory of template 
                                (Themes::announceRetiredTheme()); `Twenty26` is never saved or announced; a theme pinned in
                                config.ini or the environment is never saved or announced, only resolved. Plugins and themes
                                are discovered only in IdnoPlugins/ and Themes/ under the project root (and, for plugins, in the
-                               IdnoPlugins/ of the directory the boot-only `external_plugin_path` names)
+                               IdnoPlugins/ of the directory the boot-only `external_plugin_path` names, and in the folders the
+                               boot-only `directloadplugins` names, in that order: Idno\Kernel\InstalledPlugins)
                                (no per-host directories)
 Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), Support (Tests/Support: PrivateSiteTestCase),
                                Templating (Tests/Templating: the golden pages), storage (Tests/Storage,
