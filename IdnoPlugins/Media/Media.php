@@ -71,6 +71,9 @@ namespace IdnoPlugins\Media {
             //if ($new) {
             $uploads = \Idno\Core\Idno::site()->currentPage()->uploads('media');
             $upload  = $uploads[0] ?? null;
+            $newFile = null;
+            $oldAttachments = [];
+            $oldType = $this->media_type;
             if ($upload !== null && $upload->received()) {
                 // This is awful, but unfortunately, browsers can't be trusted to send the right mimetype.
                 $ext = pathinfo($upload->name, PATHINFO_EXTENSION);
@@ -122,18 +125,24 @@ namespace IdnoPlugins\Media {
                                     break;
                             }
                         }
-                        $this->media_type = $media_file['type'];
 
-                        // Store the new file first: the existing one is replaced only once there is another to replace it with
+                        // Store the new file first. The existing one is replaced only once there is another to replace it with, and removed only once
+                        // the post is saved
                         if ($media = \Idno\Entities\File::createFromFile($media_file['tmp_name'], $media_file['name'], $media_file['type'], true)) {
-                            $this->deleteAttachments();
+                            $newFile = $media;
+                            $oldAttachments = is_array($this->attachments) ? $this->attachments : [];
+                            $this->attachments = [];
                             $this->attachFile($media);
+                            $this->media_type = $media_file['type'];
                             $ok = true;
                         } else {
                             \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Media wasn\'t attached.'));
                         }
                     } else {
                         \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$upload->type]));
+
+                        // The file was refused: so is the whole save
+                        return false;
                     }
                 } else {
                     \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('We couldn\'t access your media. Please try again.'));
@@ -174,11 +183,24 @@ namespace IdnoPlugins\Media {
                     \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
                 }
 
+                // The post is saved, so the file it had can go
+                foreach ($oldAttachments as $attachment) {
+                    if (!empty($attachment['_id']) && ($file = \Idno\Entities\File::getByID($attachment['_id']))) {
+                        $file->delete();
+                    }
+                }
+
                 return true;
-            } else {
-                return false;
             }
 
+            // The post was not saved: it keeps the file it had, and the new one is not left behind
+            if ($newFile !== null) {
+                $newFile->delete();
+                $this->attachments = $oldAttachments;
+                $this->media_type = $oldType;
+            }
+
+            return false;
         }
 
         public function jsonLDSerialise(array $params = array())

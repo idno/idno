@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Media\Tests;
+
+use Idno\Core\Idno;
+use Idno\Entities\File;
+use IdnoPlugins\Media\Media;
+
+/**
+ * Replacing the file of an audio or video post must not cost the member the file they had: when the post cannot be saved, the old file is
+ * still served and the new one is not left behind.
+ */
+final class MediaReplaceTest extends \Tests\IdnoTestCase
+{
+    private ?Media $post = null;
+    private mixed $previousPage = null;
+    private string $temporary = '';
+
+    protected function setUp(): void
+    {
+        $this->previousPage = Idno::site()->currentPage();
+        $this->swapUser($this->admin());
+        $this->temporary = tempnam(sys_get_temp_dir(), 'idno-media-') ?: '';
+    }
+
+    protected function tearDown(): void
+    {
+        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
+        if ($this->post !== null) {
+            $this->post->delete();
+        }
+        if ($this->temporary !== '' && is_file($this->temporary)) {
+            unlink($this->temporary);
+        }
+        Idno::site()->session()->getAndFlushMessages();
+    }
+
+    private function storedFile(string $name): object
+    {
+        $path = tempnam(sys_get_temp_dir(), 'idno-media-seed-') ?: '';
+        file_put_contents($path, 'old recording');
+        $file = File::createFromFile($path, $name, 'audio/mpeg', true);
+        unlink($path);
+        $this->assertNotEmpty($file);
+
+        return $file;
+    }
+
+    private function replaceWith(string $name): bool
+    {
+        file_put_contents($this->temporary, 'new recording');
+        $page = new \Idno\Legacy\BarePage();
+        $page->setInput('title', 'Renamed');
+        $page->attachUpload('media', \Idno\Http\Page\Upload::serverFile($this->temporary, $name, 'audio/mpeg'));
+        Idno::site()->setCurrentPage($page);
+
+        return $this->post->saveDataFromInput();
+    }
+
+    private function postWithAFile(): string
+    {
+        $old = $this->storedFile('before.mp3');
+        $this->post = new Media();
+        $this->post->title = 'Earlier recording';
+        $this->post->media_type = 'audio/mpeg';
+        $this->post->setAccess('PUBLIC');
+        $this->post->attachFile($old);
+        $this->assertNotFalse($this->post->save(true));
+
+        return (string) $old->file["_id"];
+    }
+
+    private function countFiles(): int
+    {
+        $files = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator((string) Idno::site()->config()->uploadpath, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $files += str_ends_with($file->getFilename(), ".file") ? 1 : 0;
+        }
+
+        return $files;
+    }
+
+    // The old file is deleted only once the replacement saved: a veto of the save leaves the old file served and no new file behind
+    public function testAReplacementWhoseSaveFailsKeepsTheOldFileAndLeavesNoNewOne(): void
+    {
+        $oldId = $this->postWithAFile();
+        $before = $this->countFiles();
+        $veto = static function ($event): void {
+            if ($event->data()['object'] instanceof Media) {
+                $event->setResponse(false);
+            }
+        };
+        Idno::site()->events()->addListener('save', $veto);
+        try {
+            $saved = $this->replaceWith('after.mp3');
+        } finally {
+            Idno::site()->events()->removeListener('save', $veto);
+        }
+
+        $this->assertFalse($saved);
+        $this->assertNotEmpty(File::getByID($oldId), 'the old file is still stored');
+        $this->assertSame($before, $this->countFiles(), 'and the new file was removed');
+        $stored = Media::getByID((string) $this->post->getID());
+        $this->assertSame($oldId, (string) $stored->getAttachments()[0]['_id'], 'the stored post still points at the old file');
+    }
+
+    // A replacement that saves removes the old file
+    public function testAReplacementThatSavesRemovesTheOldFile(): void
+    {
+        $oldId = $this->postWithAFile();
+
+        $this->assertTrue($this->replaceWith('after.mp3'));
+
+        $this->assertFalse(File::getByID($oldId), 'the old file is gone');
+        $stored = Media::getByID((string) $this->post->getID());
+        $this->assertCount(1, $stored->getAttachments());
+        $this->assertNotSame($oldId, (string) $stored->getAttachments()[0]['_id']);
+    }
+
+    // A stored post given a file that is not audio or video is refused as a whole: the other edits are not saved either
+    public function testAFileOfTheWrongKindRefusesTheWholeSaveOfAStoredPost(): void
+    {
+        $oldId = $this->postWithAFile();
+
+        $this->assertFalse($this->replaceWith('notes.txt'));
+
+        $this->assertSame('Earlier recording', Media::getByID((string) $this->post->getID())->title);
+        $this->assertNotEmpty(File::getByID($oldId));
+        Idno::site()->session()->getAndFlushMessages();
+    }
+}
