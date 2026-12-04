@@ -145,7 +145,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'account/settings/tools/'],
         ['admin', 'account/settings/following/'],
         ['admin', 'account/export/'],
-        ['admin', 'account/bridgy/'],
         ['admin', 'account/indiepub/'],
         ['admin', 'admin/styles/'],
         ['admin', 'admin/standardsitesync/'],
@@ -1343,7 +1342,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
 
     /**
      * The branches of the bundled plugins' admin and account pages that the visits do not reach: ActivityPub's page with and without the
-     * queue, users and keys; the Bridgy page connected and not; the Micropub accounts with and without tokens (and a hostile one); the
+     * queue, users and keys; the Micropub accounts with and without tokens (and a hostile one); the
      * authorization page asking for a scope and not; both StandardSiteSync pages (off, on, connected); the static pages with categories
      * and a homepage; the categories form; the custom CSS page; the webhooks with none, some and a hostile one.
      */
@@ -1358,14 +1357,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'a queue, users' => ['queue_ok' => true, 'total_users' => 3, 'total_followers' => 5, 'user_stats' => [['handle' => 'ada', 'name' => 'Ada', 'followers' => 5, 'has_keys' => true], ['handle' => 'bob', 'name' => 'Bob', 'followers' => 0, 'has_keys' => false], ['handle' => $hostile, 'name' => $hostile, 'followers' => 0, 'has_keys' => true]]],
         ] as $label => $vars) {
             $out['activitypub, ' . $label] = $draw('activitypub/admin', $vars);
-        }
-
-        foreach ([
-            'not connected' => ['twitter_enabled' => false, 'twitter_state' => 'state-123'],
-            'connected' => ['twitter_enabled' => true, 'twitter_user' => 'ada', 'twitter_key' => 'key-123', 'twitter_state' => 'state-123'],
-            'connected, hostile key' => ['twitter_enabled' => true, 'twitter_key' => $hostile, 'twitter_state' => 'state-123'],
-        ] as $label => $vars) {
-            $out['bridgy, ' . $label] = $draw('bridgy/account', $vars);
         }
 
         $site->session()->logUserOn($ada);
@@ -1461,7 +1452,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->assertDrawn($out);
         $this->assertStringContainsString('hooks.example\/services\/T000\/B000\/secret', (string) $out['webhooks, some']);
         $this->assertStringContainsString('tok-aaaa', (string) $out['micropub accounts, two']);
-        $this->assertStringContainsString('key-123', (string) $out['bridgy, connected']);
     }
 
     /**

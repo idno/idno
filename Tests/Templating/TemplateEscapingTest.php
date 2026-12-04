@@ -1404,26 +1404,20 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         };
 
         return [
-            'bridgy' => $draw('bridgy/account', ['twitter_enabled' => false]),
-            'bridgy key' => $draw('bridgy/account', ['twitter_enabled' => true, 'twitter_key' => '"><b>key</b>']),
             'static pages' => $draw('staticpages/admin', ['pages' => [], 'categories' => [], 'category_counts' => []]),
             'styles' => $draw('styles/admin', ['css' => '']),
         ];
         PHP);
         $this->assertIsArray($out);
 
-        $this->assertStringContainsString("fetch('http\\u003A\\/\\/", $out['bridgy'], 'the address of the check is one JavaScript string');
-        $this->assertStringContainsString('account\\/bridgy\\/check\\/', $out['bridgy']);
-        $this->assertSame(1, substr_count($out['bridgy'], '<script'));
-        $this->assertStringContainsString('name="key" value="&quot;&gt;&lt;b&gt;key&lt;/b&gt;"', $out['bridgy key'], 'the key cannot end its attribute');
         $this->assertStringContainsString("fetch('http\\u003A\\/\\/", $out['static pages']);
         $this->assertStringContainsString('admin\\/staticpages\\/reorder\\/page', $out['static pages']);
         $this->assertStringContainsString("'Upload\\u0020a\\u0020stylesheet'", $out['styles'], 'the label the script sets is one JavaScript string');
     }
 
     /**
-     * What a member, a remote server or an administrator typed, and the bundled plugins' pages print: ActivityPub's user names, a Bridgy
-     * key, the Micropub accounts' client addresses and scopes, an authorization request's own parameters, a stored AT Protocol identity,
+     * What a member, a remote server or an administrator typed, and the bundled plugins' pages print: ActivityPub's user names, the
+     * Micropub accounts' client addresses and scopes, an authorization request's own parameters, a stored AT Protocol identity,
      * a post's recorded sync address, the static pages' titles and categories, the stylesheet in its text area and the webhooks. Each is
      * escaped, and an address that is not http or https is not made a link.
      */
@@ -1453,7 +1447,6 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
 
         $out = [
             'activitypub' => $draw('activitypub/admin', ['queue_ok' => true, 'total_users' => 1, 'total_followers' => 1, 'user_stats' => [['handle' => $hostile, 'name' => $hostile, 'followers' => 0, 'has_keys' => true]]]),
-            'bridgy' => $draw('bridgy/account', ['twitter_enabled' => true, 'twitter_key' => $hostile]),
             'micropub accounts' => $draw('account/indiepub', ['tokens' => $ada->indieauth_tokens]),
             'authorization' => $draw('indiepub/auth', ['me' => $hostile, 'client_id' => $hostile, 'redirect_uri' => 'javascript:alert(3)', 'scope' => $hostile, 'state' => $hostile]),
             'standard.site sync' => $draw('standardsitesync/account/settings', ['sync_enabled' => true, 'connected' => true, 'did' => $hostile, 'pds' => $hostile]),
@@ -1483,7 +1476,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
-     * The webhooks (the path of a webhook address is its key), the Micropub access tokens and the Bridgy key are printed once, in the
+     * The webhooks (the path of a webhook address is its key), the Micropub access tokens are printed once, in the
      * administrator's or member's own page, and are no variable of the page: the JSON output of a page prints every variable of its
      * template.
      */
@@ -1497,13 +1490,12 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $site->config()->save();
         $ada = \Idno\Entities\User::getByHandle('ada');
         $ada->indieauth_tokens = ['token-secret-6620' => ['client_id' => 'https://client.example/', 'redirect_uri' => 'https://client.example/cb', 'scope' => 'create', 'issued_at' => 1773000000]];
-        $ada->bridgy = ['twitter' => ['status' => 'enabled', 'user' => 'ada', 'key' => 'bridgy-key-4471']];
         $ada->save(true);
 
         return true;
         PHP);
 
-        foreach ([['admin/webhooks/', 'key-hook-8812', 'x-data="{ webhooks: ['], ['account/indiepub/', 'token-secret-6620', 'name="token" type="hidden" value="token-secret-6620"'], ['account/bridgy/', 'bridgy-key-4471', 'name="key" value="bridgy-key-4471"']] as [$path, $secret, $where]) {
+        foreach ([['admin/webhooks/', 'key-hook-8812', 'x-data="{ webhooks: ['], ['account/indiepub/', 'token-secret-6620', 'name="token" type="hidden" value="token-secret-6620"']] as [$path, $secret, $where]) {
             $html = $this->site()->request('GET', $path, ['Cookie' => $admin])->body;
             $this->assertSame(1, substr_count($html, $secret), $path . ': the secret is printed once');
             $this->assertStringContainsString($where, $html, $path . ': in its place');

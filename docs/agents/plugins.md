@@ -34,9 +34,10 @@ stored `Reply` (`EntityQueryContract`). Pinned by `Tests/Characterisation/Replie
 |---|---|
 | **ActivityPub** | Fediverse federation (see below) |
 | **IndiePub** | IndieAuth + Micropub server |
-| **Bridgy** | POSSE syndication via Bridgy |
 | **Webhooks** | Outgoing webhooks on content events |
 | **Styles** | Custom CSS admin interface |
+
+The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy no longer supports, and its callback pages changed a member's settings on a plain GET. A site whose stored plugin list still names it loads without it (`Tests/Kernel/DirectLoadPluginsTest`), and the `bridgy` attribute of a member stays in the database unread. Webmentions that Bridgy's server sends are ordinary webmentions; `Entity::addWebmentions()` still gives a like, share or RSVP from `brid-gy.appspot.com` an address that carries where it came from, which keeps those apart (`WebmentionAnnotationKeysTest`).
 
 ## ActivityPub Plugin
 
@@ -167,7 +168,7 @@ stored `Reply` (`EntityQueryContract`). Pinned by `Tests/Characterisation/Replie
 | **Microformats2** | Templates emit `h-entry`, `h-card`, `h-event` markup; `mf2/mf2` parser included |
 | **WebSub** | `Idno\Core\WebSub` — tells the site's hub about new posts, subscribes to the hubs of followed members; callback at `/pubsub/callback/{subscriber}/{subscription}` (`WebSubController`) |
 | **Markdown** | A post's permalink and the listing, profile, login and error pages are also served as Markdown with YAML front matter by `?_t=markdown` (or `md`); a settings page (`/account`, `/admin`, however its address is written: decided from how its route was registered) answers a title and one line, and the pages of the installation stay HTML; a post's permalink also by `<permalink>.md`, `?format=markdown` or `Accept: text/markdown` (see "Markdown output" (docs/agents/templates.md)) |
-| **POSSE** | `Idno\Core\Syndication` — syndicate to external services; Bridgy plugin for backfeed |
+| **POSSE** | `Idno\Core\Syndication` — syndicate to external services |
 
 ### WebSub (formerly PubSubHubbub), and the names it had
 

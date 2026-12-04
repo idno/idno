@@ -66,9 +66,6 @@ final class PageNormaliser
         // The code in the link of a password reset mail (32 random hex digits), whether the `&` of its query is written as it is (the text part) or as `&amp;` (the HTML part).
         $body = preg_replace('/(account\/password\/reset\/\?email=[^&"\s]*&(?:amp;)?code=)[0-9a-f]{32}/', '$1{reset-code}', $body) ?? $body;
 
-        // The one-use state in the callback addresses of the Bridgy account page (32 random hex digits).
-        $body = preg_replace('/(account\/bridgy\/(?:enabled|disabled)\/\?service=[a-z]+&(?:amp;)?state=)[0-9a-f]{32}/', '$1{state}', $body) ?? $body;
-
         // The number the media template draws from rand() into the ids of its player (`player7`, `waveform7`, `wavesurfer7`):
         // numbered by first appearance.
         if (preg_match_all('/\bid="player(\d{1,4})"/', $body, $found) > 0) {

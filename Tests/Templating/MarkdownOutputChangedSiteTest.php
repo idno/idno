@@ -70,14 +70,13 @@ final class MarkdownOutputChangedSiteTest extends MarkdownSiteTestCase
             $user = \Idno\Entities\User::getByHandle($handle);
             $user->apikey = 'api-key-' . $mark . '-3391';
             $user->indieauth_tokens = ['token-secret-' . $mark . '-6620' => ['client_id' => 'https://client.example/', 'redirect_uri' => 'https://client.example/cb', 'scope' => 'create', 'issued_at' => 1773000000]];
-            $user->bridgy = ['twitter' => ['status' => 'enabled', 'user' => $handle, 'key' => 'bridgy-key-' . $mark . '-4471']];
             $user->save(true);
         }
 
         return true;
         PHP));
-        $secrets = ['mailer-user-7731', 'mailer-secret-9142', 'key-hook-8812', 'custom-sheet-5530', 'api-key-A-3391', 'api-key-B-3391', 'token-secret-A-6620', 'token-secret-B-6620', 'bridgy-key-A-4471', 'bridgy-key-B-4471'];
-        $pages = ['admin/email/', 'account/settings/tools/', 'account/indiepub/', 'account/bridgy/', 'admin/webhooks/', 'admin/styles/', 'account/settings/', 'admin/'];
+        $secrets = ['mailer-user-7731', 'mailer-secret-9142', 'key-hook-8812', 'custom-sheet-5530', 'api-key-A-3391', 'api-key-B-3391', 'token-secret-A-6620', 'token-secret-B-6620'];
+        $pages = ['admin/email/', 'account/settings/tools/', 'account/indiepub/', 'admin/webhooks/', 'admin/styles/', 'account/settings/', 'admin/'];
 
         $ada = $this->loginAsAdmin();
         $bob = (new Browser($this->site()))->login(self::MEMBER, self::PASSWORD);
@@ -89,7 +88,7 @@ final class MarkdownOutputChangedSiteTest extends MarkdownSiteTestCase
         }
 
         // The test is looking at pages that hold the secrets: the HTML of the administrator's has each of these
-        foreach (['account/indiepub/' => 'token-secret-A-6620', 'account/bridgy/' => 'bridgy-key-A-4471', 'admin/webhooks/' => 'key-hook-8812', 'admin/styles/' => 'custom-sheet-5530'] as $page => $secret) {
+        foreach (['account/indiepub/' => 'token-secret-A-6620', 'admin/webhooks/' => 'key-hook-8812', 'admin/styles/' => 'custom-sheet-5530'] as $page => $secret) {
             $this->assertStringContainsString($secret, $this->get($page, ['Cookie' => $ada])->body, $page . ' holds its secret as HTML');
         }
 

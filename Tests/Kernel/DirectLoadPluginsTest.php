@@ -119,4 +119,33 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
 
         $this->assertTrue($out);
     }
+
+    /**
+     * Catches: a site whose stored plugin list names a plugin that is no longer shipped (an upgrader's site after a bundled plugin was removed) failing
+     * to boot, or dropping the plugins that are still there: the entry is skipped, stays in the stored list, and every other plugin loads.
+     */
+    public function testAStoredPluginWhoseFolderIsGoneIsSkippedAtBoot(): void
+    {
+        $this->runInSite(<<<'PHP'
+        $config = \Idno\Core\Idno::site()->config();
+        $config->config['plugins'][] = 'GoneFromDisk';
+        $config->save();
+
+        return true;
+        PHP);
+
+        $out = $this->runInSite(<<<'PHP'
+        $plugins = \Idno\Core\Idno::site()->plugins();
+
+        return [
+            'gone' => isset($plugins->getLoaded()['GoneFromDisk']),
+            'others' => count($plugins->getLoaded()),
+            'stored' => in_array('GoneFromDisk', \Idno\Core\Idno::site()->config()->plugins, true),
+        ];
+        PHP);
+
+        $this->assertFalse($out['gone']);
+        $this->assertGreaterThan(0, $out['others']);
+        $this->assertTrue($out['stored'], 'nothing rewrites the stored list');
+    }
 }

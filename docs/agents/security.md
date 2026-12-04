@@ -325,7 +325,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   a webmention target advertises, ActivityPub actor and key documents and follower inboxes, Micropub
   media URLs, the hubs and feeds a followed site advertises), a URL taken from content a remote
   server returned, and a URL a logged-in MEMBER typed (a shared or bookmarked
-  URL, a Bridgy page): on a multi-user site a member is not the admin, and a page can redirect
+  URL): on a multi-user site a member is not the admin, and a page can redirect
   anywhere. `isSafeUrl($url)` alone does not cover redirects: it checks the first URL only. Calls to
   `\Idno\Core\UrlValidator::isSafeUrl()` stay before those fetches, to refuse early with a log line of
   their own (the share page's probe, in the list below, makes no such early check: it fetches only an http(s) address, through the remote client alone); `Idno\Entities\UnfurledUrl::unfurl()` also keeps its own `gethostbyname()` check of the
@@ -336,7 +336,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   the subscribe and unsubscribe requests to a hub a feed advertised; its publish ping to the hub of
   the site's own `hub` setting stays on the site client), the share page's probe (`Idno\Legacy\LegacySharing`), the following
   bookmarklet (`Idno\Legacy\LegacyFollows::fetch()`), `UnfurledUrl::unfurl()`, `IdnoPlugins\Like\Like::getTitleFromURL()`,
-  `IdnoPlugins\Bridgy\Pages\Check`, `IdnoPlugins\ActivityPub\RemoteActor::fetchDocument()` (actor
+  `IdnoPlugins\ActivityPub\RemoteActor::fetchDocument()` (actor
   and key documents), `IdnoPlugins\ActivityPub\Delivery::deliver()` and
   `IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::fetchMedia()`. The webmention source, actor and
   media fetches are separate methods so that a test can call them on mock clients, because
@@ -760,7 +760,6 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   - The file page's `Content-Security-Policy: sandbox` has one exception, `application/pdf`, whose viewer needs it; it has not been tried in a browser by any test: the release checklist has the check.
   - The API signature (`X-IDNO-SIGNATURE`) covers only the request URI (no method, body or time), so a signed request can be replayed.
   - The form token is accepted from the query string as well as the body, and lasts as long as the session.
-  - The two Bridgy callbacks (`/account/bridgy/enabled/` and `/account/bridgy/disabled/`) change a member's stored Bridgy status on a GET: Bridgy's own site redirects the member's browser to them, so the session's form token (which would be handed to Bridgy) cannot be used. They need a one-use `state` instead (`IdnoPlugins\Bridgy\ConnectionState`): the account page makes a random value for each service (`bin2hex(random_bytes(16))`, kept in the member's session and printed only in the body, on a copy of the page's template, with the callback address it gives Bridgy), and a callback records a status only when it brings that value back (`hash_equals()`, spent on use and only for its own service), names one of the plugin's services, and carries an http(s) account address and a key of at most 500 bytes each; otherwise it changes nothing and the member is sent back to the account page with a message. What is left: the state travels in a link address (Bridgy's site, the browser's history and the web server's log hold it until it is used), a member who opens two account pages in two tabs keeps only the later page's state, and the account page's check (`/account/bridgy/check/`, a GET) can be made by another site's link: it fetches the member's own stored Bridgy address through the remote client and records what Bridgy says there, which is the status the member's account already has, never a value the requester chose.
   - The check-in form's place lookup sends a position or a typed place to the lookup server the administrator chose (OpenStreetMap's public Nominatim server unless `geocoder_url` says otherwise), through the site client, so that server sees the site's address and what a member asked for; the site keeps what the server answers for 30 days and spaces its requests by one second, but the one-second gate is a cache item and not atomic, so a pool shared by several web servers that write at once can let a few more requests through than the policy allows.
   - The like and bookmark page's title lookup (`/like/callback/`, a GET from a signed-in member, still a legacy page) logs the address it was given without a length bound, and fetches it through the remote client for whoever is signed in.
   - A post's photos and media are stored one after another, so a save that fails part-way (a later file cannot be stored, or the post cannot be saved after its files were) leaves the files already stored attached to nothing, and a media post that replaces its file removes the old one before the new one is stored: if the store then fails the post is saved with no file.

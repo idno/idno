@@ -391,7 +391,6 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
             $in('settings-tools', 'account/settings/tools/'),
             $in('settings-following', 'account/settings/following/'),
             $in('account-export', 'account/export/'),
-            $in('account-bridgy', 'account/bridgy/'),
             $in('account-indiepub', 'account/indiepub/'),
             $in('admin-plugins', 'admin/plugins/'),
             $in('admin-users', 'admin/users/'),

@@ -187,18 +187,6 @@ final class RemoteFetchTest extends CharacterisationTestCase
         $this->assertAllRemote($this->recorded($name));
     }
 
-    public function testBridgyChecksAPageThroughTheRemoteClient(): void
-    {
-        $name = $this->sink('bridgy');
-        $user = new \Idno\Entities\User();
-        $user->bridgy = ['twitter' => ['user' => $this->sinkUrl($name), 'status' => 'disabled']];
-        $check = (new \ReflectionClass(\IdnoPlugins\Bridgy\Pages\Check::class))->newInstanceWithoutConstructor();
-
-        $check->checkService($user, 'twitter');
-
-        $this->assertAllRemote($this->recorded($name));
-    }
-
     public function testWebSubFetchesPagesThroughTheRemoteClient(): void
     {
         $name = $this->sink('websub');

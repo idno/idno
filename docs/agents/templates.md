@@ -367,20 +367,19 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     lines. `forms/output/richtext` no longer ends with a newline (the original did not), so a post's text is followed directly by what the template closes. The
     media, RSVP and static page edit templates have `classic` copies of their originals, because their `__()` calls (and `drawSyndication()`) leave variables on the
     page's template that the JSON of the edit page prints; the icons leave nothing (`NonHtmlReachTest`, which now also looks at the plugins' entity templates).
-  - The bundled plugins' admin, account, menu, head and footer templates (`IdnoPlugins/{ActivityPub,Bridgy,Checkin,HomepageTypes,IndiePub,Media,StandardSiteSync,StaticPages,Styles,Webhooks}/templates/default/**`,
-    27 files) are Twig files. Menu entries and head links keep their places (they are drawn through
+  - The bundled plugins' admin, account, menu, head and footer templates (`IdnoPlugins/{ActivityPub,Checkin,HomepageTypes,IndiePub,Media,StandardSiteSync,StaticPages,Styles,Webhooks}/templates/default/**`) are Twig files. Menu entries and head links keep their places (they are drawn through
     `admin/menu/items`, `account/menu/items`, `shell/head`, `shell/head/final` and `shell/footer`: `BuiltInLookTest::testAdminMenuItemsOfBundledPluginsAreListed`), and a menu entry is
     `path_matches()` and `site_url()`. A lookup only one page's templates need is the page class's: `Pages\Admin` of StaticPages passes `category_counts` (the number of
     pages in each category; the template used to count them). SECRETS are passed to the draw of the body only, on a copy (`withVars()`), never as a variable of the page, because
     the JSON output of a page prints every variable of its template: the webhooks of `Webhooks\Pages\Admin` (the path of a webhook address is its key), the Micropub access
-    tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form) and the Bridgy key of `Bridgy\Pages\Account`
+    tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form)
     (`TemplateEscapingTest::testThePluginPagesPrintTheirSecretsOnlyInTheBodyAndNeverAsAVariableOfThePage`: each is printed once in the page and is absent from `?_t=json`). The Styles head template
     prints only a link to `styles/site/`; the stylesheet an administrator typed is printed only in the text area of its admin page, escaped
     (`testThePluginPagesEscapeWhatTheyPrint`). The StandardSiteSync head link prints the recorded `at://` address escaped and not through `http_url`, which would blank it
-    (a `<link>` runs nothing). The pages of ActivityPub, Bridgy, StaticPages, Styles, StandardSiteSync, Webhooks and IndiePub have `classic` copies already (the Bootstrap-era look),
+    (a `<link>` runs nothing). The pages of ActivityPub, StaticPages, Styles, StandardSiteSync, Webhooks and IndiePub have `classic` copies already (the Bootstrap-era look),
     so a JSON request draws those; the others a non-HTML request can reach leave nothing on the page's template (`NonHtmlReachTest`, whose pattern now covers every `default` file of
-    the plugins). Differences from the old templates, on purpose, each pinned in `TemplateEscapingTest`: the scripts of the Bridgy, static pages and custom CSS pages
-    write their addresses and label with `e('js')`; the Bridgy key is escaped; the IndiePub account page and the authorization page's Cancel link print only http(s) addresses;
+    the plugins). Differences from the old templates, on purpose, each pinned in `TemplateEscapingTest`: the scripts of the static pages and custom CSS pages
+    write their addresses and label with `e('js')`; the IndiePub account page and the authorization page's Cancel link print only http(s) addresses;
     `TemplateDrawCasesTest` enables Styles (with a stylesheet), StandardSiteSync and HomepageTypes
     in its site (they are not on in the rig or in CI), so that their templates are drawn.
 - `Idno\Core\Bonita\Main::additionalPath()`, `getPaths()` (the cascade's bases, then the empty `Main::$path`) and
@@ -518,7 +517,7 @@ standalone implementation, https://github.com/jevdemon/idno-markdown, was the re
     converter removes forms and their fields, the `classic` templates this type falls back to print some in their TEXT (the
     IndiePub account page printed each access token: found by
     `MarkdownOutputChangedSiteTest::testTheSettingsPagesAsMarkdownHoldNoSecret`, which stores an SMTP user name and password, API keys,
-    access tokens, Bridgy keys, a webhook address and a stylesheet and asks for the email, tools, IndiePub, Bridgy, webhooks,
+    access tokens, a webhook address and a stylesheet and asks for the email, tools, IndiePub, webhooks,
     styles, settings and admin pages as the administrator, a member and a visitor). The registration and password pages are
     under `/account/` and answer the same line. Keep a page that shows a secret under `/admin/` or `/account/`;
   - any other page (a form, an error page of any status): `title`, `description`, `link` and the page's `body`, converted. The
