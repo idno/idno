@@ -6,6 +6,12 @@ The project was called Known from 2014 until version 1.6.4, so older entries des
 Every release since 1.2.2 also has notes, with links to each pull request, on the
 [GitHub releases page](https://github.com/idno/idno/releases).
 
+Unreleased
+----------
+These changes are on the `dev` branch and will be part of the next release.
+
+* Security: approving an IndieAuth sign-in always signs in the member who approved, at their own address. The approval took the address to vouch for from the form, checking only that it was on this site, and sent the code to any address when no client was named. A request that names another member is now refused, and so is one without a client and a return address that are web addresses on the same host. On a site with several members, a client given the site's address is now told the member's profile address instead of the site's
+
 1.9
 ---
 November 28, 2026

@@ -18,8 +18,11 @@ namespace IdnoPlugins\IndiePub\Pages\IndieAuth {
                 $found = self::findUserForToken($token);
 
                 if (!empty($found)) {
+                    // A token belongs to the member who holds it, whatever "me" was stored with it
+                    $data = (array) $found['data'];
+                    $data['me'] = $found['user']->getIndieAuthURL();
                     $this->setResponse(200);
-                    echo http_build_query($found['data']);
+                    echo http_build_query($data);
                     exit;
                 }
             }

@@ -81,7 +81,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $this->assertTrue($verified['valid']);
             $this->assertEquals($this->user()->getUUID(), $verified['user']->getUUID());
-            $this->assertEquals('https://user.example/', $verified['me']);
+            $this->assertEquals($this->user()->getIndieAuthURL(), $verified['me'], 'A code stands for the member who holds it, not for an address stored with it.');
             $this->assertEquals('create', $verified['scope']);
         }
 
@@ -301,7 +301,10 @@ namespace IdnoPlugins\IndiePub\Tests {
             $confirmed = \Idno\Core\Webservice::post($base . 'indieauth/auth', $params + ['code' => $this->issueCode(['scope' => ''])]);
 
             $this->assertEquals(200, $confirmed['response']);
-            $this->assertEquals('https://user.example/', json_decode($confirmed['content'], true)['me']);
+            $this->assertEquals(
+                parse_url($this->user()->getIndieAuthURL(), PHP_URL_PATH),
+                parse_url(json_decode($confirmed['content'], true)['me'], PHP_URL_PATH)
+            );
         }
 
         /**
