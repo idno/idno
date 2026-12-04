@@ -16,7 +16,7 @@ namespace Idno\Core {
     {
 
         /**
-         * Events that were renamed: the earlier name => the name the event has now.
+         * Events that were renamed: the earlier name => the name the event has now (`Idno\Kernel\RenamedEvents`).
          *
          * Both names are one event. A listener added under the earlier name is added to the
          * event under its name of today, and triggering the earlier name (which code written
@@ -24,12 +24,13 @@ namespace Idno\Core {
          * that event. A listener added under both names is kept once, so it runs once.
          * The earlier names are deprecated.
          */
-        const RENAMED = [
-            'pubsubhubbub/ping' => 'websub/ping',
-        ];
+        const RENAMED = \Idno\Kernel\RenamedEvents::NAMES;
 
-        /// Event dispatcher (currently symfony)
+        /// The Symfony dispatcher the events are dispatched on (the site's: see __construct())
         private $dispatcher;
+
+        /** @var array<string, list<callable>> the listeners addListener() added to a renamed event, by its name of today */
+        private array $renamedListeners = [];
 
         /**
          * The name an event has now: the name given, unless that event was renamed.
@@ -42,9 +43,15 @@ namespace Idno\Core {
             return self::RENAMED[$event] ?? $event;
         }
 
-        public function __construct()
+        /**
+         * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface|null $dispatcher the dispatcher to dispatch on. The site's
+         *        (`LegacyServiceFactory::events()`) is the kernel's own, undecorated, so that the container's listeners
+         *        (`#[AsEventListener]`) hear the legacy events with the listeners added here, in one order; without one
+         *        (tests, the installer), a dispatcher of its own.
+         */
+        public function __construct(?\Symfony\Component\EventDispatcher\EventDispatcherInterface $dispatcher = null)
         {
-            $this->dispatcher = new \Symfony\Component\EventDispatcher\EventDispatcher();
+            $this->dispatcher = $dispatcher ?? new \Symfony\Component\EventDispatcher\EventDispatcher();
         }
 
         /**
@@ -61,8 +68,12 @@ namespace Idno\Core {
         {
             if (is_callable($listener)) {
                 $name = self::currentName($event);
-                if (in_array($name, self::RENAMED, true) && in_array($listener, $this->dispatcher->getListeners($name), true)) {
-                    return;
+                // Compared with what was added here only: asking the shared dispatcher would build every container listener of the event.
+                if (in_array($name, self::RENAMED, true)) {
+                    if (in_array($listener, $this->renamedListeners[$name] ?? [], true)) {
+                        return;
+                    }
+                    $this->renamedListeners[$name][] = $listener;
                 }
                 $this->dispatcher->addListener($name, $listener, $priority);
             }
@@ -76,7 +87,11 @@ namespace Idno\Core {
          */
         function removeListener($event, $listener)
         {
-            $this->dispatcher->removeListener(self::currentName($event), $listener);
+            $name = self::currentName($event);
+            if (isset($this->renamedListeners[$name])) {
+                $this->renamedListeners[$name] = array_values(array_filter($this->renamedListeners[$name], static fn ($added) => $added !== $listener));
+            }
+            $this->dispatcher->removeListener($name, $listener);
         }
 
         /**
@@ -85,7 +100,7 @@ namespace Idno\Core {
          *
          * @param  string $eventName The name of the event to trigger
          * @param  array  $data      Data to pass to the event
-         * @param  mixed  $default   Default response (if not forwarding)
+         * @param  mixed  $default   Default response
          * @param  \Closure|null $keepResponse A rule for the response the event keeps (`Event::keepResponseWhen()`): the first answer it
          *                                     accepts stays, whatever a later listener sets
          * @return mixed
@@ -105,12 +120,8 @@ namespace Idno\Core {
                 $event->keepResponseWhen($keepResponse);
             }
             $event = $this->dispatcher->dispatch($event, $eventName);
-            if (!$event->forward()) {
-                return $event->response();
-            } else {
-                header('Location: ' . $event->forward());
-                exit;
-            }
+
+            return $event->response();
         }
 
         /**
@@ -119,7 +130,7 @@ namespace Idno\Core {
          * @param string           $eventName
          * @param \Idno\Core\Event $event
          */
-        function dispatch(string $eventName, Event $event = null)
+        function dispatch(string $eventName, ?Event $event = null)
         {
             return $this->dispatcher->dispatch($event, self::currentName($eventName));
         }

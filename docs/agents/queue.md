@@ -124,7 +124,10 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   (`runAs($uuid, $work)`, `ensureNobodyLoggedOn()`); `Idno\Legacy\LegacyEventTrigger` and
   `Idno\Legacy\LegacyUserContext` implement them over the legacy event dispatcher and session
   (aliased in `config/services.php`; they need the legacy application, so they are built only when a
-  message is dispatched or consumed). The unit test uses doubles (`Tests/Unit/Queue/`).
+  message is dispatched or consumed). The unit test uses doubles (`Tests/Unit/Queue/`). The event is replayed
+  by its name (an earlier name of a renamed event is triggered as the event it is now) on the legacy dispatcher, which is the
+  kernel's own ("One event path" (docs/agents/kernel-and-services.md)), so it reaches the listeners `addListener()` added and the
+  container's listeners alike, an enabled plugin's `#[AsEventListener]` included (`Tests/Queue/QueuedPluginEventTest`).
 - `Idno\Queue\WorkerHygiene` (a bus middleware, named in `config/packages/messenger.php`, and a
   subscriber of the worker's `WorkerRunningEvent`): for RECEIVED messages only (a `ReceivedStamp`; a
   message dispatched by a web request is untouched) it checks the site's DBAL connection before the

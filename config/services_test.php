@@ -77,6 +77,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->get(\Idno\Core\EventDispatcher::class)
         ->configurator([\Tests\Fixtures\TestEventHooks::class, 'install']);
 
+    // Container listeners on legacy event names (Tests\Kernel\EventBridgeTest): they hear only while that test records.
+    $container->services()
+        ->set(\Tests\Fixtures\EventBridgeListener::class)
+        ->autowire()
+        ->autoconfigure();
+
     // /_test/whoami, /_test/admin-only and /_test/member-only: who Symfony Security says is making the request (takes the Security helper).
     $container->services()
         ->set(\Tests\Fixtures\WhoAmIController::class)

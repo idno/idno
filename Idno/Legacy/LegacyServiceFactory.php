@@ -55,9 +55,22 @@ final class LegacyServiceFactory
         return new \Idno\Core\PageHandler();
     }
 
-    public function events(): \Idno\Core\EventDispatcher
+    /**
+     * The legacy event dispatcher, on the kernel's own dispatcher, so that one listener list holds the listeners the legacy application adds
+     * and the container's (`#[AsEventListener]`), under the same names. In debug mode the kernel's `event_dispatcher` is Symfony's tracing
+     * dispatcher, which decorates the plain one (`debug.event_dispatcher.inner`): the legacy events go to the plain one, the container's
+     * listeners are added to it through the tracer, and the tracer sees the kernel's events only. Tracing every legacy event kept tens of
+     * megabytes and made each event many times slower.
+     *
+     * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface      $kernelDispatcher `event_dispatcher` (built first, with the container's listeners)
+     * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface|null $inner            `debug.event_dispatcher.inner` in debug mode, else null
+     */
+    public function events(
+        \Symfony\Component\EventDispatcher\EventDispatcherInterface $kernelDispatcher,
+        ?\Symfony\Component\EventDispatcher\EventDispatcherInterface $inner = null,
+    ): \Idno\Core\EventDispatcher
     {
-        return new \Idno\Core\EventDispatcher();
+        return new \Idno\Core\EventDispatcher($inner ?? $kernelDispatcher);
     }
 
     public function config(BootConfig $bootConfig): \Idno\Core\Config

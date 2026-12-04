@@ -38,6 +38,8 @@ final class CodeFingerprint
         'MessengerTrimPass.php',
         'PluginAutoloader.php',
         'PluginCodeCheck.php',
+        'PluginListener.php',
+        'RenamedEvents.php',
         'TwigTrimPass.php',
     ];
 

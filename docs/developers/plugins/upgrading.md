@@ -319,7 +319,7 @@ A listener that sets a `Symfony\Component\HttpFoundation\Response` as the event'
 
 The rules:
 
-* **The first `Response` wins.** Once a listener has set a `Response`, a later listener cannot replace it or erase it by setting its default (`false`): the event is triggered with a rule for the response it keeps, and `setResponse()` leaves an acceptable one alone. A listener that sets anything else (a string, `false`, `null`) is replaced by a later one, and an answer that is no `Response` is ignored. Give a priority to a listener that must come first. Do not set the event's `forward()`: it sends a `Location` and ends the request, as for every event.
+* **The first `Response` wins.** Once a listener has set a `Response`, a later listener cannot replace it or erase it by setting its default (`false`): the event is triggered with a rule for the response it keeps, and `setResponse()` leaves an acceptable one alone. A listener that sets anything else (a string, `false`, `null`) is replaced by a later one, and an answer that is no `Response` is ignored. Give a priority to a listener that must come first.
 * **Draw through the renderer.** Use `$renderer->page()`, `redirect()`, `denied()`, `notFound()` or `gone()` and return what they return. Do not `echo`, `exit`, call `header()` or `drawPage()`: nothing a listener draws is sent or ended by it, so the page's headers, caching and `kernel.terminate` still apply. Set what the page is about on the context first (`$page->setOwner()`, `$page->setPermalink()`, `$page->addHeader('Last-Modified', ...)`).
 * **Respect the viewer's access, in two steps.** The site's own rule runs first, before the event: a visitor of a private site (a walled garden) is refused with the 403 page and never reaches your listener, unless a plugin made the home route public (`addPublicRoute('Idno\Pages\Homepage')`; that makes the home route public, whatever is put there). Then your listener answers for the viewer: it must check that this viewer may read what it puts in place of the stream (`canRead()` on an entity) and, when they may not, set no `Response`, so that the ordinary home page is served. Answer neither a refusal (it tells the viewer the page exists) nor a redirect to `/` (it asks for the same page again, for ever). On a private site whose home route is public, a static page with public access is shown to a visitor and one that is not public is not.
 * **Only the site's root is replaced, and only the home page's own route.** The event is triggered by the home page's controller for `/` (with any query, in any template type), not for `/content/<types>`, which stays the stream, nor for the feeds, the search and the tag pages. A page of yours that extends the deprecated `Idno\Pages\Homepage` shell and took the root with `hijackRoute()` is not replaced either: it asked to be the home page, and keeps it. A site in a subdirectory, and a request for `/index.php`, are the root.
@@ -453,6 +453,29 @@ Idno looks for a plugin in three places, in this order, and the first one found 
 The classes in your plugin's `Http/`, `Console/` and `Service/` folders are services of Idno's container: they are loaded when the container is built (whether or not the plugin is enabled) and their constructors are autowired. Keep anything that is not a service, and anything that needs Idno to be running when it is loaded, in other folders. If one of these classes does not load (a syntax error, a parent class that does not exist, a misspelled attribute argument), or a service of yours cannot be wired or names a service the site does not have, your plugin is left out, with any plugin that needs it, and the rest of the site keeps working. Some mistakes stop PHP outright while a class loads (a method whose declaration no longer matches the class or interface it comes from is the usual one): the request that meets it fails, and from the next one on your plugin is left out until its controllers, services, commands, `Main.php` or `plugin.ini` change, or the site's cache (`var/cache`) is cleared. A request that runs out of memory or time in Idno's own code while your plugin is checked does not count against it.
 
 Idno notices a change to these three folders, `Main.php` and `plugin.ini` by itself. If an update changes only your other classes, delete Idno's `var/cache/` folder afterwards.
+
+## Listening to events
+
+A plugin can listen to Idno's events (`saved`, `updated`, `deleted`, `syndicate` and the rest) as before, with `addListener()` in your `Main::registerEventHooks()`, or with Symfony's `#[AsEventListener]` on a class in your plugin's `Service/` folder:
+
+    namespace IdnoPlugins\MyPlugin\Service;
+
+    use Idno\Core\Event;
+    use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+    final class Announcer
+    {
+        #[AsEventListener(event: 'saved', priority: 10)]
+        public function onSaved(Event $event): void
+        {
+            $object = $event->data()['object'] ?? null;
+            // ...
+        }
+    }
+
+Both kinds hear the same events, under the same names, and run in the order of their priorities (higher first; at the same priority, listeners declared with the attribute run before those added with `addListener()`). A listener declared with the attribute is called only while your plugin is enabled, and it gets the event in the queue's worker too, when an event that was queued runs. If its method does not exist, your plugin is left out as one that could not be loaded, with the reason on the plugins page.
+
+An event's `forward()` is gone: setting it used to send a `Location` header and end the request from inside the event. To send someone elsewhere, return a redirect from your controller (or from a `homepage/replace` listener, `$renderer->redirect()`).
 
 ## What the tests pin
 

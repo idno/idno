@@ -40,6 +40,14 @@ serves an address the legacy route table also has reserves it with `routes()->re
 plugin is on is one question, `Idno\Kernel\PluginGate::isEnabled()`; webmention targets ask it too, so a disabled plugin's page takes no
 webmention of its own. See "Adding a route" (docs/agents/routes-and-site-pages.md).
 
+A plugin listens to events in two ways, both on the kernel's one dispatcher under the legacy event names (`saved`, `updated`, ...):
+`Main::registerEventHooks()` with `Idno::site()->events()->addListener()`, added only for a plugin that is loaded, and
+`#[AsEventListener(event: 'saved', priority: N)]` (or a subscriber) on a service of its own, which receives the `Idno\Core\Event` and
+is called only while the plugin is on (`Idno\Kernel\PluginListener`; a plugin that is disabled, broken, or not yet runnable because the
+site is being installed or upgraded hears nothing). Both run by priority, higher first; at one priority container listeners run before
+the ones `addListener()` added. A queued event is replayed by the worker under its name and reaches both kinds. A listener whose method
+does not exist leaves the plugin out as broken. See "One event path" and "A plugin's listeners" (docs/agents/kernel-and-services.md).
+
 ## Feature Plugins
 
 | Plugin | Purpose |
@@ -197,13 +205,14 @@ the event `websub/received`, the tests, the recorded answers and the fixtures. W
 - **The earlier class name** of the component is an alias (`class_alias()` at the foot of `Idno/Core/WebSub.php`), and a stub file at the earlier
   path only loads the class, so the autoloader finds the earlier name too. The page class of the callback was deleted when the page became a
   controller (see "The WebSub callback" (docs/agents/pages/webmention-and-websub.md)): there is no alias for it.
-- **The earlier event name** is in `EventDispatcher::RENAMED` (earlier name => name now). The dispatcher adds a listener for an earlier name to the
-  event under its name of today (and `removeListener()` finds it there), triggers that event when the earlier name is triggered (plugins do, and so
-  does an event that was queued before the upgrade), and keeps a listener that is added under both names once. Rename an event by adding it there,
-  never by triggering two events.
+- **The earlier event name** is in `Idno\Kernel\RenamedEvents::NAMES` (earlier name => name now; `EventDispatcher::RENAMED` is the same list).
+  The dispatcher adds a listener for an earlier name to the event under its name of today (and `removeListener()` finds it there), triggers that
+  event when the earlier name is triggered (plugins do, and so does an event that was queued before the upgrade), and keeps a listener that is
+  added under both names once; `PluginListenerPass` does the same for a container listener (`#[AsEventListener]`) of the earlier name. Rename an
+  event by adding it there, never by triggering two events.
 - `docs/install/upgrade.md` ("Names that changed") and `docs/developers/plugins/upgrading.md` are the places that spell the earlier names, for the
   one who upgrades. The earlier names appear nowhere else, apart from the kept spellings above: not in code, templates, text, documentation or the
-  names of tests (the stub, the alias, the dispatcher, the two upgrade documents and the compatibility test are the exceptions, and this section's
+  names of tests (the stub, the alias, the dispatcher's list, the two upgrade documents and the compatibility test are the exceptions, and this section's
   heading is the one other place that tells the history). `Tests/Core/WebSubCompatibilityTest` checks
   that the earlier class name and event name still work, that a listener added under both runs once, and that the callback address is where core
   registers it.

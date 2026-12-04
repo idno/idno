@@ -108,6 +108,45 @@ final class BrokenPluginTest extends PrivateSiteTestCase
         $this->assertSame(['FixtureUnwirable'], array_keys($this->siteParameter('idno.broken_plugins')));
     }
 
+    /**
+     * Catches: a plugin whose listener names a method its class does not have (or whose subscriber is not one) failing the build, or every
+     * save of the site, enabled or not.
+     */
+    public function testAPluginWhoseListenerCannotBeCalledLeavesTheSiteServing(): void
+    {
+        $this->writePlugin('FixtureNoMethod', ['Service/Listener.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureNoMethod\Service;
+
+            #[\Symfony\Component\EventDispatcher\Attribute\AsEventListener(event: 'saved', method: 'onSavd')]
+            final class Listener
+            {
+                public function onSaved(object $event): void
+                {
+                }
+            }
+            PHP]);
+        $this->writePlugin('FixtureNotASubscriber', ['Service/Subscriber.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureNotASubscriber\Service;
+
+            #[\Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag('kernel.event_subscriber')]
+            final class Subscriber
+            {
+            }
+            PHP]);
+
+        $this->assertSame(200, $this->site()->request('GET', '')->status);
+        $this->assertSame(['FixtureNoMethod', 'FixtureNotASubscriber'], array_keys($this->siteParameter('idno.broken_plugins')));
+        $this->assertTrue($this->runInSite('$item = new \Idno\Entities\GenericDataItem(); $item->setDatatype("fixture/mark"); return $item->save(true) !== false;'), 'a post is still saved');
+    }
+
     /** Catches: a healthy plugin whose service asks for a broken plugin's service failing the build instead of being left out with it. */
     public function testAPluginThatNeedsABrokenPluginIsLeftOutToo(): void
     {

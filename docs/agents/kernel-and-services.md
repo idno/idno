@@ -53,7 +53,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   excluded from the scan and wired by hand. In `Idno/Kernel/`, the files in `CodeFingerprint::NOT_SERVICES` are excluded: the
   compiler passes (`Compiler/`, `DoctrineTrimPass.php`, `MessengerTrimPass.php`, `TwigTrimPass.php`; the kernel adds them in
   `build()`) and the classes the kernel uses before the container exists (`InstalledPlugin.php`, `InstalledPlugins.php`,
-  `PluginAutoloader.php`, `PluginCodeCheck.php`); in
+  `PluginAutoloader.php`, `PluginCodeCheck.php`), and the two that cannot be autowired or hold only a list (`PluginListener.php`,
+  whose constructor takes a `\Closure`, made by `PluginListenerPass`; `RenamedEvents.php`); in
   `Idno/Queue/`, the message `QueuedEvent.php`, the interfaces `EventTrigger.php`, `EntityCache.php` and
   `UserContext.php`, `ResilientTransport.php` (a decorator) and `KeepFailedMessage.php` (wired by hand),
   `StopWhenQueueIsEmpty.php` (built by the command) and the static helper `WorkerSiteUrl.php`; in
@@ -475,6 +476,26 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   `Idno\Legacy\LegacyServiceFactory` (one method per `Idno::site()` accessor). `Idno::init()`
   fetches them in its original order, so `Idno::site()->db()` and
   `$container->get(\Idno\Core\DataConcierge::class)` are the same object.
+- **One event path.** The legacy event dispatcher (`Idno::site()->events()`, `Idno\Core\EventDispatcher`) dispatches on the
+  kernel's own Symfony dispatcher, not a private one: `LegacyServiceFactory::events()` gives it `debug.event_dispatcher.inner` in
+  debug mode (the kernel's `event_dispatcher` is then Symfony's `TraceableEventDispatcher`, which decorates that object) and
+  `event_dispatcher` otherwise. The container's listeners (`#[AsEventListener]`, `kernel.event_listener` tags, subscribers) are
+  added to that object by `RegisterListenersPass` (through the tracer, which hands them on), so a legacy `addListener()` listener
+  and a container listener of a legacy event name are in one list, under the same name, and run by priority (higher first). At
+  one priority the container's listeners run first (they were added when the container built the dispatcher; among them core's,
+  then plugins' in the order of the plugins' names), then the legacy ones in the order `addListener()` was called. Legacy events
+  never go through the tracer: tracing them kept tens of megabytes and made each event many times slower (debug mode is how the
+  tests and many development sites run); the kernel's own events still go through it. `Idno\Core\EventDispatcher` constructed
+  without an argument (tests, the installer) has a dispatcher of its own, as before. `addListener()`'s check that keeps a listener
+  added under both names of a renamed event once compares with the listeners it added itself, never `getListeners()`, which on the
+  shared object would build every container listener of the event. Because the legacy events share the object with the kernel's,
+  no legacy event may have the name of an event a Symfony component dispatches: `Tests/Kernel/LegacyEventNamesTest` is the guard.
+  `Event::forward()` and the redirect it made in `triggerEvent()` are gone. Pinned by `Tests/Kernel/EventBridgeTest` (the order,
+  the response, a renamed event, the tracer) and `Tests/Core/WebSubCompatibilityTest`.
+- **Renamed events.** `Idno\Kernel\RenamedEvents::NAMES` (earlier name => name now; `EventDispatcher::RENAMED` is the same list)
+  holds the events that were renamed. `addListener()`, `removeListener()` and `triggerEvent()` use the name of today for either;
+  `Idno\Kernel\Compiler\PluginListenerPass` gives a container listener tag (and a subscriber) of an earlier name the name of today,
+  and keeps one method listening under both names once.
 - New code should have services injected rather than calling `Idno::site()`.
 - The site's HTTP clients (`symfony/http-client`; FrameworkBundle's own `http_client` is switched off in
   `config/packages/framework.php`, so there is exactly one set). Two public services, built at runtime
@@ -774,16 +795,35 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        loaded."). Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory or
        configurator) fails the build, with a message naming the plugin and saying to delete or move its folder.
 
+    5. A plugin listener Symfony could not register (`#[AsEventListener]` naming a method its class does not have or that is not
+       public, a listener with no event whose first parameter declares no class, a `kernel.event_subscriber` that does not implement
+       `EventSubscriberInterface` or subscribes a method it does not have) is an error of its service: the isolation pass asks
+       `PluginListenerPass::recordErrors()` first, which records it with `Definition::addError()`, and the plugin is left out as for
+       any error. Without it Symfony fails the build, or every dispatch of the event, whether the plugin is enabled or not.
+
+    The reasons the isolation pass adds are stored as they are, while those `config/services.php` writes are `%`-escaped (`%%`):
+    Symfony resolves the parameters written in the configuration before the pass runs and turns `%%` back into `%`, and does not
+    resolve a parameter set after that, so both read the same from the compiled container. Escaping in the pass would show `%%`.
+
     What none of this catches: a controller action argument of a type no service has (that page fails when called); a collected tag
-    whose own validation throws in a later pass (`#[AsEventListener(method: 'nope')]` on a class without that method, `#[AsCommand]`
-    on a class that is not a command); top-level code in a plugin's class file that needs a booted site (the container is shared by
-    kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
+    whose own validation throws in a later pass (`#[AsCommand]` on a class that is not a command); top-level code in a plugin's
+    class file that needs a booted site (the container is shared by kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
     when it throws); a tag of a decorated service with the same name as one of a broken plugin decorator's own (Symfony's decoration
     replaced it, and it is not given back); a decorator made by `#[AsTagDecorator]`/`container.tag_decorator` (its clones are made after
     the decorators are noted, so a broken plugin's leaves the decorated ids pointing at nothing); and a change in how Symfony records
     autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
     by `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Unit/Kernel/PluginIsolationPassTest`, `Tests/Kernel/BrokenPluginTest` and
     `Tests/Kernel/PluginServicesTest`.
+  - **A plugin's listeners.** `Idno\Kernel\Compiler\PluginListenerPass` (`TYPE_BEFORE_REMOVING`, priority 50: after the isolation
+    pass, before `RegisterListenersPass` at 0) takes the `kernel.event_listener` and `kernel.event_subscriber` tags off every
+    `idno.plugin` service and registers, for each listener they stand for, an `Idno\Kernel\PluginListener` (a hidden definition
+    `.idno.plugin_listener.<service id>.<n>`) with the plugin's name, a lazy closure of the plugin's method (`Closure::fromCallable()`,
+    lazy: the plugin's service is built only when called) and the gate (`Idno\Kernel\PluginGate`, its alias resolved: Symfony has
+    resolved references to aliases already). `__invoke(object $event, string $name, EventDispatcherInterface $dispatcher)` calls
+    through only while `PluginGate::isEnabled()` says the plugin is on, so a plugin that is off, broken, or cannot run yet (the
+    installer, the upgrade, a closed schema gate: the gate says no while legacy has not booted) hears nothing, on a legacy event or a
+    kernel one. Priorities are the plugin's. Pinned by `Tests/Kernel/PluginListenerGateTest`, `Tests/Queue/QueuedPluginEventTest`
+    and `Tests/Kernel/BrokenPluginTest`.
   - **Reading the list of broken plugins.** Code that needs the list takes `Idno\Kernel\BrokenPlugins` (`all()`, `has()`), which reads
     the parameter from the compiled container when first asked. It does not take `%idno.broken_plugins%` as an argument: Symfony
     resolves a parameter placeholder in an argument before the isolation pass has written the final list, so such an argument holds
@@ -837,8 +877,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   `getFormattedContent()`.
 - **Plugin system**: Plugins extend `Idno\Common\Plugin`, register legacy routes via
   `registerPages()`, and content types via `registerContentTypes()`. They hook
-  into events (`saved`, `updated`, `deleted`, `syndicate`, etc.) using the
-  Symfony EventDispatcher (wrapped by `Idno\Core\EventDispatcher`).
+  into events (`saved`, `updated`, `deleted`, `syndicate`, etc.) with `Idno\Core\EventDispatcher::addListener()` in
+  `registerEventHooks()`, or with `#[AsEventListener]` on a service: both on the kernel's dispatcher ("One event path" above).
 - **Template system**: templates are Twig files (`.html.twig`, `.txt.twig`: all of core's and the bundled plugins' web and mail templates) or `.tpl.php` files (PHP: third-party templates, and the feed, JSON, Markdown, ActivityPub and KML types), found and drawn by
   `Idno\Templating` (one cascade, two engines) and called through `Idno\Core\DefaultTemplate` (`Idno::site()->template()`). See "Templates" (docs/agents/templates.md).
 - **Async queue**: `Idno::site()->queue()` is `Idno\Legacy\MessengerEventQueue`. With

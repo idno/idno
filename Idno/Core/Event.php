@@ -15,7 +15,6 @@ namespace Idno\Core {
         protected $data = array();
         protected $dispatcher = null;
         protected $response = true;
-        protected $forward = '';
         protected ?\Closure $keepResponse = null;
 
         function __construct($data = array())
@@ -72,17 +71,6 @@ namespace Idno\Core {
         function keepResponseWhen(\Closure $keep): void
         {
             $this->keepResponse = $keep;
-        }
-
-        /**
-         * Retrieve the variable associated with the URL to forward to
-         * (if any) after this event
-         *
-         * @return type
-         */
-        function &forward()
-        {
-            return $this->forward;
         }
 
         /**

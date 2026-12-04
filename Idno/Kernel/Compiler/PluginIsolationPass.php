@@ -19,9 +19,9 @@ use Symfony\Component\DependencyInjection\Reference;
  * Every service of a plugin carries the tag `idno.plugin` with the plugin's name (config/services.php). A plugin is broken when
  * config/services.php found it so (its code did not load: the parameter `idno.broken_plugins` names it already), or when one of its
  * services that would be used has an error the container recorded on it (an argument that cannot be autowired, a parent class that
- * does not exist) or needs a service id the container does not have. A service is used when it is public, carries a tag a later pass
- * collects (a listener, a command, a controller), or another service needs it; an unused one is removed by Symfony as any unused
- * service is. Every service of a broken plugin is removed, with the aliases to it; then, until nothing changes, every plugin whose
+ * does not exist, a listener Symfony could not register: PluginListenerPass::recordErrors()) or needs a service id the container does
+ * not have. A service is used when it is public, carries a tag a later pass collects (a listener, a command, a controller), or another
+ * service needs it; an unused one is removed by Symfony as any unused service is. Every service of a broken plugin is removed, with the aliases to it; then, until nothing changes, every plugin whose
  * services need a removed one is broken too ("Needs <X>, which could not be loaded.").
  *
  * Some of Symfony's collectors (Twig extensions, argument value resolvers, Messenger handlers, ...) run before this pass and have put
@@ -52,6 +52,9 @@ final class PluginIsolationPass implements CompilerPassInterface
 
     public function process(ContainerBuilder $container): void
     {
+        // A listener Symfony could not register is an error of its service, as an argument that cannot be autowired is.
+        PluginListenerPass::recordErrors($container);
+
         /** @var array<string, string> $broken */
         $broken = $container->hasParameter(self::PARAMETER) ? (array) $container->getParameter(self::PARAMETER) : [];
 

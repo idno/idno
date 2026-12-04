@@ -17,8 +17,11 @@ Idno/
   Kernel/                      Cache directory and code fingerprint for the compiled container; DoctrineTrimPass,
                                MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
                                the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
-                               code loads (PluginCodeCheck); Compiler/ (PluginIsolationPass: a plugin whose services cannot be
-                               wired is left out, its decorations undone with what PluginDecoratorsPass noted). None of these is a service (CodeFingerprint::NOT_SERVICES).
+                               code loads (PluginCodeCheck); PluginListener (a plugin's container listener, called only while
+                               the plugin is on) and RenamedEvents (the events' earlier names); Compiler/ (PluginIsolationPass:
+                               a plugin whose services cannot be wired is left out, its decorations undone with what
+                               PluginDecoratorsPass noted; PluginListenerPass: a plugin's listeners through PluginListener, and
+                               earlier event names renamed). None of these is a service (CodeFingerprint::NOT_SERVICES).
                                Two that are: PluginGate (the interface that says whether a plugin is on; LegacyPluginGate answers it) and
                                BrokenPlugins (the plugins left out, with the reasons, read from the compiled container)
   Http/                        FrontController (what index.php runs); PluginRouteLoader (the routes of the plugins' controllers) and PluginRouteGate (a plugin that is not on answers as the legacy router does); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and

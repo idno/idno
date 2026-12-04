@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Kernel;
+
+use Tests\Support\ExternalPlugins;
+use Tests\Support\PrivateSiteTestCase;
+
+/**
+ * A plugin's container listeners (`#[AsEventListener]` on a class under its `Service/`) hear the site's events only while the plugin is
+ * enabled.
+ */
+final class PluginListenerGateTest extends PrivateSiteTestCase
+{
+    use ExternalPlugins;
+
+    public const PLUGIN = 'FixtureListener';
+
+    protected function siteEnvironment(): array
+    {
+        return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->addUser('owner', admin: true);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            $this->removeExternalPlugins();
+        }
+    }
+
+    /**
+     * The plugin's one service: a listener of `saved` that appends the event's name and the PHP SAPI that ran it to the file `marks` in the
+     * plugin's folder.
+     *
+     * @return array<string, string>
+     */
+    public static function markerFiles(): array
+    {
+        return ['Service/Marker.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureListener\Service;
+
+            use Idno\Core\Event;
+            use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+            final class Marker
+            {
+                #[AsEventListener(event: 'saved')]
+                public function mark(Event $event, string $name): void
+                {
+                    file_put_contents(dirname(__DIR__) . '/marks', $name . ' ' . PHP_SAPI . "\n", FILE_APPEND | LOCK_EX);
+                }
+            }
+            PHP];
+    }
+
+    private function marks(): string
+    {
+        $file = $this->externalPluginPath() . '/IdnoPlugins/' . self::PLUGIN . '/marks';
+
+        return is_file($file) ? (string) file_get_contents($file) : '';
+    }
+
+    /** Saves a new entity, which triggers `saved`. */
+    private function saveSomething(): void
+    {
+        $this->assertTrue($this->runInSite('$item = new \Idno\Entities\GenericDataItem(); $item->setDatatype("fixture/mark"); return $item->save(true) !== false;'));
+    }
+
+    /** Catches: a plugin the administrator switched off still acting on every post saved (sending it somewhere they turned off). */
+    public function testADisabledPluginsListenerIsNotCalled(): void
+    {
+        $this->writePlugin(self::PLUGIN, self::markerFiles());
+
+        $this->saveSomething();
+
+        $this->assertSame('', $this->marks());
+    }
+
+    /** Catches: an enabled plugin's container listener never hearing the legacy events it listens to. */
+    public function testAnEnabledPluginsListenerIsCalled(): void
+    {
+        $this->writePlugin(self::PLUGIN, self::markerFiles());
+        $this->assertTrue($this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable(' . $this->literal(self::PLUGIN) . ');'));
+
+        $this->saveSomething();
+
+        $this->assertSame("saved cli\n", $this->marks());
+    }
+}

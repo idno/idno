@@ -222,6 +222,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->autoconfigure(false)
             ->public();
     }
+    // The legacy events are dispatched on the kernel's dispatcher, the plain one under the tracer in debug mode (see LegacyServiceFactory::events()).
+    $services->get(\Idno\Core\EventDispatcher::class)->args([service('event_dispatcher'), service('debug.event_dispatcher.inner')->nullOnInvalid()]);
     // Config reads the same BootConfig as the rest of the container.
     $services->get(\Idno\Core\Config::class)->args([service(BootConfig::class)]);
     // Logging writes through the "idno" Monolog channel (config/packages/monolog.php).
