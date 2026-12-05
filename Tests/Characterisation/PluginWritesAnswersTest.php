@@ -553,6 +553,17 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
             $this->assertRecordedAnswer('plugin-writes', 'indiepub-add-blank', $this->post('bob', '/account/indiepub/add/', ['client_id' => '', 'redirect_uri' => '']));
             $this->assertRecordedAnswer('plugin-writes', 'indiepub-add-blank-next', $this->masked($this->get('/account/indiepub/', 'bob'), [$this->revokeTarget => '{new-token}', self::SEEDED_TOKEN => '{seeded-token}']));
         });
+        // An app added by hand is held to the rules of an approval (not recorded: the legacy page issued it a token): a return address that is not the client's own issues nothing
+        $this->check('indiepub-add-refused', function (): void {
+            $before = $this->tokensOf('bob');
+            foreach (['https://evil.example/callback', 'https://client.example@evil.example/callback', 'javascript:alert(1)'] as $redirect) {
+                $answer = $this->post('bob', '/account/indiepub/add/', ['client_id' => 'https://client.example/app', 'redirect_uri' => $redirect]);
+                $this->assertSame(302, $answer->status, $redirect);
+                $this->assertStringEndsWith('/account/indiepub/', (string) $answer->header('Location'), $redirect);
+            }
+            $this->assertSame($before, $this->tokensOf('bob'), 'no access token is issued for a return address that the client does not own');
+            $this->get('/account/indiepub/', 'bob');
+        });
         $this->check('indiepub-revoke', function (): void {
             $labels = [$this->revokeTarget => '{new-token}', self::SEEDED_TOKEN => '{seeded-token}'];
             $this->assertRecordedAnswer('plugin-writes', 'indiepub-revoke-unknown', $this->post('bob', '/account/indiepub/revoke/', ['token' => 'a-token-nobody-holds']));

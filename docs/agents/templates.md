@@ -372,7 +372,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     `path_matches()` and `site_url()`. A lookup only one page's templates need is the page's: `Http\AdminController` of StaticPages passes `category_counts` (the number of
     pages in each category; the template used to count them). SECRETS are passed to the draw of the body only, on a copy (`withVars()`), never as a variable of the page, because
     the JSON output of a page prints every variable of its template: the webhooks of `Webhooks\Http\AdminController` (the path of a webhook address is its key), the Micropub access
-    tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form)
+    tokens of `IndiePub\Http\AccountController` (a token is printed once, in the hidden field of its revoke form)
     (`TemplateEscapingTest::testThePluginPagesPrintTheirSecretsOnlyInTheBodyAndNeverAsAVariableOfThePage`: each is printed once in the page and is absent from `?_t=json`). The Styles head template
     prints only a link to `styles/site/` (with `?v=` and a hash of the stored CSS, from the Twig function `stylesheet_version()` of the plugin); the stylesheet an administrator typed is printed only in the text area of its admin page, escaped
     (`testThePluginPagesEscapeWhatTheyPrint`). The StandardSiteSync head link prints the recorded `at://` address escaped and not through `http_url`, which would blank it

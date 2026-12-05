@@ -18,12 +18,12 @@ namespace IdnoPlugins\IndiePub {
         function registerPages()
         {
             \Idno\Core\Idno::site()->routes()->addRoute('/indieauth/auth/?', '\IdnoPlugins\IndiePub\Pages\IndieAuth\Auth', true);
-            \Idno\Core\Idno::site()->routes()->addRoute('/indieauth/approve/?', '\IdnoPlugins\IndiePub\Pages\IndieAuth\Approve', true);
+            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/approve/?');
             \Idno\Core\Idno::site()->routes()->addRoute('/indieauth/token/?', '\IdnoPlugins\IndiePub\Pages\IndieAuth\Token', true);
             \Idno\Core\Idno::site()->routes()->addRoute('/micropub/endpoint/?', '\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', true);
-            \Idno\Core\Idno::site()->routes()->addRoute('/account/indiepub/?', '\IdnoPlugins\IndiePub\Pages\Account');
-            \Idno\Core\Idno::site()->routes()->addRoute('/account/indiepub/revoke/?', '\IdnoPlugins\IndiePub\Pages\Revoke');
-            \Idno\Core\Idno::site()->routes()->addRoute('/account/indiepub/add/?', '\IdnoPlugins\IndiePub\Pages\Add');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/?');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/revoke/?');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/add/?');
 
             \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'indiepub/shell/head');
             \Idno\Core\Idno::site()->template()->extendTemplate('account/menu/items', 'account/menu/items/indiepub');
