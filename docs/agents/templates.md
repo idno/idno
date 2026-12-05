@@ -374,7 +374,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     the JSON output of a page prints every variable of its template: the webhooks of `Webhooks\Http\AdminController` (the path of a webhook address is its key), the Micropub access
     tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form)
     (`TemplateEscapingTest::testThePluginPagesPrintTheirSecretsOnlyInTheBodyAndNeverAsAVariableOfThePage`: each is printed once in the page and is absent from `?_t=json`). The Styles head template
-    prints only a link to `styles/site/` (with `?v=` and the stored version of the CSS, `setting('styles_version')`, a hash); the stylesheet an administrator typed is printed only in the text area of its admin page, escaped
+    prints only a link to `styles/site/` (with `?v=` and a hash of the stored CSS, from the Twig function `stylesheet_version()` of the plugin); the stylesheet an administrator typed is printed only in the text area of its admin page, escaped
     (`testThePluginPagesEscapeWhatTheyPrint`). The StandardSiteSync head link prints the recorded `at://` address escaped and not through `http_url`, which would blank it
     (a `<link>` runs nothing). The pages of ActivityPub, StaticPages, Styles, StandardSiteSync, Webhooks and IndiePub have `classic` copies already (the Bootstrap-era look),
     so a JSON request draws those; the others a non-HTML request can reach leave nothing on the page's template (`NonHtmlReachTest`, whose pattern now covers every `default` file of

@@ -8,14 +8,11 @@ use Idno\Config\SiteSettings;
 
 /**
  * The site's own stylesheet: what the administrator typed or uploaded, the stored setting `styles` (its `css`), and the short version the pages'
- * link and the stylesheet's own answer carry, so that a changed stylesheet is a new address and a copy kept from the old one is never called current.
+ * link (`stylesheet_version()` in the head template, worked out from the stored CSS) and the stylesheet's own answer carry, so that a changed stylesheet is a new address and a copy kept from the old one is never called current.
  */
 final class Stylesheet
 {
     private const SETTING = 'styles';
-
-    /** The stored version of the CSS, for the link in the head of a page (`setting('styles_version')` in a template). */
-    public const VERSION_SETTING = 'styles_version';
 
     public function __construct(private readonly SiteSettings $settings)
     {
@@ -45,16 +42,13 @@ final class Stylesheet
         return substr(hash('sha256', $css), 0, 16);
     }
 
-    /** Stores the CSS (already cleaned) and its version; a setting the boot configuration pins is left as it is. */
+    /** Stores the CSS (already cleaned); a setting the boot configuration pins is left as it is. */
     public function save(string $css): void
     {
         if ($this->settings->isOverridden(self::SETTING)) {
             return;
         }
         $this->settings->set(self::SETTING, ['css' => $css]);
-        if (!$this->settings->isOverridden(self::VERSION_SETTING)) {
-            $this->settings->set(self::VERSION_SETTING, $css === '' ? '' : self::versionOf($css));
-        }
         $this->settings->save();
     }
 }

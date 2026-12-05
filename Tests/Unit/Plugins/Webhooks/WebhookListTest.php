@@ -42,4 +42,17 @@ final class WebhookListTest extends TestCase
         $this->assertSame(['hooks' => [], 'refused' => []], WebhookList::fromForm('https://hooks.example/a', null));
         $this->assertSame(['hooks' => [['url' => 'https://hooks.example/a', 'title' => 'hooks.example']], 'refused' => []], WebhookList::fromForm(['https://hooks.example/a'], 'title'));
     }
+
+    /**
+     * What the site posts to is judged when it posts, not only when the form is saved: a hook stored before only web addresses were kept (`ftp:`,
+     * `javascript:`, `//host`, a non-text value) is skipped. Catches: an old stored hook being posted to until the administrator happens to save again.
+     */
+    public function testOnlyAWebAddressIsPostedTo(): void
+    {
+        $this->assertTrue(WebhookList::isPostable('https://hooks.example/a'));
+        $this->assertTrue(WebhookList::isPostable('http://hooks.example/a'));
+        foreach (['ftp://hooks.example/a', 'javascript:alert(1)', '//hooks.example/a', 'hooks.example', '', null, ['https://hooks.example/a']] as $address) {
+            $this->assertFalse(WebhookList::isPostable($address), is_string($address) ? $address : gettype($address));
+        }
+    }
 }

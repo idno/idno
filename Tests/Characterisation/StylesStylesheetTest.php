@@ -77,4 +77,51 @@ final class StylesStylesheetTest extends PrivateSiteTestCase
         $this->assertSame(200, $new->status, 'a copy of the old CSS is not current');
         $this->assertSame('body { color: #222222; }', $new->body);
     }
+
+    /**
+     * The 304 is still the answer for the cache: a browser that is told "not modified" keeps its copy for another five minutes only if the 304
+     * says so. Catches: a 304 with no ETag or Cache-Control, which would make the browser ask again on every view.
+     */
+    public function testTheNotModifiedAnswerKeepsItsCaching(): void
+    {
+        $this->save('body { color: #123456; }');
+        $etag = (string) $this->site()->request('GET', '/styles/site/')->header('ETag');
+
+        $again = $this->site()->request('GET', '/styles/site/', ['If-None-Match' => $etag]);
+
+        $this->assertSame(304, $again->status);
+        $this->assertSame($etag, $again->header('ETag'));
+        $this->assertStringContainsString('max-age=300', (string) $again->header('Cache-Control'));
+        $this->assertNotNull($again->header('Expires'));
+    }
+
+    /**
+     * A browser or proxy may send several validators, or `*`. Catches: a copy that is current being sent again because the request named more than
+     * one version, and a changed stylesheet being called current because the list held the old one.
+     */
+    public function testIfNoneMatchMayHoldSeveralValuesOrAny(): void
+    {
+        $this->save('body { color: #123456; }');
+        $etag = (string) $this->site()->request('GET', '/styles/site/')->header('ETag');
+
+        $this->assertSame(304, $this->site()->request('GET', '/styles/site/', ['If-None-Match' => '"an-old-one", ' . $etag])->status);
+        $this->assertSame(304, $this->site()->request('GET', '/styles/site/', ['If-None-Match' => '*'])->status);
+        $this->assertSame(200, $this->site()->request('GET', '/styles/site/', ['If-None-Match' => '"an-old-one", "another"'])->status);
+    }
+
+    /**
+     * A HEAD request has the headers of the GET and no body, and is answered 304 as the GET is. Catches: a cache that revalidates with HEAD
+     * downloading the stylesheet or being told it changed.
+     */
+    public function testAHeadRequestIsAnsweredLikeTheGet(): void
+    {
+        $this->save('body { color: #123456; }');
+        $etag = (string) $this->site()->request('GET', '/styles/site/')->header('ETag');
+
+        $head = $this->site()->request('HEAD', '/styles/site/');
+        $this->assertSame(200, $head->status);
+        $this->assertSame($etag, $head->header('ETag'));
+        $this->assertSame('', $head->body);
+        $this->assertSame(304, $this->site()->request('HEAD', '/styles/site/', ['If-None-Match' => $etag])->status);
+    }
 }

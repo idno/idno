@@ -59,8 +59,7 @@ The Styles plugin has two controllers. `Http/AdminController` (`/admin/styles/`)
 text between tags stays). `Http/StylesheetController` (`/styles/site/`, `publicOnPrivateSite: true`, so a private site's sign-in page is styled) answers the stored CSS as `text/css; charset=UTF-8` with
 `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment; filename=style.site.css`, so a browser can neither read it as a page or a script nor navigate to it as one, and with an `ETag` (the first 16 hex digits of the
 SHA-256 of the CSS) that a request's `If-None-Match` is answered with a 304. The page asks to be kept for five minutes through `PageContext::setCaching()`: `Cache-Control: public, max-age=300`, `Pragma: public` and an
-`Expires` five minutes ahead (the last two replace the session's `no-cache` lines, which would otherwise be sent beside them). The saved CSS has its own version in the setting `styles_version` (written by the same save; it is on the allow-list of settings a template may read), and the head template links `styles/site/?v=<version>`, so a changed stylesheet is a new address and no page keeps showing the old one. A stylesheet saved
-before the version existed is linked without it until it is saved again.
+`Expires` five minutes ahead (the last two replace the session's `no-cache` lines, which would otherwise be sent beside them). The head template links `styles/site/?v=<version>`, the same version worked out from the stored CSS each time the link is drawn (the Twig function `stylesheet_version()` of `Service/StylesheetTwigExtension`; nothing about it is stored), so a changed stylesheet is a new address and no page keeps showing the old one.
 
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it

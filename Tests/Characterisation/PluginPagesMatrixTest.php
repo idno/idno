@@ -103,7 +103,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         $config = $site->config();
         $config->title = 'The Plugin Matrix Site';
         $config->styles = ['css' => %STYLES%];
-        $config->styles_version = \IdnoPlugins\Styles\Service\Stylesheet::versionOf(%STYLES%);
         $config->webhook_syndication = [['url' => %WEBHOOK%, 'title' => 'hooks.example']];
         $config->default_feed_content = false;
         $config->staticPages = ['categories' => "Docs\nAbout"];

@@ -36,7 +36,7 @@ namespace IdnoPlugins\Webhooks {
 
             if ($this->hasWebhooks()) {
                 foreach (\Idno\Core\Idno::site()->config()->webhook_syndication as $hook) {
-                    if (!empty($hook['url']))
+                    if (!empty($hook['url']) && \IdnoPlugins\Webhooks\Service\WebhookList::isPostable($hook['url']))
                         \Idno\Core\Idno::site()->syndication()->registerServiceAccount('webhooks', $hook['url'], $hook['title']);
                 }
             }
@@ -46,7 +46,8 @@ namespace IdnoPlugins\Webhooks {
                 $eventdata = $event->data();
                 if ($this->hasWebhooks()) {
                     $object = $eventdata['object'];
-                    if (!empty($object) && $object instanceof Entity && !empty($eventdata['syndication_account'])) {
+                    // A hook stored before only web addresses were kept is never posted to
+                    if (!empty($object) && $object instanceof Entity && !empty($eventdata['syndication_account']) && \IdnoPlugins\Webhooks\Service\WebhookList::isPostable($eventdata['syndication_account'])) {
 
                         $payload = array();
                         $hook_url = $eventdata['syndication_account'];

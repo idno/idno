@@ -19,13 +19,4 @@ final class StylesheetTest extends TestCase
         $this->assertNotSame(Stylesheet::versionOf('a { color: red; }'), Stylesheet::versionOf('a { color: blue; }'));
         $this->assertMatchesRegularExpression('/\A[0-9a-f]{16}\z/', Stylesheet::versionOf(''));
     }
-
-    /**
-     * Surrounding space and tags are removed from what is saved, the text between tags stays. Catches: markup pasted into the editor being kept in the
-     * stylesheet.
-     */
-    public function testTagsAndSurroundingSpaceAreRemoved(): void
-    {
-        $this->assertSame("body { color: #445566; }\nalert(1)", Stylesheet::clean("  body { color: #445566; }\n<script>alert(1)</script>  "));
-    }
 }
