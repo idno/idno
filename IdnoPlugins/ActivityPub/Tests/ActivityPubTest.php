@@ -16,6 +16,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
      */
     class ActivityPubTest extends TestCase
     {
+        use InboxRequests;
 
         // -----------------------------------------------------------------
         // ActivityBuilder constants
@@ -372,13 +373,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $headerMap['host'] = $parsed['host'];
 
             // Verify the signature
-            $result = HTTPSignature::verify(
-                $publicKey,
-                $headerMap,
-                $body,
-                'POST',
-                '/inbox'
-            );
+            $result = HTTPSignature::verify($publicKey, self::inboxRequest('POST', '/inbox', $headerMap, $body));
 
             $this->assertTrue($result, 'Signature verification should succeed for a correctly signed request');
         }
@@ -421,13 +416,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             // Tamper with the body
             $tamperedBody = json_encode(['type' => 'Delete']);
 
-            $result = HTTPSignature::verify(
-                $publicKey,
-                $headerMap,
-                $tamperedBody,
-                'POST',
-                '/inbox'
-            );
+            $result = HTTPSignature::verify($publicKey, self::inboxRequest('POST', '/inbox', $headerMap, $tamperedBody));
 
             $this->assertFalse($result, 'Signature verification should fail for tampered body');
         }
@@ -503,13 +492,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $headerMap['host'] = 'remote.example';
 
             // Verify — signGet uses (request-target), host, date
-            $result = HTTPSignature::verify(
-                $publicKey,
-                $headerMap,
-                '',          // GET requests have no body
-                'GET',
-                '/actor/alice'
-            );
+            $result = HTTPSignature::verify($publicKey, self::inboxRequest('GET', '/actor/alice', $headerMap));
 
             $this->assertTrue($result, 'signGet signature should verify correctly');
         }
@@ -549,13 +532,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             }
             $headerMap['host'] = 'remote.example';
 
-            $result = HTTPSignature::verify(
-                $publicKey2,
-                $headerMap,
-                $body,
-                'POST',
-                '/inbox'
-            );
+            $result = HTTPSignature::verify($publicKey2, self::inboxRequest('POST', '/inbox', $headerMap, $body));
 
             $this->assertFalse($result, 'Signature verification should fail with wrong public key');
         }

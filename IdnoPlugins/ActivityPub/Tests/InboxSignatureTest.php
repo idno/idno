@@ -11,6 +11,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
     class InboxSignatureTest extends \Tests\IdnoTestCase
     {
         use ServesTestActor;
+        use InboxRequests;
 
         const PATH = '/inbox';
         const HOST = 'idno.example';
@@ -70,7 +71,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         {
             $body = $this->activity();
 
-            $result = ActivityHandler::handle($body, $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']), 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']), $body));
 
             $this->assertEquals(200, $result['status']);
         }
@@ -79,7 +80,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         {
             $body = $this->activity();
 
-            $result = ActivityHandler::handle($body, $this->delivery($body, ['(request-target)', 'host', 'date']), 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $this->delivery($body, ['(request-target)', 'host', 'date']), $body));
 
             $this->assertEquals(401, $result['status']);
         }
@@ -89,7 +90,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $body = $this->activity();
             $headers = $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']);
 
-            $result = ActivityHandler::handle($this->activity('Reject'), $headers, 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $headers, $this->activity('Reject')));
 
             $this->assertEquals(401, $result['status']);
         }
@@ -99,7 +100,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $body = $this->activity();
             $headers = $this->delivery($body, ['(request-target)', 'host', 'date', 'digest'], 86400);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }

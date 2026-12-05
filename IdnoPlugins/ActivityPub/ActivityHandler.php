@@ -3,7 +3,9 @@
 namespace IdnoPlugins\ActivityPub;
 
 use Idno\Entities\User;
+use Idno\Http\Page\LogText;
 use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Processes incoming ActivityPub activities received at inbox endpoints.
@@ -15,14 +17,11 @@ class ActivityHandler
     /**
      * Handle an incoming activity.
      *
-     * @param string      $rawBody   Raw JSON request body
-     * @param array       $headers   Normalized request headers (lowercase keys)
-     * @param string      $method    HTTP method
-     * @param string      $path      Request path
+     * @param Request     $request      The POST to an inbox, as received: its body is read here, once
      * @param string|null $targetHandle Optional: the handle of the target user (for per-user inbox)
      * @return array ['status' => HTTP status code, 'body' => response body]
      */
-    public static function handle(string $rawBody, array $headers, string $method, string $path, ?string $targetHandle = null): array
+    public static function handle(Request $request, ?string $targetHandle = null): array
     {
         // A private site has no inboxes. Refused before anything is asked of the sender
         if (!Main::federates()) {
@@ -30,32 +29,31 @@ class ActivityHandler
         }
 
         // Parse the activity
+        $rawBody = $request->getContent();
         $activity = json_decode($rawBody, true);
         if (empty($activity) || empty($activity['type'])) {
-            \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Invalid activity body (length=' . strlen($rawBody) . '): ' .
-                substr($rawBody, 0, 200)
-            );
+            // Never the body itself: it is anyone's
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid activity body (length=' . strlen($rawBody) . ')');
             return ['status' => 400, 'body' => json_encode(['error' => 'Invalid activity'])];
         }
 
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: Received ' . $activity['type'] . ' activity from ' .
-            ($activity['actor'] ?? 'unknown') . ' id=' . ($activity['id'] ?? 'none')
+            'ActivityPub: Received ' . self::forLog($activity['type']) . ' activity from ' .
+            self::forLog($activity['actor'] ?? 'unknown') . ' id=' . self::forLog($activity['id'] ?? 'none')
         );
 
         // Verify HTTP signature
-        if (!self::verifySignature($headers, $rawBody, $method, $path, $activity)) {
+        if (!self::verifySignature($request, $activity)) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Signature verification FAILED for ' . $activity['type'] .
-                ' from ' . ($activity['actor'] ?? 'unknown')
+                'ActivityPub: Signature verification FAILED for ' . self::forLog($activity['type']) .
+                ' from ' . self::forLog($activity['actor'] ?? 'unknown')
             );
             return ['status' => 401, 'body' => json_encode(['error' => 'Invalid signature'])];
         }
 
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: Signature verified for ' . $activity['type'] .
-            ' from ' . ($activity['actor'] ?? 'unknown')
+            'ActivityPub: Signature verified for ' . self::forLog($activity['type']) .
+            ' from ' . self::forLog($activity['actor'] ?? 'unknown')
         );
 
         // Route by activity type
@@ -90,15 +88,13 @@ class ActivityHandler
     /**
      * Verify the HTTP signature on an incoming request.
      *
-     * @param array  $headers  Normalized request headers
-     * @param string $body     Raw request body
-     * @param string $method   HTTP method
-     * @param string $path     Request path
-     * @param array  $activity Parsed activity (for actor fallback)
+     * @param Request $request  The request as received
+     * @param array   $activity Parsed activity (for actor fallback)
      * @return bool
      */
-    private static function verifySignature(array $headers, string $body, string $method, string $path, array $activity): bool
+    private static function verifySignature(Request $request, array $activity): bool
     {
+        $headers = HTTPSignature::headersOf($request);
         if (empty($headers['signature'])) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: No signature on incoming request');
             return false;
@@ -123,18 +119,18 @@ class ActivityHandler
         }
 
         // Fetch the remote actor's public key (using signed GET when possible)
-        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Fetching public key for ' . $sigParams['keyId']);
+        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Fetching public key for ' . self::forLog($sigParams['keyId']));
         $publicKey = RemoteActor::fetchPublicKey($sigParams['keyId'], $localUser);
         if (!$publicKey) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not fetch public key for ' . $sigParams['keyId']);
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not fetch public key for ' . self::forLog($sigParams['keyId']));
             return false;
         }
 
-        $result = HTTPSignature::verify($publicKey, $headers, $body, $method, $path);
+        $result = HTTPSignature::verify($publicKey, $request);
         if (!$result) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Signature crypto verification failed for keyId=' . $sigParams['keyId'] .
-                ' method=' . $method . ' path=' . $path
+                'ActivityPub: Signature crypto verification failed for keyId=' . self::forLog($sigParams['keyId']) .
+                ' method=' . self::forLog($request->getRealMethod()) . ' path=' . self::forLog($request->getRequestUri())
             );
             return false;
         }
@@ -149,8 +145,8 @@ class ActivityHandler
             $bodyHost = parse_url($bodyActorUri, PHP_URL_HOST);
             if ($keyHost !== $bodyHost) {
                 \Idno\Core\Idno::site()->logging()->warning(
-                    'ActivityPub: Actor spoofing attempt - keyId actor ' . $keyActorUri .
-                    ' does not match body actor ' . $bodyActorUri
+                    'ActivityPub: Actor spoofing attempt - keyId actor ' . self::forLog($keyActorUri) .
+                    ' does not match body actor ' . self::forLog($bodyActorUri)
                 );
                 return false;
             }
@@ -440,6 +436,18 @@ class ActivityHandler
         $request['instrument'] = $quotingPostUri;
 
         return ['user' => $user, 'accept' => ActivityBuilder::buildQuoteAccept($request, $user, $stampUrl)];
+    }
+
+    /**
+     * A value another server sent, as it may appear in a log line: control characters replaced and the length bounded. A value that is
+     * not text is named by its type.
+     *
+     * @param mixed $value
+     * @return string
+     */
+    private static function forLog($value): string
+    {
+        return is_string($value) ? LogText::clean($value) : '(' . gettype($value) . ')';
     }
 
     /**

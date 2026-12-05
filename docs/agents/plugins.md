@@ -145,9 +145,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 | `Http/DiscoveryController.php` | NodeInfo (the discovery document and NodeInfo 2.0) and the QuoteAuthorization stamp endpoint (FEP-044f) |
 | `Http/AdminController.php` | The administrator's page about federation (`/admin/activitypub/`) |
 | `Service/Federation.php` | Whether the site federates, and the answers of an address that does not (or is asked with a method it does not take) |
-| `Pages/Inbox.php` | Per-user inbox (POST handling with CSRF bypass) |
-| `Pages/SharedInbox.php` | Shared inbox for multi-user delivery |
-| `Pages/NotFederating.php` | What the two inboxes answer on a private site |
+| `Http/InboxController.php` | The two inboxes, a member's and the shared one: the empty collection (GET) and deliveries (POST, exempt from the form token) |
 | `Entities/ActivityPubFollower.php` | Follower record entity |
 
 ### Routes
@@ -209,7 +207,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    nothing saved): the actor, outbox, followers, following, quote stamp and both NodeInfo addresses are controllers (`Http/ActorController`, `Http/DiscoveryController`) whose every action asks
    `Federation::refusal()` before it reads anything, and on a private site that is a 404 `{"error": "Not found"}` (`application/json`, empty for HEAD, `nosniff`) to GET, HEAD, POST, PUT and DELETE, whoever asks (not 403 or 401, which servers ask again after, and
    not 410, which tells them to forget the member); each is `publicOnPrivateSite`, so the walled garden's 403 does not answer first, and declares those five methods, so a POST is not refused for lacking a form token before the action runs (`formTokenReplacedBy`: the
-   addresses only read). On a site that federates, a method other than GET or HEAD is the site's 404 page. The two inboxes are still legacy pages: `registerPages()` registers `Pages\NotFederating` for them while the site is private. `ActivityHandler::handle()` answers 404 before anything of the sender is asked; `Delivery::deliver()`, `deliverSigned()`,
+   addresses only read). On a site that federates, a method other than GET or HEAD is the site's 404 page. The two inboxes (`Http/InboxController`) ask the same, and take POST as well (`Federation::refusal($page, ['POST'])`); `ActivityHandler::handle()` also answers 404 before anything of the sender is asked; `Delivery::deliver()`, `deliverSigned()`,
    `deliverToFollowers()` and `announceActorDeleted()` send nothing (so a delivery queued while the site was public is refused when it runs; the account's follower records are
    still removed), `ActivityBuilder::isFederated()` is false (a signed-in member who asks a permalink for ActivityPub gets the 406) and `PageDocument` gives no actor;
    the followers stay stored and are sent new posts again when the site is made public; the ActivityPub admin page says why (`federation_off`).
@@ -217,8 +215,23 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    The actor answers `application/activity+json` with `Access-Control-Allow-Origin: *` and `Cache-Control: max-age=180, public`, the collections `application/activity+json` with the site's no-cache lines, an unknown handle the site's 404 page and a closed account's actor, outbox, followers and following a 410. The quote stamp has the CORS header and `max-age=3600, public` only when it serves a stamp.
    The NodeInfo document names the software `idno`, with its version, the members whose account is not being deleted and the published public posts.
    Pinned by `IdnoPlugins/ActivityPub/Tests/PrivateSiteTest`. STILL TO COME with the port of the rest of the `dev` branch's ActivityPub work: the banned-owner checks (`isFederated()` and the profile's 410: the moderation plugin).
-3. **Incoming**: `ActivityHandler::handle()` verifies HTTP signatures, routes by
-   activity type, and processes Follow (auto-accept), Undo, Delete, QuoteRequest.
+3. **Incoming**: both inboxes are `Http/InboxController`, a site page with two actions, each on both addresses (`/actor/{handle}/inbox` and `/inbox`,
+   the shared one with an empty `handle`; `Main` reserves both legacy patterns with `reserveForController()`). `collection()` answers GET and HEAD with an empty
+   `OrderedCollection` (`application/activity+json`), the site's 404 page for an unknown handle and 410 for a closed account. `receive()` takes POST
+   (PUT and DELETE are the site's 404 page): `#[SitePage(publicOnPrivateSite: true, formTokenReplacedBy: ...)]`, listed in
+   `Tests/Kernel/fixtures/form-token-exemptions.php`, so the delivery is made nobody's before the action runs and a signed-in browser's session is left
+   alone. It hands the `Request` to `ActivityHandler::handle()` and answers its status and body as `application/json` (an exception is a 500
+   `{"error": "Internal server error"}`, logged without the body). The member named in the address is not looked up for a POST: a Follow is checked against
+   it only after the signature. `ActivityHandler::handle()` reads the body once (`Request::getContent()`; it is never logged, only its length), parses it (400 for
+   anything that is not an activity), then verifies the signature: the key named by `keyId` is fetched with `RemoteActor::fetchPublicKey()` (the remote
+   client, which refuses private and loopback addresses), and `HTTPSignature::verify($pem, $request)` rebuilds the signed string from the request as it
+   arrived: `(request-target)` is `strtolower(getRealMethod())` and `getRequestUri()` (the path with any subdirectory the site is in, and the query; never
+   `getPathInfo()`), every other header from `$request->headers` (the `Host` header as received, never a forwarded host). The key's actor must be the
+   activity's `actor`, or on the same host (relayed and forwarded activities). Only then does it route by activity type: Follow (auto-accept), Undo,
+   Delete, QuoteRequest. Handle, remote address, content type, key id and the activity's `type`, `actor` and `id` go into log lines through
+   `LogText::clean()`. Pinned by `HTTPSignatureCoverageTest` (a subdirectory and a query included), `InboxSignatureTest`, `SignedInboxActivityTest`
+   (both with the remote client mocked by `ServesTestActor`), `InboxRequestTest` (over HTTP: no form token needed, the session kept, a look-alike address
+   not exempt) and the inbox cells of `PluginPagesMatrixTest`.
 3a. **A post that is deleted**: followers are sent a `Delete` only for a post that was published (`Main::shouldFederateDeletion()`: no publish status counts as published). A draft, or any post whose status is set and is not `published`, was never delivered to anyone, so nothing is sent for it.
 3b. **An account that is deleted**: when the account is closed (`account/closed`, see "Deleting an account is a job in two stages" (docs/agents/security.md)) the plugin sends the followers' servers ONE `Delete` whose object is the actor, signed in the request and queued as signed bodies (`activitypub/deliver-signed`, run as nobody, needing neither the account nor its
    key), then removes the account's `ActivityPubFollower` records; the account's posts are removed with no activity each (the `delete` listener does nothing while `Idno::announcementsSuppressed()`), and the actor, inbox, outbox, followers and following pages answer 410 for a closed account.

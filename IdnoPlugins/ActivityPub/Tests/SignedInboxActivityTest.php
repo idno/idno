@@ -18,6 +18,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
     class SignedInboxActivityTest extends \Tests\IdnoTestCase
     {
         use ServesTestActor;
+        use InboxRequests;
 
         private static $publicKey;
 
@@ -43,7 +44,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         {
             [$body, $headers] = $this->signedActivity('/actor/someone/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/actor/someone/inbox', 'someone');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/actor/someone/inbox', $headers, $body), 'someone');
 
             $this->assertEquals(200, $result['status'], 'An activity signed by its actor should be accepted.');
             $this->assertSame(['GET ' . self::$actor], $this->remoteRequests, "The actor's key should have been fetched.");
@@ -53,7 +54,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         {
             [$body, $headers] = $this->signedActivity('/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(200, $result['status'], 'An activity signed by its actor should be accepted.');
         }
@@ -63,7 +64,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             [$body, $headers] = $this->signedActivity('/inbox');
             unset($headers['signature']);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }
@@ -73,7 +74,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             [$body, $headers] = $this->signedActivity('/inbox');
             $body = str_replace('"Accept"', '"Reject"', $body);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }
@@ -82,7 +83,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         {
             [$body, $headers] = $this->signedActivity('/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/status/edit?x=/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/status/edit?x=/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }

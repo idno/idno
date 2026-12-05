@@ -12,6 +12,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
      */
     class HTTPSignatureCoverageTest extends \Tests\IdnoTestCase
     {
+        use InboxRequests;
 
         const PATH = '/inbox';
         const HOST = 'idno.example';
@@ -69,7 +70,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         private function verifyPost(array $headers, $body)
         {
-            return HTTPSignature::verify(self::$publicKey, $headers, $body, 'POST', self::PATH);
+            return HTTPSignature::verify(self::$publicKey, self::inboxRequest('POST', self::PATH, $headers, $body));
         }
 
         /**
@@ -272,10 +273,25 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $path = '/actor/someone';
 
             $complete = $this->signed($headers, ['(request-target)', 'host', 'date'], 'get', $path);
-            $this->assertTrue(HTTPSignature::verify(self::$publicKey, $complete, '', 'GET', $path));
+            $this->assertTrue(HTTPSignature::verify(self::$publicKey, self::inboxRequest('GET', $path, $complete)));
 
             $noDate = $this->signed($headers, ['(request-target)', 'host'], 'get', $path);
-            $this->assertFalse(HTTPSignature::verify(self::$publicKey, $noDate, '', 'GET', $path));
+            $this->assertFalse(HTTPSignature::verify(self::$publicKey, self::inboxRequest('GET', $path, $noDate)));
+        }
+
+        /**
+         * Catches: deliveries refused because the request target checked was not the one the sender signed (the address without the
+         * subdirectory the site is in, or without its query).
+         */
+        public function testASignatureOverAQueryStringInASubdirectoryVerifies()
+        {
+            $body = $this->body();
+            $target = '/blog/actor/x/inbox?y=1';
+            $headers = $this->signed($this->requestHeaders($body), ['(request-target)', 'host', 'date', 'digest'], 'post', $target);
+            $request = self::inboxRequest('POST', $target, $headers, $body, ['SCRIPT_NAME' => '/blog/index.php', 'SCRIPT_FILENAME' => '/srv/idno/index.php']);
+            $this->assertSame('/actor/x/inbox', $request->getPathInfo(), 'the site sees its own path, without the subdirectory and the query');
+
+            $this->assertTrue(HTTPSignature::verify(self::$publicKey, $request));
         }
     }
 }

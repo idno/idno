@@ -153,8 +153,19 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   proves only the headers it lists, so without `digest` the body is unsigned. Deliveries
   are not remembered, so one can be replayed while its `Date` is in the window; handlers
   must be safe to run twice. Only draft-cavage signatures are understood, not RFC 9421.
+  `verify()` takes the `Request` and rebuilds the signed string from it as it arrived: the method from
+  `getRealMethod()` (never one a parameter overrides), the request target from `getRequestUri()` (the path
+  with any subdirectory the site is in and the query, as the sender signed it; never `getPathInfo()`), every
+  other header from `$request->headers` (the `Host` header as received: `getHost()` would take a proxy's
+  forwarded host), and the digest against `getContent()`, the body the inbox reads, once. A proxy in front of
+  the site must pass the `Host` header and the path through unchanged, as it had to before.
   `IdnoPlugins/ActivityPub/Tests/HTTPSignatureCoverageTest.php` checks this.
-- CSRF tokens on all form POSTs to legacy pages (inbox endpoints bypass via `post()` override).
+- Nothing a delivery asks for happens before its signature is verified but what verifying needs:
+  `ActivityHandler::handle()` parses the body (400 when it is no activity), looks up the member the activity
+  names (whose key signs the key fetch, for servers that only answer signed fetches; a member with no key pair is
+  given one) and fetches the sender's key through the remote client. A Follow's target is compared with the
+  inbox's member, and anything is stored or sent, only after. The body is never logged.
+- CSRF tokens on all form POSTs to legacy pages (a legacy page that overrides `post()` has none: see below).
   The token is ONE per session (`Idno\Security\FormToken`, token id `idno`): Symfony's `CsrfTokenManager`
   (`security.csrf.token_manager`, wired by hand in `config/services.php`, `framework.csrf_protection` stays off because it
   needs `framework.session`) on `Idno\Security\SessionTokenStorage`, which keeps it in `$_SESSION` through
@@ -186,7 +197,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   that overrides it has no CSRF protection of its own and must not act on a session
   cookie alone. The same holds for a site page with `formTokenReplacedBy`: its
   state-changing requests are made stateless before the page is begun, so they cannot act on a session cookie
-  by construction (see "Adding a route" (docs/agents/routes-and-site-pages.md)). The Micropub endpoint (`IdnoPlugins/IndiePub/Http/MicropubController.php`, a site page whose POST declares `formTokenReplacedBy` and is listed in `Tests/Kernel/fixtures/form-token-exemptions.php`)
+  by construction (see "Adding a route" (docs/agents/routes-and-site-pages.md)). The ActivityPub inboxes (`IdnoPlugins/ActivityPub/Http/InboxController.php`, `receive()`, listed in the same file) answer a delivery only on the strength of its HTTP signature, as above. The Micropub endpoint (`IdnoPlugins/IndiePub/Http/MicropubController.php`, a site page whose POST declares `formTokenReplacedBy` and is listed in `Tests/Kernel/fixtures/form-token-exemptions.php`)
   answers a POST only when `Micropub::authenticate()` found a credential, in this order: a member's IndieAuth access token (the `Authorization: Bearer` header, else the `access_token` field), the first administrator's API key, then a signed API request (the member's signature, made with their API key; the lifecycle made the request nobody's, so the controller verifies the signature again with `ApiSignatureVerifier`); each is held through `Session::authenticateStatelessly()`. Otherwise it answers 401 (a GET, for
   `q=config` and `q=syndicate-to`, the two queries the endpoint has, and nothing for any other `q`, is held to the same rule). The
   IndieAuth `Auth` and `Token` pages act on the authorization code in the request, not
@@ -210,8 +221,9 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   IndiePub listener. The import and export pages, which an API request must not reach
   without a form token, are closed to a bearer token for the same reason
   (`Tests/Characterisation/AdminPortabilityPagesTest`).
-- A page that must take POSTs without a form token (the ActivityPub inboxes, for example)
-  overrides `post()` itself and authenticates the request another way. Never get the same
+- A site page that must take POSTs without a form token (the ActivityPub inboxes, Micropub, the IndieAuth
+  endpoints) declares `formTokenReplacedBy` and authenticates the request another way; a legacy page
+  overrides `post()` itself. Never get the same
   effect by calling `Session::setIsAPIRequest(true)` (deprecated; it logs one line) or
   `authenticateStatelessly()` for a request that has not presented a credential (an API
   signature or an access token): the flag turns off the token check in `Page::post()` for

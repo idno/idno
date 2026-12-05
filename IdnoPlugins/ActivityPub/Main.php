@@ -30,15 +30,12 @@ class Main extends Plugin
         // open to the visitor of a private site only to be answered so: other servers do not log in, and the walled garden would answer them 403.
         $routes = \Idno\Core\Idno::site()->routes();
 
-        // The inboxes take posts, and are still pages of the legacy application: they are chosen here, from the site's state at this request,
-        // and sub-path routes must be registered before the actor profile route
-        $page = static fn (string $name): string => '\IdnoPlugins\ActivityPub\Pages\\' . (self::federates() ? $name : 'NotFederating');
-        $routes->addRoute('/actor/([^\/]+)/inbox/?', $page('Inbox'), true);
-        $routes->addRoute('/inbox/?', $page('SharedInbox'), true);
-
-        // What other servers read: the actor and its collections (core's profile page has the actor address too, which this plugin takes while it is
-        // enabled), the quote authorization stamp (FEP-044f: the address stamps had before is the second), NodeInfo and the administration page
+        // The inboxes, where other servers deliver; what other servers read: the actor and its collections (core's profile page has the actor
+        // address too, which this plugin takes while it is enabled), the quote authorization stamp (FEP-044f: the address stamps had before is the
+        // second), NodeInfo and the administration page
         foreach ([
+            '/actor/([^\/]+)/inbox/?',
+            '/inbox/?',
             '/actor/([^\/]+)/outbox/?',
             '/actor/([^\/]+)/followers/?',
             '/actor/([^\/]+)/following/?',
@@ -69,10 +66,10 @@ class Main extends Plugin
             );
         }
 
-        // The inboxes take POSTs that have no form token. Pages\Inbox and Pages\SharedInbox
-        // see to that themselves, by overriding post(). Nothing here may mark a request as an
-        // API request: that turns off the form token check for whichever page the request
-        // reaches, and ends the session of a logged-in visitor.
+        // The inboxes take POSTs that have no form token: Http\InboxController declares what
+        // authenticates them instead. Nothing here may mark a request as an API request: that
+        // turns off the form token check for whichever page the request reaches, and ends the
+        // session of a logged-in visitor.
 
         // -------------------------------------------------------
         // Eager key generation for new users

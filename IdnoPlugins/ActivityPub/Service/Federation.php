@@ -35,16 +35,19 @@ final class Federation
      * What an address of the federation answers before it reads anything, or null when it goes on. Not federating is a 404 with the JSON
      * `{"error":"Not found"}` (empty for a HEAD), to any method, whoever asks and for a member that exists and one that does not alike: not 403 or
      * 401, which other servers ask again after with a signature, and not 410, which tells them to forget the member for good (the site may be made
-     * public again). On a site that does federate these addresses only read: a method other than GET or HEAD is the site's own 404 page.
+     * public again). On a site that does federate, a method the address does not take (only GET and HEAD, unless it says otherwise: an inbox
+     * takes POST) is the site's own 404 page.
+     *
+     * @param list<string> $takes the methods the address answers, upper case
      */
-    public function refusal(PageContext $page): ?Response
+    public function refusal(PageContext $page, array $takes = ['GET', 'HEAD']): ?Response
     {
         $method = $page->request()->getMethod();
         if (!$this->federates()) {
             return $this->answer($page, 404, $method === 'HEAD' ? '' : (string) json_encode(['error' => 'Not found']), 'application/json');
         }
 
-        return in_array($method, ['GET', 'HEAD'], true) ? null : $this->renderer->notFound($page);
+        return in_array($method, $takes, true) ? null : $this->renderer->notFound($page);
     }
 
     /**
@@ -58,7 +61,10 @@ final class Federation
         return $this->answer($page, $status, (string) json_encode($document, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), $type);
     }
 
-    private function answer(PageContext $page, int $status, string $body, string $type): Response
+    /**
+     * An answer as the federation sends it: the body as given, in the type given, with `nosniff`.
+     */
+    public function answer(PageContext $page, int $status, string $body, string $type): Response
     {
         $page->setStatus($status);
         $response = new Response($body, $status, ['Content-Type' => $type]);
