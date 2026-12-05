@@ -38,7 +38,7 @@ final class Categories
      */
     public static function isIn(mixed $stored, string $category): bool
     {
-        return is_string($stored) && trim($stored) === $category;
+        return is_string($stored) && trim($stored) === trim($category);
     }
 
     /**

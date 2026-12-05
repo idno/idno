@@ -183,7 +183,8 @@ final class PageController
     private function form(PageContext $page, StaticPage $stored, int $status = 200): Response
     {
         $page->setOwner($this->permalinks->owner($stored));
-        $category = !empty($stored->category) ? (string) $stored->category : $page->text('category');
+        // Without the spaces an older version stored a renamed category with, so that the list's option for it is the one selected
+        $category = !empty($stored->category) ? trim((string) $stored->category) : $page->text('category');
         $form = $this->renderer->template('entity/StaticPage/edit', [
             'categories' => $this->categories->all(),
             'category' => $category,

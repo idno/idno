@@ -210,6 +210,7 @@ final class CategoriesTest extends TestCase
         $this->assertSame(['Docs', 'Foo', 'About'], $categories->all());
         $this->assertTrue(Categories::isIn(' Foo ', 'Foo'));
         $this->assertTrue(Categories::isIn('Foo', 'Foo'));
+        $this->assertTrue(Categories::isIn(' Foo ', ' Foo '), 'both sides are read the same way');
         $this->assertFalse(Categories::isIn('Foo bar', 'Foo'));
         $this->assertFalse(Categories::isIn(null, 'Foo'));
 

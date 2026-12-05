@@ -45,8 +45,9 @@ final class AdminController
         $categories = $this->categories->all();
         $pages = [];
         $counts = [];
+        $byCategory = $this->pages->byCategory();
         foreach (array_merge([Categories::NONE], $categories) as $category) {
-            $pages[$category] = $this->pages->inCategory($category);
+            $pages[$category] = $byCategory[$category] ?? [];
             $counts[$category] = count($pages[$category]);
         }
 

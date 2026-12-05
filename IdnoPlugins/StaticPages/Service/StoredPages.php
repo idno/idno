@@ -25,21 +25,36 @@ final class StoredPages implements CategoryPages
     }
 
     /**
+     * Every page, read once, grouped by its category as the list reads it (without the spaces around the name: a page filed under a padded name, as an
+     * older rename stored it, is in the category) and in the order they are shown: the highest priority first.
+     *
+     * @return array<string, list<StaticPage>>
+     */
+    public function byCategory(): array
+    {
+        $pages = StaticPage::get([], [], PHP_INT_MAX);
+        $groups = [];
+        foreach (is_array($pages) ? $pages : [] as $page) {
+            if ($page instanceof StaticPage) {
+                $groups[trim((string) $page->category)][] = $page;
+            }
+        }
+        foreach ($groups as $name => $group) {
+            usort($group, static fn (StaticPage $left, StaticPage $right): int => $right->getPriority() - $left->getPriority());
+            $groups[$name] = $group;
+        }
+
+        return $groups;
+    }
+
+    /**
      * The pages in a category, in the order they are shown: the highest priority first.
      *
      * @return list<StaticPage>
      */
     public function inCategory(string $category): array
     {
-        // Every page is read and its category compared without the spaces around it: a page filed under a padded name (an older rename) is in the category
-        $pages = StaticPage::get([], [], PHP_INT_MAX);
-        if (!is_array($pages)) {
-            return [];
-        }
-        $pages = array_values(array_filter($pages, static fn (mixed $page): bool => $page instanceof StaticPage && Categories::isIn($page->category, $category)));
-        usort($pages, static fn (StaticPage $left, StaticPage $right): int => $right->getPriority() - $left->getPriority());
-
-        return $pages;
+        return $this->byCategory()[trim($category)] ?? [];
     }
 
     public function move(string $from, string $to): void
