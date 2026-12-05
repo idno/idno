@@ -455,8 +455,8 @@ final class BuiltInLookTest extends RenderedSiteTestCase
 
     /**
      * The admin menu is a Twig template that draws the entries bundled plugins add (the `admin/menu/items` extension point) between its
-     * own links, in the order the plugins registered them: ActivityPub, StaticPages and Webhooks are always on in the test site, and Styles,
-     * which is enabled here, registers after them.
+     * own links, in the order the plugins registered them: ActivityPub, StaticPages, Webhooks, Styles and HomepageTypes are always on in the test site, in
+     * the order the rig lists them.
      */
     public function testAdminMenuItemsOfBundledPluginsAreListed(): void
     {
@@ -473,20 +473,12 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         };
 
         $before = $links();
-        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'statistics', 'import', 'export', 'diagnostics', 'about'], $before);
+        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'styles', 'homepage', 'statistics', 'import', 'export', 'diagnostics', 'about'], $before);
 
         // An administrator must be able to reach the two information pages from the menu: a link that does not open is as bad as none
         foreach (['diagnostics', 'about'] as $name) {
             $this->assertSame(200, $this->site()->request('GET', 'admin/' . $name . '/', ['Cookie' => $cookie])->status, $name);
         }
-
-        $this->runInSite(<<<'PHP'
-        \Idno\Core\Idno::site()->plugins()->enable('Styles');
-
-        return true;
-        PHP);
-
-        $this->assertSame(['', 'themes', 'plugins', 'users', 'email', 'activitypub', 'staticpages', 'webhooks', 'styles', 'statistics', 'import', 'export', 'diagnostics', 'about'], $links());
     }
 
     // A page that draws the admin menu itself as well as the admin shell shows an administrator two menus, each with its own active entry

@@ -156,7 +156,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
         $this->runInSite(<<<'PHP'
         $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
         $document = $store->findLatest('config') ?: [];
-        $document['prerequisiteplugins'] = ['Styles'];
+        $document['prerequisiteplugins'] = ['StandardSiteSync'];
         $store->save('config', $document);
 
         return true;
@@ -169,7 +169,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
 
         return [
             'loaded' => $config->prerequisiteplugins,
-            'always' => $extensions->pluginIsAlwaysOn('Styles'),
+            'always' => $extensions->pluginIsAlwaysOn('StandardSiteSync'),
             'stillStored' => array_key_exists('prerequisiteplugins', (array) \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config')),
         ];
         PHP);
@@ -199,13 +199,13 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
         $stored = static fn (): array => (array) ($store->findLatest('config')['plugins'] ?? []);
         $before = $stored();
 
-        $notEnabled = $extensions->disablePlugin('Styles');
-        $enabled = $extensions->enablePlugin('Styles');
+        $notEnabled = $extensions->disablePlugin('StandardSiteSync');
+        $enabled = $extensions->enablePlugin('StandardSiteSync');
         $afterEnable = $stored();
-        $twice = $extensions->enablePlugin('Styles');
+        $twice = $extensions->enablePlugin('StandardSiteSync');
         $afterTwice = $stored();
         $missing = $extensions->enablePlugin('NoSuchPlugin');
-        $disabled = $extensions->disablePlugin('Styles');
+        $disabled = $extensions->disablePlugin('StandardSiteSync');
         $afterDisable = $stored();
 
         return compact('before', 'notEnabled', 'enabled', 'afterEnable', 'twice', 'afterTwice', 'missing', 'disabled', 'afterDisable');
@@ -213,13 +213,13 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
 
         $this->assertFalse($out['notEnabled']);
         $this->assertTrue($out['enabled']);
-        $this->assertContains('Styles', $out['afterEnable']);
+        $this->assertContains('StandardSiteSync', $out['afterEnable']);
         $this->assertTrue($out['twice']);
-        $this->assertSame(1, count(array_keys($out['afterTwice'], 'Styles', true)), 'a plugin is stored once');
+        $this->assertSame(1, count(array_keys($out['afterTwice'], 'StandardSiteSync', true)), 'a plugin is stored once');
         $this->assertFalse($out['missing']);
         $this->assertTrue($out['disabled']);
-        $this->assertNotContains('Styles', $out['afterDisable']);
-        $this->assertSame(array_values(array_diff($out['afterEnable'], ['Styles'])), array_values($out['afterDisable']));
+        $this->assertNotContains('StandardSiteSync', $out['afterDisable']);
+        $this->assertSame(array_values(array_diff($out['afterEnable'], ['StandardSiteSync'])), array_values($out['afterDisable']));
     }
 
     /** Catches: the themes page offering a theme the site does not find, the wrong theme as the current one, or a preview picture that is not there. */

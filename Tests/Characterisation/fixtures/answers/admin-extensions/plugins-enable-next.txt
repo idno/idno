@@ -126,16 +126,7 @@ A custom CSS stylesheet editor to modify the visual style of your site.
 </div>
 </div>
 <div class="idno-plugin-action">
-<form action="{site}/admin/plugins/" method="post">
-<input type="hidden" name="plugin" value="Styles">
-<input type="hidden" name="container" value="plugin-styles">
-<input type="hidden" name="plugin_action" value="install">
-<button type="submit" class="idno-btn idno-btn-sm idno-btn-enable">Enable</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
-</form>
+<span class="idno-plugin-always-on">Always on</span>
 </div>
 </div>
 </div>
@@ -175,16 +166,7 @@ Choose which content types your home page lists. Without it, the home page lists
 </div>
 </div>
 <div class="idno-plugin-action">
-<form action="{site}/admin/plugins/" method="post">
-<input type="hidden" name="plugin" value="HomepageTypes">
-<input type="hidden" name="container" value="plugin-homepagetypes">
-<input type="hidden" name="plugin_action" value="install">
-<button type="submit" class="idno-btn idno-btn-sm idno-btn-enable">Enable</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
-</form>
+<span class="idno-plugin-always-on">Always on</span>
 </div>
 </div>
 </div>
