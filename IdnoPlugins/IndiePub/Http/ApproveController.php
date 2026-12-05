@@ -36,38 +36,38 @@ final class ApproveController
     }
 
     #[Route('/{lead}indieauth/approve{slash}', name: 'approve', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
-    #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\IndieAuth\Approve', publicOnPrivateSite: true, methods: ['POST'])]
+    // An account page: the approval is the member's own consent in a browser, so a signed API request (a key, not the member) never reaches it
+    #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\IndieAuth\Approve', publicOnPrivateSite: true, accountPage: true, methods: ['POST'])]
     public function __invoke(PageContext $page): Response
     {
-        $member = $this->members->current();
-        if ($member === null) {
-            return $this->refused($page, 403, 'You must be logged in to approve IndieAuth requests.');
-        }
+        // The gate lets nobody else in
+        $member = $this->members->current() ?? throw new \LogicException('An approval is only made by a signed-in member.');
 
-        $me = $page->text('me');
-        $clientId = $page->text('client_id');
-        $redirectUri = $page->text('redirect_uri');
+        // A field that is present but is not text (`me[]=...`) is not a value of the right kind: it is refused as the checks below refuse it
+        $me = $page->input('me');
+        $clientId = $page->input('client_id');
+        $redirectUri = $page->input('redirect_uri');
+        $codeChallenge = $page->input('code_challenge');
+        $codeChallengeMethod = $page->input('code_challenge_method');
         $state = $page->text('state');
         $scope = $page->text('scope');
-        $codeChallenge = $page->text('code_challenge');
-        $codeChallengeMethod = $page->text('code_challenge_method');
 
         // The code is issued for the member's own address, whatever the form says
         $own = (string) $member->getIndieAuthURL();
-        if (!$this->clients->isAddressOfMember($me, $own, $this->addresses->displayUrl())) {
+        if ((!is_string($me) && $me !== null) || !$this->clients->isAddressOfMember($me, $own, $this->addresses->displayUrl())) {
             return $this->refused($page, 403, 'You can only approve a sign-in as yourself.');
         }
 
-        $problem = $this->clients->refusal($clientId, $redirectUri) ?? $this->codes->challengeError($codeChallenge, $codeChallengeMethod);
+        $problem = $this->clients->refusal(is_string($clientId) ? $clientId : null, is_string($redirectUri) ? $redirectUri : null) ?? $this->codes->challengeError($codeChallenge, $codeChallengeMethod);
         if ($problem !== null) {
             return $this->refused($page, 400, $problem);
         }
 
-        $code = $this->codes->issue($member, $clientId, $redirectUri, $scope, $state, $codeChallenge, $codeChallengeMethod);
+        $code = $this->codes->issue($member, (string) $clientId, (string) $redirectUri, $scope, $state, (string) $codeChallenge, (string) $codeChallengeMethod);
 
         // The address is the client's own (`Clients::refusal()` checked it against the client_id): it is not made to stay on this site, as a redirect
         // built from a request's address is (`RedirectTarget::sanitize()` would refuse every client)
-        $location = $redirectUri . (str_contains($redirectUri, '?') ? '&' : '?') . http_build_query([
+        $location = $redirectUri . (str_contains((string) $redirectUri, '?') ? '&' : '?') . http_build_query([
             'code' => $code,
             'state' => $state,
             'me' => $own,

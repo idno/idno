@@ -99,4 +99,26 @@ final class ClientsTest extends TestCase
         $this->assertFalse($clients->isAddressOfMember('https://other.example/profile/ada', $member, $site));
         $this->assertFalse($clients->isAddressOfMember('javascript:alert(1)', $member, $site));
     }
+
+    /**
+     * Catches: a client being refused for writing its scheme or host in capitals (both are case-insensitive), or an address with an `@` only in its
+     * query being refused as if it had a user part.
+     */
+    public function testCapitalsAndAnAtSignInTheQueryAreFine(): void
+    {
+        $clients = new Clients();
+        $this->assertNull($clients->refusal('HTTPS://Client.Example/', 'https://client.example/cb'));
+        $this->assertNull($clients->refusal('https://client.example/', 'https://client.example/cb?email=a@b.example'));
+    }
+
+    /**
+     * Catches: an address PHP cannot read (a port out of range) or with empty userinfo being taken for a plain client address.
+     */
+    public function testAPortOutOfRangeAndEmptyUserinfoAreRefused(): void
+    {
+        $clients = new Clients();
+        $this->assertNotNull($clients->refusal('https://client.example:99999/', 'https://client.example:99999/cb'));
+        $this->assertNotNull($clients->refusal('https://@client.example/', 'https://client.example/cb'));
+        $this->assertNotNull($clients->refusal('https://client.example/', 'https://@client.example/cb'));
+    }
 }

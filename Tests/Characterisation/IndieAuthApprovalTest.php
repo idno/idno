@@ -153,4 +153,72 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         $this->assertSame($own, urldecode($m[2]));
         $this->assertSame(1, $this->codesOf('ada'));
     }
+
+    /**
+     * Catches: a leaked API key being used to mint an app sign-in code (and, redeemed, a long-lived token) without the member approving in a browser.
+     */
+    public function testASignedRequestCannotMintASignInCode(): void
+    {
+        $key = $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getAPIkey();');
+        $this->assertIsString($key);
+        $fields = $this->request($this->profileOf('ada'));
+
+        $answer = $this->site()->request('POST', 'indieauth/approve', self::signedHeadersFor('ada', $key, '/indieauth/approve'), $fields);
+
+        $this->assertSame(403, $answer->status);
+        $this->assertStringNotContainsString('code=', $answer->body);
+        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
+    }
+
+    /**
+     * Catches: someone who is not signed in, holding a valid form token, being given a code (or an answer that suggests the approval went through).
+     */
+    public function testSomeoneNotSignedInCannotApproveEvenWithAFormToken(): void
+    {
+        $form = $this->site()->request('GET', 'session/login');
+        $cookie = self::sessionCookie($form);
+        $fields = $this->request($this->profileOf('ada'));
+
+        $answer = $this->site()->request('POST', 'indieauth/approve', ['Cookie' => $cookie], $fields + self::formToken($form->body, 'session/login'));
+
+        $this->assertSame(403, $answer->status);
+        $this->assertStringNotContainsString('code=', (string) $answer->header('Location'));
+        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
+        $this->assertSame(0, $this->codesOf('bob'), 'and none for anyone else');
+    }
+
+    /**
+     * Catches: the redirect to the app being cached, losing a query string the app registered, or letting a `state` add parameters or a fragment.
+     */
+    public function testTheRedirectToTheAppIsNotCachedKeepsItsQueryAndEncodesTheState(): void
+    {
+        $state = "a&code=evil#frag\r\nX-Injected: 1 \u{e9}\u{4e2d}";
+        $fields = ['state' => $state, 'redirect_uri' => 'http://client.example.com/callback?x=1'] + $this->request($this->profileOf('ada'));
+
+        $answer = $this->approve($fields);
+
+        $this->assertSame(302, $answer->status);
+        $location = (string) $answer->header('Location');
+        $this->assertStringStartsWith('http://client.example.com/callback?x=1&code=', $location);
+        $this->assertStringNotContainsString('#', $location);
+        $this->assertDoesNotMatchRegularExpression('/[\x00-\x20\x7f-\xff]/', $location, 'nothing but encoded text');
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $this->assertSame($state, $query['state'] ?? null, 'the state comes back whole');
+        $this->assertSame('1', $query['x'] ?? null);
+        $this->assertMatchesRegularExpression('/\bno-store\b/', (string) $answer->header('Cache-Control'));
+        $this->assertSame(1, substr_count($location, 'code='), 'one code only');
+    }
+
+    /**
+     * Catches: a field that is not text (`me[]=...`, a list for the PKCE parameters) getting past the checks that refuse the same value as text.
+     */
+    public function testAFieldThatIsNotTextIsRefusedAsTheSameValueWouldBe(): void
+    {
+        $own = $this->profileOf('ada');
+        $this->assertSame(403, $this->approve($this->request($own), ['me' => [$own]])->status, 'me');
+        $this->assertSame(400, $this->approve($this->request($own), ['client_id' => ['http://client.example.com/']])->status, 'client_id');
+        $this->assertSame(400, $this->approve($this->request($own), ['redirect_uri' => ['http://client.example.com/callback']])->status, 'redirect_uri');
+        $this->assertSame(400, $this->approve($this->request($own), ['code_challenge' => [str_repeat('a', 43)], 'code_challenge_method' => ['S256']])->status, 'code_challenge');
+        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
+    }
 }

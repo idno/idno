@@ -564,7 +564,6 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
                 $this->assertStringEndsWith('/account/indiepub/', (string) $answer->header('Location'), $redirect);
             }
             $this->assertSame($before, $this->tokensOf('bob'), 'no access token is issued for a return address that the client does not own');
-            $this->get('/account/indiepub/', 'bob');
         });
         $this->check('indiepub-revoke', function (): void {
             $labels = [$this->revokeTarget => '{new-token}', self::SEEDED_TOKEN => '{seeded-token}'];

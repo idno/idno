@@ -704,7 +704,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   user or password part or fragment, because programs can disagree about which host such an address names), and
   `redirect_uri` must have `client_id`'s scheme, host and port, a missing port counting as the scheme's own
   (`Service\Clients::refusal()`), on the approval, on the page that shows it and on the account page's form that adds an app by hand: otherwise 400 (a message on the account page), no code or token, no
-  redirect. The redirect carries the address through `http_build_query()` and not `RedirectTarget::sanitize()`, because the address was checked against the client's own and a client is not on this site. The sign-in page applies the same `isAddressOfMember()` rule to `me` and escapes both addresses in its
+  redirect. The approval is an account page (`accountPage: true`): a signed API request is refused with the 403 every account page gives, because a code redeems for a long-lived token and only the member in a browser may approve one (the consent page that shows the form issues nothing and stays open to them; the token and redeem endpoints take no session). A field that is not text (`me[]=...`, a list for `code_challenge`) is refused as the same value as text would be. The redirect carries the address through `http_build_query()` and not `RedirectTarget::sanitize()`, because the address was checked against the client's own and a client is not on this site. The sign-in page applies the same `isAddressOfMember()` rule to `me` and escapes both addresses in its
   403.
   `Tests/Characterisation/IndieAuthApprovalTest` checks this.
 - IndieAuth PKCE and scope: a client may send `code_challenge` with
