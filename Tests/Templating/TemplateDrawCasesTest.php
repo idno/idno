@@ -145,7 +145,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'admin/users/'],
         ['admin', 'admin/activitypub/'],
         ['admin', 'admin/staticpages/'],
-        ['admin', 'admin/staticpages/categories/'],
         ['admin', 'admin/webhooks/'],
         ['admin', 'account/settings/'],
         ['admin', 'account/settings/tools/'],

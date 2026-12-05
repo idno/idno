@@ -369,7 +369,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     page's template that the JSON of the edit page prints; the icons leave nothing (`NonHtmlReachTest`, which now also looks at the plugins' entity templates).
   - The bundled plugins' admin, account, menu, head and footer templates (`IdnoPlugins/{ActivityPub,Checkin,HomepageTypes,IndiePub,Media,StandardSiteSync,StaticPages,Styles,Webhooks}/templates/default/**`) are Twig files. Menu entries and head links keep their places (they are drawn through
     `admin/menu/items`, `account/menu/items`, `shell/head`, `shell/head/final` and `shell/footer`: `BuiltInLookTest::testAdminMenuItemsOfBundledPluginsAreListed`), and a menu entry is
-    `path_matches()` and `site_url()`. A lookup only one page's templates need is the page class's: `Pages\Admin` of StaticPages passes `category_counts` (the number of
+    `path_matches()` and `site_url()`. A lookup only one page's templates need is the page's: `Http\AdminController` of StaticPages passes `category_counts` (the number of
     pages in each category; the template used to count them). SECRETS are passed to the draw of the body only, on a copy (`withVars()`), never as a variable of the page, because
     the JSON output of a page prints every variable of its template: the webhooks of `Webhooks\Http\AdminController` (the path of a webhook address is its key), the Micropub access
     tokens of `IndiePub\Pages\Account` (a token is printed once, in the hidden field of its revoke form)

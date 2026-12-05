@@ -25,7 +25,6 @@ return [
     'admin /admin/plugins/' => ['messages', 'plugin', 'plugins_always_on', 'plugins_barred', 'plugins_broken', 'plugins_loaded', 'plugins_on_list', 'plugins_stored', 'plugins_visible', 'title'],
     'admin /admin/standardsitesync/' => ['#status 404'],
     'admin /admin/staticpages/' => ['categories', 'messages', 'pages', 'title'],
-    'admin /admin/staticpages/categories/' => ['#status 302'],
     'admin /admin/statistics/' => ['messages', 'report', 'statistics', 'tab', 'title'],
     'admin /admin/styles/' => ['css', 'messages', 'title'],
     'admin /admin/themes/' => ['messages', 'theme', 'themes_stored', 'themes_with_preview', 'title'],

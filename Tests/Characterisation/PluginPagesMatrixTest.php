@@ -220,7 +220,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             '/admin/staticpages/add/' => [],
             '/admin/staticpages/edit/' => [],
             '/admin/staticpages/delete/' => [],
-            '/admin/staticpages/categories/' => ['token' => ['member']],
             '/admin/staticpages/reorder/' => [],
             '/admin/staticpages/reorder/page/' => [],
             '/staticpage/homepage/set/{page}/' => ['token' => ['member']],

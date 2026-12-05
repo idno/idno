@@ -1,4 +1,4 @@
-
+<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
 <form action="{site}/view/00000000-0000-4000-8000-0000000000cc" method="post">
 <div class="row">
 <div class="col-md-8 col-md-offset-2 edit-pane">
@@ -13,9 +13,8 @@ Title</label>
 <label for="body">
 Body
 <small>(HTML)</small></label>
-<textarea name="body" id="body" class="form-control" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
-                              placeholder="Share something brilliant..."
-                              style="width: 100%; min-height: 28rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; tab-size: 4; white-space: pre; overflow: auto;">
+<textarea name="body" id="body" class="form-control staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
+                              placeholder="Share something brilliant...">
 b</textarea>
 </p>
 <div class="page-cat">
@@ -45,7 +44,7 @@ Forward URL</label>
 <small>Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content.</small>
 </p>
 </div>
-<p style="margin-bottom: 20px">
+<p class="staticpages-option">
 <strong>Show the page title as a heading?</strong><br>
 <label class="radio-inline">
 <input type="radio" name="hide_title" id="title-heading-yes" value="0" checked>
@@ -105,7 +104,7 @@ Private
 </div>
 </div>
 </div>
-<p class="button-bar " style="text-align: right">
+<p class="button-bar staticpages-buttons">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />

@@ -1,4 +1,4 @@
-status 302
+status 202
 cache-control: no-store, no-cache, must-revalidate
 content-type: text/html; charset=UTF-8
 expires: <past>
@@ -9,7 +9,6 @@ link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
 link: <https://withknown.superfeedr.com/>; rel="hub"
 link: <{site}/admin/staticpages/reorder/page/>; rel="self"
-location: {site}/
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett

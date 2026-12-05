@@ -1,4 +1,5 @@
 {{ idno_include('entity/edit/header') -}}
+<link rel="stylesheet" href="{{ static_url('IdnoPlugins/StaticPages/css/staticpages.css') }}">
 {% set page_title = object.getTitle() %}{% set forward_address = entity_value(object, 'forward_url') %}{% set hide_title_value = entity_value(object, 'hide_title') %}{% if page_title == 'Untitled' %}{% set page_title = '' %}{% endif %}
     <form action="{{ object.getURL() }}" method="post">
 
@@ -25,9 +26,8 @@
                 <p>
                     <label for="body">
                         {{ t('Body') }} <small>({{ t('HTML') }})</small></label>
-                    <textarea name="body" id="body" class="form-control" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
-                              placeholder="{{ t('Share something brilliant...') }}"
-                              style="width: 100%; min-height: 28rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; tab-size: 4; white-space: pre; overflow: auto;">
+                    <textarea name="body" id="body" class="form-control staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
+                              placeholder="{{ t('Share something brilliant...') }}">
 {{ entity_value(object, 'body') ?? '' }}</textarea>
                 </p>
 
@@ -66,7 +66,7 @@
                             <small>{{ t('Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content.') }}</small>
                         </p>
                     </div>
-                    <p style="margin-bottom: 20px">
+                    <p class="staticpages-option">
                         <strong>{{ t('Show the page title as a heading?') }}</strong><br>
                         <label class="radio-inline">
                             <input type="radio" name="hide_title" id="title-heading-yes" value="0" {% if not hide_title_value %}checked{% endif %}>
@@ -84,7 +84,7 @@
                 {{ idno_include('content/extra') }}
                 {{ idno_include('content/access') }}
 
-                <p class="button-bar " style="text-align: right">
+                <p class="button-bar staticpages-buttons">
                     {{ form_token('/staticpages/edit') }}
                     <a href="{{ entity_value(object, '_id') ? object.getDisplayURL() : site_url() }}" class="btn btn-cancel">{{ t('Cancel') }}</a>
                     <input type="submit" class="btn btn-primary" value="{{ t('Publish') }}"/>

@@ -61,6 +61,14 @@ text between tags stays). `Http/StylesheetController` (`/styles/site/`, `publicO
 SHA-256 of the CSS) that a request's `If-None-Match` is answered with a 304. The page asks to be kept for five minutes through `PageContext::setCaching()`: `Cache-Control: public, max-age=300`, `Pragma: public` and an
 `Expires` five minutes ahead (the last two replace the session's `no-cache` lines, which would otherwise be sent beside them). The head template links `styles/site/?v=<version>`, the same version worked out from the stored CSS each time the link is drawn (the Twig function `stylesheet_version()` of `Service/StylesheetTwigExtension`; nothing about it is stored), so a changed stylesheet is a new address and no page keeps showing the old one.
 
+The StaticPages administration (`/admin/staticpages/` and its category, reorder and home page addresses) is `IdnoPlugins/StaticPages/Http/AdminController`, one action to an address, with `#[IsGranted('ROLE_ADMIN')]` on the class, so a visitor or
+member is refused on every address, a GET of a form address included. Adding, renaming and deleting a category and choosing or clearing the home page post and redirect back to the page (a GET of them redirects and changes
+nothing); the two reorder addresses (drag and drop) answer POST only, with a status and no body: 202 done, 400 for a category or position that is not there, 404 for a page that is not there, whether or not the request is a script. The rules are in
+`Service/Categories` (a blank name or a name with a line break is refused, so is a rename to a name that is taken; renaming moves the category's pages, deleting keeps them under "No Category"), `Service/PageOrder` (the priorities a dragged page and its
+neighbours are given), `Service/Homepage` and `Service/StoredPages`; `Main` keeps `getCategories()`, `getPagesByCategory()`, `setAsHomepage()`, `clearHomepage()` and `getCurrentHomepageId()` for the pages that are still legacy and for
+`HomepageReplacement`, and builds the services over the `SiteSettings` service. The administration's styles are `css/staticpages.css`, which the admin and edit templates link with `static_url()` (plugin files are served from the plugin's own folder, as Checkin's scripts are); no template of the plugin sets a `style`
+attribute. The edit, delete and view pages are still legacy pages.
+
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it
 sends no header and reads neither the request, the session nor the current user. Work that needs them goes in a closure or a listener,

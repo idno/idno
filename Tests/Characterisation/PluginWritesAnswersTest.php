@@ -518,7 +518,6 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
             $this->assertRecordedAnswer('plugin-writes', 'pages-view-delete-stored', $this->storedPages());
         });
         $this->check('staticpages-signed-administrator', function (): void {
-            $this->signedAsAda('POST', '/admin/staticpages/categories/', 'staticpages-signed-categories');
             $this->signedAsAda('POST', '/staticpage/homepage/set/' . self::FIRST_PAGE . '/', 'staticpages-signed-homepage-set');
             $this->signedAsAda('POST', '/staticpage/delete/' . self::FIRST_PAGE . '/', 'staticpages-signed-delete');
             $this->signedAsAda('POST', '/staticpage/edit/', 'staticpages-signed-save');

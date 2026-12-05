@@ -278,7 +278,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     public function testTheStaticPagesCategoryPagesAreForAnAdministrator(): void
     {
         $this->seedPermalinkContent();
-        foreach (['add' => ['category' => 'Mine'], 'edit' => ['category' => 'Mine', 'new_category' => 'Yours'], 'delete' => ['category' => 'Mine'], 'categories' => ['categories' => "A\nB"]] as $page => $fields) {
+        foreach (['add' => ['category' => 'Mine'], 'edit' => ['category' => 'Mine', 'new_category' => 'Yours'], 'delete' => ['category' => 'Mine']] as $page => $fields) {
             foreach ($this->nonOwners() as $kind => $who) {
                 $token = $who['token'];
                 unset($who['token']);
@@ -304,8 +304,10 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     {
         $this->seedPermalinkContent();
         $token = $this->tokenOf('admin');
-        $saved = $this->site()->request('POST', '/admin/staticpages/categories/', $this->asViewer('admin'), ['categories' => "A\nB", '__bTk' => $token]);
-        $this->assertSame(302, $saved->status);
+        foreach (['A', 'B'] as $category) {
+            $saved = $this->site()->request('POST', '/admin/staticpages/add/', $this->asViewer('admin'), ['category' => $category, '__bTk' => $token]);
+            $this->assertSame(302, $saved->status);
+        }
         $this->assertSame(['A', 'B'], $this->staticPagesCategories());
 
         $answer = $this->site()->request('POST', '/admin/staticpages/reorder/', $this->asViewer('admin', ['X-Requested-With' => 'XMLHttpRequest']), ['category' => 'B', 'position' => '0']);
