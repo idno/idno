@@ -195,4 +195,41 @@ final class CategoriesTest extends TestCase
         $this->assertSame(['Docs', 'About'], (new Categories($this->settings("Docs\r\n\n  About \n"), $this->pages()))->all());
         $this->assertSame([], (new Categories($this->settings(''), $this->pages()))->all());
     }
+
+    /**
+     * Catches: a category renamed by an older version (stored with spaces around it) disappearing from the administration with its pages: the name is
+     * read without the spaces, a page filed under the padded name is in that category, and renaming or deleting moves the pages by the name they are
+     * listed under.
+     */
+    public function testACategoryStoredWithSpacesKeepsItsPages(): void
+    {
+        $settings = $this->settings("Docs\n Foo \nAbout");
+        $pages = $this->pages();
+        $categories = new Categories($settings, $pages);
+
+        $this->assertSame(['Docs', 'Foo', 'About'], $categories->all());
+        $this->assertTrue(Categories::isIn(' Foo ', 'Foo'));
+        $this->assertTrue(Categories::isIn('Foo', 'Foo'));
+        $this->assertFalse(Categories::isIn('Foo bar', 'Foo'));
+        $this->assertFalse(Categories::isIn(null, 'Foo'));
+
+        $this->assertTrue($categories->rename('Foo', 'Bar'));
+        $this->assertSame([['Foo', 'Bar']], $pages->moves);
+        $this->assertSame(['Docs', 'Bar', 'About'], self::stored($settings));
+    }
+
+    /**
+     * Catches: two stored categories that are the same once their spaces are gone being listed twice (or one of them and its pages being lost).
+     */
+    public function testCategoriesThatAreTheSameOnceTrimmedAreListedOnce(): void
+    {
+        $settings = $this->settings("Docs\n Docs \nAbout");
+        $pages = $this->pages();
+        $categories = new Categories($settings, $pages);
+
+        $this->assertSame(['Docs', 'About'], $categories->all());
+        $this->assertTrue($categories->remove('Docs'));
+        $this->assertSame([['Docs', 'No Category']], $pages->moves);
+        $this->assertSame(['About'], self::stored($settings));
+    }
 }

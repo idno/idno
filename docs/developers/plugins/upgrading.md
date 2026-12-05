@@ -334,11 +334,13 @@ The bundled StaticPages plugin works this way: `IdnoPlugins\StaticPages\Pages\Ho
 
 ## Reordering static pages needs the form token
 
-`/admin/staticpages/reorder/` and `/admin/staticpages/reorder/page` now check the session's form token (`__bTk`) like every other page. A script of yours that posts to them must send the token; read it from a `form_token()` field on the page, and send `X-Requested-With: XMLHttpRequest` if you want a status code back rather than a redirect.
+`/admin/staticpages/reorder/` and `/admin/staticpages/reorder/page` now check the session's form token (`__bTk`) like every other page. A script of yours that posts to them must send the token; read it from a `form_token()` field on the page. They answer a status and no body (202 done, 400 for a category or position that is not there, 404 for a page that is not there), whether or not the request is a script.
 
 ## The static pages' administration addresses
 
-The static pages' administration is a controller. The unused `/admin/staticpages/categories/` address, which saved a whole list of categories at once, is gone; add, rename and delete a category one at a time at `/admin/staticpages/add/`, `edit/` and `delete/`. A POST to `/admin/staticpages/` does nothing now and gets the site's 404 page. A visitor or member who opens a category or home page address with GET is refused instead of being redirected, and a reorder request that is not a script answers its status instead of redirecting. The administration page's styles moved into `IdnoPlugins/StaticPages/css/staticpages.css`; a theme that styled the old inline attributes now styles the `staticpages-` classes.
+The static pages' administration is a controller. The unused `/admin/staticpages/categories/` address, which saved a whole list of categories at once, is gone; add, rename and delete a category one at a time at `/admin/staticpages/add/`, `edit/` and `delete/`. A POST to `/admin/staticpages/` does nothing now and gets the site's 404 page. A visitor or member who opens a home page address (`/staticpage/homepage/set/<id>/`, `clear/<id>/`) with GET is refused instead of being redirected, and a reorder request that is not a script answers its status instead of redirecting.
+
+The plugin's `Main` no longer has `addCategory()`, `editCategory()`, `deleteCategory()`, `saveCategories()`, `getPagesAndCategories()` or the public `$cats_and_pages` property. A plugin that called them uses `IdnoPlugins\StaticPages\Service\Categories` (`add()`, `rename()`, `remove()`, `move()`, `all()`), built over the `SiteSettings` service; `getCategories()` and `getPagesByCategory()` remain. The administration page's styles moved into `IdnoPlugins/StaticPages/css/staticpages.css`; a theme that styled the old inline attributes now styles the `staticpages-` classes.
 
 ## The static pages' edit, delete and view pages
 

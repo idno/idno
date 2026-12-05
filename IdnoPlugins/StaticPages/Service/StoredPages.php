@@ -31,11 +31,12 @@ final class StoredPages implements CategoryPages
      */
     public function inCategory(string $category): array
     {
-        $pages = StaticPage::get(['category' => $category], [], PHP_INT_MAX);
+        // Every page is read and its category compared without the spaces around it: a page filed under a padded name (an older rename) is in the category
+        $pages = StaticPage::get([], [], PHP_INT_MAX);
         if (!is_array($pages)) {
             return [];
         }
-        $pages = array_values(array_filter($pages, static fn (mixed $page): bool => $page instanceof StaticPage));
+        $pages = array_values(array_filter($pages, static fn (mixed $page): bool => $page instanceof StaticPage && Categories::isIn($page->category, $category)));
         usort($pages, static fn (StaticPage $left, StaticPage $right): int => $right->getPriority() - $left->getPriority());
 
         return $pages;

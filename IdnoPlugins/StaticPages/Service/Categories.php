@@ -29,7 +29,16 @@ final class Categories
         $stored = $this->settings->get('staticPages');
         $text = is_array($stored) && is_string($stored['categories'] ?? null) ? $stored['categories'] : '';
 
-        return array_values(array_filter(array_map('trim', explode("\n", str_replace("\r", '', $text))), static fn (string $name): bool => $name !== ''));
+        return array_values(array_unique(array_filter(array_map('trim', explode("\n", str_replace("\r", '', $text))), static fn (string $name): bool => $name !== '')));
+    }
+
+    /**
+     * Whether a page filed under `$stored` is in the category `$category`: names are compared without the spaces around them, as the list is read
+     * (a category an older version renamed was stored with them).
+     */
+    public static function isIn(mixed $stored, string $category): bool
+    {
+        return is_string($stored) && trim($stored) === $category;
     }
 
     /**
@@ -105,24 +114,6 @@ final class Categories
         array_splice($names, $position, 0, [$name]);
 
         return $this->store($names);
-    }
-
-    /**
-     * Replaces the list with these names (what an import or an older save gave, in one text or a list).
-     *
-     * @param list<string> $names
-     */
-    public function replace(array $names): bool
-    {
-        $clean = [];
-        foreach ($names as $name) {
-            $name = trim($name);
-            if (self::isName($name) && !in_array($name, $clean, true)) {
-                $clean[] = $name;
-            }
-        }
-
-        return $this->store($clean);
     }
 
     private static function isName(string $name): bool
