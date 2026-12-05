@@ -697,8 +697,12 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   check (`GET /indieauth/token`) report that address, not a value stored with a code or token, so a code or token
   made earlier cannot name another member either. A posted `me` that is not empty, the member's address or the
   site's address (`Auth::isAddressOfMember()`) is refused with a 403 and no code. `client_id` and `redirect_uri`
-  are both required, must be absolute http or https addresses, and must share a host (`Auth::clientError()`), on
-  the approval page and on the page that shows it: otherwise 400, no code, no redirect.
+  are both required, must be plain absolute http or https addresses (no backslash, whitespace, control character,
+  user or password part or fragment, because programs can disagree about which host such an address names), and
+  `redirect_uri` must have `client_id`'s scheme, host and port, a missing port counting as the scheme's own
+  (`Auth::clientError()`), on the approval page and on the page that shows it: otherwise 400, no code, no
+  redirect. The sign-in page applies the same `isAddressOfMember()` rule to `me` and escapes both addresses in its
+  403.
   `Tests/Characterisation/IndieAuthApprovalTest` checks this.
 - IndieAuth PKCE and scope: a client may send `code_challenge` with
   `code_challenge_method=S256` (`Auth::challengeError()` refuses `plain` and malformed

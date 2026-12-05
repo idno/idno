@@ -199,7 +199,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
     }
 
     /**
-     * The addresses: each by its label, the path with placeholders for what the seeding made (`{page}` and `{slug}` the static page, `{host}` the host of the site (an address of Bob's for IndieAuth), `{stamp}` the signature of the quote stamp). `body` is what a POST sends, `token` the sessions a POST
+     * The addresses: each by its label, the path with placeholders for what the seeding made (`{page}` and `{slug}` the static page, `{site}` the site's own address, encoded (what an IndieAuth client sends when it was given the site's name), `{stamp}` the signature of the quote stamp). `body` is what a POST sends, `token` the sessions a POST
      * with the form token is asked as (only where it changes nothing), `bearer` whether Bob's access token is a caller, `skip` the cells (`<caller>
      * <form>`) that are not asked because they would change the shared site (an administrator's signed POST needs no form token): the writes are held
      * by PluginWritesAnswersTest.
@@ -241,7 +241,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             '/account/indiepub/revoke/' => [],
             '/indieauth/approve/' => [],
             '/indieauth/auth/' => [],
-            '/indieauth/auth/?me=http%3A%2F%2F{host}%2F&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=xyz&response_type=code' => [],
+            '/indieauth/auth/?me={site}&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=xyz&response_type=code' => [],
             '/indieauth/token/' => ['bearer' => true],
             '/micropub/endpoint/' => ['bearer' => true],
             '/micropub/endpoint/?q=config' => ['bearer' => true],
@@ -273,15 +273,15 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
     }
 
     /** The address a cell asks: the label with the placeholders filled in. */
-    private function realPath(string $label): string
+    private function realPath(string $label, ?string $site = null): string
     {
         $seeded = self::$seeded[static::class];
-        $site = $this->baseUrl();
+        $site ??= $this->baseUrl();
 
         return strtr($label, [
             '{page}' => self::STATIC_PAGE,
             '{slug}' => $seeded['slug'],
-            '{host}' => (string) parse_url($site, PHP_URL_HOST),
+            '{site}' => rawurlencode($site),
             '{stamp}' => $seeded['stampSignature'],
             '{target}' => rawurlencode(self::NOTE_UUID),
             '{object}' => rawurlencode(self::STAMP_OBJECT),
@@ -379,7 +379,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         $private = $cell['site'] === 'private';
         $client = $private ? new HttpSiteClient($this->privateUrl) : $this->site();
         $base = $private ? $this->privateUrl : $this->baseUrl();
-        $path = $this->realPath($label);
+        $path = $this->realPath($label, $base);
         $handle = str_starts_with($caller, 'admin') ? 'ada' : 'bob';
         $spec = $this->addresses()[$label];
         $headers = [];

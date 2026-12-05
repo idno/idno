@@ -113,4 +113,44 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         }
         $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
     }
+
+    public function testApprovalRefusesAReturnAddressThatIsNotTheClientsOwnPlainAddress(): void
+    {
+        // A code sent to a host a browser may read differently from PHP (a user part, a backslash), or to another scheme or port than the client's
+        foreach ([
+            'http://someone@client.example.com/callback',
+            'http://client.example.com/\\callback',
+            'https://client.example.com/callback',
+            'http://client.example.com:8080/callback',
+            'http://client.example.com/callback#fragment',
+        ] as $address) {
+            $answer = $this->approve($this->request($this->profileOf('ada')), ['redirect_uri' => $address]);
+
+            $this->assertSame(400, $answer->status, $address);
+            $this->assertStringNotContainsString('code=', (string) $answer->header('Location'));
+        }
+        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
+    }
+
+    public function testTheSignInPageDoesNotEchoMarkupFromTheRefusedAddress(): void
+    {
+        $fields = $this->request('http://elsewhere.example/"><b>markup</b>');
+
+        $answer = $this->site()->request('GET', 'indieauth/auth?' . http_build_query($fields), ['Cookie' => $this->cookie]);
+
+        $this->assertSame(403, $answer->status);
+        $this->assertStringNotContainsString('<b>', $answer->body);
+    }
+
+    public function testTheSitesAddressPostedAsMeYieldsACodeForTheMembersOwnAddress(): void
+    {
+        $own = $this->profileOf('ada');
+
+        $answer = $this->approve($this->request($this->baseUrl()));
+
+        $this->assertSame(302, $answer->status);
+        $this->assertSame(1, preg_match('#[?&]code=([0-9a-f]+)&state=[^&]*&me=(\S+)$#', (string) $answer->header('Location'), $m), (string) $answer->header('Location'));
+        $this->assertSame($own, urldecode($m[2]));
+        $this->assertSame(1, $this->codesOf('ada'));
+    }
 }
