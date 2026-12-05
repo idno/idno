@@ -213,7 +213,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         return [
             '/like/callback/' => [],
             '/like/callback/?url=https%3A%2F%2Fmatrix.example%2Fa-page' => [],
-            '/admin/homepage/' => [],
+            '/admin/homepage/' => ['token' => ['member']],
             '/admin/webhooks/' => ['body' => ['webhooks' => [self::WEBHOOK], 'titles' => ['hooks.example']]],
             '/admin/styles/' => ['body' => ['css' => self::STYLES]],
             '/styles/site/' => [],

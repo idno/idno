@@ -87,6 +87,6 @@ final class LegacyFallbackListener
      */
     public static function sanitise(string $detail): string
     {
-        return substr((string) preg_replace('/[\x00-\x1F\x7F]/', '?', $detail), 0, self::MAX_DETAIL_LENGTH);
+        return \Idno\Http\Page\LogText::clean($detail, self::MAX_DETAIL_LENGTH);
     }
 }

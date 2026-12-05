@@ -2,6 +2,8 @@
 
 namespace IdnoPlugins\Like {
 
+    use IdnoPlugins\Like\Service\PageTitles;
+
     #[\Idno\Storage\Attribute\AsEntity('like')]
     class Like extends \Idno\Common\Entity
     {
@@ -57,7 +59,7 @@ namespace IdnoPlugins\Like {
         function getTitleFromURL($Url)
         {
             $str = \Idno\Core\Webservice::safeFileGetContents($Url);
-            return is_string($str) ? \IdnoPlugins\Like\Service\PageTitles::fromHtml($str) : '';
+            return is_string($str) ? PageTitles::fromHtml($str) : '';
         }
 
         /**

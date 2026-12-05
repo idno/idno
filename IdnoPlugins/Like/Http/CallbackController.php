@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\Like\Http;
 
+use Idno\Http\Page\LogText;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SitePage;
@@ -43,9 +44,9 @@ final class CallbackController
             return new Response('', $page->status());
         }
 
-        $this->logger->debug('Attempting to pull title from ' . self::forLog($url));
+        $this->logger->debug('Attempting to pull title from ' . LogText::clean($url));
         $title = $this->titles->titleOf($url);
-        $this->logger->debug('Title has been pulled: ' . self::forLog($title));
+        $this->logger->debug('Title has been pulled: ' . LogText::clean($title));
 
         if (strlen($title) > self::MAX_TITLE_BYTES) {
             $title = '';    // Don't return overlong titles
@@ -56,11 +57,5 @@ final class CallbackController
             'body' => '',
             'value' => trim($title),
         ]);
-    }
-
-    /** A value from a request or from another site, for a log line: control characters replaced and at most 200 bytes. */
-    private static function forLog(string $value): string
-    {
-        return substr((string) preg_replace('/[\x00-\x1F\x7F]/', '?', $value), 0, 200);
     }
 }

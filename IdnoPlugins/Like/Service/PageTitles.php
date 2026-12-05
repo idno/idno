@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\Like\Service;
 
+use Idno\Core\UrlValidator;
 use Idno\Http\Client\BoundedBody;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -24,11 +25,11 @@ final class PageTitles
     }
 
     /**
-     * The title of the page at an address; empty when the address is not an http or https one, the page cannot be fetched or it has no title.
+     * The title of the page at an address; empty when the address is not an http or https one, the page cannot be fetched, it answers with an error or it has no title.
      */
     public function titleOf(string $url): string
     {
-        $url = \Idno\Core\UrlValidator::httpUrl($url);
+        $url = UrlValidator::httpUrl($url);
         if ($url === '') {
             return '';
         }
@@ -38,7 +39,11 @@ final class PageTitles
                 'max_duration' => self::TIMEOUT_SECONDS * 2,
                 'headers' => ['Accept' => 'text/html, application/xhtml+xml'],
             ]);
-            $response->getStatusCode();
+            if ($response->getStatusCode() >= 400) {
+                $response->cancel();
+
+                return '';
+            }
 
             return self::fromHtml(BoundedBody::read($this->remoteClient, $response, self::MAX_BYTES));
         } catch (\Throwable) {

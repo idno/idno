@@ -63,23 +63,13 @@ final class AdminController
     {
         $kept = HomepageChoice::kept($page->input(self::SETTING), ContentType::getRegisteredCategorySlugs());
         if (!$this->settings->isOverridden(self::SETTING)) {
-            // No choice on a site that has none stored writes nothing; any other save stores the list (an empty one clears the choice)
-            if ($kept !== [] || self::isChoice($this->settings->get(self::SETTING))) {
-                $this->settings->set(self::SETTING, $kept);
-                $this->settings->save();
-            }
-            $stored = $this->settings->get(self::SETTING);
-            if ($kept === [] ? !self::isChoice($stored) : $stored === $kept) {
+            $this->settings->set(self::SETTING, $kept);
+            $this->settings->save();
+            if ($this->settings->get(self::SETTING) === $kept) {
                 $this->messages->add($this->translation->translate('The default homepage content types were saved.'));
             }
         }
 
         return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/homepage/');
-    }
-
-    /** Whether a stored value is a choice: a list that names something. */
-    private static function isChoice(mixed $stored): bool
-    {
-        return is_array($stored) && $stored !== [];
     }
 }

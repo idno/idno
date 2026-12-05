@@ -334,7 +334,7 @@ The bundled StaticPages plugin works this way: `IdnoPlugins\StaticPages\Pages\Ho
 
 ## Reordering static pages needs the form token
 
-`/admin/staticpages/reorder/` and `/admin/staticpages/reorder/page` now check the session's form token (`__bTk`) like every other page, and a POST to `/like/callback/` needs the token too (a POST with one is answered 501, as the page has no POST handler; a POST without one is sent back with the invalid-token message). Its GET, which looks up a page title, is unchanged. A script of yours that posts to them must send the token; read it from a `form_token()` field on the page, and send `X-Requested-With: XMLHttpRequest` if you want a status code back rather than a redirect.
+`/admin/staticpages/reorder/` and `/admin/staticpages/reorder/page` now check the session's form token (`__bTk`) like every other page. A script of yours that posts to them must send the token; read it from a `form_token()` field on the page, and send `X-Requested-With: XMLHttpRequest` if you want a status code back rather than a redirect.
 
 ## Whether a request is secure
 

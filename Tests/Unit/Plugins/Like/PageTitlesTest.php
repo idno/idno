@@ -53,4 +53,15 @@ final class PageTitlesTest extends TestCase
         $none = new MockHttpClient(new MockResponse('<html><body>no title</body></html>'));
         $this->assertSame('', (new PageTitles($none))->titleOf('https://example.com/'));
     }
+
+    /**
+     * The title of an error page is not offered. Catches: a bookmark being pre-filled with "404 Not Found" because the address a member typed
+     * answered with an error page.
+     */
+    public function testTheTitleOfAnErrorPageIsIgnored(): void
+    {
+        $client = new MockHttpClient(new MockResponse('<title>404 Not Found</title>', ['http_code' => 404]));
+
+        $this->assertSame('', (new PageTitles($client))->titleOf('https://example.com/missing'));
+    }
 }

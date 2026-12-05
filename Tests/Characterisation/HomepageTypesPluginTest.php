@@ -108,13 +108,10 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
 
     /**
      * A save that names no content type, or posts something that is not a list, stores an empty list, which the home page reads as "every type": the
-     * setting is always a list; on a site that never chose, nothing is written. Catches: the setting being stored as `false`, a value of another kind
-     * than the list the form and the home page read, or a setting row appearing from a save that chose nothing.
+     * setting is always a list. Catches: the setting being stored as `false`, a value of another kind than the list the form and the home page read.
      */
     public function testNoChoiceIsStoredAsAnEmptyList(): void
     {
-        $this->post('/admin/homepage/', ['default_feed_content' => 'photos']);
-        $this->assertArrayNotHasKey('default_feed_content', $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest("config");'), 'a site that never chose stores nothing');
         foreach ([['default_feed_content' => ['statusupdates']], ['default_feed_content' => 'photos'], ['default_feed_content' => ['photos']], ['default_feed_content' => ['no-such-type']]] as $fields) {
             $this->post('/admin/homepage/', $fields);
             $document = $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest("config");');
