@@ -49,7 +49,7 @@ use Symfony\Component\Routing\RouterInterface;
  *    router's, as a GET of it is: what the legacy route table serves there (3.), never the plugin's page.
  * 3. A page the legacy route table serves. `PageHandler::routedFor()` (the legacy router's own lookup) says the class and the arguments. A class that names a
  *    routed action in its own `ACTION` (`#[RoutedByLegacyTable]`) is that action's page, a target when its receiver takes the route. Any other class that is a
- *    `Page` which declares a `webmentionContent()` of its own is a LEGACY target (a plugin's page, a subclass of a shell, StaticPages' `Pages\View`, a page
+ *    `Page` which declares a `webmentionContent()` of its own is a LEGACY target (a plugin's page that is still a class, a subclass of a shell, a page
  *    of core that is still a class): it receives as the legacy endpoint made it receive (the class built, its `arguments` set, marked a permalink,
  *    `webmentionContent()` called), and nothing is built before it is asked to. A page that does not (the base `Page` answers false), and a placeholder, is no target.
  * 4. Otherwise nothing.

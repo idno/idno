@@ -86,7 +86,7 @@ final class PageController
 
     /**
      * What a POST of a page's delete address does: only who may edit the page deletes it (`PostDeletion`: a page that is not there is answered as
-     * one the member may not read is, sent home, and a signed request is told it is not there), the administrator is told, and goes back to where they came from unless that was the page itself.
+     * one the member may not read is, sent home), the administrator is told, and goes back to where they came from unless that was the page itself.
      */
     #[Route('/{lead}staticpage/delete/{id}{slash}', name: 'delete', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[Route('/{lead}staticpages/delete/{id}{slash}', name: 'delete_plural', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
@@ -94,9 +94,6 @@ final class PageController
     public function delete(PageContext $page, string $id): Response
     {
         $stored = $this->pages->find($id);
-        if ($stored === null && $this->permalinks->isLoggedIn() && $this->renderer->isApiRequest()) {
-            return $this->renderer->gone($page);
-        }
         $refusal = $this->deletion->refusal($page, $stored);
         if ($refusal !== null) {
             return $refusal;
@@ -161,8 +158,8 @@ final class PageController
         }
         $stored = $this->readable($slug);
         if ($stored === null) {
-            // a person is sent home; a signed request cannot be sent anywhere, and is told the page is not there
-            return $this->renderer->isApiRequest() ? $this->renderer->gone($page) : $this->renderer->redirect($page);
+            // answered as core answers a post that is not there or that may not be read: sent home (a signed request is given the forward as JSON)
+            return $this->renderer->redirect($page);
         }
         if (!$this->permalinks->canEdit($stored)) {
             return $this->renderer->denied($page);
