@@ -27,7 +27,7 @@ return [
     'admin /admin/staticpages/' => ['categories', 'messages', 'pages', 'title'],
     'admin /admin/staticpages/categories/' => ['#status 302'],
     'admin /admin/statistics/' => ['messages', 'report', 'statistics', 'tab', 'title'],
-    'admin /admin/styles/' => ['#status 404'],
+    'admin /admin/styles/' => ['css', 'messages', 'title'],
     'admin /admin/themes/' => ['messages', 'theme', 'themes_stored', 'themes_with_preview', 'title'],
     'admin /admin/users/' => ['count', 'formFields', 'invitation_batch', 'invitation_days', 'invitations', 'items', 'items_per_page', 'mail_configured', 'messages', 'reserved_handles', 'reserved_offset', 'reserved_per_page', 'reserved_total', 'title'],
     'admin /admin/webhooks/' => ['messages', 'title'],

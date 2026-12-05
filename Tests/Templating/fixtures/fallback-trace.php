@@ -176,10 +176,12 @@ return [
             ['forms/output/richtext', 'templates/classic/forms/output/richtext.tpl.php'],
             ['forms/output/timezones', 'templates/classic/forms/output/timezones.tpl.php'],
             ['forms/token', 'templates/classic/forms/token.tpl.php'],
+            ['homepagetypes/admin/menu', 'IdnoPlugins/HomepageTypes/templates/classic/homepagetypes/admin/menu.tpl.php'],
             ['pages/home', 'templates/classic/pages/home.tpl.php'],
             ['pages/home/blurb', 'templates/classic/pages/home/blurb.tpl.php'],
             ['shell/pagination', 'templates/classic/shell/pagination.tpl.php'],
             ['staticpages/admin/menu', 'IdnoPlugins/StaticPages/templates/classic/staticpages/admin/menu.tpl.php'],
+            ['styles/admin/menu', 'IdnoPlugins/Styles/templates/classic/styles/admin/menu.tpl.php'],
             ['webhooks/admin/menu', 'IdnoPlugins/Webhooks/templates/classic/webhooks/admin/menu.tpl.php'],
         ],
         'rss' => [
