@@ -163,7 +163,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
 
-        $bytes = \IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::fetchMedia('https://media.example/a.jpg');
+        $bytes = \IdnoPlugins\IndiePub\Service\Micropub::fetchMedia('https://media.example/a.jpg');
 
         $this->assertSame('IMAGEBYTES', $bytes);
         $this->assertSame(['GET https://media.example/a.jpg'], $this->remoteSeen);
@@ -174,7 +174,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('nope', ['http_code' => 404]));
 
-        $this->assertFalse(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::fetchMedia('https://media.example/missing.jpg'));
+        $this->assertFalse(\IdnoPlugins\IndiePub\Service\Micropub::fetchMedia('https://media.example/missing.jpg'));
         $this->assertOnlyTheRemoteClientWasUsed();
     }
 
@@ -206,14 +206,22 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
      */
     private function uploadFromUrl(string $url): mixed
     {
-        $endpoint = (new \ReflectionClass(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::class))->newInstanceWithoutConstructor();
+        $page = $this->micropubPage();
         try {
-            return (new \ReflectionMethod($endpoint, 'uploadFromUrl'))->invoke($endpoint, 'photo', [$url]);
+            return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', [$url]);
         } finally {
-            foreach ($endpoint->uploads('photo') as $upload) {
+            foreach ($page->files('photo') as $upload) {
                 @unlink($upload->path);
             }
         }
+    }
+
+    private function micropubPage(): \Idno\Http\Page\PageContext
+    {
+        return new \Idno\Http\Page\PageContext(
+            \Symfony\Component\HttpFoundation\Request::create('/micropub/endpoint', 'POST'),
+            new \Idno\Http\Page\SitePage('IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', methods: ['POST'])
+        );
     }
 
     public function testAFailedMicropubDownloadLeavesNoTemporaryFile(): void
@@ -234,19 +242,73 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
 
-        $endpoint = (new \ReflectionClass(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::class))->newInstanceWithoutConstructor();
+        $page = $this->micropubPage();
         try {
-            $this->assertNotFalse((new \ReflectionMethod($endpoint, 'uploadFromUrl'))->invoke($endpoint, 'photo', ['http://93.184.216.34/a.jpg']));
-            $uploads = $endpoint->uploads('photo');
+            $this->assertTrue(\Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg']));
+            $uploads = $page->files('photo');
             $this->assertCount(1, $uploads);
             $this->assertTrue($uploads[0]->received());
             $this->assertSame('IMAGEBYTES', file_get_contents($uploads[0]->path));
             $this->assertSame('a.jpg', $uploads[0]->name);
             $this->assertOnlyTheRemoteClientWasUsed();
         } finally {
-            foreach ($endpoint->uploads('photo') as $upload) {
+            foreach ($page->files('photo') as $upload) {
                 @unlink($upload->path);
             }
         }
+    }
+
+    // Photos fetched from addresses are copied into the site's file store when the post is saved: the temporary copies, those of a post that was saved and
+    // those of one that failed after the fetch, must not pile up in the temporary directory (a member's token could fill the disk)
+    public function testTheTemporaryFilesOfFetchedMediaAreRemovedOnceTheResponseIsSent(): void
+    {
+        $before = $this->mediaTempFiles();
+        $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
+
+        $page = $this->micropubPage();
+        $this->assertTrue(\Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg', 'http://93.184.216.34/b.jpg']));
+        $paths = array_map(static fn($upload) => $upload->path, $page->files('photo'));
+        $this->assertCount(2, $paths);
+        $this->assertSame(2, count(array_filter($paths, 'file_exists')), 'the files exist while the post is made');
+
+        foreach ($page->afterResponseWork() as $work) {
+            $work();
+        }
+
+        $this->assertSame([], array_filter($paths, 'file_exists'));
+        $this->assertSame($before, $this->mediaTempFiles());
+    }
+
+    /**
+     * @return \IdnoPlugins\IndiePub\Service\MicropubError|null the error of a Micropub create of a post whose photos are given by $count addresses (none of which can be fetched)
+     */
+    private function createWithPhotoAddresses(int $count): ?\IdnoPlugins\IndiePub\Service\MicropubError
+    {
+        $addresses = [];
+        for ($i = 0; $i < $count; $i++) {
+            $addresses[] = 'http://93.184.216.34/' . $i . '.jpg';
+        }
+        $request = \Symfony\Component\HttpFoundation\Request::create('/micropub/endpoint', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['type' => ['h-entry'], 'properties' => ['content' => ['x'], 'photo' => $addresses]]));
+        $page = new \Idno\Http\Page\PageContext($request, new \Idno\Http\Page\SitePage('IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', methods: ['POST']));
+        try {
+            \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->create($page, \IdnoPlugins\IndiePub\Service\MicropubRequest::from($page));
+        } catch (\IdnoPlugins\IndiePub\Service\MicropubError $error) {
+            return $error;
+        }
+
+        return null;
+    }
+
+    // A token must not be able to make the site fetch an unbounded list of addresses: eleven are refused before the first is fetched, ten are fetched
+    public function testMoreThanTenAddressesOfFilesAreRefusedBeforeAnyIsFetched(): void
+    {
+        $this->useClients(fn() => new MockResponse('nope', ['http_code' => 404]));
+
+        $error = $this->createWithPhotoAddresses(11);
+        $this->assertSame(400, $error?->status);
+        $this->assertSame([], $this->remoteSeen, 'nothing was fetched');
+
+        $this->createWithPhotoAddresses(10);
+        $this->assertCount(10, $this->remoteSeen, 'ten are fetched');
     }
 }

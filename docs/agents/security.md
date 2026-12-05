@@ -41,7 +41,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   it must never be the cookie's user, whatever happens to the stateless user (`authenticateStatelessly()` of a member who cannot be
   logged on, such as one whose address is blocked, leaves the request anonymous and still stateless, and so does `logUserOff()`) and
   whatever cookie it carries. A `user/auth/request` answer that is not a `User` authenticates nobody and the session's user stays;
-  the Micropub endpoint also answers 401 unless the request is an API request AND a user is logged on. A plugin that logs a user on
+  the Micropub endpoint also answers 401 unless one of its three credentials was presented and a user is logged on. A plugin that logs a user on
   (or refreshes the session's user) and only then calls `setIsAPIRequest(true)` is put right: the user moves to the stateless slot and
   `$_SESSION['user_uuid']` and the session's password fingerprint are put back to what the browser had (recorded at the start and at the end of `tryAuthUser()`); the
   session id `logUserOn()` regenerated stays regenerated. A signed request that carries another member's browser cookie acts as the signed member for that request and leaves the
@@ -49,7 +49,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   stateless request and never writes `$_SESSION['user_uuid']`; `logUserOff()` on one clears the memory and leaves the session and
   cookie alone; `logUserOn()` (browser login, registration, the worker) is as before for an ordinary request and, on a stateless
   one, holds the user in memory and does not regenerate the session id. `Session::authenticateStatelessly(User $user)` (public: holds
-  the user, sets the flag, triggers `user/auth/success` with `is api` true) is how `IdnoPlugins\IndiePub\Main::authenticate()`
+  the user, sets the flag, triggers `user/auth/success` with `is api` true) is how `IdnoPlugins\IndiePub\Service\Micropub::authenticate()`
   authenticates a bearer token, and how a plugin authenticates by a credential of its own; a `user/auth/request` listener may also
   simply return the `User` (a returned user nobody logged on is authenticated statelessly). `Session::setIsAPIRequest()` is
   deprecated: it sets the request flag (never the session) and logs one deprecation line a process. `tryAuthUser()` keeps the
@@ -186,21 +186,19 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   that overrides it has no CSRF protection of its own and must not act on a session
   cookie alone. The same holds for a site page with `formTokenReplacedBy`: its
   state-changing requests are made stateless before the page is begun, so they cannot act on a session cookie
-  by construction (see "Adding a route" (docs/agents/routes-and-site-pages.md)). The Micropub endpoint (`IdnoPlugins/IndiePub/Pages/MicroPub/Endpoint.php`)
-  answers a POST only when `Session::isAPIRequest()` is true, which the IndiePub plugin
-  makes so (`Session::authenticateStatelessly()`) after an access token (`Authorization: Bearer`
-  or the `access_token` field) has matched, and core makes so after a signed API request; otherwise it answers 401 (a GET, for
+  by construction (see "Adding a route" (docs/agents/routes-and-site-pages.md)). The Micropub endpoint (`IdnoPlugins/IndiePub/Http/MicropubController.php`, a site page whose POST declares `formTokenReplacedBy` and is listed in `Tests/Kernel/fixtures/form-token-exemptions.php`)
+  answers a POST only when `Micropub::authenticate()` found a credential, in this order: a member's IndieAuth access token (the `Authorization: Bearer` header, else the `access_token` field), the first administrator's API key, then a signed API request (the member's signature, made with their API key; the lifecycle made the request nobody's, so the controller verifies the signature again with `ApiSignatureVerifier`); each is held through `Session::authenticateStatelessly()`. Otherwise it answers 401 (a GET, for
   `q=config` and `q=syndicate-to`, the two queries the endpoint has, and nothing for any other `q`, is held to the same rule). The
   IndieAuth `Auth` and `Token` pages act on the authorization code in the request, not
   on the session. `IdnoPlugins/IndiePub/Tests/MicropubEndpointAuthTest.php` checks this
   over HTTP with a logged-in browser.
 - Access tokens count at one page: an IndieAuth access token (and the first administrator's
   API key, which the plugin also takes as one) authenticates a request only where
-  `\IdnoPlugins\IndiePub\Main::authenticate()` is called, and that is the Micropub endpoint's
-  `get()` and `post()`. On every other page a request that carries a token is treated as
+  `\IdnoPlugins\IndiePub\Service\Micropub::authenticate()` is called, and that is the Micropub controller's
+  `query()` and `post()`. On every other page a request that carries a token is treated as
   if it carried none: it is anonymous, or it has its browser session and needs a form
   token. Don't call `authenticate()` from an event listener or anywhere else that runs for
-  every request; a plugin that wants to accept tokens calls it in its own page. The token
+  every request; a plugin that wants to accept tokens does so in its own controller. The token
   endpoint (`GET /indieauth/token`) looks a token up to describe it and logs nobody in.
   The scope stored with a token is not enforced. The core signed API (`X-IDNO-USERNAME` /
   `X-IDNO-SIGNATURE`, made with the user's API key) is a separate, general credential: it
@@ -338,7 +336,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   bookmarklet (`Idno\Legacy\LegacyFollows::fetch()`), `UnfurledUrl::unfurl()`, `IdnoPlugins\Like\Like::getTitleFromURL()`,
   `IdnoPlugins\ActivityPub\RemoteActor::fetchDocument()` (actor
   and key documents), `IdnoPlugins\ActivityPub\Delivery::deliver()` and
-  `IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::fetchMedia()`. The webmention source, actor and
+  `IdnoPlugins\IndiePub\Service\Micropub::fetchMedia()`. The webmention source, actor and
   media fetches are separate methods so that a test can call them on mock clients, because
   `isSafeUrl()` refuses the test rig's own address before they are reached
   (`Tests/Kernel/RemoteFetchCallSitesTest`; the first check's early refusal of a loopback or

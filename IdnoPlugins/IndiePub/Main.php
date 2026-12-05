@@ -18,7 +18,7 @@ namespace IdnoPlugins\IndiePub {
             \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/auth/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/approve/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/token/?');
-            \Idno\Core\Idno::site()->routes()->addRoute('/micropub/endpoint/?', '\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', true);
+            \Idno\Core\Idno::site()->routes()->reserveForController('/micropub/endpoint/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/revoke/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/add/?');
@@ -52,50 +52,6 @@ namespace IdnoPlugins\IndiePub {
                     }
                 }
             );
-        }
-
-        /**
-         * Authenticate the current request by the access token it carries, if it carries one:
-         * an IndieAuth access token of a user, or the API key of the site's first
-         * administrator. The token is taken from the Authorization header (Bearer), or else
-         * from the access_token field.
-         *
-         * On success the token's user becomes the user of this request (held in memory by
-         * \Idno\Core\Session::authenticateStatelessly(): nothing is written to the session, and a
-         * browser session the request carries is left as it is), and the request is an API
-         * request, which means that no form token is asked of it and that the user is never an
-         * administrator.
-         *
-         * Call this only from the page a token is meant for (the Micropub endpoint). It is
-         * deliberately not called for every request: a token given to a Micropub client must
-         * not let that client use the rest of the site as the user.
-         *
-         * @return \Idno\Entities\User|false user on success
-         */
-        public static function authenticate()
-        {
-            $headers = \Idno\Common\Page::getallheaders();
-            if (!empty($headers['Authorization'])) {
-                $token = $headers['Authorization'];
-                $token = trim(str_replace('Bearer', '', $token));
-            } else {
-                $token = trim((string) \Idno\Core\Input::getInput('access_token'));
-            }
-
-            if (!empty($token)) {
-
-                // Main is legacy code and the Micropub endpoint a legacy page: the services are fetched from the container
-                $tokens = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class);
-                $owner = $tokens->ownerOf($token);
-                $user = $owner !== null ? $owner->user : $tokens->administratorForApiKey($token);
-                if ($user) {
-                    \Idno\Core\Idno::site()->session()->authenticateStatelessly($user);
-
-                    return $user;
-                }
-            }
-
-            return false;
         }
 
         function getAdminIcon()

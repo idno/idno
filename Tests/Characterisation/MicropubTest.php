@@ -97,6 +97,52 @@ namespace Tests\Characterisation {
             $this->assertCreatedAndServed($r, $marker);
         }
 
+        // Many HTTP libraries add a charset to the JSON media type: read as a form, the client's post came out empty or refused
+        public function testCreateNoteJsonWithACharsetOnTheMediaType(): void
+        {
+            $marker = $this->marker('micropub-charset-marker');
+            $r      = $this->site()->request(
+                'POST',
+                'micropub/endpoint',
+                $this->auth() + ['Content-Type' => 'application/json; charset=utf-8'],
+                json_encode(['type' => ['h-entry'], 'properties' => ['content' => [$marker]]])
+            );
+
+            $this->assertCreatedAndServed($r, $marker);
+        }
+
+        // Clients delete with a JSON document: it must delete the post, not make a new one
+        public function testAJsonDeleteDeletesThePost(): void
+        {
+            $marker  = $this->marker('micropub-json-delete');
+            $created = $this->site()->request('POST', 'micropub/endpoint', $this->auth(), ['h' => 'entry', 'content' => $marker]);
+            $this->assertCreatedAndServed($created, $marker);
+            $url = $created->header('Location');
+            // (a post is deleted by its identifier, which is not the address of its page)
+            $uuid = \IdnoPlugins\Status\Status::getOne(['body' => $marker])->getUUID();
+
+            $r = $this->site()->request('POST', 'micropub/endpoint', $this->auth() + ['Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $uuid]));
+
+            $this->assertSame(204, $r->status, $r->body);
+            $this->assertNotSame(200, $this->site()->request('GET', $this->path($url))->status, 'the post is gone');
+        }
+
+        // An action the endpoint does not do must not be read as a post to create
+        public function testAJsonActionOtherThanDeleteIsRefusedAndCreatesNothing(): void
+        {
+            $marker = $this->marker('micropub-json-update');
+            $r      = $this->site()->request(
+                'POST',
+                'micropub/endpoint',
+                $this->auth() + ['Content-Type' => 'application/json'],
+                json_encode(['action' => 'update', 'url' => $this->site()->baseUrl() . 'view/none', 'type' => ['h-entry'], 'properties' => ['content' => [$marker]]])
+            );
+
+            $this->assertSame(400, $r->status);
+            $this->assertSame('invalid_request', $r->json()['error'] ?? null);
+            $this->assertFalse($this->statusExists($marker));
+        }
+
         public function testCreateWithoutTokenIsUnauthorizedAndCreatesNothing(): void
         {
             $marker = $this->marker('micropub-anon');

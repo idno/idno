@@ -80,14 +80,17 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
      */
     public function testAMicropubFileOnThisMachineIsNotDownloaded(string $url): void
     {
+        $page = new \Idno\Http\Page\PageContext(
+            \Symfony\Component\HttpFoundation\Request::create('/micropub/endpoint', 'POST'),
+            new \Idno\Http\Page\SitePage('IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', methods: ['POST'])
+        );
         $files = $_FILES;
         $_FILES = [];
         try {
-            $endpoint = (new \ReflectionClass(\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::class))->newInstanceWithoutConstructor();
-            $result = (new \ReflectionMethod($endpoint, 'uploadFromUrl'))->invoke($endpoint, 'photo', [$url]);
+            $result = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', [$url]);
 
             $this->assertEmpty($result);
-            $this->assertArrayNotHasKey('photo', $_FILES);
+            $this->assertSame([], $page->files('photo'));
             $this->assertSame([], $this->seen);
         } finally {
             $_FILES = $files;

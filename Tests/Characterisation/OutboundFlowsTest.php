@@ -144,9 +144,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
     /**
      * The Webhooks plugin posts a JSON description of the post to a hook the post is syndicated to.
      * The hook is a site-wide one (the admin's `webhook_syndication`, a stored setting), selected on
-     * the status form with the user logged in over HTTP. And Micropub's `mp-syndicate-to` cannot be driven on the rig
-     * at all: IdnoPlugins/IndiePub/Pages/MicroPub/Endpoint.php interpolates an array into a log
-     * message (line 395), which pedantic_mode makes an exception (answered as a 500).
+     * the status form with the user logged in over HTTP.
      */
     public function testAWebhookIsCalledWhenAPostIsPublished(): void
     {

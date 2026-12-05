@@ -225,6 +225,53 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertTrue($this->statusExists($marker));
         }
 
+        /**
+         * The headers of a signed API request for the address of the endpoint: the member's handle and the signature made with their API key.
+         *
+         * @return string[]
+         */
+        private function signedHeaders(User $member)
+        {
+            $path = (string) parse_url(Idno::site()->config()->getURL() . 'micropub/endpoint', PHP_URL_PATH);
+
+            return ['X-IDNO-Username: ' . $member->getHandle(), 'X-IDNO-Signature: ' . base64_encode(hash_hmac('sha256', $path, (string) $member->getAPIkey(), true))];
+        }
+
+        // A client that signs its requests with the member's API key (no token) publishes as that member: made as nobody, or as the cookie's user, the post is refused or is somebody else's
+        public function testASignedPostCreatesAPostOwnedByTheSigner()
+        {
+            $marker = $this->marker();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $this->signedHeaders(static::$member), false);
+
+            $this->assertEquals(201, $result['status'], substr($result['body'], 0, 300));
+            $this->assertTrue($this->statusExists($marker), 'the post is the signer\'s');
+        }
+
+        // An account being deleted keeps nothing that signs: its signed POST must be refused, and make nothing
+        public function testASignedPostOfAClosedAccountIsRefused()
+        {
+            $closed = new User();
+            $closed->handle = 'micropubclosed' . substr(md5(rand() . microtime(true)), 0, 8);
+            $closed->email = $closed->handle . '@example.com';
+            $closed->setPassword(bin2hex(random_bytes(12)));
+            $closed->save(true);
+            $headers = $this->signedHeaders($closed);
+            $marker = $this->marker();
+            try {
+                $closed->close();
+
+                $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $headers, false);
+
+                $this->assertEquals(401, $result['status']);
+                Idno::site()->db()->setIgnoreAccess(true);
+                $this->assertFalse(\IdnoPlugins\Status\Status::getOne(['body' => $marker]));
+                Idno::site()->db()->setIgnoreAccess(false);
+            } finally {
+                $closed->delete();
+            }
+        }
+
         public function testBearerTokenCreatesAPostFromJSON()
         {
             $marker = $this->marker();

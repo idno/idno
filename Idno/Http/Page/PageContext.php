@@ -67,8 +67,28 @@ final class PageContext
     /** @var list<\Closure> */
     private array $afterResponse = [];
 
+    /** @var object|null the page object the legacy listeners of this request's events are given (set by the page lifecycle) */
+    private ?object $legacyPage = null;
+
+    /** @var array<string, list<Upload>> files the site itself obtained for the request (fetched from an address), by field name */
+    private array $attachedUploads = [];
+
     public function __construct(private readonly Request $request, private readonly SitePage $page)
     {
+    }
+
+    /**
+     * The page object listeners of this request's events are told of, once the page has begun: what a plugin's listener written for a legacy page reads the
+     * request through (`getInput()`, `uploads()`). Null before the page begins.
+     */
+    public function legacyPage(): ?object
+    {
+        return $this->legacyPage;
+    }
+
+    public function setLegacyPage(object $page): void
+    {
+        $this->legacyPage = $page;
     }
 
     public static function of(Request $request): self
@@ -137,13 +157,26 @@ final class PageContext
     }
 
     /**
-     * Every file of a field, each with its own state: one file is a list of one, a list is each of its files, and nothing chosen is an empty list.
+     * Every file of a field, each with its own state: one file is a list of one, a list is each of its files, and nothing chosen is an empty list. The
+     * files the page attached (`attachUpload()`) follow the request's own.
      *
      * @return list<Upload>
      */
     public function files(string $name): array
     {
-        return $name === '' ? [] : Upload::listFrom($this->request->files->all()[$name] ?? null);
+        return $name === '' ? [] : array_merge(Upload::listFrom($this->request->files->all()[$name] ?? null), $this->attachedUploads[$name] ?? []);
+    }
+
+    /**
+     * Adds a file the site itself obtained (one fetched from an address a client gave, say) to the files of the request under a field name, so
+     * `files()` returns it after the files the request carried and an entity that reads the request's files finds it. Build it with
+     * `Upload::serverFile()`: a file a request names is never made an upload this way.
+     */
+    public function attachUpload(string $name, Upload $upload): void
+    {
+        if ($name !== '') {
+            $this->attachedUploads[$name][] = $upload;
+        }
     }
 
     /**

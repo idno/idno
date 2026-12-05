@@ -112,13 +112,21 @@ final class ControllerPage extends Page
     }
 
     /**
-     * The files of the request from the context (the request's files, never `$_FILES`), then the ones code attached.
+     * The files of the request from the context (the request's files, never `$_FILES`), then the ones code attached to it.
      *
      * @return \Idno\Http\Page\Upload[]
      */
     public function uploads(string $name): array
     {
-        return array_merge($this->context->files($name), $this->attachedUploads[$name] ?? []);
+        return $this->context->files($name);
+    }
+
+    /**
+     * Adds a file the site itself obtained to the files of the request, which the context holds, so that the page and the entities it saves read the same ones.
+     */
+    public function attachUpload(string $name, \Idno\Http\Page\Upload $upload): void
+    {
+        $this->context->attachUpload($name, $upload);
     }
 
     /**

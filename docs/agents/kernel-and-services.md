@@ -625,7 +625,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     status AND a non-empty `error`. The log line holds a fixed reason or the exception's class, never its message
     (which can quote the address), and the URL as scheme, host and path (`[unparseable address]` if it has none).
     `$result['error']` is read only as a flag (empty or not) in the repository, by
-    `IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint::fetchMedia()`, `file_get_contents()` and
+    `IdnoPlugins\IndiePub\Service\Micropub::fetchMedia()`, `file_get_contents()` and
     `safeFileGetContents()`; it is never logged or shown.
   - A request's URL is sent to the client with every byte outside ASCII percent-encoded after the authority (path,
     query, fragment: `wireUrl()`), because the client's own `parse_url()` would turn some of those bytes into an

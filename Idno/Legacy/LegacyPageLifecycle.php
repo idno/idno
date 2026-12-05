@@ -38,6 +38,7 @@ final class LegacyPageLifecycle implements PageLifecycle
     {
         $site = Idno::site();
         $page = new ControllerPage($context, false);
+        $context->setLegacyPage($page);
 
         // PHP's own X-Powered-By (expose_php) is replaced by the page's, as header() replaced it: the response adds the page's
         // value beside, never over, a header PHP already holds.

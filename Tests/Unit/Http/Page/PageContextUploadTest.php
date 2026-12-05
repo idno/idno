@@ -6,6 +6,7 @@ namespace Tests\Unit\Http\Page;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
+use Idno\Http\Page\Upload;
 use Idno\Http\Page\UploadState;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -219,6 +220,27 @@ final class PageContextUploadTest extends TestCase
 
         $this->assertCount(1, $this->context(['photo' => $file])->files('photo'));
         $this->assertSame([], $this->context([])->files('photo'));
+    }
+
+    // A Micropub photo given by address is attached once and read back once, after the files the request itself carried: lost, it makes a post with
+    // no photo; counted twice, a post with the same photo twice
+    public function testAnAttachedUploadIsReturnedOnceWithTheRequestsFiles(): void
+    {
+        $sent = new UploadedFile($this->stored('sent'), 'sent.jpg', null, UPLOAD_ERR_OK, true);
+        $context = $this->context(['photo' => $sent]);
+        $fetched = Upload::serverFile($this->stored('fetched'), 'fetched.jpg', 'image/jpeg');
+
+        $context->attachUpload('photo', $fetched);
+        $context->attachUpload('other', Upload::serverFile($this->stored('x'), 'x.jpg', 'image/jpeg'));
+
+        $photos = $context->files('photo');
+        $this->assertCount(2, $photos);
+        $this->assertSame('sent.jpg', $photos[0]->name);
+        $this->assertSame($fetched, $photos[1]);
+        $this->assertCount(1, $context->files('other'));
+        // (the single file of a field is the request's own: an attached one is never read as it)
+        $this->assertSame('sent.jpg', $context->file('photo')->name);
+        $this->assertSame([], $context->files('absent'));
     }
 
     // A client's type with a line break, a script or a parameter must not reach a stored file's metadata

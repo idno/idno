@@ -177,13 +177,22 @@ final class ExportArchiveTest extends PortabilityTestCase
 
     public function testEveryEntityHasAJsonFileAnEntryInEntitiesJsonAndARowInTheSqlDump(): void
     {
+        // A record that serialises nothing (an invitation: its code is a credential; and what a plugin keeps of a credential, such as the record IndiePub
+        // leaves once it has indexed access tokens) is in the SQL dump and has no JSON file: whatever the site holds of the kind, the counts below allow for it
+        $invitation = new \Idno\Entities\Invitation();
+        $invitation->email = 'invited-' . bin2hex(random_bytes(4)) . '@example.com';
+        $this->store($invitation, $this->admin(), 'SITE');
+
         $path = $this->export();
         $records = Idno::site()->db()->countRecords([], 'entities');
         $this->assertGreaterThan(2, $records, 'the two entities of this test, and the users');
+        $serialised = $records - $this->recordsThatSerialiseNothing();
+        $this->assertGreaterThan(2, $serialised);
 
-        // json/<id>.json, one for each entity
+        // json/<id>.json, one for each entity that serialises something
         $jsonFiles = glob($path . '/json/*.json') ?: [];
-        $this->assertCount($records, $jsonFiles);
+        $this->assertCount($serialised, $jsonFiles);
+        $this->assertFileDoesNotExist($path . '/json/' . $invitation->getID() . '.json');
         foreach ([$this->article, $this->note] as $entity) {
             $json = $this->jsonFile($path . '/json/' . $entity->getID() . '.json');
             $this->assertSame($entity->getUUID(), $json['uuid']);
@@ -201,7 +210,8 @@ final class ExportArchiveTest extends PortabilityTestCase
         $all = $this->jsonFile($path . '/entities.json');
         $this->assertSame([], end($all), 'the list ends with an empty object');
         $uuids = array_filter(array_column($all, 'uuid'));
-        $this->assertCount($records, $uuids);
+        $this->assertCount($serialised, $uuids);
+        $this->assertNotContains($invitation->getUUID(), $uuids);
         $this->assertContains($this->article->getUUID(), $uuids);
         $this->assertContains($this->note->getUUID(), $uuids);
 
@@ -210,6 +220,23 @@ final class ExportArchiveTest extends PortabilityTestCase
         $this->assertSame($records, substr_count($sql, "insert into idno_entities (`id`,`uuid`,`type`,`owner`,`created`,`publish_status`,`data`,`search`) values ("));
         $this->assertStringContainsString("'" . $this->article->getID() . "','" . $this->article->getUUID() . "','article'", $sql);
         $this->assertStringContainsString('Archived: tide pools', $sql);
+    }
+
+    /**
+     * How many stored records are entities whose `jsonSerialize()` is `[]`: the ones the archive keeps in its SQL dump only.
+     */
+    private function recordsThatSerialiseNothing(): int
+    {
+        $repository = Idno::container()->get(\Idno\Storage\EntityRepository::class);
+        $count = 0;
+        foreach (Idno::site()->db()->getRecords([], [], 100000, 0, 'entities') as $record) {
+            $entity = $repository->hydrate($record);
+            if ($entity instanceof Entity && $entity->jsonSerialize() === []) {
+                $count++;
+            }
+        }
+
+        return $count;
     }
 
     public function testAnEntityIsDrawnToAnHtmlFile(): void
