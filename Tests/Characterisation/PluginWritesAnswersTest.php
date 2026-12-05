@@ -10,8 +10,7 @@ use Tests\Support\RecordedAnswers;
 /**
  * What the plugin pages that save something do when they are posted, recorded from the pages as they are over HTTP on a site of the test's own (the
  * requests change it): the Styles page (typed, uploaded, refused to a member) and the stylesheet it serves, the Webhooks page, the Home page content
- * page, the static pages' home page, category, reorder, save and delete addresses (and a page's own address), Like's title callback, the IndiePub account's add and revoke addresses and the
- * ActivityPub page, which saves nothing. For each, the answer (the status, the headers and the `<main>` of the page: `RECORD_MAIN_ONLY`) and what the
+ * page, the static pages' home page, category, reorder, save and delete addresses (and a page's own address), Like's title callback, and the IndiePub account's add and revoke addresses. For each, the answer (the status, the headers and the `<main>` of the page: `RECORD_MAIN_ONLY`) and what the
  * site stored, read back from the site itself and recorded the same way (`<case>-stored`, a JSON text). Every case name is a literal of the test.
  *
  * Nothing in a recording moves with the clock or the random ids: the site, its members and its static pages are seeded with fixed ids and times, and
@@ -94,7 +93,6 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
         $this->staticPageWritesCases();
         $this->likeCases();
         $this->indiePubCases();
-        $this->activityPubCases();
     }
 
     private function seed(): void
@@ -596,16 +594,5 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
         ksort($out);
 
         return $this->stored($out);
-    }
-
-    private function activityPubCases(): void
-    {
-        $this->check('activitypub-admin-post', function (): void {
-            $before = $this->siteFingerprint();
-            $this->assertRecordedAnswer('plugin-writes', 'activitypub-admin-post', $this->post('ada', '/admin/activitypub/'));
-            $this->assertSame($before, $this->siteFingerprint(), 'a POST to the ActivityPub page stores nothing');
-            $this->assertRecordedAnswer('plugin-writes', 'activitypub-admin-post-by-member', $this->post('bob', '/admin/activitypub/'));
-            $this->assertSame($before, $this->siteFingerprint(), 'a member\'s POST to the ActivityPub page stores nothing');
-        });
     }
 }

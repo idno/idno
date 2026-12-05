@@ -9,8 +9,9 @@ namespace IdnoPlugins\ActivityPub\Pages;
  * 404 and not 403 or 401: the site has no actors, so there is nothing to be let in to, and other servers ask again with a signature after
  * a 401 or 403. Not 410 either, which tells them to forget the member for good; the site may be made public again.
  *
- * Without this page the addresses would fall through to the site's other routes, which answer a visitor to a private site 403 for some of
- * them and 404 for others, and name a member's profile at `/actor/<handle>`.
+ * It stands in for the two inboxes (the actor's and the shared one) on a private site; the other federation addresses are controllers that ask
+ * `Service\Federation` themselves. Without it the inboxes would fall through to the site's other routes, which answer a visitor to a private site 403
+ * for some of them and 404 for others, and name a member's profile at `/actor/<handle>`.
  */
 class NotFederating extends \Idno\Common\Page
 {

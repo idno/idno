@@ -56,6 +56,14 @@ final class PrivateSiteTest extends AsyncSiteTestCase
             $this->assertSame(404, $response->status, $path);
             $this->assertStringNotContainsString('alice', strtolower($response->body), $path . ' names the member');
         }
+        // Whatever the method: another server that probes with a HEAD, PUT or DELETE is told the same, and no member's name
+        foreach (['actor/alice', 'actor/alice/outbox', 'actor/alice/followers', 'actor/alice/following', 'nodeinfo/2.0', '.well-known/nodeinfo', 'activitypub/quote-stamp/'] as $path) {
+            foreach (['HEAD', 'PUT', 'DELETE'] as $method) {
+                $response = $this->site()->request($method, $path, ['Accept' => 'application/activity+json']);
+                $this->assertSame(404, $response->status, $method . ' ' . $path);
+                $this->assertStringNotContainsString('alice', strtolower($response->body), $method . ' ' . $path . ' names the member');
+            }
+        }
         foreach (['actor/alice/inbox', 'inbox'] as $path) {
             $follow = json_encode(['type' => 'Follow', 'actor' => 'https://remote.example/users/bob', 'object' => $this->baseUrl() . 'actor/alice']);
             $response = $this->site()->request('POST', $path, ['Content-Type' => 'application/activity+json'], $follow);

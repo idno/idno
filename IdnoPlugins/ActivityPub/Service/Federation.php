@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\ActivityPub\Service;
+
+use Idno\Config\SiteSettings;
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Whether this site federates, what the federation addresses answer when it does not (or when they are asked in a way they do not take), and how they
+ * answer when they do.
+ *
+ * A private site (the `walled_garden` setting) does not federate: nothing its members post may leave it, and it does not say who they are. Then there
+ * are no actors, outboxes, collections, inboxes or NodeInfo. This is asked on every request, so making the site private or public again takes effect
+ * at once.
+ */
+final class Federation
+{
+    public function __construct(
+        private readonly SiteSettings $settings,
+        private readonly PageRenderer $renderer,
+    )
+    {
+    }
+
+    public function federates(): bool
+    {
+        return empty($this->settings->get('walled_garden'));
+    }
+
+    /**
+     * What an address of the federation answers before it reads anything, or null when it goes on. Not federating is a 404 with the JSON
+     * `{"error":"Not found"}` (empty for a HEAD), to any method, whoever asks and for a member that exists and one that does not alike: not 403 or
+     * 401, which other servers ask again after with a signature, and not 410, which tells them to forget the member for good (the site may be made
+     * public again). On a site that does federate these addresses only read: a method other than GET or HEAD is the site's own 404 page.
+     */
+    public function refusal(PageContext $page): ?Response
+    {
+        $method = $page->request()->getMethod();
+        if (!$this->federates()) {
+            return $this->answer($page, 404, $method === 'HEAD' ? '' : (string) json_encode(['error' => 'Not found']), 'application/json');
+        }
+
+        return in_array($method, ['GET', 'HEAD'], true) ? null : $this->renderer->notFound($page);
+    }
+
+    /**
+     * A JSON document as the federation sends it: pretty-printed with the slashes left as they are, in the type given (`application/activity+json`
+     * for an ActivityStreams document).
+     *
+     * @param array<string, mixed> $document
+     */
+    public function document(PageContext $page, array $document, string $type = 'application/activity+json', int $status = 200): Response
+    {
+        return $this->answer($page, $status, (string) json_encode($document, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), $type);
+    }
+
+    private function answer(PageContext $page, int $status, string $body, string $type): Response
+    {
+        $page->setStatus($status);
+        $response = new Response($body, $status, ['Content-Type' => $type]);
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
+    }
+}

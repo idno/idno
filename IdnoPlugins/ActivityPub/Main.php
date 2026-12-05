@@ -26,34 +26,31 @@ class Main extends Plugin
 
     function registerPages()
     {
-        // A private site does not federate: every one of these addresses answers 404 there (see Pages\NotFederating).
-        // Which it is is decided on each request. They are marked public: other servers do not log in, and the gatekeeper of a
-        // private site would answer them 403.
-        $federates = self::federates();
-        $page = static fn (string $name): string => '\IdnoPlugins\ActivityPub\Pages\\' . ($federates ? $name : 'NotFederating');
+        // A private site does not federate: every one of these addresses answers 404 there. Which it is is decided on each request. They are
+        // open to the visitor of a private site only to be answered so: other servers do not log in, and the walled garden would answer them 403.
         $routes = \Idno\Core\Idno::site()->routes();
 
-        // Per-user endpoints. Sub-path routes must be registered before the actor profile route
+        // The inboxes take posts, and are still pages of the legacy application: they are chosen here, from the site's state at this request,
+        // and sub-path routes must be registered before the actor profile route
+        $page = static fn (string $name): string => '\IdnoPlugins\ActivityPub\Pages\\' . (self::federates() ? $name : 'NotFederating');
         $routes->addRoute('/actor/([^\/]+)/inbox/?', $page('Inbox'), true);
-        $routes->addRoute('/actor/([^\/]+)/outbox/?', $page('Outbox'), true);
-        $routes->addRoute('/actor/([^\/]+)/followers/?', $page('Followers'), true);
-        $routes->addRoute('/actor/([^\/]+)/following/?', $page('Following'), true);
-        $routes->addRoute('/actor/([^\/]+)/?', $page('Actor'), true);
-
-        // Shared inbox
         $routes->addRoute('/inbox/?', $page('SharedInbox'), true);
 
-        // Quote authorization stamp endpoint (FEP-044f): the quoted post and the quoting post as
-        // base64url, and an HMAC. The second route is the address stamps had before.
-        $routes->addRoute('/activitypub/quote-stamp/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)/([0-9a-f]+)', $page('QuoteStamp'), true);
-        $routes->addRoute('/activitypub/quote-stamp/?', $page('QuoteStamp'), true);
-
-        // NodeInfo (public discovery endpoints)
-        $routes->addRoute('/.well-known/nodeinfo/?', $page('NodeInfoIndex'), true);
-        $routes->addRoute('/nodeinfo/2\\.0/?', $page('NodeInfo'), true);
-
-        // Admin
-        \Idno\Core\Idno::site()->routes()->addRoute('/admin/activitypub/?', '\IdnoPlugins\ActivityPub\Pages\Admin');
+        // What other servers read: the actor and its collections (core's profile page has the actor address too, which this plugin takes while it is
+        // enabled), the quote authorization stamp (FEP-044f: the address stamps had before is the second), NodeInfo and the administration page
+        foreach ([
+            '/actor/([^\/]+)/outbox/?',
+            '/actor/([^\/]+)/followers/?',
+            '/actor/([^\/]+)/following/?',
+            '/actor/([^\/]+)/?',
+            '/activitypub/quote-stamp/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)/([0-9a-f]+)',
+            '/activitypub/quote-stamp/?',
+            '/.well-known/nodeinfo/?',
+            '/nodeinfo/2\\.0/?',
+            '/admin/activitypub/?',
+        ] as $pattern) {
+            $routes->reserveForController($pattern);
+        }
 
         // Admin menu item
         \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'activitypub/admin/menu');

@@ -25,9 +25,23 @@ final class PluginGateTest extends PrivateSiteTestCase
 
     private const BODY = 'hello from a plugin controller';
 
+    /** @var string a script PHP runs before every request of the site, that bars ActivityPub (the rig keeps it on in `alwaysplugins`, which an environment variable cannot list) */
+    private string $barring = '';
+
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
+    }
+
+    protected function siteIni(): array
+    {
+        if (!str_contains($this->getName(false), 'ActivityPubIsOff')) {
+            return [];
+        }
+        $this->barring = (string) tempnam(sys_get_temp_dir(), 'idno-bar-');
+        file_put_contents($this->barring, "<?php\n\$_SERVER['IDNO_ANTIPLUGINS'] = ['ActivityPub'];\n");
+
+        return ['auto_prepend_file' => $this->barring];
     }
 
     protected function setUp(): void
@@ -43,6 +57,9 @@ final class PluginGateTest extends PrivateSiteTestCase
             parent::tearDown();
         } finally {
             $this->removeExternalPlugins();
+            if ($this->barring !== '') {
+                @unlink($this->barring);
+            }
         }
     }
 
@@ -292,6 +309,21 @@ final class PluginGateTest extends PrivateSiteTestCase
 
         $this->assertSame(200, $profile->status, 'core\'s profile page');
         $this->assertStringContainsString('h-card', $profile->body);
+    }
+
+    /**
+     * Catches: a site that switched federation off (ActivityPub is not enabled) still serving actor documents at a member's address, or losing the
+     * member's profile page there.
+     */
+    public function testWhileActivityPubIsOffTheActorAddressIsTheProfile(): void
+    {
+        $this->addUser('bob');
+
+        $answer = $this->site()->request('GET', '/actor/bob/', ['Accept' => 'application/activity+json']);
+        $this->assertSame(200, $answer->status, $answer->body);
+        $this->assertStringNotContainsString('activity+json', implode("\n", $answer->lines), 'no actor document');
+        $this->assertStringContainsString('h-card', $answer->body, 'the profile page');
+        $this->assertSame(404, $this->site()->request('GET', '/actor/bob/outbox/', ['Accept' => 'application/activity+json'])->status, 'no outbox either');
     }
 
     /** Catches: a plugin's code running before the site's database is upgraded (the legacy application, which the plugin needs, is not there). */

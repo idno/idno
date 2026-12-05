@@ -12,6 +12,7 @@ link: <{site}/actor/ada/followers>; rel="self"
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
+x-content-type-options: nosniff
 x-powered-by: https://idno.co
 
 {

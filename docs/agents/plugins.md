@@ -141,14 +141,13 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 | `HTTPSignature.php` | HTTP Signature signing (draft-cavage) and verification |
 | `RemoteActor.php` | Fetches and parses remote actor profiles, keys |
 | `PageDocument.php` | What a page answers when asked for as ActivityPub: a post's object, a member's actor, or an error (the `activitypub` shell prints it) |
-| `Pages/Actor.php` | Actor profile endpoint (Person object) |
+| `Http/ActorController.php` | The actor (Person object) and its outbox (paginated OrderedCollection of Create activities), followers and following collections |
+| `Http/DiscoveryController.php` | NodeInfo (the discovery document and NodeInfo 2.0) and the QuoteAuthorization stamp endpoint (FEP-044f) |
+| `Http/AdminController.php` | The administrator's page about federation (`/admin/activitypub/`) |
+| `Service/Federation.php` | Whether the site federates, and the answers of an address that does not (or is asked with a method it does not take) |
 | `Pages/Inbox.php` | Per-user inbox (POST handling with CSRF bypass) |
 | `Pages/SharedInbox.php` | Shared inbox for multi-user delivery |
-| `Pages/Outbox.php` | Paginated outbox (OrderedCollection of Create activities) |
-| `Pages/Followers.php` | Followers collection |
-| `Pages/Following.php` | Following collection |
-| `Pages/QuoteStamp.php` | QuoteAuthorization stamp verification endpoint (FEP-044f) |
-| `Pages/NodeInfo.php` | NodeInfo 2.0 metadata |
+| `Pages/NotFederating.php` | What the two inboxes answer on a private site |
 | `Entities/ActivityPubFollower.php` | Follower record entity |
 
 ### Routes
@@ -200,19 +199,23 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    content type, by a member) is a 406 `{"error": ...}` even for a viewer who may read it (a draft read by its owner, a post for the members), and so is any page that is no
    post or member (the home page, a static page). The shell sets the status with `http_response_code()` (a template sends no header) and `LegacyPageDrawer::drawPage()`
    asks for the type's headers again at the status the draw ended with, so a 406 is `application/json` with no CORS header, as a 403 is. A member's profile is
-   `ActivityBuilder::buildActor()`, which the actor's own address (`Pages/Actor.php`) prints too. The HTML page's
+   `ActivityBuilder::buildActor()`, which the actor's own address (`Http/ActorController`) prints too. The HTML page's
    `<link rel="alternate" type="application/activity+json">` (`templates/default/shell/activitypub.html.twig`, from the Twig function `page_entity()`: the entity the page is the
    permalink of) names the post's id for a public published post, the actor for a profile, and nothing for any other page. `Vary: Accept` is on every answer whose type is chosen from the request's
    `Accept` (`DefaultTemplate::autodetectTemplateType()` calls the page's `sendVaryAccept()`: a legacy page's `header()`, once, and a site page's context header, once). Pinned by
    `IdnoPlugins/ActivityPub/Tests/PostDocumentTest` (every content type, both Accept spellings, the view address, a browser, HEAD, each state of a post, a third-party subclass
    of the permalink page, the alternate link) and the permalink recordings (the `*-accept-activitypub` cases).
-   A PRIVATE SITE DOES NOT FEDERATE (`Main::federates()`, which is `isPublicSite()`, asked on every request and every delivery, so making the site private or public again needs
-   nothing saved): `registerPages()` registers `Pages\NotFederating` (404 `{"error": "Not found"}` to any method, whoever asks: not 403 or 401, which servers ask again after, and
-   not 410, which tells them to forget the member) for the actor, inbox, outbox, followers, following, shared inbox, quote stamp and both NodeInfo addresses, still marked public so the
-   walled garden's 403 does not answer first; `ActivityHandler::handle()` answers 404 before anything of the sender is asked; `Delivery::deliver()`, `deliverSigned()`,
+   A PRIVATE SITE DOES NOT FEDERATE (`Main::federates()` and `Service\Federation::federates()`, both `isPublicSite()`, asked on every request and every delivery, so making the site private or public again needs
+   nothing saved): the actor, outbox, followers, following, quote stamp and both NodeInfo addresses are controllers (`Http/ActorController`, `Http/DiscoveryController`) whose every action asks
+   `Federation::refusal()` before it reads anything, and on a private site that is a 404 `{"error": "Not found"}` (`application/json`, empty for HEAD, `nosniff`) to GET, HEAD, POST, PUT and DELETE, whoever asks (not 403 or 401, which servers ask again after, and
+   not 410, which tells them to forget the member); each is `publicOnPrivateSite`, so the walled garden's 403 does not answer first, and declares those five methods, so a POST is not refused for lacking a form token before the action runs (`formTokenReplacedBy`: the
+   addresses only read). On a site that federates, a method other than GET or HEAD is the site's 404 page. The two inboxes are still legacy pages: `registerPages()` registers `Pages\NotFederating` for them while the site is private. `ActivityHandler::handle()` answers 404 before anything of the sender is asked; `Delivery::deliver()`, `deliverSigned()`,
    `deliverToFollowers()` and `announceActorDeleted()` send nothing (so a delivery queued while the site was public is refused when it runs; the account's follower records are
    still removed), `ActivityBuilder::isFederated()` is false (a signed-in member who asks a permalink for ActivityPub gets the 406) and `PageDocument` gives no actor;
    the followers stay stored and are sent new posts again when the site is made public; the ActivityPub admin page says why (`federation_off`).
+   While the plugin is not enabled `registerPages()` does not run, so `/actor/<handle>` is core's profile page (it reserves the key with `reserveForController()`, which replaces core's handler only for a loaded plugin; `Tests/Kernel/PluginGateTest`).
+   The actor answers `application/activity+json` with `Access-Control-Allow-Origin: *` and `Cache-Control: max-age=180, public`, the collections `application/activity+json` with the site's no-cache lines, an unknown handle the site's 404 page and a closed account's actor, outbox, followers and following a 410. The quote stamp has the CORS header and `max-age=3600, public` only when it serves a stamp.
+   The NodeInfo document names the software `idno`, with its version, the members whose account is not being deleted and the published public posts.
    Pinned by `IdnoPlugins/ActivityPub/Tests/PrivateSiteTest`. STILL TO COME with the port of the rest of the `dev` branch's ActivityPub work: the banned-owner checks (`isFederated()` and the profile's 410: the moderation plugin).
 3. **Incoming**: `ActivityHandler::handle()` verifies HTTP signatures, routes by
    activity type, and processes Follow (auto-accept), Undo, Delete, QuoteRequest.

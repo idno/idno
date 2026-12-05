@@ -32,10 +32,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
 
     protected const SHARED_SITE = true;
 
-    private const FWD = '/(fwd=)[A-Za-z0-9_%,=.-]+/';
-
-    private const FWD_WHY = 'the sign-in link of a refusal carries the address asked, which holds the address of this run\'s site or the signature of its quote stamp';
-
     /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
     public const CHANGED = [];
 
@@ -44,8 +40,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
 
     /** @var array<string, list<array{0: string, 1: string, 2: string}>> see AnswerMatrix */
     public const MASKS = [
-        '* /indieauth/auth/?me=**' => [[self::FWD, '$1{request}', self::FWD_WHY]],
-        '* /activitypub/quote-stamp/**' => [[self::FWD, '$1{request}', self::FWD_WHY]],
         '{get,xhr} /nodeinfo/2.0/ as **' => [['/("name": "[^"]*",\s+"version": ")[^"]+/', '$1{release}', 'the release of the software, which every version changes']],
     ];
 

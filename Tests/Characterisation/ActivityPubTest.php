@@ -153,7 +153,7 @@ namespace Tests\Characterisation {
             $j = $r->json();
             $this->assertSame('2.0', $j['version']);
             $this->assertSame(['activitypub'], $j['protocols']);
-            $this->assertSame('known', $j['software']['name']);
+            $this->assertSame('idno', $j['software']['name']);
             $this->assertIsString($j['software']['version']);
             $this->assertIsBool($j['openRegistrations']);
         }
