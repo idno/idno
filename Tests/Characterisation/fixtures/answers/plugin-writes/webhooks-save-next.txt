@@ -1,0 +1,79 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://withknown.superfeedr.com/>; rel="hub"
+link: <{site}/admin/webhooks/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>The Plugin Writes Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-error-bg, #fef2f2);color:var(--color-error-text, #991b1b);border-color:var(--color-error-border, #fecaca);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">not a web address doesn&#039;t seem to be a valid URL.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<h1 class="idno-admin-page-title">Webhooks</h1>
+<p class="idno-admin-description">
+Webhooks let you syndicate content to external applications very simply. The content of your post is sent to an external URL. Services like Slack, Wufoo, and Mailchimp all use Webhooks.</p>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">About Webhooks</h2>
+<p>When content is syndicated via Webhooks, the external URL is sent the following data:</p>
+<ul style="margin-top:0.5rem;padding-left:1.25rem;font-size:0.875rem;">
+<li><strong>text</strong>: the text of the update</li>
+<li><strong>username</strong>: the username of the account-holder</li>
+<li><strong>icon_url</strong>: the URL of the user&#039;s icon</li>
+<li><strong>content_type</strong>: the type of content being sent</li>
+</ul>
+</div>
+<div class="idno-admin-card" x-data="{ webhooks: [{&quot;title&quot;:&quot;First hook&quot;,&quot;url&quot;:&quot;https:\/\/hooks.example\/first&quot;},{&quot;title&quot;:&quot;hooks.example&quot;,&quot;url&quot;:&quot;https:\/\/hooks.example\/second&quot;}] }">
+<h2 class="idno-admin-card-title">Your Webhooks</h2>
+<form action="" method="post">
+<template x-for="(wh, index) in webhooks" :key="index">
+<div style="display:flex;gap:0.5rem;align-items:start;margin-bottom:0.75rem;">
+<div style="flex:1;">
+<input type="text" :name="'titles[]'" x-model="wh.title"
+                           placeholder="Name of this webhook"
+                           class="idno-input" style="width:100%;">
+</div>
+<div style="flex:2;">
+<input type="text" :name="'webhooks[]'" x-model="wh.url"
+                           placeholder="Webhook URL"
+                           class="idno-input" style="width:100%;">
+</div>
+<button type="button" @click="webhooks.splice(index, 1)" class="idno-btn"
+                        style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);flex-shrink:0;"
+                        x-show="webhooks.length > 1">
+✕
+</button>
+</div>
+</template>
+<p style="margin-top:0.5rem;">
+<a href="#" @click.prevent="webhooks.push({title:'', url:''})" style="font-size:0.875rem;">
++ Add another Webhook
+</a>
+</p>
+<div class="idno-form-actions" style="margin-top:1rem;">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/webhooks/" />
+<button type="submit" class="idno-btn idno-btn-primary">Save Webhooks</button>
+</div>
+</form>
+</div>
+</div>
+</main>

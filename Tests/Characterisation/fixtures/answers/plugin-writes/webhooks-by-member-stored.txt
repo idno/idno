@@ -1,0 +1,15 @@
+status 200
+content-type: application/json
+
+{
+    "webhook_syndication": [
+        {
+            "url": "https://hooks.example/first",
+            "title": "First hook"
+        },
+        {
+            "url": "https://hooks.example/second",
+            "title": "hooks.example"
+        }
+    ]
+}

@@ -1,0 +1,108 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://withknown.superfeedr.com/>; rel="hub"
+link: <{site}/admin/homepage/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>The Plugin Writes Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">The default homepage content types were saved.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<h1 class="idno-admin-page-title">Homepage content</h1>
+<p class="idno-admin-description">
+Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below.</p>
+<form action="{site}/admin/homepage/" method="post">
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Content types</h2>
+<p>Turn off content types to hide them from the homepage of your site.</p>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_statusupdates" name="default_feed_content[]"
+                           value="statusupdates"
+                           checked="checked">
+<label for="homepage_toggle_statusupdates">Status updates</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_posts" name="default_feed_content[]"
+                           value="posts"
+                           >
+<label for="homepage_toggle_posts">Posts</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_photos" name="default_feed_content[]"
+                           value="photos"
+                           checked="checked">
+<label for="homepage_toggle_photos">Photos</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_bookmarkedpages" name="default_feed_content[]"
+                           value="bookmarkedpages"
+                           >
+<label for="homepage_toggle_bookmarkedpages">Bookmarked pages</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_locations" name="default_feed_content[]"
+                           value="locations"
+                           >
+<label for="homepage_toggle_locations">Locations</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_audio" name="default_feed_content[]"
+                           value="audio"
+                           >
+<label for="homepage_toggle_audio">Audio</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_events" name="default_feed_content[]"
+                           value="events"
+                           >
+<label for="homepage_toggle_events">Events</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="homepage_toggle_rsvp" name="default_feed_content[]"
+                           value="rsvp"
+                           >
+<label for="homepage_toggle_rsvp">RSVP</label>
+</div>
+</div>
+</div>
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/homepage" />
+</form>
+</div>
+</main>

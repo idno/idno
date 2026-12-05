@@ -1,0 +1,19 @@
+status 200
+content-type: application/json
+
+{
+    "{new-token}": {
+        "me": "",
+        "redirect_uri": "https://client.example/app/callback",
+        "scope": "create media",
+        "client_id": "https://client.example/app",
+        "issued_at": "a time"
+    },
+    "{seeded-token}": {
+        "me": "",
+        "redirect_uri": "https://client.example/callback",
+        "scope": "create media",
+        "client_id": "https://client.example/",
+        "issued_at": "a time"
+    }
+}
