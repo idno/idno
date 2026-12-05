@@ -13,12 +13,12 @@ use Symfony\Component\Console\Command\LazyCommand;
  * The commands of the installed plugins that are on, for Idno\Console\Application to offer.
  *
  * Idno\Kernel\Compiler\PluginCommandPass registers it (public) with a locator of the command services and the parameter
- * `idno.plugin_commands`. A command is built only when it is run or described; a command of a plugin that is off is not offered at all.
+ * `idno.plugin_commands`. A plugin that is off claims no name. A command is built only when it is run or described; a command of a plugin that is off is not offered at all.
  */
 final class PluginCommandLoader
 {
     /**
-     * @param array<string, array{plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}> $map command name => its plugin, service id, description, aliases and whether it is hidden
+     * @param list<array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}> $map the commands, in the order of their plugins' names: name, plugin, service id, description, aliases and whether hidden
      */
     public function __construct(
         private readonly ContainerInterface $commands,
@@ -34,10 +34,18 @@ final class PluginCommandLoader
     public function enabledCommands(): array
     {
         $enabled = [];
-        foreach ($this->map as $name => $command) {
+        $taken = [];
+        foreach ($this->map as $command) {
             if (!$this->gate->isEnabled($command['plugin'])) {
                 continue;
             }
+            // Two plugins offering one name: the first of those that are on has it.
+            $names = [$command['name'], ...$command['aliases']];
+            if (array_intersect($names, $taken) !== []) {
+                continue;
+            }
+            array_push($taken, ...$names);
+            $name = $command['name'];
             $id = $command['id'];
             $enabled[] = new LazyCommand(
                 (string) $name,

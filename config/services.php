@@ -139,12 +139,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
     $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
-    // The bundled console plugins' commands (ConsolePlugins/<Name>/Console/): services of their own, not tagged as a plugin's: they are
-    // always offered, as the console plugins always were.
-    foreach (InstalledPlugins::consolePlugins($projectDir) as $consolePlugin) {
-        $path = $consolePlugin->directory . '/Console';
+    // The commands of the four bundled console plugins (ConsolePlugins/<Name>/Console/): services of their own, not tagged as a plugin's:
+    // they are always offered, as the console plugins always were. Only these folders: a class of a third-party folder that does not load
+    // would fail the build of the whole site, and third-party console plugins load from the console alone (Application).
+    foreach (['BuildLanguage', 'Example', 'Export', 'GhostExport'] as $consolePlugin) {
+        $path = $projectDir . '/ConsolePlugins/' . $consolePlugin . '/Console';
         if ($builder->fileExists($path)) {
-            $services->load('ConsolePlugins\\' . $consolePlugin->name . '\\Console\\', $path . '/');
+            $services->load('ConsolePlugins\\' . $consolePlugin . '\\Console\\', $path . '/');
         }
     }
 

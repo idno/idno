@@ -155,7 +155,7 @@ final class SchemaGateBootTest extends TestCase
             $this->assertStringNotContainsString('Stack trace', $stdout . $stderr, $command);
             $this->assertStringNotContainsString('"posts"', $stdout, $command);
         }
-        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/export-1.json');
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/var/export/export-1.json');
         $this->assertSame([], $this->tables(), 'nothing was created');
     }
 

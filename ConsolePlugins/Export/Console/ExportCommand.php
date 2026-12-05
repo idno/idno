@@ -77,11 +77,8 @@ final class ExportCommand extends Command
 
         $export['users'] = $this->users;
 
-        $json = (string) json_encode($export);
-        // Strip command tags
-        $json = str_replace(['\n', '\r', '\t'], '', $json);
-
-        $output->writeln($json);
+        // Raw: a post's text such as <info> is not formatting.
+        $output->writeln((string) json_encode($export), OutputInterface::OUTPUT_RAW);
 
         return Command::SUCCESS;
     }
@@ -98,7 +95,7 @@ final class ExportCommand extends Command
                 'id' => $id,
                 'username' => $user->getHandle(),
                 'bio' => $user->getDescription(),
-                'website' => $user->profile['url'],
+                'website' => $user->profile['url'] ?? null,
                 'created_at' => date('Y-m-d\TH:i:sP', $user->created),
                 'email' => $user->email,
                 'name' => $user->getName(),

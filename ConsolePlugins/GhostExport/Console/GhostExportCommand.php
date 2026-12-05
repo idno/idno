@@ -12,16 +12,22 @@ use Idno\Entities\User;
 use mapkyca\autop\MrClayAutoP;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 
 /**
- * `ghost-export`: writes the site's posts, and the members who wrote them (with their email addresses), as Ghost's JSON import files,
- * `export-1.json`, `export-2.json`, ... (500 posts each), into the folder the command is run from.
+ * `ghost-export [directory] [--force]`: writes the site's posts, and the members who wrote them (with their email addresses), as Ghost's JSON
+ * import files, `export-1.json`, `export-2.json`, ... (500 posts each), and prints the path of each.
  *
- * It reads every post of every content type, whatever its access setting (there is no signed-in member on the command line). Nothing
- * is written to standard output. The files are written wherever the command is run: that must not be a folder the web server serves.
+ * The directory defaults to `var/export/` of the project (created with mode 0700; `var/` is not served over HTTP); the files are written with
+ * mode 0600. A directory that is named must exist. It refuses to run when the directory already holds `export-*.json` files, unless `--force`.
+ *
+ * It reads every post of every content type, whatever its access setting (there is no signed-in member on the command line), so the files
+ * hold posts of every access level and every author's email address. Nothing is written to standard output but the paths.
  */
 #[AsCommand(name: 'ghost-export')]
 final class GhostExportCommand extends Command
@@ -47,17 +53,25 @@ final class GhostExportCommand extends Command
         private readonly CommandTranslator $translator,
         #[AutowireServiceClosure(Template::class)]
         private readonly \Closure $template,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
         parent::__construct();
     }
 
     protected function configure(): void
     {
-        $this->setDescription($this->translator->translate('Exports Idno posts to Ghost\'s Lexical JSON format.'));
+        $this->setDescription($this->translator->translate('Exports Idno posts to Ghost\'s Lexical JSON format.'))
+            ->addArgument('directory', InputArgument::OPTIONAL, $this->translator->translate('Where to write the files (default: var/export/)'))
+            ->addOption('force', null, InputOption::VALUE_NONE, $this->translator->translate('Overwrite files of an earlier export'));
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $directory = $this->directory($input, $output);
+        if ($directory === null) {
+            return Command::FAILURE;
+        }
         $template = ($this->template)();
 
         // Get all the registered content types
@@ -156,20 +170,67 @@ final class GhostExportCommand extends Command
             $postCount++;
 
             if ($postCount === self::POSTS_PER_FILE) {
-                $export['data']['tags'] = $this->tags;
-                $export['data']['users'] = $this->users;
-
-                $json = (string) json_encode($export, JSON_UNESCAPED_UNICODE);
-                $json = str_replace(['\n', '\r', '\t'], '', $json);
-
-                file_put_contents('export-' . $page . '.json', $json);
-
+                $this->write($export, $directory . '/export-' . $page . '.json', $output);
                 $page++;
                 $postCount = 0;
             }
         }
+        if ($postCount > 0) {
+            $this->write($export, $directory . '/export-' . $page . '.json', $output);
+        } elseif ($page === 1) {
+            $output->writeln($this->translator->translate('There is nothing to export.'));
+        }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * The folder to write into, made if it is the default, or null (after saying why) when the export must not go on.
+     */
+    private function directory(InputInterface $input, OutputInterface $output): ?string
+    {
+        $given = $input->getArgument('directory');
+        if (is_string($given) && $given !== '') {
+            $directory = rtrim($given, '/') === '' ? '/' : rtrim($given, '/');
+            if (!is_dir($directory)) {
+                $output->writeln('<error>' . $directory . ' is not a directory.</error>');
+
+                return null;
+            }
+        } else {
+            $directory = $this->projectDir . '/var/export';
+            if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+                $output->writeln('<error>Could not create ' . $directory . '.</error>');
+
+                return null;
+            }
+        }
+        if (!$input->getOption('force') && glob($directory . '/export-*.json') !== []) {
+            $output->writeln('<error>' . $directory . ' already holds export files: use --force to replace them, or name another directory.</error>');
+
+            return null;
+        }
+
+        return $directory;
+    }
+
+    /**
+     * @param array<string, mixed> $export
+     */
+    private function write(array $export, string $file, OutputInterface $output): void
+    {
+        $export['data']['tags'] = $this->tags;
+        $export['data']['users'] = $this->users;
+        $json = (string) json_encode($export, JSON_UNESCAPED_UNICODE);
+
+        $handle = @fopen($file, 'wb');
+        if ($handle === false) {
+            throw new \RuntimeException('Could not write ' . $file . '.');
+        }
+        chmod($file, 0600);
+        fwrite($handle, $json);
+        fclose($handle);
+        $output->writeln($file);
     }
 
     private function safeAuthorId(string $userId): ?int

@@ -72,8 +72,8 @@ final class CodeFingerprint
         }
 
         // The bundled console plugins' commands are services too.
-        foreach (glob($projectDir . '/ConsolePlugins/*/Console', GLOB_ONLYDIR) ?: [] as $consoleDirectory) {
-            $directories[] = substr($consoleDirectory, strlen($projectDir) + 1);
+        foreach (['BuildLanguage', 'Example', 'Export', 'GhostExport'] as $consolePlugin) {
+            $directories[] = 'ConsolePlugins/' . $consolePlugin . '/Console';
         }
 
         foreach ($directories as $relative) {

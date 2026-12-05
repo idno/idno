@@ -805,7 +805,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        any error. Without it Symfony fails the build, or every dispatch of the event, whether the plugin is enabled or not.
 
     6. A plugin class with `#[AsCommand]` that cannot be a command (it neither extends `Command` nor has an `__invoke()` method, a
-       command name or alias is not a valid name or is missing, or a name is already another plugin's) is an error of its service too:
+       command name or alias is not a valid name or is missing) is an error of its service too:
        the isolation pass asks `PluginCommandPass::recordErrors()`, and the plugin is left out. Without it Symfony's
        `AddConsoleCommandPass` throws and the build, and so every request and command, fails.
 
@@ -851,10 +851,12 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     command is therefore not in Symfony's loader and not in `debug:container --tag=console.command`. `Idno\Console\Application`
     adds a `LazyCommand` for each command of a plugin that `PluginGate::isEnabled()` says is on, once the legacy application has
     booted (the gate says no before that), and never under a name or alias the application already has: a plugin cannot replace a
-    core command, and the first plugin (by name) to claim a name has it, the second being left out (item 6 above). A plugin that is
+    core command. Two plugins may offer one name, installed or not: the parameter keeps every claim (in the order of the plugins' names)
+    and `PluginCommandLoader` offers the first claimant that is ON, so an enabled plugin is never left out for a disabled one's name. A plugin that is
     off, broken, or not runnable yet (the schema gate is closed, the installer) has no command in `list`, and its name answers as an
-    unknown command. The commands in `ConsolePlugins/<Name>/Console/` are not a plugin's: `config/services.php` scans them untagged,
-    so they are always offered (`CodeFingerprint` covers those folders). A command that needs the legacy application while the schema
+    unknown command. The commands in `ConsolePlugins/<Name>/Console/` are not a plugin's: `config/services.php` scans the four bundled folders (BuildLanguage, Example, Export, GhostExport) untagged,
+    so they are always offered (`CodeFingerprint` covers those folders); no other `ConsolePlugins/` folder is scanned, as a class there is
+    not isolated and one that does not load would fail the build. A command that needs the legacy application while the schema
     gate is closed refuses to run (`Application::NEED_THE_LEGACY_APPLICATION`), and its constructor must not need it: take what the
     site provides as a closure (`#[AutowireServiceClosure]`) and translate through `Idno\Console\CommandTranslator`, which gives
     the text as written, in English, while the legacy application is not booted. Pinned by `Tests/Kernel/PluginCommandsTest`,

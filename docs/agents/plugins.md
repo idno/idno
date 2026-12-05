@@ -66,7 +66,7 @@ method does not exist leaves the plugin out as broken. See "One event path" and 
 A plugin's console commands are `#[AsCommand]` classes in its `Console/` folder (extending `Command`, or invokable), services of the
 container like the rest. They are listed by `php bin/console list` and run only while the plugin is enabled: a plugin that is
 disabled, broken, or not runnable yet (the schema gate is closed) has none, and its command names answer as unknown commands. A
-command cannot take the name of a command the application already has, nor of another plugin's, and a class marked as a command that
+command cannot take the name of a command the application already has, and of two plugins that offer one name the first enabled one has it, and a class marked as a command that
 cannot be one (or a name that is not valid) leaves the plugin out as broken. Old-style `ConsoleMain.php` and `Console/*.php` classes that
 extend `Idno\Common\ConsolePlugin` still load, only for an enabled plugin, and are deprecated. The bundled console plugins
 (`ConsolePlugins/`) are always-on commands of the same kind. See "A plugin's commands" (docs/agents/kernel-and-services.md) and

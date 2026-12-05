@@ -18,14 +18,15 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * A plugin's command (`#[AsCommand]` on a class under its `Console/`, or its `Http/` or `Service/`: the services tagged `idno.plugin`) is
  * prepared by Symfony's own `AddConsoleCommandPass`, run on a copy of that one service so that nothing else is affected, and the result is
- * kept apart: the parameter `idno.plugin_commands` (`name => plugin, service id, description, aliases, hidden`) and a locator that builds
+ * kept apart: the parameter `idno.plugin_commands` (a list: name, plugin, service id, description, aliases, hidden) and a locator that builds
  * the commands. `Idno\Console\PluginCommandLoader` (a public service registered here) gives `Idno\Console\Application` a lazy command for
  * each entry whose plugin `PluginGate::isEnabled()` says is on. The `console.command` tag is taken off the plugin's service.
  *
  * A plugin class that is marked as a command but cannot be one (it does not extend `Command` and cannot be invoked, a name or an alias is
- * malformed or missing, a name is already another plugin's) is recorded as an error of its service by recordErrors(), which
+ * malformed or missing) is recorded as an error of its service by recordErrors(), which
  * `PluginIsolationPass` asks first: the plugin is left out, as for any other service that cannot be wired, and Symfony's pass never sees it.
- * The names of core's commands are not defended here: `Application` offers a plugin's command only under a name nothing else has.
+ * Two plugins may offer one name: of those that are on, the first (by the plugin's name) has it, and `Application` never lets a plugin's
+ * command take a name the application already has.
  *
  * Runs at `TYPE_BEFORE_REMOVING`, priority 50: after the isolation pass (100) and before `AddConsoleCommandPass` (0). Registered by
  * Idno\Kernel::build(); not a service.
@@ -45,46 +46,19 @@ final class PluginCommandPass implements CompilerPassInterface
      */
     public static function recordErrors(ContainerBuilder $container): void
     {
-        /** @var array<string, array<string, array{plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}>> $found service id => its commands */
-        $found = [];
-        /** @var array<string, true> $failed the plugins with a service that cannot be a command: they claim no name */
-        $failed = [];
-        $services = self::services($container);
-        foreach ($services as $id => $plugin) {
+        foreach (self::services($container) as $id => $plugin) {
             try {
-                $found[$id] = self::collect($container, $id, $plugin)['commands'];
+                self::collect($container, $id, $plugin);
             } catch (\InvalidArgumentException $e) {
                 $container->getDefinition($id)->addError($e->getMessage());
-                $failed[$plugin] = true;
-            }
-        }
-
-        // The first plugin (in the order of the names) to claim a name has it; a later one that claims it too cannot be loaded.
-        $taken = [];
-        foreach ($found as $id => $commands) {
-            $plugin = $services[$id];
-            if (isset($failed[$plugin])) {
-                continue;
-            }
-            foreach ($commands as $name => $command) {
-                foreach ([$name, ...$command['aliases']] as $each) {
-                    if (isset($taken[$each]) && $taken[$each] !== $plugin) {
-                        $container->getDefinition($id)->addError(sprintf('The command "%s" is already provided by the plugin %s.', $each, $taken[$each]));
-                        $failed[$plugin] = true;
-                        continue 3;
-                    }
-                }
-            }
-            foreach ($commands as $name => $command) {
-                foreach ([$name, ...$command['aliases']] as $each) {
-                    $taken[$each] = $plugin;
-                }
             }
         }
     }
 
     public function process(ContainerBuilder $container): void
     {
+        // Every claim is kept, in the order of the plugins' names: which plugins are on is not known here, and
+        // PluginCommandLoader offers, of those that are on, the first to claim a name.
         $map = [];
         $references = [];
         foreach (self::services($container) as $id => $plugin) {
@@ -94,7 +68,7 @@ final class PluginCommandPass implements CompilerPassInterface
             }
             $container->getDefinition($id)->clearTag(self::TAG);
             foreach ($collected['commands'] as $name => $command) {
-                $map[$name] = $command;
+                $map[] = ['name' => $name] + $command;
                 $references[$command['id']] = new Reference($command['id']);
             }
         }

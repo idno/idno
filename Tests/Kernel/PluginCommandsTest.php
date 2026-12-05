@@ -180,18 +180,47 @@ final class PluginCommandsTest extends PrivateSiteTestCase
         $this->assertContains('fixture:hello', $this->listed(), 'a healthy plugin keeps its commands');
     }
 
-    /** Catches: two plugins offering one command name, so that which one runs depends on the order of their folders. */
-    public function testASecondPluginClaimingATakenCommandNameIsLeftOut(): void
+    /**
+     * Catches: an enabled plugin losing everything it has (routes, listeners, commands) because a plugin that is switched off offers the
+     * same command name, or two enabled plugins running whichever command their folders happen to list first.
+     */
+    public function testAnEnabledPluginsCommandWinsOverADisabledPluginsOfTheSameName(): void
     {
         $this->writePlugin('FixtureAlpha', self::helloFiles('FixtureAlpha', 'fixture:same', 'fixture:alpha-invoked'));
         $this->writePlugin('FixtureBeta', self::helloFiles('FixtureBeta', 'fixture:same', 'fixture:beta-invoked'));
-        $this->enable('FixtureAlpha');
         $this->enable('FixtureBeta');
 
-        $this->assertSame(['FixtureBeta'], array_keys($this->siteParameter('idno.broken_plugins')));
-        $this->assertContains('fixture:same', $this->listed());
+        $this->assertSame([], $this->siteParameter('idno.broken_plugins'));
+        [$exit, $stdout, $stderr] = $this->console('fixture:same');
+        $this->assertSame(0, $exit, $stdout . $stderr);
+        $this->assertStringContainsString('hello from the fixture', $stdout);
+        $this->assertContains('fixture:beta-invoked', $this->listed());
+        $this->assertNotContains('fixture:alpha-invoked', $this->listed());
+
+        $this->enable('FixtureAlpha');
+
+        $this->assertSame([], $this->siteParameter('idno.broken_plugins'), 'neither plugin is broken');
         $this->assertContains('fixture:alpha-invoked', $this->listed());
-        $this->assertNotContains('fixture:beta-invoked', $this->listed());
+        $this->assertContains('fixture:beta-invoked', $this->listed());
+    }
+
+    /**
+     * Catches: a class with a syntax error in a third-party ConsolePlugins folder failing the build of the container, so that every page
+     * of the site answers with an error.
+     */
+    public function testABrokenClassInAThirdPartyConsolePluginFolderLeavesTheSiteServing(): void
+    {
+        $folder = dirname(__DIR__, 2) . '/ConsolePlugins/FixtureBrokenConsole';
+        mkdir($folder . '/Console', 0777, true);
+        file_put_contents($folder . '/Console/Broken.php', "<?php\nnamespace ConsolePlugins\\FixtureBrokenConsole\\Console;\nfinal class Broken { public function x( }\n");
+        try {
+            $this->assertSame(200, $this->site()->request('GET', '')->status);
+            $this->listed();
+        } finally {
+            unlink($folder . '/Console/Broken.php');
+            rmdir($folder . '/Console');
+            rmdir($folder);
+        }
     }
 
     /**
