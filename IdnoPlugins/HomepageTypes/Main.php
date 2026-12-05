@@ -13,7 +13,7 @@ namespace IdnoPlugins\HomepageTypes {
     {
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/homepage/?', 'IdnoPlugins\HomepageTypes\Pages\Admin');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/homepage/?');
 
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'homepagetypes/admin/menu');
         }

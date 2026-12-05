@@ -338,7 +338,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
 
     /**
      * The form's title lookup is a GET and stays one (it only reads an address the member typed); a POST to it looks nothing up, with the form token or
-     * without it (the member is sent back where they came from), so another site cannot make a member's browser ask the site to fetch an address.
+     * without it (it is the site's 404 page), so another site cannot make a member's browser ask the site to fetch an address.
      */
     public function testTheBookmarkTitleLookupIsAGetOnly(): void
     {
@@ -349,7 +349,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         $this->site()->request('POST', '/like/callback/', $this->asViewer('member'), ['url' => $address]);
         $this->assertSame([], $this->sinkRequests($sink), 'a POST with no token makes the site fetch nothing');
         $answer = $this->site()->request('POST', '/like/callback/', $this->asViewer('member'), ['url' => $address, '__bTk' => $this->tokenOf('member')]);
-        $this->assertSame(302, $answer->status, 'a POST with the token is not a lookup either: the member is sent back');
+        $this->assertSame(404, $answer->status, 'a POST with the token is not a lookup either: the lookup takes no POST');
         $this->assertSame([], $this->sinkRequests($sink), 'and fetches nothing');
 
         $answer = $this->site()->request('GET', '/like/callback/?url=' . rawurlencode($address), $this->asViewer('member'));

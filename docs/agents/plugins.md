@@ -44,6 +44,12 @@ webmention of its own. The plugin's name is compared letter for letter: a plugin
 A plugin left out as broken is out as a whole: `Idno\Core\Plugins::init()` does not build its `Main`, so it registers no pages, listeners
 or reserved addresses, even while it is on the stored list. See "Adding a route" (docs/agents/routes-and-site-pages.md).
 
+The examples to copy are the Like plugin's `Http/CallbackController` (`/like/callback/`, a member's JSON endpoint: the work is in `Service/PageTitles`, which takes the remote client
+(`HttpClientInterface $remoteClient`) and `UrlValidator::httpUrl()` because the address is one a member typed; the page answers JSON through `defaultType: 'json'`, so a visitor's refusal is JSON too) and the HomepageTypes plugin's
+`Http/AdminController` (`/admin/homepage/`, an administrator's settings page: `#[IsGranted('ROLE_ADMIN')]` on the class, `settingsPage: true`, settings through `SiteSettings`, messages through `SessionMessages`). Each plugin's `Main`
+reserves the address with `routes()->reserveForController()` where it used to `addRoute()` the page class, and the page class is deleted. A method the route does not list (a POST to the Like callback) never reaches the
+controller: it gets the site's 404 page. Their unit tests are in `Tests/Unit/Plugins/`.
+
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it
 sends no header and reads neither the request, the session nor the current user. Work that needs them goes in a closure or a listener,
