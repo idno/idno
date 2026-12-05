@@ -4,7 +4,6 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
 
     use Idno\Common\ContentType;
     use Idno\Entities\User;
-    use IdnoPlugins\IndiePub\Pages\IndieAuth\Token;
 
     class Endpoint extends \Idno\Common\Page
     {

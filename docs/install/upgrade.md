@@ -127,6 +127,7 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
 * **`external_plugin_path` is read from `config.ini` only.** If you stored it in the database, put `external_plugin_path = '/path'` in `configuration/config.ini` (or `IDNO_EXTERNAL_PLUGIN_PATH`); a stored value is ignored.
 * **A `directloadplugins` folder no longer replaces a plugin Idno ships.** If your `config.ini` points `directloadplugins` at your own copy of a bundled plugin under the bundled plugin's name, Idno now loads its own copy. To keep using yours, give it a name of its own (its folder, its namespace and the name in `directloadplugins`), and enable it under that name.
 * **Two stored settings are read more strictly.** A stored `items_per_page` above 100 is read as 100, and a stored WebSub `hub` that is not a plain `http://` or `https://` address is no longer advertised or pinged; the site settings page now keeps both within those rules.
+* **Apps signing in during the upgrade must ask again.** If someone was approving an IndieAuth sign-in (a Micropub app, say) in the ten minutes before the upgrade, the app's code is no longer recognised: they approve it again. Apps that are already signed in keep working.
 * **Start your queue worker again**, with the new code (for example
   `php bin/console service-event-queue`; see the README). The first time the queue worker starts it
   moves any events the old queue left waiting into the new queue (it says so, and says if one could not

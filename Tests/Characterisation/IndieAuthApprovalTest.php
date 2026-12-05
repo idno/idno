@@ -80,7 +80,7 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         $answer = $this->approve($this->request($own), ['me' => '']);
 
         $this->assertSame(302, $answer->status);
-        $this->assertSame(1, preg_match('#^http://client\.example\.com/callback\?code=([0-9a-f]+)&state=[^&]*&me=(\S+)$#', (string) $answer->header('Location'), $m), (string) $answer->header('Location'));
+        $this->assertSame(1, preg_match('#^http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=[^&]*&me=(\S+)$#', (string) $answer->header('Location'), $m), (string) $answer->header('Location'));
         $this->assertSame($own, urldecode($m[2]), 'the client is told the member who approved');
         $redeemed = $this->site()->request('POST', 'indieauth/auth', [], ['code' => $m[1], 'client_id' => 'http://client.example.com/', 'redirect_uri' => 'http://client.example.com/callback']);
         $this->assertSame($own, $redeemed->json()['me'] ?? null);
@@ -149,7 +149,7 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         $answer = $this->approve($this->request($this->baseUrl()));
 
         $this->assertSame(302, $answer->status);
-        $this->assertSame(1, preg_match('#[?&]code=([0-9a-f]+)&state=[^&]*&me=(\S+)$#', (string) $answer->header('Location'), $m), (string) $answer->header('Location'));
+        $this->assertSame(1, preg_match('#[?&]code=([0-9a-f.-]+)&state=[^&]*&me=(\S+)$#', (string) $answer->header('Location'), $m), (string) $answer->header('Location'));
         $this->assertSame($own, urldecode($m[2]));
         $this->assertSame(1, $this->codesOf('ada'));
     }

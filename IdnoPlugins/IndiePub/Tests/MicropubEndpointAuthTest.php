@@ -35,24 +35,13 @@ namespace IdnoPlugins\IndiePub\Tests {
             parent::setUpBeforeClass();
 
             static::$password = bin2hex(random_bytes(12));
-            static::$token = bin2hex(random_bytes(16));
-
             $user = new User();
             $user->handle = 'micropubtest' . substr(md5(rand() . microtime(true)), 0, 8);
             $user->email = $user->handle . '@example.com';
             $user->setPassword(static::$password);
             $user->setTitle('Micropub Test User');
-            $user->indieauth_tokens = [
-                static::$token => [
-                    'me' => 'http://example.com/',
-                    'redirect_uri' => 'http://client.example.com/callback',
-                    'scope' => 'create delete',
-                    'client_id' => 'http://client.example.com/',
-                    'issued_at' => time(),
-                    'nonce' => 1234567,
-                ],
-            ];
             $user->save(true);
+            static::$token = Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($user, new \IdnoPlugins\IndiePub\Service\Grant((string) $user->getUUID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', 'create delete'));
             static::$member = $user;
 
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-micropub-test-');
@@ -186,7 +175,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $result = $this->request('POST', 'indieauth/approve', $fields + $token);
 
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=[0-9a-f]+&state=#mi', $result['headers']);
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=[0-9a-f.-]+&state=#mi', $result['headers']);
         }
 
         public function testGetWithABrowserSessionAndNoTokenIs401()

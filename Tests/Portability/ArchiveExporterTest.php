@@ -276,6 +276,20 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $this->assertCount(1, $created, 'the posts of the test share one `created`, so a page boundary fell between equals');
     }
 
+    /** Catches: an archive holding a file for each record that serialises nothing (an invitation, an index entry of an app's token), each saying only who may read it. */
+    public function testAnEntityThatSerialisesNothingIsLeftToTheRecords(): void
+    {
+        $invitation = new \Idno\Entities\Invitation();
+        $invitation->email = 'invited-' . bin2hex(random_bytes(4)) . '@example.com';
+        $this->store($invitation, $this->admin(), 'SITE');
+
+        [$folder, $entities] = $this->exportAndRead($this->exporter());
+
+        $this->assertFileDoesNotExist($folder . '/json/' . $invitation->getID() . '.json');
+        $this->assertNotContains(['access' => 'SITE', 'publish_status' => 'published'], $entities, 'entities.json holds no empty entry for it');
+        $this->assertStringContainsString((string) $invitation->getUUID(), (string) file_get_contents($folder . '/exported_data.sql'), 'it is still in the records');
+    }
+
     public function testAnEntityThatCannotBeRenderedIsCountedLoggedAndLeftToTheRecords(): void
     {
         $good = new Entry();

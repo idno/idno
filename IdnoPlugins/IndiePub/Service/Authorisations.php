@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace IdnoPlugins\IndiePub\Service;
 
 use Idno\Entities\User;
-use IdnoPlugins\IndiePub\Pages\IndieAuth\Token;
 
 /**
  * The apps a member has authorised to post for them: the access tokens kept on the member, each with the app (`client_id`) and return address it was issued
@@ -13,6 +12,10 @@ use IdnoPlugins\IndiePub\Pages\IndieAuth\Token;
  */
 final class Authorisations
 {
+    public function __construct(private readonly Tokens $tokens)
+    {
+    }
+
     /**
      * What the member has authorised, by token. A token is a credential: only the page that lists it for the member may print it.
      *
@@ -30,29 +33,16 @@ final class Authorisations
      */
     public function add(User $member, string $clientId, string $redirectUri): void
     {
-        Token::issueToken($member, [
-            'me' => '',
-            'redirect_uri' => $redirectUri,
-            'scope' => 'create media',
-            'client_id' => $clientId,
-        ]);
+        $this->tokens->issue($member, new Grant((string) $member->getUUID(), '', $clientId, $redirectUri, 'create media'));
     }
 
     /**
-     * Takes away one of the member's tokens. Nothing else is touched: a token the member does not hold (another member's included) is not revoked.
+     * Takes away one of the member's tokens, at once (`Tokens::revoke()`). Nothing else is touched: a token the member does not hold (another member's included) is not revoked.
      *
      * @return bool whether the member held the token
      */
     public function revoke(User $member, string $token): bool
     {
-        $tokens = $this->tokensOf($member);
-        if ($token === '' || !isset($tokens[$token])) {
-            return false;
-        }
-        unset($tokens[$token]);
-        $member->indieauth_tokens = $tokens;
-        $member->save();
-
-        return true;
+        return $this->tokens->revoke($member, $token);
     }
 }

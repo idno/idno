@@ -330,6 +330,11 @@ final class ArchiveExporter
         }
 
         $json = $entity->jsonSerialize();
+        if ($json === []) {
+            // An entity that serialises nothing (an invitation, whose code is a credential; a plugin's record of a credential) has no file
+            // and no page: it is in the records of exported_data.sql only.
+            return;
+        }
         if (is_array($json)) {
             // So that whoever handles the files can tell what was private from what was public.
             $json['access'] = $entity->access ?? 'PUBLIC';

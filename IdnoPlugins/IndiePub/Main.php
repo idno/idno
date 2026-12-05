@@ -2,8 +2,6 @@
 
 namespace IdnoPlugins\IndiePub {
 
-    use IdnoPlugins\IndiePub\Pages\IndieAuth\Token;
-
     class Main extends \Idno\Common\Plugin
     {
         function registerTranslations()
@@ -17,9 +15,9 @@ namespace IdnoPlugins\IndiePub {
 
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/indieauth/auth/?', '\IdnoPlugins\IndiePub\Pages\IndieAuth\Auth', true);
+            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/auth/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/approve/?');
-            \Idno\Core\Idno::site()->routes()->addRoute('/indieauth/token/?', '\IdnoPlugins\IndiePub\Pages\IndieAuth\Token', true);
+            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/token/?');
             \Idno\Core\Idno::site()->routes()->addRoute('/micropub/endpoint/?', '\IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', true);
             \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/revoke/?');
@@ -86,22 +84,11 @@ namespace IdnoPlugins\IndiePub {
 
             if (!empty($token)) {
 
-                $found = Token::findUserForToken($token);
-                if (!empty($found)) {
-                    $user = $found['user'];
-                    \Idno\Core\Idno::site()->session()->authenticateStatelessly($user);
-
-                    return $user;
-                }
-                // The first administrator that is not being deleted (a closed account has no key)
-                $user = null;
-                foreach ((array) \Idno\Entities\User::get(['admin' => true], [], 20) as $candidate) {
-                    if ($candidate instanceof \Idno\Entities\User && !$candidate->isClosed()) {
-                        $user = $candidate;
-                        break;
-                    }
-                }
-                if ($user && hash_equals((string) $user->getAPIkey(), $token)) {
+                // Main is legacy code and the Micropub endpoint a legacy page: the services are fetched from the container
+                $tokens = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class);
+                $owner = $tokens->ownerOf($token);
+                $user = $owner !== null ? $owner->user : $tokens->administratorForApiKey($token);
+                if ($user) {
                     \Idno\Core\Idno::site()->session()->authenticateStatelessly($user);
 
                     return $user;

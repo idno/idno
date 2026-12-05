@@ -33,11 +33,7 @@ namespace Tests\Characterisation {
                 foreach ($this->tokens as [$userUuid, $token]) {
                     try {
                         $user = $this->freshUser($userUuid);
-                        $held = $user->indieauth_tokens;
-                        if (is_array($held) && isset($held[$token])) {
-                            unset($held[$token]);
-                            $user->indieauth_tokens = $held;
-                            $user->save(true);
+                        if (\Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->revoke($user, $token)) {
                             $this->refreshSharedUser($user);
                         }
                     } catch (\Throwable $e) {
@@ -114,31 +110,21 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * Store an IndieAuth access token on the user, exactly as the token
-         * endpoint does, and return it for use as a Bearer token. Removed again
+         * Issue an IndieAuth access token to the user, as the token endpoint
+         * does, and return it for use as a Bearer token. Removed again
          * in tearDown().
          */
         protected function issueMicropubToken(\Idno\Entities\User $user, string $scope = 'create'): string
         {
-            $token = md5(uniqid('token', true));
-            // Register first so a failed save is still cleaned up.
-            $this->tokens[] = [$user->getUUID(), $token];
-
             $fresh = $this->freshUser($user->getUUID());
-            $held  = $fresh->indieauth_tokens;
-            if (!is_array($held)) {
-                $held = [];
-            }
-            $held[$token] = [
-                'me'           => $this->site()->baseUrl(),
-                'redirect_uri' => 'https://client.invalid/cb',
-                'scope'        => $scope,
-                'client_id'    => 'https://client.invalid/',
-                'issued_at'    => time(),
-                'nonce'        => mt_rand(1000000, pow(2, 30)),
-            ];
-            $fresh->indieauth_tokens = $held;
-            $fresh->save(true);
+            $token = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($fresh, new \IdnoPlugins\IndiePub\Service\Grant(
+                (string) $fresh->getUUID(),
+                $this->site()->baseUrl(),
+                'https://client.invalid/',
+                'https://client.invalid/cb',
+                $scope
+            ));
+            $this->tokens[] = [$user->getUUID(), $token];
             $this->refreshSharedUser($fresh);
 
             return $token;

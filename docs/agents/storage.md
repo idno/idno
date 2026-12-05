@@ -188,7 +188,9 @@ afterwards calls `SchemaCatalog::forget()`.
   the upsert is guarded by `id = values(id)`, because `on duplicate key update` would otherwise update
   the row of another record that holds the uuid; when the statement affects no row, the store checks
   that the record is there (an identical re-save) or returns false (another record's uuid). Do not
-  give the connection `PDO::MYSQL_ATTR_FOUND_ROWS`: it changes what "no row" means.
+  give the connection `PDO::MYSQL_ATTR_FOUND_ROWS`: it changes what "no row" means. Code relies on this: a
+  save of a new record with a fixed uuid succeeds for one writer only, however many race (IndiePub's
+  `RedeemedCode` makes an authorization code single-use that way; `IndieAuthCodeAndTokenTest` runs on both engines).
 - Queries: `uuid`, `_id` (column `id`), `entity_subtype` (column `type`, each operand expanded
   through `TypeMap::typesFor()`, except a name with a leading backslash, compared as it is, which
   matches nothing, as before; `=` and `$not` become `in` and `not in`), `owner`,
@@ -424,7 +426,8 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
   collection `reader` the entity-level declarations no longer reach it either.
 - Bundled plugin declarations (plugin declarations, created as above, not by the upgrade page):
   `StaticPages\StaticPage`: `category`; `ActivityPub\Entities\ActivityPubFollower`: `actor_uri`,
-  `user_uuid`. None of the core or bundled declarations is unique (nothing enforces uniqueness today;
+  `user_uuid`; `IndiePub\Entities\IssuedToken`: `key_hash` (the SHA-256 of an access token; see "IndiePub" in
+  docs/agents/plugins.md). None of the core or bundled declarations is unique (nothing enforces uniqueness today;
   a unique index would make saves fail on existing sites).
 - A warning for anyone declaring a field: a declaration applies to the whole collection table, not
   to one class's entities. A field with a declared index matches scalar values only, so declaring a

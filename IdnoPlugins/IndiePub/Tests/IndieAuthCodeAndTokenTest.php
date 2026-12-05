@@ -2,8 +2,9 @@
 
 namespace IdnoPlugins\IndiePub\Tests {
 
-    use IdnoPlugins\IndiePub\Pages\IndieAuth\Auth;
-    use IdnoPlugins\IndiePub\Pages\IndieAuth\Token;
+    use IdnoPlugins\IndiePub\Service\Codes;
+    use IdnoPlugins\IndiePub\Service\Grant;
+    use IdnoPlugins\IndiePub\Service\Tokens;
 
     /**
      * IndieAuth authorization codes and access tokens are bearer secrets: whoever holds one
@@ -25,15 +26,36 @@ namespace IdnoPlugins\IndiePub\Tests {
             $user->save(true);
         }
 
+        private function codes(): Codes
+        {
+            return \Idno\Core\Idno::container()->get(Codes::class);
+        }
+
+        private function tokens(): Tokens
+        {
+            return \Idno\Core\Idno::container()->get(Tokens::class);
+        }
+
         private function issueCode(array $changes = [])
         {
-            return Auth::issueCode($this->user(), array_merge([
-                'me'           => 'https://user.example/',
+            $data = array_merge([
                 'redirect_uri' => self::REDIRECT,
                 'scope'        => 'create',
                 'state'        => 'abc',
                 'client_id'    => self::CLIENT,
-            ], $changes));
+                'code_challenge' => null,
+                'code_challenge_method' => null,
+            ], $changes);
+
+            return $this->codes()->issue($this->user(), $data['client_id'], $data['redirect_uri'], $data['scope'], $data['state'], $data['code_challenge'], $data['code_challenge_method']);
+        }
+
+        /**
+         * A code as the sign-in page gives it out: the member's id, a dot and the rest.
+         */
+        private function codeOf($name)
+        {
+            return $this->user()->getID() . '.' . $name;
         }
 
         /**
@@ -57,127 +79,168 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         private function storedCodes()
         {
-            $user = \Idno\Entities\User::getByUUID($this->user()->getUUID());
+            $user = \Idno\Entities\User::getByUUID($this->user()->getUUID(), false);
 
             return (array) $user->indieauth_codes;
         }
 
-        public function testSecretsAreLongRandomHex()
+        /**
+         * Whether a code was redeemed: the grant, or false with the reason it was refused.
+         */
+        private function redeem($code, $client = self::CLIENT, $redirect = self::REDIRECT, $verifier = null)
         {
-            $first = Auth::generateSecret();
-            $second = Auth::generateSecret();
-
-            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $first);
-            $this->assertNotEquals($first, $second);
+            return $this->codes()->redeem($code, $client, $redirect, $verifier);
         }
 
-        public function testIssuedCodeIsRandomAndCanBeRedeemed()
+        public function testCodesAndTokensAreLongRandomHex()
+        {
+            $first = $this->issueCode();
+            $second = $this->issueCode();
+
+            $this->assertMatchesRegularExpression('/^' . preg_quote($this->user()->getID(), '/') . '\.[0-9a-f]{64}$/', $first, 'a code names the member it was issued to, then 256 random bits');
+            $this->assertNotEquals($first, $second);
+
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), '', self::CLIENT, self::REDIRECT, 'create'));
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
+        }
+
+        public function testIssuedCodeCanBeRedeemed()
         {
             $code = $this->issueCode();
 
-            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $code);
+            $grant = $this->redeem($code);
 
-            $verified = Auth::verifyCode($code, self::CLIENT, self::REDIRECT);
-
-            $this->assertTrue($verified['valid']);
-            $this->assertEquals($this->user()->getUUID(), $verified['user']->getUUID());
-            $this->assertEquals($this->user()->getIndieAuthURL(), $verified['me'], 'A code stands for the member who holds it, not for an address stored with it.');
-            $this->assertEquals('create', $verified['scope']);
+            $this->assertInstanceOf(Grant::class, $grant);
+            $this->assertEquals($this->user()->getUUID(), $grant->userUuid);
+            $this->assertEquals($this->user()->getIndieAuthURL(), $grant->me, 'A code stands for the member who holds it, not for an address stored with it.');
+            $this->assertEquals('create', $grant->scope);
+            $this->assertEquals(self::CLIENT, $grant->clientId);
+            $this->assertEquals(self::REDIRECT, $grant->redirectUri);
         }
 
         public function testCodeCanBeRedeemedOnlyOnce()
         {
             $code = $this->issueCode();
 
-            $this->assertTrue(Auth::verifyCode($code, self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertInstanceOf(Grant::class, $this->redeem($code));
 
-            $again = Auth::verifyCode($code, self::CLIENT, self::REDIRECT);
-
-            $this->assertFalse($again['valid']);
+            $this->assertSame('unrecognized code.', $this->redeem($code));
             $this->assertArrayNotHasKey($code, $this->storedCodes());
+        }
+
+        /**
+         * Catches two redemptions of one code at the same moment both getting a token: the second request read the member's list before the first
+         * saved it, which is the same as the code being back in the list after it was redeemed.
+         */
+        public function testACodeStillInAListReadBeforeItWasRedeemedIsNotRedeemedAgain()
+        {
+            $code = $this->issueCode();
+            $before = $this->storedCodes();
+
+            $this->assertInstanceOf(Grant::class, $this->redeem($code));
+
+            $user = \Idno\Entities\User::getByUUID($this->user()->getUUID(), false);
+            $user->indieauth_codes = $before;
+            $user->save(true);
+
+            $this->assertSame('unrecognized code.', $this->redeem($code));
         }
 
         public function testCodeOlderThanTenMinutesIsRefused()
         {
-            $this->storeCode('oldcode', 10 * 60 + 5);
+            $this->storeCode($this->codeOf('oldcode'), 10 * 60 + 5);
 
-            $verified = Auth::verifyCode('oldcode', self::CLIENT, self::REDIRECT);
-
-            $this->assertFalse($verified['valid']);
-            $this->assertArrayNotHasKey('oldcode', $this->storedCodes());
+            $this->assertSame('authentication code has expired', $this->redeem($this->codeOf('oldcode')));
+            $this->assertArrayNotHasKey($this->codeOf('oldcode'), $this->storedCodes());
         }
 
         public function testCodeJustUnderTenMinutesOldIsAccepted()
         {
-            $this->storeCode('recentcode', 10 * 60 - 30);
+            $this->storeCode($this->codeOf('recentcode'), 10 * 60 - 30);
 
-            $this->assertTrue(Auth::verifyCode('recentcode', self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertInstanceOf(Grant::class, $this->redeem($this->codeOf('recentcode')));
         }
 
         public function testCodeWithoutAnIssueTimeIsRefused()
         {
             $user = $this->user();
-            $user->indieauth_codes = ['timeless' => ['redirect_uri' => self::REDIRECT, 'client_id' => self::CLIENT, 'me' => '', 'scope' => '']];
+            $user->indieauth_codes = [$this->codeOf('timeless') => ['redirect_uri' => self::REDIRECT, 'client_id' => self::CLIENT, 'me' => '', 'scope' => '']];
             $user->save(true);
 
-            $this->assertFalse(Auth::verifyCode('timeless', self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertIsString($this->redeem($this->codeOf('timeless')));
+        }
+
+        /**
+         * Codes issued before codes named their member are no longer recognised: the app asks the member again.
+         */
+        public function testCodeWithoutTheMembersIdIsRefused()
+        {
+            $this->storeCode('anoldercode', 60);
+
+            $this->assertSame('unrecognized code.', $this->redeem('anoldercode'));
+        }
+
+        /**
+         * Catches a code being looked for in another member's list: the id at its start names whose list holds it.
+         */
+        public function testCodeIsOnlyFoundInTheListOfTheMemberItNames()
+        {
+            $code = $this->issueCode();
+            $other = $this->admin()->getID() . substr($code, strlen($this->user()->getID()));
+
+            $this->assertSame('unrecognized code.', $this->redeem($other));
+            $this->assertInstanceOf(Grant::class, $this->redeem($code));
         }
 
         public function testCodeIsRefusedForAnotherClientAndCannotBeTriedAgain()
         {
             $code = $this->issueCode();
 
-            $this->assertFalse(Auth::verifyCode($code, 'https://other.example/', self::REDIRECT)['valid']);
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertSame('client_id does not match', $this->redeem($code, 'https://other.example/'));
+            $this->assertIsString($this->redeem($code));
         }
 
         public function testCodeIsRefusedForAnotherRedirectUri()
         {
             $code = $this->issueCode();
 
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, 'https://client.example/other')['valid']);
+            $this->assertSame('redirect_uri does not match', $this->redeem($code, self::CLIENT, 'https://client.example/other'));
         }
 
         public function testUnknownEmptyAndMalformedCodesAreRefused()
         {
             $this->issueCode();
 
-            $this->assertFalse(Auth::verifyCode('nosuchcode', self::CLIENT, self::REDIRECT)['valid']);
-            $this->assertFalse(Auth::verifyCode('', self::CLIENT, self::REDIRECT)['valid']);
-            $this->assertFalse(Auth::verifyCode(null, self::CLIENT, self::REDIRECT)['valid']);
-            $this->assertFalse(Auth::verifyCode(['x'], self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertSame('unrecognized code.', $this->redeem($this->codeOf('nosuchcode')));
+            $this->assertSame('unrecognized code.', $this->redeem('nosuchcode'));
+            $this->assertSame('unrecognized code.', $this->redeem(''));
+            $this->assertSame('unrecognized code.', $this->redeem('.'));
+            $this->assertSame('unrecognized code.', $this->redeem('no-such-member.' . str_repeat('0', 64)));
         }
 
         public function testIssuingACodeDropsExpiredOnes()
         {
-            $this->storeCode('stale', 11 * 60);
-            $this->storeCode('fresh', 60);
+            $this->storeCode($this->codeOf('stale'), 11 * 60);
+            $this->storeCode($this->codeOf('fresh'), 60);
 
             $code = $this->issueCode();
             $stored = $this->storedCodes();
 
-            $this->assertArrayNotHasKey('stale', $stored);
-            $this->assertArrayHasKey('fresh', $stored);
+            $this->assertArrayNotHasKey($this->codeOf('stale'), $stored);
+            $this->assertArrayHasKey($this->codeOf('fresh'), $stored);
             $this->assertArrayHasKey($code, $stored);
         }
 
-        public function testIssuedTokenIsRandomAndIdentifiesItsUser()
+        public function testIssuedTokenIdentifiesItsUser()
         {
-            $token = Token::issueToken($this->user(), [
-                'me'           => 'https://user.example/',
-                'redirect_uri' => self::REDIRECT,
-                'scope'        => 'create',
-                'client_id'    => self::CLIENT,
-            ]);
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), 'https://user.example/', self::CLIENT, self::REDIRECT, 'create'));
 
-            $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
+            $owner = $this->tokens()->ownerOf($token);
 
-            $found = Token::findUserForToken($token);
-
-            $this->assertEquals($this->user()->getUUID(), $found['user']->getUUID());
-            $this->assertEquals('create', $found['data']['scope']);
-            $this->assertEquals(self::CLIENT, $found['data']['client_id']);
-            $this->assertEqualsWithDelta(time(), $found['data']['issued_at'], 5);
+            $this->assertEquals($this->user()->getUUID(), $owner->user->getUUID());
+            $this->assertEquals('create', $owner->scope);
+            $this->assertEquals(self::CLIENT, $owner->clientId);
+            $this->assertEqualsWithDelta(time(), $owner->stored['issued_at'], 5);
         }
 
         /**
@@ -185,7 +248,7 @@ namespace IdnoPlugins\IndiePub\Tests {
          */
         public function testTokenIssuedByAnEarlierVersionStillWorks()
         {
-            $legacy = md5('a token issued in 2019');
+            $legacy = md5('a token issued in 2019 ' . microtime(true));
             $user = $this->user();
             $user->indieauth_tokens = [$legacy => [
                 'me'           => 'https://user.example/',
@@ -196,22 +259,27 @@ namespace IdnoPlugins\IndiePub\Tests {
                 'nonce'        => 1234567,
             ]];
             $user->save(true);
+            // the site has not looked for tokens stored before the index yet
+            $records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $settings = $records->findLatest('config') ?? [];
+            $settings[Tokens::INDEXED_SETTING] = false;
+            $records->save('config', $settings);
 
-            $found = Token::findUserForToken($legacy);
+            $check = \Idno\Core\Webservice::get(\Idno\Core\Idno::site()->config()->url . 'indieauth/token', [], ['Authorization: Bearer ' . $legacy]);
 
-            $this->assertEquals($user->getUUID(), $found['user']->getUUID());
-            $this->assertEquals('post', $found['data']['scope']);
+            $this->assertEquals(200, $check['response']);
+            $this->assertStringContainsString('scope=post', $check['content']);
+            $this->assertEquals($user->getUUID(), $this->tokens()->ownerOf($legacy)->user->getUUID());
         }
 
         public function testUnknownEmptyAndMalformedTokensFindNobody()
         {
-            $token = Token::issueToken($this->user(), ['me' => '', 'redirect_uri' => '', 'scope' => 'create', 'client_id' => self::CLIENT]);
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), '', '', self::CLIENT, 'create'));
 
-            $this->assertEmpty(Token::findUserForToken('nosuchtoken'));
-            $this->assertEmpty(Token::findUserForToken(substr($token, 0, 32)));
-            $this->assertEmpty(Token::findUserForToken(''));
-            $this->assertEmpty(Token::findUserForToken(null));
-            $this->assertEmpty(Token::findUserForToken([$token]));
+            $this->assertNull($this->tokens()->ownerOf('nosuchtoken'));
+            $this->assertNull($this->tokens()->ownerOf(substr($token, 0, 32)));
+            $this->assertNull($this->tokens()->ownerOf(''));
+            $this->assertNotNull($this->tokens()->ownerOf($token));
         }
 
         private function challengeFor($verifier)
@@ -219,24 +287,26 @@ namespace IdnoPlugins\IndiePub\Tests {
             return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         }
 
+        private function verifier()
+        {
+            return bin2hex(random_bytes(32));
+        }
+
         public function testCodeIssuedWithAChallengeNeedsItsVerifier()
         {
-            $verifier = Auth::generateSecret();
+            $verifier = $this->verifier();
             $changes = ['code_challenge' => $this->challengeFor($verifier), 'code_challenge_method' => 'S256'];
 
             $code = $this->issueCode($changes);
-            $this->assertTrue(Auth::verifyCode($code, self::CLIENT, self::REDIRECT, $verifier)['valid']);
+            $this->assertInstanceOf(Grant::class, $this->redeem($code, self::CLIENT, self::REDIRECT, $verifier));
 
             $code = $this->issueCode($changes);
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT, Auth::generateSecret())['valid']);
+            $this->assertSame('code_verifier does not match', $this->redeem($code, self::CLIENT, self::REDIRECT, $this->verifier()));
             // a wrong guess spends the code
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT, $verifier)['valid']);
+            $this->assertIsString($this->redeem($code, self::CLIENT, self::REDIRECT, $verifier));
 
             $code = $this->issueCode($changes);
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT)['valid']);
-
-            $code = $this->issueCode($changes);
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT, [$verifier])['valid']);
+            $this->assertIsString($this->redeem($code));
         }
 
         /**
@@ -245,37 +315,40 @@ namespace IdnoPlugins\IndiePub\Tests {
         public function testCodeIssuedWithoutAChallenge()
         {
             $code = $this->issueCode();
-            $this->assertTrue(Auth::verifyCode($code, self::CLIENT, self::REDIRECT)['valid']);
+            $this->assertInstanceOf(Grant::class, $this->redeem($code));
 
             $code = $this->issueCode();
-            $this->assertFalse(Auth::verifyCode($code, self::CLIENT, self::REDIRECT, Auth::generateSecret())['valid']);
+            $this->assertIsString($this->redeem($code, self::CLIENT, self::REDIRECT, $this->verifier()));
         }
 
         public function testOnlyAWellFormedS256ChallengeIsAccepted()
         {
-            $challenge = $this->challengeFor(Auth::generateSecret());
+            $challenge = $this->challengeFor($this->verifier());
+            $codes = $this->codes();
 
-            $this->assertNull(Auth::challengeError($challenge, 'S256'));
-            $this->assertNull(Auth::challengeError('', ''));
-            $this->assertNull(Auth::challengeError(null, null));
+            $this->assertNull($codes->challengeError($challenge, 'S256'));
+            $this->assertNull($codes->challengeError('', ''));
+            $this->assertNull($codes->challengeError(null, null));
 
-            $this->assertNotNull(Auth::challengeError($challenge, 'plain'));
-            $this->assertNotNull(Auth::challengeError($challenge, ''));
-            $this->assertNotNull(Auth::challengeError(substr($challenge, 0, 20), 'S256'));
-            $this->assertNotNull(Auth::challengeError(str_repeat('!', 43), 'S256'));
-            $this->assertNotNull(Auth::challengeError([$challenge], 'S256'));
-            $this->assertNotNull(Auth::challengeError('', 'S256'));
+            $this->assertNotNull($codes->challengeError($challenge, 'plain'));
+            $this->assertNotNull($codes->challengeError($challenge, ''));
+            $this->assertNotNull($codes->challengeError(substr($challenge, 0, 20), 'S256'));
+            $this->assertNotNull($codes->challengeError(str_repeat('!', 43), 'S256'));
+            $this->assertNotNull($codes->challengeError('', 'S256'));
         }
 
         public function testTokenEndpointChecksTheVerifier()
         {
-            $verifier = Auth::generateSecret();
+            $verifier = $this->verifier();
             $changes = ['code_challenge' => $this->challengeFor($verifier), 'code_challenge_method' => 'S256'];
             $endpoint = \Idno\Core\Idno::site()->config()->url . 'indieauth/token';
             $params = ['client_id' => self::CLIENT, 'redirect_uri' => self::REDIRECT];
 
             $refused = \Idno\Core\Webservice::post($endpoint, $params + ['code' => $this->issueCode($changes), 'code_verifier' => 'not-the-verifier']);
             $this->assertEquals(400, $refused['response']);
+
+            $listed = \Idno\Core\Webservice::post($endpoint, $params + ['code' => $this->issueCode($changes), 'code_verifier' => [$verifier]]);
+            $this->assertEquals(400, $listed['response'], 'a verifier sent as a list matches nothing');
 
             $granted = \Idno\Core\Webservice::post($endpoint, $params + ['code' => $this->issueCode($changes), 'code_verifier' => $verifier]);
             $this->assertEquals(200, $granted['response']);
@@ -295,7 +368,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $this->assertEquals(400, $refused['response']);
             $this->assertStringNotContainsString('access_token', $refused['content']);
-            $stored = \Idno\Entities\User::getByUUID($this->user()->getUUID());
+            $stored = \Idno\Entities\User::getByUUID($this->user()->getUUID(), false);
             $this->assertEmpty($stored->indieauth_tokens);
 
             $confirmed = \Idno\Core\Webservice::post($base . 'indieauth/auth', $params + ['code' => $this->issueCode(['scope' => ''])]);

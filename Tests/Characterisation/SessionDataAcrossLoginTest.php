@@ -170,7 +170,7 @@ final class SessionDataAcrossLoginTest extends PrivateSiteTestCase
         $this->assertStringNotContainsString('code=', (string) $visitor->header('Location'), 'the approval of a visitor issues no code');
         $approved = $this->site()->request('POST', 'indieauth/approve', ['Cookie' => $cookie], $fields + $token);
         $this->assertSame(302, $approved->status);
-        $this->assertSame(1, preg_match('#^http://client\.example\.com/callback\?code=([0-9a-f]+)&state=#', (string) $approved->header('Location'), $m), (string) $approved->header('Location'));
+        $this->assertSame(1, preg_match('#^http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=#', (string) $approved->header('Location'), $m), (string) $approved->header('Location'));
 
         $exchange = $this->site()->request('POST', 'indieauth/token', [], [
             'code' => $m[1], 'me' => $fields['me'], 'client_id' => $fields['client_id'], 'redirect_uri' => $fields['redirect_uri'], 'state' => $fields['state'],

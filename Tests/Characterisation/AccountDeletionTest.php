@@ -194,7 +194,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $maxCookie = $this->loginCookie('max', self::PASSWORD);
         $miaKey = $this->apiKeyOf('mia');
         $maxKey = $this->apiKeyOf('max');
-        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $t[$h] = \IdnoPlugins\IndiePub\Pages\IndieAuth\Token::issueToken(\Idno\Entities\User::getByHandle($h), ["me" => "x", "scope" => "create", "client_id" => "c"]); } return $t;');
+        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $u = \Idno\Entities\User::getByHandle($h); $t[$h] = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($u, new \IdnoPlugins\IndiePub\Service\Grant($u->getUUID(), "x", "c", "", "create")); } return $t;');
         $this->runInSite(self::SEED . ' $post("mia", "Mia post"); return true;');
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');
         $micropub = fn (string $token) => $this->site()->request('GET', 'micropub/endpoint?q=config', ['Authorization' => 'Bearer ' . $token])->status;
@@ -232,7 +232,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia->apikey = 'a-key-after-closing';
         $mia->save(true);
 
-        return \IdnoPlugins\IndiePub\Pages\IndieAuth\Token::issueToken($mia, ['me' => 'x', 'scope' => 'create', 'client_id' => 'c']);
+        return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getUUID(), 'x', 'c', '', 'create'));
         PHP, true);
         $this->assertIsString($result);
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');

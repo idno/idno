@@ -133,6 +133,8 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         $bob = $make('00000000000040008000000000000002', 'bob', 'Bob Member', %BOB_KEY%, false);
         $bob->indieauth_tokens = [%BOB_TOKEN% => ['me' => '', 'redirect_uri' => 'https://client.example/callback', 'scope' => 'create media', 'client_id' => 'https://client.example/', 'issued_at' => $at('2026-02-01 10:00:00')]];
         $bob->save(true);
+        // Bob's token is stored as an earlier version stored it; looking it up once indexes it, so that no request the test makes writes the index
+        \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->ownerOf(%BOB_TOKEN%);
         $note = new \IdnoPlugins\Status\Status();
         $note->_id = %NOTE%;
         $note->uuid = %NOTE_UUID%;

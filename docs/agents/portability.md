@@ -35,6 +35,9 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   hashes and ActivityPub private keys included, because it is what restores the site), `files/readable/<id>.<ext>`
   and `files/uploads/<host>/<a>/<b>/<c>/<d>/<id>.file` (+ `.data`), to which an entity's attachment address
   (`../files/uploads/...`) points. `exportToFolder($parent)` and `zip($folder, $path)` are its halves.
+  An entity whose `jsonSerialize()` is `[]` (an `Invitation`, whose code is a credential; IndiePub's `IssuedToken` and
+  `RedeemedCode`) has no JSON file, no entry in `entities.json` and no page: it is in `exported_data.sql` only, as the
+  member records (with their `indieauth_tokens`) are.
 - One entity that cannot be written (any `\Throwable`, an `\Error` too, from serialising or drawing it) never ends
   the export: it is counted (`ExportReport::$unrendered`), logged once with the exception's class and the
   entity's uuid (never its content), and stays in `exported_data.sql`; the result mail says "N entries could not

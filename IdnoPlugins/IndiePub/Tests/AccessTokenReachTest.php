@@ -349,8 +349,8 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
             $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=#mi', $result['headers'], 'The approval should hand the client a code.');
-            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=#mi', $result['headers'], $match);
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=#mi', $result['headers'], 'The approval should hand the client a code.');
+            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=#mi', $result['headers'], $match);
 
             $result = $this->request('POST', 'indieauth/token', [
                 'code' => $match[1],

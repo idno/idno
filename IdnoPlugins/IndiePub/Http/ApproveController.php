@@ -8,8 +8,8 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
-use IdnoPlugins\IndiePub\Pages\IndieAuth\Auth;
 use IdnoPlugins\IndiePub\Service\Clients;
+use IdnoPlugins\IndiePub\Service\Codes;
 use IdnoPlugins\IndiePub\Service\Members;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -30,6 +30,7 @@ final class ApproveController
         private readonly Members $members,
         private readonly Clients $clients,
         private readonly SiteAddresses $addresses,
+        private readonly Codes $codes,
     )
     {
     }
@@ -57,20 +58,12 @@ final class ApproveController
             return $this->refused($page, 403, 'You can only approve a sign-in as yourself.');
         }
 
-        $problem = $this->clients->refusal($clientId, $redirectUri) ?? Auth::challengeError($codeChallenge, $codeChallengeMethod);
+        $problem = $this->clients->refusal($clientId, $redirectUri) ?? $this->codes->challengeError($codeChallenge, $codeChallengeMethod);
         if ($problem !== null) {
             return $this->refused($page, 400, $problem);
         }
 
-        $code = Auth::issueCode($member, [
-            'me' => $own,
-            'redirect_uri' => $redirectUri,
-            'scope' => $scope,
-            'state' => $state,
-            'client_id' => $clientId,
-            'code_challenge' => $codeChallenge,
-            'code_challenge_method' => $codeChallengeMethod,
-        ]);
+        $code = $this->codes->issue($member, $clientId, $redirectUri, $scope, $state, $codeChallenge, $codeChallengeMethod);
 
         // The address is the client's own (`Clients::refusal()` checked it against the client_id): it is not made to stay on this site, as a redirect
         // built from a request's address is (`RedirectTarget::sanitize()` would refuse every client)

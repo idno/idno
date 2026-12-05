@@ -681,19 +681,22 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   again where they are printed (the `entity/RSVP` templates and `RSVP::getDescription()`,
   which is HTML given to feeds), because RSVPs stored earlier are not rewritten.
   `IdnoPlugins/Event/Tests/RSVPOutputTest.php` checks this.
-- IndieAuth codes and tokens (`IdnoPlugins/IndiePub`): both come from
-  `Pages\IndieAuth\Auth::generateSecret()` (`random_bytes()`, 64 hex characters); never
-  build one from `rand()`, `mt_rand()`, `uniqid()` or the time. Authorization codes are
-  issued by `Auth::issueCode()` and redeemed by `Auth::verifyCode()`, which accepts a code
-  once and for `Auth::CODE_LIFETIME` (ten minutes, the most the IndieAuth specification
-  allows), and spends it even when the rest of the request is wrong. Access tokens are
-  issued by `Pages\IndieAuth\Token::issueToken()` and looked up by
-  `Token::findUserForToken()`. Both are stored as the keys of `indieauth_codes` and
-  `indieauth_tokens` on the user, in plain text, and are matched with `hash_equals()`
-  (`Auth::matchingKey()`). Tokens do not expire, and tokens issued by earlier versions
-  (32 hex characters) remain valid.
+- IndieAuth codes and tokens (`IdnoPlugins/IndiePub`): both are 256 bits from `random_bytes()` as 64 hex
+  characters (a code is prefixed with the id of the member it was issued to and a dot); never build one from
+  `rand()`, `mt_rand()`, `uniqid()` or the time. Codes are issued and redeemed by `Service\Codes`: a code is accepted
+  once and for `Codes::LIFETIME` (ten minutes, the most the IndieAuth specification allows), is spent even when the
+  rest of the request is wrong, and only the list of the member its id names is read. Two requests that redeem the
+  same code at once cannot both succeed: each must first write a record whose uuid is made from the code's SHA-256,
+  and the uuid is unique in the database. Access tokens are issued, found and revoked by `Service\Tokens`. Both are
+  stored as the keys of `indieauth_codes` and `indieauth_tokens` on the member, in plain text, and are matched with
+  `hash_equals()` (`Codes::matchingKey()`). A token is found through an index (`Entities\IssuedToken`) that holds its
+  SHA-256 and the member's uuid, never the token; the member's own list stays the truth, so an entry is believed only
+  when that open member's list holds the token, and a token taken out of the list (revoked, or emptied by
+  `User::close()`) stops working at once whatever the index says. Tokens do not expire, and tokens issued by earlier
+  versions (32 hex characters, and those issued before the index) remain valid. Never log a code, token, verifier or
+  challenge.
 - IndieAuth approval (`IndiePub\Http\ApproveController`): a code vouches for the member who approved and for nobody
-  else. The code is issued for `$user->getIndieAuthURL()` and the redirect, `Auth::verifyCode()` and the token
+  else. The code is issued for `$user->getIndieAuthURL()` and the redirect, `Codes::redeem()` and the token
   check (`GET /indieauth/token`) report that address, not a value stored with a code or token, so a code or token
   made earlier cannot name another member either. A posted `me` that is not empty, the member's address or the
   site's address (`Service\Clients::isAddressOfMember()`) is refused with a 403 and no code. `client_id` and `redirect_uri`
@@ -705,8 +708,8 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   403.
   `Tests/Characterisation/IndieAuthApprovalTest` checks this.
 - IndieAuth PKCE and scope: a client may send `code_challenge` with
-  `code_challenge_method=S256` (`Auth::challengeError()` refuses `plain` and malformed
-  challenges). The challenge is stored with the code, and `Auth::verifyCode()` then
+  `code_challenge_method=S256` (`Codes::challengeError()` refuses `plain` and malformed
+  challenges). The challenge is stored with the code, and `Codes::redeem()` then
   requires the matching `code_verifier`. A client that sends no challenge is still
   accepted, but a `code_verifier` for a code issued without a challenge is refused. The
   token endpoint issues no token for a code granted with an empty scope; such a code can
