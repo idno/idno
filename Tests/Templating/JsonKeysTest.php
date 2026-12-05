@@ -77,7 +77,8 @@ final class JsonKeysTest extends RenderedSiteTestCase
             if (isset($actual[$key])) {
                 continue;
             }
-            $json = $path . (str_contains($path, '?') ? '&' : '?') . '_t=json';
+            $address = TemplateDrawCasesTest::extraPageAddress($path, $this->baseUrl());
+            $json = $address . (str_contains($address, '?') ? '&' : '?') . '_t=json';
             $response = $this->site()->request('GET', $json, $cookies[$who] === null ? [] : ['Cookie' => $cookies[$who]]);
             $actual[$key] = $this->keysOf($response, $problems, $key);
         }

@@ -107,6 +107,12 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         'owners without pictures | the object\'s owner has a picture' => 'The shell prints the picture of the page\'s owner (bob here), not of the owner of the object it describes (ada): the object\'s owner only decides which user the ActivityPub link names, and that is ada in both states.',
     ];
 
+    /** The site's own address, encoded, for a `{site}` in an EXTRA_PAGES path (a sign-in request names the site it signs in to). */
+    public static function extraPageAddress(string $path, string $site): string
+    {
+        return str_replace('{site}', rawurlencode($site), $path);
+    }
+
     /**
      * Pages beyond the golden ones, by who asks: `visitor`, `admin`, `member` (not an administrator) and `new` (a member added
      * last). Each must answer, not fail: a status below 500.
@@ -149,8 +155,8 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'admin/styles/'],
         ['admin', 'admin/standardsitesync/'],
         ['admin', 'account/settings/standardsitesync/'],
-        ['admin', 'indieauth/auth?me=http%3A%2F%2F127.0.0.1%2F&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1&scope=create'],
-        ['admin', 'indieauth/auth?me=http%3A%2F%2F127.0.0.1%2F&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1'],
+        ['admin', 'indieauth/auth?me={site}&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1&scope=create'],
+        ['admin', 'indieauth/auth?me={site}&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1'],
         ['admin', 'share/?share_url=https%3A%2F%2Fexample.org%2Fshared&share_title=Shared'],
         ['admin', 'search/users/?q=ada'],
         ['admin', 'drafts/'],
@@ -300,7 +306,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->visitWithAMessage();
         $failed = [];
         foreach (self::EXTRA_PAGES as [$who, $path]) {
-            $response = $this->site()->request('GET', $path, $cookies[$who] === null ? [] : ['Cookie' => $cookies[$who]]);
+            $response = $this->site()->request('GET', self::extraPageAddress($path, $this->baseUrl()), $cookies[$who] === null ? [] : ['Cookie' => $cookies[$who]]);
             if ($response->status >= 500) {
                 $failed[] = $who . ' ' . $path . ' answered ' . $response->status . ': ' . substr(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) preg_replace('#<(head|script|style)\b.*?</\1>#si', '', $response->body)))), 0, 300);
             }
