@@ -11,6 +11,7 @@ Unreleased
 These changes are on the `dev` branch and will be part of the next release.
 
 * Security: approving an IndieAuth sign-in always signs in the member who approved, at their own address. The approval took the address to vouch for from the form, checking only that it was on this site, and sent the code to any address when no client was named. A request that names another member is now refused, and so is one without a client and a return address that are web addresses on the same host. On a site with several members, a client given the site's address is now told the member's profile address instead of the site's
+* Security: an IndieAuth sign-in code is only sent to a return address with the same scheme, host and port as the client (a missing port is the scheme's own), and neither address may have a user or password part, a fragment, a backslash, a space or a control character: programs can disagree about which host such an address names. The sign-in page also checks the requested address the way the approval does (the member's own address or the site's), and no longer puts that address on its refusal page unescaped
 
 1.9
 ---

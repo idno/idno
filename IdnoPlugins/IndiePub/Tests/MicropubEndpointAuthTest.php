@@ -244,6 +244,51 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
         }
 
+        public function testACodeIsOnlySentToThePlainAddressOfTheClient()
+        {
+            // The client is http://client.example.com/. A return address that has a user
+            // part or a backslash, or another scheme or port, is not that client's.
+            $this->logIn();
+            $fields = $this->signInRequest();
+            $codes = $this->storedCodes();
+
+            $refused = [
+                'http://someone@client.example.com/callback',
+                'http://client.example.com/\\callback',
+                'https://client.example.com/callback',
+                'http://client.example.com:8080/callback',
+            ];
+            foreach ($refused as $address) {
+                $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+                $result = $this->request('POST', 'indieauth/approve', ['redirect_uri' => $address] + $fields + $this->formFields($form['body']));
+
+                $this->assertEquals(400, $result['status'], $address);
+                $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
+            }
+            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
+
+            // Control: port 80 is where an http client is anyway
+            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+            $result = $this->request('POST', 'indieauth/approve', ['redirect_uri' => 'http://client.example.com:80/callback'] + $fields + $this->formFields($form['body']));
+
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com:80/callback\?code=[0-9a-f]+&#mi', $result['headers']);
+        }
+
+        public function testTheSignInPageRefusesSomeoneElsesAddressWithoutShowingItsMarkup()
+        {
+            $this->logIn();
+            $fields = $this->signInRequest();
+
+            $elsewhere = $this->request('GET', 'indieauth/auth?' . http_build_query(['me' => 'http://elsewhere.example/"><b>markup</b>'] + $fields));
+
+            $this->assertEquals(403, $elsewhere['status']);
+            $this->assertStringNotContainsString('<b>', $elsewhere['body']);
+
+            $member = $this->request('GET', 'indieauth/auth?' . http_build_query(['me' => $fields['me'] . 'profile/another-member'] + $fields));
+
+            $this->assertEquals(403, $member['status'], 'Another member of this site is somebody else too.');
+        }
+
         // -----------------------------------------------------------------
         // A Micropub client
         // -----------------------------------------------------------------
