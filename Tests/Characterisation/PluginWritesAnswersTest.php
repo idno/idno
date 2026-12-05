@@ -10,12 +10,12 @@ use Tests\Support\RecordedAnswers;
 /**
  * What the plugin pages that save something do when they are posted, recorded from the pages as they are over HTTP on a site of the test's own (the
  * requests change it): the Styles page (typed, uploaded, refused to a member) and the stylesheet it serves, the Webhooks page, the Home page content
- * page, the static pages' home page, category and reorder addresses, Like's title callback, the IndiePub account's add and revoke addresses and the
+ * page, the static pages' home page, category, reorder, save and delete addresses (and a page's own address), Like's title callback, the IndiePub account's add and revoke addresses and the
  * ActivityPub page, which saves nothing. For each, the answer (the status, the headers and the `<main>` of the page: `RECORD_MAIN_ONLY`) and what the
  * site stored, read back from the site itself and recorded the same way (`<case>-stored`, a JSON text). Every case name is a literal of the test.
  *
  * Nothing in a recording moves with the clock or the random ids: the site, its members and its static pages are seeded with fixed ids and times, and
- * the one random value, an IndieAuth access token, is replaced by a label in each answer and each stored state that holds it. A capture that is
+ * the random values (an IndieAuth access token, the day it was issued, the id of a page a case makes) are replaced by a label in each answer and each stored state that holds them. A capture that is
  * verified runs the whole scenario on a second site of its own.
  */
 final class PluginWritesAnswersTest extends PrivateSiteTestCase
@@ -31,6 +31,12 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
     private const FIRST_PAGE = '00000000000040008000000000000051';
 
     private const SECOND_PAGE = '00000000000040008000000000000052';
+
+    private const ADA_KEY = 'ada-api-key-for-the-plugin-writes';
+
+    private const THIRD_PAGE = '00000000000040008000000000000053';
+
+    private const FOURTH_PAGE = '00000000000040008000000000000054';
 
     private const SEEDED_TOKEN = 'seeded-access-token-for-the-plugin-writes';
 
@@ -85,6 +91,7 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
         $this->webhooksCases();
         $this->homepageTypesCases();
         $this->staticPagesCases();
+        $this->staticPageWritesCases();
         $this->likeCases();
         $this->indiePubCases();
         $this->activityPubCases();
@@ -93,8 +100,8 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
     private function seed(): void
     {
         $this->runInSite(str_replace(
-            ['%PASSWORD%', '%FIRST%', '%SECOND%', '%TOKEN%'],
-            [$this->literal(self::PASSWORD), $this->literal(self::FIRST_PAGE), $this->literal(self::SECOND_PAGE), $this->literal(self::SEEDED_TOKEN)],
+            ['%PASSWORD%', '%FIRST%', '%SECOND%', '%TOKEN%', '%ADA_KEY%'],
+            [$this->literal(self::PASSWORD), $this->literal(self::FIRST_PAGE), $this->literal(self::SECOND_PAGE), $this->literal(self::SEEDED_TOKEN), $this->literal(self::ADA_KEY)],
             <<<'PHP'
         $site = \Idno\Core\Idno::site();
         $config = $site->config();
@@ -122,6 +129,8 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
             return $user;
         };
         $ada = $make('00000000000040008000000000000001', 'ada', 'Ada Administrator', true);
+        $ada->apikey = %ADA_KEY%;
+        $ada->save(true);
         $bob = $make('00000000000040008000000000000002', 'bob', 'Bob Member', false);
         $bob->indieauth_tokens = [%TOKEN% => ['me' => '', 'redirect_uri' => 'https://client.example/callback', 'scope' => 'create media', 'client_id' => 'https://client.example/', 'issued_at' => $at('2026-02-01 10:00:00')]];
         $bob->save(true);
@@ -160,15 +169,28 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
     /** @param array<string, mixed> $fields */
     private function post(string $handle, string $path, array $fields = [], array $headers = []): SiteResponse
     {
-        $response = $this->site()->request('POST', $path, ['Cookie' => $this->cookies[$handle]] + $headers, $fields + $this->tokenFields($handle, $path));
+        return $this->send('POST', $handle, $path, $fields, $headers);
+    }
 
-        // the answer to a script carries the time of the request as its `Last-Modified`, which no recording can hold: the header is kept, its time is not
-        $clockless = static fn (string $line): string => preg_match('/\Alast-modified:/i', $line) === 1 ? 'Last-Modified: <the time of the request>' : $line;
+    /**
+     * A request of a member's session with the form token (in the body, in the address for a DELETE). The answer to a script carries the time of the request as its `Last-Modified`, which no
+     * recording can hold: the header is kept, its time is not.
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function send(string $method, string $handle, string $path, array $fields = [], array $headers = []): SiteResponse
+    {
+        // the body of a DELETE is not read: its form token goes in the address, as the site's scripts send it
+        $token = $this->tokenFields($handle, $path);
+        $response = $method === 'DELETE'
+            ? $this->site()->request($method, $path . '?__bTk=' . $token['__bTk'], ['Cookie' => $this->cookies[$handle], 'Referer' => $this->baseUrl()] + $headers)
+            : $this->site()->request($method, $path, ['Cookie' => $this->cookies[$handle]] + $headers, $fields + $token);
+        $clockless = static fn (string $line): string => preg_match('/\Alast-modified:/i', $line) === 1 ? 'Last-Modified: <the time of the request>' : str_replace($token['__bTk'], '{token}', $line);
 
         return new SiteResponse(
             $response->status,
-            array_combine(array_keys($response->headers), array_map(static fn (string $name, string $value): string => strcasecmp($name, 'last-modified') === 0 ? '<the time of the request>' : $value, array_keys($response->headers), $response->headers)),
-            $response->body,
+            array_combine(array_keys($response->headers), array_map(static fn (string $name, string $value): string => strcasecmp($name, 'last-modified') === 0 ? '<the time of the request>' : str_replace($token['__bTk'], '{token}', $value), array_keys($response->headers), $response->headers)),
+            str_replace($token['__bTk'], '{token}', $response->body),
             array_map($clockless, $response->lines),
         );
     }
@@ -185,12 +207,17 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
     }
 
     /**
-     * One case: its request is made by the closure and recorded; a case that does not answer as recorded is named, and the others still run.
+     * One case: its request is made by the closure and recorded; a case that does not answer as recorded is named, and the others still run. A case starts
+     * with both members' sessions emptied of the messages an earlier case left.
      *
      * @param \Closure(): void $case
      */
     private function check(string $name, \Closure $case): void
     {
+        // a case starts from sessions that hold nothing an earlier case left (the message of a redirect nobody followed would wait for the next page drawn)
+        foreach ($this->cookies as $cookie) {
+            $this->site()->request('GET', '/?_t=json', ['Cookie' => $cookie]);
+        }
         try {
             $case();
         } catch (\PHPUnit\Framework\AssertionFailedError $e) {
@@ -216,14 +243,23 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
         return new SiteResponse(200, ['Content-Type' => 'application/json'], json_encode($values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n", ['Content-Type: application/json']);
     }
 
-    /** The answer with each secret replaced by its label, in the body and in every header. */
+    /**
+     * The answer with each secret replaced by its label, in the body and in every header, , the day a token was issued (the account page prints it in
+     * `<strong>`: the day of the run) by `{day}` and the random id of a page a case made (a dashed uuid; the ids the test seeds have no dashes) by `{random-id}`.
+     */
     private function masked(SiteResponse $response, array $labels): SiteResponse
     {
+        $mask = static fn (string $text): string => (string) preg_replace(
+            ['#<strong>\d{4}-\d{2}-\d{2}</strong>#', '#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}#'],
+            ['<strong>{day}</strong>', '{random-id}'],
+            strtr($text, $labels),
+        );
+
         return new SiteResponse(
             $response->status,
-            array_map(static fn (string $value): string => strtr($value, $labels), $response->headers),
-            strtr($response->body, $labels),
-            array_map(static fn (string $line): string => strtr($line, $labels), $response->lines),
+            array_map($mask, $response->headers),
+            $mask($response->body),
+            array_map($mask, $response->lines),
         );
     }
 
@@ -381,6 +417,112 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
         $this->check('staticpages-category-delete', function (): void {
             $this->assertRecordedAnswer('plugin-writes', 'staticpages-category-delete', $this->post('ada', '/admin/staticpages/delete/', ['category' => 'Notes and links']));
             $this->assertRecordedAnswer('plugin-writes', 'staticpages-category-delete-stored', $this->storedStaticPages());
+        });
+    }
+
+    /** Makes a static page of a fixed id and title (a page a case saves over or deletes), owned by Ada. */
+    private function seedPage(string $id, string $title): void
+    {
+        $this->runInSite(str_replace(['%ID%', '%TITLE%'], [$this->literal($id), $this->literal($title)], <<<'PHP'
+        $page = new \IdnoPlugins\StaticPages\StaticPage();
+        $page->_id = %ID%;
+        $page->title = %TITLE%;
+        $page->body = '<p>' . %TITLE% . '.</p>';
+        $page->category = 'Docs';
+        $page->priority = 1;
+        $page->setOwner(\Idno\Entities\User::getByHandle('ada'));
+        $page->setAccess('PUBLIC');
+        $page->setPublishStatus('published');
+        $page->created = (int) strtotime('2026-03-15 12:00:00 UTC');
+        $page->setSlugResilient(%TITLE%);
+        if (!$page->save(true)) {
+            throw new \RuntimeException('static page not saved');
+        }
+
+        return true;
+        PHP
+        ));
+    }
+
+    /** What every static page holds that a form sets, by title (the random id and the times are not part of it). */
+    private function storedPages(): SiteResponse
+    {
+        $values = $this->runInSite(<<<'PHP'
+        $out = [];
+        foreach (\IdnoPlugins\StaticPages\StaticPage::get([], [], 100) ?: [] as $page) {
+            $out[$page->title] = [
+                'body' => $page->body, 'category' => $page->category, 'forward_url' => $page->forward_url ?? null, 'hide_title' => $page->hide_title ?? null,
+                'access' => $page->access, 'slug' => $page->getSlug(), 'status' => $page->getPublishStatus(),
+            ];
+        }
+        ksort($out);
+
+        return $out;
+        PHP);
+
+        return $this->stored($values);
+    }
+
+    /** A signed request of the administrator: the answer is recorded and the site must be as it was. */
+    private function signedAsAda(string $method, string $path, string $case): void
+    {
+        $before = $this->siteFingerprint();
+        $response = $this->site()->request($method, $path, self::signedHeadersFor('ada', self::ADA_KEY, $path), $method === 'GET' ? null : '');
+        $this->assertRecordedAnswer('plugin-writes', $case, $response);
+        $this->assertSame($before, $this->siteFingerprint(), $case . ' changed the site');
+    }
+
+    /** The saves and deletes of a static page, and what a signed administrator's request to each does (it reaches none of them). */
+    private function staticPageWritesCases(): void
+    {
+        $fields = ['title' => 'A page saved by a form', 'body' => '<p>Saved.</p>', 'category' => 'Docs', 'access' => 'PUBLIC', 'hide_title' => '', 'forward_url' => ''];
+        $this->check('staticpages-page-save-new', function () use ($fields): void {
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-new', $this->post('ada', '/staticpage/edit/', $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-new-stored', $this->storedPages());
+        });
+        $this->check('staticpages-page-save-unknown-category', function () use ($fields): void {
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-unknown-category', $this->post('ada', '/staticpages/edit/', ['title' => 'Never saved', 'category' => 'No such category'] + $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-unknown-category-next', $this->masked($this->get('/admin/staticpages/', 'ada'), []));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-unknown-category-stored', $this->storedPages());
+        });
+        $this->check('staticpages-page-save-existing', function () use ($fields): void {
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-existing', $this->post('ada', '/staticpages/edit/' . self::SECOND_PAGE . '/', ['title' => 'Another page, edited', 'body' => '<p>Edited.</p>'] + $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-existing-stored', $this->storedPages());
+        });
+        $this->check('staticpages-page-save-by-member', function () use ($fields): void {
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-by-member', $this->post('bob', '/staticpage/edit/' . self::SECOND_PAGE . '/', ['title' => 'Taken over'] + $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-save-by-member-stored', $this->storedPages());
+        });
+        $this->check('pages-view-save', function () use ($fields): void {
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-save', $this->post('ada', '/pages/about-this-site/', ['title' => 'About this site, saved from its own address', 'body' => '<p>Saved there.</p>'] + $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-save-stored', $this->storedPages());
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-save-by-member', $this->post('bob', '/pages/about-this-site/', ['title' => 'Taken over'] + $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-save-missing', $this->post('ada', '/pages/no-such-page/', $fields));
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-save-by-member-stored', $this->storedPages());
+        });
+        $this->check('staticpages-page-delete', function (): void {
+            $this->seedPage(self::THIRD_PAGE, 'A page to delete');
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete-by-member', $this->post('bob', '/staticpage/delete/' . self::THIRD_PAGE . '/'));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete-by-member-stored', $this->storedPages());
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete-missing', $this->post('ada', '/staticpages/delete/no-such-page/'));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete', $this->post('ada', '/staticpages/delete/' . self::THIRD_PAGE . '/'));
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete-stored', $this->storedPages());
+            $this->assertRecordedAnswer('plugin-writes', 'staticpages-page-delete-gone', $this->get('/pages/a-page-to-delete/'));
+        });
+        // a DELETE to a page's own address: the answer is the refusal of a request with no form token although the session's token is in the address, and
+        // the page stays (read back)
+        $this->check('pages-view-delete', function (): void {
+            $this->seedPage(self::FOURTH_PAGE, 'A page to delete by its address');
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-delete-by-member', $this->send('DELETE', 'bob', '/pages/a-page-to-delete-by-its-address/'));
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-delete', $this->send('DELETE', 'ada', '/pages/a-page-to-delete-by-its-address/'));
+            $this->assertRecordedAnswer('plugin-writes', 'pages-view-delete-stored', $this->storedPages());
+        });
+        $this->check('staticpages-signed-administrator', function (): void {
+            $this->signedAsAda('POST', '/admin/staticpages/categories/', 'staticpages-signed-categories');
+            $this->signedAsAda('POST', '/staticpage/homepage/set/' . self::FIRST_PAGE . '/', 'staticpages-signed-homepage-set');
+            $this->signedAsAda('POST', '/staticpage/delete/' . self::FIRST_PAGE . '/', 'staticpages-signed-delete');
+            $this->signedAsAda('POST', '/staticpage/edit/', 'staticpages-signed-save');
+            $this->signedAsAda('DELETE', '/pages/about-this-site/', 'pages-view-signed-delete');
         });
     }
 

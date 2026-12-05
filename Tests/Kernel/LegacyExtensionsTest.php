@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Kernel;
 
+use Tests\Support\ExternalPlugins;
 use Tests\Support\PrivateSiteTestCase;
 
 /**
@@ -12,12 +13,19 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class LegacyExtensionsTest extends PrivateSiteTestCase
 {
+    use ExternalPlugins;
+
     private const THEME = 'ZzKernelExtensionTheme';
 
     private const SEED = <<<'PHP'
     $site = \Idno\Core\Idno::site();
     $extensions = new \Idno\Legacy\LegacyExtensions();
     PHP;
+
+    protected function siteEnvironment(): array
+    {
+        return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
+    }
 
     protected function setUp(): void
     {
@@ -31,6 +39,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
             parent::tearDown();
         } finally {
             self::removeTheme();
+            $this->removeExternalPlugins();
         }
     }
 
@@ -156,7 +165,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
         $this->runInSite(<<<'PHP'
         $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
         $document = $store->findLatest('config') ?: [];
-        $document['prerequisiteplugins'] = ['StandardSiteSync'];
+        $document['prerequisiteplugins'] = ['FixtureNotAlwaysOn'];
         $store->save('config', $document);
 
         return true;
@@ -169,7 +178,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
 
         return [
             'loaded' => $config->prerequisiteplugins,
-            'always' => $extensions->pluginIsAlwaysOn('StandardSiteSync'),
+            'always' => $extensions->pluginIsAlwaysOn('FixtureNotAlwaysOn'),
             'stillStored' => array_key_exists('prerequisiteplugins', (array) \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findLatest('config')),
         ];
         PHP);
@@ -194,18 +203,19 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
     /** Catches: a plugin that is enabled and not stored, or one that is disabled and still stored, or disabling a plugin that is not enabled saying it was. */
     public function testEnablingAndDisablingAPlugin(): void
     {
+        $this->writePlugin('FixtureEnabledAndDisabled', []);
         $out = $this->runInSite(self::SEED . <<<'PHP'
         $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
         $stored = static fn (): array => (array) ($store->findLatest('config')['plugins'] ?? []);
         $before = $stored();
 
-        $notEnabled = $extensions->disablePlugin('StandardSiteSync');
-        $enabled = $extensions->enablePlugin('StandardSiteSync');
+        $notEnabled = $extensions->disablePlugin('FixtureEnabledAndDisabled');
+        $enabled = $extensions->enablePlugin('FixtureEnabledAndDisabled');
         $afterEnable = $stored();
-        $twice = $extensions->enablePlugin('StandardSiteSync');
+        $twice = $extensions->enablePlugin('FixtureEnabledAndDisabled');
         $afterTwice = $stored();
         $missing = $extensions->enablePlugin('NoSuchPlugin');
-        $disabled = $extensions->disablePlugin('StandardSiteSync');
+        $disabled = $extensions->disablePlugin('FixtureEnabledAndDisabled');
         $afterDisable = $stored();
 
         return compact('before', 'notEnabled', 'enabled', 'afterEnable', 'twice', 'afterTwice', 'missing', 'disabled', 'afterDisable');
@@ -213,13 +223,13 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
 
         $this->assertFalse($out['notEnabled']);
         $this->assertTrue($out['enabled']);
-        $this->assertContains('StandardSiteSync', $out['afterEnable']);
+        $this->assertContains('FixtureEnabledAndDisabled', $out['afterEnable']);
         $this->assertTrue($out['twice']);
-        $this->assertSame(1, count(array_keys($out['afterTwice'], 'StandardSiteSync', true)), 'a plugin is stored once');
+        $this->assertSame(1, count(array_keys($out['afterTwice'], 'FixtureEnabledAndDisabled', true)), 'a plugin is stored once');
         $this->assertFalse($out['missing']);
         $this->assertTrue($out['disabled']);
-        $this->assertNotContains('StandardSiteSync', $out['afterDisable']);
-        $this->assertSame(array_values(array_diff($out['afterEnable'], ['StandardSiteSync'])), array_values($out['afterDisable']));
+        $this->assertNotContains('FixtureEnabledAndDisabled', $out['afterDisable']);
+        $this->assertSame(array_values(array_diff($out['afterEnable'], ['FixtureEnabledAndDisabled'])), array_values($out['afterDisable']));
     }
 
     /** Catches: the themes page offering a theme the site does not find, the wrong theme as the current one, or a preview picture that is not there. */

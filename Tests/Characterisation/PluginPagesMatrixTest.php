@@ -200,11 +200,10 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
 
     /**
      * The addresses: each by its label, the path with placeholders for what the seeding made (`{page}` and `{slug}` the static page, `{site}` the site's own address, encoded (what an IndieAuth client sends when it was given the site's name), `{stamp}` the signature of the quote stamp). `body` is what a POST sends, `token` the sessions a POST
-     * with the form token is asked as (only where it changes nothing), `bearer` whether Bob's access token is a caller, `skip` the cells (`<caller>
-     * <form>`) that are not asked because they would change the shared site (an administrator's signed POST needs no form token): the writes are held
-     * by PluginWritesAnswersTest.
+     * with the form token is asked as (only where it changes nothing), `bearer` whether Bob's access token is a caller. A cell never changes the shared site (the fingerprint is
+     * compared afterwards): what the pages store when a request is accepted is held by PluginWritesAnswersTest.
      *
-     * @return array<string, array{body?: array<string, mixed>, token?: list<string>, bearer?: bool, skip?: list<string>}>
+     * @return array<string, array{body?: array<string, mixed>, token?: list<string>, bearer?: bool}>
      */
     private function addresses(): array
     {
@@ -221,10 +220,10 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             '/admin/staticpages/add/' => [],
             '/admin/staticpages/edit/' => [],
             '/admin/staticpages/delete/' => [],
-            '/admin/staticpages/categories/' => ['token' => ['member'], 'skip' => ['admin-signed post']],
+            '/admin/staticpages/categories/' => ['token' => ['member']],
             '/admin/staticpages/reorder/' => [],
             '/admin/staticpages/reorder/page/' => [],
-            '/staticpage/homepage/set/{page}/' => ['token' => ['member'], 'skip' => ['admin-signed post']],
+            '/staticpage/homepage/set/{page}/' => ['token' => ['member']],
             '/staticpages/homepage/set/missing-page/' => [],
             '/staticpages/homepage/clear/{page}/' => [],
             '/staticpage/homepage/clear/missing-page/' => [],
@@ -232,9 +231,9 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             '/staticpages/edit/' => [],
             '/staticpage/edit/{page}/' => [],
             '/staticpages/edit/missing-page/' => [],
-            '/staticpage/delete/{page}/' => ['token' => ['member'], 'skip' => ['admin-signed post']],
+            '/staticpage/delete/{page}/' => ['token' => ['member']],
             '/staticpages/delete/missing-page/' => [],
-            '/pages/{slug}/' => ['skip' => ['admin-signed delete']],
+            '/pages/{slug}/' => [],
             '/pages/no-such-page/' => [],
             '/account/indiepub/' => [],
             '/account/indiepub/add/' => [],
@@ -245,6 +244,8 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             '/indieauth/token/' => ['bearer' => true],
             '/micropub/endpoint/' => ['bearer' => true],
             '/micropub/endpoint/?q=config' => ['bearer' => true],
+            '/micropub/endpoint/?q=syndicate-to' => ['bearer' => true],
+            '/micropub/endpoint/?q=no-such-query' => ['bearer' => true],
             '/actor/bob/' => [],
             '/actor/nobody/' => [],
             '/actor/bob/outbox/' => [],
@@ -302,9 +303,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         foreach ($this->addresses() as $path => $spec) {
             foreach (['visitor', 'member', 'admin', 'member-signed', 'admin-signed'] as $caller) {
                 foreach (['get', 'head', 'xhr', 'post', 'put', 'delete'] as $form) {
-                    if (!in_array($caller . ' ' . $form, $spec['skip'] ?? [], true)) {
-                        $cells[] = $cell('open', $form, $path, $caller);
-                    }
+                    $cells[] = $cell('open', $form, $path, $caller);
                 }
             }
             foreach ($spec['token'] ?? ['member', 'admin'] as $caller) {

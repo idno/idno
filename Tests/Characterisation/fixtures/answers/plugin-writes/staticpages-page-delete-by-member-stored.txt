@@ -1,0 +1,41 @@
+status 200
+content-type: application/json
+
+{
+    "A page saved by a form": {
+        "body": "<p>Saved.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "a-page-saved-by-a-form",
+        "status": "published"
+    },
+    "A page to delete": {
+        "body": "<p>A page to delete.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "a-page-to-delete",
+        "status": "published"
+    },
+    "About this site, saved from its own address": {
+        "body": "<p>Saved there.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "about-this-site",
+        "status": "published"
+    },
+    "Another page, edited": {
+        "body": "<p>Edited.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "another-page",
+        "status": "published"
+    }
+}

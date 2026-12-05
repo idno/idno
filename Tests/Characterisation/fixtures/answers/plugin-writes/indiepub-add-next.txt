@@ -30,7 +30,7 @@ Manage third-party apps authorized to post to your site via Micropub.</p>
 </h2>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
 Authorized
-<strong>2026-02-01</strong>
+<strong>{day}</strong>
 with the scope
 <strong>create media</strong>
 </p>
@@ -55,7 +55,7 @@ Revoke Access
 </h2>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
 Authorized
-<strong>2026-12-05</strong>
+<strong>{day}</strong>
 with the scope
 <strong>create media</strong>
 </p>

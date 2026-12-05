@@ -1,7 +1,7 @@
 status 403
 access-control-allow-origin: *
 cache-control: no-store, no-cache, must-revalidate
-content-length: <the length of the body>
+content-length: <not the length of the body>
 content-type: text/html;charset=UTF-8
 expires: <past>
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"

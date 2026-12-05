@@ -1,0 +1,32 @@
+status 200
+content-type: application/json
+
+{
+    "A page saved by a form": {
+        "body": "<p>Saved.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "a-page-saved-by-a-form",
+        "status": "published"
+    },
+    "About this site": {
+        "body": "<p>About this site.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "about-this-site",
+        "status": "published"
+    },
+    "Another page": {
+        "body": "<p>Another page.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "another-page",
+        "status": "published"
+    }
+}

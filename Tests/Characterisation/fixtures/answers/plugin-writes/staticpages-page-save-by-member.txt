@@ -1,0 +1,35 @@
+status 403
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://withknown.superfeedr.com/>; rel="hub"
+link: <{site}/staticpage/edit/00000000000040008000000000000052/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title></title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+</div>
+<a name="pagecontent"></a>
+<div class="idno-gate idno-gate-wide">
+<div class="idno-editor">
+<h1 class="idno-editor-heading p-name">You don&#039;t have access to this page</h1>
+<p class="idno-gate-lead">Your account doesn&#039;t have the permissions this page needs.</p>
+<div class="idno-gate-actions">
+<a class="idno-btn idno-btn-primary" href="{site}/">Go to the home page</a>
+</div>
+</div>
+</div>
+</div>
+</main>
