@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Styles\Http;
+
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SiteAddresses;
+use Idno\Http\Page\SitePage;
+use Idno\Templating\TemplateTranslation;
+use IdnoPlugins\Styles\Service\Stylesheet;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+/**
+ * The administrator's page for the site's own CSS: the editor, and the save (typed text, or an uploaded file that replaces it), which goes back to
+ * the editor.
+ */
+#[AsController]
+#[IsGranted('ROLE_ADMIN')]
+final class AdminController
+{
+    public function __construct(
+        private readonly PageRenderer $renderer,
+        private readonly Stylesheet $stylesheet,
+        private readonly TemplateTranslation $translation,
+        private readonly SiteAddresses $addresses,
+    )
+    {
+    }
+
+    #[Route('/{lead}admin/styles{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+    #[SitePage(name: 'IdnoPlugins\Styles\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
+    public function __invoke(PageContext $page): Response
+    {
+        return $page->request()->isMethod('POST') ? $this->save($page) : $this->form($page);
+    }
+
+    private function form(PageContext $page): Response
+    {
+        $css = $this->stylesheet->css();
+
+        // The CSS is no secret: it stays a variable of the page, as it was (the JSON of the page has it)
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Site Styles'),
+            'css' => $css,
+            'body' => $this->renderer->templateOnACopy('styles/admin', ['css' => $css]),
+        ]);
+    }
+
+    private function save(PageContext $page): Response
+    {
+        $css = $page->text('css');
+        $import = $page->file('import');
+        if ($import->received()) {
+            $css = (string) @file_get_contents($import->path);
+        }
+        $this->stylesheet->save(Stylesheet::clean($css));
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/styles/');
+    }
+}

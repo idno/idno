@@ -38,6 +38,7 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         'who may register, post and see the site' => ['open_registration', 'walled_garden', 'single_user', 'show_privacy', 'blocked_emails'],
         'what the site says to the IndieWeb and when it shares' => ['hub', 'indieweb_citation', 'indieweb_reference', 'share_backup_url'],
         'the attribution a check-in\'s map shows when the administrator chose another tile source' => ['map_attribution'],
+        'the version of the site\'s own stylesheet, in the link the Styles plugin puts in the head of every page' => ['styles_version'],
         'what the administration pages show and edit' => ['alwaysplugins', 'debug', 'from_email', 'smtp_host', 'smtp_port', 'smtp_secure'],
     ];
 

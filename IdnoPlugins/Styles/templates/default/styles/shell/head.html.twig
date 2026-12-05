@@ -1,1 +1,1 @@
-<link rel="stylesheet" href="{{ site_url() }}styles/site/"/>
+{%- set version = setting('styles_version') -%}<link rel="stylesheet" href="{{ site_url() }}styles/site/{% if version %}?v={{ version }}{% endif %}"/>

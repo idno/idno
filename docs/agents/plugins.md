@@ -50,6 +50,18 @@ The examples to copy are the Like plugin's `Http/CallbackController` (`/like/cal
 reserves the address with `routes()->reserveForController()` where it used to `addRoute()` the page class, and the page class is deleted. A method the route does not list (a POST to the Like callback) never reaches the
 controller: it gets the site's 404 page. Their unit tests are in `Tests/Unit/Plugins/`.
 
+The Webhooks plugin's `Http/AdminController` (`/admin/webhooks/`) is the same kind of page with a list in the form: `Service/WebhookList::fromForm()` keeps a row only when its address passes
+`UrlValidator::httpUrl()` and has a scheme (`http` or `https`), titles it with the host when the row gave no title, and returns the refused rows' text so the page can say so; the addresses are secrets, so the form
+is drawn with `templateOnACopy()`. The hooks themselves are still posted through the site's plain client (`Webservice::post()`) by the listener in `Main`, because an administrator may point a hook at an
+address on the site's own network, which the remote client refuses (a hook that is no longer among the saved ones goes through `safeSend()`); see "Security" (docs/agents/security.md).
+
+The Styles plugin has two controllers. `Http/AdminController` (`/admin/styles/`) is the editor and its save (typed text, or an uploaded `import` file that replaces it; `Service/Stylesheet::clean()` removes tags and surrounding space, the
+text between tags stays). `Http/StylesheetController` (`/styles/site/`, `publicOnPrivateSite: true`, so a private site's sign-in page is styled) answers the stored CSS as `text/css; charset=UTF-8` with
+`X-Content-Type-Options: nosniff` and `Content-Disposition: attachment; filename=style.site.css`, so a browser can neither read it as a page or a script nor navigate to it as one, and with an `ETag` (the first 16 hex digits of the
+SHA-256 of the CSS) that a request's `If-None-Match` is answered with a 304. The page asks to be kept for five minutes through `PageContext::setCaching()`: `Cache-Control: public, max-age=300`, `Pragma: public` and an
+`Expires` five minutes ahead (the last two replace the session's `no-cache` lines, which would otherwise be sent beside them). The saved CSS has its own version in the setting `styles_version` (written by the same save; it is on the allow-list of settings a template may read), and the head template links `styles/site/?v=<version>`, so a changed stylesheet is a new address and no page keeps showing the old one. A stylesheet saved
+before the version existed is linked without it until it is saved again.
+
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it
 sends no header and reads neither the request, the session nor the current user. Work that needs them goes in a closure or a listener,
