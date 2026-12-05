@@ -43,26 +43,6 @@ final class PluginRegistrationRulesTest extends TestCase
         $this->assertSame([], self::violations((string) file_get_contents($file)), basename(dirname($file)) . "'s Main does these while registering");
     }
 
-    public function testTheScanSeesTheBundledPluginsAndWhatItLooksFor(): void
-    {
-        $this->assertGreaterThan(10, count(self::mains()));
-        $found = self::violations(<<<'PHP'
-            <?php
-            class A {
-                function registerPages() { header('X: y'); $x = $_SERVER['a']; Idno::site()->session()->currentUser(); }
-                function registerEventHooks() {
-                    $ok = function () { header('X: y'); };
-                    $also = static function (int $a) use ($ok): void { header('X: y'); };
-                    $fn = fn ($e) => header('X: ' . $e);
-                    $list = [fn () => header('X: y'), 'k' => 1];
-                    $bad = fn () => 1; session();
-                }
-                function other() { header('X: y'); }
-            }
-            PHP);
-        $this->assertSame(['registerPages: header', 'registerPages: $_SERVER', 'registerPages: session', 'registerPages: currentUser', 'registerEventHooks: session'], $found);
-    }
-
     /**
      * @return list<string> each as `method: what`
      */

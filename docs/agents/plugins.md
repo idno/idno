@@ -47,8 +47,8 @@ or reserved addresses, even while it is on the stored list. See "Adding a route"
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it
 sends no header and reads neither the request, the session nor the current user. Work that needs them goes in a closure or a listener,
-which runs when its event fires. IndiePub sends its discovery `Link` headers from a `page/ready` listener (not `page/head`, which a page
-that is refused or not found never reaches), so every page the site draws carries them, error pages and HEAD requests included, and a
+which runs when its event fires. IndiePub sends its discovery `Link` headers from a `page/ready` listener (not `page/head`, which
+a refused page never reaches), so every page the site draws carries them, error pages and HEAD requests included, and a
 visitor of a private site gets them as before; core's `Webmention` sends its own from a `page/head` listener.
 `Tests/Kernel/PluginRegistrationRulesTest` scans the bundled plugins' `Main.php` for this. The Webhooks plugin calls only the hooks the
 administrator saved in the site's `webhook_syndication` setting; a `webhook_syndication` attribute on a member is not read.
@@ -207,7 +207,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 |---|---|
 | **Webmention** | `Idno\Core\Webmention` — sends and receives webmentions; endpoint at `/webmention/` (`WebmentionController`); every bundled content type sends through the queue with `Webmention::queueMentions()` (the event `webmention/sendall`) |
 | **Micropub** | `IdnoPlugins\IndiePub` — full Micropub server at `/micropub/endpoint` |
-| **IndieAuth** | `IdnoPlugins\IndiePub` — authorization at `/indieauth/auth`, token at `/indieauth/token` |
+| **IndieAuth** | `IdnoPlugins\IndiePub` — authorization at `/indieauth/auth`, token at `/indieauth/token`. The approval (`/indieauth/approve`) issues a code only for the signed-in member's own address (`getIndieAuthURL()`), which is also what the redirect, the code's redemption and the token check report: a posted `me` that is empty, the member's address or the site's address is accepted, any other is refused with a 403 and no code. `client_id` and `redirect_uri` must both be http or https addresses on one host, or the request is a 400 (`Auth::clientError()`, `Auth::isAddressOfMember()`) |
 | **Webfinger** | `Idno\Http\Controller\WebfingerController` and `Discovery\Webfinger` — `/.well-known/webfinger`; the links are the `webfinger` event's (`LegacyWebfingerDirectory`); `Idno\Core\Webfinger` only registers the legacy route's placeholder |
 | **Microformats2** | Templates emit `h-entry`, `h-card`, `h-event` markup; `mf2/mf2` parser included |
 | **WebSub** | `Idno\Core\WebSub` — tells the site's hub about new posts, subscribes to the hubs of followed members; callback at `/pubsub/callback/{subscriber}/{subscription}` (`WebSubController`) |

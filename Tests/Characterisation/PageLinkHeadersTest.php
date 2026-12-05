@@ -40,7 +40,7 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
      *
      * @return list<string>
      */
-    private function links(string $path, bool $headOnly = false): array
+    private function links(string $path, bool $headOnly = false, ?string $method = null): array
     {
         $lines = [];
         $ch = curl_init($this->baseUrl() . ltrim($path, '/'));
@@ -53,6 +53,9 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
                 return strlen($line);
             },
         ]);
+        if ($method !== null) {
+            curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_POSTFIELDS => 'x=1']);
+        }
         curl_exec($ch);
         curl_close($ch);
         $links = [];
@@ -96,5 +99,16 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
         $this->assertSame($endpoints, $this->links('no-such-page-here'));
         $this->assertSame($endpoints, $this->links('no-such-page-here', true));
         $this->assertSame($endpoints, $this->links('', true));
+    }
+
+    public function testEveryDiscoveryLinkIsSentOnceOnAPageThatIsBuiltTwice(): void
+    {
+        // A refused PATCH builds the page twice, and each build says page/ready: a Link line sent by each build would arrive twice
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ""; $config->save(); return true;');
+        $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
+
+        foreach (['micropub/endpoint', 'indieauth/token', 'indieauth/approve'] as $path) {
+            $this->assertSame($endpoints, $this->links($path, false, 'PATCH'), 'PATCH /' . $path);
+        }
     }
 }

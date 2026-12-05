@@ -692,6 +692,14 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   `indieauth_tokens` on the user, in plain text, and are matched with `hash_equals()`
   (`Auth::matchingKey()`). Tokens do not expire, and tokens issued by earlier versions
   (32 hex characters) remain valid.
+- IndieAuth approval (`Pages\IndieAuth\Approve`): a code vouches for the member who approved and for nobody
+  else. The code is issued for `$user->getIndieAuthURL()` and the redirect, `Auth::verifyCode()` and the token
+  check (`GET /indieauth/token`) report that address, not a value stored with a code or token, so a code or token
+  made earlier cannot name another member either. A posted `me` that is not empty, the member's address or the
+  site's address (`Auth::isAddressOfMember()`) is refused with a 403 and no code. `client_id` and `redirect_uri`
+  are both required, must be absolute http or https addresses, and must share a host (`Auth::clientError()`), on
+  the approval page and on the page that shows it: otherwise 400, no code, no redirect.
+  `Tests/Characterisation/IndieAuthApprovalTest` checks this.
 - IndieAuth PKCE and scope: a client may send `code_challenge` with
   `code_challenge_method=S256` (`Auth::challengeError()` refuses `plain` and malformed
   challenges). The challenge is stored with the code, and `Auth::verifyCode()` then
