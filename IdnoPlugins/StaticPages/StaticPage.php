@@ -123,16 +123,18 @@ namespace IdnoPlugins\StaticPages {
             $hide_title  = \Idno\Core\Idno::site()->currentPage()->getInput('hide_title');
             $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
 
+            // What was typed is kept in the page before the category is looked at, so that a form that cannot be saved is drawn again with it
+            $this->title       = $title;
+            $this->body        = $body;
+            $this->category    = $category;
+            $this->forward_url = $forward_url;
+            $this->hide_title  = $hide_title;
+
             if ($staticpages = \Idno\Core\Idno::site()->plugins()->get('StaticPages')) {
                 /* @var IdnoPlugins\StaticPages\Main $staticpages */
                 $categories = $staticpages->getCategories();
                 if (in_array($category, $categories) || $category == 'No Category') {
 
-                    $this->title       = $title;
-                    $this->body        = $body;
-                    $this->category    = $category;
-                    $this->forward_url = $forward_url;
-                    $this->hide_title  = $hide_title;
                     $this->setAccess($access);
 
                     if ($result = $this->publish()) {
@@ -142,7 +144,6 @@ namespace IdnoPlugins\StaticPages {
                 } else {
                     \Idno\Core\Idno::site()->session()->addMessage("Your selected category wasn't found in the list.");
                 }
-                    //}
             }
 
             return false;

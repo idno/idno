@@ -180,9 +180,10 @@ final class WebmentionTargetsTest extends TestCase
         }
     }
 
-    public function testAStaticPageIsALegacyTarget(): void
+    public function testAStaticPageIsATargetOfItsPluginsReceiver(): void
     {
-        $this->assertSame(['page' => 'IdnoPlugins\StaticPages\Pages\View', 'route' => '', 'arguments' => ['about'], 'legacy' => true], $this->answer($this->targets()->resolve($this->base() . 'pages/about')));
+        $this->assertSame(['page' => 'IdnoPlugins\StaticPages\Pages\View', 'route' => 'plugin_staticpages_view', 'arguments' => ['about'], 'legacy' => false], $this->answer($this->targets()->resolve($this->base() . 'pages/about')));
+        $this->assertInstanceOf(\IdnoPlugins\StaticPages\Http\StaticPageWebmentions::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('IdnoPlugins\StaticPages\Pages\View'));
     }
 
     /**
@@ -297,8 +298,9 @@ final class WebmentionTargetsTest extends TestCase
 
                 $takesMentions = $legacy !== null && (new \ReflectionMethod($legacy['class'], 'webmentionContent'))->getDeclaringClass()->getName() !== Page::class;
                 if (!$takesMentions) {
-                    if ($target !== null && !$target->isLegacy() && $target->page === 'Idno\Pages\Entity\Shortlink' && str_starts_with($spelling, '/s/') && $probe->receiverOf($target->page)?->receivesFor($target->route) === true) {
-                        // the shortlink, a page of core that took mentions and is a controller's now: the legacy table holds a placeholder at its address
+                    $movedPages = ['Idno\Pages\Entity\Shortlink' => '/s/', 'IdnoPlugins\StaticPages\Pages\View' => '/pages/'];
+                    if ($target !== null && !$target->isLegacy() && isset($movedPages[$target->page]) && str_starts_with($spelling, $movedPages[$target->page]) && $probe->receiverOf($target->page)?->receivesFor($target->route) === true) {
+                        // the shortlink and a static page, pages that took mentions and are controllers' now: the legacy table holds a placeholder at their addresses
                         ++$targets;
                         continue;
                     }

@@ -64,7 +64,6 @@ final class PermalinkDeleteAccessTest extends PermalinkSiteCase
             'dated permalink' => ['/' . $paths['bob-public'], self::BOB_NOTE],
             'view address' => ['/view/' . self::BOB_NOTE, self::BOB_NOTE],
             'a plugin\'s permalink' => ['/' . $paths['article'], (string) $paths['ids']['article']],
-            'a static page' => ['/' . $paths['page'], (string) $paths['ids']['page']],
         ];
         foreach ($targets as $shape => [$path, $id]) {
             foreach ($this->nonOwnerRequests($path) as $kind => [$sent, $headers]) {
@@ -88,11 +87,6 @@ final class PermalinkDeleteAccessTest extends PermalinkSiteCase
         $answer = $this->site()->request('DELETE', $admin, $this->asViewer('admin', $referer));
         $this->assertSame(302, $answer->status);
         $this->assertFalse($this->stored(self::BOB_PRIVATE), 'an administrator deleted a post that is not theirs');
-
-        $page = '/' . $paths['page'] . '?__bTk=' . $this->tokenOf('admin');
-        $answer = $this->site()->request('DELETE', $page, $this->asViewer('admin', $referer));
-        $this->assertSame(302, $answer->status);
-        $this->assertFalse($this->stored((string) $paths['ids']['page']), 'an administrator deleted a static page');
     }
 
     public function testAPostTheRequesterMayNotReadIsAnsweredAsAMissingPostIs(): void

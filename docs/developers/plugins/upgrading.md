@@ -340,6 +340,10 @@ The bundled StaticPages plugin works this way: `IdnoPlugins\StaticPages\Pages\Ho
 
 The static pages' administration is a controller. The unused `/admin/staticpages/categories/` address, which saved a whole list of categories at once, is gone; add, rename and delete a category one at a time at `/admin/staticpages/add/`, `edit/` and `delete/`. A POST to `/admin/staticpages/` does nothing now and gets the site's 404 page. A visitor or member who opens a category or home page address with GET is refused instead of being redirected, and a reorder request that is not a script answers its status instead of redirecting. The administration page's styles moved into `IdnoPlugins/StaticPages/css/staticpages.css`; a theme that styled the old inline attributes now styles the `staticpages-` classes.
 
+## The static pages' edit, delete and view pages
+
+`IdnoPlugins\StaticPages\Pages\Edit`, `Delete` and `View` are gone: the plugin's `Http/PageController` serves `/staticpage[s]/edit/[id/]`, `/staticpage[s]/delete/{id}/` and `/pages/{slug}`, and `Http/StaticPageWebmentions` takes the webmentions of a page's address. A plugin that extended one of the classes must be disabled before the upgrade. The delete address answers POST only, a page's own address answers GET, HEAD and POST, and any other method (a DELETE to `/pages/{slug}` included) gets the site's 404 page. A form that cannot be saved is drawn again with a 400 status, and a POST to the form address of a page that does not exist is the 404 page (it used to make a new page).
+
 ## Whether a request is secure
 
 `Page::sslGatekeeper()` and `Config::hasSSL()` no longer redirect: `sslGatekeeper()` is deprecated and does nothing, and `hasSSL()` and the `force_ssl` and `ignore_ssl_gatekeeper` settings are gone. Redirect http to https in the web server or proxy.

@@ -20,9 +20,9 @@ namespace IdnoPlugins\StaticPages {
         function registerPages()
         {
 
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/edit/?', 'IdnoPlugins\StaticPages\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/edit/([A-Za-z0-9\-]+)/?', '\IdnoPlugins\StaticPages\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/delete/([A-Za-z0-9\-]+)/?', '\IdnoPlugins\StaticPages\Pages\Delete');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/edit/?');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/delete/([A-Za-z0-9\-]+)/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/homepage/set/([A-Za-z0-9\-]+)/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/homepage/clear/([A-Za-z0-9\-]+)/?');
 
@@ -33,7 +33,7 @@ namespace IdnoPlugins\StaticPages {
             \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/reorder/?');
             \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/reorder/page/?');
 
-            \Idno\Core\Idno::site()->routes()->addRoute('/pages/([^/.]+)/?', 'IdnoPlugins\StaticPages\Pages\View');
+            \Idno\Core\Idno::site()->routes()->reserveForController('/pages/([^/.]+)/?');
 
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'staticpages/admin/menu');
         }

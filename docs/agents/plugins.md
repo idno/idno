@@ -67,7 +67,17 @@ nothing); the two reorder addresses (drag and drop) answer POST only, with a sta
 `Service/Categories` (a blank name or a name with a line break is refused, so is a rename to a name that is taken; renaming moves the category's pages, deleting keeps them under "No Category"), `Service/PageOrder` (the priorities a dragged page and its
 neighbours are given), `Service/Homepage` and `Service/StoredPages`; `Main` keeps `getCategories()`, `getPagesByCategory()`, `setAsHomepage()`, `clearHomepage()` and `getCurrentHomepageId()` for the pages that are still legacy and for
 `HomepageReplacement`, and builds the services over the `SiteSettings` service. The administration's styles are `css/staticpages.css`, which the admin and edit templates link with `static_url()` (plugin files are served from the plugin's own folder, as Checkin's scripts are); no template of the plugin sets a `style`
-attribute. The edit, delete and view pages are still legacy pages.
+attribute.
+
+A static page's own pages are `IdnoPlugins/StaticPages/Http/PageController` (the names of the old classes `Pages\Edit`, `Pages\Delete` and `Pages\View` stay as the page names that body classes and `page/get` events
+see; `Main` reserves each address with `reserveForController()`): `create` and `edit` (`/staticpage/edit/`, `/staticpage/edit/{id}/` and the `staticpages` spellings; GET draws the form, POST saves; `#[IsGranted('ROLE_ADMIN')]` on the action), `delete`
+(`/staticpage[s]/delete/{id}/`, POST only; `PostDeletion` decides who may, so the page's own `canEdit()` (administrators) is asked before `delete()`; the redirect after is the `Referer` through `RedirectTarget::sanitize()` unless it is
+the page itself), `view` (`/pages/{slug}`, GET and HEAD, `markdownPermalink: true`, so `.md`, `?format=markdown` and `Accept: text/markdown` give the page as Markdown) and `save` (POST to the same address). A page that is not
+there, is not a static page or that the viewer may not read is the site's 410 page, and a signed request that saves to or deletes one that is not there is told so with the 410 (a person is sent home). A page with a forward address sends its
+visitors there only when the address is an `http` or `https` one (`UrlValidator::httpUrl()`); the administrator sees the page. Every save goes through `StaticPage::saveDataFromInput()`; a save that is refused (a category the list
+does not have) draws the form again at 400 with what was typed, because `saveDataFromInput()` keeps the typed fields in the page before it looks at the category. A POST to the address of a page that is not there is the 404 page (it once made
+a new page). `StaticPageWebmentions` (tagged `IdnoPlugins\StaticPages\Pages\View`, the route `plugin_staticpages_view`) takes the webmentions of a page address: a static page the visitor may read takes one, which is added to the page unless it comes
+from the page itself; any other address takes none.
 
 What a plugin's `Main` does while it registers (`init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()`,
 `registerContentTypes()`): it registers, and reads settings. It runs on every request, on the command line and in the queue worker, so it

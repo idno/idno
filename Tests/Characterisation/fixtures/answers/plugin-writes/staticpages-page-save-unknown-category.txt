@@ -1,6 +1,8 @@
-status 302
+status 400
+access-control-allow-origin: *
 cache-control: no-store, no-cache, must-revalidate
-content-type: text/html; charset=UTF-8
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
 expires: <past>
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"
 link: <{site}/indieauth/token>; rel="token_endpoint"
@@ -9,9 +11,219 @@ link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
 link: <https://withknown.superfeedr.com/>; rel="hub"
 link: <{site}/staticpages/edit/>; rel="self"
-location: {site}/
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
 x-powered-by: https://idno.co
 
+<title>Edit page</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span style="flex:1">Your selected category wasn't found in the list.</span>
+<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<a name="pagecontent"></a>
+<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
+<form action="{site}/staticpage/edit" method="post">
+<div class="row">
+<div class="col-md-8 col-md-offset-2 edit-pane">
+<h4>New Page</h4>
+<p>
+<label for="title">
+Title</label>
+<input type="text" name="title" id="title" placeholder="Give it a title"
+                           value="Never saved" class="form-control"/>
+</p>
+<p>
+<label for="body">
+Body
+<small>(HTML)</small></label>
+<textarea name="body" id="body" class="form-control staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
+                              placeholder="Share something brilliant...">
+&lt;p&gt;Saved.&lt;/p&gt;</textarea>
+</p>
+<div class="page-cat">
+<label>
+Parent category</label><br>
+<select name="category" class="selectpicker">
+<option >No Category
+</option>
+<option >Docs</option>
+<option >About</option>
+</select>
+</div>
+<div x-data="{ open: false }">
+<p id="show-options" x-show="!open">
+<small><a href="#moreoptions" x-on:click.prevent="open = true">+ Show advanced options</a></small>
+</p>
+<div id="moreoptions" x-show="open" x-cloak>
+<p id="hide-options">
+<small><a href="#show-options" x-on:click.prevent="open = false">- Hide advanced options</a></small>
+</p>
+<div>
+<p>
+<label for="forward_url">
+Forward URL</label>
+<input type="text" name="forward_url" id="forward_url"
+                                   placeholder="Website to forward users to"
+                                   value="" class="form-control"/>
+<small>Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content.</small>
+</p>
+</div>
+<p class="staticpages-option">
+<strong>Show the page title as a heading?</strong><br>
+<label class="radio-inline">
+<input type="radio" name="hide_title" id="title-heading-yes" value="0" checked>
+Yes
+</label>
+<label class="radio-inline">
+<input type="radio" name="hide_title" id="title-heading-no" value="1" >
+No
+</label>
+</p>
+</div>
+</div>
+<div class="access-control-block">
+<input type="hidden" name="access" id="access-control-id-acl-{id-1}" value="PUBLIC"/>
+<div class="idno-access-dropdown" x-data="{&quot;open&quot;:false,&quot;selected&quot;:&quot;PUBLIC&quot;,&quot;label&quot;:&quot;Public&quot;,&quot;icon&quot;:&quot;globe&quot;}">
+<button type="button" class="idno-access-trigger" @click="open = !open">
+<template x-if="icon === 'globe'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+</template>
+<template x-if="icon === 'users'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+</template>
+<template x-if="icon === 'lock'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+</template>
+<template x-if="icon === 'cog'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</template>
+<span x-text="label"></span>
+<svg class="chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+</button>
+<div class="idno-access-menu" x-show="open" @click.outside="open = false" x-cloak>
+<button type="button"
+                            class="idno-access-option"
+                            :class="{ 'active': selected === &quot;PUBLIC&quot; }"
+                            @click="selected = &quot;PUBLIC&quot;; label = &quot;Public&quot;; icon = &quot;globe&quot;; document.getElementById('access-control-id-acl-{id-1}').value = &quot;PUBLIC&quot;; open = false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+Public
+<svg class="check" x-show="selected === &quot;PUBLIC&quot;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+</button>
+<button type="button"
+                            class="idno-access-option"
+                            :class="{ 'active': selected === &quot;SITE&quot; }"
+                            @click="selected = &quot;SITE&quot;; label = &quot;Members only&quot;; icon = &quot;users&quot;; document.getElementById('access-control-id-acl-{id-1}').value = &quot;SITE&quot;; open = false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+Members only
+<svg class="check" x-show="selected === &quot;SITE&quot;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+</button>
+<button type="button"
+                            class="idno-access-option"
+                            :class="{ 'active': selected === &quot;https:\/\/writes.example\/view\/00000000000040008000000000000001&quot; }"
+                            @click="selected = &quot;https:\/\/writes.example\/view\/00000000000040008000000000000001&quot;; label = &quot;Private&quot;; icon = &quot;lock&quot;; document.getElementById('access-control-id-acl-{id-1}').value = &quot;https:\/\/writes.example\/view\/00000000000040008000000000000001&quot;; open = false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+Private
+<svg class="check" x-show="selected === &quot;https:\/\/writes.example\/view\/00000000000040008000000000000001&quot;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+</button>
+</div>
+</div>
+</div>
+<p class="button-bar staticpages-buttons">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/staticpages/edit" />
+<a href="{site}/" class="btn btn-cancel">Cancel</a>
+<input type="submit" class="btn btn-primary" value="Publish"/>
+</p>
+</div>
+</div>
+</form>
+<script>
+    /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
+       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor. The field is
+       checked here and not with the `required` attribute, because the browser cannot focus the hidden textarea behind the editor
+       and reports an error instead of a message. Buttons are not disabled: a disabled submit button would not send its own
+       value (publish_status). Without JavaScript the server refuses a post with no body. */
+    (function () {
+        var script = document.currentScript;
+        var form = null;
+        for (var node = script ? script.previousElementSibling : null; node; node = node.previousElementSibling) {
+            if (node.tagName === 'FORM') {
+                form = node;
+                break;
+            }
+        }
+        if (!form && script) {
+            form = script.closest('form');
+        }
+        if (!form) {
+            return;
+        }
+
+        var timer = null;
+
+        function busy(on) {
+            clearTimeout(timer);
+            if (on) {
+                form.setAttribute('data-saving', 'true');
+                timer = setTimeout(function () {
+                    busy(false);
+                }, 10000);
+            } else {
+                form.removeAttribute('data-saving');
+            }
+            var spinner = document.getElementById('submit-spinner'); // drawn after this script
+            if (spinner) {
+                spinner.style.display = on ? '' : 'none';
+            }
+            form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
+                cancel.style.display = on ? 'none' : '';
+            });
+        }
+
+        function isEmpty(html) {
+            if (/<(img|hr|iframe|video|audio)\b/i.test(html)) {
+                return false;
+            }
+            return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
+        }
+
+        form.addEventListener('submit', function (event) {
+            if (form.hasAttribute('data-saving')) {
+                event.preventDefault();
+                return;
+            }
+            var fields = form.querySelectorAll('textarea[data-required]');
+            for (var i = 0; i < fields.length; i++) {
+                if (isEmpty(fields[i].value)) {
+                    event.preventDefault();
+                    var editable = fields[i].parentElement ? fields[i].parentElement.querySelector('[contenteditable="true"]') : null;
+                    if (editable) {
+                        editable.focus();
+                    }
+                    return;
+                }
+            }
+            busy(true);
+        });
+
+        // Back/forward restores the page as it was left: not a form that is still sending.
+        window.addEventListener('pageshow', function () {
+            busy(false);
+        });
+    })();
+</script>
+<div id="submit-spinner" class="spinner " style="display:none">
+<div class="bounce1"></div>
+<div class="bounce2"></div>
+<div class="bounce3"></div>
+</div>
+</div>
+</main>

@@ -11,6 +11,15 @@ content-type: application/json
         "slug": "a-page-saved-by-a-form",
         "status": "published"
     },
+    "A page to delete by its address": {
+        "body": "<p>A page to delete by its address.</p>",
+        "category": "Docs",
+        "forward_url": null,
+        "hide_title": null,
+        "access": "PUBLIC",
+        "slug": "a-page-to-delete-by-its-address",
+        "status": "published"
+    },
     "About this site, saved from its own address": {
         "body": "<p>Saved there.</p>",
         "category": "Docs",

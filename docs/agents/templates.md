@@ -468,7 +468,7 @@ standalone implementation, https://github.com/jevdemon/idno-markdown, was the re
   `text/markdown, text/html` is Markdown, a tie going to the type the client named; `text/html, text/markdown;q=0.9`, `*/*`,
   `text/*` and a browser's header are HTML; a header over 2000 bytes is not read). The suffix and the query values ask whatever
   the header says; a request that names another `_t` or `format` has chosen, and the header is not asked. Only the two permalink
-  pages ask these (`Idno\Pages\Entity\View`, `IdnoPlugins\StaticPages\Pages\View`): on any other page `?format=markdown` and the
+  pages ask these (`Idno\Pages\Entity\View`, `IdnoPlugins\StaticPages\Pages\View`: the page of `PageController::view()`): on any other page `?format=markdown` and the
   header change nothing and `.md` is no address (`MarkdownOutputTest::testOnlyAPermalinkAnswersTheSuffixTheFormatAndTheAcceptHeader`).
 - A permalink page calls `Page::sendVaryAccept()` and `Page::selectMarkdownIfWanted()` FIRST in `getContent()` (the type is
   selected when `Page::wantsMarkdown()`), then makes its own checks (the entity exists, `canRead()`, the static page's

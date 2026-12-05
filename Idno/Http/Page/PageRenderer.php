@@ -142,6 +142,14 @@ final class PageRenderer
     }
 
     /**
+     * Whether the request is an API request: one that carries a signed credential, answered in JSON and never redirected.
+     */
+    public function isApiRequest(): bool
+    {
+        return $this->drawer->isApiRequest();
+    }
+
+    /**
      * What `Page::forward()` did, as a Response: the forward of `forward()` made into the redirect (or the JSON) it is. A forward that
      * does nothing (an XHR POST, PUT or DELETE cannot forward: the page goes on) is an empty answer at the page's status.
      */

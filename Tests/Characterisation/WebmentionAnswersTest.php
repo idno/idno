@@ -38,7 +38,7 @@ final class WebmentionAnswersTest extends PermalinkSiteCase
     private const NEVER_FETCHED = [
         'mention-post-other-host-name', 'mention-post-other-port', 'mention-post-no-host', 'mention-actor-address', 'mention-webmention-endpoint-address',
         'mention-file-address', 'mention-annotation-list', 'mention-annotation-one', 'mention-feed-xml', 'mention-feed-rss-xml', 'mention-tag-address',
-        'mention-search-address', 'mention-robots-address', 'mention-nothing-serves', 'mention-missing-post', 'mention-private-post', 'mention-members-only-post',
+        'mention-search-address', 'mention-robots-address', 'mention-nothing-serves', 'mention-missing-post', 'mention-static-page-address', 'mention-private-post', 'mention-members-only-post',
         'mention-draft-post', 'mention-deleted-post', 'mention-bookmark-address', 'mention-shortlink-unknown', 'mention-profile-unknown',
     ];
 
@@ -46,6 +46,7 @@ final class WebmentionAnswersTest extends PermalinkSiteCase
         'mention-nothing-serves' => self::NOT_THERE_WHY,
         'mention-bookmark-address' => self::NOT_THERE_WHY,
         'mention-missing-post' => self::NOT_THERE_WHY,
+        'mention-static-page-address' => self::NOT_THERE_WHY,
         'mention-private-post' => self::NOT_THERE_WHY,
         'mention-members-only-post' => self::NOT_THERE_WHY,
         'mention-draft-post' => self::NOT_THERE_WHY,
@@ -87,6 +88,7 @@ final class WebmentionAnswersTest extends PermalinkSiteCase
         'mention-nothing-serves' => [400, 'target_not_found'],
         'mention-bookmark-address' => [400, 'target_not_found'],
         'mention-missing-post' => [400, 'target_not_found'],
+        'mention-static-page-address' => [400, 'target_not_found'],
         'mention-private-post' => [400, 'target_not_found'],
         'mention-members-only-post' => [400, 'target_not_found'],
         'mention-draft-post' => [400, 'target_not_found'],

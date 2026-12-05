@@ -9,7 +9,7 @@ use Tests\Support\PrivateSiteTestCase;
 
 /**
  * A PUT or a DELETE with no valid form token is refused with the site's 403 page, whichever legacy page it is sent to (a page with nothing of its own, the
- * home page's shell, a permalink's shell, a plugin's page): no critical line is logged for it and nobody is mailed. A stranger can send it, so it must not
+ * home page's shell, a permalink's shell, a legacy page that forwards): no critical line is logged for it and nobody is mailed. A stranger can send it, so it must not
  * make the site alert its administrator.
  */
 final class TokenlessWritesTest extends PrivateSiteTestCase
@@ -24,7 +24,7 @@ final class TokenlessWritesTest extends PrivateSiteTestCase
         $visitor = ['Cookie' => self::sessionCookie($this->site()->request('GET', '/'))];
 
         $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json());
-        foreach (['a legacy page' => '/_test/legacy-plain', 'the home page' => '/', 'a permalink' => $note, 'a plugin\'s page' => '/staticpages/edit'] as $kind => $path) {
+        foreach (['a legacy page' => '/_test/legacy-plain', 'the home page' => '/', 'a permalink' => $note, 'a legacy page that forwards' => '/_test/legacy-forward'] as $kind => $path) {
             foreach (['PUT', 'DELETE'] as $method) {
                 foreach (['the member' => ['Cookie' => $cookie], 'a visitor' => $visitor] as $who => $headers) {
                     $before = $this->logOffset();
