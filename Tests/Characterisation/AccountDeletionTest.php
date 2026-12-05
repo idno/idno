@@ -105,11 +105,19 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $out['maxs'] = $make(\IdnoPlugins\Status\Status::class, 'max', ['body' => 'Max public'])->getID();
         $out['maxurl'] = $make(\IdnoPlugins\Status\Status::class, 'max', ['body' => 'Max another'])->getURL();
         $out['publicurl'] = \IdnoPlugins\Status\Status::getByID($out['public'])->getURL();
+        // an app's token and a redeemed sign-in code: records of the plugin that the member owns
+        $container = \Idno\Core\Idno::container();
+        $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getUUID(), 'x', 'https://c.example/', 'https://c.example/cb', 'create'));
+        $codes = $container->get(\IdnoPlugins\IndiePub\Service\Codes::class);
+        $codes->redeem($codes->issue($mia, 'https://c.example/', 'https://c.example/cb', 'create', 's', null, null), 'https://c.example/', 'https://c.example/cb');
+        $out['miauuid'] = $mia->getUUID();
 
         return $out;
         PHP;
         $made = $this->runInSite($seed);
         $this->assertIsArray($made);
+        $credentials = fn (): int => (int) $this->runInSite('return count(\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["entity_subtype" => [\'$in\' => [\IdnoPlugins\IndiePub\Entities\IssuedToken::class, \IdnoPlugins\IndiePub\Entities\RedeemedCode::class]], "owner" => ' . $this->literal((string) $made['miauuid']) . ']), 10, 0));');
+        $this->assertSame(2, $credentials(), 'a control: Mia has an index entry for her app\'s token and the mark of a redeemed code');
         $path = static fn (string $url): string => (string) parse_url($url, PHP_URL_PATH);
         $this->assertSame(200, $this->site()->request('GET', $path($made['publicurl']))->status, 'a control: the public post is there');
 
@@ -120,6 +128,8 @@ final class AccountDeletionTest extends PrivateSiteTestCase
             '\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $ids = json_decode(' . $this->literal((string) json_encode($made)) . ', true); $found = []; foreach (["public", "private", "draft", "article", "maxs"] as $k) { $found[$k] = (bool) \Idno\Common\Entity::getByID($ids[$k]); } return $found;'
         );
         $this->assertSame(['public' => false, 'private' => false, 'draft' => false, 'article' => false, 'maxs' => true], $left, 'what Mia owned is gone, Max\'s post is not');
+        // Catches: the records of Mia's app sign-ins outliving her account
+        $this->assertSame(0, $credentials(), 'the index entries of her tokens and the marks of her codes go with her');
         $this->assertSame(410, $this->site()->request('GET', $path($made['publicurl']))->status, 'the public post can no longer be fetched');
         $this->assertSame(200, $this->site()->request('GET', $path($made['maxurl']))->status, 'Max\'s other post is as it was');
     }

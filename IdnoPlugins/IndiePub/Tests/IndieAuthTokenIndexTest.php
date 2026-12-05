@@ -10,6 +10,7 @@ use Idno\Entities\User;
 use Idno\Storage\Criteria;
 use Idno\Storage\RecordStore;
 use IdnoPlugins\IndiePub\Entities\IssuedToken;
+use IdnoPlugins\IndiePub\Entities\TokenIndexPass;
 use IdnoPlugins\IndiePub\Service\Grant;
 use IdnoPlugins\IndiePub\Service\Tokens;
 
@@ -61,16 +62,34 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * A token stored as versions before the index stored them: in the member's list only, and the site not yet indexed. The setting is written in the
-     * stored settings, not through this process's copy of them.
+     * A token stored as versions before the index stored them: in the member's list only, and the site's pass over earlier tokens not yet made.
      */
     private function storeTheOldWay(User $member, string $token, string $scope = 'create'): void
     {
+        $this->plantInTheList($member, $token, $scope);
+        $this->setPass(null);
+    }
+
+    private function plantInTheList(User $member, string $token, string $scope = 'create'): void
+    {
         $member->indieauth_tokens = [$token => ['me' => 'https://member.example/', 'redirect_uri' => self::CLIENT . 'callback', 'scope' => $scope, 'client_id' => self::CLIENT, 'issued_at' => 1560000000]];
         $this->assertNotFalse($member->save(true));
-        $settings = $this->records()->findLatest('config') ?? [];
-        $settings[Tokens::INDEXED_SETTING] = false;
-        $this->assertNotFalse($this->records()->save('config', $settings));
+    }
+
+    /**
+     * Sets the stored state of the pass over earlier tokens (null: never made).
+     *
+     * @param array<string, mixed>|null $state
+     */
+    private function setPass(?array $state): void
+    {
+        $stored = $this->records()->findByUuid('entities', Tokens::PASS_UUID);
+        if ($stored !== null) {
+            $this->records()->delete('entities', (string) $stored['_id']);
+        }
+        if ($state !== null) {
+            $this->assertNotFalse($this->records()->save('entities', $state + ['entity_subtype' => TokenIndexPass::class, 'uuid' => Tokens::PASS_UUID, 'owner' => '', 'created' => time()]));
+        }
     }
 
     /**
@@ -181,5 +200,29 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         [$status, $data] = $this->verify($evesToken);
         $this->assertSame(200, $status);
         $this->assertSame($eve->getIndieAuthURL(), $data['me'], 'Eve\'s own token is hers');
+    }
+
+    /** Catches: any request with an unknown token starting a scan of every member while another request is already making the pass. */
+    public function testAnUnknownTokenDoesNotStartASecondPassWhileOneIsRunning(): void
+    {
+        $gil = $this->member('gil');
+        $token = bin2hex(random_bytes(32));
+        $this->plantInTheList($gil, $token);
+        $this->setPass(['done' => false, 'offset' => 0, 'started' => time()]);
+
+        $this->assertSame(404, $this->verify($token)[0], 'the token is not reached until the running pass gets to it');
+        $this->assertSame([], $this->entries($token), 'and this request scanned nobody');
+
+        // a pass whose request died (no sign of life for longer than a pass may take) is taken over, and finishes
+        $this->setPass(['done' => false, 'offset' => 0, 'started' => time() - 3600]);
+        $this->assertSame(200, $this->verify($token)[0]);
+        $this->assertCount(1, $this->entries($token));
+        $this->assertTrue((bool) ($this->records()->findByUuid('entities', Tokens::PASS_UUID)['done'] ?? false), 'the pass is recorded as made');
+
+        // once made, an unknown token costs one lookup: a token written into a list afterwards, behind the service's back, is not found
+        $late = bin2hex(random_bytes(32));
+        $this->plantInTheList($gil, $late);
+        $this->assertSame(404, $this->verify($late)[0]);
+        $this->assertSame([], $this->entries($late));
     }
 }

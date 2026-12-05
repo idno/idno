@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\IndiePub\Service;
 
-use Idno\Config\SiteSettings;
 use Idno\Entities\User;
 use Idno\Exceptions\TechnicalException;
 use Idno\Storage\Criteria;
 use Idno\Storage\RecordStore;
 use IdnoPlugins\IndiePub\Entities\IssuedToken;
+use IdnoPlugins\IndiePub\Entities\TokenIndexPass;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 
@@ -22,20 +22,24 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
  * holds it (compared in constant time), and an entry that list does not confirm, or whose member is gone or closed, is deleted when it is found.
  *
  * Tokens issued before the index existed are in no entry: the first token nobody's entry names makes one pass over the members, which indexes every token
- * of every open account and records in the site's settings that it was done.
+ * of every open account. Its state is one record (`Entities\TokenIndexPass`, a fixed uuid the database keeps once): only one request makes the pass,
+ * the others answer "not found" meanwhile; the pass records how far it got after each page of members, so a pass whose request died is taken over
+ * where it stopped once it has shown no sign of life for `STALE` seconds; and once it is done an unknown token costs one lookup.
  */
 #[Autoconfigure(public: true)]
 final class Tokens
 {
-    /** The site setting that records that the tokens issued before the index have been indexed. */
-    public const INDEXED_SETTING = 'indiepub_tokens_indexed';
+    /** The uuid of the record of the pass over the tokens issued before the index. */
+    public const PASS_UUID = 'urn:idno:indiepub:token-index-pass';
 
     /** How many members the pass that indexes earlier tokens reads at a time. */
     private const PAGE = 50;
 
+    /** After how many seconds without a sign of life a pass is taken to have died, and is taken over. */
+    private const STALE = 120;
+
     public function __construct(
         private readonly RecordStore $records,
-        private readonly SiteSettings $settings,
         private readonly LoggerInterface $logger,
     )
     {
@@ -81,17 +85,25 @@ final class Tokens
             return null;
         }
         $entries = $this->entriesOf($token);
-        if ($entries === [] && !$this->earlierTokensIndexed()) {
-            $this->indexEarlierTokens();
-            $entries = $this->entriesOf($token);
+        if ($entries === []) {
+            $pass = $this->records->findByUuid('entities', self::PASS_UUID);
+            if (empty($pass['done']) && $this->indexEarlierTokens($pass)) {
+                $entries = $this->entriesOf($token);
+            }
         }
 
         $owner = null;
         foreach ($entries as $entry) {
-            $confirmed = $owner === null ? $this->confirm($entry, $token) : null;
-            if ($confirmed !== null) {
+            if ($owner !== null) {
+                if (!$this->sameMember($entry, $owner)) {
+                    $this->forget($entry);
+                }
+                continue;
+            }
+            $confirmed = $this->confirm($entry, $token);
+            if ($confirmed instanceof TokenOwner) {
                 $owner = $confirmed;
-            } elseif ($owner === null || !$this->sameMember($entry, $owner)) {
+            } elseif ($confirmed === false) {
                 // Whose list does not hold the token (revoked by a page that knows nothing of the index, closed, gone, or an entry nobody wrote here)
                 $this->forget($entry);
             }
@@ -171,24 +183,29 @@ final class Tokens
     }
 
     /**
-     * The owner an entry names, when that member is open and their list holds the token; otherwise null.
+     * The owner an entry names, when that member is open and their list holds the token; false when the entry is wrong (no such member, a closed one,
+     * or a list that does not hold the token); null when the member's record is there but could not be read as an open member, so that nothing is
+     * known and the entry is kept.
      *
      * @param array<string, mixed> $entry
      */
-    private function confirm(array $entry, string $token): ?TokenOwner
+    private function confirm(array $entry, string $token): TokenOwner|false|null
     {
         $uuid = $entry['user_uuid'] ?? null;
         if (!is_string($uuid) || $uuid === '') {
-            return null;
+            return false;
         }
         $member = User::getByUUID($uuid, false);
-        if (!$member instanceof User || $member->isClosed()) {
-            return null;
+        if (!$member instanceof User) {
+            return $this->records->findByUuid('entities', $uuid) === null || User::uuidIsClosed($uuid) ? false : null;
+        }
+        if ($member->isClosed()) {
+            return false;
         }
         $tokens = $this->tokensOf($member);
         $key = Codes::matchingKey($tokens, $token);
         if ($key === null) {
-            return null;
+            return false;
         }
         $stored = is_array($tokens[$key]) ? $tokens[$key] : [];
 
@@ -228,19 +245,36 @@ final class Tokens
         return is_array($tokens) ? $tokens : [];
     }
 
-    private function earlierTokensIndexed(): bool
-    {
-        return (bool) $this->settings->get(self::INDEXED_SETTING, false);
-    }
-
     /**
-     * Indexes every token of every open account that has no entry yet, then records that it was done. Safe to run twice (at once, too): a token that
-     * has an entry gets no other.
+     * Makes (or takes over) the pass over the tokens stored before the index: every token of every open account that has no entry gets one. True when
+     * this request made the pass, or the part of it that was left; false when another request is making it (it showed a sign of life less than `STALE`
+     * seconds ago) or took it first.
+     *
+     * @param array<string, mixed>|null $pass the stored state of the pass, null when none was ever started
      */
-    private function indexEarlierTokens(): void
+    private function indexEarlierTokens(?array $pass): bool
     {
+        $offset = 0;
+        if ($pass !== null) {
+            if ((int) ($pass['started'] ?? 0) > time() - self::STALE) {
+                return false;
+            }
+            // A pass that died: of the requests that find it so, the one that removes its record takes it over, from where it stopped
+            if (!isset($pass['_id']) || !$this->records->claim('entities', (string) $pass['_id'])) {
+                return false;
+            }
+            $offset = max(0, (int) ($pass['offset'] ?? 0));
+        }
+        $record = ['entity_subtype' => TokenIndexPass::class, 'uuid' => self::PASS_UUID, 'owner' => '', 'created' => time(), 'done' => false, 'offset' => $offset, 'started' => time()];
+        // The uuid is kept once: if another request started a pass meanwhile, this one makes none
+        $id = $this->records->save('entities', $record);
+        if ($id === false) {
+            return false;
+        }
+        $record['_id'] = $id;
+
         $indexed = 0;
-        for ($offset = 0; ; $offset += self::PAGE) {
+        for (; ; $offset += self::PAGE) {
             $members = User::get([], [], self::PAGE, $offset);
             if (empty($members)) {
                 break;
@@ -260,11 +294,21 @@ final class Tokens
                     }
                 }
             }
+            $record['offset'] = $offset + self::PAGE;
+            $record['started'] = time();
+            if ($this->records->save('entities', $record) === false) {
+                $this->logger->warning('The progress of the pass that indexes earlier IndieAuth tokens could not be saved; another request will go on with it.');
+
+                return true;
+            }
         }
-        if (!$this->settings->isOverridden(self::INDEXED_SETTING)) {
-            $this->settings->set(self::INDEXED_SETTING, true);
-            $this->settings->save();
+        $record['done'] = true;
+        $record['started'] = time();
+        if ($this->records->save('entities', $record) === false) {
+            $this->logger->warning('The record that earlier IndieAuth tokens were indexed could not be saved; the pass will be made again.');
         }
         $this->logger->info('IndieAuth tokens issued before the index were indexed: ' . $indexed);
+
+        return true;
     }
 }

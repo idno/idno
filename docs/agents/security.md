@@ -693,8 +693,12 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   SHA-256 and the member's uuid, never the token; the member's own list stays the truth, so an entry is believed only
   when that open member's list holds the token, and a token taken out of the list (revoked, or emptied by
   `User::close()`) stops working at once whatever the index says. Tokens do not expire, and tokens issued by earlier
-  versions (32 hex characters, and those issued before the index) remain valid. Never log a code, token, verifier or
-  challenge.
+  versions (32 hex characters, and those issued before the index) remain valid. The tokens issued before the index are
+  indexed by one pass over the members, which an unknown token starts: only one request at a time makes it (a record
+  with a fixed uuid), it resumes where it stopped, and once it is done an unknown token costs one lookup, so no request
+  can make the site read every member again. A known limit: a code's prefix names a member, and the time a refusal takes
+  differs between an id that is an open member's and one that is not (the answer is the same); that tells a guesser
+  only that an id is a member's. Never log a code, token, verifier or challenge.
 - IndieAuth approval (`IndiePub\Http\ApproveController`): a code vouches for the member who approved and for nobody
   else. The code is issued for `$user->getIndieAuthURL()` and the redirect, `Codes::redeem()` and the token
   check (`GET /indieauth/token`) report that address, not a value stored with a code or token, so a code or token

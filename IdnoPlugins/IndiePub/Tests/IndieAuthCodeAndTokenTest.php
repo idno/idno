@@ -243,35 +243,6 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertEqualsWithDelta(time(), $owner->stored['issued_at'], 5);
         }
 
-        /**
-         * Tokens issued by earlier versions are 32 hex characters, and micropub clients still hold them.
-         */
-        public function testTokenIssuedByAnEarlierVersionStillWorks()
-        {
-            $legacy = md5('a token issued in 2019 ' . microtime(true));
-            $user = $this->user();
-            $user->indieauth_tokens = [$legacy => [
-                'me'           => 'https://user.example/',
-                'redirect_uri' => self::REDIRECT,
-                'scope'        => 'post',
-                'client_id'    => self::CLIENT,
-                'issued_at'    => 1560000000,
-                'nonce'        => 1234567,
-            ]];
-            $user->save(true);
-            // the site has not looked for tokens stored before the index yet
-            $records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-            $settings = $records->findLatest('config') ?? [];
-            $settings[Tokens::INDEXED_SETTING] = false;
-            $records->save('config', $settings);
-
-            $check = \Idno\Core\Webservice::get(\Idno\Core\Idno::site()->config()->url . 'indieauth/token', [], ['Authorization: Bearer ' . $legacy]);
-
-            $this->assertEquals(200, $check['response']);
-            $this->assertStringContainsString('scope=post', $check['content']);
-            $this->assertEquals($user->getUUID(), $this->tokens()->ownerOf($legacy)->user->getUUID());
-        }
-
         public function testUnknownEmptyAndMalformedTokensFindNobody()
         {
             $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), '', '', self::CLIENT, 'create'));
