@@ -203,7 +203,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    `Accept` (`DefaultTemplate::autodetectTemplateType()` calls the page's `sendVaryAccept()`: a legacy page's `header()`, once, and a site page's context header, once). Pinned by
    `IdnoPlugins/ActivityPub/Tests/PostDocumentTest` (every content type, both Accept spellings, the view address, a browser, HEAD, each state of a post, a third-party subclass
    of the permalink page, the alternate link) and the permalink recordings (the `*-accept-activitypub` cases).
-   A PRIVATE SITE DOES NOT FEDERATE (`Main::federates()` and `Service\Federation::federates()`, both `isPublicSite()`, asked on every request and every delivery, so making the site private or public again needs
+   A PRIVATE SITE DOES NOT FEDERATE (`Main::federates()` is the one rule, `isPublicSite()`; `Service\Federation::federates()` delegates to it; asked on every request and every delivery, so making the site private or public again needs
    nothing saved): the actor, outbox, followers, following, quote stamp and both NodeInfo addresses are controllers (`Http/ActorController`, `Http/DiscoveryController`) whose every action asks
    `Federation::refusal()` before it reads anything, and on a private site that is a 404 `{"error": "Not found"}` (`application/json`, empty for HEAD, `nosniff`) to GET, HEAD, POST, PUT and DELETE, whoever asks (not 403 or 401, which servers ask again after, and
    not 410, which tells them to forget the member); each is `publicOnPrivateSite`, so the walled garden's 403 does not answer first, and declares those five methods, so a POST is not refused for lacking a form token before the action runs (`formTokenReplacedBy`: the

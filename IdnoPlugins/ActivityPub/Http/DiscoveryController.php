@@ -76,12 +76,14 @@ final class DiscoveryController
                 'name' => 'idno',
                 'version' => Version::version(),
             ],
+            'services' => ['inbound' => [], 'outbound' => []],
             'protocols' => ['activitypub'],
             'usage' => [
                 'users' => ['total' => $members],
                 'localPosts' => (int) $posts,
             ],
             'openRegistrations' => !empty($this->settings->get('open_registration')),
+            'metadata' => new \stdClass(),
         ], 'application/json; profile="http://nodeinfo.diaspora.software/ns/schema/2.0#"');
     }
 

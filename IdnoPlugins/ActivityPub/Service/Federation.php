@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\ActivityPub\Service;
 
-use Idno\Config\SiteSettings;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use IdnoPlugins\ActivityPub\Main;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -19,16 +19,13 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class Federation
 {
-    public function __construct(
-        private readonly SiteSettings $settings,
-        private readonly PageRenderer $renderer,
-    )
+    public function __construct(private readonly PageRenderer $renderer)
     {
     }
 
     public function federates(): bool
     {
-        return empty($this->settings->get('walled_garden'));
+        return Main::federates();
     }
 
     /**

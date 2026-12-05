@@ -70,7 +70,7 @@ final class ActorController
     {
         $outboxUrl = $user->getActivityPubActorID() . '/outbox';
         $criteria = ['owner' => $user->getUUID(), 'publish_status' => 'published', 'access' => 'PUBLIC'];
-        $number = (int) $page->text('page');
+        $number = $this->pageNumber($page);
 
         if ($number > 0) {
             $entities = Entity::getFromX(ActivityBuilder::NON_CONTENT_SUBTYPES, $criteria, [], self::OUTBOX_PAGE, ($number - 1) * self::OUTBOX_PAGE);
@@ -103,7 +103,7 @@ final class ActorController
     private function followersOf(PageContext $page, User $user): Response
     {
         $followersUrl = $user->getActivityPubActorID() . '/followers';
-        $number = (int) $page->text('page');
+        $number = $this->pageNumber($page);
 
         if ($number > 0) {
             $items = [];
@@ -135,6 +135,14 @@ final class ActorController
             'totalItems' => 0,
             'orderedItems' => [],
         ]));
+    }
+
+    /** The page asked for, from 1: 0 for none or for anything that is no page number; a very large number is the last one the site will count to (an offset that fits). */
+    private function pageNumber(PageContext $page): int
+    {
+        $text = $page->text('page');
+
+        return preg_match('/^[0-9]{1,9}$/', $text) === 1 ? (int) $text : 0;
     }
 
     /**

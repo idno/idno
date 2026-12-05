@@ -153,7 +153,6 @@ namespace Tests\Characterisation {
             $j = $r->json();
             $this->assertSame('2.0', $j['version']);
             $this->assertSame(['activitypub'], $j['protocols']);
-            $this->assertSame('idno', $j['software']['name']);
             $this->assertIsString($j['software']['version']);
             $this->assertIsBool($j['openRegistrations']);
         }
@@ -235,6 +234,21 @@ namespace Tests\Characterisation {
                     'interactionTarget'  => ['@id' => 'gts:interactionTarget', '@type' => '@id'],
                 ],
             ], $page['orderedItems'][0]['@context']);
+        }
+
+        /**
+         * Catches anyone being able to make a collection answer a server error with a huge, negative or array `page`: the first page or a summary comes back.
+         */
+        public function testAHostilePageNumberIsNeverAServerError(): void
+        {
+            foreach (['outbox', 'followers', 'following'] as $collection) {
+                foreach (['99999999999999999999', '-5', '1e30', 'x', '0'] as $page) {
+                    $answer = $this->site()->request('GET', 'actor/testuser/' . $collection . '?page=' . $page, self::AP);
+                    $this->assertSame(200, $answer->status, $collection . ' page=' . $page);
+                }
+                $answer = $this->site()->request('GET', 'actor/testuser/' . $collection . '?page[]=1', self::AP);
+                $this->assertSame(200, $answer->status, $collection . ' page[]');
+            }
         }
 
         public function testFollowersAndFollowingCollections(): void

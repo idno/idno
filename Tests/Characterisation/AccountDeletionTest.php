@@ -268,19 +268,22 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $statuses = fn (array $headers) => [
             $this->site()->request('GET', 'profile/mia', $headers)->status,
             $this->site()->request('GET', 'actor/mia', $headers + ['Accept' => 'application/activity+json'])->status,
+            $this->site()->request('GET', 'actor/mia/outbox', $headers + ['Accept' => 'application/activity+json'])->status,
+            $this->site()->request('GET', 'actor/mia/followers', $headers + ['Accept' => 'application/activity+json'])->status,
+            $this->site()->request('GET', 'actor/mia/following', $headers + ['Accept' => 'application/activity+json'])->status,
             $this->site()->request('GET', $urls['mia'], $headers)->status,
             $this->site()->request('GET', $urls['max'], $headers)->status,
         ];
-        $this->assertSame([200, 200, 200, 200], $statuses([]), 'before: a visitor sees all of it');
+        $this->assertSame([200, 200, 200, 200, 200, 200, 200], $statuses([]), 'before: a visitor sees all of it');
 
         // (as a console process: it has the site's host, as the web server's requests do, so that the two share the site's cache pool)
         $this->assertTrue($this->runInSite('return \\Idno\\Entities\\User::getByHandle("mia")->close();', true));
 
         $visitor = $statuses([]);
-        $this->assertSame([404, 410], array_slice($visitor, 0, 2), 'the profile is missing and the actor is gone');
-        $this->assertNotSame(200, $visitor[2], 'Mia\'s post is not served');
-        $this->assertSame(200, $visitor[3], 'Max\'s is');
-        $this->assertSame([200, 410, 200, 200], $statuses(['Cookie' => $this->admin]), 'an administrator still sees the profile and the post, to delete them (the actor is for other servers: gone for all)');
+        $this->assertSame([404, 410, 410, 410, 410], array_slice($visitor, 0, 5), 'the profile is missing and the actor, outbox, followers and following are gone');
+        $this->assertNotSame(200, $visitor[5], 'Mia\'s post is not served');
+        $this->assertSame(200, $visitor[6], 'Max\'s is');
+        $this->assertSame([200, 410, 410, 410, 410, 200, 200], $statuses(['Cookie' => $this->admin]), 'an administrator still sees the profile and the post, to delete them (the actor is for other servers: gone for all)');
     }
 
     /**
