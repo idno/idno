@@ -44,8 +44,8 @@ The Like plugin's `PageTitles` takes only `$remoteClient`, because the address i
     $status = $response->getStatusCode();
 
 An injected `$remoteClient` is a new client for each object that receives it, and keeps a DNS cache for as long as that
-object lives. A service that lives for hours (a queue worker's) should take `#[AutowireServiceClosure('idno.http_client.remote')] \Closure $remoteClient`
-and call the closure for each use, so that it gets a new client each time.
+object lives. A service that lives for hours (a queue worker's) should ask the container for `idno.http_client.remote` at
+each use instead, as the StandardSiteSync plugin's `ATProtoClient` does.
 
 `Main` and other classes of your plugin that the container does not build ask the container when they need the client, and do not keep it:
 

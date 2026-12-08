@@ -36,6 +36,31 @@ A plugin may also have:
 
 Idno builds a service from each class in `Http/`, `Service/` and `Console/`, and from no other class. Entities, `ContentType`, `Main` and the classes in other folders are made by your own code.
 
+## A first plugin
+
+The Like plugin, which adds bookmarks, is a small one to read from. Its files:
+
+    IdnoPlugins/Like/
+        plugin.ini                     the description
+        Main.php                       registers the pages (see The plugin class)
+        ContentType.php, Like.php      the content type and its entity
+        Http/CallbackController.php    the title lookup page (see Pages)
+        Service/PageTitles.php         what the controller uses (see Services)
+        templates/default/             the form and the post's template
+        languages/                     translations
+
+Its `plugin.ini` is:
+
+    [Plugin description]
+    name = 'Bookmark'
+    version = '1.0.2'
+    author = 'Idno'
+    author_email = 'feedback@idno.co'
+    author_url = 'https://idno.co'
+    description = 'Bookmark a page in Idno.'
+
+[The plugin class](class.md) shows its `Main`, [Pages](pages.md) its controller, and [Services](services.md) the service.
+
 ## Structure of plugin.ini
 
 The `plugin.ini` file holds a few text entries:
@@ -75,21 +100,19 @@ Idno looks for a plugin in three places, in this order, and the first one it fin
 
 1. the `IdnoPlugins/` folder of Idno itself
 2. the `IdnoPlugins/` folder of the directory named by `external_plugin_path`
-3. the folders named by `directloadplugins`, each as `Name = /path/to/folder`
+3. the folders named by `directloadplugins` in `config.ini`, one line for each plugin: `directloadplugins[MyPlugin] = '/path/to/MyPlugin'` (the path has no trailing slash, and the setting is marked alpha in [Configuration](../../install/config.md))
 
-`external_plugin_path` and `directloadplugins` are set in `config.ini` or the environment; see [Configuration](../../install/config.md). A folder in `directloadplugins` never replaces a plugin that Idno or `external_plugin_path` already has under that name. To use your own copy of a plugin Idno ships, give it a name of its own: its folder, its namespace and the name in `directloadplugins`.
+`external_plugin_path` and `directloadplugins` are read from `config.ini` or the environment only, never from settings saved in the database; see [Configuration](../../install/config.md). A folder in `directloadplugins` never replaces a plugin that Idno or `external_plugin_path` already has under that name. To use your own copy of a plugin Idno ships, give it a name of its own: its folder, its namespace and the name in `directloadplugins`.
 
 ## Enabling a plugin
 
-An administrator turns a plugin on from the plugins page of the administration panel. A site's configuration can also force plugins on with `alwaysplugins[]`, keep them off with `antiplugins[]`, or load some before the others with `prerequisiteplugins[]`. When a plugin is enabled, Idno builds its `Main` class before it writes anything to the page.
+An administrator turns a plugin on from the plugins page of the administration panel. The site's `config.ini` or environment can also force plugins on with `alwaysplugins[]`, keep them off with `antiplugins[]`, or load some before the others with `prerequisiteplugins[]` (these are read from there only, too). When a plugin is enabled, Idno builds its `Main` class before it writes anything to the page.
 
 A plugin that is not enabled adds nothing to the site: its pages answer with the site's 404 page, its listeners hear nothing, and its commands are not listed.
 
 ## A plugin that cannot be loaded
 
-If a plugin's code does not load (a syntax error, a class that does not exist, a service that cannot be set up), or it needs another plugin that could not be loaded, Idno leaves it out and the rest of the site keeps working. The plugins page shows the reason next to the plugin: "This plugin could not be loaded".
-
-Some mistakes stop PHP outright while a class loads. The request that meets one fails, and from the next request your plugin is left out until its `Http/`, `Service/` or `Console/` classes, `Main.php` or `plugin.ini` change, or you delete the site's `var/cache/` folder.
+If a plugin's code does not load, or it needs another plugin that could not be loaded, Idno leaves it out and the rest of the site keeps working. The plugins page shows the reason next to the plugin: "This plugin could not be loaded". [Services](services.md#when-a-plugin-does-not-load) says what counts, and how to get the plugin back.
 
 ## What happens when a plugin is enabled
 
@@ -101,7 +124,7 @@ Some mistakes stop PHP outright while a class loads. The request that meets one 
 * `registerPages()` registers its addresses and its template extensions
 * `registerTranslations()` registers its translations
 
-Nothing in these methods may send a header or output, or read the request, the session or the current member. See [the plugin class](class.md#send-nothing-while-registering).
+Nothing in these methods may send a header or output, or read the request, the session or the current member: see [Send nothing while registering](class.md#send-nothing-while-registering).
 
 ## Templates
 

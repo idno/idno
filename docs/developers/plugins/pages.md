@@ -6,7 +6,7 @@ If you have a page that extends `\Idno\Common\Page`, it still works, and [Upgrad
 
 ## A controller
 
-This is the Webhooks plugin's settings page, trimmed. It is for an administrator, answers GET with the form and POST with the save, and goes back to the form after saving:
+This is the Webhooks plugin's settings page. It is for an administrator, answers GET with the form and POST with the save, and goes back to the form after saving. The `form()` method draws the form, and `save()` stores what was posted:
 
     namespace IdnoPlugins\Webhooks\Http;
 
@@ -17,6 +17,7 @@ This is the Webhooks plugin's settings page, trimmed. It is for an administrator
     use Idno\Http\Page\SiteAddresses;
     use Idno\Http\Page\SitePage;
     use Idno\Templating\TemplateTranslation;
+    use IdnoPlugins\Webhooks\Service\WebhookList;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\HttpKernel\Attribute\AsController;
     use Symfony\Component\Routing\Attribute\Route;
@@ -26,6 +27,8 @@ This is the Webhooks plugin's settings page, trimmed. It is for an administrator
     #[IsGranted('ROLE_ADMIN')]
     final class AdminController
     {
+        private const SETTING = 'webhook_syndication';
+
         public function __construct(
             private readonly PageRenderer $renderer,
             private readonly SiteSettings $settings,
@@ -45,14 +48,30 @@ This is the Webhooks plugin's settings page, trimmed. It is for an administrator
 
         private function form(PageContext $page): Response
         {
-            $webhooks = $this->settings->get('webhook_syndication');
+            $webhooks = $this->settings->get(self::SETTING);
 
             return $this->renderer->page($page, [
                 'title' => $this->translation->translate('Webhooks'),
                 'body' => $this->renderer->templateOnACopy('webhooks/admin/home', ['webhooks' => is_array($webhooks) ? $webhooks : []]),
             ]);
         }
+
+        private function save(PageContext $page): Response
+        {
+            $form = WebhookList::fromForm($page->input('webhooks'), $page->input('titles'));
+            foreach ($form['refused'] as $text) {
+                $this->messages->addError(htmlspecialchars($this->translation->translate("%s doesn't seem to be a valid URL.", [mb_substr($text, 0, 200)]), ENT_QUOTES));
+            }
+            if (!$this->settings->isOverridden(self::SETTING)) {
+                $this->settings->set(self::SETTING, $form['hooks']);
+                $this->settings->save();
+            }
+
+            return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/webhooks/');
+        }
     }
+
+The settings page needs a link in the administration menu: see [the plugin class](class.md#registerpages).
 
 Idno builds the class, passes the constructor what it asks for, and calls the action that matches the request. The constructor takes services; see [Services](services.md) for what you can ask for.
 
@@ -96,7 +115,7 @@ A page under `/account/` is closed to signed API requests, because credentials l
 
 ## Reserving an address
 
-Idno's older router still decides which page serves an address, before the controllers are asked. A page registered with a broad pattern, one of core's `/profile/...` patterns for example, would win over your controller's narrower route. Tell the router that a controller serves the address with `reserveForController()` in `Main::registerPages()`:
+Idno's older router keeps a table of patterns, and it still looks an address up there first. When the table has a page for the address too, because core registers one (`/profile/...`, `/actor/...`) or because a broader pattern would match first, the router has to be told that a controller serves it. Do that with `reserveForController()` in `Main::registerPages()`:
 
     function registerPages()
     {
@@ -104,9 +123,11 @@ Idno's older router still decides which page serves an address, before the contr
         $routes->reserveForController('/like/callback/?');
     }
 
-The pattern is the legacy one: a leading slash and a trailing `/?`. A pattern with placeholders uses regular expressions, as the StaticPages plugin's does: `reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?')`.
+The pattern is the legacy one: a leading slash and a trailing `/?`. A pattern with placeholders uses regular expressions, as the StaticPages plugin's does: `reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?')`. If the table has the same pattern, the reservation replaces it in place, and if it does not, the reservation is added in front of the others.
 
-Reserve every address your controllers serve. A plugin that is not enabled reserves nothing, and its addresses answer with the site's 404 page.
+An address that is new, and that no other pattern matches, works without a reservation. The bundled plugins reserve every address of their controllers all the same, so that the choice never depends on which pattern was registered first. Reserving costs nothing, so reserve when you are not sure.
+
+A plugin that is not enabled reserves nothing, and its addresses answer with the site's 404 page.
 
 ## Input
 
@@ -130,7 +151,7 @@ A value from a request is text or it is nothing. Escape a value where you print 
 * `$renderer->redirect($page, $address)` is the redirect. An address that came from a request goes through `\Idno\Http\RedirectTarget::sanitize()` first.
 * `$renderer->notFound($page)`, `gone($page)`, `denied($page)` and `error($page, $exception)` are the site's own error pages, with the right status.
 
-The page can also set what the answer carries: `$page->setStatus(201)`, `$page->addHeader('X-Name', 'value')`, and `$page->setCaching([...])`, which is the only way a page asks for caching. `$page->answerConditionally($timestamp)` and `$page->setLastModified($timestamp)` answer a conditional request. Do not call `header()`, `echo` or `exit`.
+The page can also set what the answer carries: `$page->setStatus(201)`, `$page->addHeader('X-Name', 'value')`, and `$page->setCaching([...])`, which is the only way a page asks for caching. It takes the caching headers by name, each a string or a list of strings: `$page->setCaching(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma' => 'no-cache'])` asks for no caching, and the Styles stylesheet asks for five minutes with `Cache-Control`, `Pragma` and `Expires`. `$page->answerConditionally($timestamp)` and `$page->setLastModified($timestamp)` answer a conditional request. Do not call `header()`, `echo` or `exit`.
 
 The Styles plugin's stylesheet shows a page that is not HTML: it builds its own `Response`, sets its type and its ETag, and asks for five minutes of caching.
 
@@ -148,11 +169,13 @@ A permission is an attribute on the class or the action:
 * `#[IsGranted('ROLE_ADMIN')]`: an administrator.
 * `#[IsGranted(\Idno\Security\SitePermission::WRITE)]`: a member the site lets write.
 
-The attribute takes no options. A page that needs a finer check, such as whether this member may edit this post, checks in the action with `canEdit()` and returns `$renderer->denied($page)` before it changes anything. A valid form token or signature proves only who is asking.
+`ROLE_ADMIN` is never granted to a request that is authenticated by an API signature or token, even for an administrator, where the 1.x gatekeeper `adminGatekeeper()` let an administrator's signed request through. An administration page is for a person in a browser.
+
+A page that needs a finer check, such as whether this member may edit this post, checks in the action with `canEdit()` and returns `$renderer->denied($page)` before it changes anything. A valid form token or signature proves only who is asking. To learn who is asking, see [the signed-in member](services.md#the-signed-in-member).
 
 ## The form token
 
-A page that changes something is asked for a form token. For a state-changing method (anything but GET, HEAD and OPTIONS) Idno checks the session's token before it calls your action, so a controller has no `#[IsCsrfTokenValid]`. A form prints the token with `{{ form_token('/admin/webhooks/') }}`; see [Forms](forms.md).
+A page that changes something is asked for a form token. For a state-changing method (anything but GET, HEAD and OPTIONS) Idno checks the session's token before it calls the action of a page marked `#[SitePage]`, so that controller has no `#[IsCsrfTokenValid]`. A controller without `#[SitePage]` is a plain Symfony controller and gets none of this: it asks for both a member and the token itself, with `#[IsGranted('ROLE_USER')]` and `#[IsCsrfTokenValid(\Idno\Security\FormToken::ID, tokenKey: \Idno\Security\FormToken::FIELD)]`. Use `#[SitePage]` for any page a person sees. A form prints the token with `{{ form_token('/admin/webhooks/') }}`; see [Forms](forms.md).
 
 Some pages are asked by other servers, which have no browser session: an ActivityPub inbox, the Micropub endpoint, the IndieAuth token endpoint. Such a page says what proves the request instead, and Idno makes the request stateless, so it is never served as the signed-in member of a browser session it happens to carry:
 
@@ -185,16 +208,19 @@ A webmention aimed at a page of yours is accepted only if a service says the pag
         }
     }
 
-`receivesFor()` says which of the page's routes takes a mention, by the route's full name. `accepts()` is asked before the sender's page is fetched, and answers false for what is not there and for what a visitor may not see, in one answer. `receiveWebmention()` keeps the mention. A page with no receiver is a target that does not exist.
+`receivesFor()` says which of the page's routes takes a mention, by the route's full name. `$arguments` are the route's placeholders in order. `ReceivedWebmention` holds `source` and `target` (the two addresses), `sourceResponse` (the fetched source, as `Webservice` answers: `response` and `content`) and `sourceMf2` (its parsed microformats). `accepts()` is asked before the sender's page is fetched, and answers false for what is not there and for what a visitor may not see, in one answer. `receiveWebmention()` keeps the mention. A page with no receiver is a target that does not exist.
 
 ## A content type's form and delete
 
-A content type does not have to write its own form and delete pages. `addContentEditRoute()` and `addContentDeleteRoute()` in `registerPages()` serve any content type with the site's own pages:
+A content type does not write its own form, delete or post pages. Three registrations in `registerPages()` give it all three with the site's own pages:
 
     $routes = \Idno\Core\Idno::site()->routes();
     $routes->addContentEditRoute('/like/edit/?', ContentType::class);
     $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
     $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
+    $routes->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');
+
+The first two are the form of a new post and of a stored one, and the third is the delete. The last is the page that shows a post: its pattern is the address your entity's `getURL()` makes, and `Idno\Pages\Entity\View` is the site's permalink page. See [the plugin class](class.md#registerpages) for what the Like plugin's `registerPages()` holds, and why this `addRoute()` is not deprecated.
 
 The form draws `entity/<YourEntityClass>/edit` and saves with your entity's `saveDataFromInput()`. Your `ContentType` class can say more, each with a default:
 
@@ -203,7 +229,7 @@ The form draws `entity/<YourEntityClass>/edit` and saves with your entity's `sav
 * `newEntity()`: the post a new form describes. It is also built when the form is posted, so it must have no side effect.
 * `protected $editWrapper`: whether the form is drawn inside `entity/editwrapper` (true).
 
-Idno's pages refuse the form of a stored post to a member who may not edit it, answer the site's 404 page for an id that names no post of this type, and draw a form that cannot be saved again with what was typed, at status 400.
+An XHR GET of the form answers the whole page, with the headers of the request that is not XHR. A form that must answer an XHR with only the form is a controller. Idno's pages refuse the form of a stored post to a member who may not edit it, answer the site's 404 page for an id that names no post of this type, and draw a form that cannot be saved again with what was typed, at status 400.
 
 ## Replacing the home page
 

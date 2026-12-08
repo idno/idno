@@ -21,7 +21,7 @@ Add a listener in your plugin's `registerEventHooks()` with `addListener($event,
         });
     }
 
-A listener that runs while `Main` registers must send nothing and read nothing about the request; the code inside the function runs later, when the event fires. See [the plugin class](class.md#send-nothing-while-registering).
+The function you pass runs later, when the event fires, so it may read the request; what `registerEventHooks()` itself may do is in [Send nothing while registering](class.md#send-nothing-while-registering).
 
 ## Listening from a service
 

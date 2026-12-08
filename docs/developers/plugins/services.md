@@ -19,7 +19,7 @@ A service lists what it needs in its constructor:
         }
     }
 
-A controller does the same, and so does a command. Make your classes `final` and the properties `private readonly`, and take everything you use as a constructor argument. Do not call `Idno::site()` or `Idno::container()` from a controller or a service: the constructor is where a class says what it depends on. `Main` is the exception, because the container does not build it. See [the plugin class](class.md).
+A controller does the same, and so does a command. Make your classes `final` and the properties `private readonly`, and take everything you use as a constructor argument. Do not call `Idno::site()` or `Idno::container()` from a controller or a service: the constructor is where a class says what it depends on. `Main`, entities and content types are not built by the container, and reach Idno through `Idno::site()`. See [the plugin class](class.md).
 
 ## What Idno gives you
 
@@ -30,7 +30,7 @@ A class can ask for these by their type:
 | `Idno\Http\Page\PageRenderer` | Draws a page and gives the error pages and redirects. See [Pages](pages.md#drawing-the-page) |
 | `Idno\Http\Page\SessionMessages` | `add()`, `addError()` and `addAtStart()` put a message, as HTML you have already escaped, on the next page the member sees |
 | `Idno\Http\Page\SiteAddresses` | `configuredUrl()` and `displayUrl()` are the site's address, and `back($page)` is where to send a member back to |
-| `Idno\Config\SiteSettings` | `get()`, `set()`, `save()` and `isOverridden()` for the settings an administrator saved |
+| `Idno\Config\SiteSettings` | `get()`, `set()`, `save()` and `isOverridden()` for the settings an administrator saved. `set()` throws a `LogicException` for a setting that `config.ini` or the environment sets, so a settings page checks `isOverridden()` first, as the Webhooks page does |
 | `Idno\Templating\TemplateTranslation` | `translate($text, $substitutions)` |
 | `Idno\Http\Controller\Session\SignIn` | `loginAddress($forward)`, the sign-in page's address |
 | `Idno\Templating\TemplateHelpers` | `currentUrlFor($requestUri)` and the other helpers templates use |
@@ -58,15 +58,43 @@ A service built before Idno's older application is running, such as a command th
 
 The StaticPages plugin's webmention receiver does this. [Console commands](console.md) says when a command needs it.
 
+## The signed-in member
+
+A page gated with `#[IsGranted('ROLE_USER')]` is never reached by a visitor, and an action that needs to know which member is asking asks Symfony's `Security` service. Its `getUser()` is the member as a `SessionUser`, or null for a visitor. `SessionUser` is not the `User` entity: its `getUserIdentifier()` is the member's uuid, its roles are `ROLE_USER` for every member and `ROLE_ADMIN` for an administrator whose session made the request. To get the entity, look the uuid up with `User::getByUUID()`.
+
+The IndiePub plugin's account and approval pages share one small service that does this, `IdnoPlugins\IndiePub\Service\Members`:
+
+    final class Members
+    {
+        public function __construct(private readonly Security $security)
+        {
+        }
+
+        public function current(): ?User
+        {
+            $uuid = (string) $this->security->getUser()?->getUserIdentifier();
+            if ($uuid === '') {
+                return null;
+            }
+            $member = User::getByUUID($uuid);
+
+            return $member instanceof User ? $member : null;
+        }
+    }
+
+The controllers take `Members` in their constructor and call `$this->members->current()`. Copy it into your plugin if you need the same.
+
+The older way is `Idno\Core\Session::currentUser()`, which gives the `User` directly. On a request that carries an API signature or token it gives the member that credential authenticated, and nobody otherwise. Prefer `Security`.
+
 ## Session state
 
 Keep what a page needs to remember between requests in the session with `Idno\Core\Session`, not `$_SESSION`:
 
     $session->set('name', $value);
-    $session->get('name');      // false when nothing is stored
+    $session->get('name');      // false when the value is empty (0, '' and [] too) or was never stored
     $session->remove('name');
 
-Do not call `session_*` functions or change PHP's session settings. If a page has finished with the session and wants to release it before a long job, call `Idno::site()->session()->finishEarly()`.
+Do not call `session_*` functions or change PHP's session settings. If a page has finished with the session and wants to release it before a long job, call `Idno::site()->session()->finishEarly()`, which is the one place a page reaches for `Idno::site()`.
 
 ## Logging
 
@@ -88,7 +116,7 @@ Ask for `Symfony\Contracts\HttpClient\HttpClientInterface` to get the site's cli
 
 The Like plugin's `PageTitles` fetches the page a member typed that way. [Making outbound HTTP requests](http.md) has the rest, including the limits and how to test your code without a network.
 
-A class that lives for a long time, such as a queue worker's, asks for the remote client again each time it needs one, as the injected `$remoteClient` keeps a cache of the addresses it looked up. Take `#[AutowireServiceClosure('idno.http_client.remote')] \Closure $remoteClient` and call it for each request.
+A class that lives for a long time, such as a queue worker's, should not keep the injected `$remoteClient`, which keeps a cache of the addresses it looked up. Ask the container for a client each time you need one, as the StandardSiteSync plugin's `ATProtoClient` does: `\Idno\Core\Idno::container()->get('idno.http_client.remote')`.
 
 ## Twig functions
 
