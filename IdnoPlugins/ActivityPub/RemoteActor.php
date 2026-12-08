@@ -205,20 +205,6 @@ class RemoteActor
     }
 
     /**
-     * Fetch the public key for a remote actor given a key ID.
-     *
-     * @param string    $keyId  The public key ID from the Signature header
-     * @param User|null $asUser Optional local user whose key signs the request
-     * @return string|false PEM-encoded public key, or false on failure
-     */
-    public static function fetchPublicKey(string $keyId, ?User $asUser = null)
-    {
-        $key = self::fetchKey($keyId, $asUser);
-
-        return $key ? $key['publicKeyPem'] : false;
-    }
-
-    /**
      * Fetch a key by its ID, and say which actor it belongs to.
      *
      * The key ID is fetched without its fragment. Most servers name a key
