@@ -215,7 +215,7 @@ class ActivityHandler
         }
 
         // Fetch remote actor data (needed for both new and duplicate follows)
-        $actorData = RemoteActor::fetch($actorUri);
+        $actorData = self::fetchVerifiedActor($actorUri);
         if (!$actorData) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not resolve remote actor: ' . $actorUri);
             return ['status' => 400, 'body' => json_encode(['error' => 'Could not resolve actor'])];
@@ -255,6 +255,36 @@ class ActivityHandler
         self::sendAccept($activity, $user, $actorData['inbox']);
 
         return ['status' => 202, 'body' => ''];
+    }
+
+    /**
+     * Fetch the document of the actor whose signature was verified, for what a handler needs
+     * of it (its inbox, its name).
+     *
+     * The signature settled who sent the activity. This is another request, and what
+     * answers it is that actor only if it says so: RemoteActor::fetch() also accepts a
+     * document that names the address a redirect led to, which may be anybody's. So the
+     * document's `id` must be the verified actor, the same address exactly, or nothing of
+     * it is used.
+     *
+     * @param string    $actorUri The activity's actor, as verifySignature() accepted it
+     * @param User|null $asUser   Optional local user whose key signs the request
+     * @return array|false
+     */
+    private static function fetchVerifiedActor(string $actorUri, ?User $asUser = null)
+    {
+        $actorData = RemoteActor::fetch($actorUri, $asUser);
+        if (!$actorData) {
+            return false;
+        }
+        if ($actorData['id'] !== $actorUri) {
+            \Idno\Core\Idno::site()->logging()->warning(
+                'ActivityPub: The address of ' . $actorUri . ' now answers as another actor, ' . $actorData['id']
+            );
+            return false;
+        }
+
+        return $actorData;
     }
 
     /**
@@ -412,7 +442,7 @@ class ActivityHandler
         );
 
         // Fetch the remote actor's inbox for delivery
-        $remoteActor = RemoteActor::fetch($actorUri, $user);
+        $remoteActor = self::fetchVerifiedActor($actorUri, $user);
         if (!$remoteActor) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not resolve QuoteRequest actor: ' . $actorUri);
             return ['status' => 202, 'body' => ''];

@@ -24,6 +24,9 @@
  *                                          by the address that was asked for)
  *     /actor?key=...&keypath=1             an actor whose key has an address of its own, /actor/main-key with the
  *                                          same query, which answers with the same document (as GoToSocial does)
+ *     /actor/?key=...&slashkey=1           an actor whose key is named <actor>/#main-key, with a slash the actor's
+ *                                          own address does not have (as BookWyrm does); /actor?... is the actor
+ *     /actor?...&then=<url>                the document the first time it is asked for, a redirect to <url> after that
  *     /alias                               redirect to an actor document that says it is /alias
  *     /person                              the profile page of a person: an h-card, and a link to the feed /person/feed
  *     /person/feed                         that person's RSS feed, which names itself and the WebSub hub /hub
@@ -92,6 +95,7 @@ echo $port . "\n";
 
 $log = [];
 $signers = [];
+$asked = [];
 $stopAt = time() + 300;
 
 while (time() < $stopAt) {
@@ -139,6 +143,7 @@ while (time() < $stopAt) {
     } else if ($path === '/reset') {
         $log = [];
         $signers = [];
+        $asked = [];
         $body = 'reset';
     } else {
         $log[] = "$method $target";
@@ -159,7 +164,12 @@ while (time() < $stopAt) {
             $status = '302 Found';
             $headers[] = 'Location: ' . $origin . '/actor?id=' . rawurlencode($origin . '/alias');
             $body = 'redirecting';
-        } else if ($path === '/actor' || $path === '/actor/main-key') {
+        } else if ($path === '/actor' && !empty($query['then']) && !empty($asked[$target])) {
+            $status = '302 Found';
+            $headers[] = 'Location: ' . $query['then'];
+            $body = 'redirecting';
+        } else if ($path === '/actor' || $path === '/actor/' || $path === '/actor/main-key') {
+            $asked[$target] = true;
             $headers = ['Content-Type: application/activity+json'];
             $actor = [
                 'id' => $origin . '/actor',
@@ -172,6 +182,10 @@ while (time() < $stopAt) {
                 // The key is named by the address that was asked for.
                 $actor['id'] = str_replace('/actor/main-key?', '/actor?', $target);
                 $keyId = $path === '/actor' ? $target . '#main-key' : $target;
+                if (!empty($query['slashkey'])) {
+                    $actor['id'] = str_replace('/actor/?', '/actor?', $target);
+                    $keyId = str_replace('/actor?', '/actor/?', $actor['id']) . '#main-key';
+                }
                 if (!empty($query['keypath'])) {
                     $keyId = str_replace('/actor?', '/actor/main-key?', $actor['id']);
                 }

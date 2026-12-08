@@ -1108,7 +1108,11 @@ lower case) in `registerTranslations()`.
   fragment; a trailing slash is part of an address). A key with an address of its own (GoToSocial:
   `/users/a/main-key`) is believed only when the actor its document names, fetched at its own
   address, publishes a key with exactly that id. Don't read a key, an inbox or a name from a
-  document without that check, and compare actors as whole addresses, never by host. Nothing
+  document without that check, and compare actors as whole addresses, never by host. A handler
+  that needs the sender's document after verification (the Follow and QuoteRequest handlers, for
+  the inbox and the name) is making another request: it uses `ActivityHandler::fetchVerifiedActor()`,
+  which refuses a document whose `id` is not the verified actor exactly, so an address that
+  later redirects elsewhere is never stored or delivered to as the actor it leads to. Nothing
   before the signature check lists members: a member's actor is `<site>actor/<handle>` and
   `ActivityHandler::findLocalUser()` looks up that one handle.
   `IdnoPlugins/ActivityPub/Tests/SignedInboxActivityTest.php` and `RemoteFetchTest.php` check this.
