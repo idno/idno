@@ -85,7 +85,8 @@ final class InboxController
 
     /**
      * A delivery. The member named in a member's inbox address is not looked up here: the activity names whom it is for, and `ActivityHandler`
-     * compares the two only once the signature is verified, so the answer before that is the same for a member who exists and one who does not.
+     * compares the two only once the signature is verified. Before that it looks up only the member the activity's object names, by handle and
+     * only for an address under the site's `actor/`, to sign the fetch of the sender's key.
      * A PUT or DELETE is the site's 404 page (or the private site's 404, as for every federation address).
      */
     #[Route('/{lead}actor/{handle}/inbox{slash}', name: 'inbox_receive', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: ['POST', 'PUT', 'DELETE', 'OPTIONS'], utf8: false)]

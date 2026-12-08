@@ -39,7 +39,7 @@ final class Federation
      */
     public function refusal(PageContext $page, array $takes = ['GET', 'HEAD']): ?Response
     {
-        $method = $page->request()->getMethod();
+        $method = $page->request()->getRealMethod();
         if (!$this->federates()) {
             return $this->answer($page, 404, $method === 'HEAD' ? '' : (string) json_encode(['error' => 'Not found']), 'application/json');
         }

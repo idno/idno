@@ -34,12 +34,14 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * Make the remote client answer for the actor with the given public key.
+         *
+         * @param array $changes Members of the actor document to replace (an `id` that is not its address, say)
          */
-        private function serveActor($publicKeyPem)
+        private function serveActor($publicKeyPem, array $changes = [])
         {
             $this->remoteRequests = [];
             $remote = new MockHttpClient(
-                function (string $method, string $url) use ($publicKeyPem): MockResponse {
+                function (string $method, string $url) use ($publicKeyPem, $changes): MockResponse {
                     $this->remoteRequests[] = $method . ' ' . $url;
                     $actor = [
                         'id'                => self::$actor,
@@ -52,6 +54,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
                             'publicKeyPem' => $publicKeyPem,
                         ],
                     ];
+
+                    $actor = array_replace($actor, $changes);
 
                     return new MockResponse(json_encode($actor), ['http_code' => 200, 'response_headers' => ['Content-Type: application/activity+json']]);
                 }

@@ -4,6 +4,7 @@ namespace IdnoPlugins\ActivityPub;
 
 use Idno\Core\Webservice;
 use Idno\Entities\User;
+use Idno\Http\Page\LogText;
 
 /**
  * Fetches and parses remote ActivityPub actor profiles.
@@ -16,6 +17,9 @@ class RemoteActor
      * Uses a signed GET when a local user is available, which is required by
      * instances that enable "authorized fetch" (secure mode).
      *
+     * A document is taken only if it is the actor's own: its id must be the address asked for or,
+     * after a redirect, the address that answered (see isOwnDocument()).
+     *
      * @param string    $actorUri The remote actor's ID URI
      * @param User|null $asUser   Optional local user whose key signs the request
      * @return array|false Structured actor data, or false on failure
@@ -23,7 +27,7 @@ class RemoteActor
     public static function fetch(string $actorUri, ?User $asUser = null)
     {
         if (empty($actorUri) || !filter_var($actorUri, FILTER_VALIDATE_URL)) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor URI: ' . $actorUri);
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor URI: ' . LogText::clean($actorUri));
             return false;
         }
 
@@ -56,13 +60,19 @@ class RemoteActor
             $response = self::fetchDocument($actorUri, $headers);
 
             if (empty($response['content']) || $response['response'] < 200 || $response['response'] >= 300) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Failed to fetch actor ' . $actorUri . ' (HTTP ' . ($response['response'] ?? 'unknown') . ')');
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Failed to fetch actor ' . LogText::clean($actorUri) . ' (HTTP ' . (int) ($response['response'] ?? 0) . ')');
                 return false;
             }
 
             $data = json_decode($response['content'], true);
-            if (empty($data) || empty($data['id'])) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor document from ' . $actorUri);
+            if (!is_array($data) || empty($data['id']) || !is_string($data['id'])) {
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor document from ' . LogText::clean($actorUri));
+                return false;
+            }
+            if (!self::isOwnDocument($data['id'], $actorUri, (string) ($response['effective_url'] ?? $actorUri))) {
+                \Idno\Core\Idno::site()->logging()->warning(
+                    'ActivityPub: The actor document from ' . LogText::clean($actorUri) . ' names another actor, ' . LogText::clean($data['id'])
+                );
                 return false;
             }
 
@@ -106,9 +116,30 @@ class RemoteActor
             ];
 
         } catch (\Exception $e) {
-            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Exception fetching actor ' . $actorUri . ': ' . $e->getMessage());
+            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Exception fetching actor ' . LogText::clean($actorUri) . ': ' . LogText::clean($e->getMessage()));
             return false;
         }
+    }
+
+    /**
+     * Whether an actor document is the one at its own address: its id, without a fragment, is the
+     * address that was asked for or the address that answered after a redirect. A single trailing
+     * slash is not a difference (https://a.example/users/b/ and https://a.example/users/b are the same
+     * actor); anything else is, so a document cannot speak for an actor whose address it was not
+     * fetched from.
+     *
+     * @param string $id        The document's id
+     * @param string $requested The address that was fetched
+     * @param string $answered  The address that answered, after any redirects
+     */
+    public static function isOwnDocument(string $id, string $requested, string $answered): bool
+    {
+        $normal = static function (string $address): string {
+            return rtrim(preg_replace('/#.*$/s', '', $address), '/');
+        };
+        $id = $normal($id);
+
+        return $id !== '' && ($id === $normal($requested) || $id === $normal($answered));
     }
 
     /**
@@ -149,7 +180,7 @@ class RemoteActor
             // Key ID mismatch - the actor may have rotated keys.
             // Still return the key if the owner matches.
             if (empty($publicKey['owner']) || $publicKey['owner'] !== $actorUri) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Key owner mismatch for ' . $keyId);
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Key owner mismatch for ' . LogText::clean($keyId));
                 return false;
             }
         }

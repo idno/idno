@@ -161,10 +161,17 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   the site must pass the `Host` header and the path through unchanged, as it had to before.
   `IdnoPlugins/ActivityPub/Tests/HTTPSignatureCoverageTest.php` checks this.
 - Nothing a delivery asks for happens before its signature is verified but what verifying needs:
-  `ActivityHandler::handle()` parses the body (400 when it is no activity), looks up the member the activity
-  names (whose key signs the key fetch, for servers that only answer signed fetches; a member with no key pair is
-  given one) and fetches the sender's key through the remote client. A Follow's target is compared with the
-  inbox's member, and anything is stored or sent, only after. The body is never logged.
+  `ActivityHandler::handle()` parses the body (400 when it is no activity), looks up the member the activity's
+  object names, by handle and only for an address under the site's `actor/` (a member's actor is always
+  `{site}actor/{handle}`; any other address names nobody), and fetches the sender's key through the remote
+  client, signed with that member's key for servers that only answer signed fetches (a member with no key pair is
+  given one). So the server at `keyId` can tell whether the member exists, which a public site's actors show
+  anyway. A Follow's target is compared with the inbox's member, and anything is stored or sent, only after.
+  The body is never logged.
+- The signer is the actor: the `keyId` without its fragment must be exactly the activity's `actor` (or its `id`),
+  else 401, and the actor document the key comes from must be the one at its own address (its `id` is the
+  address fetched or, after a redirect, the one that answered; `RemoteActor::isOwnDocument()`). A follower is
+  stored under that address.
 - CSRF tokens on all form POSTs to legacy pages (a legacy page that overrides `post()` has none: see below).
   The token is ONE per session (`Idno\Security\FormToken`, token id `idno`): Symfony's `CsrfTokenManager`
   (`security.csrf.token_manager`, wired by hand in `config/services.php`, `framework.csrf_protection` stays off because it
