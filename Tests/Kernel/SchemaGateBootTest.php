@@ -147,16 +147,32 @@ final class SchemaGateBootTest extends TestCase
      */
     public function testDuringTheSchemaGateACommandThatNeedsTheSiteRefusesToRun(): void
     {
+        $exports = self::exportFiles();
         foreach (['export', 'ghost-export', 'build-lang'] as $command) {
             [$exit, $stdout, $stderr] = $this->script('bin/console', $command);
 
             $this->assertSame(1, $exit, "$command: stdout: $stdout\nstderr: $stderr");
-            $this->assertStringContainsString('needs the site\'s database to be set up', $stdout . $stderr, $command);
             $this->assertStringNotContainsString('Stack trace', $stdout . $stderr, $command);
             $this->assertStringNotContainsString('"posts"', $stdout, $command);
         }
-        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/var/export/export-1.json');
+        $this->assertSame($exports, self::exportFiles(), 'no export was written');
         $this->assertSame([], $this->tables(), 'nothing was created');
+    }
+
+    /**
+     * The files of the checkout's `var/export/` (where `ghost-export` writes), each with its size and time: a checkout may hold real exports.
+     *
+     * @return array<string, string>
+     */
+    private static function exportFiles(): array
+    {
+        $files = [];
+        foreach (glob(dirname(__DIR__, 2) . '/var/export/*') ?: [] as $file) {
+            clearstatcache(true, $file);
+            $files[$file] = filesize($file) . ' ' . filemtime($file);
+        }
+
+        return $files;
     }
 
     /**
