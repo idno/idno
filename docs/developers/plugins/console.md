@@ -58,7 +58,7 @@ A command can be built when the console only lists the commands, and at that tim
 * Do not ask for Idno's older services in a command's constructor. Ask for a closure and call it when the command runs; see [Services](services.md#needing-idnos-older-application-later).
 * Translate with `Idno\Console\CommandTranslator`, as the example does. `register($domain, $directory)` adds your plugin's translations, and `translate($text, $substitutions)` returns the text in the site's language, or as written when the site is not running.
 
-The `export`, `ghost-export` and `build-lang` commands need the site's database, and refuse to run while it needs creating or upgrading. A command of yours that reads the site's content should check the same, or ask for the services through closures and let Idno say what is missing.
+The `export`, `ghost-export` and `build-lang` commands need the site's database, and refuse to run while it needs creating or upgrading. A plugin's commands need no such check: they are not offered at all while the database needs creating or upgrading, as the plugin is not running then.
 
 ## Commands that ship with Idno
 
