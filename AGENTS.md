@@ -1145,7 +1145,8 @@ lower case) in `registerTranslations()`.
   token. Don't call `authenticate()` from an event listener or anywhere else that runs for
   every request; a plugin that wants to accept tokens calls it in its own page. The token
   endpoint (`GET /indieauth/token`) looks a token up to describe it and logs nobody in.
-  The scope stored with a token is not enforced. The core signed API (`X-IDNO-USERNAME` /
+  The Micropub endpoint holds a token to the scope stored with it (see "Micropub scopes"
+  below). The core signed API (`X-IDNO-USERNAME` /
   `X-IDNO-SIGNATURE`, made with the user's API key) is a separate, general credential: it
   authenticates a request to any page, and `User::isAdmin()` is false for every API
   request, so neither credential passes `adminGatekeeper()`.
@@ -1770,9 +1771,26 @@ lower case) in `registerTranslations()`.
   requires the matching `code_verifier`. A client that sends no challenge is still
   accepted, but a `code_verifier` for a code issued without a challenge is refused. The
   token endpoint issues no token for a code granted with an empty scope; such a code can
-  only be confirmed at the authorization endpoint. Scope is otherwise not enforced: the
-  Micropub endpoint does not read it.
+  only be confirmed at the authorization endpoint.
   `IdnoPlugins/IndiePub/Tests/IndieAuthCodeAndTokenTest.php` checks this.
+- Micropub scopes: the Micropub endpoint holds a request to the scope the member approved for
+  the access token that authenticated it. `\IdnoPlugins\IndiePub\Main::authenticate()` remembers
+  what is stored with the token, `Main::tokenScopes()` gives its scopes (names separated by
+  spaces or commas), and the endpoint asks `scopeGatekeeper()` before anything of the request
+  is read, stored or announced with the `indiepub/post/start` event: creating a post (an
+  annotation included) needs `create` or `post`, its earlier name (`Endpoint::ACTION_SCOPES`);
+  `update` needs `update`; `delete` and `undelete` need `delete` (the endpoint has neither
+  `update` nor `undelete`, and a token with the scope is still answered 501); a file sent to
+  the media endpoint needs `media`, `create` or `post`; a `q=` query needs any Micropub scope
+  (`Main::MICROPUB_SCOPES`, which has `draft` too: a token with only `draft` can ask, but not
+  publish, because the endpoint cannot make a draft). A refusal is 403 with Micropub's
+  `insufficient_scope` error in JSON. A request is NOT held to a scope (`tokenScopes()` is
+  null) when no IndieAuth token authenticated it (a signed API request, the first
+  administrator's API key) or when its token was stored with no scope or an empty one, as
+  earlier versions could issue: such a token does what every token did, so that clients
+  approved before the check keep working, and the member can revoke it at `/account/indiepub`.
+  No token is issued without a scope now. A new action gets an entry in `ACTION_SCOPES`.
+  `IdnoPlugins/IndiePub/Tests/MicropubTokenScopeTest.php` checks this over HTTP.
 - Fatal-error page: the shutdown function at the top of `Idno/start.php` answers a request
   that died of an uncaught error with a 500 page drawn by `statics/error-page.php`. The
   page tells visitors only that there was a problem. The message, file, line, stack trace
