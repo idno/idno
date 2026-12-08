@@ -19,7 +19,7 @@ A service lists what it needs in its constructor:
         }
     }
 
-A controller does the same, and so does a command. Make your classes `final` and the properties `private readonly`, and take everything you use as a constructor argument. Do not call `Idno::site()` or `Idno::container()` from a controller or a service: the constructor is where a class says what it depends on. `Main`, entities and content types are not built by the container, and reach Idno through `Idno::site()`. See [the plugin class](class.md).
+A controller does the same, and so does a command. Make your classes `final` and the properties `private readonly`, and take everything you use as a constructor argument. Do not call `Idno::site()` or `Idno::container()` from a class the container builds (the ones in `Http/`, `Service/` and `Console/`): the constructor is where a class says what it depends on. `Main`, entities, content types, legacy pages and any plain class of yours that the container does not build have no constructor to inject into, so they reach Idno through `Idno::site()` or `Idno::container()->get(...)`. See [the plugin class](class.md).
 
 ## What Idno gives you
 
@@ -84,7 +84,7 @@ The IndiePub plugin's account and approval pages share one small service that do
 
 The controllers take `Members` in their constructor and call `$this->members->current()`. Copy it into your plugin if you need the same.
 
-The older way is `Idno\Core\Session::currentUser()`, which gives the `User` directly. On a request that carries an API signature or token it gives the member that credential authenticated, and nobody otherwise. Prefer `Security`.
+The older way is `Idno\Core\Session::currentUser()`, which gives the `User` directly. On a browser request it gives the signed-in member's `User`, and `false` (not `null`) when nobody is signed in, so test it with `instanceof User` or `!empty()`. On a request that carries an API signature or token it gives the member that credential authenticated, and `false` otherwise, whatever session cookie the request has. Prefer `Security`.
 
 ## Session state
 
@@ -116,7 +116,7 @@ Ask for `Symfony\Contracts\HttpClient\HttpClientInterface` to get the site's cli
 
 The Like plugin's `PageTitles` fetches the page a member typed that way. [Making outbound HTTP requests](http.md) has the rest, including the limits and how to test your code without a network.
 
-A class that lives for a long time, such as a queue worker's, should not keep the injected `$remoteClient`, which keeps a cache of the addresses it looked up. Ask the container for a client each time you need one, as the StandardSiteSync plugin's `ATProtoClient` does: `\Idno\Core\Idno::container()->get('idno.http_client.remote')`.
+A class that lives for a long time, such as a queue worker's, should not keep the injected `$remoteClient`, which keeps a cache of the addresses it looked up. Make it a plain class the container does not build, and ask the container for a client each time you need one, as the StandardSiteSync plugin's `ATProtoClient` does: `\Idno\Core\Idno::container()->get('idno.http_client.remote')`. That is the one place a plugin's container-built code should reach for the container.
 
 ## Twig functions
 

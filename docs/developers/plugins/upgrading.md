@@ -154,7 +154,7 @@ A controller action does not call `header()`, `echo` or `exit`. It returns a `Re
 |---|---|
 | `getContent()`, `postContent()`, `putContent()`, `deleteContent()` | One action for the methods you list in `#[Route(methods: ...)]` and `#[SitePage(methods: ...)]`. Check `$page->request()->isMethod('POST')` to tell them apart. HEAD comes with GET and OPTIONS is always answered |
 | `getInput($name, $default)` | `$page->input($name, $default)`. The `$filter` argument has no counterpart: filter the value in the action |
-| `getTextInput($name, $default)` | `$page->text($name)`, which gives an empty string for no value. For another default, `$page->text($name) ?: $default` |
+| `getTextInput($name, $default)` | `$page->text($name)`, which gives an empty string for no value. For another default, `$page->text($name) ?: $default`. Both turn a number into text and give the default or an empty string for an array, `null` or a boolean; neither trims. `?:` also replaces a field sent empty with the default, which the old helper did not |
 | `setInput($name, $value)` | `$page->setInput($name, $value)`. A value the request carries still wins. `$page->replaceInput($name, $value)` replaces it |
 | `$this->arguments[0]` | A placeholder of the route as an argument of the action (`string $id`), or `$page->arguments()` |
 | `forward($url)` | `return $renderer->redirect($page, $url)` |
@@ -182,8 +182,8 @@ A controller action does not call `header()`, `echo` or `exit`. It returns a `Re
 | `setOwner()`, `setPermalink()`, `setAsset()`, `setEntity()` | The methods of the same name on `$page` |
 | `setNoCache()` | `$page->setCaching(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma' => 'no-cache'])` |
 | `lastModifiedGatekeeper($ts)`, `setLastModifiedHeader($ts)` | `$page->answerConditionally($ts)` answers a conditional request with a 304 when the copy is current, and `$page->setLastModified($ts)` sends the date |
-| `isAcceptedContentType($type)` | No counterpart. Ask the request: `in_array($type, $page->request()->getAcceptableContentTypes(), true)`, which lists the types the client accepts in order of preference. The `$ignore_priority` argument has none |
-| `getBearerToken()` | No counterpart. Read `$page->request()->headers->get('Authorization')` and take what follows `Bearer ` |
+| `isAcceptedContentType($type)` | No counterpart; ask the request, which lists the types the client accepts in order of preference. By default the helper was true only when `$type` was the client's first choice: `($page->request()->getAcceptableContentTypes()[0] ?? null) === $type`. With `$ignore_priority = true` it was true when `$type` appeared anywhere in the `Accept` header: `in_array($type, $page->request()->getAcceptableContentTypes(), true)`. The old test for that was a substring match on the raw header, so it also matched a type inside a longer one; the replacement matches whole types only |
+| `getBearerToken()` | No counterpart. Read `$page->request()->headers->get('Authorization')` and take what follows `Bearer `. The old helper also found `Bearer` anywhere in the value (not only at the start), matched it case-sensitively, and removed quotes around the token; match the same way if a client of yours relies on that |
 | `currentUrl()` | `$helpers->currentUrlFor($page->requestUri())` |
 | `isSSL()` | `\Idno\Http\TrustedProxies::isSecure($page->request())` |
 | `referrer()` | `$addresses->back($page)` (`Idno\Http\Page\SiteAddresses`), or the request's `Referer` header |
