@@ -25,7 +25,7 @@ useful to refuse a URL early, with a message of your own. It looks at the first 
 
 ### In your own code
 
-Code that Symfony builds (a controller or a service in `Idno/`) takes the client by constructor injection:
+A controller, a service or a command, in Idno or in the `Http/`, `Service/` and `Console/` folders of a plugin, takes the client by constructor injection (see [Services](services.md)):
 
     use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -35,15 +35,22 @@ Code that Symfony builds (a controller or a service in `Idno/`) takes the client
     ) {
     }
 
-An injected `$remoteClient` is a new client for each object that receives it, and keeps a DNS cache for as long as that
-object lives: a service that lives for hours (a queue worker's) should ask the container for `idno.http_client.remote` at
-each use instead, as plugins do.
+The Like plugin's `PageTitles` takes only `$remoteClient`, because the address it fetches is one a member typed:
 
-Plugin classes are not built by the container, so a plugin fetches the client when it needs it, and does not keep it:
+    $response = $this->remoteClient->request('GET', $url, [
+        'timeout' => self::TIMEOUT_SECONDS,
+        'headers' => ['Accept' => 'text/html, application/xhtml+xml'],
+    ]);
+    $status = $response->getStatusCode();
+
+An injected `$remoteClient` is a new client for each object that receives it, and keeps a DNS cache for as long as that
+object lives. A service that lives for hours (a queue worker's) should take `#[AutowireServiceClosure('idno.http_client.remote')] \Closure $remoteClient`
+and call the closure for each use, so that it gets a new client each time.
+
+`Main` and other classes of your plugin that the container does not build ask the container when they need the client, and do not keep it:
 
     $client = \Idno\Core\Idno::container()->get('idno.http_client.remote');
     $response = $client->request('GET', $url, ['headers' => ['Accept' => 'application/json']]);
-    $status = $response->getStatusCode();
     $body = $response->getContent(false);   // false: a 4xx or 5xx status does not throw
 
 Read a response whose size you do not control through `\Idno\Http\Client\BoundedBody::read($client, $response, $limit)`

@@ -19,6 +19,10 @@ namespace Idno\Common {
 
     use Idno\Entities\User;
 
+    /**
+     * @deprecated A page that extends this class still works, but new pages are controllers marked `#[SitePage]`.
+     *             See docs/developers/plugins/upgrading.md for how to move one.
+     */
     abstract class Page extends \Idno\Common\Component
     {
 

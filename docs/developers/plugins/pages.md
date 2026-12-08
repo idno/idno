@@ -1,224 +1,214 @@
 # Pages in Idno
 
-Plugins will often have to define new pages, or override pages provided by the core platform. Here's how it's done.
+A page of your plugin is a controller: a class in your plugin's `Http/` folder with a route that says where it answers and `#[SitePage]` that says what kind of page it is. The controller takes its input from a `PageContext`, draws through `PageRenderer`, and returns a `Response`. It never calls `header()`, `echo` or `exit`.
 
-## Defining page routes
+If you have a page that extends `\Idno\Common\Page`, it still works, and [Upgrading](upgrading.md) shows how to move it.
 
-Your [plugin class](class.md) should define the registerPages() method. This is called as part of the initialization
-process when the plugin is loaded.
+## A controller
 
-    function registerPages()
+This is the Webhooks plugin's settings page, trimmed. It is for an administrator, answers GET with the form and POST with the save, and goes back to the form after saving:
+
+    namespace IdnoPlugins\Webhooks\Http;
+
+    use Idno\Config\SiteSettings;
+    use Idno\Http\Page\PageContext;
+    use Idno\Http\Page\PageRenderer;
+    use Idno\Http\Page\SessionMessages;
+    use Idno\Http\Page\SiteAddresses;
+    use Idno\Http\Page\SitePage;
+    use Idno\Templating\TemplateTranslation;
+    use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\HttpKernel\Attribute\AsController;
+    use Symfony\Component\Routing\Attribute\Route;
+    use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+    #[AsController]
+    #[IsGranted('ROLE_ADMIN')]
+    final class AdminController
     {
-        // Page handling code goes here
-    }
+        public function __construct(
+            private readonly PageRenderer $renderer,
+            private readonly SiteSettings $settings,
+            private readonly TemplateTranslation $translation,
+            private readonly SessionMessages $messages,
+            private readonly SiteAddresses $addresses,
+        )
+        {
+        }
 
-There are two main methods to define new page routes. In each case, a pattern is used to define the URL route
-itself, and the name of a class that inherits `\Idno\Common\Page` that will handle the route is supplied. The class must
-exist when the route is registered; otherwise the route is skipped and an error is logged.
+        #[Route('/{lead}admin/webhooks{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+        #[SitePage(name: 'IdnoPlugins\Webhooks\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
+        public function __invoke(PageContext $page): Response
+        {
+            return $page->request()->isMethod('POST') ? $this->save($page) : $this->form($page);
+        }
 
-!!! note "Note"
-    * Page route patterns start with a preceding slash ("/"), and should be agnostic about whether they end with a slash (i.e. end your pattern with "/?").
-    * Patterns are regular expressions, and may also contain these tokens, which match part of the URL and pass it to your page in `$this->arguments`: `:id` (letters, numbers and hyphens), `:alpha` (letters, numbers, hyphens and underscores), `:string` (letters only) and `:number` (digits only).
-    * All page classes must extend `\Idno\Common\Page`. By convention they are stored in the `/Pages/` subfolder of your plugin.
+        private function form(PageContext $page): Response
+        {
+            $webhooks = $this->settings->get('webhook_syndication');
 
-### Defining a new page route
-
-You can define a new page route by calling `\Idno\Core\Idno::site()->routes()->addRoute($route, $class)`. For example, to create
-a new page route that handles `http://yoursite.com/testpage/`, your `registerPages()` method might look something like:
-
-    function registerPages()
-    {
-        \Idno\Core\Idno::site()->routes()->addRoute('/about/?', '\IdnoPlugins\MyPluginName\Pages\MyPage');
-    }
-
-Here, your page class should be stored in the `/Pages/` subfolder of your plugin, with the filename `MyPage.php`.
-
-### Overriding an existing page route
-
-Sometimes you want to override a page route that is provided by the core framework or another plugin. While you can use
-`addRoute()` here too, it's not guaranteed to take control of the route. Instead, you should use
-`\Idno\Core\Idno::site()->routes()->hijackRoute($route, $class)`.
-
-The syntax is the same:
-
-    function registerPages()
-    {
-        \Idno\Core\Idno::site()->routes()->hijackRoute('/existing/?', '\IdnoPlugins\MyPluginName\Pages\MyExistingPage');
-    }
-
-### Making page URLs available publicly on non-public sites
-
-By default, pages are hidden behind an authentication wall if the site has been configured to be a walled garden.
-However, you may wish to show it anyway, for example to host an "about" page or create a way to apply to join.
-
-In these cases, simply add a third parameter to `addRoute()` and `hijackRoute()`, set to `true`. For the
-examples used above, this would look like:
-
-    function registerPages()
-    {
-        \Idno\Core\Idno::site()->routes()->addRoute('/about/?', '\IdnoPlugins\MyPluginName\Pages\MyPage', true);
-        \Idno\Core\Idno::site()->routes()->hijackRoute('/existing/?', '\IdnoPlugins\MyPluginName\Pages\MyExistingPage', true);
-    }
-
-## Handling page loads
-
-Once a page route has been defined, an object with the class specified in `addRoute()` or `hijackRoute()` is
-instantiated. This _must_ extend `\Idno\Common\Page`. For example:
-
-    namespace IdnoPlugins\MyPluginName\Pages {
-        class MyPage extends \Idno\Common\Page {
-            // Page handling content
+            return $this->renderer->page($page, [
+                'title' => $this->translation->translate('Webhooks'),
+                'body' => $this->renderer->templateOnACopy('webhooks/admin/home', ['webhooks' => is_array($webhooks) ? $webhooks : []]),
+            ]);
         }
     }
 
-This file is autoloaded, so its path must match its namespace: by convention, `Pages/MyPage.php` relative to your plugin's root
-folder.
+Idno builds the class, passes the constructor what it asks for, and calls the action that matches the request. The constructor takes services; see [Services](services.md) for what you can ask for.
 
-GET and POST requests are handled using methods, as described below.
+## Routes
 
-### GET requests
+A route is a `#[Route]` attribute on the action. Idno reads the routes of every class in `Http/` while your plugin is enabled. A route follows one convention:
 
-To handle a GET request, simply override the `getContent()` method. For example, to handle a GET request and display
-a simple [template](../templating/index.md), you could use:
+    #[Route('/{lead}admin/webhooks{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
 
-    function getContent()
+* The path is `/{lead}`, then the address without its leading slash, then `{slash}`. `{lead}` and `{slash}` make one route answer `/x`, `/x/`, `//x` and `//x/`, as the legacy patterns did. A page at the site's root is `/{slash}`.
+* `requirements` and `defaults` give `lead` and `slash` as above.
+* `methods` lists what the route answers. A page that reads lists `GET`, `HEAD` and `OPTIONS`. A page that also takes a form lists `POST` as well.
+* `name` is yours and must be unique in your plugin. Idno prefixes it with `plugin_` and your plugin's name in lower case: the `callback` route of the Like plugin is `plugin_like_callback`. Use that name with `debug:router` and the URL generator.
+
+A part of the address that changes is a placeholder with a requirement. The static page's edit address takes an id:
+
+    #[Route('/{lead}staticpage/edit/{id}{slash}', name: 'edit', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+
+The action takes it as an argument: `public function edit(PageContext $page, string $id): Response`. Always give a placeholder a requirement. A placeholder that may hold any byte also needs `utf8: false` (the ActivityPub inbox's `{handle}` does). `$page->arguments()` gives the placeholders in order, for an action that does not name them.
+
+More than one `#[Route]` can sit on one action when one page has several addresses. Do not give an action default values for its arguments when its routes have a different number of placeholders: the router would take them for optional parts of the first route.
+
+A route for a plugin that is not enabled answers with the site's 404 page. When a plugin route and a page of Idno's both claim the same address and method, Idno's page serves it: a plugin cannot take over a core address. A route Idno cannot compile (a placeholder used twice, a requirement that is not a valid pattern) leaves the plugin out as one that could not be loaded, and the plugins page says why.
+
+### Pages under /account/ and /admin/
+
+A page under `/account/` is closed to signed API requests, because credentials live there. A controller on an address that starts with `/account/` must say so with `accountPage: true` in `#[SitePage]`. An address under `/admin/` needs `settingsPage: true` or `accountPage: true`. A route that does neither is dropped, and Idno logs a warning. Both kinds also need `#[IsGranted]`: `ROLE_ADMIN` for the administration pages and `ROLE_USER` for an account page.
+
+## What #[SitePage] says
+
+`#[SitePage]` marks an action as a page of the site, so that the page gets its events, its template type, its body class and its form token check. Its arguments:
+
+* `name`: the label the body class and the page events know the page by. The bundled plugins keep the name of the class that used to serve the page, for example `IdnoPlugins\Like\Pages\Callback`.
+* `methods`: the methods the page serves. The default is `['GET']`. HEAD comes with GET and OPTIONS is always answered. A page that adds POST, PUT, DELETE or PATCH lists `GET` as well: `['GET', 'POST']`. A method not listed gets the site's 404 page.
+* `publicOnPrivateSite`: a visitor of a private site may see the page, where the site would otherwise ask them to sign in. The Styles plugin's stylesheet is one, so a private site's sign-in page is styled.
+* `settingsPage` and `accountPage`: see above.
+* `defaultType`: the template type the page answers when the request asks for none. `defaultType: 'json'` is a page that answers JSON.
+* `markdownPermalink`: the page is a post's address and answers its `.md` form. The StaticPages plugin's page does.
+* `formTokenReplacedBy`: see [the form token](#the-form-token).
+* `shell`: only for a deprecated shell. A new page does not set it.
+
+## Reserving an address
+
+Idno's older router still decides which page serves an address, before the controllers are asked. A page registered with a broad pattern, one of core's `/profile/...` patterns for example, would win over your controller's narrower route. Tell the router that a controller serves the address with `reserveForController()` in `Main::registerPages()`:
+
+    function registerPages()
     {
-        $t = \Idno\Core\Idno::site()->template();
-        $t->body  = $t->draw('template/name');
-        $t->title = 'Title of your page';
-        $t->drawPage();
+        $routes = \Idno\Core\Idno::site()->routes();
+        $routes->reserveForController('/like/callback/?');
     }
 
-### POST requests
+The pattern is the legacy one: a leading slash and a trailing `/?`. A pattern with placeholders uses regular expressions, as the StaticPages plugin's does: `reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?')`.
 
-Handling a POST request is very similar to handling GET requests. You just call `postContent()`:
+Reserve every address your controllers serve. A plugin that is not enabled reserves nothing, and its addresses answer with the site's 404 page.
 
-    function postContent()
+## Input
+
+`PageContext` gives a controller what the request carries:
+
+* `$page->text('name')` is a field of the request as text: an empty string when it is missing or is not text. Prefer it.
+* `$page->input('name', $default)` is a field of the request, whether it came in the query, the form or a JSON body. It may be an array.
+* `$page->file('photo')` is one uploaded file and `$page->files('photos')` a list of them.
+* `$page->request()` is the Symfony `Request`, for the method, the headers and the rest.
+* `$page->isXhr()`, `$page->requestUri()` and `$page->arguments()` say how the page was asked for.
+* `$page->entity()` and `$page->owner()` are the post and the member a page is about, when it has set them with `setEntity()` and `setOwner()`.
+
+A value from a request is text or it is nothing. Escape a value where you print it, and do not log a request's value without `LogText::clean($value, $length)`, which removes control characters and bounds the length.
+
+## Drawing the page
+
+`PageRenderer` draws and answers:
+
+* `$renderer->page($page, ['title' => ..., 'body' => ...])` draws the page in the site's shell, or as JSON, Markdown or another template type when the request asks for one. Every variable you pass is printed in a JSON answer, so a secret is no variable of the page.
+* `$renderer->template('plugin/template', $variables)` draws a template to text, for the page's `body`. `$renderer->templateOnACopy(...)` draws it on a copy of the page's template object, for a template that holds a secret.
+* `$renderer->redirect($page, $address)` is the redirect. An address that came from a request goes through `\Idno\Http\RedirectTarget::sanitize()` first.
+* `$renderer->notFound($page)`, `gone($page)`, `denied($page)` and `error($page, $exception)` are the site's own error pages, with the right status.
+
+The page can also set what the answer carries: `$page->setStatus(201)`, `$page->addHeader('X-Name', 'value')`, and `$page->setCaching([...])`, which is the only way a page asks for caching. `$page->answerConditionally($timestamp)` and `$page->setLastModified($timestamp)` answer a conditional request. Do not call `header()`, `echo` or `exit`.
+
+The Styles plugin's stylesheet shows a page that is not HTML: it builds its own `Response`, sets its type and its ETag, and asks for five minutes of caching.
+
+## Templates and translations
+
+A template of your plugin is in `templates/default/` and is found by name: `$renderer->template('webhooks/admin/home', ...)` is `IdnoPlugins/Webhooks/templates/default/webhooks/admin/home.html.twig`. Use Twig. See [Templating](../templating/index.md) and [Extending templates](../templating/extending.md).
+
+A text a controller shows goes through `Idno\Templating\TemplateTranslation::translate($text, $substitutions)`, and a template uses `{{ t('Text') }}`. Register the plugin's translations in `registerTranslations()`; see [Translating Idno](../languages/index.md).
+
+## Permissions
+
+A permission is an attribute on the class or the action:
+
+* `#[IsGranted('ROLE_USER')]`: a signed-in member. A visitor gets the site's 403 page.
+* `#[IsGranted('ROLE_ADMIN')]`: an administrator.
+* `#[IsGranted(\Idno\Security\SitePermission::WRITE)]`: a member the site lets write.
+
+The attribute takes no options. A page that needs a finer check, such as whether this member may edit this post, checks in the action with `canEdit()` and returns `$renderer->denied($page)` before it changes anything. A valid form token or signature proves only who is asking.
+
+## The form token
+
+A page that changes something is asked for a form token. For a state-changing method (anything but GET, HEAD and OPTIONS) Idno checks the session's token before it calls your action, so a controller has no `#[IsCsrfTokenValid]`. A form prints the token with `{{ form_token('/admin/webhooks/') }}`; see [Forms](forms.md).
+
+Some pages are asked by other servers, which have no browser session: an ActivityPub inbox, the Micropub endpoint, the IndieAuth token endpoint. Such a page says what proves the request instead, and Idno makes the request stateless, so it is never served as the signed-in member of a browser session it happens to carry:
+
+    #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Inbox', publicOnPrivateSite: true, methods: ['POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::SIGNED)]
+
+`formTokenReplacedBy` is a sentence that names the credential, such as "the HTTP signature of the sending server, verified against its actor's published key before anything is stored". The page must verify that credential itself. It needs a state-changing method, cannot be an account or settings page, and never carries `#[IsGranted]`.
+
+## Receiving webmentions
+
+A webmention aimed at a page of yours is accepted only if a service says the page takes it. Write a service in `Service/` or `Http/` that implements `Idno\Http\Webmention\ReceivesWebmentions` and is tagged with the page's `#[SitePage]` name. The StaticPages plugin's page takes mentions like this:
+
+    #[AsTaggedItem(index: 'IdnoPlugins\StaticPages\Pages\View')]
+    final class StaticPageWebmentions implements ReceivesWebmentions
     {
-        $t = \Idno\Core\Idno::site()->template();
-        $t->body  = $t->draw('template/name');
-        $t->title = 'Title of your page';
-        $t->drawPage();
+        private const ROUTE = 'plugin_staticpages_view';
+
+        public function receivesFor(string $route): bool
+        {
+            return $route === self::ROUTE;
+        }
+
+        public function accepts(string $route, array $arguments): bool
+        {
+            // whether the address names something there, that a visitor may see
+        }
+
+        public function receiveWebmention(string $route, array $arguments, ReceivedWebmention $mention): bool
+        {
+            // keeps the mention
+        }
     }
 
-!!! warning "Warning"
-    You can't simply call a POST request in Idno. You need to [sign your requests](forms.md) or authenticate them as [API calls](api.md), otherwise Idno will reject your content.
+`receivesFor()` says which of the page's routes takes a mention, by the route's full name. `accepts()` is asked before the sender's page is fetched, and answers false for what is not there and for what a visitor may not see, in one answer. `receiveWebmention()` keeps the mention. A page with no receiver is a target that does not exist.
 
-Because POST requests [can accept JSON or POST data](forms.md) via an API call or a standard form submission, every
-page in Idno that accepts POST requests is also an API endpoint.
+## A content type's form and delete
 
-If your request asks for JSON (with an `Accept: application/json` header, or `_t=json`) or is authenticated as an API call, the response template will automatically be set to JSON, and any
-response data will come back to the user as structured JSON. A JSON request body is parsed for you, and its values are available through `getInput()`.
+A content type does not have to write its own form and delete pages. `addContentEditRoute()` and `addContentDeleteRoute()` in `registerPages()` serve any content type with the site's own pages:
 
-!!! note "Note" 
-    Browser-based POST requests will automatically forward the user to the homepage after execution unless the user is forwarded elsewhere first.
+    $routes = \Idno\Core\Idno::site()->routes();
+    $routes->addContentEditRoute('/like/edit/?', ContentType::class);
+    $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
+    $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
 
-### Useful methods
+The form draws `entity/<YourEntityClass>/edit` and saves with your entity's `saveDataFromInput()`. Your `ContentType` class can say more, each with a default:
 
-So far we've seen how you can display content in response to a GET or POST request. What if you need to accept input,
-control access, or otherwise add logical nuance to your pages?
+* `formTitle(Entity $entity)`: the page's title (`New <title>` for a new post, `Edit <title>` for a stored one).
+* `formVariables(Entity $entity, \Closure $input)`: the template's variables (`['object' => $entity]`). `$input('name')` is a field of the request as text, or null when it has none.
+* `newEntity()`: the post a new form describes. It is also built when the form is posted, so it must have no side effect.
+* `protected $editWrapper`: whether the form is drawn inside `entity/editwrapper` (true).
 
-#### Accept input
+Idno's pages refuse the form of a stored post to a member who may not edit it, answer the site's 404 page for an id that names no post of this type, and draw a form that cannot be saved again with what was typed, at status 400.
 
-To take input from the user, use the `$this->getInput($name)` method. This will retrieve GET data in a GET request
-and POST or JSON data in a POST request. You can pass a default value as a second argument: `$this->getInput($name, $default)`.
-
-For example, to retrieve an ID in a GET request:
-
-    function getContent()
-    {
-        $id = $this->getInput('id');
-    }
-
-#### Route arguments
-
-Any parts of the URL matched by your route pattern are available, in order, in `$this->arguments`. For example, for
-a route registered as `/status/edit/:id/?`, the ID is in `$this->arguments[0]`.
-
-#### Forward the page
-
-You can forward the user to a new page using the `$this->forward($url)` method. Execution will be halted and the
-browser will be forwarded to a new page.
-
-For example, to forward the user to `/some/arbitrary/page`:
-
-    function getContent()
-    {
-        $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'some/arbitrary/page/');
-    }
-
-#### Require authentication
-
-Use `$this->gatekeeper()` to require authentication. If the user isn't logged in, they will see the "access denied"
-page and the response code will be 403. For example:
-
-    function getContent()
-    {
-        $this->gatekeeper();
-    }
-
-There are a number of variants on this function:
-
-* `$this->createGatekeeper()` checks to ensure the user is logged in and can create content
-* `$this->adminGatekeeper()` checks to ensure the user is logged in and is a site administrator
-* `$this->reverseGatekeeper()` checks to ensure the user is logged _out_ and otherwise shows the "access denied" page
-* `$this->sslGatekeeper()` is deprecated and does nothing; make the web server or proxy redirect http to https
-* `$this->xhrGatekeeper()` denies access unless the request was made by XMLHttpRequest
-* `$this->tokenGatekeeper()` denies access unless the request carries a valid [form token](forms.md)
-
-#### Set the HTTP response code
-
-Use `$this->setResponse($code)` to set the HTTP response code. For example, to set a 404:
-
-    function getContent()
-    {
-        $this->setResponse(404);
-    }
-
-#### Get the page URL
-
-Use `$this->currentUrl()` to retrieve the full current page URL.
-
-    function getContent()
-    {
-        $url = $this->currentUrl();
-    }
-
-#### Deny access or declare content missing
-
-A number of functions exist for particular access control use cases:
-
-* `$this->deniedContent()` displays a standard "access denied" error page and sets HTTP code 403.
-* `$this->noContent()` displays a "content not found" error page and sets HTTP code 404.
-* `$this->goneContent()` displays a "this content was removed" error page and sets HTTP code 410.
-
-In each case, execution is halted.
-
-## Pages served by controllers
-
-Core's own home page, feeds, search and tag pages, a post's permalink, shortlink and annotation pages, a member's profile and drafts pages, the login page and the logout, `/currentUser`, the registration page and the password-reset pages, every core page under `/account/` (a member's settings, tools, following, follow bookmarklet and export pages) and under `/admin/` (the site settings, plugins, themes, email, users, export, import, legacy tables, About, Welcome, Statistics and Diagnostics pages) and the administrator's user search, a stored file, the webmention endpoint, the WebSub callback and the small public endpoints are not `Page` classes: each is a Symfony controller that calls a service, and the page classes your plugin extends or registers keep working beside them. Three are kept as deprecated shells that serve the same service (`Idno\Pages\Homepage`, `Idno\Pages\Entity\View` and `Idno\Pages\User\View`, removed in 3.0); the others are deleted, and the table in [Upgrading](upgrading.md) says what replaces each. A page of your own is still a `\Idno\Common\Page` class, as above: the container imports controller routes only from core's directories (`Idno/Upgrade`, `Idno/Legacy`, `Idno/Http/Controller`), so a plugin does not add a controller route. Read this section to see how core does it, or to replace the home page.
-
-The home page is the worked example. `Idno\Http\Controller\HomepageController` declares the routes and the page:
-
-    #[Route('/{slash}', name: 'idno_home', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: 'Idno\Pages\Homepage', shell: true)]
-    public function home(PageContext $page): Response
-    {
-        return $this->pages->home($page, root: true);
-    }
-
-`#[SitePage]` (`Idno\Http\Page\SitePage`) says which page this is: its `name` is what the body class and the page events (`page/ready`, `page/head`, `page/get`) know it by, `shell` whether that class is kept as a deprecated shell that stays registered for the path (core keeps registering the patterns a page that moved had, for the shell or for a placeholder), `publicOnPrivateSite` whether a visitor of a private site may see it, and `methods` the methods it serves: `['GET']` by default, HEAD comes with GET and OPTIONS is always served, and a method not listed is refused with a 405. A page that adds POST, PUT, DELETE or PATCH lists `GET` as well (`['GET', 'POST']`; `['POST']` alone serves no GET), and a state-changing method is answered only with the session's form token. (A page of core that other servers post to says what authenticates those requests instead with `formTokenReplacedBy`; such a request is served as nobody from the page's first event on, never as the browser session's user, and the browser's session is not read or written, and core keeps a reviewed list of them. A plugin's page is a `Page` class, which keeps overriding `post()` and checking its own credential.) The controller takes a `PageContext`, the request's input, owner and headers. The logic is in a service, `Idno\Http\Controller\Home\HomePages`, which asks the site for what it needs through an interface (`HomeStream`) and draws through `Idno\Http\Page\PageRenderer`:
-
-    return $this->renderer->page($page, [
-        'title'       => $titles['title'],
-        'description' => $titles['description'],
-        'body'        => $this->renderer->template('pages/home', ['items' => $items, 'contentTypes' => $create, 'offset' => $offset, 'count' => $count, 'subject' => $query, 'content' => $friendlyTypes]),
-    ]);
-
-The renderer also makes the answers a page gives where a legacy page called `deniedContent()`, `noContent()`, `goneContent()` or `forward()`: `denied()`, `notFound()`, `gone()` and `redirect()`. Every refusal of such a page (its own `denied()`, `#[IsGranted]`, a private site's refusal of a visitor, an API request on an account page) is drawn as `deniedContent()` drew it. A controller page never calls `header()`, `echo` or `exit`; ask for caching with `$page->setCaching([...])`, and add other headers with `$page->addHeader()`.
-
-Which way in a page uses: a page with a fixed address is a `#[Route]` plus `#[SitePage]` (when a plugin has taken the path in the legacy route table, core hands the request back to the legacy router); a page whose addresses core, content types or plugins register at boot (the post permalink, its annotation pages, the profile) is a `#[RoutedByLegacyTable]` action with a `#[SitePage]` and no `#[Route]`; and a deprecated shell is never chosen for a new page, because it exists only where third-party classes extend the old page class. A page whose address is decided when the site boots (content types and plugins register patterns of their own for a post's address) cannot be a compiled `#[Route]`, so a few of core's pages are controller actions marked `#[RoutedByLegacyTable]`: the legacy route table, which every plugin's `addRoute()` and `hijackRoute()` writes to, still decides which page serves an address, and a page that names the action in its `ACTION` constant (a kept shell, or a placeholder core registers where a deleted class was) is served by the action. Your registrations keep their effect: a plugin that registers an identical pattern, hijacks it or gives an exact key for it is served as it was, and a class that extends one of those shells is served through the shell, not by the action. Registering core's own page class for a pattern of your own (a content type's permalink) reaches the action too, with the arguments your pattern captured. These pages do not appear in `debug:router`; core lists them in `Tests/Kernel/fixtures/routed-pages.php`. A page of your own is still a `Page` class and needs none of this.
-
-Your own pages under `/account/` and `/admin/` are still `Page` classes, registered as above, and work beside core's: a page registered under `/account/` is closed to signed API requests, and a page under `/admin/` should call `$this->adminGatekeeper()`. Core registers its own `/account/` and `/admin/` addresses after the plugins are loaded, so a `hijackRoute()` or `addRoute()` of exactly the same pattern as one of core's is replaced by core's; to take a core address, register the exact address (`hijackRoute('/admin/about/', ...)`) or a different pattern placed in front of it.
+## Replacing the home page
 
 To replace the home page from a plugin, listen to `homepage/replace` instead of taking the route; see [Replacing the home page](upgrading.md#replacing-the-home-page-the-homepagereplace-event).
+
+## Pages written as Page classes
+
+A page that extends `\Idno\Common\Page` and is registered with `addRoute()` or `hijackRoute()` still works, and is deprecated. It writes with `header()` and `echo` and keeps its own exceptions. New pages are controllers. [Upgrading](upgrading.md#moving-a-legacy-page-to-a-controller) walks through moving one, and lists what replaces each helper.

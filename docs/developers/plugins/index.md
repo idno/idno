@@ -1,32 +1,44 @@
 # Getting started writing Idno plugins
 
-Plugins allow you to extend Idno's functionality.
+A plugin adds to Idno without changing its code: a new kind of post, a page, a setting, a way to syndicate, a command, or a different look. Because the plugin lives in its own folder, you can update Idno without losing it.
 
-In fact, it's recommended that every piece of functionality or design that you add to Idno is done through a plugin,
-so  that you can upgrade the core Idno platform without jeopardizing your customizations. We've made this extremely
-simple.
+This guide covers what a plugin is made of and how Idno finds it. The other pages go deeper:
 
-## Layout
+* [The plugin class](class.md): `Main` and what it registers.
+* [Pages](pages.md): controllers, routes and templates for a page of your own.
+* [Forms](forms.md) and [API calls](api.md): how a page takes input, and how a client signs a request.
+* [Services](services.md): what your classes can ask Idno for.
+* [Events](events.md): listening to what happens on the site.
+* [Console commands](console.md): commands for `bin/console`.
+* [Making outbound HTTP requests](http.md) and [Indexed fields](indexed-fields.md).
+* [Upgrading a plugin or theme to Idno 2.0](upgrading.md): if you have a plugin written for Idno 1.x.
 
-The plugin's folder must sit inside /IdnoPlugins.
+## The plugin's folder
 
-Every plugin must have at least two files:
+A plugin sits in a folder named for the plugin, inside `IdnoPlugins/`. Its name is letters and digits, and starts with a letter. A plugin called `Recipe` is in `IdnoPlugins/Recipe/`, and its classes are in the namespace `IdnoPlugins\Recipe`. The path of a class follows its namespace: `IdnoPlugins\Recipe\Main` is `IdnoPlugins/Recipe/Main.php`.
 
-* Main.php: the main plugin class
-* plugin.ini: a configuration file that provides information about the plugin in the admin panel
+Every plugin has two files:
 
-Plugins may also contain the following files:
+* `Main.php`: the main plugin class
+* `plugin.ini`: the plugin's description, which the administration page shows
 
-* ContentType.php: a class that describes a new type of content that your plugin will create. If it is called `ContentType`, extends `\Idno\Common\ContentType` and sits in the plugin's namespace, it is registered automatically
-* Entity.php: each object created with your content type will be an entity of this class (with the name of your choice - it's recommended that you don't actually use Entity)
-* A set of pages under the plugin's Pages subfolder
-* A set of templates under the plugin's templates subfolder
-* Translations under the plugin's languages subfolder (see [Translating Idno](../languages/index.md))
-* Any other static assets or external libraries you wish to include
+A plugin may also have:
+
+* `ContentType.php`: a class that describes a new type of content. If it is called `ContentType`, extends `\Idno\Common\ContentType` and sits in the plugin's namespace, Idno registers it for you.
+* An entity class: each post of your content type is an object of this class. Name it for the content, not `Entity`.
+* `Http/`: controllers, the classes that serve your pages. See [Pages](pages.md).
+* `Service/`: classes your controllers and listeners use. See [Services](services.md).
+* `Console/`: commands for `bin/console`. See [Console commands](console.md).
+* `templates/`: templates. They override Idno's templates of the same name. See [Templating](../templating/index.md).
+* `languages/`: translations. See [Translating Idno](../languages/index.md).
+* `Pages/`: pages written as `\Idno\Common\Page` classes. They still work and are deprecated; see [Upgrading](upgrading.md).
+* Any other static files or libraries you need.
+
+Idno builds a service from each class in `Http/`, `Service/` and `Console/`, and from no other class. Entities, `ContentType`, `Main` and the classes in other folders are made by your own code.
 
 ## Structure of plugin.ini
 
-The plugin.ini file contains a number of text entries:
+The `plugin.ini` file holds a few text entries:
 
     [Plugin description]
     name =              "The name of the plugin"
@@ -37,12 +49,9 @@ The plugin.ini file contains a number of text entries:
     author_url =        "http://authors-url/"
     description =       "A short description that will be displayed in the administration panel"
 
-More may be added over time. These entries are displayed in Idno's administration panel but may also be displayed in
-a future plugin directory.
+The administration panel shows these entries. If the plugin is not enabled, Idno reads only this file, and only on that page.
 
-Plugin authors can include a `[requirements]` section with
-dependencies on PHP extensions and on other Idno plugins (optionally
-specifying a minimum version of those plugins):
+You can add a `[requirements]` section with the PHP extensions and other plugins your plugin depends on. A plugin may name a minimum version of another plugin after a comma:
 
     [requirements]
     extension[] =       "php extension"
@@ -50,55 +59,50 @@ specifying a minimum version of those plugins):
     plugin[] =          "Idno plugin"
     plugin[] =          "Another Idno plugin,0.8"
 
-
-!!! note "Note"
-    Your plugin name is the name of the plugin's main directory/namespace, e.g. ```Status``` for the status plugin.
-
-The requirements section may also define a minimum PHP version and
-Idno core version.
+The section may also name a minimum PHP version, Idno version and build:
 
     php =               8.4
-    known =              1.6
+    idno =              2.0
+    build =             2017020301
 
-This plugin requires PHP >= 8.4 or higher and Idno >= 1.6.
+`known` is an older name for `idno` and is read the same way. A build is Idno's machine version, and the requirement means a build greater than or equal to the one you give.
 
-You can also further refine the known requirements by specifying a build version.
+These requirements are for information. Idno does not check them and does not stop a plugin from being enabled when they are not met, so make your plugin's code check for what it cannot work without.
 
-    build =   2017020301
+## Where Idno finds plugins
 
-Which will specify an Idno install with a machine version (build) greater than or
-equal to 2017020301.
+Idno looks for a plugin in three places, in this order, and the first one it finds wins:
 
-At this time, these requirements are informational only: You can still
-install a plugin whose requirements are not met, but there will be a
-little red notification on the plugins screen.
+1. the `IdnoPlugins/` folder of Idno itself
+2. the `IdnoPlugins/` folder of the directory named by `external_plugin_path`
+3. the folders named by `directloadplugins`, each as `Name = /path/to/folder`
 
-## Namespaces
+`external_plugin_path` and `directloadplugins` are set in `config.ini` or the environment; see [Configuration](../../install/config.md). A folder in `directloadplugins` never replaces a plugin that Idno or `external_plugin_path` already has under that name. To use your own copy of a plugin Idno ships, give it a name of its own: its folder, its namespace and the name in `directloadplugins`.
 
-Plugins are all defined as classes inside the IdnoPlugins namespace. For example, if your plugin was called Banana,
-its folder would be /IdnoPlugins/Banana, and all its classes would be in the `IdnoPlugins\Banana` namespace. This
-namespace maps exactly to the plugin's file location - so, for example, `IdnoPlugins\Banana\Main` would be found at
-/IdnoPlugins/Banana/Main.php. Please do not write a banana plugin. (Or do. We're not the boss of you. Whatever has
-appeal.)
+## Enabling a plugin
 
-If the plugin is not installed, only plugin.ini is ever read by Idno, and then only on the plugin administration page.
+An administrator turns a plugin on from the plugins page of the administration panel. A site's configuration can also force plugins on with `alwaysplugins[]`, keep them off with `antiplugins[]`, or load some before the others with `prerequisiteplugins[]`. When a plugin is enabled, Idno builds its `Main` class before it writes anything to the page.
 
-If the plugin is enabled, the plugin is loaded before any output is written to the screen. `IdnoPlugins\PluginName\Main`
-is instantiated and saved to memory, and its constructor calls the following methods in order (see
-[the plugin class](class.md)):
+A plugin that is not enabled adds nothing to the site: its pages answer with the site's 404 page, its listeners hear nothing, and its commands are not listed.
+
+## A plugin that cannot be loaded
+
+If a plugin's code does not load (a syntax error, a class that does not exist, a service that cannot be set up), or it needs another plugin that could not be loaded, Idno leaves it out and the rest of the site keeps working. The plugins page shows the reason next to the plugin: "This plugin could not be loaded".
+
+Some mistakes stop PHP outright while a class loads. The request that meets one fails, and from the next request your plugin is left out until its `Http/`, `Service/` or `Console/` classes, `Main.php` or `plugin.ini` change, or you delete the site's `var/cache/` folder.
+
+## What happens when a plugin is enabled
+
+`IdnoPlugins\PluginName\Main` is created and kept for the request. Its constructor calls these methods in order (see [the plugin class](class.md)):
 
 * `registerLibraries()` includes the plugin's own `vendor/autoload.php`, if it has one
-* `init()` registers `IdnoPlugins\PluginName\ContentType` (if it exists) and adds the plugin's folder to the places Idno
-  looks for templates
-* `registerEventHooks()` registers any event hooks associated with the plugin (eg, the plugin might register a function
-  to be called when note objects are created)
-* `registerPages()` registers any URLs, and any template extensions, associated with the plugin
-* `registerTranslations()` registers the plugin's translations
+* `init()` registers `IdnoPlugins\PluginName\ContentType` if it exists, and adds the plugin's folder to the places Idno looks for templates
+* `registerEventHooks()` registers the plugin's event listeners
+* `registerPages()` registers its addresses and its template extensions
+* `registerTranslations()` registers its translations
+
+Nothing in these methods may send a header or output, or read the request, the session or the current member. See [the plugin class](class.md#send-nothing-while-registering).
 
 ## Templates
 
-Each plugin contains its own template directory, which overrides [Idno templates](../templating/index.md) of the same name from the
-core system. For example, you could create a whole new page shell by saving a template in `/IdnoPlugins/Banana/templates/default/shell.tpl.php`.
-
-This is a powerful system that, together with the other methods available to plugins, allows you to completely change
-the look and feel, and overall functionality, of your Idno site.
+A plugin's `templates/` folder overrides [Idno's templates](../templating/index.md) of the same name. You could replace the whole page shell by saving a template as `IdnoPlugins/Recipe/templates/default/shell.html.twig`.

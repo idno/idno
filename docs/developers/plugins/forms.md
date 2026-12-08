@@ -1,137 +1,63 @@
 # Form input
 
-Form submissions and API calls in Idno are both handled by pages. In effect, every page is also an API handler.
+Form submissions and API calls in Idno reach the same controller. A controller that takes a POST is also an API endpoint: a client that signs its request, or sends a token your page accepts, posts the same fields a form does.
 
-* Prerequisites: [you should read about page handling in Idno.](pages.md)
+* Prerequisites: [you should read about pages in Idno.](pages.md)
 
 ## Browser-based form submission
 
-All forms must uniquely sign their data before they will be accepted. This is to prevent a number of attacks that could
-compromise a user's security.
-
-Each form signing method uses a method of `\Idno\Core\Idno::site()->actions()`. The following methods should be used within
-your templates that take user input.
+A form that changes something posts over POST, and carries the session's form token. Idno checks the token before it calls your controller, so the controller never validates it. A POST without a valid token is refused. The token protects a signed-in member from a page on another site that makes their browser post.
 
 ### From within an HTML form
 
-All HTML form submissions must take place over POST requests. Additionally, the HTML form must sign their requests with
-hidden action token fields.
+Put the token in the form with `form_token()`. This is the Webhooks plugin's form, trimmed:
 
-To do this, simply include form signing code with a unique, relative URL for your action somewhere within the form body.
-
-    <?= \Idno\Core\Idno::site()->actions()->signForm('your/form/url') ?>
-
-The `postContent()` method in [the page handler class](pages.md) will seamlessly validate this token. The token is the session's own: one for the whole session, the same in every form, checked from `__bTk` alone (the time and the action a form prints are ignored), and it changes when the member logs in. It does not expire by time, so `form_token_expiry` in the site configuration is ignored. Never put a token in a log line or a URL. A form drawn by an earlier release fails once with "Invalid token."; reloading the page gives a new one.
-
-A Symfony controller (see [Pages](pages.md)) that changes state for a logged-in browser checks the same token with `#[IsCsrfTokenValid(\Idno\Security\FormToken::ID, tokenKey: \Idno\Security\FormToken::FIELD)]` and `#[IsGranted('ROLE_USER')]`.
-
-An example of a complete form might be:
-
-    <form action="<?=\Idno\Core\Idno::site()->config()->getDisplayURL()?>myplugin/custompage/" method="post">
-        <p>
-            <label>
-                A URL:
-                <input type="url" name="my_url" placeholder="Type your URL here" value="">
-            </label>
-        </p>
-        <p>
-            <?= \Idno\Core\Idno::site()->actions()->signForm('myplugin/custompage') ?>
-            <input type="submit" value="Post the form">
-        </p>
+    <form action="" method="post">
+        <input type="text" name="titles[]" placeholder="{{ t('Name of this webhook') }}" class="idno-input">
+        <input type="text" name="webhooks[]" placeholder="{{ t('Webhook URL') }}" class="idno-input">
+        {{ form_token('/admin/webhooks/') }}
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save Webhooks') }}</button>
     </form>
+
+The argument is the form's address. The token is the session's own: one for the whole session, the same in every form, and it changes when the member signs in. It does not expire by time, so `form_token_expiry` in the site configuration is ignored. Never put a token in a log line or an address. A form drawn by an earlier release fails once with "Invalid token."; reloading the page gives a new one.
+
+The page that takes the form lists POST in its route and in `#[SitePage]`:
+
+    #[Route('/{lead}admin/webhooks{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+    #[SitePage(name: 'IdnoPlugins\Webhooks\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
+
+and reads the fields with `$page->input()` or `$page->text()`:
+
+    $form = WebhookList::fromForm($page->input('webhooks'), $page->input('titles'));
+
+`$page->text('name')` returns the field as text, or an empty string. `$page->input('name')` returns whatever the request holds under that name, an array for `name[]`. A JSON body is parsed for you, and its values come through the same two methods.
+
+A `.tpl.php` template of an older plugin prints the token with `\Idno\Core\Idno::site()->actions()->signForm('your/form/url')`. It still works.
 
 ### From within a link
 
-You can create a link to submit a properly-signed POST request using
-`\Idno\Core\Idno::site()->actions()->createLink($url, $label, $data_to_include, $extra_configuration)`.
+A link can submit a POST with the token. In Twig, `action_link()` makes one. This is the delete link of a static page:
 
-For example, the code for the logout button is as follows:
+    {% set delete_label %}<i class="fa fa-trash-o"></i>{{ t('Delete') }}{% endset %}{{ action_link(object.getDeleteURL(), delete_label, [], {'method': 'POST', 'class': 'edit', 'confirm': true, 'confirm-text': t('Are you sure you want to permanently delete this entry?')}) }}
 
-    <?= \Idno\Core\Idno::site()->actions()->createLink(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'session/logout',
-                                                 \Idno\Core\Idno::site()->language()->_('Sign out'), null, ['class' => '']); ?>
-
-`$data_to_include` is an optional array of key => value pairs that will be sent with the POST request.
-`$extra_configuration` is an optional array of options that help Idno decide how to build the link. These include:
+The first argument is the address, the second the label (a `{% set %}` block, so the markup stays markup), the third the fields to send with the request, and the fourth the options:
 
 * `class`: a CSS class to apply
 * `title`: a title attribute for the link
-* `confirm`: if true, will prompt the user to confirm their action before submitting the request
-* `confirm-text`: a custom text label for use with `confirm`
+* `confirm`: if true, asks the person to confirm before submitting
+* `confirm-text`: a custom text for `confirm`
 * `method`: the HTTP method to use (`GET`, `POST`, `PUT` or `DELETE`; `POST` by default)
+
+`action_link()` gives nothing for an address that is not on the site or a web address. In a PHP template, `\Idno\Core\Idno::site()->actions()->createLink($url, $label, $data, $options)` takes the same arguments.
+
+## Pages that other servers post to
+
+A page that is posted to by another server, a webmention sender or an ActivityPub server for example, has no browser session, so it cannot carry a form token. Such a page says what proves the request instead, with `formTokenReplacedBy` in `#[SitePage]`, and checks that proof itself. See [the form token](pages.md#the-form-token).
 
 ## API form submission
 
-* See [making and accepting API calls](api.md)
+See [making and accepting API calls](api.md).
 
-## Accepting input from HTML forms, links or API calls
+## Posting to a page
 
-See [accepting POST requests](pages.md#handling-page-loads) to understand how to add a POST request handler in your
-page handler class using `$page->postContent()`.
-
-First, let's reproduce our form from above, which sends the contents of a URL field with name `my_url` to a page at
-`/myplugin/custompage/`:
-
-    <form action="<?=\Idno\Core\Idno::site()->config()->getDisplayURL()?>myplugin/custompage/" method="post">
-        <p>
-            <label>
-                A URL:
-                <input type="url" name="my_url" placeholder="Type your URL here" value="">
-            </label>
-        </p>
-        <p>
-            <?= \Idno\Core\Idno::site()->actions()->signForm('myplugin/custompage') ?>
-            <input type="submit" value="Post the form">
-        </p>
-    </form>
-
-Next, let's make sure that our [plugin class](class.md) in `/IdnoPlugins/MyPlugin/Main.php` handles that page
-appropriately:
-
-    namespace IdnoPlugins\MyPlugin {
-        class Main extends \Idno\Common\Plugin {
-            function registerPages() {
-                \Idno\Core\Idno::site()->routes()->addRoute('/myplugin/custompage/?', '\IdnoPlugins\MyPlugin\Pages\CustomPage');
-            }
-        }
-    }
-
-Now, we need to make sure our page handler, which sits in `/IdnoPlugins/MyPlugin/Pages/CustomPage.php`, handles the form
-input appropriately.
-
-First, we set up [the page class](pages.md):
-
-    namespace IdnoPlugins\MyPlugin\Pages {
-        class CustomPage extends \Idno\Common\Page {
-            function getContent() { /* We won't use this for now */ }
-            function postContent() {
-
-            }
-        }
-    }
-
-In our form example above, we had a single input field, with name `my_url`. To accept this within `postContent()`, we
-simply need to call `$this->getInput('my_url');`.
-
-For example, to output the contents of the field to the screen:
-
-    namespace IdnoPlugins\MyPlugin\Pages {
-        class CustomPage extends \Idno\Common\Page {
-            function getContent() { /* We won't use this for now */ }
-            function postContent()
-            {
-                $url = $this->getInput('my_url');
-                echo $url;
-                exit;
-            }
-        }
-    }
-
-We could also send the `my_url` variable to the page handler in a link:
-
-    <?= \Idno\Core\Idno::site()->actions()->createLink(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'myplugin/custompage',
-                                                     'This link sends a pre-defined value to the page',
-                                                     array('my_url' => 'http://some/predefined/url')); ?>
-
-The page handler doesn't need to be modified in any way.
-
-This page handler _also_ works for [handling API calls](api.md).
+A controller that takes a POST needs nothing more for an API call than for a form. Send the fields the form would send, and the request signature or token the page accepts. For example, `/status/edit` takes `body` whether it comes from the site's form or from a client.

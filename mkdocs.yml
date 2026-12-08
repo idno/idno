@@ -13,6 +13,17 @@ nav:
 - Plugins: 'plugins/index.md'
 - Idno for Developers:
   - 'developers/index.md'
-  - Converting templates to Twig: 'developers/plugins/upgrading.md'
+  - Plugins:
+    - Getting started: 'developers/plugins/index.md'
+    - The plugin class: 'developers/plugins/class.md'
+    - Pages: 'developers/plugins/pages.md'
+    - Forms: 'developers/plugins/forms.md'
+    - Services: 'developers/plugins/services.md'
+    - Events: 'developers/plugins/events.md'
+    - Console commands: 'developers/plugins/console.md'
+    - API calls: 'developers/plugins/api.md'
+    - Outbound HTTP requests: 'developers/plugins/http.md'
+    - Indexed fields: 'developers/plugins/indexed-fields.md'
+    - Upgrading a plugin or theme: 'developers/plugins/upgrading.md'
 - Open Source Community: 'community/index.md'
 - What's New in Idno?: 'changelog.md'

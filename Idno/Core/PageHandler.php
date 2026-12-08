@@ -11,6 +11,10 @@ namespace Idno\Core {
 
     /**
      * Routing class.
+     *
+     * @deprecated Registering a Page class here still works, but new pages are controllers with routes of their own
+     *             (see docs/developers/plugins/upgrading.md). reserveForController(), addContentEditRoute() and
+     *             addContentDeleteRoute() are not deprecated.
      */
     class PageHandler extends \Toro implements \ArrayAccess, \Iterator
     {
@@ -453,6 +457,8 @@ namespace Idno\Core {
          * @param string $pattern The pattern to match
          * @param string $handler The name of the Page class that will serve this route
          * @param bool   $public  If set to true, this page is always public, even on non-public sites
+         *
+         * @deprecated For a Page class. Write a controller instead (docs/developers/plugins/upgrading.md).
          */
         function addRoute(string $pattern, string $handler, bool $public = false)
         {
@@ -542,6 +548,8 @@ namespace Idno\Core {
          * @param string $pattern The pattern to match
          * @param string $handler The name of the Page class that will serve this route
          * @param bool   $public  If set to true, this page is always public, even on non-public sites
+         *
+         * @deprecated Write a controller and call reserveForController() instead (docs/developers/plugins/upgrading.md).
          */
         function hijackRoute(string $pattern, string $handler, bool $public = false)
         {

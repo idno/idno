@@ -21,7 +21,7 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
 
 * **ActivityPub** – Federation support. Lets people follow your profile from Mastodon and other compatible
   platforms, and delivers your posts to followers. Requires the asynchronous event queue.
-* **IndiePub** – Support for IndieAuth and Micropub on single-user Idno sites. Must be used with a single-user theme.
+* **IndiePub** – Support for IndieAuth and Micropub for every member of the site, so apps such as Micropub clients can sign in and post for them.
 * **Webhooks** – Syndicate via webhooks.
 * **StandardSiteSync** – Sync your writing to standard.site records on an AT Protocol PDS. Supports OAuth
   authentication, automatic sync of new content, and backfill of existing posts.

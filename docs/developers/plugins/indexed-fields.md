@@ -10,21 +10,20 @@ the matching rows.
 
 Add an `IndexedField` attribute to your entity class, next to its `AsEntity` attribute:
 
-    namespace IdnoPlugins\Banana {
+    namespace IdnoPlugins\ActivityPub\Entities;
 
-        #[\Idno\Storage\Attribute\AsEntity('banana_peel')]
-        #[\Idno\Storage\Attribute\IndexedField('colour')]
-        #[\Idno\Storage\Attribute\IndexedField('source_url', length: 191)]
-        class Peel extends \Idno\Common\Entity
-        {
-        }
+    #[\Idno\Storage\Attribute\AsEntity('activitypub_follower')]
+    #[\Idno\Storage\Attribute\IndexedField('actor_uri')]
+    #[\Idno\Storage\Attribute\IndexedField('user_uuid')]
+    class ActivityPubFollower extends \Idno\Common\Entity
+    {
     }
 
 Each attribute names one top-level field of the entity's document. The name is 1 to 48 lower-case
 letters, digits or underscores. You cannot declare `uuid`, `_id`, `entity_subtype`, `owner`,
 `publish_status` or `created`: those have indexed columns of their own already.
 
-Options:
+Options (`IndexedField('field', unique: true, length: 100)`):
 
 * `unique: true` makes the database refuse a second record with the same value in the field.
   Values are compared ignoring case: on MySQL and MariaDB for every letter, on SQLite for the
@@ -58,7 +57,7 @@ Idno distinguishes two kinds of declaration.
   and makes every existing site create the index. The upgrade records the newest pending migration only
   once nothing is left to create.
 * **Plugin declarations**, including those of the plugins bundled with Idno (`StaticPages`:
-  `category`; `ActivityPub`: `actor_uri`, `user_uuid`), are created:
+  `category`; `ActivityPub`: `actor_uri`, `user_uuid`; `IndiePub`: `key_hash`), are created:
   * when an administrator enables the plugin in the admin panel. If that fails, the administrator
     sees a message and the error is logged; the plugin is enabled anyway;
   * by `php bin/console idno:upgrade`, for every enabled plugin, as the last thing it does, once the
