@@ -7,7 +7,8 @@ namespace Tests\Kernel;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A bundled plugin's controllers (`Http/`) and services (`Service/`) hand the kernel a `Response` and leave the rest to the page lifecycle.
+ * A bundled plugin's controllers (`Http/`), services (`Service/`) and commands (`Console/`, and the bundled console plugins' `Console/`) hand the
+ * kernel a `Response` (or an exit code) and leave the rest to the page lifecycle and the console.
  * This refuses, in that code: `header()` and `error_log()` (also written `\header()`), `exit` and `die`, the variables `$_SERVER`, `$_GET`,
  * `$_POST`, `$_SESSION`, `$_REQUEST`, `$_COOKIE`, `$_FILES`, `$_ENV` and `$GLOBALS`, the text `php://input` in any string (a heredoc too), and
  * `Idno::site()` and `Idno::container()`. Catches a plugin controller that calls `header()` or `exit` and so skips the lifecycle's events,
@@ -16,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class PluginControllerRulesTest extends TestCase
 {
-    private const DIRECTORIES = ['Http', 'Service'];
+    private const DIRECTORIES = ['Http', 'Service', 'Console'];
 
     /** Variables that may not be read */
     private const VARIABLES = ['$_SERVER', '$_GET', '$_POST', '$_SESSION', '$_REQUEST', '$_COOKIE', '$_FILES', '$_ENV', '$GLOBALS'];
@@ -25,13 +26,13 @@ final class PluginControllerRulesTest extends TestCase
     private const FUNCTIONS = ['header', 'error_log'];
 
     /**
-     * The plugins the repository ships: the `!IdnoPlugins/<Name>` lines of .gitignore.
+     * The plugins the repository ships in a folder (`IdnoPlugins`, `ConsolePlugins`): its `!<folder>/<Name>` lines of .gitignore.
      *
      * @return list<string>
      */
-    private static function bundled(): array
+    private static function bundled(string $folder): array
     {
-        preg_match_all('#^!IdnoPlugins/(\w+)\s*$#m', (string) file_get_contents(dirname(__DIR__, 2) . '/.gitignore'), $found);
+        preg_match_all('#^!' . $folder . '/(\w+)\s*$#m', (string) file_get_contents(dirname(__DIR__, 2) . '/.gitignore'), $found);
 
         return $found[1];
     }
@@ -42,16 +43,19 @@ final class PluginControllerRulesTest extends TestCase
     public static function files(): array
     {
         $files = [];
-        $root = dirname(__DIR__, 2) . '/IdnoPlugins';
-        foreach (self::bundled() as $plugin) {
-            foreach (self::DIRECTORIES as $directory) {
-                if (!is_dir($root . '/' . $plugin . '/' . $directory)) {
-                    continue;
-                }
-                $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/' . $plugin . '/' . $directory, \FilesystemIterator::SKIP_DOTS));
-                foreach ($iterator as $file) {
-                    if ($file->isFile() && $file->getExtension() === 'php') {
-                        $files[substr($file->getPathname(), strlen($root) + 1)] = [$file->getPathname()];
+        $project = dirname(__DIR__, 2);
+        foreach (['IdnoPlugins' => self::DIRECTORIES, 'ConsolePlugins' => ['Console']] as $folder => $directories) {
+            foreach (self::bundled($folder) as $plugin) {
+                foreach ($directories as $directory) {
+                    $path = $project . '/' . $folder . '/' . $plugin . '/' . $directory;
+                    if (!is_dir($path)) {
+                        continue;
+                    }
+                    $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS));
+                    foreach ($iterator as $file) {
+                        if ($file->isFile() && $file->getExtension() === 'php') {
+                            $files[substr($file->getPathname(), strlen($project) + 1)] = [$file->getPathname()];
+                        }
                     }
                 }
             }
