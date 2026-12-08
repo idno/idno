@@ -8,9 +8,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
     /**
      * For tests of the inbox, which fetches the sender's actor document for the public key to check a
-     * signature with: a remote server that answers for one actor, with one key. The site's HTTP clients are
-     * replaced by mocks (Webservice::useClient()), so nothing is sent anywhere, and every request the
-     * inbox makes is recorded as "METHOD url".
+     * signature with: a remote server that answers for one actor, with one key, and for any other documents
+     * a test gives it. The site's HTTP clients are replaced by mocks (Webservice::useClient()), so nothing is
+     * sent anywhere, and every request the inbox makes is recorded as "METHOD url".
      */
     trait ServesTestActor
     {
@@ -33,31 +33,72 @@ namespace IdnoPlugins\ActivityPub\Tests {
         }
 
         /**
+         * An actor document, with one key
+         *
+         * @param string      $id      The actor's address
+         * @param string      $pem     Its public key
+         * @param string|null $keyId   The key's id (the actor's address and #main-key if null)
+         * @param array       $changes Members of the document to replace
+         */
+        private static function actorDocument($id, $pem, $keyId = null, array $changes = [])
+        {
+            return array_replace(
+                [
+                    'id'                => $id,
+                    'type'              => 'Person',
+                    'preferredUsername' => 'fixture',
+                    'inbox'             => $id . '/inbox',
+                    'publicKey'         => [
+                        'id'           => $keyId ?? $id . '#main-key',
+                        'owner'        => $id,
+                        'publicKeyPem' => $pem,
+                    ],
+                ], $changes
+            );
+        }
+
+        /**
          * Make the remote client answer for the actor with the given public key.
          *
          * @param array $changes Members of the actor document to replace (an `id` that is not its address, say)
          */
         private function serveActor($publicKeyPem, array $changes = [])
         {
+            $document = self::actorDocument(self::$actor, $publicKeyPem, null, $changes);
+            $document['inbox'] = 'http://203.0.113.10/inbox';
+            $this->serveDocuments([self::$actor => $document]);
+        }
+
+        /**
+         * Make the remote client answer GETs of these addresses (the fragment left out). An answer is a document
+         * (an array with an `id`), or the address of a redirect (a string), or a list of answers, one per request
+         * and the last repeated. Any other GET is a 404; anything else (a delivery) is answered 202.
+         *
+         * @param array $answers address => answer
+         */
+        private function serveDocuments(array $answers)
+        {
             $this->remoteRequests = [];
+            $asked = [];
             $remote = new MockHttpClient(
-                function (string $method, string $url) use ($publicKeyPem, $changes): MockResponse {
+                function (string $method, string $url) use ($answers, &$asked): MockResponse {
                     $this->remoteRequests[] = $method . ' ' . $url;
-                    $actor = [
-                        'id'                => self::$actor,
-                        'type'              => 'Person',
-                        'preferredUsername' => 'fixture',
-                        'inbox'             => 'http://203.0.113.10/inbox',
-                        'publicKey'         => [
-                            'id'           => self::$actor . '#main-key',
-                            'owner'        => self::$actor,
-                            'publicKeyPem' => $publicKeyPem,
-                        ],
-                    ];
+                    if ($method !== 'GET') {
+                        return new MockResponse('', ['http_code' => 202]);
+                    }
+                    if (!array_key_exists($url, $answers)) {
+                        return new MockResponse('', ['http_code' => 404]);
+                    }
+                    $answer = $answers[$url];
+                    if (is_array($answer) && array_is_list($answer)) {
+                        $nth = $asked[$url] = ($asked[$url] ?? -1) + 1;
+                        $answer = $answer[min($nth, count($answer) - 1)];
+                    }
+                    if (is_string($answer)) {
+                        return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location: ' . $answer]]);
+                    }
 
-                    $actor = array_replace($actor, $changes);
-
-                    return new MockResponse(json_encode($actor), ['http_code' => 200, 'response_headers' => ['Content-Type: application/activity+json']]);
+                    return new MockResponse(json_encode($answer), ['http_code' => 200, 'response_headers' => ['Content-Type: application/activity+json']]);
                 }
             );
             Webservice::useClient(new MockHttpClient(new MockResponse('', ['http_code' => 404])), $remote);

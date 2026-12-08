@@ -168,10 +168,13 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   given one). So the server at `keyId` can tell whether the member exists, which a public site's actors show
   anyway. A Follow's target is compared with the inbox's member, and anything is stored or sent, only after.
   The body is never logged.
-- The signer is the actor: the `keyId` without its fragment must be exactly the activity's `actor` (or its `id`),
-  else 401, and the actor document the key comes from must be the one at its own address (its `id` is the
-  address fetched or, after a redirect, the one that answered; `RemoteActor::isOwnDocument()`). A follower is
-  stored under that address.
+- The signer is the actor: the key's owner must be exactly the activity's `actor` (or its `id`), else 401. The
+  owner is confirmed by its own actor document (`RemoteActor::fetchKey()`): a key at an address of its own only
+  names an owner, whose document, fetched at the owner's address, must publish a key with exactly that `keyId`;
+  the key is read from that document. An actor document counts only at its own address (its `id` is the address
+  fetched or, after a redirect, the one that answered, compared without the fragment and otherwise as written).
+  The handlers use the document read while verifying and never fetch the actor again, so a follower is stored
+  under the verified actor's address with that actor's inbox and key, whatever the address answers later.
 - CSRF tokens on all form POSTs to legacy pages (a legacy page that overrides `post()` has none: see below).
   The token is ONE per session (`Idno\Security\FormToken`, token id `idno`): Symfony's `CsrfTokenManager`
   (`security.csrf.token_manager`, wired by hand in `config/services.php`, `framework.csrf_protection` stays off because it

@@ -223,14 +223,18 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    alone. It hands the `Request` to `ActivityHandler::handle()` and answers its status and body as `application/json` (an exception is a 500
    `{"error": "Internal server error"}`, logged without the body). The member named in the address is not looked up for a POST: a Follow is checked against
    it only after the signature. `ActivityHandler::handle()` reads the body once (`Request::getContent()`; it is never logged, only its length), parses it (400 for
-   anything that is not an activity; an `actor` or object id that is not text is refused like a missing one, never a 500), then verifies the signature: the key named by `keyId` is fetched with `RemoteActor::fetchPublicKey()` (the remote
+   anything that is not an activity; an `actor` or object id that is not text is refused like a missing one, never a 500), then verifies the signature: the key named by `keyId` is fetched with `RemoteActor::fetchKey()` (the remote
    client, which refuses private and loopback addresses), and `HTTPSignature::verify($pem, $request)` rebuilds the signed string from the request as it
    arrived: `(request-target)` is `strtolower(getRealMethod())` and `getRequestUri()` (the path with any subdirectory the site is in, and the query; never
-   `getPathInfo()`), every other header from `$request->headers` (the `Host` header as received, never a forwarded host). The key's actor (the `keyId`
-   without its fragment) must be exactly the activity's `actor` (an actor given as an object is named by its `id`), so an activity is taken only from
-   the account that signed it: one relayed or forwarded by another server is refused. `RemoteActor::fetch()` takes an actor document only if its `id`
-   (fragment left out, one trailing slash not counted) is the address fetched or, after a redirect, the address that answered. Only then does it route
-   by activity type: Follow (auto-accept), Undo,
+   `getPathInfo()`), every other header from `$request->headers` (the `Host` header as received, never a forwarded host). `fetchKey()` fetches
+   the `keyId` without its fragment. If that is the actor's own document (Mastodon and most others: `<actor>#main-key`), the key is read from it;
+   otherwise (GoToSocial's `<actor>/main-key`, BookWyrm's `<actor>/#main-key`) the document names the key's owner, whose actor document is fetched at
+   the owner's own address and must publish a key with exactly that `keyId`, and the key is read from there. The key's owner must then be exactly the
+   activity's `actor` (an actor given as an object is named by its `id`), so an activity is taken only from the account that signed it: one relayed or
+   forwarded by another server is refused. `RemoteActor::fetch()` takes an actor document only if its `id` is the address fetched or, after a
+   redirect, the address that answered; addresses are compared without their fragment and otherwise as written (a trailing slash counts). The
+   owner's document read while verifying is the one the handlers use: a Follow stores the verified actor's address, inbox, name and key from it, and
+   a QuoteRequest's Accept goes to its inbox; the actor is not fetched again. Only then does it route by activity type: Follow (auto-accept), Undo,
    Delete, QuoteRequest. Handle, remote address, content type, key id and the activity's `type`, `actor` and `id` go into log lines through
    `LogText::clean()`. Pinned by `HTTPSignatureCoverageTest` (a subdirectory and a query included), `InboxSignatureTest`, `SignedInboxActivityTest`
    (both with the remote client mocked by `ServesTestActor`), `InboxRequestTest` (over HTTP: no form token needed, the session kept, a look-alike address
