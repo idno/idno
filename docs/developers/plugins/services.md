@@ -116,7 +116,7 @@ Ask for `Symfony\Contracts\HttpClient\HttpClientInterface` to get the site's cli
 
 The Like plugin's `PageTitles` fetches the page a member typed that way. [Making outbound HTTP requests](http.md) has the rest, including the limits and how to test your code without a network.
 
-A class that lives for a long time, such as a queue worker's, should not keep the injected `$remoteClient`, which keeps a cache of the addresses it looked up. Make it a plain class the container does not build, and ask the container for a client each time you need one, as the StandardSiteSync plugin's `ATProtoClient` does: `\Idno\Core\Idno::container()->get('idno.http_client.remote')`. That is the one place a plugin's container-built code should reach for the container.
+A class that lives for a long time, such as a queue worker's, should not keep the injected `$remoteClient`, which keeps a cache of the addresses it looked up. Make it a plain class the container does not build, and ask the container for a client each time you need one, as the StandardSiteSync plugin's `ATProtoClient` does: `\Idno\Core\Idno::container()->get('idno.http_client.remote')`. That is the one lookup a plugin's own code should make.
 
 ## Twig functions
 
