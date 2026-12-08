@@ -49,7 +49,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `test:up:mysql`, `test:down`) is a list whose first entry is `Composer\Config::disableProcessTimeout`:
   Composer's default 300-second process timeout would kill the whole suite on MySQL (about four
   minutes). Arguments after `--` still reach the command. Keep that entry when you change one.
-  Rough times: the unit tier about fifteen seconds (3,354 tests); the whole suite (8,838 tests) 34 minutes on SQLite, 56 minutes on MySQL 8.0 and 51 minutes on MariaDB 10.6 (all on one development machine; the figures move with the machine's load: an earlier MySQL run, made with other work running beside it, took 88 minutes).
+  Rough times: the unit tier about fifteen seconds (3,354 tests); the whole suite (8,879 tests; the times and memory peaks here were measured on the first 8,838 of them) 34 minutes on SQLite, 56 minutes on MySQL 8.0 and 51 minutes on MariaDB 10.6 (all on one development machine; the figures move with the machine's load: an earlier MySQL run, made with other work running beside it, took 88 minutes).
 - Likewise run the console as `composer console -- <command>` against the rig; on a site without
   `pedantic_mode` it is `php bin/console <command>` (`idno.php` and `known.php` are aliases). See
   "Console commands" below.
