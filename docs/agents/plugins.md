@@ -93,7 +93,7 @@ sends no header and reads neither the request, the session nor the current user.
 which runs when its event fires. IndiePub sends its discovery `Link` headers from a `page/ready` listener (not `page/head`, which
 a refused page never reaches), so every page the site draws carries them, error pages and HEAD requests included, and a
 visitor of a private site gets them as before; core's `Webmention` sends its own from a `page/head` listener.
-`Tests/Kernel/PluginRegistrationRulesTest` scans the bundled plugins' `Main.php` for this. The Webhooks plugin calls only the hooks the
+`Tests/Kernel/PluginRegistrationRulesTest` scans the bundled plugins' `Main.php` for this, and `Tests/Kernel/PluginControllerRulesTest` scans their `Http/` and `Service/` code for `header()`, `exit`, the superglobals, `php://input` and `Idno::site()`: a controller or service hands back a `Response` and leaves the rest to the page lifecycle. The Webhooks plugin calls only the hooks the
 administrator saved in the site's `webhook_syndication` setting; a `webhook_syndication` attribute on a member is not read.
 
 A plugin listens to events in two ways, both on the kernel's one dispatcher under the legacy event names (`saved`, `updated`, ...):
@@ -306,3 +306,9 @@ the event `websub/received`, the tests, the recorded answers and the fixtures. W
   heading is the one other place that tells the history). `Tests/Core/WebSubCompatibilityTest` checks
   that the earlier class name and event name still work, that a listener added under both runs once, and that the callback address is where core
   registers it.
+
+## What remains
+
+- StandardSiteSync still runs on legacy pages (the seven under `IdnoPlugins/StandardSiteSync/Pages/`, `$_SESSION` and its own listeners), and keeps working that way. It is to be replaced by the Atmosphere plugin from the `dev` branch, which uses `Session::set()` and `Session::get()` for its session state, controllers and `#[AsEventListener]`; its raw `curl` calls and its `standardsitesync_*` setting names change when it comes over.
+- Moderation, Portfolios and Video are to be ported from `dev`. Moderation extends template slots that exist and uses `PageContext::setAsset()`; the core ban and moderation status it needs comes with the port. Portfolios claims its profile addresses with `reserveForController()` and its pages become controllers. Video replaces `editGatekeeper`, `deletableEntity` and `forwardToTarget` with `addContentEditRoute()`, `addContentDeleteRoute()` and `ContentType::formVariables()`.
+- `Idno\Common\Page` classes keep working for third-party plugins until 3.0 (see "Legacy pages and routes" in `docs/agents/routes-and-site-pages.md`).

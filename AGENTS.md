@@ -104,14 +104,15 @@ Idno/Portability/, Markdown/, Translation/   Import and export; Markdown output;
 Idno/Console/                   Console application and commands
 config/, var/, data/            Kernel configuration; compiled container and sessions; SQLite database
 templates/, css/, js/, frontend/   Templates (Twig and .tpl.php), shipped assets, their Vite sources
-IdnoPlugins/, ConsolePlugins/, Themes/   Bundled and third-party plugins, console plugins, themes
+IdnoPlugins/, ConsolePlugins/, Themes/   Bundled and third-party plugins (a plugin's `Http/`, `Service/`, `Console/`), console plugins, themes
 Tests/                          Unit, kernel, storage, upgrade, import, characterisation, acceptance tests, the rig
 docs/agents/                    The area reference files this file points to
 ```
 
 Four kinds of request take four paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
 
-- A **legacy page** (`Idno\Common\Page`: a plugin's page; no core page is one any more): the router, the
+- A **legacy page** (`Idno\Common\Page`: a third-party plugin's page, or one of StandardSiteSync's; no core page
+  and no other bundled plugin's is one): the router, the
   catch-all route, `LegacyController`, a `LegacyResponse`. The page writes with `header()`, `echo`
   and `exit`, and its exceptions are the legacy handler's.
 - A **site page** (a controller marked `#[SitePage]`): the controller calls a page service, which draws
