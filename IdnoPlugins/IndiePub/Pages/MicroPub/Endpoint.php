@@ -12,6 +12,15 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
     class Endpoint extends \Idno\Common\Page
     {
 
+        /// The scopes of which an access token needs one for each action of a POST
+        /// ("post" is what "create" was called before)
+        const ACTION_SCOPES = [
+            'create'   => ['create', 'post'],
+            'update'   => ['update'],
+            'delete'   => ['delete'],
+            'undelete' => ['delete'],
+        ];
+
         /**
          * Fetch syndication endpoints from an Idno hub.
          *
@@ -59,6 +68,10 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             \IdnoPlugins\IndiePub\Main::authenticate();
             $this->gatekeeper();
             if ($query = trim($this->getInput('q'))) {
+                // What the endpoint can do, and the member's syndication accounts, are for a
+                // client that was approved for Micropub: not for one approved only to sign in
+                $this->scopeGatekeeper(\IdnoPlugins\IndiePub\Main::MICROPUB_SCOPES);
+
                 $account_strings = \Idno\Core\Idno::site()->syndication()->getServiceAccountStrings();
                 $account_data    = \Idno\Core\Idno::site()->syndication()->getServiceAccountData();
                 $this->getServiceAccountsFromHub($account_strings, $account_data);
@@ -109,18 +122,27 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             $this->gatekeeper();
             // If we're here, we're authorized
 
-            \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/start', ['page' => $this]);
-
             // are we handling a media endpoint request?
             $action = $this->getInput('action');
-            if (empty($action)) {
-                if (isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'multipart/form-data') == 0 && !empty($_FILES['file'])) {
-                    $this->postMedia();
-                    return;
-                }
+            $media  = empty($action) && isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'multipart/form-data') == 0 && !empty($_FILES['file']);
+            $action = $this->getInput('action', 'create');
+
+            // A token does what the member approved it for, and is refused before anything is
+            // read, stored or announced to plugins. An action this endpoint does not have
+            // still asks for its scope first.
+            if ($media) {
+                $this->scopeGatekeeper(['media', 'create', 'post']);
+            } else if (is_string($action) && isset(self::ACTION_SCOPES[$action])) {
+                $this->scopeGatekeeper(self::ACTION_SCOPES[$action]);
             }
 
-            $action = $this->getInput('action', 'create');
+            \Idno\Core\Idno::site()->events()->triggerEvent('indiepub/post/start', ['page' => $this]);
+
+            if ($media) {
+                $this->postMedia();
+                return;
+            }
+
             switch ($action) {
                 case 'create':
                     $this->postCreate();
@@ -575,15 +597,37 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
         }
 
         /**
+         * Refuse a request whose access token was not approved for any of the given scopes,
+         * with Micropub's "insufficient_scope" error. A request that is not held to a scope
+         * passes (see \IdnoPlugins\IndiePub\Main::tokenScopes()).
+         *
+         * @param string[] $anyOf scopes of which one is enough
+         *
+         * @return void
+         */
+        protected function scopeGatekeeper(array $anyOf)
+        {
+            if (\IdnoPlugins\IndiePub\Main::tokenAllows($anyOf)) {
+                return;
+            }
+
+            // The scope the client should ask for is the first: the others are other names
+            // or wider approvals that are taken as well
+            header('WWW-Authenticate: Bearer error="insufficient_scope", scope="' . $anyOf[0] . '"');
+            $this->error(403, 'insufficient_scope', 'This access token was not approved for the scope "' . $anyOf[0] . '"', ['scope' => $anyOf[0]]);
+        }
+
+        /**
          * Reply with a micropub error response and exit.
          *
          * @param int    $statusCode  HTTP status code
          * @param string $error       Micropub error code
          * @param string $description Human-readable error description
+         * @param array  $more        Other members of the answer
          *
          * @return void
          */
-        protected function error($statusCode, $error, $description)
+        protected function error($statusCode, $error, $description, array $more = [])
         {
             $site = \Idno\Core\Idno::site();
             $msgs = $site->session()->getMessages();
@@ -594,7 +638,7 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             }
 
             $this->setResponse($statusCode);
-            $tplVars = array(
+            $tplVars = $more + array(
                 'error'             => $error,
                 'error_description' => $description,
             );
