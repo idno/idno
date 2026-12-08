@@ -110,6 +110,9 @@ final class LegacyConfigLoader
         'unique_urls', 'user_avatar_favicons', 'walled_garden',
     ];
 
+    /** The settings that are lists of plugin names */
+    private const LIST_SETTINGS = ['alwaysplugins', 'antiplugins', 'prerequisiteplugins'];
+
     /**
      * What an IDNO_ or KNOWN_ variable is as a setting. A variable is text, so "false" would be text that is not empty and a setting the code
      * tests with empty() (`debug`, `walled_garden`) would count as on. For a setting in BOOLEAN_SETTINGS a value that is exactly true, on, yes,
@@ -118,6 +121,10 @@ final class LegacyConfigLoader
      */
     private static function environmentValue(string $key, mixed $value): mixed
     {
+        // A variable is text and cannot be a list: where the code needs a list, it is a list of no plugin.
+        if (in_array($key, self::LIST_SETTINGS, true) && !is_array($value)) {
+            return [];
+        }
         if (!is_string($value) || !in_array($key, self::BOOLEAN_SETTINGS, true)) {
             return $value;
         }

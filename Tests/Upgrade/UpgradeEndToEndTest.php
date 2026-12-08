@@ -690,6 +690,8 @@ final class UpgradeEndToEndTest extends TestCase
         });
         $stored = fn (): array => (array) json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'plugins'"), true);
         $this->assertSame(['Status', 'Text', 'HomepageTypes'], $stored(), 'the upgrade enables the plugin for a site that had chosen');
+        // The rig keeps HomepageTypes always on, which an administrator cannot switch off: this site's server keeps none on.
+        $this->extraEnvironment = ['IDNO_ALWAYSPLUGINS' => 'none'];
         $this->startServer();
         $cookie = $this->logIn($site['handle'], $password);
         $html = ['Accept: text/html', 'Cookie: ' . $cookie, 'Content-Type: application/x-www-form-urlencoded'];
@@ -1340,7 +1342,7 @@ final class UpgradeEndToEndTest extends TestCase
         // is read from: this router passes on the test's settings, then runs the rig's.
         $script = '<?php' . "\n"
             . "if (PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }\n"
-            . "foreach (['IDNO_DBNAME', 'IDNO_URL', 'IDNO_PROXY_STRING', 'IDNO_DATABASE', 'IDNO_DBHOST', 'IDNO_DBPORT'] as \$name) { if (getenv(\$name) !== false) { \$_SERVER[\$name] = getenv(\$name); } }\n"
+            . "foreach (['IDNO_DBNAME', 'IDNO_URL', 'IDNO_PROXY_STRING', 'IDNO_DATABASE', 'IDNO_DBHOST', 'IDNO_DBPORT', 'IDNO_ALWAYSPLUGINS'] as \$name) { if (getenv(\$name) !== false) { \$_SERVER[\$name] = getenv(\$name); } }\n"
             . 'return require ' . json_encode($root . '/Tests/rig/router.php', JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . ";\n";
         file_put_contents($router, $script);
         $this->serverLog = $this->directory . '/server.log';

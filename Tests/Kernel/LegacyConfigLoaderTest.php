@@ -101,6 +101,15 @@ final class LegacyConfigLoaderTest extends TestCase
         $this->assertFalse(empty($this->load($this->project(), ['IDNO_WALLED_GARDEN' => 'yes'])->get('walled_garden')));
     }
 
+    /** A plugin list set in the environment is text, never a list: the site must still answer (it once failed to boot) and keep no such plugin on. */
+    public function testAPluginListSetInTheEnvironmentIsAnEmptyList(): void
+    {
+        foreach (['alwaysplugins', 'antiplugins', 'prerequisiteplugins'] as $name) {
+            $this->assertSame([], $this->load($this->project(), ['IDNO_' . strtoupper($name) => 'none'])->get($name), $name);
+            $this->assertSame([], $this->load($this->project(), ['KNOWN_' . strtoupper($name) => 'Status'])->get($name), $name);
+        }
+    }
+
     /** The environment and config.ini agree: the same word is the same value, for each setting the code tests as a boolean. */
     public function testAnEnvironmentWordIsWhatTheFileMakesOfIt(): void
     {
