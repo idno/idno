@@ -123,14 +123,27 @@ final class SitePage
         if ($page === null) {
             return null;
         }
+        $area = self::closedAreaOf($route);
+        if ($area === 'account' && !$page->accountPage) {
+            return 'under /account without accountPage';
+        }
+        if ($area === 'admin' && !$page->settingsPage && !$page->accountPage) {
+            return 'under /admin without settingsPage';
+        }
+
+        return null;
+    }
+
+    /**
+     * `account` or `admin` when the route's path is under `/account` or `/admin` (whatever the letter case), else null.
+     */
+    public static function closedAreaOf(\Symfony\Component\Routing\Route $route): ?string
+    {
         // The path as the router accepts it: the optional leading slash, a subdirectory and the trailing slash are placeholders
         $path = (string) preg_replace('~\{(?:lead|slash)\}~', '', $route->getPath());
         $path = ltrim((string) preg_replace('~^(?:/?\{[A-Za-z_]+\})+~', '', $path), '/');
-        if (preg_match('~^account(?:/|$)~i', $path) === 1 && !$page->accountPage) {
-            return 'under /account without accountPage';
-        }
-        if (preg_match('~^admin(?:/|$)~i', $path) === 1 && !$page->settingsPage && !$page->accountPage) {
-            return 'under /admin without settingsPage';
+        if (preg_match('~^(account|admin)(?:/|$)~i', $path, $match) === 1) {
+            return strtolower($match[1]);
         }
 
         return null;

@@ -30,7 +30,8 @@ use Symfony\Component\Routing\RouteCollection;
  *
  * A route of a site page under `/account` whose `#[SitePage]` does not say `accountPage`, or under `/admin` that says neither `settingsPage` nor
  * `accountPage`, is left out (the flags keep such a page closed to signed API requests and its secrets out of its Markdown and script forms;
- * a forgotten flag would leave the page open): the address is then the legacy router's, as for a disabled plugin.
+ * a forgotten flag would leave the page open), and so is a route under either whose controller is no site page at all (the refusal of
+ * signed API requests is the site page lifecycle's): the address is then the legacy router's, as for a disabled plugin.
  *
  * A plugin whose routes cannot be imported, or one of whose routes cannot be served (`PluginRouteCheck`: Symfony would fail to compile the
  * site's routes, on every page) has none, and the other plugins' routes are imported. The code check that runs before the container is built
@@ -114,6 +115,13 @@ final class PluginRouteLoader extends Loader
             if ($missing !== null) {
                 $routes->remove($name);
                 $this->warn(sprintf('The route "%s" of the plugin %s (%s) is not served: it is a site page %s in its #[SitePage].', $name, $plugin, self::bounded($route->getPath()), $missing));
+                continue;
+            }
+            $controller = $route->getDefault('_controller');
+            $area = SitePage::closedAreaOf($route);
+            if ($area !== null && (!(is_string($controller) || is_array($controller)) || SitePage::of($controller) === null)) {
+                $routes->remove($name);
+                $this->warn(sprintf('The route "%s" of the plugin %s (%s) is not served: it is under /%s and its controller has no #[SitePage].', $name, $plugin, self::bounded($route->getPath()), $area));
             }
         }
         $routes->addNamePrefix('plugin_' . strtolower($plugin) . '_');

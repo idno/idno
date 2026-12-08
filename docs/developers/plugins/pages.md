@@ -94,11 +94,11 @@ The action takes it as an argument: `public function edit(PageContext $page, str
 
 More than one `#[Route]` can sit on one action when one page has several addresses. Do not give an action default values for its arguments when its routes have a different number of placeholders: the router would take them for optional parts of the first route.
 
-A route for a plugin that is not enabled answers with the site's 404 page. When a plugin route and a page of Idno's both claim the same address and method, Idno's page serves it: a plugin cannot take over a core address. A route Idno cannot compile (a placeholder used twice, a requirement that is not a valid pattern) leaves the plugin out as one that could not be loaded, and the plugins page says why.
+A route for a plugin that is not enabled answers with the site's 404 page. When a plugin route and one of Idno's controllers both claim the same address and method, Idno's controller serves it. An address that Idno's older route table serves (`/profile/...`, `/actor/...`) goes to your controller only when you reserve it with `reserveForController()` (see [Reserving an address](#reserving-an-address)). A route Idno cannot compile (a placeholder used twice, a requirement that is not a valid pattern) leaves the plugin out as one that could not be loaded, and the plugins page says why.
 
 ### Pages under /account/ and /admin/
 
-A page under `/account/` is closed to signed API requests, because credentials live there. A controller on an address that starts with `/account/` must say so with `accountPage: true` in `#[SitePage]`. An address under `/admin/` needs `settingsPage: true` or `accountPage: true`. A route that does neither is dropped, and Idno logs a warning. Both kinds also need `#[IsGranted]`: `ROLE_ADMIN` for the administration pages and `ROLE_USER` for an account page.
+A page under `/account/` is closed to signed API requests, because credentials live there. A controller on an address that starts with `/account/` must say so with `accountPage: true` in `#[SitePage]`. An address under `/admin/` needs `settingsPage: true` or `accountPage: true`. A route that does neither, or whose controller has no `#[SitePage]` at all (a plain JSON endpoint, say), is dropped, and Idno logs a warning. Both kinds also need `#[IsGranted]`: `ROLE_ADMIN` for the administration pages and `ROLE_USER` for an account page.
 
 ## What #[SitePage] says
 

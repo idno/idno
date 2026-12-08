@@ -73,6 +73,18 @@ final class PluginRoutesTest extends TestCase
                     return new Response('');
                 }
 
+                #[Route('/account/fixture-names/key/', name: 'key')]
+                public function key(): Response
+                {
+                    return new Response('');
+                }
+
+                #[Route('/admin/fixture-names/export/', name: 'export')]
+                public function export(): Response
+                {
+                    return new Response('');
+                }
+
                 #[Route('/account/fixture-names/flagged/', name: 'flagged')]
                 #[SitePage(name: 'IdnoPlugins\FixtureNames\Pages\Flagged', accountPage: true)]
                 public function flagged(PageContext $page): Response
@@ -185,5 +197,18 @@ final class PluginRoutesTest extends TestCase
 
         $this->assertNull($routes->get('plugin_fixturenames_forgot'));
         $this->assertNotNull($routes->get('plugin_fixturenames_flagged'));
+    }
+
+    /**
+     * Catches: a plugin's plain controller (a JSON endpoint, no `#[SitePage]`) under /account or /admin served, where a request signed with a
+     * leaked API key reaches it: the account-page refusal of signed requests is the site page lifecycle's.
+     */
+    public function testAPluginControllerUnderAccountOrAdminThatIsNoSitePageIsNotServed(): void
+    {
+        $routes = self::pluginRoutes();
+
+        $this->assertNull($routes->get('plugin_fixturenames_key'));
+        $this->assertNull($routes->get('plugin_fixturenames_export'));
+        $this->assertNotNull($routes->get('plugin_fixturenames_idno_admin_plugins'), 'a plain controller elsewhere is served');
     }
 }

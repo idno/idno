@@ -39,8 +39,9 @@ plugin is off, so they must do nothing by themselves (the Styles plugin's `style
 
 A plugin's controllers in `Http/` are site pages, routed as `plugin_<name>_*` and served only while the plugin is enabled: while it is
 disabled, or left out as broken, its addresses answer exactly as addresses nobody registered. A plugin route never comes before a core
-route, and a site page under `/account/` or `/admin/` must carry its `accountPage` or `settingsPage` flag or it is not served (the rule
-covers site pages, as for core: a plain controller there is not refused to signed API requests, so a plugin should not put one there).
+route, and a site page under `/account/` or `/admin/` must carry its `accountPage` or `settingsPage` flag or it is not served; a
+plugin route there whose controller is no site page is not served either, because the refusal of signed API requests is the site page
+lifecycle's (`PluginRouteLoader::marked()`, `SitePage::closedAreaOf()`; each dropped route is logged at warning).
 A route Symfony could not compile leaves the plugin out (see "Adding a route"). A controller that
 serves an address the legacy route table also has reserves it with `routes()->reserveForController()` in `Main::registerPages()`. Whether a
 plugin is on is one question, `Idno\Kernel\PluginGate::isEnabled()`; webmention targets ask it too, so a disabled plugin's page takes no
