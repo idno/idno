@@ -7,6 +7,7 @@ namespace Idno\Legacy;
 use Idno\Config\BootConfig;
 use Idno\Core\Idno;
 use Idno\Http\Controller\Admin\Extensions;
+use Idno\Kernel\InstalledPlugins;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\IndexedFields;
 
@@ -39,7 +40,19 @@ final class LegacyExtensions implements Extensions
             $roots[] = (string) $config->external_plugin_path . '/IdnoPlugins';
         }
 
-        return self::isDirectoryOf($name, $roots);
+        return self::isDirectoryOf($name, $roots) || self::installedDirectory($name) !== null;
+    }
+
+    /** The folder of the installed plugin of that name (from the checkout, `external_plugin_path` or `directloadplugins`), or null. */
+    private static function installedDirectory(string $name): ?string
+    {
+        foreach (InstalledPlugins::discover((string) Idno::site()->config()->path) as $plugin) {
+            if ($plugin->name === $name) {
+                return $plugin->directory;
+            }
+        }
+
+        return null;
     }
 
     public function pluginIsStored(string $name): bool
@@ -103,13 +116,7 @@ final class LegacyExtensions implements Extensions
      */
     public function reconcilePluginIndexes(string $name, ?string $directory = null): bool
     {
-        if ($directory === null) {
-            $config = Idno::site()->config();
-            $directory = $config->path . '/IdnoPlugins/' . $name;
-            if (!is_dir($directory) && !empty($config->external_plugin_path)) {
-                $directory = $config->external_plugin_path . '/IdnoPlugins/' . $name;
-            }
-        }
+        $directory ??= self::installedDirectory($name) ?? Idno::site()->config()->path . '/IdnoPlugins/' . $name;
         try {
             $database = ConnectionParameters::driverFamily(Idno::container()->get(BootConfig::class)->all());
             if ($database !== 'mysql' && $database !== 'sqlite') {

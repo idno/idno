@@ -194,32 +194,28 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a list of stored plugins (but not necessarily loaded ones)
+         * Retrieves a list of stored plugins (but not necessarily loaded ones): every installed plugin, from the checkout,
+         * external_plugin_path and directloadplugins, as Idno\Kernel\InstalledPlugins finds them
          *
          * @return array
          */
         public function getStored()
         {
             $plugins = array();
-            if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins')) {
-                foreach ($folders as $folder) {
-                    if ($folder != '.' && $folder != '..') {
-                        if (is_dir(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder)) {
-                            if ($this->isAllowed($folder)) {
+            foreach (\Idno\Kernel\InstalledPlugins::discover(\Idno\Core\Idno::site()->config()->path) as $installed) {
+                $folder = $installed->name;
+                if ($this->isAllowed($folder)) {
 
-                                // See if we can load some values from a package.json
-                                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/package.json')) {
-                                    $plugins[$folder]= [];
-                                    $plugins[$folder]['Plugin description'] = array_replace_recursive($plugins[$folder], json_decode(file_get_contents(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/package.json'), true));
-                                }
+                    // See if we can load some values from a package.json
+                    if (file_exists($installed->directory . '/package.json')) {
+                        $plugins[$folder]= [];
+                        $plugins[$folder]['Plugin description'] = array_replace_recursive($plugins[$folder], json_decode(file_get_contents($installed->directory . '/package.json'), true));
+                    }
 
-                                // Get stuff from plugin.ini
-                                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/plugin.ini')) {
-                                    $plugins[$folder]= [];
-                                    $plugins[$folder] = array_replace_recursive($plugins[$folder], parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/plugin.ini', true));
-                                }
-                            }
-                        }
+                    // Get stuff from plugin.ini
+                    if (file_exists($installed->directory . '/plugin.ini')) {
+                        $plugins[$folder]= [];
+                        $plugins[$folder] = array_replace_recursive($plugins[$folder], parse_ini_file($installed->directory . '/plugin.ini', true));
                     }
                 }
             }
@@ -354,6 +350,11 @@ namespace Idno\Core {
                 || (!empty(\Idno\Core\Idno::site()->config()->external_plugin_path) && file_exists(\Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin))
             ) {
                  return true;
+            }
+            foreach (\Idno\Kernel\InstalledPlugins::discover(\Idno\Core\Idno::site()->config()->path) as $installed) {
+                if ($installed->name === $plugin) {
+                    return true;
+                }
             }
 
             return false;
