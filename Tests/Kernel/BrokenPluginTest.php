@@ -174,8 +174,8 @@ final class BrokenPluginTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches: a broken plugin that also ships a Twig extension and an argument resolver (which the site collects before any plugin is left
-     * out) failing the build of the whole site.
+     * Catches: a broken plugin that also ships a Twig extension (which the site collects before any plugin is left out) failing the build
+     * of the whole site.
      */
     public function testABrokenPluginWithATwigExtensionLeavesTheSiteServing(): void
     {
@@ -195,25 +195,6 @@ final class BrokenPluginTest extends PrivateSiteTestCase
                     public function getFilters(): array
                     {
                         return [new TwigFilter('fixture_shout', static fn (string $text): string => strtoupper($text))];
-                    }
-                }
-                PHP,
-            'Service/Resolver.php' => <<<'PHP'
-                <?php
-
-                declare(strict_types=1);
-
-                namespace IdnoPlugins\FixtureCollected\Service;
-
-                use Symfony\Component\HttpFoundation\Request;
-                use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
-                use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
-
-                final class Resolver implements ValueResolverInterface
-                {
-                    public function resolve(Request $request, ArgumentMetadata $argument): iterable
-                    {
-                        return [];
                     }
                 }
                 PHP,
@@ -248,46 +229,66 @@ final class BrokenPluginTest extends PrivateSiteTestCase
         $this->assertSame(['FixtureMissingService'], array_keys($this->siteParameter('idno.broken_plugins')));
     }
 
-    /** Catches: a broken plugin that decorates a core service (`#[AsDecorator]`) failing the build of the whole site. */
-    public function testABrokenPluginDecoratingACoreServiceLeavesTheSiteServing(): void
+    /**
+     * Catches: a plugin that decorates a core service (`#[AsDecorator]`) changing how the whole site works even while it is switched off
+     * on the plugins page: it is left out, with a reason naming the service, and the site keeps its own.
+     */
+    public function testAPluginDecoratingACoreServiceIsLeftOutAndTheServiceStaysTheSites(): void
     {
-        $this->writePlugin('FixtureDecorator', ['Service/Addresses.php' => <<<'PHP'
+        $this->writePlugin('FixtureDecorator', ['Service/Access.php' => <<<'PHP'
             <?php
 
             declare(strict_types=1);
 
             namespace IdnoPlugins\FixtureDecorator\Service;
 
-            use Idno\Http\Page\PageContext;
-            use Idno\Http\Page\SiteAddresses;
+            use Idno\Storage\AccessContext;
             use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 
-            #[AsDecorator(SiteAddresses::class)]
-            final class Addresses implements SiteAddresses
+            #[AsDecorator(AccessContext::class)]
+            final class Access implements AccessContext
             {
-                public function __construct(private readonly SiteAddresses $inner, private readonly \IdnoPlugins\FixtureDecorator\Missing\Client $client)
+                public function __construct(private readonly AccessContext $inner)
                 {
                 }
 
-                public function configuredUrl(): string
+                public function currentUserUuid(): ?string
                 {
-                    return $this->inner->configuredUrl();
+                    return $this->inner->currentUserUuid();
                 }
 
-                public function displayUrl(): string
+                public function isAdmin(): bool
                 {
-                    return $this->inner->displayUrl();
+                    return $this->inner->isAdmin();
                 }
 
-                public function back(PageContext $page): string
+                public function readAccessGroupIds(): array
                 {
-                    return $this->inner->back($page);
+                    return $this->inner->readAccessGroupIds();
+                }
+
+                public function ignoreAccess(): bool
+                {
+                    return $this->inner->ignoreAccess();
+                }
+
+                public function closedOwners(): array
+                {
+                    return $this->inner->closedOwners();
+                }
+
+                public function siteContentClasses(): array
+                {
+                    return $this->inner->siteContentClasses();
                 }
             }
             PHP]);
 
+        $broken = $this->siteParameter('idno.broken_plugins');
+        $this->assertSame(['FixtureDecorator'], array_keys($broken));
+        $this->assertStringContainsString('Idno\Storage\AccessContext', $broken['FixtureDecorator']);
+        $this->assertSame('Idno\Legacy\LegacyAccessContext', $this->runInSite('return get_class(\Idno\Core\Idno::container()->get(\Idno\Storage\AccessContext::class));'));
         $this->assertSame(200, $this->site()->request('GET', '')->status);
-        $this->assertSame(['FixtureDecorator'], array_keys($this->siteParameter('idno.broken_plugins')));
     }
 
     /**

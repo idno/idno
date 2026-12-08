@@ -18,9 +18,9 @@ Idno/
                                MessengerTrimPass, TwigTrimPass; the installed plugins (InstalledPlugins, InstalledPlugin),
                                the autoloader of plugins outside the checkout (PluginAutoloader) and the check that a plugin's
                                code loads (PluginCodeCheck) and that each of its routes compiles (PluginRouteCheck); PluginListener (a plugin's container listener, called only while
-                               the plugin is on) and RenamedEvents (the events' earlier names); Compiler/ (PluginIsolationPass:
-                               a plugin whose services cannot be wired is left out, its decorations undone with what
-                               PluginDecoratorsPass noted; PluginListenerPass: a plugin's listeners through PluginListener, and
+                               the plugin is on) and RenamedEvents (the events' earlier names); Compiler/ (PluginContributionsPass:
+                               a plugin that decorates a service or carries a tag the on-switch does not cover is left out;
+                               PluginIsolationPass: a plugin whose services cannot be wired is left out; PluginListenerPass: a plugin's listeners through PluginListener, and
                                earlier event names renamed; PluginCommandPass: a plugin's commands kept for the console while the plugin is on). None of these is a service (CodeFingerprint::NOT_SERVICES).
                                Two that are: PluginGate (the interface that says whether a plugin is on; LegacyPluginGate answers it) and
                                BrokenPlugins (the plugins left out, with the reasons, read from the compiled container)

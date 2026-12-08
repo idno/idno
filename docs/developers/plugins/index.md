@@ -74,7 +74,7 @@ The `plugin.ini` file holds a few text entries:
     author_url =        "http://authors-url/"
     description =       "A short description that will be displayed in the administration panel"
 
-The administration panel shows these entries. If the plugin is not enabled, Idno reads only this file, and only on that page.
+The administration panel shows these entries.
 
 You can add a `[requirements]` section with the PHP extensions and other plugins your plugin depends on. A plugin may name a minimum version of another plugin after a comma:
 
@@ -108,7 +108,7 @@ Idno looks for a plugin in three places, in this order, and the first one it fin
 
 An administrator turns a plugin on from the plugins page of the administration panel. The site's `config.ini` or environment can also force plugins on with `alwaysplugins[]`, keep them off with `antiplugins[]`, or load some before the others with `prerequisiteplugins[]` (these are read from there only, too). When a plugin is enabled, Idno builds its `Main` class before it writes anything to the page.
 
-A plugin that is not enabled adds nothing to the site: its pages answer with the site's 404 page, its listeners hear nothing, and its commands are not listed.
+A plugin that is not enabled does nothing on the site: its pages answer with the site's 404 page, its listeners hear nothing, and its commands are not listed. Idno still loads the classes in its `Http/`, `Console/` and `Service/` folders when it builds the site, so it can tell you about a problem before you switch the plugin on, and a plugin's Twig functions are there whether or not it is enabled (see [Services](services.md#twig-functions)).
 
 ## A plugin that cannot be loaded
 

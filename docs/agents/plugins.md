@@ -31,7 +31,11 @@ stored `Reply` (`EntityQueryContract`). Pinned by `Tests/Characterisation/Replie
 A plugin's classes under `Http/`, `Console/` and `Service/` are services of the container, and a plugin whose code does not load
 or whose services cannot be wired is left out (named in the parameter `idno.broken_plugins`) while the site keeps building: see
 "Plugin services" (docs/agents/kernel-and-services.md), which also gives the order plugins are found in (the checkout, then
-`external_plugin_path`, then `directloadplugins`).
+`external_plugin_path`, then `directloadplugins`). Those classes are loaded whether or not the plugin is enabled, and only routes,
+listeners, commands and webmention receivers ask whether it is on, so a plugin whose service decorates another (`#[AsDecorator]`) or
+carries any other tag but a Twig extension's is left out as broken, with a reason naming the decorated service or the tag
+(`Idno\Kernel\Compiler\PluginContributionsPass`; the table of tags is in "Plugin services"). A plugin's Twig functions exist while the
+plugin is off, so they must do nothing by themselves (the Styles plugin's `stylesheet_version()` only reads the stored stylesheet).
 
 A plugin's controllers in `Http/` are site pages, routed as `plugin_<name>_*` and served only while the plugin is enabled: while it is
 disabled, or left out as broken, its addresses answer exactly as addresses nobody registered. A plugin route never comes before a core

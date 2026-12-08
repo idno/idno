@@ -739,7 +739,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     container on the next request. A change only to a plugin's other classes (`Lib/`, `Entities/`, its own `vendor/`) that a
     service extends or type-hints does not: delete `var/cache/` after such an update.
   - **A broken plugin is left out; the site builds.** The parameter `idno.broken_plugins` (plugin name => a reason written for the
-    administrator) names each plugin left out. Four guards:
+    administrator) names each plugin left out. The guards:
     1. Before a plugin's services are loaded, `Idno\Kernel\PluginCodeCheck` loads every class of the three folders through the
        autoloaders (`class_exists()`, never `require`, so a second container build in one process declares nothing twice) and
        instantiates every attribute on the class, its methods, their parameters and its properties: a parse error, a missing parent
@@ -784,19 +784,34 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        (`twig`'s `addExtension()`) are dropped, removed services are taken out of lists, iterators and locators, and a hidden
        definition Symfony generated around one (an id starting with a dot, such as `.debug.value_resolver.*`) is removed with it; a
        method call keeps its other arguments, and a list it passes keeps its other entries (Doctrine's one `setMiddlewares()` call).
-       A plugin service that decorates another (`#[AsDecorator]`) has its decoration undone first: Symfony has pointed the decorated
-       id, and the references to it, at the decorator, and moved the decorated service's tags onto it (and, when two decorate one
-       service, the inner decorator's tags onto the outer). `Idno\Kernel\Compiler\PluginDecoratorsPass` (`TYPE_OPTIMIZE`, priority
-       100, before Symfony's optimisation passes) adds `idno.plugin` to `container.behavior_describing_tags`, the tags Symfony leaves
-       on the decorated service, so the tag stays on the plugin's own service (a core decorator wrapped around a plugin's is never
-       counted as the plugin's, and a plugin's service that another plugin decorates is still its own: that plugin is then left out as
-       needing it); and it notes every decorator's own tags, core ones included, in `idno.plugin_decorators`. The isolation pass
-       points the aliases and references back at the service decorated, gives it back the tags that were not the decorator's own,
-       takes the decorator's own tags off whichever decorator wrapped it, and removes both parameters.
+       No plugin service decorates another by then: step 4a has left those plugins out before any decoration is applied.
        Then,
        until nothing changes, every other plugin whose services need a removed one is removed too ("Needs X, which could not be
        loaded."). Only a core service that takes a plugin's service directly (a constructor argument, a property, a factory or
        configurator) fails the build, with a message naming the plugin and saying to delete or move its folder.
+
+    4a. `Idno\Kernel\Compiler\PluginContributionsPass` (`TYPE_BEFORE_OPTIMIZATION`, priority 50: after Symfony's autoconfiguration and
+       `AutowireAsDecoratorPass` at 100, before every collector, the highest of which is `CachePoolPass` at 32) leaves out a plugin that
+       would change the site while it is off. Only routes, listeners, commands and webmention receivers ask the plugin's on-switch;
+       anything else Symfony collects is used whether the plugin is enabled or not. A plugin is broken when one of its services decorates
+       another (`getDecoratedService()`: `#[AsDecorator]`; a `container.decorator` tag is refused as a tag) or carries a tag outside
+       `PluginContributionsPass::ALLOWED_TAGS`. The reason names the decorated service or the tag, and the service. The pass clears
+       the decoration of every service of that plugin and takes the refused tags off them, so no collector and no `DecoratorServicePass`
+       ever sees them; the isolation pass then removes the plugin as any broken one. Its reasons are `%`-escaped, as `config/services.php`'s
+       are (it runs before Symfony resolves the parameters). The tags, decided against the autoconfiguration of this kernel:
+
+       | Tag | Comes from | Decision |
+       |---|---|---|
+       | `routing.controller`, `controller.service_arguments` | `#[Route]`, `#[AsController]`, `AbstractController` | allowed: routes are gated (`PluginRouteLoader`, `PluginRouteGate`) |
+       | `kernel.event_listener`, `kernel.event_subscriber` | `#[AsEventListener]`, `EventSubscriberInterface` | allowed: `PluginListenerPass` |
+       | `console.command`, `console.command.service_arguments` | `#[AsCommand]`, `Command` | allowed: `PluginCommandPass` |
+       | `idno.webmention_receiver` | `ReceivesWebmentions` | allowed: asked only for a plugin route whose plugin is on |
+       | `twig.extension`, `twig.attribute_extension`, `twig.runtime` | `ExtensionInterface`, `#[AsTwigFunction]`/`Filter`/`Test`, `RuntimeExtensionInterface` | allowed always: a function does nothing until a template calls it (documented for authors) |
+       | `kernel.reset`, `container.excluded`, `container.service_subscriber`, `container.service_locator`, `container.reversible`, `container.preload`, `container.no_preload` | `ResetInterface`, enums and the like, `ServiceSubscriberInterface`, ... | allowed always: inert |
+       | everything else, among them `controller.argument_value_resolver`, `controller.targeted_value_resolver`, `console.argument_value_resolver`, `security.voter`, `messenger.message_handler`, `messenger.transport_factory`, `monolog.processor`, `monolog.logger`, `kernel.cache_warmer`, `kernel.cache_clearer`, `kernel.locale_aware`, `data_collector`, `twig.loader`, `routing.loader`, `routing.route_loader`, `doctrine.middleware`, `mime.mime_type_guesser`, `config_cache.resource_checker`, `event_dispatcher.dispatcher`, `container.env_var_processor`, `container.env_var_loader`, `container.decorator`, `cache.pool`, the serializer, validator, property-info, form, asset and scheduler tags, and a plugin's own | autoconfiguration, `#[AutoconfigureTag]`, `#[Autoconfigure(tags: ...)]` | refused |
+
+       The bundled plugins carry only `routing.controller`, `controller.service_arguments`, `idno.webmention_receiver` (StaticPages)
+       and `twig.extension` (Styles).
 
     5. A plugin listener Symfony could not register (`#[AsEventListener]` naming a method its class does not have or that is not
        public, a listener with no event whose first parameter declares no class, a `kernel.event_subscriber` that does not implement
@@ -816,9 +831,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     What none of this catches: a controller action argument of a type no service has (that page fails when called); a collected tag
     whose own validation throws in a later pass; top-level code in a plugin's
     class file that needs a booted site (the container is shared by kernels that boot the legacy application and those that do not, so whichever builds first decides; such a file is marked broken
-    when it throws); a tag of a decorated service with the same name as one of a broken plugin decorator's own (Symfony's decoration
-    replaced it, and it is not given back); a decorator made by `#[AsTagDecorator]`/`container.tag_decorator` (its clones are made after
-    the decorators are noted, so a broken plugin's leaves the decorated ids pointing at nothing); and a change in how Symfony records
+    when it throws); an `#[AsAlias]` on a plugin's class that names an id the site has already (the loader sets it while it loads
+    the plugin, before any pass runs; an alias `config/services.php` sets after the plugins, or a bundle's, still wins); and a change in how Symfony records
     autowiring errors, which `Tests/Kernel/BrokenPluginTest` would show. Pinned
     by `Tests/Unit/Kernel/PluginCodeCheckTest`, `Tests/Unit/Kernel/PluginIsolationPassTest`, `Tests/Kernel/BrokenPluginTest` and
     `Tests/Kernel/PluginServicesTest`.

@@ -134,6 +134,17 @@ A service in `Service/` that extends Twig's `AbstractExtension` is added to Twig
         }
     }
 
+Twig has one set of functions for the whole site, so your plugin's functions are there whether or not the plugin is enabled. A function should do nothing and reveal nothing by itself: work out its answer only when a template calls it, and call it only from your plugin's own templates.
+
+## What a plugin's services cannot do
+
+A plugin's routes, listeners and commands are switched on and off with the plugin. Nothing else is, so a plugin cannot register anything the site would use on its own. Idno leaves a plugin out, and the plugins page says why, when one of its services:
+
+- decorates another service (`#[AsDecorator]`), such as the mailer or the HTTP client;
+- is tagged for anything but a controller, a listener, a command, a webmention receiver or a Twig extension: an argument value resolver, a security voter, a Messenger handler, a cache warmer, a Monolog processor or channel, a route loader, or a tag of your own.
+
+To change how the site behaves, listen to its events, which your plugin only hears while it is enabled.
+
 ## When a plugin does not load
 
 Idno loads every class in `Http/`, `Console/` and `Service/` when it builds the container, whether or not the plugin is enabled. If a class does not load (a syntax error, a parent class that does not exist, a misspelled attribute argument), or a service cannot be wired or asks for a service the site does not have, Idno leaves your plugin out, with any plugin that needs it, and the rest of the site keeps working. The plugins page shows why.
