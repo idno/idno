@@ -3,6 +3,7 @@
 namespace IdnoPlugins\ActivityPub\Tests {
 
     use IdnoPlugins\ActivityPub\ActivityHandler;
+    use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
     use IdnoPlugins\ActivityPub\HTTPSignature;
 
     /**
@@ -146,6 +147,53 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertEquals(200, $result['status']);
         }
 
+        // Catches servers that name a key <actor>/#main-key, with a slash the actor's address lacks (BookWyrm), being locked out
+        public function testActivitySignedWithAKeyNamedWithASlashAfterTheActorIsAccepted()
+        {
+            $this->useLocalServerAsProxy();
+            $actor = static::$actor . '&slashkey=1';
+            $keyId = str_replace('/actor?', '/actor/?', $actor) . '#main-key';
+            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], $keyId);
+
+            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+
+            $this->assertEquals(200, $result['status']);
+        }
+
+        // Catches a follow being refused, or stored under another address than its sender's
+        public function testFollowIsStoredForTheActorThatSignedIt()
+        {
+            $this->useLocalServerAsProxy();
+            $member = $this->user();
+            [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $member->getActivityPubActorID()]);
+
+            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+
+            $this->assertEquals(202, $result['status']);
+            $this->assertSame([static::$actor], $this->takeFollowers($member, [static::$actor]));
+        }
+
+        // Catches a sender whose address later answers with somebody else's actor being stored as that actor
+        public function testFollowIsNotStoredAsAnActorTheSendersAddressRedirectsTo()
+        {
+            $this->useLocalServerAsProxy();
+            $member = $this->user();
+            $other = 'http://203.0.113.11/actor';
+            $sender = static::$actor . '&then=' . rawurlencode($other);
+            [$body, $headers] = $this->signedActivity(
+                '/inbox',
+                ['type' => 'Follow', 'actor' => $sender, 'object' => $member->getActivityPubActorID()],
+                $sender . '#main-key'
+            );
+
+            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $stored = $this->takeFollowers($member, [$sender, $other]);
+
+            $this->assertEquals(400, $result['status']);
+            $this->assertEmpty($stored, 'No follower may be stored.');
+            $this->assertNotContains('POST http://203.0.113.11/inbox', static::$server->requests(), 'Nothing may be sent to the other actor.');
+        }
+
         // Catches a key document that says it belongs to an actor who does not publish that key
         public function testKeyThatItsNamedOwnerDoesNotPublishIsRefused()
         {
@@ -205,6 +253,24 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
             $this->assertEquals(401, $result['status']);
             $this->assertLessThanOrEqual(50, max($limits ?: [0]), 'No lookup may ask for more than a page of entities.');
+        }
+
+        /**
+         * Which of these actors are stored as followers of a member; their records are removed
+         *
+         * @return string[]
+         */
+        private function takeFollowers($member, array $actors)
+        {
+            $found = [];
+            foreach (ActivityPubFollower::get(['user_uuid' => $member->getUUID()], [], 1000) ?: [] as $follower) {
+                if (in_array($follower->actor_uri, $actors, true)) {
+                    $found[] = $follower->actor_uri;
+                    $follower->delete();
+                }
+            }
+
+            return $found;
         }
 
         private function anotherPublicKey()
