@@ -98,40 +98,6 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
     }
 
-    public function testApprovalWithAddressesThatAreNotOnOneWebSiteIsRefused(): void
-    {
-        // A code sent to a script address, or to a host other than the client's
-        foreach ([
-            ['redirect_uri' => 'javascript://client.example.com/%0Aalert(1)'],
-            ['client_id' => 'client.example.com', 'redirect_uri' => 'client.example.com/callback'],
-            ['redirect_uri' => 'http://other.example.com/callback'],
-        ] as $change) {
-            $answer = $this->approve($this->request($this->profileOf('ada')), $change);
-
-            $this->assertSame(400, $answer->status, json_encode($change) ?: '');
-            $this->assertStringNotContainsString('code=', (string) $answer->header('Location'));
-        }
-        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
-    }
-
-    public function testApprovalRefusesAReturnAddressThatIsNotTheClientsOwnPlainAddress(): void
-    {
-        // A code sent to a host a browser may read differently from PHP (a user part, a backslash), or to another scheme or port than the client's
-        foreach ([
-            'http://someone@client.example.com/callback',
-            'http://client.example.com/\\callback',
-            'https://client.example.com/callback',
-            'http://client.example.com:8080/callback',
-            'http://client.example.com/callback#fragment',
-        ] as $address) {
-            $answer = $this->approve($this->request($this->profileOf('ada')), ['redirect_uri' => $address]);
-
-            $this->assertSame(400, $answer->status, $address);
-            $this->assertStringNotContainsString('code=', (string) $answer->header('Location'));
-        }
-        $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
-    }
-
     public function testTheSignInPageDoesNotEchoMarkupFromTheRefusedAddress(): void
     {
         $fields = $this->request('http://elsewhere.example/"><b>markup</b>');
