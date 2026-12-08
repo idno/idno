@@ -22,6 +22,8 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
     /** @var list<string> */
     private array $seen = [];
 
+    private ?MockHttpClient $remoteClient = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -33,7 +35,8 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
                 return new MockResponse('{"id":"x"}', ['http_code' => 200]);
             });
         };
-        Webservice::useClient($make(), $make());
+        $this->remoteClient = $make();
+        Webservice::useClient($make(), $this->remoteClient);
     }
 
     protected function tearDown(): void
@@ -87,7 +90,17 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
         $files = $_FILES;
         $_FILES = [];
         try {
-            $result = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', [$url]);
+            $container = \Idno\Core\Idno::container();
+            $micropub = new \IdnoPlugins\IndiePub\Service\Micropub(
+                $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class),
+                $container->get(\Idno\Core\Session::class),
+                $container->get(\Idno\Core\Config::class),
+                $container->get(\Idno\Core\Syndication::class),
+                $container->get(\Idno\Core\EventDispatcher::class),
+                $container->get(\Idno\Core\Logging::class),
+                $this->remoteClient,
+            );
+            $result = $micropub->attachFromAddresses($page, 'photo', [$url]);
 
             $this->assertEmpty($result);
             $this->assertSame([], $page->files('photo'));

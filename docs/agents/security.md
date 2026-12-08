@@ -358,7 +358,8 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   bookmarklet (`Idno\Legacy\LegacyFollows::fetch()`), `UnfurledUrl::unfurl()`, `IdnoPlugins\Like\Like::getTitleFromURL()`,
   `IdnoPlugins\ActivityPub\RemoteActor::fetchDocument()` (actor
   and key documents), `IdnoPlugins\ActivityPub\Delivery::deliver()` and
-  `IdnoPlugins\IndiePub\Service\Micropub::fetchMedia()`. The webmention source, actor and
+  `IdnoPlugins\IndiePub\Service\Micropub::fetchMedia()` (the injected `$remoteClient`, read through `BoundedBody` up to
+  `webservice_max_download`, 10 MB unless set; a larger file is refused, not cut). The webmention source, actor and
   media fetches are separate methods so that a test can call them on mock clients, because
   `isSafeUrl()` refuses the test rig's own address before they are reached
   (`Tests/Kernel/RemoteFetchCallSitesTest`; the first check's early refusal of a loopback or

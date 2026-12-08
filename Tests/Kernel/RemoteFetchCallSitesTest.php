@@ -29,6 +29,9 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     /** @var list<string> "METHOD url" of what the remote client was sent */
     private array $remoteSeen = [];
 
+    /** The remote client useClients() installed, for the services that are given one */
+    private ?MockHttpClient $remoteClient = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -69,7 +72,25 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
                 return $respond($method, $url);
             });
         };
-        Webservice::useClient($make($this->siteSeen), $make($this->remoteSeen));
+        $this->remoteClient = $make($this->remoteSeen);
+        Webservice::useClient($make($this->siteSeen), $this->remoteClient);
+    }
+
+    /** The Micropub service, given the remote client useClients() installed as the container gives it the site's. */
+    private function micropub(): \IdnoPlugins\IndiePub\Service\Micropub
+    {
+        $container = \Idno\Core\Idno::container();
+        $this->assertNotNull($this->remoteClient);
+
+        return new \IdnoPlugins\IndiePub\Service\Micropub(
+            $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class),
+            $container->get(\Idno\Core\Session::class),
+            $container->get(\Idno\Core\Config::class),
+            $container->get(\Idno\Core\Syndication::class),
+            $container->get(\Idno\Core\EventDispatcher::class),
+            $container->get(\Idno\Core\Logging::class),
+            $this->remoteClient,
+        );
     }
 
     private function assertOnlyTheRemoteClientWasUsed(int $requests = 1): void
@@ -163,7 +184,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
 
-        $bytes = \IdnoPlugins\IndiePub\Service\Micropub::fetchMedia('https://media.example/a.jpg');
+        $bytes = $this->micropub()->fetchMedia('https://media.example/a.jpg');
 
         $this->assertSame('IMAGEBYTES', $bytes);
         $this->assertSame(['GET https://media.example/a.jpg'], $this->remoteSeen);
@@ -174,7 +195,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $this->useClients(fn() => new MockResponse('nope', ['http_code' => 404]));
 
-        $this->assertFalse(\IdnoPlugins\IndiePub\Service\Micropub::fetchMedia('https://media.example/missing.jpg'));
+        $this->assertFalse($this->micropub()->fetchMedia('https://media.example/missing.jpg'));
         $this->assertOnlyTheRemoteClientWasUsed();
     }
 
@@ -208,7 +229,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     {
         $page = $this->micropubPage();
         try {
-            return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', [$url]);
+            return $this->micropub()->attachFromAddresses($page, 'photo', [$url]);
         } finally {
             foreach ($page->files('photo') as $upload) {
                 @unlink($upload->path);
@@ -244,7 +265,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
 
         $page = $this->micropubPage();
         try {
-            $this->assertTrue(\Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg']));
+            $this->assertTrue($this->micropub()->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg']));
             $uploads = $page->files('photo');
             $this->assertCount(1, $uploads);
             $this->assertTrue($uploads[0]->received());
@@ -266,7 +287,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         $this->useClients(fn() => new MockResponse('IMAGEBYTES', ['http_code' => 200]));
 
         $page = $this->micropubPage();
-        $this->assertTrue(\Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg', 'http://93.184.216.34/b.jpg']));
+        $this->assertTrue($this->micropub()->attachFromAddresses($page, 'photo', ['http://93.184.216.34/a.jpg', 'http://93.184.216.34/b.jpg']));
         $paths = array_map(static fn($upload) => $upload->path, $page->files('photo'));
         $this->assertCount(2, $paths);
         $this->assertSame(2, count(array_filter($paths, 'file_exists')), 'the files exist while the post is made');
@@ -291,7 +312,7 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         $request = \Symfony\Component\HttpFoundation\Request::create('/micropub/endpoint', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['type' => ['h-entry'], 'properties' => ['content' => ['x'], 'photo' => $addresses]]));
         $page = new \Idno\Http\Page\PageContext($request, new \Idno\Http\Page\SitePage('IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', methods: ['POST']));
         try {
-            \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Micropub::class)->create($page, \IdnoPlugins\IndiePub\Service\MicropubRequest::from($page));
+            $this->micropub()->create($page, \IdnoPlugins\IndiePub\Service\MicropubRequest::from($page));
         } catch (\IdnoPlugins\IndiePub\Service\MicropubError $error) {
             return $error;
         }

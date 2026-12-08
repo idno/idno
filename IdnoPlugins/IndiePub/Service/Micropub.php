@@ -14,6 +14,7 @@ use Idno\Core\UrlValidator;
 use Idno\Core\Webservice;
 use Idno\Entities\File;
 use Idno\Entities\User;
+use Idno\Http\Client\BoundedBody;
 use Idno\Http\Page\LogText;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\Upload;
@@ -21,6 +22,7 @@ use Idno\Security\ApiSignatureVerifier;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * What the Micropub endpoint (`/micropub/endpoint`) does: who a request is (`authenticate()`), what a client may ask about the site (`config()`,
@@ -46,6 +48,7 @@ final class Micropub
         private readonly Syndication $syndication,
         private readonly EventDispatcher $events,
         private readonly LoggerInterface $logger,
+        private readonly HttpClientInterface $remoteClient,
     )
     {
     }
@@ -525,7 +528,7 @@ final class Micropub
 
             // The file is made only once there are bytes to put in it, and removed again when they cannot be written, so that a failed download leaves nothing behind.
             $success = false;
-            $bytes = self::fetchMedia($url);
+            $bytes = $this->fetchMedia($url);
             if ($bytes !== false) {
                 $path = tempnam(sys_get_temp_dir(), 'indiepub_');
                 $success = $path !== false && (int) file_put_contents($path, $bytes) > 0;
@@ -551,18 +554,36 @@ final class Micropub
     }
 
     /**
-     * Downloads a media file from an address a Micropub client gave, as the remote client does: it refuses private networks on every redirect.
+     * Downloads a media file from an address a Micropub client gave, through the remote client: it refuses private networks on every redirect.
+     * A file larger than the site's download limit (`webservice_max_download`, 10 MB unless set) is not kept: a cut-off file would be stored broken.
      *
-     * @return string|false the file's bytes, or false when the request failed or was not answered with a success
+     * @return string|false the file's bytes, or false when the request failed, was not answered with a success or was too large
      */
-    public static function fetchMedia(string $url): string|false
+    public function fetchMedia(string $url): string|false
     {
-        $response = Webservice::safeSend('get', $url);
-        if ($response['response'] < 200 || $response['response'] >= 300 || $response['error'] !== '') {
+        $limit = (int) ($this->config->webservice_max_download ?? 0);
+        $limit = $limit > 0 ? $limit : Webservice::DEFAULT_MAX_DOWNLOAD;
+        try {
+            $response = $this->remoteClient->request('GET', $url);
+            $status = $response->getStatusCode();
+            if ($status < 200 || $status >= 300) {
+                $response->cancel();
+
+                return false;
+            }
+            $bytes = BoundedBody::read($this->remoteClient, $response, $limit + 1);
+        } catch (\Throwable $e) {
+            $this->logger->info('Micropub: a file could not be fetched from ' . LogText::clean($url) . ': ' . get_class($e));
+
+            return false;
+        }
+        if (strlen($bytes) > $limit) {
+            $this->logger->info('Micropub: a file at ' . LogText::clean($url) . ' is larger than the download limit of ' . $limit . ' bytes.');
+
             return false;
         }
 
-        return $response['content'];
+        return $bytes;
     }
 
     private function failed(PageContext $page, ?Entity $post = null): void
