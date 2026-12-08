@@ -1097,6 +1097,21 @@ lower case) in `registerTranslations()`.
   are not remembered, so one can be replayed while its `Date` is in the window; handlers
   must be safe to run twice. Only draft-cavage signatures are understood, not RFC 9421.
   `IdnoPlugins/ActivityPub/Tests/HTTPSignatureCoverageTest.php` checks this.
+- Whose signature it is: a valid signature says only that the holder of a key sent the request,
+  so `ActivityHandler::verifySignature()` also asks whose key it is, and accepts the activity only
+  when that actor is the activity's `actor`, the same address exactly (an embedded actor is read
+  by its `id`; an activity whose actor is no address is refused, 401, before anything is fetched).
+  Being on the same server is not enough: on a server with many accounts each key speaks for one.
+  `RemoteActor::fetchKey()` answers both the key and its actor. A document is an actor's only at the
+  actor's own address: `RemoteActor::fetch()` refuses one whose `id` is neither the address asked
+  for nor the address the request ended at after redirects (compared as written, without the
+  fragment; a trailing slash is part of an address). A key with an address of its own (GoToSocial:
+  `/users/a/main-key`) is believed only when the actor its document names, fetched at its own
+  address, publishes a key with exactly that id. Don't read a key, an inbox or a name from a
+  document without that check, and compare actors as whole addresses, never by host. Nothing
+  before the signature check lists members: a member's actor is `<site>actor/<handle>` and
+  `ActivityHandler::findLocalUser()` looks up that one handle.
+  `IdnoPlugins/ActivityPub/Tests/SignedInboxActivityTest.php` and `RemoteFetchTest.php` check this.
 - CSRF tokens on all form POSTs (inbox endpoints bypass via `post()` override)
 - A PUT or DELETE without a valid form token (and not a signed API request) is refused by `Page::refuseWithoutToken()`:
   the 403 page in the request's template type, never the 500 page or the administrator's error mail, and the
