@@ -31,7 +31,7 @@ class ActivityHandler
 
         // Parse the activity
         $activity = json_decode($rawBody, true);
-        if (empty($activity) || empty($activity['type'])) {
+        if (empty($activity) || !is_array($activity) || empty($activity['type']) || !is_string($activity['type'])) {
             \Idno\Core\Idno::site()->logging()->warning(
                 'ActivityPub: Invalid activity body (length=' . strlen($rawBody) . '): ' .
                 substr($rawBody, 0, 200)
@@ -39,23 +39,26 @@ class ActivityHandler
             return ['status' => 400, 'body' => json_encode(['error' => 'Invalid activity'])];
         }
 
+        // The actor is an address, or an object with one as its id. From here on it is that
+        // address, or an empty text when the activity names no actor that way.
+        $activity['actor'] = self::actorAddress($activity['actor'] ?? null);
+        $from = $activity['actor'] !== '' ? $activity['actor'] : 'unknown';
+
         \Idno\Core\Idno::site()->logging()->info(
             'ActivityPub: Received ' . $activity['type'] . ' activity from ' .
-            ($activity['actor'] ?? 'unknown') . ' id=' . ($activity['id'] ?? 'none')
+            $from . ' id=' . (is_string($activity['id'] ?? null) ? $activity['id'] : 'none')
         );
 
         // Verify HTTP signature
         if (!self::verifySignature($headers, $rawBody, $method, $path, $activity)) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Signature verification FAILED for ' . $activity['type'] .
-                ' from ' . ($activity['actor'] ?? 'unknown')
+                'ActivityPub: Signature verification FAILED for ' . $activity['type'] . ' from ' . $from
             );
             return ['status' => 401, 'body' => json_encode(['error' => 'Invalid signature'])];
         }
 
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: Signature verified for ' . $activity['type'] .
-            ' from ' . ($activity['actor'] ?? 'unknown')
+            'ActivityPub: Signature verified for ' . $activity['type'] . ' from ' . $from
         );
 
         // Route by activity type
@@ -88,13 +91,35 @@ class ActivityHandler
     }
 
     /**
-     * Verify the HTTP signature on an incoming request.
+     * The address of the actor an activity names: the value itself, or the `id` of an
+     * embedded actor.
+     *
+     * @param mixed $actor The activity's `actor`
+     * @return string The address, or an empty text for anything else
+     */
+    private static function actorAddress($actor): string
+    {
+        if (is_array($actor)) {
+            $actor = $actor['id'] ?? null;
+        }
+
+        return is_string($actor) ? $actor : '';
+    }
+
+    /**
+     * Verify the HTTP signature on an incoming request, and that it is the signature of the
+     * actor the activity names.
+     *
+     * The signature is checked with the key it names, read from the document at the address
+     * of the actor that key belongs to (RemoteActor::fetchKey()). That actor must be the
+     * activity's actor, the same address exactly: a key says nothing about any other
+     * account, on its own server or elsewhere.
      *
      * @param array  $headers  Normalized request headers
      * @param string $body     Raw request body
      * @param string $method   HTTP method
      * @param string $path     Request path
-     * @param array  $activity Parsed activity (for actor fallback)
+     * @param array  $activity Parsed activity, whose `actor` is an address or an empty text
      * @return bool
      */
     private static function verifySignature(array $headers, string $body, string $method, string $path, array $activity): bool
@@ -110,27 +135,33 @@ class ActivityHandler
             return false;
         }
 
+        // Nothing is fetched for an activity that names no actor: no key could be its actor's
+        if ($activity['actor'] === '') {
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: The activity names no actor');
+            return false;
+        }
+
         // Try to resolve the local target user for signed key fetching.
         // This is needed for remote instances that require authorized fetch.
         $localUser = null;
         $object = $activity['object'] ?? '';
-        $targetActorId = is_string($object) ? $object : ($object['id'] ?? '');
-        if (!empty($targetActorId)) {
+        $targetActorId = is_array($object) ? ($object['id'] ?? '') : $object;
+        if (!empty($targetActorId) && is_string($targetActorId)) {
             $localUser = self::resolveLocalUser($targetActorId);
             if ($localUser === false) {
                 $localUser = null;
             }
         }
 
-        // Fetch the remote actor's public key (using signed GET when possible)
+        // Fetch the key, from the document of the actor it belongs to (using signed GET when possible)
         \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Fetching public key for ' . $sigParams['keyId']);
-        $publicKey = RemoteActor::fetchPublicKey($sigParams['keyId'], $localUser);
-        if (!$publicKey) {
+        $key = RemoteActor::fetchKey($sigParams['keyId'], $localUser);
+        if (!$key) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not fetch public key for ' . $sigParams['keyId']);
             return false;
         }
 
-        $result = HTTPSignature::verify($publicKey, $headers, $body, $method, $path);
+        $result = HTTPSignature::verify($key['publicKeyPem'], $headers, $body, $method, $path);
         if (!$result) {
             \Idno\Core\Idno::site()->logging()->warning(
                 'ActivityPub: Signature crypto verification failed for keyId=' . $sigParams['keyId'] .
@@ -139,21 +170,14 @@ class ActivityHandler
             return false;
         }
 
-        // Verify that the signing key's actor matches the actor claimed in the activity body.
-        // This prevents actor spoofing where attacker signs with their key but claims a different identity.
-        $keyActorUri = preg_replace('/#.*$/', '', $sigParams['keyId']);
-        $bodyActorUri = $activity['actor'] ?? '';
-        if (!empty($bodyActorUri) && $keyActorUri !== $bodyActorUri) {
-            // Allow if the key and body actors are on the same domain (covers some legitimate delegation patterns)
-            $keyHost = parse_url($keyActorUri, PHP_URL_HOST);
-            $bodyHost = parse_url($bodyActorUri, PHP_URL_HOST);
-            if ($keyHost !== $bodyHost) {
-                \Idno\Core\Idno::site()->logging()->warning(
-                    'ActivityPub: Actor spoofing attempt - keyId actor ' . $keyActorUri .
-                    ' does not match body actor ' . $bodyActorUri
-                );
-                return false;
-            }
+        // The key speaks for the actor that publishes it and for nobody else, so that actor
+        // must be the one the activity names: the same address, not merely the same server.
+        if ($key['actor'] !== $activity['actor']) {
+            \Idno\Core\Idno::site()->logging()->warning(
+                'ActivityPub: The key ' . $sigParams['keyId'] . ' belongs to ' . $key['actor'] .
+                ', not to the actor of the activity, ' . $activity['actor']
+            );
+            return false;
         }
 
         return true;
@@ -472,16 +496,9 @@ class ActivityHandler
             return User::getByHandle($handle);
         }
 
-        // Fallback: try to find user by iterating (less efficient)
-        // This handles custom actor URLs
-        if ($results = User::get([], [], PHP_INT_MAX)) {
-            foreach ($results as $user) {
-                if ($user->getActivityPubActorID() === $actorId) {
-                    return $user;
-                }
-            }
-        }
-
+        // A member's actor has no other address (User::getActivityPubActorID()), so anything
+        // else names nobody here. Never look by listing members: this runs for a request
+        // whose signature has not been checked yet.
         return false;
     }
 }

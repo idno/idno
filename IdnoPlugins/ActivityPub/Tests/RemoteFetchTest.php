@@ -31,6 +31,38 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $actor = RemoteActor::fetch('http://203.0.113.10/redirect?to=' . urlencode('http://203.0.113.11/actor'));
 
             $this->assertIsArray($actor);
+            $this->assertEquals('http://203.0.113.11/actor', $actor['id']);
+        }
+
+        // Catches an actor whose address redirects to its document (the document names the address) being lost
+        public function testActorWhoseAddressRedirectsToItsDocumentIsFetched()
+        {
+            $this->useLocalServerAsProxy();
+
+            $actor = RemoteActor::fetch('http://203.0.113.10/alias');
+
+            $this->assertIsArray($actor);
+            $this->assertEquals('http://203.0.113.10/alias', $actor['id']);
+        }
+
+        // Catches a document that says it is an actor at another address being taken for that actor
+        public function testActorDocumentThatNamesAnotherAddressIsRefused()
+        {
+            $this->useLocalServerAsProxy();
+
+            $actor = RemoteActor::fetch('http://203.0.113.10/actor?id=' . urlencode('http://203.0.113.11/actor'));
+
+            $this->assertFalse($actor);
+        }
+
+        // Catches a fragment on either address making an actor's own document look like another's
+        public function testFragmentIsNoPartOfAnActorsAddress()
+        {
+            $this->useLocalServerAsProxy();
+
+            $actor = RemoteActor::fetch('http://203.0.113.10/actor#main-key');
+
+            $this->assertIsArray($actor);
         }
 
         public function testActorIsNotFetchedThroughARedirectToThisMachine()
