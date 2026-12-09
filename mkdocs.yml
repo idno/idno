@@ -25,5 +25,8 @@ nav:
     - Outbound HTTP requests: 'developers/plugins/http.md'
     - Indexed fields: 'developers/plugins/indexed-fields.md'
     - Upgrading a plugin or theme: 'developers/plugins/upgrading.md'
+  - Languages:
+    - Translating Idno: 'developers/languages/index.md'
+    - Reviewing a translation: 'developers/languages/reviewing.md'
 - Open Source Community: 'community/index.md'
 - What's New in Idno?: 'changelog.md'

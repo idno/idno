@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Console;
+
+use Idno\Translation\CatalogueCheck;
+use Idno\Translation\LocaleNegotiator;
+use Idno\Translation\ReviewSheet;
+use Idno\Translation\ShippedCatalogues;
+use Idno\Translation\SheetCsv;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+/**
+ * Writes the review sheet of a language (every string of the core and the bundled plugins beside its translation as it stands, with an empty
+ * column for corrections) as a CSV file that Excel, LibreOffice and Google Sheets open. Reads files only; needs nothing of the site.
+ */
+#[AsCommand('idno:translations:sheet-export', 'Writes a language\'s translations as a spreadsheet (CSV) for people to review')]
+final class TranslationsSheetExportCommand extends Command
+{
+    public function __construct(
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+    )
+    {
+        parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this
+            ->addArgument('locale', InputArgument::REQUIRED, 'The locale, such as sw_KE')
+            ->addArgument('file', InputArgument::REQUIRED, 'Where to write the sheet, such as sw_KE.csv')
+            ->addOption('context', null, InputOption::VALUE_NONE, 'Add a Context column: the lines of code around each string (for translators)')
+            ->addOption('force', null, InputOption::VALUE_NONE, 'Replace the file if it already exists');
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $locale = $input->getArgument('locale');
+        $file = $input->getArgument('file');
+        $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
+        if (!is_string($locale) || preg_match(LocaleNegotiator::PATTERN, $locale) !== 1) {
+            $errors->writeln('That is not a locale (try sw_KE).');
+
+            return Command::FAILURE;
+        }
+        if (!is_string($file) || $file === '') {
+            $errors->writeln('Say where to write the sheet, such as ' . $locale . '.csv.');
+
+            return Command::FAILURE;
+        }
+        if (file_exists($file) && !$input->getOption('force')) {
+            $errors->writeln($file . ' is already there, and may hold someone\'s corrections. Choose another name, or add --force to replace it.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
+        if (!is_dir(dirname($file))) {
+            $errors->writeln('The folder ' . dirname($file) . ' does not exist.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
+
+        $csv = (new ReviewSheet(new CatalogueCheck()))->export(ShippedCatalogues::domains($this->projectDir), $locale, (bool) $input->getOption('context'));
+        if (file_put_contents($file, $csv) === false) {
+            $errors->writeln('Could not write ' . $file . '.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
+
+        $rows = SheetCsv::read($csv);
+        $now = array_search(true, array_map(static fn (string $name): bool => str_ends_with($name, ' now'), $rows[0]), true);
+        $empty = count(array_filter(array_slice($rows, 1), static fn (array $row): bool => ($row[$now] ?? '') === ''));
+        $output->writeln('Wrote ' . (count($rows) - 1) . ' rows to ' . $file . ' (' . $empty . ' without a translation yet).', OutputInterface::OUTPUT_PLAIN);
+
+        return Command::SUCCESS;
+    }
+}
