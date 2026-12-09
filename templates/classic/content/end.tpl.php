@@ -57,13 +57,7 @@ if (!empty($owner)) {
             } else {
                 $heart_only = '<i class="fa fa-star"></i>';
             }
-            if ($likes == 1) {
-                $star = \Idno\Core\Idno::site()->language()->_('star');
-                $heart_text = '1 ' . $star;
-            } else {
-                $star = \Idno\Core\Idno::site()->language()->_('stars');
-                $heart_text = $likes . ' ' . $star;
-            }
+            $heart_text = \Idno\Core\Idno::site()->language()->plural('%d star', '%d stars', (int) $likes);
             $heart = $heart_only . ' ' . $heart_text;
             if (\Idno\Core\Idno::site()->session()->isLoggedOn()) {
                 echo \Idno\Core\Idno::site()->actions()->createLink(
@@ -91,11 +85,7 @@ if (!empty($owner)) {
            <span class="annotate-icon"> <a class="comments" href="<?php echo $vars['object']->getDisplayURL() ?>#comments"><i class="fa fa-comments"></i> <?php
 
                 //echo $replies;
-            if ($replies == 1) {
-                echo '1 ' . \Idno\Core\Idno::site()->language()->_('comment');
-            } else {
-                echo $replies . ' ' . \Idno\Core\Idno::site()->language()->_('comments');
-            }
+            echo \Idno\Core\Idno::site()->language()->plural('%d comment', '%d comments', (int) $replies);
 
             ?></a></span>
             <a class="shares" href="<?php echo $vars['object']->getDisplayURL() ?>#comments"><?php if ($shares = $vars['object']->countAnnotations('share')) {

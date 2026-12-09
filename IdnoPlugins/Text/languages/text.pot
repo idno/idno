@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: text\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 07:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -35,7 +35,9 @@ msgstr ""
 #: ./templates/classic/entity/Entry.tpl.php:39
 #, php-format
 msgid "%d min read"
-msgstr ""
+msgid_plural "%d min read"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9

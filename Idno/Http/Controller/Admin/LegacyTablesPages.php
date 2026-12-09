@@ -103,7 +103,7 @@ final class LegacyTablesPages
     {
         try {
             $dropped = $tables->drop();
-            $this->messages->add($this->translation->translate('Deleted %d legacy tables: %s.', [$dropped, implode(', ', $tables->lastDropped())]));
+            $this->messages->add($this->translation->plural('Deleted %d legacy table: %s.', 'Deleted %d legacy tables: %s.', $dropped, [$dropped, implode(', ', $tables->lastDropped())]));
         } catch (\Throwable $e) {
             ($this->logger)()->error('Could not delete the legacy tables: ' . LegacyDataCopier::clean(get_class($e) . ': ' . $e->getMessage()));
             $done = $tables->lastDropped() === [] ? '' : ' ' . $this->translation->translate('Deleted before the error: %s.', [implode(', ', $tables->lastDropped())]);

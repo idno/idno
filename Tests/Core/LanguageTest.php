@@ -255,6 +255,17 @@ namespace Tests\Core {
             unset($_SERVER['HTTP_ACCEPT_LANGUAGE']);
         }
 
+        /** Catches: "1 hours behind" for a zone one hour behind, and the double space of a zone a whole number of hours away, in the timezone picker. */
+        public function testATimezoneDifferenceIsWrittenWithTheRightPluralsAndOneSpace()
+        {
+            $this->assertSame('', \Idno\Core\Time::printTimezoneDiff(0));
+            $this->assertSame('1 hour behind', \Idno\Core\Time::printTimezoneDiff(-3600));
+            $this->assertSame('2 hours ahead', \Idno\Core\Time::printTimezoneDiff(7200));
+            $this->assertSame('5 hours 30 minutes ahead', \Idno\Core\Time::printTimezoneDiff(19800));
+            $this->assertSame('45 minutes behind', \Idno\Core\Time::printTimezoneDiff(-2700));
+            $this->assertSame('1 hour 1 minute behind', \Idno\Core\Time::printTimezoneDiff(-3660));
+        }
+
     }
 
 }

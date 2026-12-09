@@ -54,7 +54,7 @@
 <div class="idno-admin-card" id="legacytables-rejects">
     <h2 class="idno-admin-card-title">{{ t('Rows that were not carried over') }}</h2>
     <p>
-        {{ t('%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it).', [rejectCount]) }}
+        {{ t_plural('%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it).', '%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it).', rejectCount) }}
     </p>
     <table class="table">
         <thead>

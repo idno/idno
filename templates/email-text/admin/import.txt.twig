@@ -3,6 +3,9 @@
 {{- idno_include('parts/heading', {text: t('Your import is complete')}) -}}
 {{- idno_include('parts/paragraph', {format: t_format('The file you uploaded has been turned into posts on %s.'), values: [site]}) -}}
 {%- if imported|default(0)|to_int -%}
-{{- idno_include('parts/paragraph', {text: (skipped|default(0)|to_int) ? t('%s posts were imported, and %s items in the file were not (pages, attachments, other types, or items that could not be imported).', [imported|to_int, skipped|to_int]) : t('%s posts were imported.', [imported|to_int])}) -}}
+{{- idno_include('parts/paragraph', {text: t_plural('%d post was imported.', '%d posts were imported.', imported|to_int)}) -}}
+{%- if skipped|default(0)|to_int -%}
+{{- idno_include('parts/paragraph', {text: t_plural('%d item in the file was not imported (pages, attachments, other types, or items that could not be imported).', '%d items in the file were not imported (pages, attachments, other types, or items that could not be imported).', skipped|to_int)}) -}}
+{%- endif -%}
 {%- endif -%}
 {{- idno_include('parts/button', {label: t('Visit your site'), url: mail_url()}) -}}

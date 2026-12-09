@@ -91,32 +91,20 @@ namespace Idno\Core {
                 return '';
             }
 
-            $hours = intval($diff / 3600);
+            $language = \Idno\Core\Idno::site()->language();
+            $hours = abs(intval($diff / 3600));
             $minutes = abs(intval($diff % 3600 / 60));
 
-            if ($hours!=0) {
-                if ($hours == 1) {
-                    $hours = abs($hours) . ' ' . \Idno\Core\Idno::site()->language()->_('hour');
-                } else {
-                    $hours = abs($hours) . ' ' . \Idno\Core\Idno::site()->language()->_('hours');
-                }
-            } else {
-                $hours = '';
+            $parts = [];
+            if ($hours != 0) {
+                $parts[] = $language->plural('%d hour', '%d hours', $hours);
             }
-
-            if ($minutes!=0) {
-                if ($minutes == 1) {
-                    $minutes = abs($minutes) . ' ' . \Idno\Core\Idno::site()->language()->_('minute');
-                } else {
-                    $minutes = abs($minutes) . ' ' . \Idno\Core\Idno::site()->language()->_('minutes');
-                }
-            } else {
-                $minutes = '';
+            if ($minutes != 0) {
+                $parts[] = $language->plural('%d minute', '%d minutes', $minutes);
             }
+            $time = implode(' ', $parts);
 
-            $time = ($diff > 0) ? \Idno\Core\Idno::site()->language()->_('ahead') : \Idno\Core\Idno::site()->language()->_('behind');
-
-            return "$hours $minutes $time";
+            return ($diff > 0) ? $language->_('%s ahead', [$time]) : $language->_('%s behind', [$time]);
         }
 
     }

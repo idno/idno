@@ -21,7 +21,7 @@
             </div>
             {% endfor %}{% if stream_page and num_pics > 5 %}
                     <div class="idno-photo-view idno-photo-view-more">
-                        <a href="{{ object.getDisplayURL() }}">{{ t('%d more...', [num_pics - 5]) }}</a>
+                        <a href="{{ object.getDisplayURL() }}">{{ t_plural('%d more...', '%d more...', num_pics - 5) }}</a>
                     </div>
 
                     {% endif %}

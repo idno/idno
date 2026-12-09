@@ -192,13 +192,15 @@ final class UserPages
     /** What a block or an unblock did: how many addresses it found. */
     private function blocked(int $count, string $what): void
     {
-        if ($count > 1) {
-            $this->messages->add($this->escaped($what === 'blocked' ? '%d emails were blocked.' : '%d emails were unblocked.', [$count]));
-        } elseif ($count === 1) {
-            $this->messages->add($this->escaped($what === 'blocked' ? 'The email address was blocked.' : 'The email address was unblocked.', []));
-        } else {
+        if ($count === 0) {
             $this->messages->add($this->translation->translate('No email addresses were found.'));
+
+            return;
         }
+        $text = $what === 'blocked'
+            ? $this->translation->plural('The email address was blocked.', '%d emails were blocked.', $count)
+            : $this->translation->plural('The email address was unblocked.', '%d emails were unblocked.', $count);
+        $this->messages->add(htmlentities($text, ENT_QUOTES, 'UTF-8'));
     }
 
     /**

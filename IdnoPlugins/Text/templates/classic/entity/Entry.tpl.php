@@ -36,7 +36,7 @@ if (empty($vars['feed_view']) && empty($vars['object']->notime)) {
             <span class="vague"><?php
 
                 $minutes = $vars['object']->getReadingTimeInMinutes();
-                echo \Idno\Core\Idno::site()->language()->_('%d min read', [$minutes]);
+                echo \Idno\Core\Idno::site()->language()->plural('%d min read', '%d min read', (int) $minutes);
 
             ?></span>
         </p>

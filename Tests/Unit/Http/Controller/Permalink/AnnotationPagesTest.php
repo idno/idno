@@ -51,7 +51,7 @@ final class AnnotationPagesTest extends TestCase
                 return $text;
             }
         };
-        $this->pages = new AnnotationPages(new PageRenderer($this->drawer, $translation), $this->site, new FixedAddresses());
+        $this->pages = new AnnotationPages(new PageRenderer($this->drawer, $translation), $this->site, new FixedAddresses(), $translation);
         $this->site->entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
     }
 

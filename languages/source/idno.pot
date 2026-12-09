@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"POT-Creation-Date: 2026-12-09 07:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,12 +12,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Idno/Common/ContentType.php:65
+#: ./Idno/Common/ContentType.php:68
 #, php-format
 msgid "New %s"
 msgstr ""
 
-#: ./Idno/Common/ContentType.php:68
+#: ./Idno/Common/ContentType.php:71
 #, php-format
 msgid "Edit %s"
 msgstr ""
@@ -208,28 +208,28 @@ msgstr ""
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr ""
 
-#: ./Idno/Core/Time.php:99
-msgid "hour"
+#: ./Idno/Core/Time.php:100
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Core/Time.php:103
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Core/Time.php:107
+#, php-format
+msgid "%s ahead"
 msgstr ""
 
-#: ./Idno/Core/Time.php:101
-msgid "hours"
-msgstr ""
-
-#: ./Idno/Core/Time.php:109
-msgid "minute"
-msgstr ""
-
-#: ./Idno/Core/Time.php:111
-msgid "minutes"
-msgstr ""
-
-#: ./Idno/Core/Time.php:117
-msgid "ahead"
-msgstr ""
-
-#: ./Idno/Core/Time.php:117
-msgid "behind"
+#: ./Idno/Core/Time.php:107
+#, php-format
+msgid "%s behind"
 msgstr ""
 
 #: ./Idno/Core/TokenProvider.php:34
@@ -578,8 +578,10 @@ msgstr ""
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
 #, php-format
-msgid "Deleted %d legacy tables: %s."
-msgstr ""
+msgid "Deleted %d legacy table: %s."
+msgid_plural "Deleted %d legacy tables: %s."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
 #, php-format
@@ -653,9 +655,23 @@ msgstr ""
 msgid "Invalid sort order %s"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:200
+#: ./Idno/Http/Controller/Admin/UserPages.php:196
 msgid "No email addresses were found."
 msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:201
+#, php-format
+msgid "The email address was blocked."
+msgid_plural "%d emails were blocked."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:202
+#, php-format
+msgid "The email address was unblocked."
+msgid_plural "%d emails were unblocked."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:86
 msgid "Your draft has been saved."
@@ -678,6 +694,14 @@ msgstr ""
 #: ./templates/default/shell/nav.html.twig:36
 msgid "Drafts"
 msgstr ""
+
+#: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
+#: ./templates/classic/content/end.tpl.php:60
+#, php-format
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:74
 #: ./templates/classic/account/menu.tpl.php:8
@@ -1803,21 +1827,12 @@ msgstr ""
 msgid "Star this!"
 msgstr ""
 
-#: ./templates/classic/content/end.tpl.php:61
-msgid "star"
-msgstr ""
-
-#: ./templates/classic/content/end.tpl.php:64
-msgid "stars"
-msgstr ""
-
-#: ./templates/classic/content/end.tpl.php:95
-msgid "comment"
-msgstr ""
-
-#: ./templates/classic/content/end.tpl.php:97
-msgid "comments"
-msgstr ""
+#: ./templates/classic/content/end.tpl.php:88
+#, php-format
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/classic/entity/User.tpl.php:62
 msgid "A profile helps you describe yourself to other people on the site and on the web. You haven't described yourself yet."
@@ -2682,8 +2697,10 @@ msgstr ""
 
 #: ./templates/default/admin/legacytables/body.html.twig:57
 #, php-format
-msgid "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
-msgstr ""
+msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
+msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/default/admin/legacytables/body.html.twig:61
 msgid "Collection"
@@ -2817,8 +2834,10 @@ msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:38
 #, php-format
-msgid "Send the invitation to %s again? Its link will work for another %d days."
-msgstr ""
+msgid "Send the invitation to %s again? Its link will work for another %d day."
+msgid_plural "Send the invitation to %s again? Its link will work for another %d days."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/default/admin/users/invitations.html.twig:39
 msgid "Withdraw"
@@ -2861,8 +2880,10 @@ msgstr ""
 
 #: ./templates/default/admin/users/invite.html.twig:16
 #, php-format
-msgid "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d days and for their address only."
-msgstr ""
+msgid "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d day and for their address only."
+msgid_plural "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d days and for their address only."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/default/admin/users/invite.html.twig:21
 msgid "Invite them as"
@@ -3358,17 +3379,21 @@ msgstr ""
 #: ./templates/email-text/admin/import.txt.twig:6
 #: ./templates/email/admin/import.html.twig:11
 #, php-format
-msgid "%s posts were imported, and %s items in the file were not (pages, attachments, other types, or items that could not be imported)."
-msgstr ""
-
-#: ./templates/email-text/admin/import.txt.twig:6
-#: ./templates/email/admin/import.html.twig:11
-#, php-format
-msgid "%s posts were imported."
-msgstr ""
+msgid "%d post was imported."
+msgid_plural "%d posts were imported."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/email-text/admin/import.txt.twig:8
 #: ./templates/email/admin/import.html.twig:13
+#, php-format
+msgid "%d item in the file was not imported (pages, attachments, other types, or items that could not be imported)."
+msgid_plural "%d items in the file were not imported (pages, attachments, other types, or items that could not be imported)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/email-text/admin/import.txt.twig:11
+#: ./templates/email/admin/import.html.twig:16
 msgid "Visit your site"
 msgstr ""
 
@@ -3380,8 +3405,10 @@ msgstr ""
 #: ./templates/email-text/admin/import_failure.txt.twig:5
 #: ./templates/email/admin/import_failure.html.twig:10
 #, php-format
-msgid "The import was stopped after repeated errors. %s posts were imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
-msgstr ""
+msgid "The import was stopped after repeated errors. %d post was imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
+msgid_plural "The import was stopped after repeated errors. %d posts were imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/email-text/admin/import_failure.txt.twig:7
 #: ./templates/email/admin/import_failure.html.twig:12

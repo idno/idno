@@ -3,8 +3,10 @@ Your import is complete
 
 The file you uploaded has been turned into posts on Fixture Site.
 
-12 posts were imported, and 2 items in the file were not (pages,
-attachments, other types, or items that could not be imported).
+12 posts were imported.
+
+2 items in the file were not imported (pages, attachments, other types,
+or items that could not be imported).
 
 Visit your site:
 {site}/

@@ -8,6 +8,7 @@ use Idno\Common\Entity;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SiteAddresses;
+use Idno\Templating\TemplateTranslation;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,6 +22,7 @@ final class AnnotationPages
         private readonly PageRenderer $renderer,
         private readonly Annotations $annotations,
         private readonly SiteAddresses $addresses,
+        private readonly TemplateTranslation $translation,
     )
     {
     }
@@ -71,7 +73,7 @@ final class AnnotationPages
 
         if ($page->isXhr()) {
             $likes = $this->annotations->likeCount($post);
-            $response = new JsonResponse(['number' => $likes, 'text' => $likes . ($likes === 1 ? ' star' : ' stars')]);
+            $response = new JsonResponse(['number' => $likes, 'text' => $this->translation->plural('%d star', '%d stars', $likes)]);
             $response->headers->set('X-Content-Type-Options', 'nosniff');
 
             return $response;

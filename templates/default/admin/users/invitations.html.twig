@@ -35,7 +35,7 @@
                 </div>
             </div>
             <div class="idno-invite-actions">
-                {{ action_link(site_url() ~ 'admin/users', t('Send again'), {invitation_id: invitation.getID(), action: 'resend_invitation'}, {class: 'idno-btn idno-btn-sm', confirm: true, 'confirm-text': t('Send the invitation to %s again? Its link will work for another %d days.', [address, invitation_days|default(14)])}) }}
+                {{ action_link(site_url() ~ 'admin/users', t('Send again'), {invitation_id: invitation.getID(), action: 'resend_invitation'}, {class: 'idno-btn idno-btn-sm', confirm: true, 'confirm-text': t_plural('Send the invitation to %s again? Its link will work for another %d day.', 'Send the invitation to %s again? Its link will work for another %d days.', invitation_days|default(14), [address, invitation_days|default(14)])}) }}
                 {{ action_link(site_url() ~ 'admin/users', t('Withdraw'), {invitation_id: invitation.getID(), action: 'remove_invitation'}, {class: 'idno-btn idno-btn-sm idno-btn-danger', confirm: true, 'confirm-text': t('Withdraw the invitation for %s? Its link will stop working.', [address])}) }}
             </div>
             {% if not expired %}

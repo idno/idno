@@ -38,7 +38,7 @@ if (empty($vars['feed_view']) && $vars['object']->getTitle() && $vars['object']-
                 if ($photoCount == 5 && $num_pics > $photoCount) {
                     ?>
                     <div class="photo-view photo-view-more">
-                        <a href="<?php echo $vars['object']->getDisplayURL(); ?>"><?php echo \Idno\Core\Idno::site()->language()->_('%d more...', [($num_pics - $photoCount)]); ?></a>
+                        <a href="<?php echo $vars['object']->getDisplayURL(); ?>"><?php echo \Idno\Core\Idno::site()->language()->plural('%d more...', '%d more...', $num_pics - $photoCount); ?></a>
                     </div>
 
                     <?php

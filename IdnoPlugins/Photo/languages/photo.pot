@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 07:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -54,7 +54,9 @@ msgstr ""
 #: ./templates/default/entity/Photo.html.twig:24
 #, php-format
 msgid "%d more..."
-msgstr ""
+msgid_plural "%d more..."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
