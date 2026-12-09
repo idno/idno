@@ -6,6 +6,7 @@ namespace Tests\Unit\Translation;
 
 use Idno\Console\TranslationsCheckCommand;
 use Idno\Console\TranslationsMarkReviewedCommand;
+use Idno\Translation\PluralRules;
 use Idno\Translation\PoFile;
 use Idno\Translation\SiteLanguages;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +35,11 @@ final class TranslationsCommandsTest extends TestCase
                 if (!is_dir(dirname($this->root . $file))) {
                     mkdir(dirname($this->root . $file), 0777, true);
                 }
-                file_put_contents($this->root . $file, str_replace('Language: de_DE', 'Language: ' . $locale, $catalogue));
+                file_put_contents($this->root . $file, str_replace(
+                    ['Language: de_DE', 'Plural-Forms: nplurals=2; plural=(n != 1);'],
+                    ['Language: ' . $locale, 'Plural-Forms: ' . PluralRules::header($locale)],
+                    $catalogue
+                ));
             }
         }
     }
@@ -76,7 +81,7 @@ final class TranslationsCommandsTest extends TestCase
 
         $this->assertSame(0, $tester->execute(['locale' => 'de_DE', '--machine' => true]));
         $this->assertSame('machine', $this->mark('languages/de_DE/LC_MESSAGES/idno.po'));
-        $this->assertSame(1, $tester->execute(['locale' => 'fr_FR']), 'a language that has no catalogue');
+        $this->assertSame(1, $tester->execute(['locale' => 'xh_ZA']), 'a language that has no catalogue');
         $this->assertSame(1, $tester->execute(['locale' => '../etc']), 'not a locale');
     }
 
