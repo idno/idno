@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: checkin\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Checkin.php:39
+#, php-format
+msgid "Checked into %s"
+msgstr "%sにチェックイン"
+
+#: ./Checkin.php:40
+msgid "somewhere near..."
+msgstr "近くのどこか"
+
+#: ./Checkin.php:282
+msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
+msgstr "位置には、-90から90までの緯度と、-180から180までの経度を、小数で指定する必要があります。両方を空にして、場所だけを指定することもできます。"
+
+#: ./Checkin.php:305
+msgid "You can't save an empty checkin."
+msgstr "空のチェックインは保存できません。"
+
+#: ./ContentType.php:8
+#: ./templates/classic/entity/Checkin/edit.tpl.php:34
+#: ./templates/default/entity/Checkin/edit.html.twig:21
+#: ./templates/markdown/entity/Checkin.tpl.php:18
+msgid "Location"
+msgstr "場所"
+
+#: ./ContentType.php:9
+msgid "Locations"
+msgstr "場所"
+
+#: ./ContentType.php:19
+#: ./templates/classic/entity/Checkin/edit.tpl.php:39
+#: ./templates/default/entity/Checkin/edit.html.twig:26
+msgid "Where are you?"
+msgstr "いまどこにいますか？"
+
+#: ./ContentType.php:22
+msgid "Edit checkin"
+msgstr "チェックインを編集"
+
+#: ./ContentType.php:27
+msgid "Share location"
+msgstr "位置情報を共有"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:10
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "New Location"
+msgstr "新しい場所"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:12
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Edit Location"
+msgstr "場所を編集"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:18
+msgid "Hang tight ... searching for your location."
+msgstr "少々お待ちください…現在地を検索しています。"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:53
+#: ./templates/default/entity/Checkin/edit.html.twig:34
+msgid "Address"
+msgstr "住所"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:54
+#: ./templates/default/entity/Checkin/edit.html.twig:42
+msgid "You can edit the address if it's wrong."
+msgstr "住所が間違っている場合は、編集できます。"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:77
+#: ./templates/default/entity/Checkin/edit.html.twig:75
+msgid "Description"
+msgstr "説明"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:83
+#: ./templates/default/entity/Checkin/edit.html.twig:83
+msgid "Protect my location for 24 hours"
+msgstr "位置情報を24時間保護する"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:85
+#: ./templates/default/entity/Checkin/edit.html.twig:82
+msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgstr "オンにすると、ログインしていない人には、24時間が過ぎてから正確な位置情報が表示されます。"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:98
+#: ./templates/default/entity/Checkin/edit.html.twig:103
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:102
+#: ./templates/default/entity/Checkin/edit.html.twig:97
+msgid "Publish"
+msgstr "公開"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:104
+msgid "Save"
+msgstr "保存"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Draft"
+msgstr "下書き"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:10
+msgid "Looking for the place..."
+msgstr "場所を探しています…"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:11
+msgid "Finding your location..."
+msgstr "現在地を取得しています…"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:12
+msgid "Your browser didn't share your location. You can type the place instead."
+msgstr "ブラウザーが位置情報を共有しませんでした。代わりに場所を入力できます。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:13
+msgid "This site does not look places up. You can type the place instead."
+msgstr "このサイトでは場所の検索ができません。代わりに場所を入力できます。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:14
+msgid "Type a place or an address first."
+msgstr "先に場所または住所を入力してください。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:15
+msgid "Try again in a moment."
+msgstr "しばらくしてから、もう一度お試しください。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:16
+msgid "The place couldn't be found. You can type it instead."
+msgstr "場所が見つかりませんでした。代わりに入力できます。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:47
+msgid "Latitude"
+msgstr "緯度"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:51
+msgid "Longitude"
+msgstr "経度"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:57
+msgid "Find my location"
+msgstr "現在地を取得"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:58
+msgid "Find this place"
+msgstr "この場所を検索"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:60
+msgid "The position is optional: leave latitude and longitude empty to check in to a place with no position."
+msgstr "位置は任意です。位置のない場所にチェックインするには、緯度と経度を空のままにします。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:61
+msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
+msgstr "「この場所を検索」を押すたびに、入力した住所（または場所）を1回検索します。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:64
+msgid "contributors"
+msgstr "コントリビューター"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:100
+msgid "Save as Draft"
+msgstr "下書きとして保存"
+

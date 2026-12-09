@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: indiepub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:49
+msgid "IndiePub Accounts"
+msgstr "IndiePubアカウント"
+
+#: ./Http/AccountController.php:65
+msgid "Client ID can't be blank."
+msgstr "クライアントIDを空にはできません。"
+
+#: ./Http/AccountController.php:68
+msgid "Redirect URI can't be blank."
+msgstr "リダイレクトURIを空にはできません。"
+
+#: ./Http/AccountController.php:94
+msgid "Nothing to revoke."
+msgstr "無効にするものがありません。"
+
+#: ./Http/AccountController.php:96
+msgid "No IndiePub account with that token."
+msgstr "そのトークンのIndiePubアカウントはありません。"
+
+#: ./Http/ApproveController.php:60
+msgid "You can only approve a sign-in as yourself."
+msgstr "承認できるのは、自分としてのログインだけです。"
+
+#: ./Http/AuthController.php:74
+#, php-format
+msgid "\"%s\" does not match the logged in user \"%s\"."
+msgstr "「%s」は、ログイン中のメンバー「%s」と一致しません。"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authenticate"
+msgstr "認証"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authorize"
+msgstr "許可"
+
+#: ./Service/Clients.php:29
+msgid "client_id must be an http or https address."
+msgstr "client_idは、httpまたはhttpsのアドレスである必要があります。"
+
+#: ./Service/Clients.php:32
+msgid "redirect_uri must be an http or https address."
+msgstr "redirect_uriは、httpまたはhttpsのアドレスである必要があります。"
+
+#: ./Service/Clients.php:35
+msgid "redirect_uri must be on the same domain as client_id."
+msgstr "redirect_uriは、client_idと同じドメインにある必要があります。"
+
+#: ./Service/Codes.php:146
+msgid "code_challenge_method must be S256."
+msgstr "code_challenge_methodはS256である必要があります。"
+
+#: ./Service/Codes.php:149
+msgid "code_challenge is not a valid S256 challenge."
+msgstr "code_challengeは有効なS256チャレンジではありません。"
+
+#: ./templates/classic/account/indiepub.tpl.php:12
+#: ./templates/default/account/indiepub.html.twig:1
+msgid "Micropub Accounts"
+msgstr "Micropubアカウント"
+
+#: ./templates/classic/account/indiepub.tpl.php:20
+#: ./templates/default/account/indiepub.html.twig:8
+msgid "There are currently no micropub accounts associated with this site."
+msgstr "このサイトに関連付けられているMicropubアカウントは、現在ありません。"
+
+#: ./templates/classic/account/indiepub.tpl.php:28
+#: ./templates/classic/account/indiepub.tpl.php:65
+#: ./templates/default/account/indiepub.html.twig:50
+msgid "Client ID"
+msgstr "クライアントID"
+
+#: ./templates/classic/account/indiepub.tpl.php:32
+#: ./templates/default/account/indiepub.html.twig:17
+msgid "Authorized"
+msgstr "承認日"
+
+#: ./templates/classic/account/indiepub.tpl.php:33
+#: ./templates/default/account/indiepub.html.twig:19
+msgid "with the scope"
+msgstr "スコープ"
+
+#: ./templates/classic/account/indiepub.tpl.php:36
+#: ./templates/classic/account/indiepub.tpl.php:71
+#: ./templates/default/account/indiepub.html.twig:23
+#: ./templates/default/account/indiepub.html.twig:54
+msgid "Redirect URI"
+msgstr "リダイレクトURI"
+
+#: ./templates/classic/account/indiepub.tpl.php:39
+msgid "Token"
+msgstr "トークン"
+
+#: ./templates/classic/account/indiepub.tpl.php:43
+#: ./templates/default/account/indiepub.html.twig:29
+msgid "Revoke Access"
+msgstr "アクセスを無効にする"
+
+#: ./templates/classic/account/indiepub.tpl.php:53
+#: ./templates/classic/account/indiepub.tpl.php:57
+#: ./templates/default/account/indiepub.html.twig:40
+#: ./templates/default/account/indiepub.html.twig:45
+msgid "Add Micropub Account"
+msgstr "Micropubアカウントを追加"
+
+#: ./templates/classic/account/indiepub.tpl.php:60
+#: ./templates/default/account/indiepub.html.twig:46
+msgid "To manually add a micropub client account and generate an API token, enter the details below."
+msgstr "Micropubクライアントのアカウントを手動で追加し、APIトークンを生成するには、下に詳細を入力してください。"
+
+#: ./templates/classic/account/indiepub.tpl.php:75
+#: ./templates/default/account/indiepub.html.twig:58
+msgid "Save"
+msgstr "保存"
+
+#: ./templates/classic/account/menu/items/indiepub.tpl.php:6
+#: ./templates/default/account/menu/items/indiepub.html.twig:4
+msgid "IndiePub"
+msgstr "IndiePub"
+
+#: ./templates/default/account/indiepub.html.twig:3
+msgid "Manage third-party apps authorized to post to your site via Micropub."
+msgstr "Micropub経由でサイトに投稿することが許可されているサードパーティのアプリを管理します。"
+
+#: ./templates/default/account/indiepub.html.twig:28
+msgid "Are you sure you want to revoke this token?"
+msgstr "このトークンを無効にしますか？"
+
+#: ./templates/default/indiepub/auth.html.twig:11
+#, php-format
+msgid "You are logged in as %s."
+msgstr "%sとしてログインしています。"
+
+#: ./templates/default/indiepub/auth.html.twig:15
+#, php-format
+msgid "Authenticate to %s?"
+msgstr "%sに認証しますか？"
+
+#: ./templates/default/indiepub/auth.html.twig:18
+#, php-format
+msgid "Authorize %s to access this site with the following permission?"
+msgid_plural "Authorize %s to access this site with the following permissions?"
+msgstr[0] "%sに、次の権限でこのサイトへのアクセスを許可しますか？"
+
+#: ./templates/default/indiepub/auth.html.twig:28
+msgid "Cancel"
+msgstr "キャンセル"
+

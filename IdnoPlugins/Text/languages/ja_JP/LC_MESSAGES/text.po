@@ -1,0 +1,110 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: text\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Post"
+msgstr "記事"
+
+#: ./ContentType.php:9
+msgid "Posts"
+msgstr "記事"
+
+#: ./ContentType.php:17
+msgid "Write an entry"
+msgstr "記事を書く"
+
+#: ./ContentType.php:20
+msgid "Edit entry"
+msgstr "記事を編集"
+
+#: ./ContentType.php:25
+msgid "Long-form post"
+msgstr "長文の投稿"
+
+#: ./Entry.php:166
+msgid "You can't save an empty entry."
+msgstr "空の記事は保存できません。"
+
+#: ./templates/classic/entity/Entry.tpl.php:39
+#, php-format
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] "読了目安%d分"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:52
+#: ./templates/default/entity/Entry/edit.html.twig:9
+msgid "New Post"
+msgstr "新しい記事"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
+#: ./templates/default/entity/Entry/edit.html.twig:11
+msgid "Edit Post"
+msgstr "記事を編集"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:66
+#: ./templates/default/entity/Entry/edit.html.twig:19
+msgid "Title"
+msgstr "タイトル"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:67
+#: ./templates/default/entity/Entry/edit.html.twig:20
+msgid "Give it a title"
+msgstr "タイトルを入力"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:71
+#: ./templates/default/entity/Entry/edit.html.twig:24
+msgid "Subtitle"
+msgstr "サブタイトル"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:72
+#: ./templates/default/entity/Entry/edit.html.twig:25
+msgid "Optional sub title for this post"
+msgstr "この記事の任意のサブタイトル"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:118
+#: ./templates/classic/entity/Entry/edit.tpl.php:167
+#: ./templates/default/entity/Entry/edit.html.twig:60
+msgid "Add the URL that you're replying to"
+msgstr "返信先のURLを追加"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:122
+#: ./templates/classic/entity/Entry/edit.tpl.php:170
+msgid "Remove URL"
+msgstr "URLを削除"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:107
+#: ./templates/default/entity/Entry/edit.html.twig:56
+msgid "Reply to a site"
+msgstr "サイトに返信"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:141
+#: ./templates/default/entity/Entry/edit.html.twig:82
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:142
+#: ./templates/default/entity/Entry/edit.html.twig:76
+msgid "Publish"
+msgstr "公開"
+
+#: ./templates/default/entity/Entry/edit.html.twig:13
+msgid "Draft"
+msgstr "下書き"
+
+#: ./templates/default/entity/Entry/edit.html.twig:79
+msgid "Save as Draft"
+msgstr "下書きとして保存"
+

@@ -1,0 +1,130 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: activitypub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./templates/classic/activitypub/admin.tpl.php:5
+#: ./templates/default/activitypub/admin.html.twig:1
+msgid "ActivityPub Federation"
+msgstr "ActivityPub連合"
+
+#: ./templates/classic/activitypub/admin.tpl.php:9
+#: ./templates/default/activitypub/admin.html.twig:17
+msgid "Asynchronous queue required"
+msgstr "非同期キューが必要です"
+
+#: ./templates/classic/activitypub/admin.tpl.php:11
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "ActivityPub needs the asynchronous event queue to deliver posts and accept follows from other platforms."
+msgstr "ActivityPubが投稿を配信したり、他のプラットフォームからのフォローを受け付けたりするには、非同期のイベントキューが必要です。"
+
+#: ./templates/classic/activitypub/admin.tpl.php:12
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "Please see the <a href=\"https://github.com/idno/idno#setting-up-the-async-pipeline\">setup instructions</a> in the README to enable it."
+msgstr "有効にするには、READMEの<a href=\"https://github.com/idno/idno#setting-up-the-async-pipeline\">セットアップ手順</a>を参照してください。"
+
+#: ./templates/classic/activitypub/admin.tpl.php:18
+#: ./templates/default/activitypub/admin.html.twig:3
+msgid "ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse."
+msgstr "ActivityPub連合により、このサイトのメンバーを、Mastodonなどの対応するプラットフォームからフォローできるようになります。メンバーがコンテンツを公開すると、Fediverse上のフォロワーに自動的に配信されます。"
+
+#: ./templates/classic/activitypub/admin.tpl.php:22
+#: ./templates/default/activitypub/admin.html.twig:25
+msgid "Status"
+msgstr "状態"
+
+#: ./templates/classic/activitypub/admin.tpl.php:24
+msgid "Total users"
+msgstr "メンバー総数"
+
+#: ./templates/classic/activitypub/admin.tpl.php:26
+msgid "Total ActivityPub followers"
+msgstr "ActivityPubフォロワー総数"
+
+#: ./templates/classic/activitypub/admin.tpl.php:31
+#: ./templates/default/activitypub/admin.html.twig:40
+msgid "Users"
+msgstr "メンバー"
+
+#: ./templates/classic/activitypub/admin.tpl.php:35
+#: ./templates/default/activitypub/admin.html.twig:44
+msgid "User"
+msgstr "メンバー"
+
+#: ./templates/classic/activitypub/admin.tpl.php:36
+#: ./templates/default/activitypub/admin.html.twig:45
+msgid "Handle"
+msgstr "ハンドル"
+
+#: ./templates/classic/activitypub/admin.tpl.php:37
+#: ./templates/default/activitypub/admin.html.twig:33
+#: ./templates/default/activitypub/admin.html.twig:46
+msgid "AP Followers"
+msgstr "APフォロワー"
+
+#: ./templates/classic/activitypub/admin.tpl.php:38
+#: ./templates/default/activitypub/admin.html.twig:47
+msgid "Keys"
+msgstr "鍵"
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:58
+msgid "Generated"
+msgstr "生成済み"
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:60
+msgid "Pending"
+msgstr "保留中"
+
+#: ./templates/classic/activitypub/admin.tpl.php:54
+#: ./templates/default/activitypub/admin.html.twig:71
+msgid "Configuration"
+msgstr "設定"
+
+#: ./templates/classic/activitypub/admin.tpl.php:56
+#: ./templates/default/activitypub/admin.html.twig:72
+msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin."
+msgstr "ActivityPubは有効です。無効にするには、プラグインのページでActivityPubプラグインを無効にしてください。"
+
+#: ./templates/classic/activitypub/admin.tpl.php:59
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger"
+msgstr "WebFinger"
+
+#: ./templates/classic/activitypub/admin.tpl.php:63
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox"
+msgstr "共有インボックス"
+
+#: ./templates/classic/activitypub/admin.tpl.php:67
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo"
+msgstr "NodeInfo"
+
+#: ./templates/classic/activitypub/admin/menu.tpl.php:1
+#: ./templates/default/activitypub/admin/menu.html.twig:4
+msgid "ActivityPub"
+msgstr "ActivityPub"
+
+#: ./templates/default/activitypub/admin.html.twig:8
+msgid "This site is private, so federation is off"
+msgstr "このサイトは非公開のため、連合はオフです"
+
+#: ./templates/default/activitypub/admin.html.twig:10
+msgid "Nothing posted here is sent to other servers, members cannot be found or followed from them, and no new follower is accepted. Followers from before the site was made private are kept, and are sent new posts again if the site is made public."
+msgstr "ここに投稿されたものは他のサーバーに送信されず、他のサーバーからメンバーを見つけたりフォローしたりすることもできず、新しいフォロワーも受け付けません。サイトが非公開になる前からのフォロワーはそのまま残り、サイトが公開に戻れば、新しい投稿が再び送信されます。"
+
+#: ./templates/default/activitypub/admin.html.twig:29
+msgid "Total Users"
+msgstr "メンバー総数"
+

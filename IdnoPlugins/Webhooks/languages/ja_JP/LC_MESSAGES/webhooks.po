@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webhooks\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 14:48+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:53
+#: ./templates/classic/webhooks/admin/home.tpl.php:6
+#: ./templates/classic/webhooks/admin/menu.tpl.php:1
+#: ./templates/default/webhooks/admin/home.html.twig:1
+#: ./templates/default/webhooks/admin/menu.html.twig:4
+msgid "Webhooks"
+msgstr "Webhook"
+
+#: ./Http/AdminController.php:62
+#, php-format
+msgid "%s doesn't seem to be a valid URL."
+msgstr "%sは有効なURLではないようです。"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:9
+#: ./templates/default/webhooks/admin/home.html.twig:3
+msgid "Webhooks let you syndicate content to external applications very simply. The content of your post is sent to an external URL. Services like Slack, Wufoo, and Mailchimp all use Webhooks."
+msgstr "Webhookを使うと、外部のアプリケーションにコンテンツをとても簡単に配信できます。投稿の内容が、外部のURLに送信されます。Slack、Wufoo、MailchimpなどのサービスがWebhookを使っています。"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:12
+msgid "To learn more about Webhooks and what they can be used for, read the"
+msgstr "Webhookの詳細や使い道については、次のページを読んでください："
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:12
+msgid "PBWiki Webhooks page"
+msgstr "PBWiki Webhooksのページ"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:14
+#: ./templates/default/webhooks/admin/home.html.twig:8
+msgid "When content is syndicated via Webhooks, the external URL is sent the following data"
+msgstr "Webhookでコンテンツが配信されると、外部のURLに次のデータが送信されます"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:17
+#: ./templates/default/webhooks/admin/home.html.twig:10
+msgid "the text of the update"
+msgstr "更新のテキスト"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:18
+#: ./templates/default/webhooks/admin/home.html.twig:11
+msgid "the username of the account-holder"
+msgstr "アカウント所有者のユーザー名"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:19
+#: ./templates/default/webhooks/admin/home.html.twig:12
+msgid "the URL of the user's icon"
+msgstr "メンバーのアイコンのURL"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:20
+#: ./templates/default/webhooks/admin/home.html.twig:13
+msgid "the type of content being sent"
+msgstr "送信されるコンテンツの種類"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:29
+msgid "Create a new Webhook"
+msgstr "新しいWebhookを作成"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:42
+#: ./templates/classic/webhooks/admin/home.tpl.php:60
+#: ./templates/classic/webhooks/admin/home.tpl.php:83
+#: ./templates/default/webhooks/admin/home.html.twig:34
+msgid "Name of this webhook"
+msgstr "このWebhookの名前"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:45
+#: ./templates/classic/webhooks/admin/home.tpl.php:63
+#: ./templates/classic/webhooks/admin/home.tpl.php:86
+#: ./templates/default/webhooks/admin/home.html.twig:39
+msgid "Webhook URL"
+msgstr "WebhookのURL"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:48
+#: ./templates/classic/webhooks/admin/home.tpl.php:66
+#: ./templates/classic/webhooks/admin/home.tpl.php:89
+msgid "Remove this Webhook"
+msgstr "このWebhookを削除"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:72
+#: ./templates/default/webhooks/admin/home.html.twig:52
+msgid "Add another Webhook"
+msgstr "Webhookを追加"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:76
+#: ./templates/default/webhooks/admin/home.html.twig:58
+msgid "Save Webhooks"
+msgstr "Webhookを保存"
+
+#: ./templates/default/webhooks/admin/home.html.twig:7
+msgid "About Webhooks"
+msgstr "Webhookについて"
+
+#: ./templates/default/webhooks/admin/home.html.twig:27
+msgid "Your Webhooks"
+msgstr "登録済みのWebhook"
+
