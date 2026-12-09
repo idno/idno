@@ -301,7 +301,7 @@ msgstr "Diese Website konnte %s nicht speichern. Es wurde nichts gespeichert. Da
 #: ./Idno/Core/Upload.php:270
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
-msgstr "Das Gesendete war größer, als diese Website auf einmal annimmt (%s), daher ist nichts davon angekommen und nichts wurde gespeichert. Bitte versuche es mit einer kleineren Datei oder weniger Dateien noch einmal."
+msgstr "Das Gesendete war größer, als diese Website auf einmal annimmt (%s), daher ist nichts davon angekommen, und es wurde nichts gespeichert. Bitte versuche es mit einer kleineren Datei oder weniger Dateien noch einmal."
 
 #: ./Idno/Core/Webservice.php:798
 msgid "Your version of PHP doesn't support CURLFile."
@@ -588,11 +588,11 @@ msgstr "Administration"
 
 #: ./Idno/Http/Controller/Admin/AdminPages.php:86
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
-msgstr "Der WebSub-Hub muss eine Webadresse sein, die mit http:// oder https:// beginnt, und wurde nicht gespeichert."
+msgstr "Der WebSub-Hub wurde nicht gespeichert: Er muss eine Webadresse sein, die mit http:// oder https:// beginnt."
 
 #: ./Idno/Http/Controller/Admin/AdminPages.php:92
 msgid "Items per page must be a number from 1 to 100, and was not saved."
-msgstr "Die Anzahl der Einträge pro Seite muss eine Zahl von 1 bis 100 sein und wurde nicht gespeichert."
+msgstr "„Einträge pro Seite“ wurde nicht gespeichert: Es muss eine Zahl von 1 bis 100 sein."
 
 #: ./Idno/Http/Controller/Admin/AdminPages.php:105
 msgid "Your settings could not be saved."
@@ -652,7 +652,7 @@ msgstr "Dein Dateisystem ist auf „local“ eingestellt, aber du hast in deiner
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:137
 #, php-format
 msgid "The upload path %s either doesn't exist or isn't a directory."
-msgstr "Der Upload-Pfad %s existiert entweder nicht oder ist kein Verzeichnis."
+msgstr "Der Upload-Pfad %s existiert entweder nicht oder ist kein Ordner."
 
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
 #, php-format
@@ -1094,7 +1094,7 @@ msgstr "SQLite braucht die PHP-Erweiterung pdo_sqlite, die nicht installiert ist
 #: ./Idno/Install/DatabaseChoice.php:274
 #, php-format
 msgid "%s is a directory, not a database file."
-msgstr "%s ist ein Verzeichnis, keine Datenbankdatei."
+msgstr "%s ist ein Ordner, keine Datenbankdatei."
 
 #: ./Idno/Install/DatabaseChoice.php:277
 #: ./Idno/Install/DatabaseChoice.php:287
@@ -1110,7 +1110,7 @@ msgstr "Der Webserver kann %s nicht lesen und nicht beschreiben: Prüfe die Bere
 #: ./Idno/Install/DatabaseChoice.php:284
 #, php-format
 msgid "The directory %s for the database file could not be created: check permissions and try again."
-msgstr "Das Verzeichnis %s für die Datenbankdatei konnte nicht erstellt werden: Prüfe die Berechtigungen und versuche es noch einmal."
+msgstr "Der Ordner %s für die Datenbankdatei konnte nicht erstellt werden: Prüfe die Berechtigungen und versuche es noch einmal."
 
 #: ./Idno/Install/DatabaseChoice.php:290
 #, php-format
@@ -1612,7 +1612,7 @@ msgstr "Beim Speichern deiner Datei ist etwas schiefgelaufen."
 
 #: ./Idno/Legacy/FlysystemFileSystem.php:158
 msgid "Check that your upload directory is writeable by the web server and try again."
-msgstr "Prüfe, ob der Webserver in dein Upload-Verzeichnis schreiben darf, und versuche es noch einmal."
+msgstr "Prüfe, ob der Webserver in deinen Upload-Ordner schreiben darf, und versuche es noch einmal."
 
 #: ./Idno/Legacy/LegacyAnnotations.php:57
 #, php-format
@@ -1776,7 +1776,7 @@ msgstr "RSS-Feed herunterladen"
 #: ./templates/classic/account/export.tpl.php:49
 #: ./templates/default/account/export.html.twig:31
 msgid "Export as WordPress (WXR)"
-msgstr "Als WordPress exportieren (WXR)"
+msgstr "Für WordPress exportieren (WXR)"
 
 #: ./templates/classic/account/export.tpl.php:52
 #: ./templates/default/account/export.html.twig:33
@@ -2072,7 +2072,7 @@ msgstr "Manche Plattformen gehen womöglich davon aus, dass deine Inhalte öffen
 #: ./templates/default/admin/export.html.twig:14
 #: ./templates/default/admin/export.html.twig:34
 msgid "As an administrator, including private posts includes every member's private posts and drafts too. Private posts and drafts are marked as such in the file."
-msgstr "Mit Administrationsrechten umfasst der Export privater Beiträge auch die privaten Beiträge und Entwürfe aller Mitglieder. Private Beiträge und Entwürfe sind in der Datei entsprechend gekennzeichnet."
+msgstr "Da du Administrationsrechte hast, enthält der Export mit privaten Beiträgen auch die privaten Beiträge und Entwürfe aller Mitglieder. Private Beiträge und Entwürfe sind in der Datei entsprechend gekennzeichnet."
 
 #: ./templates/classic/admin/export.tpl.php:39
 #: ./templates/default/admin/export.html.twig:17
@@ -2137,7 +2137,7 @@ msgstr "Erstellt"
 #: ./templates/classic/admin/export.tpl.php:110
 #: ./templates/default/admin/export.html.twig:67
 msgid "You can also make a new copy of your data archive. It replaces this one."
-msgstr "Du kannst auch eine neue Kopie deines Datenarchivs erstellen. Sie ersetzt dieses."
+msgstr "Du kannst auch eine neue Kopie deines Datenarchivs erstellen. Sie ersetzt das bisherige Archiv."
 
 #: ./templates/classic/admin/export.tpl.php:115
 #: ./templates/default/admin/export.html.twig:72
@@ -2290,7 +2290,7 @@ msgstr "Permalinks einschließen"
 
 #: ./templates/classic/admin/home.tpl.php:259
 msgid "Always add a link back to your site when you syndicate to external networks."
-msgstr "Füge immer einen Link zurück zu deiner Website hinzu, wenn du auf externe Netzwerke überträgst."
+msgstr "Füge immer einen Link zu deiner Website hinzu, wenn du Beiträge auf externe Netzwerke überträgst."
 
 #: ./templates/classic/admin/import.tpl.php:9
 msgid "Import content"
@@ -2618,7 +2618,7 @@ msgstr "Bearbeiten"
 #: ./templates/classic/content/edit.tpl.php:9
 #: ./templates/default/content/edit.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
-msgstr "Möchtest du diesen Eintrag wirklich endgültig löschen?"
+msgstr "Möchtest du diesen Beitrag wirklich endgültig löschen?"
 
 #: ./templates/classic/content/end.tpl.php:26
 msgid "published this"
@@ -2761,7 +2761,7 @@ msgstr "Externes Mitglied"
 #: ./templates/email-text/account/invite.txt.twig:24
 #: ./templates/email/account/invite.html.twig:32
 msgid "Administrator"
-msgstr "Administration"
+msgstr "Admin"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:65
 msgid "Remove rights"
@@ -2778,7 +2778,7 @@ msgstr "Administrationsrechte erteilen"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
-msgstr "Sperre aufheben"
+msgstr "Entsperren"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
@@ -3124,7 +3124,7 @@ msgstr "(v%s erforderlich)"
 
 #: ./templates/default/admin/diagnostics.html.twig:9
 msgid "This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install."
-msgstr "Diese Seite zeigt Informationen, mit denen du oder andere Probleme mit deiner Idno-Installation eingrenzen können."
+msgstr "Diese Seite zeigt Informationen, mit denen du oder andere Personen Probleme mit deiner Idno-Installation eingrenzen können."
 
 #: ./templates/default/admin/diagnostics.html.twig:23
 msgid "Basic checks on installation discovered no problems."
@@ -3149,7 +3149,7 @@ msgstr "Erforderliche PHP-Erweiterungen"
 
 #: ./templates/default/admin/diagnostics.html.twig:35
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
-msgstr "Sie erweitern PHP und werden für Funktionen wie die Datenbankspeicherung, Webmentions usw. gebraucht. Klicke auf den Namen einer Erweiterung, um mehr darüber zu erfahren, auch zur Installation."
+msgstr "Diese Erweiterungen ergänzen PHP und werden für Funktionen wie die Datenbankspeicherung, Webmentions usw. gebraucht. Klicke auf den Namen einer Erweiterung, um mehr darüber zu erfahren, auch zur Installation."
 
 #: ./templates/default/admin/diagnostics.html.twig:36
 msgid "missing"
@@ -3171,7 +3171,7 @@ msgstr "Deine Website sendet E-Mails, um Leute einzuladen, Passwörter zurückzu
 #: ./templates/default/admin/email.html.twig:28
 #, php-format
 msgid "Mail is sent through %s, from %s."
-msgstr "E-Mails werden über %s gesendet, von %s."
+msgstr "E-Mails werden über %s von %s gesendet."
 
 #: ./templates/default/admin/email.html.twig:32
 msgid "No mail service is set up yet."
@@ -3343,7 +3343,7 @@ msgstr "Das Passwort dieses SMTP-Logins"
 
 #: ./templates/default/admin/email/services.html.twig:13
 msgid "Domains in Mailgun's EU region use the EU host shown with the credentials. A sandbox domain sends only to recipients you have authorised."
-msgstr "Domains in der EU-Region von Mailgun verwenden den EU-Host, der bei den Zugangsdaten steht. Eine Sandbox-Domain sendet nur an Empfänger, die du autorisiert hast."
+msgstr "Domains in der EU-Region von Mailgun verwenden den EU-Host, der bei den Zugangsdaten steht. Eine Sandbox-Domain sendet nur an Adressen, die du autorisiert hast."
 
 #: ./templates/default/admin/email/services.html.twig:14
 msgid "The SMTP user name made under \"SMTP settings\" in the SES console"
@@ -3559,7 +3559,7 @@ msgstr "Diese gehörten zu Konten, die gelöscht wurden. Niemand kann sie regist
 
 #: ./templates/default/admin/users.html.twig:20
 msgid "deleted"
-msgstr "gelöscht"
+msgstr "gelöscht am"
 
 #: ./templates/default/admin/users.html.twig:21
 msgid "Release"
@@ -3567,7 +3567,7 @@ msgstr "Freigeben"
 
 #: ./templates/default/admin/users.html.twig:21
 msgid "Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address."
-msgstr "Bist du sicher? Jeder kann diesen Benutzernamen registrieren. Andere Websites, die das frühere Mitglied kannten, sehen dieselbe Adresse."
+msgstr "Bist du sicher? Danach kann jede Person diesen Benutzernamen registrieren. Andere Websites, die das frühere Mitglied kannten, sehen dieselbe Adresse."
 
 #: ./templates/default/admin/users.html.twig:24
 msgid "No usernames are kept back."
@@ -3604,22 +3604,22 @@ msgstr "E-Mail nicht gesendet"
 #: ./templates/default/admin/users/invitations.html.twig:25
 #, php-format
 msgid "email sent %s"
-msgstr "E-Mail gesendet %s"
+msgstr "E-Mail gesendet am %s"
 
 #: ./templates/default/admin/users/invitations.html.twig:27
 #, php-format
 msgid "made %s"
-msgstr "erstellt %s"
+msgstr "erstellt am %s"
 
 #: ./templates/default/admin/users/invitations.html.twig:31
 #, php-format
 msgid "expired %s"
-msgstr "abgelaufen %s"
+msgstr "abgelaufen am %s"
 
 #: ./templates/default/admin/users/invitations.html.twig:33
 #, php-format
 msgid "expires %s"
-msgstr "läuft ab %s"
+msgstr "läuft am %s ab"
 
 #: ./templates/default/admin/users/invitations.html.twig:38
 msgid "Send again"
@@ -3684,11 +3684,11 @@ msgstr "Einladen als"
 
 #: ./templates/default/admin/users/invite.html.twig:24
 msgid "Members: they can post, comment and read the site"
-msgstr "Mitglieder: Diese können Beiträge schreiben, kommentieren und die Website lesen"
+msgstr "Mitglieder: können Beiträge schreiben, kommentieren und die Website lesen"
 
 #: ./templates/default/admin/users/invite.html.twig:28
 msgid "Administrators: they can also change settings, manage members and invite others"
-msgstr "Administration: Diese Personen können außerdem Einstellungen ändern, Mitglieder verwalten und andere einladen"
+msgstr "Admins: können außerdem Einstellungen ändern, Mitglieder verwalten und andere einladen"
 
 #: ./templates/default/admin/users/invite.html.twig:32
 msgid "I understand that administrators have full control of this site (needed to invite administrators)"
@@ -3701,7 +3701,7 @@ msgstr "Einladungen senden"
 #: ./templates/default/admin/welcome.html.twig:2
 #, php-format
 msgid "You are signed in as %s, the administrator of this site."
-msgstr "Du bist als %s angemeldet, der Administration dieser Website."
+msgstr "Du bist als %s angemeldet und verwaltest diese Website."
 
 #: ./templates/default/admin/welcome.html.twig:3
 msgid "What to do next"

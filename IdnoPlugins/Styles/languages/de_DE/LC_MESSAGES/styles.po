@@ -52,7 +52,7 @@ msgstr "Stylesheet hochladen"
 #: ./templates/classic/styles/admin.tpl.php:36
 #: ./templates/default/styles/admin.html.twig:25
 msgid "You can also"
-msgstr "Du kannst"
+msgstr "Du kannst auch"
 
 #: ./templates/classic/styles/admin.tpl.php:36
 #: ./templates/default/styles/admin.html.twig:26

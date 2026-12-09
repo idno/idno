@@ -156,7 +156,7 @@ msgstr "Veröffentlichen"
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
 msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
-msgstr "Seiten sind eine gute Möglichkeit, Inhalte zu deiner Website hinzuzufügen, die getrennt vom Strom deiner normalen Beiträge und Meldungen bleiben sollen. Typische Beispiele für Seiten sind eine Über-uns-Seite, eine Kontaktseite oder ein Lebenslauf."
+msgstr "Seiten sind eine gute Möglichkeit, Inhalte zu deiner Website hinzuzufügen, die getrennt von deinen normalen Beiträgen und Statusmeldungen bleiben sollen. Typische Beispiele für Seiten sind eine Über-uns-Seite, eine Kontaktseite oder ein Lebenslauf."
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
 #: ./templates/default/staticpages/admin.html.twig:6
@@ -249,7 +249,7 @@ msgstr "Nein"
 
 #: ./templates/default/staticpages/admin.html.twig:10
 msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
-msgstr "Seiten sind eine gute Möglichkeit, Inhalte zu deiner Website hinzuzufügen, die getrennt vom Strom deiner normalen Beiträge und Meldungen bleiben sollen. Typische Beispiele für Seiten sind eine Über-uns-Seite, eine Kontaktseite oder ein Lebenslauf."
+msgstr "Seiten sind eine gute Möglichkeit, Inhalte zu deiner Website hinzuzufügen, die getrennt von deinen normalen Beiträgen und Statusmeldungen bleiben sollen. Typische Beispiele für Seiten sind eine Über-uns-Seite, eine Kontaktseite oder ein Lebenslauf."
 
 #: ./templates/default/staticpages/admin.html.twig:16
 msgid "All Pages"

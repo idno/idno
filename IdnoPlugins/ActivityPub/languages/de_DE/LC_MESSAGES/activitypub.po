@@ -35,7 +35,7 @@ msgstr "Zum Aktivieren findest du die <a href=\"https://github.com/idno/idno#set
 #: ./templates/classic/activitypub/admin.tpl.php:18
 #: ./templates/default/activitypub/admin.html.twig:3
 msgid "ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse."
-msgstr "Über die ActivityPub-Föderation können Mitglieder dieser Website von Mastodon und anderen kompatiblen Plattformen aus verfolgt werden. Wenn Mitglieder Inhalte veröffentlichen, werden sie automatisch an die Personen zugestellt, die ihnen im Fediverse folgen."
+msgstr "Über die ActivityPub-Föderation können Leute auf Mastodon und anderen kompatiblen Plattformen den Mitgliedern dieser Website folgen. Wenn Mitglieder Inhalte veröffentlichen, werden sie automatisch an die Personen zugestellt, die ihnen im Fediverse folgen."
 
 #: ./templates/classic/activitypub/admin.tpl.php:22
 #: ./templates/default/activitypub/admin.html.twig:25
@@ -122,7 +122,7 @@ msgstr "Diese Website ist privat, daher ist die Föderation ausgeschaltet"
 
 #: ./templates/default/activitypub/admin.html.twig:10
 msgid "Nothing posted here is sent to other servers, members cannot be found or followed from them, and no new follower is accepted. Followers from before the site was made private are kept, and are sent new posts again if the site is made public."
-msgstr "Nichts, was hier veröffentlicht wird, wird an andere Server gesendet, Mitglieder können von dort nicht gefunden oder verfolgt werden, und neue Follower werden nicht angenommen. Follower aus der Zeit vor der Privatstellung der Website bleiben erhalten und erhalten neue Beiträge wieder, wenn die Website öffentlich gemacht wird."
+msgstr "Nichts, was hier veröffentlicht wird, wird an andere Server gesendet, von dort aus kann niemand Mitglieder finden oder ihnen folgen, und neue Follower werden nicht angenommen. Wer schon vor der Umstellung auf privat gefolgt ist, bleibt Follower und bekommt wieder neue Beiträge, sobald die Website öffentlich ist."
 
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"

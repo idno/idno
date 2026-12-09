@@ -92,7 +92,7 @@ msgstr "Client-ID"
 #: ./templates/classic/account/indiepub.tpl.php:32
 #: ./templates/default/account/indiepub.html.twig:17
 msgid "Authorized"
-msgstr "Autorisiert"
+msgstr "Autorisiert am"
 
 #: ./templates/classic/account/indiepub.tpl.php:33
 #: ./templates/default/account/indiepub.html.twig:19

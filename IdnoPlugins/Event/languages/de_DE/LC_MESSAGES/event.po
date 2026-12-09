@@ -97,12 +97,12 @@ msgstr "Name der Veranstaltung"
 #: ./templates/classic/entity/Event/edit.tpl.php:25
 #: ./templates/default/entity/Event/edit.html.twig:16
 msgid "Give it a name"
-msgstr "Gib ihr einen Namen"
+msgstr "Gib einen Namen ein"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:38
 #: ./templates/default/entity/Event/edit.html.twig:30
 msgid "Where will it take place?"
-msgstr "Wo findet sie statt?"
+msgstr "Wo findet die Veranstaltung statt?"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:45
 #: ./templates/default/entity/Event/edit.html.twig:38

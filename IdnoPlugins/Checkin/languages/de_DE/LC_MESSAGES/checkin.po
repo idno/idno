@@ -15,11 +15,11 @@ msgstr ""
 #: ./Checkin.php:39
 #, php-format
 msgid "Checked into %s"
-msgstr "Eingecheckt bei %s"
+msgstr "Eingecheckt: %s"
 
 #: ./Checkin.php:40
 msgid "somewhere near..."
-msgstr "irgendwo in der Nähe von..."
+msgstr "irgendwo in der Nähe"
 
 #: ./Checkin.php:282
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
