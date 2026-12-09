@@ -10,6 +10,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Webmention\ReceivedWebmention;
 use Idno\Http\Webmention\ReceivesWebmentions;
 use Idno\Queue\EventTrigger;
+use Idno\Templating\TemplateTranslation;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -32,6 +33,7 @@ final class HomePages implements ReceivesWebmentions
      *                                          kernel that did not boot it does not have
      * @param \Closure(): EventTrigger $events the site's events, fetched when the home page asks for a replacement (the same reason)
      * @param ContainerInterface $receivers the services that take the webmentions of a page, by the page's name: the profile's takes a single-user site's
+     * @param TemplateTranslation $translation the site's own translation, which draws the "being set up" page in the language of the request
      */
     public function __construct(
         private readonly HomeStream $stream,
@@ -42,6 +44,7 @@ final class HomePages implements ReceivesWebmentions
         private readonly \Closure $events,
         #[AutowireLocator('idno.webmention_receiver')]
         private readonly ContainerInterface $receivers,
+        private readonly TemplateTranslation $translation,
     )
     {
     }
@@ -127,13 +130,13 @@ final class HomePages implements ReceivesWebmentions
      * Security Policy with a nonce of its own, and `Cache-Control: no-store` asked as the page's caching, so the session's other caching
      * lines stay), whatever the template type, as the legacy home page answered it.
      */
-    private static function beingSetUp(PageContext $page): Response
+    private function beingSetUp(PageContext $page): Response
     {
         $page->setStatus(Response::HTTP_SERVICE_UNAVAILABLE);
         $page->setCaching(['Cache-Control' => 'no-store']);
         $nonce = base64_encode(random_bytes(18));
 
-        return new Response(InstallPage::pending($nonce), Response::HTTP_SERVICE_UNAVAILABLE, [
+        return new Response(InstallPage::pending($this->translation, $nonce), Response::HTTP_SERVICE_UNAVAILABLE, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Content-Security-Policy' => InstallPage::contentSecurityPolicy($nonce),
             'Retry-After' => '300',
@@ -148,7 +151,7 @@ final class HomePages implements ReceivesWebmentions
         // A site with no account yet has no home page: its administrator is made by the installation's last step (or
         // `php bin/console idno:admin:create`), never by whoever arrives first, and every visitor is told the site is being set up
         if (!$this->stream->siteHasUsers()) {
-            return self::beingSetUp($page);
+            return $this->beingSetUp($page);
         }
 
         // The home page of a single-user site is its owner's

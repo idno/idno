@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Config\BootConfig;
 use Idno\Exceptions\ConfigurationException;
+use Idno\Translation\Message;
+use Idno\Translation\StandaloneTranslator;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -25,6 +28,10 @@ use Symfony\Component\HttpFoundation\Response;
  * SQLite database is always data/idno.sqlite under the project, uploads always Uploads/); a value
  * that is not a string counts as empty; a form is accepted only with the token of the cookie this
  * installer gave the browser.
+ *
+ * Its pages are drawn in the visitor's language: the boot configuration's `language`, else the browser's
+ * `Accept-Language` (`StandaloneTranslator`, which reads the core catalogue from the project's `languages`
+ * folder and nothing else). The request's value only ever picks among the catalogues that are there.
  */
 final class WebInstaller
 {
@@ -35,15 +42,20 @@ final class WebInstaller
      * an uninstalled site is open to anyone, who must not learn from it whether a host on the server's
      * network answers, whether a user exists or whether a database is there. The reason is logged.
      */
-    public const CONNECTION_FAILED = 'Idno could not connect to that database with these settings. Check the database\'s name, the user, the password and the server name, and try again. If they are right, the reason is in the web server\'s error log.';
+    public static function connectionFailed(): Message
+    {
+        return Message::of('Idno could not connect to that database with these settings. Check the database\'s name, the user, the password and the server name, and try again. If they are right, the reason is in the web server\'s error log.');
+    }
 
     /**
      * @param string $cacheDir The kernel's cache directory (to say when it is a temporary one)
+     * @param ?BootConfig $config The boot configuration, for the language it names (none: the browser's)
      */
     public function __construct(
         private readonly InstallPaths $paths,
         private readonly string $cacheDir = '',
         private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly ?BootConfig $config = null,
     )
     {
     }
@@ -57,6 +69,7 @@ final class WebInstaller
             $cookie = bin2hex(random_bytes(32));
         }
         $token = self::fieldFor($cookie);
+        $t = StandaloneTranslator::forBootConfig($request, $this->paths->root(), $this->config);
         $checks = $this->checks($request);
         $form = new InstallForm($request->request->all());
         $databaseValues = $form->databaseValues();
@@ -67,32 +80,32 @@ final class WebInstaller
         $response = null;
         $html = null;
         if ($request->getRealMethod() !== 'POST') {
-            $html = InstallPage::checks($checks, $token, $nonce);
+            $html = InstallPage::checks($t, $checks, $token, $nonce);
         } elseif (!$known || !hash_equals($token, $form->text('token'))) {
-            $html = InstallPage::checks($checks, $token, $nonce, '', 'That form was opened too long ago, or in another browser. Please start again from here.');
+            $html = InstallPage::checks($t, $checks, $token, $nonce, '', Message::of('That form was opened too long ago, or in another browser. Please start again from here.'));
         } else {
             $rewrite = in_array($form->text('rewrite'), ['ok', 'fail'], true) ? $form->text('rewrite') : '';
             $uploads = in_array($form->text('uploads'), ['refused', 'served'], true) ? $form->text('uploads') : '';
             $step = $form->text('step');
             if (ServerChecks::blocking($checks) || ($step === 'check' && ($rewrite === 'fail' || $uploads === 'served')) || !in_array($step, ['check', 'site', 'database'], true)) {
-                $html = InstallPage::checks($checks, $token, $nonce, $rewrite, '', $uploads);
+                $html = InstallPage::checks($t, $checks, $token, $nonce, $rewrite, null, $uploads);
             } elseif ($step === 'check') {
-                $html = InstallPage::site(['title' => '', 'domain' => SiteAddress::fromHostHeader((string) $request->headers->get('Host', ''))], [], $token, $nonce);
+                $html = InstallPage::site($t, ['title' => '', 'domain' => SiteAddress::fromHostHeader((string) $request->headers->get('Host', ''))], [], $token, $nonce);
             } elseif ($step === 'site' || $form->text('back') !== '') {
                 $errors = $form->text('back') !== '' ? [] : $form->siteProblems();
                 $html = $errors === [] && $form->text('back') === ''
-                    ? InstallPage::database($databaseValues, [], $this->available($checks), false, $token, $nonce)
-                    : InstallPage::site($form->siteValues(), $errors, $token, $nonce);
+                    ? InstallPage::database($t, $databaseValues, [], $this->available($checks), false, $token, $nonce)
+                    : InstallPage::site($t, $form->siteValues(), $errors, $token, $nonce);
             } else {
                 $result = $this->save($form, $checks, $request, $cookie);
                 if ($result instanceof Response) {
                     $response = $result;
                 } else {
                     // A message names a file under the project by its path from there, never the server's own path.
-                    $result = array_map(fn (string $message): string => str_replace($this->paths->root() . '/', '', $message), $result);
+                    $result = array_map(fn (Message $message): Message => $message->withValues(fn (string $value): string => str_replace($this->paths->root() . '/', '', $value)), $result);
                     $html = isset($result['title']) || isset($result['domain'])
-                        ? InstallPage::site($form->siteValues(), $result, $token, $nonce)
-                        : InstallPage::database($databaseValues, array_diff_key($result, ['existing' => '']) + (isset($result['existing']) ? ['use_existing' => $result['existing']] : []), $this->available($checks), isset($result['existing']), $token, $nonce, isset($result['existing']) || isset($result['earlier']));
+                        ? InstallPage::site($t, $form->siteValues(), $result, $token, $nonce)
+                        : InstallPage::database($t, $databaseValues, array_diff_key($result, ['existing' => '']) + (isset($result['existing']) ? ['use_existing' => $result['existing']] : []), $this->available($checks), isset($result['existing']), $token, $nonce, isset($result['existing']) || isset($result['earlier']));
                 }
             }
         }
@@ -166,7 +179,7 @@ final class WebInstaller
      * The last step: every check again, then the database, the configuration and the setup token.
      *
      * @param list<CheckResult> $checks
-     * @return Response|array<string, string> The redirect to the site, or what is wrong by field
+     * @return Response|array<string, Message> The redirect to the site, or what is wrong by field
      *                                        (`existing`: the database holds a site and the form
      *                                        must confirm using it)
      */
@@ -183,11 +196,11 @@ final class WebInstaller
         try {
             $type = DatabaseChoice::type($form->text('database'));
         } catch (ConfigurationException $e) {
-            return ['database' => $e->getMessage()];
+            return ['database' => InstallProblem::of($e)];
         }
         $available = $this->available($checks);
         if (!$available[$type]) {
-            return ['database' => 'That choice is not available on this server. Choose the other one.'];
+            return ['database' => Message::of('That choice is not available on this server. Choose the other one.')];
         }
         $url = SiteAddress::url($form->text('domain'));
         $upload = $this->paths->uploadDir() . '/';
@@ -197,10 +210,10 @@ final class WebInstaller
         if ($type === 'mysql') {
             $missing = [];
             if ($input['name'] === '') {
-                $missing['mysql_name'] = 'Enter the name of the database.';
+                $missing['mysql_name'] = Message::of('Enter the name of the database.');
             }
             if ($input['host'] === '') {
-                $missing['mysql_host'] = 'Enter the database server. It is almost always localhost.';
+                $missing['mysql_host'] = Message::of('Enter the database server. It is almost always localhost.');
             }
             if ($missing !== []) {
                 return $missing;
@@ -214,7 +227,7 @@ final class WebInstaller
         $code = new InstallCode($this->paths);
         $proven = $code->matches($form->raw('install_code'));
         if ($signs !== [] && !$proven) {
-            return $this->askForCode($code, $form, $request, 'Idno found what an earlier Idno site left on this server (' . EarlierSite::describe($signs) . '), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server\'s files.', in_array(EarlierSite::DATABASE, $signs, true));
+            return $this->askForCode($code, $form, $request, Message::of('Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server\'s files.', Message::joined(', ', ...EarlierSite::phrases($signs))), in_array(EarlierSite::DATABASE, $signs, true));
         }
 
         $config = new ConfigFile($this->paths);
@@ -237,11 +250,11 @@ final class WebInstaller
             if ($finding->kind === DatabaseFinding::REFUSED) {
                 $cleanUp();
 
-                return ['database' => $finding->message];
+                return ['database' => $finding->message ?? Message::of('Idno cannot use this database.')];
             }
             if ($finding->holdsASite() && !($form->text('use_existing') === '1' && $proven)) {
                 // Taking over a site's data, and giving it an address, needs the same proof.
-                return $this->askForCode($code, $form, $request, 'That database already holds an Idno site. To use it, show that you can reach this server\'s files.', true);
+                return $this->askForCode($code, $form, $request, Message::of('That database already holds an Idno site. To use it, show that you can reach this server\'s files.'), true);
             }
             $text = $config->build($params + ['uploadpath' => $upload, 'url' => $url]);
             if (!$config->writeOnce($text)) {
@@ -256,16 +269,16 @@ final class WebInstaller
             // Only connecting to a MySQL server throws this, and that creates no file: nothing to clean up.
             $this->logger->warning('The installer could not connect to the chosen database: ' . $e->getMessage() . ($e->getPrevious() !== null ? ' (' . $e->getPrevious()::class . ' ' . $e->getPrevious()->getCode() . ')' : ''));
 
-            return ['database' => self::CONNECTION_FAILED];
+            return ['database' => self::connectionFailed()];
         } catch (ConfigurationException $e) {
             $cleanUp();
 
-            return [self::fieldOf($e->getMessage(), $type) => $e->getMessage()];
+            return [self::fieldOf($e->getMessage(), $type) => InstallProblem::of($e)];
         } catch (\Throwable $e) {
             $cleanUp();
             $this->logger->warning('The installer could not read the chosen database: ' . $e::class . ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $e->getMessage()), 0, 500));
 
-            return ['database' => 'Idno could not read that database. Check its settings and try again.'];
+            return ['database' => Message::of('Idno could not read that database. Check its settings and try again.')];
         }
 
         // The upload folder refuses everything itself on Apache, beside the rules of every shipped configuration.
@@ -292,17 +305,20 @@ final class WebInstaller
      * written (or kept, while it is valid); nothing else is. `existing` asks for the box that adopts the database's site as well,
      * `earlier` for the code alone.
      *
-     * @return array<string, string>
+     * @return array<string, Message>
      */
-    private function askForCode(InstallCode $code, InstallForm $form, Request $request, string $why, bool $adopts): array
+    private function askForCode(InstallCode $code, InstallForm $form, Request $request, Message $why, bool $adopts): array
     {
         $key = $adopts ? 'existing' : 'earlier';
         if (!$code->ensure()) {
-            return [$key => $why . ' Idno cannot write that code: the folder configuration cannot be written to. Restore the site\'s configuration file, or install from the command line: php bin/console idno:install'];
+            return [$key => Message::of('%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site\'s configuration file, or install from the command line: php bin/console idno:install', $why)];
         }
-        $problems = [$key => $why . ' Idno has written a code to the file ' . InstallCode::relativePath() . ' in Idno\'s folder. Read it on the server (for example, from Idno\'s folder: sudo cat ' . InstallCode::relativePath() . '), type it below and check the site\'s address' . ($adopts ? '; to keep the site that is in the database, also tick the box' : '') . '. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler.'];
+        $file = InstallCode::relativePath();
+        $problems = [$key => $adopts
+            ? Message::of('%s Idno has written a code to the file %s in Idno\'s folder. Read it on the server (for example, from Idno\'s folder: sudo cat %s), type it below and check the site\'s address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler.', $why, $file, $file)
+            : Message::of('%s Idno has written a code to the file %s in Idno\'s folder. Read it on the server (for example, from Idno\'s folder: sudo cat %s), type it below and check the site\'s address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler.', $why, $file, $file)];
         if ($form->text('install_code') !== '' || is_array($request->request->all()['install_code'] ?? null)) {
-            $problems['install_code'] = 'That is not the code in ' . InstallCode::relativePath() . ', or it has expired (then a new one has been written there). Read the file again.';
+            $problems['install_code'] = Message::of('That is not the code in %s, or it has expired (then a new one has been written there). Read the file again.', $file);
         }
 
         return $problems;

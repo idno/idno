@@ -81,6 +81,8 @@ Without the mark the method works, but its strings reach no catalogue and can ne
 
 What `build-lang` reads is limited: it looks for calls only in the file that declares the marked parameter, and it matches them by the method's name (whatever object the call is on). A text that is passed in a variable, or in a call from another file or a subclass, is not extracted, so give the helper literals, and keep the helper and its calls in the same file.
 
+A sentence that is built where the reader's language is not known (a check, a form error, an exception that a page may show) is a `Message`: `Message::of('The folder %s can be written to', $name)`. `build-lang` reads its first argument, a string literal, as it reads a `translate()` call. Whoever shows the sentence chooses the language: `$message->translated($translation)` for a page, `$message->english()` for a terminal or a log.
+
 ### Counted strings
 
 When a string shows a number of things, give Idno both the singular and the plural, so every language can use its own rule:

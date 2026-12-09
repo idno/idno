@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Config\BootConfig;
 use Idno\Kernel;
+use Idno\Translation\StandaloneTranslator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -38,6 +40,7 @@ final class InstallGateListener
         private readonly KernelInterface $kernel,
         private readonly InstallPaths $paths,
         private readonly WebInstaller $installer,
+        private readonly BootConfig $config,
     )
     {
     }
@@ -55,7 +58,7 @@ final class InstallGateListener
         if ($this->paths->existingConfigFiles() !== []) {
             $nonce = base64_encode(random_bytes(18));
             $response = $wantsPage
-                ? new Response($method === 'HEAD' ? '' : InstallPage::unreadableConfiguration($nonce), Response::HTTP_SERVICE_UNAVAILABLE, ['Content-Type' => 'text/html; charset=UTF-8', 'Content-Security-Policy' => InstallPage::contentSecurityPolicy($nonce)])
+                ? new Response($method === 'HEAD' ? '' : InstallPage::unreadableConfiguration(StandaloneTranslator::forBootConfig($request, $this->paths->root(), $this->config), $nonce), Response::HTTP_SERVICE_UNAVAILABLE, ['Content-Type' => 'text/html; charset=UTF-8', 'Content-Security-Policy' => InstallPage::contentSecurityPolicy($nonce)])
                 : new Response("Idno cannot read its configuration file.\n", Response::HTTP_SERVICE_UNAVAILABLE, ['Content-Type' => 'text/plain; charset=UTF-8']);
         } elseif (in_array($request->getPathInfo(), ['/', '/index.php'], true) && in_array($method, ['GET', 'HEAD', 'POST'], true) && $method === $request->getMethod()) {
             $event->setResponse($this->installer->handle($request));

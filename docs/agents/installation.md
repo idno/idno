@@ -63,7 +63,7 @@ There are three ways in, with one result (a configuration file, the tables, ONE 
      `ConnectionFactory::forConfig()` for a candidate database. A failure is a
      `DatabaseConnectionFailed` carrying one of `connectionProblem()`'s fixed sentences, never the driver's text: the
      command line shows that sentence, and the web installer, which anyone may reach, shows ONE sentence for every
-     failure to connect (`WebInstaller::CONNECTION_FAILED`: nothing on the page tells an unreachable host from a refused
+     failure to connect (`WebInstaller::connectionFailed()`: nothing on the page tells an unreachable host from a refused
      password or a missing database, so the installer is no probe of the server's network) and logs the reason on
      `upgrade` (`InstallerSchemaTest::testTheWebInstallerSaysTheSameWhateverTheConnectionFailureIs`; the time an
      unreachable host takes, up to `CONNECT_SECONDS`, still differs); SQLite: creates the directory and an empty file last and opens it with
@@ -148,7 +148,29 @@ There are three ways in, with one result (a configuration file, the tables, ONE 
 The pages (`InstallPage`, static) are self-contained documents built in PHP as `UpgradePage` is: inline
 style and script with a per-response nonce and a Content-Security-Policy, no image, font or external
 request, light and dark, a label for every field, the error beside its field and in a `role="alert"`
-summary, every value escaped, a password never printed; English only. Every response is `no-store`.
+summary, every value escaped, a password never printed. Every response is `no-store`.
+
+**The installer's language.** Every page is drawn in the visitor's language, and `<html lang>` says which. The installer runs while the legacy
+application is not booted, so the site's `Language` service does not exist: each public `InstallPage` method that draws a page takes a
+`Idno\Templating\TemplateTranslation` first, and the callers (`WebInstaller`, `SetupGateListener`, `InstallGateListener`) build an
+`Idno\Translation\StandaloneTranslator` for the request with `StandaloneTranslator::forBootConfig()`: the language the boot configuration names
+(`language` in `config.ini`, or `IDNO_LANGUAGE`), else the browser's `Accept-Language` (`LocaleChoice::forRequest(null, $boot, $header)`), else English.
+It reads the core catalogue (`languages/<locale>/LC_MESSAGES/idno.po`, under `InstallPaths::root()` for the web installer and the kernel's project
+directory for the setup step) from the file alone: no database, no site settings, no plugin and no logger. The request's value is untrusted and only
+chooses among the catalogues the project ships: it is used only when it is a locale identifier (`LocaleNegotiator`: the pattern, 35 characters, a
+header of over 1000 bytes ignored), `CatalogueLoader` checks the locale again before it builds a path, and the page's `lang` is the locale a catalogue
+serves (`StandaloneTranslator::locale()`, English when none does), never the header. The installer logs nothing of it. A translation that does not fit
+its values is the English text, and a translation is text: every sentence of a page is escaped (`InstallPage::text()` for the content of an element,
+`e()` for an attribute and for every value), never printed raw. `HomePages` draws the "being set up" page with the site's own translation.
+The language is not carried into the site: the installer writes no `language` setting, so a new site follows the browser until its administrator
+chooses one. The command-line installer and `idno:admin:create` stay English.
+
+What the installer's value classes (`ServerChecks`' `CheckResult`s, `AdministratorDetails`, `InstallForm`, `DatabaseChoice`, `ConfigFile`,
+`SetupToken`, `EarlierSite`) say to a visitor is an `Idno\Translation\Message`: `Message::of('English text with %s', $value)` (a literal, which
+`build-lang` extracts; a value may be a `Message` too), shown by the page with `translated($translation)` and by a terminal with `english()`.
+A failure that may be shown is an `InstallProblem` (a `ConfigurationException` whose message is the English sentence and whose `message()` is the
+`Message`); `Message::verbatim()` is for words that are no sentence of ours (the upgrade's own refusal texts, a library's message), which no
+catalogue holds. A count in a sentence is a `plural()`.
 
 The safety rules, kept from the old installers and pinned by `Tests/Unit/Install/`: the name of an
 SQLite database file must match `ConnectionParameters::SQLITE_FILE_NAME` (`DatabaseChoice::sqlitePath()`
@@ -166,7 +188,7 @@ changes a file's mode or the root `.htaccess`. Both write the upload folder's ow
 by that user: `idno:install` and the import command print `DatabaseChoice::sqliteOwnershipNotes()`.
 `ext-pdo_mysql` and `ext-pdo_sqlite` are Composer `suggest`s.
 
-Tests: `Tests/Unit/Install/` (`InstallPiecesTest`, `InstallerDatabaseTest`, `WebInstallerTest`: the
+Tests: `Tests/Unit/Install/` (`InstallPageTest`: the pages in a language of the test's own, `qaa`, from `fixtures/languages/`; `InstallPiecesTest`, `InstallerDatabaseTest`, `WebInstallerTest`: the
 installer driven with `Request` objects on a temporary root: each step, the last step's writes, a
 second submission, a missing token, MongoDB, arrays for strings, hostile values, nothing left behind,
 an existing database never removed and adopted only with the install code: wrong, expired, used, a double

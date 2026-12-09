@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Translation\Message;
+
 /**
  * What the person installing a site types to create its first administrator, and the rules those
  * values must meet before anything is looked up or saved.
@@ -37,28 +39,28 @@ final class AdministratorDetails
      * nothing is. The password is compared as typed, less the spaces around it (as the site's own
      * password code trims it).
      *
-     * @return array<string, string>
+     * @return array<string, Message>
      */
     public function problems(): array
     {
         $problems = [];
         if ($this->handle === '') {
-            $problems['handle'] = 'Choose a username.';
+            $problems['handle'] = Message::of('Choose a username.');
         } elseif (strlen($this->handle) > self::HANDLE_LENGTH) {
-            $problems['handle'] = 'A username can be at most ' . self::HANDLE_LENGTH . ' characters long.';
+            $problems['handle'] = Message::of('A username can be at most %d characters long.', self::HANDLE_LENGTH);
         } elseif (preg_match('/\A[a-zA-Z0-9_]+\z/', $this->handle) !== 1) {
-            $problems['handle'] = 'A username can only have letters, numbers and underscores.';
+            $problems['handle'] = Message::of('A username can only have letters, numbers and underscores.');
         }
         if ($this->email === '' || filter_var($this->email, FILTER_VALIDATE_EMAIL) === false) {
-            $problems['email'] = 'That does not look like an email address.';
+            $problems['email'] = Message::of('That does not look like an email address.');
         }
         $password = trim($this->password);
         if (strlen($password) < self::PASSWORD_LENGTH) {
-            $problems['password'] = 'The password must be at least ' . self::PASSWORD_LENGTH . ' characters long.';
+            $problems['password'] = Message::of('The password must be at least %d characters long.', self::PASSWORD_LENGTH);
         } elseif (strlen($password) > 4096) {
-            $problems['password'] = 'That password is too long.';
+            $problems['password'] = Message::of('That password is too long.');
         } elseif ($password !== trim($this->password2)) {
-            $problems['password2'] = 'The two passwords are not the same. Type the password again.';
+            $problems['password2'] = Message::of('The two passwords are not the same. Type the password again.');
         }
 
         return $problems;

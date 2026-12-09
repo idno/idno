@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Templating\TemplateTranslation;
+use Idno\Translation\LocaleTag;
+use Idno\Translation\Message;
+
 /**
  * The pages of the installation: each is one self-contained document (inline style and script
  * carrying the response's nonce, no image, no font and no request to anywhere else), readable at
  * 320 pixels, in light and dark, with a label for every field and its error beside it. Every value
- * that comes from a request, the server or a file is escaped here; a password is never printed.
+ * that comes from a request, the server or a file is escaped here, and so is every sentence of the
+ * page itself: a translation is text from a file, never markup. A password is never printed.
+ *
+ * Each page is drawn in the language of the translation it is given (the installer's is chosen from the
+ * request: `Idno\Translation\StandaloneTranslator`), and its `<html lang>` says which.
  */
 final class InstallPage
 {
@@ -19,35 +27,36 @@ final class InstallPage
      * @param string            $rewrite What the browser found when it asked for a page address: 'ok', 'fail' or '' (not checked)
      * @param string            $uploads What the browser found when it asked for a file in the upload folder: 'refused', 'served' or '' (not checked)
      */
-    public static function checks(array $checks, string $token, string $nonce, string $rewrite = '', string $notice = '', string $uploads = ''): string
+    public static function checks(TemplateTranslation $t, array $checks, string $token, string $nonce, string $rewrite = '', ?Message $notice = null, string $uploads = ''): string
     {
         $failed = ServerChecks::blocking($checks) || $rewrite === 'fail' || $uploads === 'served';
         $problems = count(array_filter($checks, static fn (CheckResult $c): bool => $c->state === CheckResult::FAIL)) + ($rewrite === 'fail' ? 1 : 0) + ($uploads === 'served' ? 1 : 0);
-        $body = self::steps(1) . '<h1>Checking your server</h1>';
-        if ($notice !== '') {
-            $body .= '<p class="notice" role="alert">' . self::e($notice) . '</p>';
+        $needsFixing = self::text($t->translate('Needs fixing'));
+        $body = self::steps($t, 1) . '<h1>' . self::text($t->translate('Checking your server')) . '</h1>';
+        if ($notice !== null) {
+            $body .= '<p class="notice" role="alert">' . self::e($notice->translated($t)) . '</p>';
         }
         $body .= $failed
-            ? '<p>Idno needs a few things from this server before it can be set up. ' . ($problems === 1 ? 'One needs' : self::e((string) $problems) . ' need') . ' fixing.</p>'
-            : '<p>This server can run Idno.</p>';
+            ? '<p>' . self::text($t->plural('Idno needs a few things from this server before it can be set up. One needs fixing.', 'Idno needs a few things from this server before it can be set up. %d need fixing.', $problems)) . '</p>'
+            : '<p>' . self::text($t->translate('This server can run Idno.')) . '</p>';
         $body .= '<ul class="checks">';
         foreach ($checks as $check) {
-            $body .= self::check($check);
+            $body .= self::check($t, $check);
         }
-        $body .= '<li id="check-rewrite"' . ($rewrite === 'fail' ? '' : ' hidden') . '><span class="name">Page addresses</span> <span class="state fail">Needs fixing</span>'
-            . '<div class="fix"><p>The web server is not passing page addresses to Idno, so only this page would work.</p>'
-            . '<p>On Apache this usually means .htaccess files are switched off: ask your host to allow them (the setting is called AllowOverride All), and check that the file .htaccess was uploaded with the rest of Idno (it is hidden in some file managers). On nginx or Caddy, use the sample configuration in the folder warmup/webserver-configs.</p></div></li>';
-        $body .= '<li id="check-uploads"' . ($uploads === 'served' ? '' : ' hidden') . '><span class="name">Uploaded files kept private</span> <span class="state fail">Needs fixing</span>'
-            . '<div class="fix"><p>The web server hands out the files in the folder Uploads to anyone who asks for them by their address, so a picture attached to a private post, or a site archive, could be read without signing in.</p>'
-            . '<p>On Apache, check that the files .htaccess and Uploads/.htaccess were uploaded with the rest of Idno and that .htaccess files are allowed (AllowOverride All). On nginx, add this inside the server block, before the other locations:</p>'
+        $body .= '<li id="check-rewrite"' . ($rewrite === 'fail' ? '' : ' hidden') . '><span class="name">' . self::text($t->translate('Page addresses')) . '</span> <span class="state fail">' . $needsFixing . '</span>'
+            . '<div class="fix"><p>' . self::text($t->translate('The web server is not passing page addresses to Idno, so only this page would work.')) . '</p>'
+            . '<p>' . self::text($t->translate('On Apache this usually means .htaccess files are switched off: ask your host to allow them (the setting is called AllowOverride All), and check that the file .htaccess was uploaded with the rest of Idno (it is hidden in some file managers). On nginx or Caddy, use the sample configuration in the folder warmup/webserver-configs.')) . '</p></div></li>';
+        $body .= '<li id="check-uploads"' . ($uploads === 'served' ? '' : ' hidden') . '><span class="name">' . self::text($t->translate('Uploaded files kept private')) . '</span> <span class="state fail">' . $needsFixing . '</span>'
+            . '<div class="fix"><p>' . self::text($t->translate('The web server hands out the files in the folder Uploads to anyone who asks for them by their address, so a picture attached to a private post, or a site archive, could be read without signing in.')) . '</p>'
+            . '<p>' . self::text($t->translate('On Apache, check that the files .htaccess and Uploads/.htaccess were uploaded with the rest of Idno and that .htaccess files are allowed (AllowOverride All). On nginx, add this inside the server block, before the other locations:')) . '</p>'
             . '<pre>' . self::e('location ^~ /Uploads/ { deny all; }') . '</pre>'
-            . '<p>On Caddy, use the sample configuration in docker/caddy/Caddyfile. Then check again.</p></div></li>';
+            . '<p>' . self::text($t->translate('On Caddy, use the sample configuration in docker/caddy/Caddyfile. Then check again.')) . '</p></div></li>';
         $body .= '</ul>';
         $body .= '<form method="post" action="./" id="check-form">' . self::hidden(['step' => 'check', 'token' => $token, 'rewrite' => $rewrite, 'uploads' => $uploads])
             . '<div class="actions">'
             . ($failed
-                ? '<a class="button" href="./">Check again</a>'
-                : '<button type="submit">Continue</button> <a href="./">Check again</a>')
+                ? '<a class="button" href="./">' . self::text($t->translate('Check again')) . '</a>'
+                : '<button type="submit">' . self::text($t->translate('Continue')) . '</button> <a href="./">' . self::text($t->translate('Check again')) . '</a>')
             . '</div></form>';
         $script = <<<'JS'
 (function () {
@@ -87,57 +96,57 @@ final class InstallPage
 JS;
         $script = strtr($script, ['%PROBE%' => UploadFolder::PROBE, '%MARKER%' => UploadFolder::PROBE_MARKER]);
 
-        return self::document('Checking your server', $body, $nonce, $script);
+        return self::document($t, $t->translate('Checking your server'), $body, $nonce, $script);
     }
 
     /**
      * @param array{title: string, domain: string} $values
-     * @param array<string, string>                $errors field => message
+     * @param array<string, Message>               $errors field => message
      */
-    public static function site(array $values, array $errors, string $token, string $nonce): string
+    public static function site(TemplateTranslation $t, array $values, array $errors, string $token, string $nonce): string
     {
-        $body = self::steps(2) . '<h1>Your site</h1>' . self::summary($errors)
+        $body = self::steps($t, 2) . '<h1>' . self::text($t->translate('Your site')) . '</h1>' . self::summary($t, $errors)
             . '<form method="post" action="./">' . self::hidden(['step' => 'site', 'token' => $token])
-            . self::field('title', 'Site name', 'Shown at the top of every page. You can change it later.', $values['title'], $errors, ['maxlength' => '100', 'autocomplete' => 'off'])
-            . self::field('domain', 'Domain', 'The domain people will use to reach this site, without https:// in front. Idno read it from this page\'s address: check that it is right.', $values['domain'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
-            . '<div class="actions"><button type="submit">Continue</button> <a href="./">Back</a></div></form>';
+            . self::field($t, 'title', $t->translate('Site name'), $t->translate('Shown at the top of every page. You can change it later.'), $values['title'], $errors, ['maxlength' => '100', 'autocomplete' => 'off'])
+            . self::field($t, 'domain', $t->translate('Domain'), $t->translate('The domain people will use to reach this site, without https:// in front. Idno read it from this page\'s address: check that it is right.'), $values['domain'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
+            . '<div class="actions"><button type="submit">' . self::text($t->translate('Continue')) . '</button> <a href="./">' . self::text($t->translate('Back')) . '</a></div></form>';
 
-        return self::document('Your site', $body, $nonce);
+        return self::document($t, $t->translate('Your site'), $body, $nonce);
     }
 
     /**
      * @param array{title: string, domain: string, database: string, mysql_name: string, mysql_user: string, mysql_host: string} $values
-     * @param array<string, string>                                                                                              $errors
+     * @param array<string, Message>                                                                                             $errors
      * @param array{sqlite: bool, mysql: bool}                                                                                   $available Which choices this server can offer
      * @param bool                                                                                                               $existing  Whether the chosen database already holds an Idno site (asks for the confirmation)
      * @param bool                                                                                                               $codeAsked Whether the code from the server is asked for (an earlier site's signs, or adopting one)
      */
-    public static function database(array $values, array $errors, array $available, bool $existing, string $token, string $nonce, bool $codeAsked = false): string
+    public static function database(TemplateTranslation $t, array $values, array $errors, array $available, bool $existing, string $token, string $nonce, bool $codeAsked = false): string
     {
         $sqlite = $values['database'] === 'sqlite';
-        $body = self::steps(3) . '<h1>Where should Idno keep your site?</h1>' . self::summary($errors)
+        $body = self::steps($t, 3) . '<h1>' . self::text($t->translate('Where should Idno keep your site?')) . '</h1>' . self::summary($t, $errors)
             . '<form method="post" action="./">' . self::hidden(['step' => 'database', 'token' => $token, 'title' => $values['title']] + ($codeAsked ? [] : ['domain' => $values['domain']]))
-            . '<fieldset><legend>Everything you post is kept in a database. Uploaded pictures and files are kept in the folder Uploads.</legend>';
+            . '<fieldset><legend>' . self::text($t->translate('Everything you post is kept in a database. Uploaded pictures and files are kept in the folder Uploads.')) . '</legend>';
         $body .= '<label class="choice"><input type="radio" name="database" value="sqlite"' . ($sqlite ? ' checked' : '') . ($available['sqlite'] ? '' : ' disabled') . '>'
-            . '<span><strong>A file on this server (SQLite)</strong><span>The simple choice: nothing else to set up. Right for a personal site or a small group.'
-            . ($available['sqlite'] ? '' : ' Not available here: the folder data cannot be written to, or PHP\'s SQLite extension is missing.') . '</span></span></label>';
+            . '<span><strong>' . self::text($t->translate('A file on this server (SQLite)')) . '</strong><span>' . self::text($t->translate('The simple choice: nothing else to set up. Right for a personal site or a small group.'))
+            . ($available['sqlite'] ? '' : ' ' . self::text($t->translate('Not available here: the folder data cannot be written to, or PHP\'s SQLite extension is missing.'))) . '</span></span></label>';
         $body .= '<label class="choice"><input type="radio" name="database" value="mysql"' . ($sqlite ? '' : ' checked') . ($available['mysql'] ? '' : ' disabled') . '>'
-            . '<span><strong>A MySQL or MariaDB database</strong><span>For a busy site, or if your host has already given you a database. You will need its name, user and password.'
-            . ($available['mysql'] ? '' : ' Not available here: PHP\'s MySQL extension (pdo_mysql) is missing.') . '</span></span></label></fieldset>';
+            . '<span><strong>' . self::text($t->translate('A MySQL or MariaDB database')) . '</strong><span>' . self::text($t->translate('For a busy site, or if your host has already given you a database. You will need its name, user and password.'))
+            . ($available['mysql'] ? '' : ' ' . self::text($t->translate('Not available here: PHP\'s MySQL extension (pdo_mysql) is missing.'))) . '</span></span></label></fieldset>';
         $body .= '<div id="mysql-fields" class="needs-mysql' . ($sqlite ? ' off' : '') . '">'
-            . '<p>Create the database first, in your hosting control panel (often called "MySQL databases"), with a user that has all privileges on it.</p>'
-            . self::field('mysql_name', 'Database name', '', $values['mysql_name'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
-            . self::field('mysql_user', 'Database user', '', $values['mysql_user'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
-            . self::field('mysql_pass', 'Database password', '', '', $errors, ['type' => 'password', 'autocomplete' => 'off'])
-            . self::field('mysql_host', 'Database server', 'Almost always localhost. Your hosting control panel says if it is something else.', $values['mysql_host'] === '' ? 'localhost' : $values['mysql_host'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
+            . '<p>' . self::text($t->translate('Create the database first, in your hosting control panel (often called "MySQL databases"), with a user that has all privileges on it.')) . '</p>'
+            . self::field($t, 'mysql_name', $t->translate('Database name'), '', $values['mysql_name'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
+            . self::field($t, 'mysql_user', $t->translate('Database user'), '', $values['mysql_user'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
+            . self::field($t, 'mysql_pass', $t->translate('Database password'), '', '', $errors, ['type' => 'password', 'autocomplete' => 'off'])
+            . self::field($t, 'mysql_host', $t->translate('Database server'), $t->translate('Almost always localhost. Your hosting control panel says if it is something else.'), $values['mysql_host'] === '' ? 'localhost' : $values['mysql_host'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false'])
             . '</div>';
         if ($codeAsked) {
             // Setting up a site where an earlier one was writes its address: it is shown here, beside the code from the server, for the person to confirm.
-            $body .= self::field('install_code', 'Code from the server', 'The code in the file ' . InstallCode::relativePath() . ' in Idno\'s folder. It is not shown anywhere else.', '', $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
-                . self::field('domain', 'The site\'s address', 'The domain people use to reach the site, without https:// in front. It is written to the configuration: check that it is right.', $values['domain'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
-                . ($existing ? '<label class="check"><input type="checkbox" name="use_existing" value="1"> Use the Idno site that is already in this database. Nothing in it is replaced; if it is from an older version of Idno it is upgraded, and its own accounts sign in as before.</label>' : '');
+            $body .= self::field($t, 'install_code', $t->translate('Code from the server'), $t->translate('The code in the file %s in Idno\'s folder. It is not shown anywhere else.', [InstallCode::relativePath()]), '', $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
+                . self::field($t, 'domain', $t->translate('The site\'s address'), $t->translate('The domain people use to reach the site, without https:// in front. It is written to the configuration: check that it is right.'), $values['domain'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
+                . ($existing ? '<label class="check"><input type="checkbox" name="use_existing" value="1"> ' . self::text($t->translate('Use the Idno site that is already in this database. Nothing in it is replaced; if it is from an older version of Idno it is upgraded, and its own accounts sign in as before.')) . '</label>' : '');
         }
-        $body .= '<div class="actions"><button type="submit">Save and set up the site</button> <button type="submit" name="back" value="1" class="link" formnovalidate>Back</button></div></form>';
+        $body .= '<div class="actions"><button type="submit">' . self::text($t->translate('Save and set up the site')) . '</button> <button type="submit" name="back" value="1" class="link" formnovalidate>' . self::text($t->translate('Back')) . '</button></div></form>';
         $script = <<<'JS'
 (function () {
   'use strict';
@@ -152,25 +161,25 @@ JS;
 })();
 JS;
 
-        return self::document('Where should Idno keep your site?', $body, $nonce, $script);
+        return self::document($t, $t->translate('Where should Idno keep your site?'), $body, $nonce, $script);
     }
 
     /**
      * @param array{name: string, handle: string, email: string} $values
-     * @param array<string, string>                              $errors
+     * @param array<string, Message>                             $errors
      * @param string                                             $siteUrl The site's address, for the hint of the username
      */
-    public static function account(array $values, array $errors, string $field, string $action, string $siteUrl, string $nonce): string
+    public static function account(TemplateTranslation $t, array $values, array $errors, string $field, string $action, string $siteUrl, string $nonce): string
     {
-        $body = self::steps(4) . '<h1>Create your account</h1><p>This is the administrator account: the one that runs the site.</p>' . self::summary($errors)
+        $body = self::steps($t, 4) . '<h1>' . self::text($t->translate('Create your account')) . '</h1><p>' . self::text($t->translate('This is the administrator account: the one that runs the site.')) . '</p>' . self::summary($t, $errors)
             . '<form method="post" action="' . self::e($action) . '">' . self::hidden(['token' => $field])
-            . self::field('name', 'Your name', '', $values['name'], $errors, ['autocomplete' => 'name', 'maxlength' => '100'])
-            . self::field('handle', 'Username', 'Letters, numbers and underscores. It becomes your profile address: ' . $siteUrl . 'profile/' . ($values['handle'] === '' ? 'username' : strtolower($values['handle'])), $values['handle'], $errors, ['autocomplete' => 'username', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'maxlength' => '32', 'required' => ''])
-            . self::field('email', 'Email address', 'Used to reset your password and as the sender of the site\'s mail. Not shown publicly.', $values['email'], $errors, ['type' => 'email', 'autocomplete' => 'email', 'required' => ''])
-            . self::field('password', 'Password', 'At least ' . AdministratorDetails::PASSWORD_LENGTH . ' characters. A few unrelated words work well.', '', $errors, ['type' => 'password', 'autocomplete' => 'new-password', 'required' => '', 'minlength' => (string) AdministratorDetails::PASSWORD_LENGTH])
-            . self::field('password2', 'Password again', '', '', $errors, ['type' => 'password', 'autocomplete' => 'new-password', 'required' => ''])
-            . '<p id="show-passwords" hidden><label class="check"><input type="checkbox" id="show-passwords-box"> Show passwords</label></p>'
-            . '<div class="actions"><button type="submit">Create account</button></div></form>';
+            . self::field($t, 'name', $t->translate('Your name'), '', $values['name'], $errors, ['autocomplete' => 'name', 'maxlength' => '100'])
+            . self::field($t, 'handle', $t->translate('Username'), $t->translate('Letters, numbers and underscores. It becomes your profile address: %s', [$siteUrl . 'profile/' . ($values['handle'] === '' ? 'username' : strtolower($values['handle']))]), $values['handle'], $errors, ['autocomplete' => 'username', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'maxlength' => '32', 'required' => ''])
+            . self::field($t, 'email', $t->translate('Email address'), $t->translate('Used to reset your password and as the sender of the site\'s mail. Not shown publicly.'), $values['email'], $errors, ['type' => 'email', 'autocomplete' => 'email', 'required' => ''])
+            . self::field($t, 'password', $t->translate('Password'), $t->translate('At least %d characters. A few unrelated words work well.', [AdministratorDetails::PASSWORD_LENGTH]), '', $errors, ['type' => 'password', 'autocomplete' => 'new-password', 'required' => '', 'minlength' => (string) AdministratorDetails::PASSWORD_LENGTH])
+            . self::field($t, 'password2', $t->translate('Password again'), '', '', $errors, ['type' => 'password', 'autocomplete' => 'new-password', 'required' => ''])
+            . '<p id="show-passwords" hidden><label class="check"><input type="checkbox" id="show-passwords-box"> ' . self::text($t->translate('Show passwords')) . '</label></p>'
+            . '<div class="actions"><button type="submit">' . self::text($t->translate('Create account')) . '</button></div></form>';
         $script = <<<'JS'
 (function () {
   'use strict';
@@ -184,19 +193,20 @@ JS;
 })();
 JS;
 
-        return self::document('Create your account', $body, $nonce, $script);
+        return self::document($t, $t->translate('Create your account'), $body, $nonce, $script);
     }
 
     /**
      * What everyone but the person installing sees between the settings being saved and the
      * administrator existing.
      */
-    public static function pending(string $nonce): string
+    public static function pending(TemplateTranslation $t, string $nonce): string
     {
         return self::document(
-            'This site is being set up',
-            '<h1>This site is being set up</h1><p>It is not ready yet. Please come back later.</p>'
-            . '<p>If you are the person setting it up: go back to the browser you started in and open this address again. If that is not possible, run this on the server, in the folder Idno is in, and open the link it prints:</p>'
+            $t,
+            $t->translate('This site is being set up'),
+            '<h1>' . self::text($t->translate('This site is being set up')) . '</h1><p>' . self::text($t->translate('It is not ready yet. Please come back later.')) . '</p>'
+            . '<p>' . self::text($t->translate('If you are the person setting it up: go back to the browser you started in and open this address again. If that is not possible, run this on the server, in the folder Idno is in, and open the link it prints:')) . '</p>'
             . '<pre>php bin/console idno:setup:link</pre>',
             $nonce
         );
@@ -206,12 +216,13 @@ JS;
      * For a site whose configuration file exists and cannot be read: it is installed, and never
      * offered the installer.
      */
-    public static function unreadableConfiguration(string $nonce): string
+    public static function unreadableConfiguration(TemplateTranslation $t, string $nonce): string
     {
         return self::document(
-            'Idno cannot read its settings',
-            '<h1>Idno cannot read its settings</h1><p>This site has a configuration file, but the web server is not allowed to read it, or it is empty.</p>'
-            . '<p>In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:</p>'
+            $t,
+            $t->translate('Idno cannot read its settings'),
+            '<h1>' . self::text($t->translate('Idno cannot read its settings')) . '</h1><p>' . self::text($t->translate('This site has a configuration file, but the web server is not allowed to read it, or it is empty.')) . '</p>'
+            . '<p>' . self::text($t->translate('In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:')) . '</p>'
             . '<pre>chown www-data configuration/config.ini</pre>',
             $nonce
         );
@@ -227,22 +238,31 @@ JS;
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 
-    private static function steps(int $step): string
+    /**
+     * A sentence of the page as the content of an element: `<`, `>` and `&` are escaped, a quote is not (it means nothing there, and the
+     * English page's bytes stay as they were). Never for a value in an attribute: that is e().
+     */
+    private static function text(string $text): string
     {
-        return '<p class="steps">Set up Idno &middot; Step ' . $step . ' of ' . self::STEPS . '</p>';
+        return htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 
-    private static function check(CheckResult $check): string
+    private static function steps(TemplateTranslation $t, int $step): string
+    {
+        return '<p class="steps">' . self::text($t->translate('Set up Idno')) . ' &middot; ' . self::text($t->translate('Step %d of %d', [$step, self::STEPS])) . '</p>';
+    }
+
+    private static function check(TemplateTranslation $t, CheckResult $check): string
     {
         $label = match ($check->state) {
-            CheckResult::OK => 'OK',
-            CheckResult::FAIL => 'Needs fixing',
-            default => 'Worth knowing',
+            CheckResult::OK => $t->translate('OK'),
+            CheckResult::FAIL => $t->translate('Needs fixing'),
+            default => $t->translate('Worth knowing'),
         };
-        $html = '<li><span class="name">' . self::e($check->title) . '</span> <span class="state ' . self::e($check->state) . '">' . $label . '</span>';
-        if ($check->state !== CheckResult::OK && $check->meaning !== '') {
-            $html .= '<div class="' . ($check->state === CheckResult::FAIL ? 'fix' : 'warning') . '"><p>' . self::e($check->meaning) . '</p>'
-                . ($check->fix === '' ? '' : '<p>' . self::e($check->fix) . '</p>')
+        $html = '<li><span class="name">' . self::e($check->title->translated($t)) . '</span> <span class="state ' . self::e($check->state) . '">' . self::text($label) . '</span>';
+        if ($check->state !== CheckResult::OK && $check->meaning !== null) {
+            $html .= '<div class="' . ($check->state === CheckResult::FAIL ? 'fix' : 'warning') . '"><p>' . self::e($check->meaning->translated($t)) . '</p>'
+                . ($check->fix === null ? '' : '<p>' . self::e($check->fix->translated($t)) . '</p>')
                 . ($check->command === '' ? '' : '<pre>' . self::e($check->command) . '</pre>')
                 . '</div>';
         }
@@ -251,16 +271,16 @@ JS;
     }
 
     /**
-     * @param array<string, string> $errors
+     * @param array<string, Message> $errors
      */
-    private static function summary(array $errors): string
+    private static function summary(TemplateTranslation $t, array $errors): string
     {
         if ($errors === []) {
             return '';
         }
-        $html = '<div class="errors" role="alert"><p>' . (count($errors) === 1 ? 'One thing needs' : 'A few things need') . ' another look:</p><ul>';
+        $html = '<div class="errors" role="alert"><p>' . self::text($t->plural('One thing needs another look:', 'A few things need another look:', count($errors))) . '</p><ul>';
         foreach ($errors as $message) {
-            $html .= '<li>' . self::e($message) . '</li>';
+            $html .= '<li>' . self::e($message->translated($t)) . '</li>';
         }
 
         return $html . '</ul></div>';
@@ -280,10 +300,10 @@ JS;
     }
 
     /**
-     * @param array<string, string> $errors
-     * @param array<string, string> $attributes
+     * @param array<string, Message> $errors
+     * @param array<string, string>  $attributes
      */
-    private static function field(string $name, string $label, string $hint, string $value, array $errors, array $attributes = []): string
+    private static function field(TemplateTranslation $t, string $name, string $label, string $hint, string $value, array $errors, array $attributes = []): string
     {
         $id = 'field-' . $name;
         $described = [];
@@ -293,7 +313,7 @@ JS;
             $described[] = $id . '-hint';
         }
         if (isset($errors[$name])) {
-            $html .= '<p class="error" id="' . $id . '-error">' . self::e($errors[$name]) . '</p>';
+            $html .= '<p class="error" id="' . $id . '-error">' . self::e($errors[$name]->translated($t)) . '</p>';
             $described[] = $id . '-error';
         }
         $attributes += ['type' => 'text'];
@@ -314,9 +334,20 @@ JS;
         return $html . '></div>';
     }
 
-    private static function document(string $title, string $body, string $nonce, string $script = ''): string
+    /**
+     * The `lang` of a page: the locale whose catalogue the translation read (`en` for any English one), as a language tag. It is never
+     * what the request asked for, only a locale a catalogue of this server serves.
+     */
+    private static function language(TemplateTranslation $t): string
     {
-        return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        $locale = $t->locale();
+
+        return explode('_', $locale, 2)[0] === 'en' ? 'en' : LocaleTag::bcp47($locale);
+    }
+
+    private static function document(TemplateTranslation $t, string $title, string $body, string $nonce, string $script = ''): string
+    {
+        return '<!doctype html><html lang="' . self::e(self::language($t)) . '"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<meta name="robots" content="noindex, nofollow">'
             . '<title>' . self::e($title) . ' &middot; Idno</title>'

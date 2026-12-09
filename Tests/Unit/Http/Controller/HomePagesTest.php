@@ -64,7 +64,7 @@ final class HomePagesTest extends TestCase
         };
         $this->profileReceiver = new ProfileReceiverDouble();
         $receivers = new ServiceLocator(['Idno\Pages\User\View' => fn () => $this->profileReceiver]);
-        $this->pages = new HomePages($this->stream, new PageRenderer($this->drawer, $translation), fn () => $this->logger, fn () => $this->events, $receivers);
+        $this->pages = new HomePages($this->stream, new PageRenderer($this->drawer, $translation), fn () => $this->logger, fn () => $this->events, $receivers, $translation);
     }
 
     /** An account whose handle is `ada` (an entity built with no database). */

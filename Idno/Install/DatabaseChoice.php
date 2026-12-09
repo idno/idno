@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Idno\Config\BootConfig;
 use Idno\Exceptions\ConfigurationException;
+use Idno\Translation\Message;
 use Idno\Storage\AttributeTypeMap;
 use Idno\Storage\ConnectionFactory;
 use Idno\Storage\ConnectionParameters;
@@ -54,7 +55,7 @@ final class DatabaseChoice
     public static function type(string $database): string
     {
         if (in_array(strtolower(trim($database)), ['mongo', 'mongodb'], true)) {
-            throw new ConfigurationException('MongoDB is no longer supported. Choose MySQL (or MariaDB) or SQLite. To move an existing MongoDB site, see the upgrade notes: php bin/console idno:import:mongo copies its data into MySQL, MariaDB or SQLite.');
+            throw new InstallProblem(Message::of('MongoDB is no longer supported. Choose MySQL (or MariaDB) or SQLite. To move an existing MongoDB site, see the upgrade notes: php bin/console idno:import:mongo copies its data into MySQL, MariaDB or SQLite.'));
         }
 
         return in_array(strtolower(trim($database)), ['sqlite', 'sqlite3'], true) ? 'sqlite' : 'mysql';
@@ -99,14 +100,14 @@ final class DatabaseChoice
             return $this->paths->sqliteFile();
         }
         if (preg_match('/[\'\x00-\x1f\x7f]/', $path) === 1) {
-            throw new ConfigurationException('The path of the database file cannot contain a single quote or a control character.');
+            throw new InstallProblem(Message::of('The path of the database file cannot contain a single quote or a control character.'));
         }
         $segments = preg_split('#[/\\\\]#', $path) ?: [];
         if (in_array('..', $segments, true)) {
-            throw new ConfigurationException('The path of the database file cannot contain "..".');
+            throw new InstallProblem(Message::of('The path of the database file cannot contain "..".'));
         }
         if (!ConnectionParameters::isSqliteFileName($path)) {
-            throw new ConfigurationException('The name of the database file must end in lower case .sqlite exactly (not .SQLite or .Sqlite) and hold only letters, digits, dots, underscores and dashes (for example idno.sqlite): web servers are set up never to serve or run a file with that name.');
+            throw new InstallProblem(Message::of('The name of the database file must end in lower case .sqlite exactly (not .SQLite or .Sqlite) and hold only letters, digits, dots, underscores and dashes (for example idno.sqlite): web servers are set up never to serve or run a file with that name.'));
         }
         if (str_starts_with($path, '/') || str_starts_with($path, '\\') || preg_match('#^[A-Za-z]:#', $path) === 1) {
             return $path;
@@ -134,7 +135,7 @@ final class DatabaseChoice
             return $this->sqliteParams((string) ($input['path'] ?? ''));
         }
         if (!($this->moduleLoaded)('pdo_mysql')) {
-            throw new ConfigurationException('MySQL and MariaDB need the pdo_mysql extension for PHP, which is not installed.');
+            throw new InstallProblem(Message::of('MySQL and MariaDB need the pdo_mysql extension for PHP, which is not installed.'));
         }
         $params = [
             'database' => 'MySQL',
@@ -144,7 +145,7 @@ final class DatabaseChoice
             'dbhost' => (string) ($input['host'] ?? ''),
         ];
         if ($params['dbname'] === '' || $params['dbhost'] === '') {
-            throw new ConfigurationException('Idno needs the name of the database and the name of the server it is on.');
+            throw new InstallProblem(Message::of('Idno needs the name of the database and the name of the server it is on.'));
         }
         // A server typed as host:port or [ipv6]:port (some hosts give it that way) is a host and a port.
         if (preg_match('/\A([^:\[\]]+|\[[^\[\]]+\]):([0-9]{1,5})\z/', $params['dbhost'], $match) === 1) {
@@ -155,10 +156,10 @@ final class DatabaseChoice
         // a host name, an address or a database name can hold is accepted, so that neither can add an
         // option to it (a socket, a file).
         if (preg_match('/\A(?:[A-Za-z0-9._-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])\z/', $params['dbhost']) !== 1) {
-            throw new ConfigurationException('The database server must be a host name or an IP address, optionally followed by a colon and a port (for example localhost, or db.example.com:3307).');
+            throw new InstallProblem(Message::of('The database server must be a host name or an IP address, optionally followed by a colon and a port (for example localhost, or db.example.com:3307).'));
         }
         if (preg_match('/\A[^;=\s\x00-\x1f\x7f]{1,64}\z/', $params['dbname']) !== 1) {
-            throw new ConfigurationException('The name of the database cannot contain a space, a semicolon or an equals sign.');
+            throw new InstallProblem(Message::of('The name of the database cannot contain a space, a semicolon or an equals sign.'));
         }
         $params['dbhost'] = trim($params['dbhost'], '[]');
         $connection = self::connection($params, $this->paths->root());
@@ -245,7 +246,7 @@ final class DatabaseChoice
             $message = PublicMessage::forStatus($status, $state->refusal());
 
             return match (true) {
-                $status->refusesTheUpgrade(), $status === SchemaStatus::Unreachable => new DatabaseFinding(DatabaseFinding::REFUSED, $message->text ?? 'Idno cannot use this database.'),
+                $status->refusesTheUpgrade(), $status === SchemaStatus::Unreachable => new DatabaseFinding(DatabaseFinding::REFUSED, $message->text === null ? Message::of('Idno cannot use this database.') : Message::verbatim($message->text)),
                 $status === SchemaStatus::Legacy => new DatabaseFinding(DatabaseFinding::IDNO_ONE_X),
                 $status === SchemaStatus::Empty => new DatabaseFinding(DatabaseFinding::EMPTY),
                 default => new DatabaseFinding(DatabaseFinding::IDNO),
@@ -262,7 +263,7 @@ final class DatabaseChoice
     private function sqliteParams(string $input): array
     {
         if (!($this->moduleLoaded)('pdo_sqlite')) {
-            throw new ConfigurationException('SQLite needs the pdo_sqlite extension for PHP, which is not installed.');
+            throw new InstallProblem(Message::of('SQLite needs the pdo_sqlite extension for PHP, which is not installed.'));
         }
 
         // Everything that can be checked without touching the disk first (the path, the directory,
@@ -270,23 +271,23 @@ final class DatabaseChoice
         $path = $this->sqlitePath($input);
         $directory = dirname($path);
         if (is_dir($path)) {
-            throw new ConfigurationException($path . ' is a directory, not a database file.');
+            throw new InstallProblem(Message::of('%s is a directory, not a database file.', $path));
         }
         if (is_dir($directory) && !is_writable($directory)) {
-            throw new ConfigurationException('The web server cannot write to ' . $directory . ': SQLite keeps its database and its journal files there. Check the folder\'s permissions and try again.');
+            throw new InstallProblem(Message::of('The web server cannot write to %s: SQLite keeps its database and its journal files there. Check the folder\'s permissions and try again.', $directory));
         }
         if (file_exists($path) && (!is_readable($path) || !is_writable($path))) {
-            throw new ConfigurationException('The web server cannot read and write ' . $path . ': check its permissions and try again.');
+            throw new InstallProblem(Message::of('The web server cannot read and write %s: check its permissions and try again.', $path));
         }
 
         if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw new ConfigurationException('The directory ' . $directory . ' for the database file could not be created: check permissions and try again.');
+            throw new InstallProblem(Message::of('The directory %s for the database file could not be created: check permissions and try again.', $directory));
         }
         if (!is_writable($directory)) {
-            throw new ConfigurationException('The web server cannot write to ' . $directory . ': SQLite keeps its database and its journal files there. Check the folder\'s permissions and try again.');
+            throw new InstallProblem(Message::of('The web server cannot write to %s: SQLite keeps its database and its journal files there. Check the folder\'s permissions and try again.', $directory));
         }
         if (!file_exists($path) && @file_put_contents($path, '') === false) {
-            throw new ConfigurationException('The database file ' . $path . ' could not be created: check permissions and try again.');
+            throw new InstallProblem(Message::of('The database file %s could not be created: check permissions and try again.', $path));
         }
 
         // Open it as the site will (SqliteConnectionSetup refuses SQLite below 3.38).
@@ -298,7 +299,13 @@ final class DatabaseChoice
             );
             $connection->executeQuery('select count(*) from sqlite_master')->fetchOne();
         } catch (\Throwable $e) {
-            throw new ConfigurationException($path . ' could not be opened as an SQLite database: ' . ($e instanceof \LogicException ? $e->getMessage() : 'it is not an SQLite database file.'), 0, $e);
+            throw new InstallProblem(
+                $e instanceof \LogicException
+                    ? Message::of('%s could not be opened as an SQLite database: %s', $path, Message::verbatim($e->getMessage()))
+                    : Message::of('%s could not be opened as an SQLite database: it is not an SQLite database file.', $path),
+                0,
+                $e
+            );
         } finally {
             $connection?->close();
         }

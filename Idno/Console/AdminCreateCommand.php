@@ -94,7 +94,7 @@ final class AdminCreateCommand extends Command
         $problems = $administrator->problems($details);
         if ($problems !== []) {
             foreach ($problems as $problem) {
-                $errors->writeln($problem);
+                $errors->writeln($problem->english());
             }
             $errors->writeln('No account was created.');
 

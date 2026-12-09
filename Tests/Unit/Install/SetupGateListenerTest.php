@@ -33,19 +33,30 @@ final class SetupGateListenerTest extends TestCase
 
     protected function tearDown(): void
     {
+        \Idno\Translation\CatalogueLoader::forget();
         $this->removeRoot();
     }
 
-    private function listener(\Psr\Log\LoggerInterface $logger, int &$asked): SetupGateListener
+    private function listener(\Psr\Log\LoggerInterface $logger, int &$asked, bool $hasAdministrator = true): SetupGateListener
     {
-        $kernel = new class('test', true, false) extends Kernel {
+        $kernel = new class('test', true, false, $this->root) extends Kernel {
+            public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $project)
+            {
+                parent::__construct($environment, $debug, $bootLegacy);
+            }
+
             public function legacyBooted(): bool
             {
                 return true;
             }
+
+            public function getProjectDir(): string
+            {
+                return $this->project;
+            }
         };
-        $administrator = new class($asked) implements FirstAdministrator {
-            public function __construct(private int &$asked)
+        $administrator = new class($asked, $hasAdministrator) implements FirstAdministrator {
+            public function __construct(private int &$asked, private readonly bool $exists)
             {
             }
 
@@ -53,7 +64,7 @@ final class SetupGateListenerTest extends TestCase
             {
                 ++$this->asked;
 
-                return true;
+                return $this->exists;
             }
 
             public function problems(AdministratorDetails $details): array
@@ -107,6 +118,30 @@ final class SetupGateListenerTest extends TestCase
         self::assertFileDoesNotExist($this->root . '/configuration/setup-pending');
         self::assertSame(1, $asked, 'asked once: with the marker gone, nothing is asked');
         self::assertSame([], $logger->lines);
+    }
+
+    /**
+     * Catches: the "create your account" step and the "being set up" page staying English on a server whose installer was translated: the
+     * person who has just installed in their language, and a stranger who arrives meanwhile, each read the page in the browser's language.
+     */
+    public function testTheSetupStepAndTheWaitingPageAreInTheBrowsersLanguage(): void
+    {
+        mkdir($this->root . '/languages/qaa/LC_MESSAGES', 0755, true);
+        copy(__DIR__ . '/fixtures/languages/qaa/LC_MESSAGES/idno.po', $this->root . '/languages/qaa/LC_MESSAGES/idno.po');
+        $token = (new SetupToken(new InstallPaths($this->root)))->issue('Ada');
+        $asked = 0;
+        $listener = $this->listener($this->logger(), $asked, false);
+        $kernel = $this->createStub(HttpKernelInterface::class);
+
+        $owner = new RequestEvent($kernel, Request::create('https://example.com/_setup/', 'GET', [], [SetupToken::COOKIE => $token], [], ['HTTP_ACCEPT_LANGUAGE' => 'qaa']), HttpKernelInterface::MAIN_REQUEST);
+        $listener->onKernelRequest($owner);
+        $stranger = new RequestEvent($kernel, Request::create('https://example.com/', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'qaa']), HttpKernelInterface::MAIN_REQUEST);
+        $listener->onKernelRequest($stranger);
+
+        self::assertStringContainsString('<html lang="qaa">', (string) $owner->getResponse()?->getContent());
+        self::assertStringContainsString('QAA-ACCOUNT', (string) $owner->getResponse()?->getContent());
+        self::assertSame(503, $stranger->getResponse()?->getStatusCode());
+        self::assertStringContainsString('<html lang="qaa">', (string) $stranger->getResponse()?->getContent());
     }
 
     public function testAMarkerThatCannotBeRemovedIsLoggedOnceInAProcessWithTheFix(): void

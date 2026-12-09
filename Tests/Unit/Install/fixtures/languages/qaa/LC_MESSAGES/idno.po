@@ -1,0 +1,25 @@
+# A catalogue for the private-use language `qaa`, which no site ships: it belongs to the installer's tests.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Checking your server"
+msgstr "QAA-CHECKING"
+
+msgid "Create your account"
+msgstr "QAA-ACCOUNT <b>&</b>"
+
+msgid "Choose a username."
+msgstr "QAA-CHOOSE-A-USERNAME"
+
+msgid "One thing needs another look:"
+msgid_plural "A few things need another look:"
+msgstr[0] "QAA-ONE-THING"
+msgstr[1] "QAA-SEVERAL-THINGS"
+
+msgid "Step %d of %d"
+msgstr "QAA-STEP %2$d/%1$d"
+
+msgid "Continue"
+msgstr "QAA-BAD %s %s"

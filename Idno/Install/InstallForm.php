@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Translation\Message;
+
 /**
  * The fields of the web installer's forms, as a request posted them. A value that is not a string
  * (`title[]=x`) is empty.
@@ -46,13 +48,13 @@ final class InstallForm
     }
 
     /**
-     * @return array<string, string> field => what is wrong
+     * @return array<string, Message> field => what is wrong
      */
     public function siteProblems(): array
     {
         $problems = [];
         if (!SiteAddress::valid(strtolower($this->text('domain')))) {
-            $problems['domain'] = 'Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it.';
+            $problems['domain'] = Message::of('Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it.');
         }
 
         return $problems;

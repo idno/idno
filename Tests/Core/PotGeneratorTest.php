@@ -105,6 +105,34 @@ class PotGeneratorTest extends TestCase
         $this->assertCount(1, $this->generator->getSkipped(), 'a concatenation is reported, a variable passed on is not');
     }
 
+    /**
+     * Catches: a sentence an installer check or a form error builds with `Message::of('...')`, which no `translate()` call holds, being in no catalogue
+     * and so shown in English on a translated installer.
+     */
+    public function testTheLiteralOfAMessageIsExtracted()
+    {
+        $code = <<<'PHP'
+        <?php
+        final class Checks {
+            public function run(): array
+            {
+                // translators: the name of a folder
+                $a = Message::of('The folder %s is not writable.', $name);
+                $b = \Idno\Translation\Message::of("It's gone");
+                $c = Message::of($variable);
+                $d = Message::verbatim('Not extracted');
+                return [$a, $b, $c, $d, Other::of('Not a message')];
+            }
+        }
+        PHP;
+        $this->generator->extractFromSource($code, 'Checks.php');
+        $strings = $this->generator->getStrings();
+
+        $this->assertSame(['The folder %s is not writable.', "It's gone"], array_keys($strings));
+        $this->assertCount(1, $this->generator->getSkipped(), 'a message built from a variable is reported');
+        $this->assertStringContainsString('the name of a folder', $this->generator->generatePot());
+    }
+
     public function testAStringGivenToTheTranslationServiceIsExtracted()
     {
         $code = "<?php class Pages {\n    public function title(): string {\n        return \$this->translation->translate('Account settings');\n    }\n    public function other(string \$name): string {\n        return \$this->translation->translate(\$name) . \$this->translation->translate('Save', ['x']);\n    }\n}";

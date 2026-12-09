@@ -137,10 +137,10 @@ final class InstallCommand extends Command
                 CheckResult::OK => 'OK   ',
                 CheckResult::FAIL => 'FAIL ',
                 default => 'NOTE ',
-            } . $check->title);
+            } . $check->title->english());
             if ($check->state !== CheckResult::OK) {
                 // The upload folder may be chosen below, and the command line can put an SQLite database anywhere.
-                foreach (array_filter([$check->meaning, $check->fix, $check->command === '' ? '' : '    ' . $check->command]) as $line) {
+                foreach (array_filter([$check->meaning?->english() ?? '', $check->fix?->english() ?? '', $check->command === '' ? '' : '    ' . $check->command]) as $line) {
                     $output->writeln('       ' . $line);
                 }
             }
@@ -190,7 +190,7 @@ final class InstallCommand extends Command
             $params = $choice->params($type, $databaseInput);
             $finding = $choice->inspect($params);
             if ($finding->kind === DatabaseFinding::REFUSED) {
-                throw new ConfigurationException($finding->message);
+                throw new ConfigurationException($finding->message?->english() ?? 'Idno cannot use this database.');
             }
             if ($finding->holdsASite() && !$input->getOption('use-existing')) {
                 throw new ConfigurationException('That database already holds an Idno site' . ($finding->kind === DatabaseFinding::IDNO_ONE_X ? ' from Idno 1.x, which would be upgraded (its tables are renamed, so the old version of Idno could no longer use it)' : '') . '. To use it, run this command again with --use-existing; nothing in it is replaced. To start a new site, choose an empty database.');

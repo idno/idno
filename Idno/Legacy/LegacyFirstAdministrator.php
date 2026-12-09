@@ -8,6 +8,7 @@ use Idno\Core\Idno;
 use Idno\Entities\User;
 use Idno\Install\AdministratorDetails;
 use Idno\Install\FirstAdministrator;
+use Idno\Translation\Message;
 
 /**
  * The site's first administrator, made with the legacy user entity, configuration and session. It
@@ -25,17 +26,17 @@ final class LegacyFirstAdministrator implements FirstAdministrator
         $problems = $details->problems();
         $site = self::site();
         if (!isset($problems['handle']) && ($this->ignoringAccess(static fn () => User::getByHandle(strtolower($details->handle))) || \Idno\Core\AccountRegistry::handleIsReserved($details->handle))) {
-            $problems['handle'] = 'That username is already taken on this site. Choose another.';
+            $problems['handle'] = Message::of('That username is already taken on this site. Choose another.');
         }
         if (!isset($problems['email'])) {
             if ($site->config()->emailIsBlocked($details->email)) {
-                $problems['email'] = 'That email address cannot be used on this site.';
+                $problems['email'] = Message::of('That email address cannot be used on this site.');
             } elseif ($this->ignoringAccess(static fn () => User::getByEmail($details->email))) {
-                $problems['email'] = 'There is already an account with that email address on this site.';
+                $problems['email'] = Message::of('There is already an account with that email address on this site.');
             }
         }
         if (!isset($problems['password']) && !isset($problems['password2']) && !User::checkNewPasswordStrength(trim($details->password))) {
-            $problems['password'] = 'That password is not strong enough for this site. Choose a longer one.';
+            $problems['password'] = Message::of('That password is not strong enough for this site. Choose a longer one.');
         }
 
         return $problems;

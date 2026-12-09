@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:11+0000\n"
+"POT-Creation-Date: 2026-12-09 11:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1001,6 +1001,609 @@ msgstr ""
 msgid "Webmention endpoint"
 msgstr ""
 
+#: ./Idno/Install/AdministratorDetails.php:48
+msgid "Choose a username."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:50
+#, php-format
+msgid "A username can be at most %d characters long."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:52
+msgid "A username can only have letters, numbers and underscores."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:55
+msgid "That does not look like an email address."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:59
+#, php-format
+msgid "The password must be at least %d characters long."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:61
+msgid "That password is too long."
+msgstr ""
+
+#: ./Idno/Install/AdministratorDetails.php:63
+msgid "The two passwords are not the same. Type the password again."
+msgstr ""
+
+#: ./Idno/Install/ConfigFile.php:46
+msgid "Configuration template could not be loaded."
+msgstr ""
+
+#: ./Idno/Install/ConfigFile.php:79
+#, php-format
+msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
+msgstr ""
+
+#: ./Idno/Install/ConfigFile.php:102
+msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
+msgstr ""
+
+#: ./Idno/Install/ConfigFile.php:108
+msgid "The configuration file could not be written: the disk may be full."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:58
+msgid "MongoDB is no longer supported. Choose MySQL (or MariaDB) or SQLite. To move an existing MongoDB site, see the upgrade notes: php bin/console idno:import:mongo copies its data into MySQL, MariaDB or SQLite."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:103
+msgid "The path of the database file cannot contain a single quote or a control character."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:107
+msgid "The path of the database file cannot contain \"..\"."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:110
+msgid "The name of the database file must end in lower case .sqlite exactly (not .SQLite or .Sqlite) and hold only letters, digits, dots, underscores and dashes (for example idno.sqlite): web servers are set up never to serve or run a file with that name."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:138
+msgid "MySQL and MariaDB need the pdo_mysql extension for PHP, which is not installed."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:148
+msgid "Idno needs the name of the database and the name of the server it is on."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:159
+msgid "The database server must be a host name or an IP address, optionally followed by a colon and a port (for example localhost, or db.example.com:3307)."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:162
+msgid "The name of the database cannot contain a space, a semicolon or an equals sign."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:249
+#: ./Idno/Install/WebInstaller.php:253
+msgid "Idno cannot use this database."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:266
+msgid "SQLite needs the pdo_sqlite extension for PHP, which is not installed."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:274
+#, php-format
+msgid "%s is a directory, not a database file."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:277
+#: ./Idno/Install/DatabaseChoice.php:287
+#, php-format
+msgid "The web server cannot write to %s: SQLite keeps its database and its journal files there. Check the folder's permissions and try again."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:280
+#, php-format
+msgid "The web server cannot read and write %s: check its permissions and try again."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:284
+#, php-format
+msgid "The directory %s for the database file could not be created: check permissions and try again."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:290
+#, php-format
+msgid "The database file %s could not be created: check permissions and try again."
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:304
+#, php-format
+msgid "%s could not be opened as an SQLite database: %s"
+msgstr ""
+
+#: ./Idno/Install/DatabaseChoice.php:305
+#, php-format
+msgid "%s could not be opened as an SQLite database: it is not an SQLite database file."
+msgstr ""
+
+#: ./Idno/Install/EarlierSite.php:104
+msgid "a database file in the folder data"
+msgstr ""
+
+#: ./Idno/Install/EarlierSite.php:105
+msgid "uploaded files in the folder Uploads"
+msgstr ""
+
+#: ./Idno/Install/EarlierSite.php:106
+msgid "other files in the folder configuration"
+msgstr ""
+
+#: ./Idno/Install/InstallForm.php:57
+msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:34
+#: ./Idno/Install/InstallPage.php:259
+msgid "Needs fixing"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:35
+#: ./Idno/Install/InstallPage.php:99
+msgid "Checking your server"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:40
+#, php-format
+msgid "Idno needs a few things from this server before it can be set up. One needs fixing."
+msgid_plural "Idno needs a few things from this server before it can be set up. %d need fixing."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Install/InstallPage.php:41
+msgid "This server can run Idno."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:46
+msgid "Page addresses"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:47
+msgid "The web server is not passing page addresses to Idno, so only this page would work."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:48
+msgid "On Apache this usually means .htaccess files are switched off: ask your host to allow them (the setting is called AllowOverride All), and check that the file .htaccess was uploaded with the rest of Idno (it is hidden in some file managers). On nginx or Caddy, use the sample configuration in the folder warmup/webserver-configs."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:49
+msgid "Uploaded files kept private"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:50
+msgid "The web server hands out the files in the folder Uploads to anyone who asks for them by their address, so a picture attached to a private post, or a site archive, could be read without signing in."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:51
+msgid "On Apache, check that the files .htaccess and Uploads/.htaccess were uploaded with the rest of Idno and that .htaccess files are allowed (AllowOverride All). On nginx, add this inside the server block, before the other locations:"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:53
+msgid "On Caddy, use the sample configuration in docker/caddy/Caddyfile. Then check again."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:58
+#: ./Idno/Install/InstallPage.php:59
+msgid "Check again"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:59
+#: ./Idno/Install/InstallPage.php:112
+msgid "Continue"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:108
+#: ./Idno/Install/InstallPage.php:114
+msgid "Your site"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:110
+#: ./templates/classic/admin/home.tpl.php:20
+#: ./templates/classic/admin/home.tpl.php:23
+#: ./templates/default/admin/home.html.twig:10
+#: ./templates/default/admin/home.html.twig:12
+msgid "Site name"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:110
+msgid "Shown at the top of every page. You can change it later."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:111
+msgid "Domain"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:111
+msgid "The domain people will use to reach this site, without https:// in front. Idno read it from this page's address: check that it is right."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:112
+#: ./Idno/Install/InstallPage.php:149
+msgid "Back"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:127
+#: ./Idno/Install/InstallPage.php:164
+msgid "Where should Idno keep your site?"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:129
+msgid "Everything you post is kept in a database. Uploaded pictures and files are kept in the folder Uploads."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:131
+msgid "A file on this server (SQLite)"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:131
+msgid "The simple choice: nothing else to set up. Right for a personal site or a small group."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:132
+msgid "Not available here: the folder data cannot be written to, or PHP's SQLite extension is missing."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:134
+msgid "A MySQL or MariaDB database"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:134
+msgid "For a busy site, or if your host has already given you a database. You will need its name, user and password."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:135
+msgid "Not available here: PHP's MySQL extension (pdo_mysql) is missing."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:137
+msgid "Create the database first, in your hosting control panel (often called \"MySQL databases\"), with a user that has all privileges on it."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:138
+msgid "Database name"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:139
+msgid "Database user"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:140
+msgid "Database password"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:141
+msgid "Database server"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:141
+msgid "Almost always localhost. Your hosting control panel says if it is something else."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:145
+msgid "Code from the server"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:145
+#, php-format
+msgid "The code in the file %s in Idno's folder. It is not shown anywhere else."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:146
+msgid "The site's address"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:146
+msgid "The domain people use to reach the site, without https:// in front. It is written to the configuration: check that it is right."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:147
+msgid "Use the Idno site that is already in this database. Nothing in it is replaced; if it is from an older version of Idno it is upgraded, and its own accounts sign in as before."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:149
+msgid "Save and set up the site"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:174
+#: ./Idno/Install/InstallPage.php:196
+#: ./templates/default/account/register.html.twig:6
+#: ./templates/email-text/account/invite.txt.twig:21
+#: ./templates/email/account/invite.html.twig:29
+msgid "Create your account"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:174
+msgid "This is the administrator account: the one that runs the site."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:176
+#: ./templates/classic/account/settings.tpl.php:27
+#: ./templates/classic/account/settings.tpl.php:30
+#: ./templates/classic/entity/User/edit.tpl.php:37
+#: ./templates/default/account/register.html.twig:37
+#: ./templates/default/account/settings.html.twig:12
+#: ./templates/default/account/settings.html.twig:13
+#: ./templates/default/entity/User/edit.html.twig:28
+msgid "Your name"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:177
+msgid "Username"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:177
+#, php-format
+msgid "Letters, numbers and underscores. It becomes your profile address: %s"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:178
+msgid "Email address"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:178
+msgid "Used to reset your password and as the sender of the site's mail. Not shown publicly."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:179
+#: ./templates/classic/account/login.tpl.php:17
+#: ./templates/classic/account/settings.tpl.php:68
+#: ./templates/default/account/login.html.twig:21
+#: ./templates/default/admin/email.html.twig:73
+#: ./templates/default/admin/email/services.html.twig:38
+msgid "Password"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:179
+#, php-format
+msgid "At least %d characters. A few unrelated words work well."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:180
+msgid "Password again"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:181
+msgid "Show passwords"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:182
+#: ./templates/default/account/register.html.twig:64
+msgid "Create account"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:207
+#: ./Idno/Install/InstallPage.php:208
+msgid "This site is being set up"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:208
+msgid "It is not ready yet. Please come back later."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:209
+msgid "If you are the person setting it up: go back to the browser you started in and open this address again. If that is not possible, run this on the server, in the folder Idno is in, and open the link it prints:"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:223
+#: ./Idno/Install/InstallPage.php:224
+msgid "Idno cannot read its settings"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:224
+msgid "This site has a configuration file, but the web server is not allowed to read it, or it is empty."
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:225
+msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:252
+msgid "Set up Idno"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:252
+#, php-format
+msgid "Step %d of %d"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:258
+msgid "OK"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:260
+msgid "Worth knowing"
+msgstr ""
+
+#: ./Idno/Install/InstallPage.php:281
+msgid "One thing needs another look:"
+msgid_plural "A few things need another look:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Install/ServerChecks.php:38
+#: ./Idno/Install/ServerChecks.php:42
+#, php-format
+msgid "PHP %s"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:43
+#, php-format
+msgid "Idno needs PHP %s or later, and this server runs PHP %s."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:44
+#, php-format
+msgid "In your hosting control panel, look for \"PHP version\" (sometimes \"Select PHP version\" or \"MultiPHP\") and choose %s or later for this domain. If there is no such choice, ask your host to upgrade PHP."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:50
+#: ./Idno/Install/ServerChecks.php:61
+msgid "PHP extensions"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:56
+msgid "pdo_sqlite (or pdo_mysql)"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:62
+#, php-format
+msgid "Idno needs these PHP extensions, which are not switched on: %s."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:63
+msgid "In your hosting control panel, look for \"PHP extensions\" and tick them. On your own server, install the packages for your PHP version, then restart the web server. For example:"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:69
+msgid "Idno saves its settings in this folder"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:70
+msgid "Idno saves uploaded pictures and files in this folder"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:74
+#: ./Idno/Install/ServerChecks.php:79
+#: ./Idno/Install/ServerChecks.php:163
+#, php-format
+msgid "The folder %s can be written to"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:85
+msgid "Idno keeps its database in this folder when the database is a file on this server (you can still use a MySQL or MariaDB database)"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:86
+msgid "Idno keeps its database in this folder when the database is a file on this server"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:93
+msgid "Idno keeps prepared files in this folder to be fast; it is using a temporary folder instead, which is slower after each restart"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:102
+msgid "Idno at the top of its domain"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:103
+msgid "Idno is in a folder of this domain, and it has to be at the top of a domain or subdomain (for example notes.example.com)."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:104
+msgid "In your hosting control panel, create a subdomain and point it at the folder Idno is in, then open that subdomain."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:108
+#: ./Idno/Install/ServerChecks.php:110
+#: ./Idno/Install/ServerChecks.php:115
+msgid "Secure connection (HTTPS)"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:110
+msgid "This page was loaded without HTTPS. That is fine for trying Idno on your own computer; a site on the internet needs HTTPS."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:116
+msgid "This page was loaded without HTTPS, and Idno needs it: without it, passwords can be read on the network."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:117
+msgid "In your hosting control panel, switch on the free certificate for this domain (often called \"SSL\" or \"Let's Encrypt\"), then open this page again with https:// at the start of its address. If the address already starts with https://, the server in front of Idno is not saying so: it must send the header X-Forwarded-Proto: https."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:165
+#, php-format
+msgid "%s, and the web server is not allowed to write to it."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:166
+#, php-format
+msgid "%s, and the web server is not allowed to write to it (it does not exist)."
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:168
+#, php-format
+msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgstr ""
+
+#: ./Idno/Install/ServerChecks.php:169
+#, php-format
+msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgstr ""
+
+#: ./Idno/Install/SetupGateListener.php:161
+msgid "That form was opened too long ago. Please fill it in again."
+msgstr ""
+
+#: ./Idno/Install/SetupGateListener.php:178
+msgid "The account could not be created. Please try again."
+msgstr ""
+
+#: ./Idno/Install/SetupToken.php:41
+msgid "The folder configuration cannot be written to."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:47
+msgid "Idno could not connect to that database with these settings. Check the database's name, the user, the password and the server name, and try again. If they are right, the reason is in the web server's error log."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:85
+msgid "That form was opened too long ago, or in another browser. Please start again from here."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:203
+msgid "That choice is not available on this server. Choose the other one."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:213
+msgid "Enter the name of the database."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:216
+msgid "Enter the database server. It is almost always localhost."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:230
+#, php-format
+msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:257
+msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:281
+msgid "Idno could not read that database. Check its settings and try again."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:314
+#, php-format
+msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:318
+#, php-format
+msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:319
+#, php-format
+msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
+msgstr ""
+
+#: ./Idno/Install/WebInstaller.php:321
+#, php-format
+msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
+msgstr ""
+
 #: ./Idno/Legacy/FlysystemFileSystem.php:156
 msgid "Something went wrong saving your file."
 msgstr ""
@@ -1012,6 +1615,22 @@ msgstr ""
 #: ./Idno/Legacy/LegacyAnnotations.php:57
 #, php-format
 msgid "Annotations on: %s"
+msgstr ""
+
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:29
+msgid "That username is already taken on this site. Choose another."
+msgstr ""
+
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:33
+msgid "That email address cannot be used on this site."
+msgstr ""
+
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
+msgid "There is already an account with that email address on this site."
+msgstr ""
+
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
+msgid "That password is not strong enough for this site. Choose a longer one."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyHomeStream.php:134
@@ -1177,14 +1796,6 @@ msgstr ""
 msgid "Your email address or username"
 msgstr ""
 
-#: ./templates/classic/account/login.tpl.php:17
-#: ./templates/classic/account/settings.tpl.php:68
-#: ./templates/default/account/login.html.twig:21
-#: ./templates/default/admin/email.html.twig:73
-#: ./templates/default/admin/email/services.html.twig:38
-msgid "Password"
-msgstr ""
-
 #: ./templates/classic/account/login.tpl.php:36
 msgid "New here? Register for an account."
 msgstr ""
@@ -1210,16 +1821,6 @@ msgstr ""
 #: ./templates/default/account/settings.html.twig:6
 #, php-format
 msgid "Change your user account settings here. You may also want to <a href=\"%s\">edit your profile</a>."
-msgstr ""
-
-#: ./templates/classic/account/settings.tpl.php:27
-#: ./templates/classic/account/settings.tpl.php:30
-#: ./templates/classic/entity/User/edit.tpl.php:37
-#: ./templates/default/account/register.html.twig:37
-#: ./templates/default/account/settings.html.twig:12
-#: ./templates/default/account/settings.html.twig:13
-#: ./templates/default/entity/User/edit.html.twig:28
-msgid "Your name"
 msgstr ""
 
 #: ./templates/classic/account/settings.tpl.php:39
@@ -1554,13 +2155,6 @@ msgstr ""
 #: ./templates/classic/admin/home.tpl.php:15
 #: ./templates/default/admin/home.html.twig:7
 msgid "Site Details"
-msgstr ""
-
-#: ./templates/classic/admin/home.tpl.php:20
-#: ./templates/classic/admin/home.tpl.php:23
-#: ./templates/default/admin/home.html.twig:10
-#: ./templates/default/admin/home.html.twig:12
-msgid "Site name"
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:27
@@ -2365,12 +2959,6 @@ msgstr ""
 msgid "Join %s"
 msgstr ""
 
-#: ./templates/default/account/register.html.twig:6
-#: ./templates/email-text/account/invite.txt.twig:21
-#: ./templates/email/account/invite.html.twig:29
-msgid "Create your account"
-msgstr ""
-
 #: ./templates/default/account/register.html.twig:12
 #, php-format
 msgid "%s invited you. Choose a name, a handle and a password to finish setting up your account."
@@ -2406,10 +2994,6 @@ msgstr ""
 
 #: ./templates/default/account/register.html.twig:57
 msgid "Your password again"
-msgstr ""
-
-#: ./templates/default/account/register.html.twig:64
-msgid "Create account"
 msgstr ""
 
 #: ./templates/default/account/register.html.twig:71

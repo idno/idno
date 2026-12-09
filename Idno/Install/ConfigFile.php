@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Idno\Install;
 
 use Idno\Core\Version;
-use Idno\Exceptions\ConfigurationException;
+use Idno\Translation\Message;
 
 /**
  * The configuration file an installer writes: built from the template in one pass, refused when a
@@ -22,7 +22,7 @@ final class ConfigFile
      * The text of the configuration file.
      *
      * @param  array<string, mixed> $values database, dbname, dbuser, dbpass, dbhost, dbport, uploadpath, url
-     * @throws ConfigurationException when the template is missing or a value cannot be written
+     * @throws InstallProblem when the template is missing or a value cannot be written
      */
     public function build(array $values): string
     {
@@ -43,7 +43,7 @@ final class ConfigFile
 
         $template = @file_get_contents($this->paths->template());
         if ($template === false || $template === '') {
-            throw new ConfigurationException('Configuration template could not be loaded.');
+            throw new InstallProblem(Message::of('Configuration template could not be loaded.'));
         }
         $this->assertWritable($values);
         // A setting with no value is left out: with no address the site works its address out from
@@ -69,14 +69,14 @@ final class ConfigFile
      * trailing backslash could end the value or start another line, and so add or change a setting.
      *
      * @param  array<string, mixed> $values
-     * @throws ConfigurationException naming the setting, never the value
+     * @throws InstallProblem naming the setting, never the value
      */
     public function assertWritable(array $values): void
     {
         foreach ($values as $name => $value) {
             $value = (string) $value;
             if (preg_match('/[\'"\x00-\x1f\x7f]/', $value) === 1 || str_ends_with($value, '\\')) {
-                throw new ConfigurationException('The installer cannot write the value of the setting ' . $name . ' to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand.');
+                throw new InstallProblem(Message::of('The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand.', (string) $name));
             }
         }
     }
@@ -86,7 +86,7 @@ final class ConfigFile
      * false, with nothing written, when one exists (in either place the site reads) or appears
      * while this runs.
      *
-     * @throws ConfigurationException when the file cannot be created or written
+     * @throws InstallProblem when the file cannot be created or written
      */
     public function writeOnce(string $text): bool
     {
@@ -99,13 +99,13 @@ final class ConfigFile
             if (file_exists($file)) {
                 return false;
             }
-            throw new ConfigurationException('The configuration file could not be created: the web server cannot write to the folder configuration.');
+            throw new InstallProblem(Message::of('The configuration file could not be created: the web server cannot write to the folder configuration.'));
         }
         $written = fwrite($handle, $text);
         fclose($handle);
         if ($written !== strlen($text)) {
             @unlink($file);
-            throw new ConfigurationException('The configuration file could not be written: the disk may be full.');
+            throw new InstallProblem(Message::of('The configuration file could not be written: the disk may be full.'));
         }
 
         return true;

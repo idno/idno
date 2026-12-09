@@ -70,10 +70,10 @@ final class InstallPiecesTest extends TestCase
             $result = ServerChecks::find($results, $id);
             self::assertNotNull($result);
             self::assertSame(CheckResult::FAIL, $result->state, $id);
-            self::assertNotSame('', $result->meaning, $id);
-            self::assertNotSame('', $result->fix, $id);
+            self::assertNotNull($result->meaning, $id);
+            self::assertNotNull($result->fix, $id);
         }
-        self::assertStringContainsString('gd', (string) ServerChecks::find($results, 'extensions')?->meaning);
+        self::assertStringContainsString('gd', (string) ServerChecks::find($results, 'extensions')?->meaning?->english());
         self::assertStringContainsString('chown -R www-data configuration', (string) ServerChecks::find($results, 'configuration')?->command);
         self::assertSame(CheckResult::OK, ServerChecks::find($results, 'uploads')?->state);
     }
@@ -356,7 +356,7 @@ final class InstallPiecesTest extends TestCase
     {
         $results = ServerChecks::run(new InstallPaths($this->root), ['php' => '8.0', 'extension' => static fn (string $n): bool => false, 'writable' => static fn (string $p): bool => false, 'secure' => false, 'host' => 'example.com', 'basePath' => '/x', 'cacheInTemp' => true]);
         foreach ($results as $result) {
-            self::assertStringNotContainsString($this->root, $result->meaning . $result->fix . $result->command . $result->title, $result->id);
+            self::assertStringNotContainsString($this->root, ($result->meaning?->english() ?? '') . ($result->fix?->english() ?? '') . $result->command . $result->title->english(), $result->id);
         }
     }
 

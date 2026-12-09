@@ -184,6 +184,8 @@ reach into the legacy application (`Idno::site()`) where that is what they test.
   and above), wired by name in `config/services.php`
   (`->arg('$logger', service('monolog.logger.upgrade'))`). Its argument is named `$logger`, not
   after the channel.
+- The same code has no legacy `Language` service either: the installer's pages translate through `Idno\Translation\StandaloneTranslator` (the core catalogue read from the file alone,
+  the language chosen from the boot configuration or the browser) and what its value classes say to a visitor is an `Idno\Translation\Message` (`docs/agents/installation.md`).
 - `Psr\Log\LoggerInterface $idno` / `$idnoLogger` (and any other channel-named argument, such as
   `$request` or `$consoleLogger`) hand out the raw Monolog channel and bypass the log level and
   line format: do not use channel-named logger arguments.

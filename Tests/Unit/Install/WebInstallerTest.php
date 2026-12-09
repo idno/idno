@@ -32,6 +32,7 @@ final class WebInstallerTest extends TestCase
 
     protected function tearDown(): void
     {
+        \Idno\Translation\CatalogueLoader::forget();
         $this->removeRoot();
     }
 
@@ -84,6 +85,58 @@ final class WebInstallerTest extends TestCase
         self::assertTrue($cookies[0]->isSecure());
         self::assertSame('strict', $cookies[0]->getSameSite());
         self::assertSame([], $this->filesInRoot());
+    }
+
+    /** The project's languages folder of the test's root, holding the test's own catalogue for `qaa`. */
+    private function withCatalogue(): void
+    {
+        mkdir($this->root . '/languages/qaa/LC_MESSAGES', 0755, true);
+        copy(__DIR__ . '/fixtures/languages/qaa/LC_MESSAGES/idno.po', $this->root . '/languages/qaa/LC_MESSAGES/idno.po');
+    }
+
+    /**
+     * Catches: an installer that is English for everyone whatever the browser asks for, or that stops reading the language when the visitor
+     * is somewhere the first page is not shown (a page for the visitor at the second step is as translated as the first).
+     */
+    public function testThePagesAreDrawnInTheLanguageTheBrowserAsksFor(): void
+    {
+        $this->withCatalogue();
+
+        $first = $this->request('GET', [], ['HTTP_ACCEPT_LANGUAGE' => 'qaa, en;q=0.5'], false);
+        $second = $this->request('POST', ['step' => 'check', 'rewrite' => 'ok'], ['HTTP_ACCEPT_LANGUAGE' => 'qaa']);
+
+        self::assertStringContainsString('<html lang="qaa">', (string) $first->getContent());
+        self::assertStringContainsString('QAA-CHECKING', (string) $first->getContent());
+        self::assertStringContainsString('<html lang="qaa">', (string) $second->getContent());
+        self::assertSame(['languages/qaa/LC_MESSAGES/idno.po'], $this->filesInRoot(), 'reading a catalogue writes nothing');
+    }
+
+    /** Catches: the language a site owner put in the boot configuration being overruled by whichever browser reaches the installer. */
+    public function testTheBootConfigurationsLanguageWinsOverTheBrowser(): void
+    {
+        $this->withCatalogue();
+        $request = Request::create('https://example.com/', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'fr-FR']);
+
+        $html = (string) (new WebInstaller(new InstallPaths($this->root), '', new \Psr\Log\NullLogger(), new \Idno\Config\BootConfig(['language' => 'qaa'], false)))->handle($request)->getContent();
+
+        self::assertStringContainsString('<html lang="qaa">', $html);
+    }
+
+    /**
+     * Catches: a value of the request's `Accept-Language` reaching a path or the page: a header that names no catalogue the project ships (a
+     * traversal, an unknown language, a header of any length) gets English and is never printed.
+     */
+    public function testALanguageHeaderOnlyEverPicksACatalogueTheProjectShips(): void
+    {
+        $this->withCatalogue();
+        foreach (['../../../etc/passwd', 'qzz', 'qaa/../../x', str_repeat('qaa,', 400), "qaa\r\nX-Injected: 1", '*'] as $header) {
+            $html = (string) $this->request('GET', [], ['HTTP_ACCEPT_LANGUAGE' => $header], false)->getContent();
+
+            self::assertStringContainsString('<html lang="en">', $html, $header);
+            self::assertStringNotContainsString('QAA-CHECKING', $html, $header);
+            self::assertStringNotContainsString('passwd', $html, $header);
+            self::assertStringNotContainsString('qzz', $html, $header);
+        }
     }
 
     public function testPlainHttpOnADomainStopsAtTheFirstPage(): void
@@ -294,7 +347,7 @@ final class WebInstallerTest extends TestCase
         $request = Request::create('https://example.com/', 'POST', $fields, [WebInstaller::COOKIE => self::COOKIE]);
         $html = (string) (new WebInstaller(new InstallPaths($this->root), '', $logger))->handle($request)->getContent();
 
-        self::assertStringContainsString(\Idno\Install\InstallPage::e(WebInstaller::CONNECTION_FAILED), $html);
+        self::assertStringContainsString(\Idno\Install\InstallPage::e(WebInstaller::connectionFailed()->english()), $html);
         self::assertStringNotContainsString('could not reach', $html);
         self::assertCount(1, $logger->lines);
         self::assertStringContainsString('could not reach the database server', $logger->lines[0]);
@@ -503,7 +556,7 @@ final class WebInstallerTest extends TestCase
         if (extension_loaded('pdo_mysql')) {
             $mysql = (string) $this->save(['database' => 'mysql', 'mysql_name' => 'mine', 'mysql_user' => 'u', 'mysql_pass' => 'p', 'mysql_host' => '127.0.0.1:9'])->getContent();
             self::assertStringContainsString('earlier Idno site', $mysql);
-            self::assertStringNotContainsString(\Idno\Install\InstallPage::e(WebInstaller::CONNECTION_FAILED), $mysql);
+            self::assertStringNotContainsString(\Idno\Install\InstallPage::e(WebInstaller::connectionFailed()->english()), $mysql);
         }
 
         if ($file === 'data/idno.sqlite') {

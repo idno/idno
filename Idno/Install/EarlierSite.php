@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Translation\Message;
+
 /**
  * What an earlier site left on this server, read from the project's folders and never from a request. A site whose configuration
  * file was lost is an uninstalled site to anyone who reaches it: without this, a stranger could install a NEW site beside the old
@@ -87,13 +89,23 @@ final class EarlierSite
      */
     public static function describe(array $signs): string
     {
-        $words = [
-            self::DATABASE => 'a database file in the folder data',
-            self::UPLOADS => 'uploaded files in the folder Uploads',
-            self::CONFIGURATION => 'other files in the folder configuration',
-        ];
+        return Message::joined(', ', ...self::phrases($signs))->english();
+    }
 
-        return implode(', ', array_map(static fn (string $sign): string => $words[$sign] ?? $sign, $signs));
+    /**
+     * The signs as phrases for a page, in the reader's language.
+     *
+     * @param list<string> $signs
+     * @return list<Message>
+     */
+    public static function phrases(array $signs): array
+    {
+        return array_map(static fn (string $sign): Message => match ($sign) {
+            self::DATABASE => Message::of('a database file in the folder data'),
+            self::UPLOADS => Message::of('uploaded files in the folder Uploads'),
+            self::CONFIGURATION => Message::of('other files in the folder configuration'),
+            default => Message::verbatim($sign),
+        }, $signs);
     }
 
     /**

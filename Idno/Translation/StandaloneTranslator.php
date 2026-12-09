@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Translation;
+
+use Idno\Config\BootConfig;
+use Idno\Templating\TemplateTranslation;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * The translation of a page that is drawn while the legacy application is not running (the web installer): the core catalogue
+ * (`<languages directory>/<locale>/LC_MESSAGES/idno.po`) read from the file alone, with no database, no site settings, no plugin and no
+ * logger. A catalogue is found only for a locale identifier (`CatalogueLoader` validates it before it builds a path) and only among the
+ * directories of the languages directory; for any other locale, or none, the page is in English. A translation that does not fit the values
+ * it is given is the English text, as for the site's own translation.
+ */
+final class StandaloneTranslator implements TemplateTranslation
+{
+    private const DOMAIN = 'idno';
+
+    /** @var array<string, string>|null */
+    private ?array $strings = null;
+
+    /** @var array<string, list<string>>|null */
+    private ?array $plurals = null;
+
+    private readonly bool $served;
+
+    public function __construct(private readonly string $locale, private readonly string $languagesDirectory)
+    {
+        $this->served = (new CatalogueLoader())->has($this->languagesDirectory, self::DOMAIN, $this->locale);
+    }
+
+    /**
+     * The translation for a request to an uninstalled site: the language the boot configuration names, else the browser's (nobody is
+     * signed in and the site has no settings yet).
+     */
+    public static function forRequest(Request $request, string $projectDir, ?string $bootLanguage): self
+    {
+        $locale = LocaleChoice::forRequest(null, $bootLanguage, $request->headers->get('Accept-Language'));
+
+        return new self($locale, rtrim($projectDir, '/') . '/languages');
+    }
+
+    /**
+     * The same, with the language read from the boot configuration (`language` in `config.ini`, or `IDNO_LANGUAGE`), when there is one.
+     */
+    public static function forBootConfig(Request $request, string $projectDir, ?BootConfig $config): self
+    {
+        $language = $config?->get('language');
+
+        return self::forRequest($request, $projectDir, is_string($language) && $language !== '' ? $language : null);
+    }
+
+    public function translate(string $text, array $subs = []): string
+    {
+        $translated = $this->served ? ($this->strings()[$text] ?? $text) : $text;
+        if ($translated === $text) {
+            return vsprintf($text, $subs);
+        }
+        try {
+            return vsprintf($translated, $subs);
+        } catch (\ValueError | \ArgumentCountError) {
+            return vsprintf($text, $subs);
+        }
+    }
+
+    public function plural(string $singular, string $plural, int $count, array $subs = []): string
+    {
+        $subs = $subs === [] ? [$count] : $subs;
+        $english = $count === 1 || $count === -1 ? $singular : $plural;
+        $form = $this->served ? ($this->plurals()[$singular . "\0" . $plural][PluralRules::index($this->locale, $count)] ?? '') : '';
+        if ($form === '') {
+            return vsprintf($english, $subs);
+        }
+        try {
+            return vsprintf($form, $subs);
+        } catch (\ValueError | \ArgumentCountError) {
+            return vsprintf($english, $subs);
+        }
+    }
+
+    /**
+     * The locale whose core catalogue serves the page (the one asked for, even when a sibling region's file provides it), `en_US` when none does.
+     */
+    public function locale(): string
+    {
+        return $this->served ? $this->locale : 'en_US';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function strings(): array
+    {
+        return $this->strings ??= (new CatalogueLoader())->load($this->languagesDirectory, self::DOMAIN, $this->locale);
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function plurals(): array
+    {
+        return $this->plurals ??= (new CatalogueLoader())->loadPlurals($this->languagesDirectory, self::DOMAIN, $this->locale);
+    }
+}

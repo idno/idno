@@ -6,6 +6,8 @@ namespace Idno\Install;
 
 use Idno\Config\BootConfig;
 use Idno\Kernel;
+use Idno\Translation\Message;
+use Idno\Translation\StandaloneTranslator;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
@@ -124,7 +126,7 @@ final class SetupGateListener
             }
             $nonce = base64_encode(random_bytes(18));
 
-            return new Response($method === 'HEAD' ? '' : InstallPage::pending($nonce), Response::HTTP_SERVICE_UNAVAILABLE, [
+            return new Response($method === 'HEAD' ? '' : InstallPage::pending(StandaloneTranslator::forBootConfig($request, $this->kernel->getProjectDir(), $this->config), $nonce), Response::HTTP_SERVICE_UNAVAILABLE, [
                 'Content-Type' => 'text/html; charset=UTF-8',
                 'Content-Security-Policy' => InstallPage::contentSecurityPolicy($nonce),
                 'Retry-After' => '300',
@@ -156,7 +158,7 @@ final class SetupGateListener
         $errors = [];
         if ($method === 'POST') {
             if (!hash_equals($field, $form->text('token'))) {
-                $errors['form'] = 'That form was opened too long ago. Please fill it in again.';
+                $errors['form'] = Message::of('That form was opened too long ago. Please fill it in again.');
             } else {
                 // One submission at a time: a second one (a double click) waits here, then finds the
                 // marker gone and the account made, and is sent to sign in.
@@ -173,7 +175,7 @@ final class SetupGateListener
                             $uuid = $administrator->create($details, $this->setup->title());
                             $this->setup->clear();
                         } catch (\RuntimeException) {
-                            $errors['form'] = 'The account could not be created. Please try again.';
+                            $errors['form'] = Message::of('The account could not be created. Please try again.');
                         }
                     }
 
@@ -196,6 +198,7 @@ final class SetupGateListener
         $nonce = base64_encode(random_bytes(18));
         $url = $this->config->get('url');
         $html = InstallPage::account(
+            StandaloneTranslator::forBootConfig($request, $this->kernel->getProjectDir(), $this->config),
             ['name' => $details->name, 'handle' => $details->handle, 'email' => $details->email],
             $errors,
             $field,

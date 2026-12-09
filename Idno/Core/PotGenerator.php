@@ -15,7 +15,9 @@ use Idno\Translation\PrintfFormat;
  * `$title` and `$category_title` of a class that extends a ContentType (the
  * base class translates them when it is asked for them, so no call names
  * them), the literals that a call of a method gives for a parameter marked
- * `#[TranslatedText]` (a helper that translates the text it is given), and,
+ * `#[TranslatedText]` (a helper that translates the text it is given), the
+ * literal of a `Message::of('...')` (a sentence whose language is chosen where
+ * it is shown), and,
  * in Twig templates (.twig files), Twig's own lexer, looking for the
  * t(), t_html(), t_format() and t_plural() functions.
  *
@@ -166,6 +168,43 @@ class PotGenerator
 
         $this->extractContentTypeTitles($tokens, $fileReference);
         $this->extractMarkedHelpers($tokens, $fileReference, $notes);
+        $this->extractMessages($tokens, $fileReference, $notes);
+    }
+
+    /**
+     * The first argument of each `Message::of(...)` (`Idno\Translation\Message`, however the class is named): a sentence built where the
+     * reader's language is not known, which whoever shows it translates. A first argument that is not one string literal is reported as skipped.
+     *
+     * @param array $tokens The file's tokens
+     * @param string $fileReference File path to use in #: references
+     * @param array $notes The file's translators' notes
+     */
+    private function extractMessages(array $tokens, string $fileReference, array $notes): void
+    {
+        $count = count($tokens);
+        for ($i = 0; $i < $count; $i++) {
+            $token = $tokens[$i];
+            if (!is_array($token) || !in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true) || !preg_match('~(^|\\\\)Message$~', $token[1])) {
+                continue;
+            }
+            $colons = $this->skipWhitespace($tokens, $i + 1, $count);
+            $name = $colons === null ? null : $this->skipWhitespace($tokens, $colons + 1, $count);
+            $open = $name === null ? null : $this->skipWhitespace($tokens, $name + 1, $count);
+            if ($colons === null || $name === null || $open === null || !is_array($tokens[$colons]) || $tokens[$colons][0] !== T_DOUBLE_COLON
+                || !is_array($tokens[$name]) || strtolower($tokens[$name][1]) !== 'of' || $tokens[$open] !== '(') {
+                continue;
+            }
+            $first = $this->skipWhitespace($tokens, $open + 1, $count);
+            $after = $first !== null && is_array($tokens[$first]) && $tokens[$first][0] === T_CONSTANT_ENCAPSED_STRING ? $this->skipWhitespace($tokens, $first + 1, $count) : null;
+            if ($after === null || !in_array($tokens[$after], [',', ')'], true)) {
+                $this->skipped[] = ['file' => $fileReference, 'line' => $token[2]];
+                continue;
+            }
+            $decoded = $this->decodePhpString($tokens[$first][1]);
+            if ($decoded !== null) {
+                $this->addString($decoded, $fileReference, $tokens[$first][2], null, $this->notesFor($notes, $token[2], $i));
+            }
+        }
     }
 
     /**

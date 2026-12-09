@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Translation\Message;
+
 /**
  * The site's first administrator: whether the site has one, and making it. The setup step of the web
  * installation and the console commands use it; the site's own code implements it.
@@ -19,7 +21,7 @@ interface FirstAdministrator
      * What stops these details from becoming an account, by field (handle, email, password,
      * password2); empty when nothing does. It includes AdministratorDetails::problems().
      *
-     * @return array<string, string>
+     * @return array<string, Message>
      */
     public function problems(AdministratorDetails $details): array;
 

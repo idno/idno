@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Install;
 
+use Idno\Translation\Message;
+
 /**
  * What ties the creation of the site's first administrator to the person who installed the site.
  * When the web installer writes the configuration it makes a random token, gives it to that browser
@@ -27,7 +29,7 @@ final class SetupToken
      * random value its browser already holds) and writes the marker, replacing one that is there: the
      * earlier token stops working. Returns the token.
      *
-     * @throws \RuntimeException when the marker cannot be written
+     * @throws InstallProblem (a \RuntimeException) when the marker cannot be written
      */
     public function issue(string $siteTitle = '', ?string $token = null): string
     {
@@ -36,7 +38,7 @@ final class SetupToken
         }
         $json = json_encode(['hash' => hash('sha256', $token), 'title' => $siteTitle], JSON_THROW_ON_ERROR);
         if (@file_put_contents($this->paths->marker(), $json, LOCK_EX) === false) {
-            throw new \RuntimeException('The folder configuration cannot be written to.');
+            throw new InstallProblem(Message::of('The folder configuration cannot be written to.'));
         }
 
         return $token;
