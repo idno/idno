@@ -7,6 +7,8 @@ namespace IdnoPlugins\IndiePub\Service;
 use Idno\Entities\User;
 use Idno\Storage\Criteria;
 use Idno\Storage\RecordStore;
+use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
 use IdnoPlugins\IndiePub\Entities\RedeemedCode;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
@@ -35,6 +37,7 @@ final class Codes
     public function __construct(
         private readonly RecordStore $records,
         private readonly LoggerInterface $logger,
+        private readonly ?TemplateTranslation $translation = null,
     )
     {
     }
@@ -140,10 +143,10 @@ final class Codes
             return null;
         }
         if ($method !== 'S256') {
-            return 'code_challenge_method must be S256.';
+            return $this->say('code_challenge_method must be S256.');
         }
         if (!is_string($challenge) || !preg_match('/^[A-Za-z0-9_-]{43}$/', $challenge)) {
-            return 'code_challenge is not a valid S256 challenge.';
+            return $this->say('code_challenge is not a valid S256 challenge.');
         }
 
         return null;
@@ -279,5 +282,13 @@ final class Codes
         }
 
         return hash_equals((string) $known, (string) $given);
+    }
+
+    /**
+     * A reason is drawn on a page for the member (never sent to an app), so it is in the page's language.
+     */
+    private function say(#[TranslatedText] string $text): string
+    {
+        return $this->translation?->translate($text) ?? $text;
     }
 }

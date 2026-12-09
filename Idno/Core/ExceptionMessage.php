@@ -92,6 +92,11 @@ namespace Idno\Core {
         {
             $message = $exception->getMessage();
 
+            // The exception's own message is English, for the log: the visitor reads it in the page's language
+            if ($exception instanceof \Idno\Exceptions\DatabaseBusyException) {
+                return \Idno\Core\Idno::site()->language()->_('The database was busy.');
+            }
+
             if ($message !== '') {
                 if (!empty(\Idno\Core\Idno::site()->config()->debug) || !self::isTechnical($exception)) {
                     return $message;

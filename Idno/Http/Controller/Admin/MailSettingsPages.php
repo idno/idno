@@ -10,6 +10,7 @@ use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Mail\MailSettingsInput;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -147,7 +148,7 @@ final class MailSettingsPages
      *
      * @param list<string> $values
      */
-    private function escaped(string $text, array $values): string
+    private function escaped(#[TranslatedText] string $text, array $values): string
     {
         return htmlentities($this->translation->translate($text, $values), ENT_QUOTES, 'UTF-8');
     }

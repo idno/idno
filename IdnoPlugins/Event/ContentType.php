@@ -22,7 +22,7 @@ namespace IdnoPlugins\Event {
 
         function getDescription()
         {
-            return 'Date & location';
+            return \Idno\Core\Idno::site()->language()->_('Date & location');
         }
 
         function getIconName()

@@ -24,7 +24,7 @@ namespace IdnoPlugins\Checkin {
 
         function getDescription()
         {
-            return 'Share location';
+            return \Idno\Core\Idno::site()->language()->_('Share location');
         }
 
         function getIconName()

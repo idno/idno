@@ -24,7 +24,7 @@ namespace Idno\Core {
          */
         function createLink($pageurl, $label, $data = array(), $options = array())
         {
-            $params = array('url' => $pageurl, 'label' => $label, 'data' => $data, 'class' => '', 'confirm' => false, 'confirm-text' => 'Are you sure?', 'title' => '');
+            $params = array('url' => $pageurl, 'label' => $label, 'data' => $data, 'class' => '', 'confirm' => false, 'confirm-text' => \Idno\Core\Idno::site()->language()->_('Are you sure?'), 'title' => '');
             $params = array_merge($params, $options);
 
             // drawn on a copy: the variables of the link stay off the site's template object

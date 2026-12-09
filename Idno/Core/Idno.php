@@ -106,7 +106,7 @@ namespace Idno\Core {
             // No URL is a critical error, default base fallback is now a warning (Refs #526)
             if (!defined('IDNO_CONSOLE')) {
                 if (!$this->config->url) {
-                    throw new \Idno\Exceptions\ConfigurationException('Idno was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
+                    throw new \Idno\Exceptions\TechnicalConfigurationException('Idno was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
                 }
                 if ($this->config->url == '/') {
                     $this->logging->warning(

@@ -159,7 +159,7 @@ The Styles plugin's stylesheet shows a page that is not HTML: it builds its own 
 
 A template of your plugin is in `templates/default/` and is found by name: `$renderer->template('webhooks/admin/home', ...)` is `IdnoPlugins/Webhooks/templates/default/webhooks/admin/home.html.twig`. Use Twig. See [Templating](../templating/index.md) and [Extending templates](../templating/extending.md).
 
-A text a controller shows goes through `Idno\Templating\TemplateTranslation::translate($text, $substitutions)`, and a template uses `{{ t('Text') }}`. Register the plugin's translations in `registerTranslations()`; see [Translating Idno](../languages/index.md).
+A text a controller shows goes through `Idno\Templating\TemplateTranslation::translate($text, $substitutions)`, and a template uses `{{ t('Text') }}`. Register the plugin's translations in `registerTranslations()`; see [Translating Idno](../languages/index.md). A helper of your controller that translates the text it is given marks that parameter `#[TranslatedText]`, so that `build-lang` finds the strings its callers pass (see [A method that translates the text it is given](../languages/index.md#a-method-that-translates-the-text-it-is-given)).
 
 ## Permissions
 

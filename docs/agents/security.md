@@ -636,14 +636,17 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   - throw `\Idno\Exceptions\TechnicalException` (it extends `\RuntimeException`) for a
     message written for whoever maintains the site: one that names classes, identifiers,
     queries or paths, or repeats what another server or a driver said;
+  - throw `\Idno\Exceptions\TechnicalConfigurationException` (a `ConfigurationException`, so what catches that still catches it) for a configuration problem that names a
+    file or a setting;
   - throw anything else (`\RuntimeException`, `SecurityException`,
     `ConfigurationException`) only with a message that any visitor may read. This is the
     default, so a message that should have been technical and is not marked is shown;
   - to show a message whose type would be taken as technical, throw
     `\Idno\Exceptions\FriendlyException` or implement `\Idno\Exceptions\Friendly`.
 
-  A message written for a visitor is also translated: the throw site passes it through the site's translation (`Idno::site()->language()->_()` in a legacy class,
-  as `DatabaseBusyException`'s "The database was busy."), so a visitor of a translated site reads it in their language. A message for the maintainer is a
+  A message written for a visitor is also translated: the throw site passes it through the site's translation (`Idno::site()->language()->_()` in a legacy class, a
+  `TemplateTranslation` in a new one), so a visitor of a translated site reads it in their language. When the same text is logged, so that the log stays English,
+  the exception carries the English and `forVisitor()` translates it (as for `DatabaseBusyException`). A message for the maintainer is a
   `TechnicalException`, in English, and is never translated (nor are log lines and console output). The text of an exception a page puts in a session
   message is not translated by the page: translate it where it is thrown.
   Code that catches an exception and shows its message itself is not affected, except that

@@ -1,6 +1,6 @@
 {{ idno_include('entity/edit/header') -}}
 <link rel="stylesheet" href="{{ static_url('IdnoPlugins/StaticPages/css/staticpages.css') }}">
-{% set page_title = object.getTitle() %}{% set forward_address = entity_value(object, 'forward_url') %}{% set hide_title_value = entity_value(object, 'hide_title') %}{% if page_title == 'Untitled' %}{% set page_title = '' %}{% endif %}
+{% set page_title = object.getTitle() %}{% set forward_address = entity_value(object, 'forward_url') %}{% set hide_title_value = entity_value(object, 'hide_title') %}{% if page_title == t('Untitled') %}{% set page_title = '' %}{% endif %}
     <form action="{{ object.getURL() }}" method="post">
 
         <div class="row">

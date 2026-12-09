@@ -45,7 +45,7 @@ namespace IdnoPlugins\Like {
 
         function getDescription()
         {
-            return 'Save a link';
+            return \Idno\Core\Idno::site()->language()->_('Save a link');
         }
 
         function getIconName()

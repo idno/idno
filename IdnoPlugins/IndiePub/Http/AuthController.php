@@ -10,6 +10,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateHelpers;
+use Idno\Templating\TemplateTranslation;
 use IdnoPlugins\IndiePub\Service\Clients;
 use IdnoPlugins\IndiePub\Service\Codes;
 use IdnoPlugins\IndiePub\Service\Grant;
@@ -34,6 +35,7 @@ final class AuthController
         private readonly SiteAddresses $addresses,
         private readonly SignIn $signIn,
         private readonly TemplateHelpers $helpers,
+        private readonly TemplateTranslation $translation,
     )
     {
     }
@@ -69,7 +71,7 @@ final class AuthController
         if (!is_string($me) || !$this->clients->isAddressOfMember($me, $own, $this->addresses->displayUrl())) {
             $given = htmlspecialchars(is_string($me) ? $me : '', ENT_QUOTES, 'UTF-8');
 
-            return $this->answer($page, 403, '"' . $given . '" does not match the logged in user "' . htmlspecialchars($own, ENT_QUOTES, 'UTF-8') . '".');
+            return $this->answer($page, 403, $this->translation->translate('"%s" does not match the logged in user "%s".', [$given, htmlspecialchars($own, ENT_QUOTES, 'UTF-8')]));
         }
 
         $problem = $this->clients->refusal(is_string($clientId) ? $clientId : null, is_string($redirectUri) ? $redirectUri : null)
@@ -90,7 +92,7 @@ final class AuthController
         ];
 
         return $this->renderer->page($page, [
-            'title' => empty($scope) ? 'Authenticate' : 'Authorize',
+            'title' => empty($scope) ? $this->translation->translate('Authenticate') : $this->translation->translate('Authorize'),
             'body' => $this->renderer->template('indiepub/auth', $vars),
         ] + $vars);
     }

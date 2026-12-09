@@ -572,11 +572,13 @@ the tag pages and the small public endpoints are served through them (and the fi
   fixtures (`LegacyDrawPage`, `SitePageFixtureController`) stay identical.
 - A page's messages and form errors go through `Idno\Templating\TemplateTranslation` (`translate()`, `plural()`; injected, never `Idno::site()`), whether they are left for
   the next page (`SessionMessages::add()`, `addError()`, `addAtStart()`) or drawn in this one; a legacy class translates with `Idno::site()->language()->_()`. Text a person
-  or another site supplied is a substitution into the translated sentence and is escaped where it is printed. `Tests/Unit/Translation/UntranslatedMessagesTest` fails for
-  a call of `add`, `addError`, `addAtStart`, `addMessage` or `addErrorMessage` in `Idno/Http/`, `Idno/Install/` or a bundled plugin's `Http/` and `Service/` (and of the legacy
-  session's `addMessage()` and `addErrorMessage()` anywhere in core and the bundled plugins) whose first argument is a plain string; the allow-list
-  (`Tests/Unit/Translation/fixtures/untranslated-messages-allowlist.php`) is for text that is the same in every language. It does not see a message built from a variable, so
-  such a message is translated where it is made. StandardSiteSync is another party's and is not read.
+  or another site supplied is a substitution into the translated sentence and is escaped where it is printed. `Tests/Unit/Translation/UntranslatedMessagesTest` fails for a message that starts with English: a call of `add`, `addError` or `addAtStart` on the `$messages` list in `Idno/Http/`,
+  `Idno/Install/` or a bundled plugin's `Http/` and `Service/` (and of the legacy session's `addMessage()`, `addErrorMessage()` and `addMessageAtStart()` anywhere in core and the
+  bundled plugins) whose first argument is a string literal, the start of a concatenation or of a `sprintf()` format, or a string with a variable in it; and for a page's code that
+  translates a bare variable (`translate($text)`) where the variable is not a parameter marked `#[Idno\Translation\TranslatedText]`. The mark is how a helper (`say()`, `escaped()`,
+  `error()`) that translates the text it is given is read by `build-lang` (`PotGenerator::markedHelpers()`: the literals the calls in the same file give for that parameter are extracted), so a
+  string passed to a helper is in the catalogue; a text kept in a variable is translated where it is made (a `translate('...')` in each branch). The allow-list
+  (`Tests/Unit/Translation/fixtures/untranslated-messages-allowlist.php`) is for text that is the same in every language. StandardSiteSync is another party's and is not read.
 - Drawing a site page into a Response (`Idno\Http\Page\PageRenderer`, a service in a scanned directory, public because `ControllerPage::forward()` takes the
   forward rule from it; it depends on the interfaces `PageDrawer` and `Idno\Templating\TemplateTranslation`, so that a test can double it, and
   `Idno\Legacy\LegacyPageDrawer` implements `PageDrawer` over `Idno::site()`, built when the renderer is and reading the application only when something is

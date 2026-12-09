@@ -37,7 +37,7 @@ namespace IdnoPlugins\Status {
 
         function getDescription()
         {
-            return 'Short update';
+            return \Idno\Core\Idno::site()->language()->_('Short update');
         }
 
         function getIconName()

@@ -21,7 +21,7 @@ namespace IdnoPlugins\Photo {
 
         function getDescription()
         {
-            return 'Image post';
+            return \Idno\Core\Idno::site()->language()->_('Image post');
         }
 
         function getIconName()

@@ -8,6 +8,7 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
+use Idno\Templating\TemplateTranslation;
 use IdnoPlugins\IndiePub\Service\Clients;
 use IdnoPlugins\IndiePub\Service\Codes;
 use IdnoPlugins\IndiePub\Service\Members;
@@ -31,6 +32,7 @@ final class ApproveController
         private readonly Clients $clients,
         private readonly SiteAddresses $addresses,
         private readonly Codes $codes,
+        private readonly TemplateTranslation $translation,
     )
     {
     }
@@ -55,7 +57,7 @@ final class ApproveController
         // The code is issued for the member's own address, whatever the form says
         $own = (string) $member->getIndieAuthURL();
         if ((!is_string($me) && $me !== null) || !$this->clients->isAddressOfMember($me, $own, $this->addresses->displayUrl())) {
-            return $this->refused($page, 403, 'You can only approve a sign-in as yourself.');
+            return $this->refused($page, 403, $this->translation->translate('You can only approve a sign-in as yourself.'));
         }
 
         $problem = $this->clients->refusal(is_string($clientId) ? $clientId : null, is_string($redirectUri) ? $redirectUri : null) ?? $this->codes->challengeError($codeChallenge, $codeChallengeMethod);

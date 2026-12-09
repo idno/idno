@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: checkin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -48,6 +48,10 @@ msgstr ""
 
 #: ./ContentType.php:22
 msgid "Edit checkin"
+msgstr ""
+
+#: ./ContentType.php:27
+msgid "Share location"
 msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10

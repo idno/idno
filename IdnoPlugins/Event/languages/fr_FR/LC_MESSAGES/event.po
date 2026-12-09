@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -29,6 +29,10 @@ msgstr "Écrire un évènement"
 #: ./ContentType.php:20
 msgid "Edit event"
 msgstr "Modifier l’évènement"
+
+#: ./ContentType.php:25
+msgid "Date & location"
+msgstr ""
 
 #: ./Event.php:11
 msgid "Untitled"

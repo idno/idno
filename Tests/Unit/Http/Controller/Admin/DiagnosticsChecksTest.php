@@ -7,6 +7,7 @@ namespace Tests\Unit\Http\Controller\Admin;
 use Idno\Http\Controller\Admin\DiagnosticsChecks;
 use Idno\Http\Controller\Admin\SiteAdministration;
 use Idno\Install\ServerChecks;
+use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,7 +24,28 @@ final class DiagnosticsChecksTest extends TestCase
     /** @return array<string, mixed> */
     private static function basics(ChecksSite $site): array
     {
-        return (new DiagnosticsChecks($site))->basics();
+        return (new DiagnosticsChecks($site, self::translation()))->basics();
+    }
+
+    /** The English sentence with its values put in. */
+    private static function translation(): TemplateTranslation
+    {
+        return new class implements TemplateTranslation {
+            public function translate(string $text, array $subs = []): string
+            {
+                return $subs === [] ? $text : vsprintf($text, $subs);
+            }
+
+            public function plural(string $singular, string $plural, int $count, array $subs = []): string
+            {
+                return vsprintf($count === 1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+            }
+
+            public function locale(): string
+            {
+                return 'en_US';
+            }
+        };
     }
 
     // A healthy site must be told it is healthy: a false alarm on every page load teaches an administrator to ignore the page
@@ -108,7 +130,7 @@ final class DiagnosticsChecksTest extends TestCase
         $site->missing = [ServerChecks::EXTENSIONS[1]];
         $site->php = '8.1.0';
 
-        $requirements = (new DiagnosticsChecks($site))->requirements();
+        $requirements = (new DiagnosticsChecks($site, self::translation()))->requirements();
 
         $this->assertFalse($requirements['php']['met']);
         $this->assertSame('8.1.0', $requirements['php']['installed']);

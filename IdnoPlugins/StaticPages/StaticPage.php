@@ -16,7 +16,7 @@ namespace IdnoPlugins\StaticPages {
                 return $this->title;
             }
 
-            return 'Untitled';
+            return \Idno\Core\Idno::site()->language()->_('Untitled');
         }
 
         function getDescription()

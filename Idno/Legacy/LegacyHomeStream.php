@@ -131,7 +131,7 @@ final class LegacyHomeStream implements HomeStream
     public function titles(): array
     {
         $config = Idno::site()->config();
-        $description = !empty($config->description) ? $config->description : 'An independent social website, powered by Idno.';
+        $description = !empty($config->description) ? $config->description : Idno::site()->language()->_('An independent social website, powered by Idno.');
         $title = !empty($config->homepagetitle) ? $config->homepagetitle : $config->title;
 
         return ['title' => $title, 'description' => $description];

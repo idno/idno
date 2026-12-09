@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:05+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -26,6 +26,10 @@ msgstr ""
 
 #: ./ContentType.php:19
 msgid "Edit picture details"
+msgstr ""
+
+#: ./ContentType.php:24
+msgid "Image post"
 msgstr ""
 
 #: ./Photo.php:15

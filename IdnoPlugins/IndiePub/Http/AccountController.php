@@ -71,7 +71,7 @@ final class AccountController
             // The token is for an app that owns the return address it names, as an approval's code is
             $refusal = $this->clients->refusal($clientId, $redirectUri);
             if ($refusal !== null) {
-                $this->messages->addError($this->translation->translate($refusal));
+                $this->messages->addError(htmlspecialchars($refusal, ENT_QUOTES, 'UTF-8'));
             }
         }
 

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -43,6 +43,10 @@ msgstr "Où es-tu?"
 #: ./ContentType.php:22
 msgid "Edit checkin"
 msgstr "Modifier le checkin"
+
+#: ./ContentType.php:27
+msgid "Share location"
+msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5

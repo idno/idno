@@ -56,13 +56,13 @@ final class PasswordResetPages
         $vars = ['mail_configured' => $this->resets->mailIsConfigured()];
         if ($page->input('sent')) {
             $body = $this->renderer->templateOnACopy('account/password/sent', $vars);
-            $title = 'Password recovery email sent';
+            $title = $this->translation->translate('Password recovery email sent');
         } else {
             $body = $this->renderer->templateOnACopy('account/password', $vars);
-            $title = 'Recover password';
+            $title = $this->translation->translate('Recover password');
         }
 
-        return $this->renderer->pageInExactShell($page, ['body' => $body, 'title' => $this->translation->translate($title)]);
+        return $this->renderer->pageInExactShell($page, ['body' => $body, 'title' => $title]);
     }
 
     /**

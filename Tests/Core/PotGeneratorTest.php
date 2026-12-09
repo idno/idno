@@ -71,6 +71,40 @@ class PotGeneratorTest extends TestCase
     }
 
     // The controllers write their messages through `$this->translation->translate('...')`: a catalogue that left them out would start translators without them
+    /**
+     * Catches: a page's helper (`say('Saved.')`) that translates the text it is given, whose English is in no catalogue because no
+     * `translate()` call holds it, so no language can translate it.
+     */
+    public function testALiteralGivenToAMarkedHelperIsExtracted()
+    {
+        $code = <<<'PHP'
+        <?php
+        final class Pages {
+            private function say(string $first, #[\Idno\Translation\TranslatedText] string $text, array $subs = []): string
+            {
+                return $this->translation->translate($text, $subs);
+            }
+            private function plain(string $text): string { return $text; }
+            public function page(): void
+            {
+                // translators: the name of the member
+                $this->say('x', '%s was removed.', [$name]);
+                $this->say('x', "It's gone", );
+                $this->say('x', $variable);
+                $this->say('x', 'Joined ' . $suffix);
+                $this->plain('Not extracted');
+                $this->other('x', 'Not a helper');
+            }
+        }
+        PHP;
+        $this->generator->extractFromSource($code, 'Pages.php');
+        $strings = $this->generator->getStrings();
+
+        $this->assertSame(['%s was removed.', "It's gone"], array_keys($strings));
+        $this->assertSame(11, $strings['%s was removed.'][0]['line']);
+        $this->assertCount(1, $this->generator->getSkipped(), 'a concatenation is reported, a variable passed on is not');
+    }
+
     public function testAStringGivenToTheTranslationServiceIsExtracted()
     {
         $code = "<?php class Pages {\n    public function title(): string {\n        return \$this->translation->translate('Account settings');\n    }\n    public function other(string \$name): string {\n        return \$this->translation->translate(\$name) . \$this->translation->translate('Save', ['x']);\n    }\n}";

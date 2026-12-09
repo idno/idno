@@ -164,12 +164,12 @@ namespace Idno\Core {
 
             $themes[''] = array(
                 'Theme description' => array(
-                    'name'         => 'Idno 2026 (built in)',
+                    'name'         => \Idno\Core\Idno::site()->language()->_('Idno 2026 (built in)'),
                     'version'      => '0.1',
                     'author'       => "Idno",
                     'author_email' => "hello@idno.co",
                     'author_url'   => "https://idno.co",
-                    'description'  => 'The look Idno comes with. An installed theme overrides its templates.'
+                    'description'  => \Idno\Core\Idno::site()->language()->_('The look Idno comes with. An installed theme overrides its templates.')
                 )
             );
 

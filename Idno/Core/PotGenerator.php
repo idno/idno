@@ -14,7 +14,8 @@ use Idno\Translation\PrintfFormat;
  * for ->_(), ->esc_(), ->translate() and ->plural() method calls used by the Idno i18n system, for the
  * `$title` and `$category_title` of a class that extends a ContentType (the
  * base class translates them when it is asked for them, so no call names
- * them), and,
+ * them), the literals that a call of a method gives for a parameter marked
+ * `#[TranslatedText]` (a helper that translates the text it is given), and,
  * in Twig templates (.twig files), Twig's own lexer, looking for the
  * t(), t_html(), t_format() and t_plural() functions.
  *
@@ -97,6 +98,7 @@ class PotGenerator
         $count = count($tokens);
         $i = 0;
         $notes = $this->phpNotes($tokens);
+        $marked = $this->markedHelpers($tokens)['parameters'];
 
         while ($i < $count) {
             $token = $tokens[$i];
@@ -134,7 +136,10 @@ class PotGenerator
                         // The first argument is one constant string: the literal is the whole argument, not the start of a concatenation
                         $afterString = is_array($stringToken) && $stringToken[0] === T_CONSTANT_ENCAPSED_STRING ? $this->skipWhitespace($tokens, $stringIdx + 1, $count) : null;
                         if ($afterString === null || !in_array($tokens[$afterString], [',', ')'], true)) {
-                            $this->skipped[] = ['file' => $fileReference, 'line' => $nextToken[2]];
+                            // a marked helper's own call passes its marked parameter on: its callers' literals are extracted instead
+                            if (!is_array($stringToken) || $stringToken[0] !== T_VARIABLE || !isset($marked[$stringToken[1]])) {
+                                $this->skipped[] = ['file' => $fileReference, 'line' => $nextToken[2]];
+                            }
                         } else {
                             $rawString = $stringToken[1];
                             $line = $stringToken[2];
@@ -160,6 +165,149 @@ class PotGenerator
         }
 
         $this->extractContentTypeTitles($tokens, $fileReference);
+        $this->extractMarkedHelpers($tokens, $fileReference, $notes);
+    }
+
+    /**
+     * A method with a parameter marked `#[TranslatedText]` (`Idno\Translation\TranslatedText`) translates that parameter itself, so the
+     * literal a call of it gives for the parameter is a translatable string: extract it, from the calls in the same file as the method.
+     * A call that passes a variable on (a helper that calls another) is left; any other argument that is not one string literal is reported
+     * as skipped, as for `translate()`.
+     *
+     * @param array $tokens The file's tokens
+     * @param string $fileReference File path to use in #: references
+     * @param array $notes The file's translators' notes
+     */
+    private function extractMarkedHelpers(array $tokens, string $fileReference, array $notes): void
+    {
+        $count = count($tokens);
+        $helpers = $this->markedHelpers($tokens)['helpers'];
+        if ($helpers === []) {
+            return;
+        }
+
+        for ($i = 0; $i < $count; $i++) {
+            if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_STRING || !isset($helpers[strtolower($tokens[$i][1])])) {
+                continue;
+            }
+            $before = $this->previousToken($tokens, $i);
+            if ($before === null || !is_array($tokens[$before]) || !in_array($tokens[$before][0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) {
+                continue;
+            }
+            $open = $this->skipWhitespace($tokens, $i + 1, $count);
+            if ($open === null || $tokens[$open] !== '(') {
+                continue;
+            }
+            // The tokens of the marked argument
+            $position = 0;
+            $depth = 0;
+            $argument = [];
+            for ($j = $open; $j < $count; $j++) {
+                $token = $tokens[$j];
+                $text = is_array($token) ? $token[1] : $token;
+                if (in_array($text, ['(', '[', '#['], true)) {
+                    $depth++;
+                    if ($depth === 1) {
+                        continue;
+                    }
+                } elseif (in_array($text, [')', ']'], true)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        break;
+                    }
+                } elseif ($text === ',' && $depth === 1) {
+                    $position++;
+                    continue;
+                }
+                if ($position === $helpers[strtolower($tokens[$i][1])] && !(is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true))) {
+                    $argument[] = $token;
+                }
+            }
+            if (count($argument) === 1 && is_array($argument[0]) && $argument[0][0] === T_VARIABLE) {
+                continue;
+            }
+            $decoded = count($argument) === 1 && is_array($argument[0]) && $argument[0][0] === T_CONSTANT_ENCAPSED_STRING ? $this->decodePhpString($argument[0][1]) : null;
+            if ($decoded === null) {
+                $this->skipped[] = ['file' => $fileReference, 'line' => $tokens[$i][2]];
+                continue;
+            }
+            $this->addString($decoded, $fileReference, $argument[0][2], null, $this->notesFor($notes, $tokens[$i][2], $i));
+        }
+    }
+
+    /**
+     * The methods of a file with a parameter marked `#[TranslatedText]`: each method's name (lower case) with the position of that parameter, and the
+     * names of the marked parameters (a `translate($text)` call on one of them is the helper's own, not a string that cannot be extracted).
+     *
+     * @param array $tokens The file's tokens
+     * @return array{helpers: array<string, int>, parameters: array<string, true>}
+     */
+    private function markedHelpers(array $tokens): array
+    {
+        $count = count($tokens);
+        $helpers = [];
+        $parameters = [];
+        for ($i = 0; $i < $count; $i++) {
+            if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_FUNCTION) {
+                continue;
+            }
+            $name = $this->skipWhitespace($tokens, $i + 1, $count);
+            if ($name !== null && $tokens[$name] === '&') {
+                $name = $this->skipWhitespace($tokens, $name + 1, $count);
+            }
+            $open = $name === null ? null : $this->skipWhitespace($tokens, $name + 1, $count);
+            if ($name === null || $open === null || !is_array($tokens[$name]) || $tokens[$name][0] !== T_STRING || $tokens[$open] !== '(') {
+                continue;
+            }
+            $position = 0;
+            $depth = 0;
+            $marked = false;
+            for ($j = $open; $j < $count; $j++) {
+                $token = $tokens[$j];
+                $text = is_array($token) ? $token[1] : $token;
+                if (in_array($text, ['(', '[', '#['], true)) {
+                    $depth++;
+                } elseif (in_array($text, [')', ']'], true)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        break;
+                    }
+                } elseif ($text === ',' && $depth === 1) {
+                    $position++;
+                    $marked = false;
+                } elseif (is_array($token) && $token[0] === T_VARIABLE && $depth === 1 && $marked) {
+                    $parameters[$token[1]] = true;
+                    $marked = false;
+                } elseif (is_array($token) && in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true) && $depth === 2
+                    && preg_match('~(^|\\\\)TranslatedText$~', $token[1]) === 1) {
+                    $before = $this->previousToken($tokens, $j);
+                    if ($before !== null && is_array($tokens[$before]) && $tokens[$before][0] === T_ATTRIBUTE) {
+                        $helpers[strtolower($tokens[$name][1])] = $position;
+                        $marked = true;
+                    }
+                }
+            }
+        }
+
+        return ['helpers' => $helpers, 'parameters' => $parameters];
+    }
+
+    /**
+     * The index of the nearest token before `$index` that is not whitespace or a comment, or null.
+     *
+     * @param array $tokens The file's tokens
+     */
+    private function previousToken(array $tokens, int $index): ?int
+    {
+        for ($i = $index - 1; $i >= 0; $i--) {
+            if (is_array($tokens[$i]) && in_array($tokens[$i][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            return $i;
+        }
+
+        return null;
     }
 
     /**

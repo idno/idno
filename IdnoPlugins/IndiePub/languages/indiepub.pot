@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: indiepub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:56+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,6 +30,47 @@ msgstr ""
 
 #: ./Http/AccountController.php:96
 msgid "No IndiePub account with that token."
+msgstr ""
+
+#: ./Http/ApproveController.php:60
+msgid "You can only approve a sign-in as yourself."
+msgstr ""
+
+#: ./Http/AuthController.php:74
+#, php-format
+msgid "\"%s\" does not match the logged in user \"%s\"."
+msgstr ""
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authenticate"
+msgstr ""
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authorize"
+msgstr ""
+
+#: ./Service/Clients.php:29
+msgid "client_id must be an http or https address."
+msgstr ""
+
+#: ./Service/Clients.php:32
+msgid "redirect_uri must be an http or https address."
+msgstr ""
+
+#: ./Service/Clients.php:35
+msgid "redirect_uri must be on the same domain as client_id."
+msgstr ""
+
+#: ./Service/Codes.php:146
+msgid "code_challenge_method must be S256."
+msgstr ""
+
+#: ./Service/Codes.php:149
+msgid "code_challenge is not a valid S256 challenge."
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:12
@@ -102,16 +143,6 @@ msgstr ""
 
 #: ./templates/default/account/indiepub.html.twig:28
 msgid "Are you sure you want to revoke this token?"
-msgstr ""
-
-#: ./templates/default/indiepub/auth.html.twig:5
-#: ./templates/default/indiepub/auth.html.twig:25
-msgid "Authorize"
-msgstr ""
-
-#: ./templates/default/indiepub/auth.html.twig:5
-#: ./templates/default/indiepub/auth.html.twig:25
-msgid "Authenticate"
 msgstr ""
 
 #: ./templates/default/indiepub/auth.html.twig:11

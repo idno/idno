@@ -9,6 +9,7 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -116,13 +117,13 @@ final class FollowPages
     }
 
     /** A message is markup: escaped whole, so that what a member or another site supplied in it is text. @param array<int, string> $subs */
-    private function say(string $text, array $subs = []): string
+    private function say(#[TranslatedText] string $text, array $subs = []): string
     {
         return $this->escaped($text, $subs);
     }
 
     /** @param array<int, string> $subs */
-    private function escaped(string $text, array $subs = []): string
+    private function escaped(#[TranslatedText] string $text, array $subs = []): string
     {
         return htmlentities($this->translation->translate($text, $subs), ENT_QUOTES, 'UTF-8');
     }

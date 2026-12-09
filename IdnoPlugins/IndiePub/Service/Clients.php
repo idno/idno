@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\IndiePub\Service;
 
+use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
+
 /**
  * The rules for the app (the client) a member authorises, and for the address a sign-in is approved for. A sign-in code or an access token is sent to
  * the app's return address, so that address must be one the app itself owns: the approval page, the page that shows it and the member's own form for
@@ -11,6 +14,10 @@ namespace IdnoPlugins\IndiePub\Service;
  */
 final class Clients
 {
+    public function __construct(private readonly ?TemplateTranslation $translation = null)
+    {
+    }
+
     /**
      * What is wrong with an app's addresses, or null when they are acceptable. Both are required, both must be plain http or https addresses, and the
      * return address must have the client's scheme, host and port (a missing port is the scheme's own: 80 for http, 443 for https).
@@ -19,13 +26,13 @@ final class Clients
     public function refusal(?string $clientId, ?string $redirectUri): ?string
     {
         if (!$this->isWebAddress($clientId)) {
-            return 'client_id must be an http or https address.';
+            return $this->say('client_id must be an http or https address.');
         }
         if (!$this->isWebAddress($redirectUri)) {
-            return 'redirect_uri must be an http or https address.';
+            return $this->say('redirect_uri must be an http or https address.');
         }
         if ($this->origin((string) $redirectUri) !== $this->origin((string) $clientId)) {
-            return 'redirect_uri must be on the same domain as client_id.';
+            return $this->say('redirect_uri must be on the same domain as client_id.');
         }
 
         return null;
@@ -110,5 +117,13 @@ final class Clients
         }
 
         return $comparable;
+    }
+
+    /**
+     * A reason is drawn on a page for the member (never sent to an app), so it is in the page's language.
+     */
+    private function say(#[TranslatedText] string $text): string
+    {
+        return $this->translation?->translate($text) ?? $text;
     }
 }

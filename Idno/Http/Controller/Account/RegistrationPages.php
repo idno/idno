@@ -9,6 +9,7 @@ use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -163,9 +164,9 @@ final class RegistrationPages
 
         if ($made !== null) {
             $welcome = $made->administrator && $invitation !== null
-                ? 'Welcome! Your account is ready, and you are an administrator of this site.'
-                : "You've registered! You're ready to get started. Why not add a post to say hello?";
-            $this->messages->add($this->translation->translate($welcome));
+                ? $this->translation->translate('Welcome! Your account is ready, and you are an administrator of this site.')
+                : $this->translation->translate("You've registered! You're ready to get started. Why not add a post to say hello?");
+            $this->messages->add($welcome);
             $this->registrations->logOn($made->user);
 
             return $this->renderer->redirect($page);
@@ -254,7 +255,7 @@ final class RegistrationPages
         ], $status);
     }
 
-    private function error(string $text): void
+    private function error(#[TranslatedText] string $text): void
     {
         $this->messages->addError($this->translation->translate($text));
     }

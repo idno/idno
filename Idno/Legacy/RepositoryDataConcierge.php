@@ -328,7 +328,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         } catch (\Doctrine\DBAL\Exception\RetryableException $e) {
             if ($this->inAtomicStep()) {
                 // The store throws a busy database only in an atomic step: the step is told, and undone
-                throw new \Idno\Exceptions\DatabaseBusyException(Idno::site()->language()->_('The database was busy.'), 0, $e);
+                throw new \Idno\Exceptions\DatabaseBusyException('The database was busy.', 0, $e);
             }
             $this->logError($e);
         } catch (DbalException | \PDOException $e) {
@@ -590,7 +590,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         try {
             return $this->store()->claim((string)$collection, (string)$id);
         } catch (\Doctrine\DBAL\Exception\RetryableException $e) {
-            throw new \Idno\Exceptions\DatabaseBusyException(Idno::site()->language()->_('The database was busy.'), 0, $e);
+            throw new \Idno\Exceptions\DatabaseBusyException('The database was busy.', 0, $e);
         } catch (DbalException | \PDOException $e) {
             $this->logError($e);
         }
@@ -639,7 +639,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
                 $this->rollBackQuietly();
             }
             if ($e instanceof \Doctrine\DBAL\Exception\RetryableException) {
-                throw new \Idno\Exceptions\DatabaseBusyException(Idno::site()->language()->_('The database was busy.'), 0, $e);
+                throw new \Idno\Exceptions\DatabaseBusyException('The database was busy.', 0, $e);
             }
             throw $e;
         } finally {

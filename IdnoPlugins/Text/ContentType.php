@@ -22,7 +22,7 @@ namespace IdnoPlugins\Text {
 
         function getDescription()
         {
-            return 'Long-form post';
+            return \Idno\Core\Idno::site()->language()->_('Long-form post');
         }
 
         function getIconName()

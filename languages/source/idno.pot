@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 09:07+0000\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -81,6 +81,10 @@ msgid ""
 "Update now: https://github.com/idno/idno\n"
 msgstr ""
 
+#: ./Idno/Core/Actions.php:27
+msgid "Are you sure?"
+msgstr ""
+
 #: ./Idno/Core/Email.php:516
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
@@ -155,7 +159,11 @@ msgstr ""
 msgid "The mail could not be sent."
 msgstr ""
 
-#: ./Idno/Core/ExceptionMessage.php:101
+#: ./Idno/Core/ExceptionMessage.php:97
+msgid "The database was busy."
+msgstr ""
+
+#: ./Idno/Core/ExceptionMessage.php:106
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr ""
@@ -206,6 +214,14 @@ msgstr ""
 #: ./Idno/Core/Themes.php:115
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
+msgstr ""
+
+#: ./Idno/Core/Themes.php:167
+msgid "Idno 2026 (built in)"
+msgstr ""
+
+#: ./Idno/Core/Themes.php:172
+msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr ""
 
 #: ./Idno/Core/Time.php:98
@@ -427,16 +443,60 @@ msgid "Tools and Apps"
 msgstr ""
 
 #: ./Idno/Http/Controller/Account/AccountPages.php:167
-#: ./Idno/Http/Controller/Account/FollowPages.php:113
+#: ./Idno/Http/Controller/Account/FollowPages.php:114
 msgid "Following settings"
 msgstr ""
 
-#: ./Idno/Http/Controller/Account/FollowPages.php:62
+#: ./Idno/Http/Controller/Account/FollowPages.php:52
+#, php-format
+msgid "Sorry, %s could not be retrieved!"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:56
+msgid "Sorry, there was a problem parsing the page!"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:63
 msgid "Page did not contain any <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a> markup... doing my best with what I have!"
 msgstr ""
 
-#: ./Idno/Http/Controller/Account/FollowPages.php:70
+#: ./Idno/Http/Controller/Account/FollowPages.php:71
 msgid "Found users"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:79
+msgid "No UUID, please try that again!"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:86
+msgid "There was a problem saving the new remote user."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:90
+msgid "Sorry, that user doesn't exist!"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:95
+#, php-format
+msgid "You are now following %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:98
+#, php-format
+msgid "You're already following %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/FollowPages.php:101
+#, php-format
+msgid "There was a problem saving that you are following %s."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:59
+msgid "Password recovery email sent"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/PasswordResetPages.php:62
+msgid "Recover password"
 msgstr ""
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:126
@@ -457,6 +517,54 @@ msgstr ""
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:172
 msgid "Reset password"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:92
+msgid "Please enter a username and email address."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:130
+msgid "The site is busy just now, and your account was not made. Please try again in a moment."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:140
+msgid "An account can't be created with that email address."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:143
+msgid "Please create a username."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:146
+msgid "Your username is too long."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:149
+msgid "Usernames can only have letters, numbers and underscores."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:152
+msgid "Unfortunately, someone is already using that username. Please choose another."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:155
+msgid "Hey, it looks like there's already an account with that email address. Did you forget your login?"
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:158
+msgid "Please check that your passwords match and that your password is at least 7 characters long."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:162
+msgid "That doesn't seem like it's a valid email address."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:167
+msgid "Welcome! Your account is ready, and you are an administrator of this site."
+msgstr ""
+
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:168
+msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
 msgstr ""
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:175
@@ -510,6 +618,48 @@ msgstr ""
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:40
+msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:48
+msgid "Your site doesn't seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:58
+#, php-format
+msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:71
+#, php-format
+msgid "PHP Extension(s): %s missing."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:78
+#, php-format
+msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:126
+msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:133
+#, php-format
+msgid "The upload path %s either doesn't exist or isn't a directory."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:138
+#, php-format
+msgid "We can't read data from %s - please check permissions and try again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:141
+#, php-format
+msgid "We can't write data to %s - please check it is writable by your web server user."
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
@@ -603,7 +753,7 @@ msgstr ""
 msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:54
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:55
 #: ./templates/classic/admin/menu.tpl.php:6
 #: ./templates/default/account/settings/following/mf2user.html.twig:67
 #: ./templates/default/admin/email.html.twig:18
@@ -611,68 +761,103 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:71
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
 msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
 msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:74
 msgid "Enter the address mail is sent from."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:74
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:75
 msgid "Keep the name under 100 characters."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:75
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:76
 msgid "That doesn't look like an email address."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:96
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:97
 msgid "The email settings were not saved. Check the marked fields."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:112
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:113
 msgid "The email settings could not be saved."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:116
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:117
 msgid "The email settings were saved. Send a test email to check them."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:130
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:131
 msgid "Enter the email address to send the test to."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:57
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:135
+#, php-format
+msgid "The mail server accepted a test email for %s. Check that it arrives, and that it is not in the spam folder."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:139
+#, php-format
+msgid "The test email to %s was not sent. %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:58
 msgid "User Management"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:67
+#: ./Idno/Http/Controller/Admin/UserPages.php:68
 #, php-format
 msgid "Invalid sort type %s"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:71
+#: ./Idno/Http/Controller/Admin/UserPages.php:72
 #, php-format
 msgid "Invalid sort order %s"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:196
+#: ./Idno/Http/Controller/Admin/UserPages.php:142
+#, php-format
+msgid "%s was given administration rights."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:150
+#, php-format
+msgid "%s was stripped of their administration rights."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:158
+#, php-format
+msgid "%s was removed from your site."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:165
+#, php-format
+msgid "The username %s can be registered again."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:182
+#, php-format
+msgid "The invitation for %s was withdrawn. Its link no longer works."
+msgstr ""
+
+#: ./Idno/Http/Controller/Admin/UserPages.php:197
 msgid "No email addresses were found."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:201
+#: ./Idno/Http/Controller/Admin/UserPages.php:202
 #, php-format
 msgid "The email address was blocked."
 msgid_plural "%d emails were blocked."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ./Idno/Http/Controller/Admin/UserPages.php:202
+#: ./Idno/Http/Controller/Admin/UserPages.php:203
 #, php-format
 msgid "The email address was unblocked."
 msgid_plural "%d emails were unblocked."
@@ -829,6 +1014,10 @@ msgstr ""
 msgid "Annotations on: %s"
 msgstr ""
 
+#: ./Idno/Legacy/LegacyHomeStream.php:134
+msgid "An independent social website, powered by Idno."
+msgstr ""
+
 #: ./Idno/Legacy/LegacyMembers.php:140
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
@@ -895,12 +1084,6 @@ msgstr ""
 #: ./Idno/Legacy/LegacyMembers.php:253
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
-msgstr ""
-
-#: ./Idno/Legacy/RepositoryDataConcierge.php:331
-#: ./Idno/Legacy/RepositoryDataConcierge.php:593
-#: ./Idno/Legacy/RepositoryDataConcierge.php:642
-msgid "The database was busy."
 msgstr ""
 
 #: ./Idno/Stats/Timer.php:41

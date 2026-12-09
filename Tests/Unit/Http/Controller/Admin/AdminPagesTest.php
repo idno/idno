@@ -66,7 +66,7 @@ final class AdminPagesTest extends TestCase
         $this->site = new FakeAdministration();
         $this->messages = new RecordingMessages();
 
-        return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site), new class implements \Idno\Templating\TemplateTranslation {
+        return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site, DiscoveryDoubles::translation()), new class implements \Idno\Templating\TemplateTranslation {
             /** The English rule, the count alone when no values are given. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {

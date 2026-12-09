@@ -25,9 +25,10 @@ final class DiscoveryDoubles
         return new RecordingDrawer();
     }
 
-    public static function renderer(PageDrawer $drawer): PageRenderer
+    /** A translation that answers in English and fills in the counts, not the values. */
+    public static function translation(): TemplateTranslation
     {
-        return new PageRenderer($drawer, new class implements TemplateTranslation {
+        return new class implements TemplateTranslation {
             /** The English rule, the count alone when no values are given. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {
@@ -43,7 +44,12 @@ final class DiscoveryDoubles
             {
                 return $text;
             }
-        });
+        };
+    }
+
+    public static function renderer(PageDrawer $drawer): PageRenderer
+    {
+        return new PageRenderer($drawer, self::translation());
     }
 
     public static function context(string $uri = '/', array $server = []): PageContext

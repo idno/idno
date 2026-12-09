@@ -61,6 +61,24 @@ A `.po` entry with a plural (`msgid_plural`) is read with all its forms; see [Co
 The locale is the first language of the browser's `Accept-Language` header (on the command line, `LANGUAGE`, then `LANG`). It is used as a directory name, so only a
 locale identifier is accepted (`fr`, `fr_FR`, `zh_Hant_TW`); anything else is `en_US`. An `Accept-Language` header over 1000 bytes is ignored, and a locale you pass to `new Language()` yourself loses its encoding (`en_US.UTF-8` is `en_US`). A catalogue is read the first time one of its strings is needed, and only for that locale.
 
+### A method that translates the text it is given
+
+`build-lang` reads the string literal of a `translate()`, `_()`, `esc_()` or `plural()` call. When a method of yours takes the text as an argument and translates it, mark that parameter with `#[Idno\Translation\TranslatedText]`, and `build-lang` reads the literal each call of the method in the same file gives for it:
+
+```php
+use Idno\Translation\TranslatedText;
+
+private function say(#[TranslatedText] string $text, array $subs = []): string
+{
+    return htmlentities($this->translation->translate($text, $subs), ENT_QUOTES, 'UTF-8');
+}
+
+// elsewhere in the file: this string is in the catalogue
+$this->messages->add($this->say('%s was removed.', [$name]));
+```
+
+Without the mark the method works, but its strings reach no catalogue and can never be translated. A call that passes a variable on is left alone; a call that gives anything but one string literal is reported by `build-lang` as one it cannot extract.
+
 ### Counted strings
 
 When a string shows a number of things, give Idno both the singular and the plural, so every language can use its own rule:

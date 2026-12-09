@@ -10,7 +10,7 @@ if (!empty($vars['object'])) {
     $hide_title  = $vars['object']->hide_title;
 }
 
-if ($title == 'Untitled') {
+if ($title == \Idno\Core\Idno::site()->language()->_('Untitled')) {
     $title = '';
 }
 
