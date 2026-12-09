@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Templating;
 
 use Idno\Portability\SettingsRedactor;
+use Idno\Translation\LocalDates;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Environment;
 use Twig\Error\RuntimeError;
@@ -29,6 +30,9 @@ use Twig\TwigFunction;
  *    an ordinary string, escaped like `t()`'s; a float, a numeric string or nothing is a count by the whole part of the number, 0 otherwise, the largest integer for one too large).
  *    `t_html(text, subs)`: the same for a string that holds markup (the translated text is trusted: it is Idno's own or a
  *    translator's); each string in `subs` is escaped, a `Twig\Markup` one (a `{% set %}` capture, or what a safe function returned) is kept; `|raw` does NOT make a string `Markup`.
+ *  - `local_date(format, timezone)`: a date for a person to read, in the page's language (`LocalDates`; the arguments are those of `date`, and the
+ *    format is written as a literal from `LocalDates::SKELETONS`). Where the server has no `intl` extension, and in English, it is what `date` writes.
+ *    A machine value (`datetime`, a microformat's value, a feed, a header) stays `date`.
  *  - The functions that need the site (the site's address and title, settings, the viewer, the page, forms, lookups) are
  *    `TemplateHelpers`; the request facts (`current_url()`, `current_path()`, `referrer()`) come from the RequestStack, empty
  *    without a request, and never ask the request for its host (`current_url()` is the site's configured address plus the request's URI, as
@@ -57,6 +61,7 @@ final class IdnoTwigExtension extends AbstractExtension
         private readonly TemplateTranslation $translation,
         private readonly TemplateHelpers $helpers,
         private readonly RequestStack $requests,
+        private readonly LocalDates $dates,
     )
     {
     }
@@ -174,6 +179,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFilter('parse_urls', $this->parseUrls(...), $text),
             new TwigFilter('parse_hashtags', $this->parseHashtags(...), $text),
             new TwigFilter('parse_users', $this->parseUsers(...), $text),
+            new TwigFilter('local_date', $this->localDate(...), ['needs_environment' => true]),
             new TwigFilter('http_url', self::httpUrl(...)),
             new TwigFilter('link_url', self::linkUrl(...)),
             new TwigFilter('email_address', self::emailAddress(...)),
@@ -249,6 +255,18 @@ final class IdnoTwigExtension extends AbstractExtension
      * and does not look the function up in the environment at run time: that look-up makes Twig build every function, filter, test,
      * token parser and operator of every extension before the first one is called, in every request that draws a template.
      */
+
+    /**
+     * @param \DateTimeInterface|string|int|null $date
+     * @param \DateTimeZone|string|false|null $timezone as for Twig's `date`
+     */
+    public function localDate(Environment $environment, mixed $date, string $format, mixed $timezone = null): string
+    {
+        // Twig's own conversion first, so a timestamp, a string, null and the timezone cases are those of `|date`
+        $converted = $environment->getExtension(\Twig\Extension\CoreExtension::class)->convertDate($date, $timezone);
+
+        return $this->dates->format($converted, $format, $this->translation->locale());
+    }
 
     public function siteUrl(string $path = ''): string
     {

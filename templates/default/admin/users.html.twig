@@ -17,7 +17,7 @@
         <p class="idno-admin-description">{{ t('These belonged to accounts that were deleted. Nobody can register them, so that nobody is taken for the member who had them. Release one to let someone register it.') }}</p>
         {% for reserved in reserved_handles|default([]) %}
             <div class="idno-admin-list-item">
-                <div>{{ reserved.handle }} <small>{{ t('deleted') }} {{ reserved.at|date('M j, Y') }}</small></div>
+                <div>{{ reserved.handle }} <small>{{ t('deleted') }} {{ reserved.at|local_date('M j, Y') }}</small></div>
                 <div>{{ action_link(site_url() ~ 'admin/users', t('Release'), {handle: reserved.handle, action: 'release_handle'}, {class: 'idno-btn idno-btn-small', confirm: true, 'confirm-text': t('Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address.')}) }}</div>
             </div>
         {% else %}

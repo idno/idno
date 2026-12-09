@@ -112,6 +112,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   (`Tests/Characterisation`, which drives the running site over HTTP) and the plugin tests.
 - Tests bootstrap from environment variables `IDNO_DOMAIN` / `IDNO_PORT` (default `localhost`, 80)
 - Tests require a running database and web server; `composer test:up` provides both (see `Tests/rig/` and `docs/developers/testing.md`)
+- The rig needs PHP's `intl` extension for the tests that write a date in another language (`LocalDatesTest` skips them without it, saying so); CI loads it in every job, and the Docker image installs it.
 - The rig has two modes, with the same web server (`php -S` on 127.0.0.1:8089, `Tests/rig/router.php`,
   `APP_ENV=test`, `APP_DEBUG=1`), the same `pedantic_mode` and the same plugins; only the database
   settings differ (`Tests/rig/config.sqlite.ini` and `Tests/rig/config.ini`, pinned by

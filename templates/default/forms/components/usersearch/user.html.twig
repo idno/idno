@@ -12,13 +12,13 @@
         <div class="idno-user-meta">
             <div class="idno-user-meta-item">
                 <strong>{{ t('Joined') }}</strong>
-                <time datetime="{{ entity_value(user, 'created')|date('c') }}">{{ entity_value(user, 'created')|date('M j, Y') }}</time>
+                <time datetime="{{ entity_value(user, 'created')|date('c') }}">{{ entity_value(user, 'created')|local_date('M j, Y') }}</time>
             </div>
             <div class="idno-user-meta-item">
                 <strong>{{ t('Last post') }}</strong>
                 {% set latest = latest_post_of(user) %}
                 {% if latest %}
-                    <time datetime="{{ entity_value(latest, 'updated')|date('c') }}">{{ entity_value(latest, 'updated')|date('M j, Y') }}</time>
+                    <time datetime="{{ entity_value(latest, 'updated')|date('c') }}">{{ entity_value(latest, 'updated')|local_date('M j, Y') }}</time>
                 {% else %}
                     <span>{{ t('Never') }}</span>
                 {% endif %}

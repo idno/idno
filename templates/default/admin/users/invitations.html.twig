@@ -22,15 +22,15 @@
                     {% if entity_value(invitation, 'send_failed') %}
                         <strong>{{ t('email not sent') }}</strong>
                     {% elseif entity_value(invitation, 'last_sent') %}
-                        {{ t('email sent %s', [entity_value(invitation, 'last_sent')|date('j M Y, H:i')]) }}
+                        {{ t('email sent %s', [entity_value(invitation, 'last_sent')|local_date('j M Y, H:i')]) }}
                     {% else %}
-                        {{ t('made %s', [entity_value(invitation, 'created')|date('j M Y')]) }}
+                        {{ t('made %s', [entity_value(invitation, 'created')|local_date('j M Y')]) }}
                     {% endif %}
                     &middot;
                     {% if expired %}
-                        {{ t('expired %s', [invitation.getExpiry()|date('j M Y')]) }}
+                        {{ t('expired %s', [invitation.getExpiry()|local_date('j M Y')]) }}
                     {% else %}
-                        {{ t('expires %s', [invitation.getExpiry()|date('j M Y')]) }}
+                        {{ t('expires %s', [invitation.getExpiry()|local_date('j M Y')]) }}
                     {% endif %}
                 </div>
             </div>

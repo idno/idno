@@ -14,7 +14,7 @@
                         {{ draft.getTitle() ?: t('Untitled') }}
                     </a>
                     <div class="idno-entry-meta">
-                        {{ entity_value(draft, 'updated')|date('M j, Y g:ia') }}                        &middot;
+                        {{ entity_value(draft, 'updated')|local_date('M j, Y g:ia') }}                        &middot;
                         {{ draft.getContentTypeCategoryTitle() }}
                     </div>
                 </div>

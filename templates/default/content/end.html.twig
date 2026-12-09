@@ -2,7 +2,7 @@
 
         <div class="idno-entry-footer-bar">
             <a class="u-url idno-entry-permalink" href="{{ object.getDisplayURL() }}" rel="permalink"><time class="dt-published"
-                      datetime="{{ entity_value(object, 'created')|date('c') }}">{{ entity_value(object, 'created')|date('d F Y') }}</time></a>
+                      datetime="{{ entity_value(object, 'created')|date('c') }}">{{ entity_value(object, 'created')|local_date('d F Y') }}</time></a>
             {% if entity_value(object, 'access') != 'PUBLIC' %}
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-entry-lock-icon"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             {% endif %}

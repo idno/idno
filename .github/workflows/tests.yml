@@ -46,7 +46,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: >-
             curl, dom, gd, json, libxml, mbstring, pdo, pdo_mysql, pdo_sqlite,
-            session, simplexml, openssl, gettext
+            session, simplexml, openssl, gettext, intl
           tools: composer
 
       - name: Install dependencies
@@ -78,7 +78,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: >-
             curl, dom, gd, json, libxml, mbstring, pdo, pdo_mysql, pdo_sqlite,
-            session, simplexml, openssl, gettext
+            session, simplexml, openssl, gettext, intl
           tools: composer
 
       - name: Install dependencies
@@ -141,7 +141,7 @@ jobs:
           php-version: '8.4'
           extensions: >-
             curl, dom, gd, json, libxml, mbstring, pdo, pdo_mysql, pdo_sqlite,
-            session, simplexml, openssl, gettext, mongodb
+            session, simplexml, openssl, gettext, intl, mongodb
           tools: composer
 
       - name: Install dependencies
@@ -253,7 +253,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: >-
             curl, dom, gd, json, libxml, mbstring, pdo, pdo_mysql, pdo_sqlite,
-            session, simplexml, openssl, gettext
+            session, simplexml, openssl, gettext, intl
           tools: composer
 
       - name: Install dependencies
@@ -346,7 +346,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: >-
             curl, dom, gd, json, libxml, mbstring, pdo, pdo_mysql, pdo_sqlite,
-            session, simplexml, openssl, gettext
+            session, simplexml, openssl, gettext, intl
           tools: composer
 
       - name: Install dependencies

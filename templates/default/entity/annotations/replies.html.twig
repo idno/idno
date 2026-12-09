@@ -15,7 +15,7 @@
                 <span class="idno-entry-meta">
                     <a href="{{ date_href }}" rel="nofollow" class="u-url">
                         <time class="dt-published" datetime="{{ annotation.time|date('c') }}">
-                            {{ annotation.time|date('M j, Y') }}
+                            {{ annotation.time|local_date('M j, Y') }}
                         </time>
                     </a>
                 </span>

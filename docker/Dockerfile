@@ -9,6 +9,7 @@ RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
         gettext-dev \
         gifsicle \
         git \
+        icu-dev \
         jpegoptim \
         libjpeg-turbo-dev \
         libpng-dev \
@@ -27,6 +28,7 @@ RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
       && docker-php-ext-install \
           gd \
           gettext \
+          intl \
           mysqli \
           opcache \
           pdo \

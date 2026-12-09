@@ -39,7 +39,7 @@ final class IdnoTwigExtensionTest extends TestCase
             {
                 return $this->brackets ? '[' . vsprintf($text, $subs) . ']' : vsprintf($text, $subs);
             }
-        }, $helpers ?? new TemplateHelpersDouble(), $requests ?? new RequestStack());
+        }, $helpers ?? new TemplateHelpersDouble(), $requests ?? new RequestStack(), new \Idno\Translation\LocalDates());
     }
 
     /**
@@ -167,6 +167,14 @@ final class IdnoTwigExtensionTest extends TestCase
     {
         $this->assertSame('&lt;b&gt;hi&lt;/b&gt;', $this->render("{{ t('<b>hi</b>') }}"));
         $this->assertSame('<b>hi</b>', $this->render("{{ t_html('<b>hi</b>') }}"));
+    }
+
+    /** Catches: `local_date` printing an English page's date differently from `date` for a timestamp, a date string, a missing date or a timezone (a post a day off, or no date at all). */
+    public function testLocalDateIsWhatDateWritesInEnglish(): void
+    {
+        foreach (["1480000000|%s('M j, Y g:ia')", "1480000000|%s('l, jS F Y h:i A', 'Asia/Tokyo')", "1480000000|%s('M j, Y', false)", "'2026-12-01 23:30:00'|%s('j M Y, H:i', 'America/New_York')", "null|%s('M j, Y')"] as $expression) {
+            $this->assertSame($this->render('{{ ' . sprintf($expression, 'date') . ' }}'), $this->render('{{ ' . sprintf($expression, 'local_date') . ' }}'), $expression);
+        }
     }
 
     /** Catches: markup in a counted string (a translator's or a plugin's) drawn as HTML where t() would have escaped it. */

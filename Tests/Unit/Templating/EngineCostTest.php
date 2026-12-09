@@ -433,7 +433,7 @@ final class EngineCostTest extends TestCase
             {
                 return $text;
             }
-        }, new TemplateHelpersDouble(), new RequestStack());
+        }, new TemplateHelpersDouble(), new RequestStack(), new \Idno\Translation\LocalDates());
     }
 
     private function environment(string $cache, string $template): Environment

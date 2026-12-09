@@ -16,7 +16,7 @@
                 </span>
                 <br>
                 <span class="idno-entry-meta">
-                    <a href="{{ permalink }}" rel="nofollow">{{ annotation.time|date('M j, Y') }}</a>
+                    <a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>
                     {{ t_html('on <a href="%s" rel="nofollow">%s</a>', [permalink, permalink|url_host]) }}
                 </span>
             </div>

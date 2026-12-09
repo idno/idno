@@ -632,8 +632,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire(false)
         ->autoconfigure(false);
     $services->alias(\Idno\Templating\TemplateHelpers::class, \Idno\Legacy\LegacyTemplateHelpers::class)->public();
+    $services->set(\Idno\Translation\LocalDates::class)
+        ->autowire(false)
+        ->autoconfigure(false);
     $services->set(\Idno\Templating\IdnoTwigExtension::class)
-        ->args([service(\Idno\Templating\TemplateTranslation::class), service(\Idno\Templating\TemplateHelpers::class), service('request_stack')])
+        ->args([service(\Idno\Templating\TemplateTranslation::class), service(\Idno\Templating\TemplateHelpers::class), service('request_stack'), service(\Idno\Translation\LocalDates::class)])
         ->autowire(false)
         ->autoconfigure(false)
         ->public()

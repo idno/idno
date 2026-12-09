@@ -72,3 +72,4 @@ Idno _recommends_ the following extra server components:
 + A PHP accelerator like OPcache
 + A secure certificate (so connections to Idno can be made secure)
 + The PHP exif extension: when it is there, Idno uses it to turn uploaded photos the right way up (their orientation)
++ The PHP `intl` extension: when it is there, a page in another language shows its dates in that language (month names and order). Without it, dates are written in English on every page.

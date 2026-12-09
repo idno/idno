@@ -143,6 +143,17 @@ function registerTranslations()
 ```
 
 
+### Dates
+
+A page shows its dates in the language of the page when the server has PHP's `intl` extension: the month names and the order of day, month and year follow the language, and times use that language's clock. Without `intl`, and for English, dates are written as they always were. Only the dates a person reads change; the `datetime` attributes, feeds, microformat values and everything another program reads stay the same in every language. In a template, print a date for reading with `local_date` (it takes the same arguments as `date`):
+
+```
+{{ entity_value(object, 'created')|local_date('M j, Y') }}
+```
+
+The format has to be one of the ones Idno knows (`Idno\Translation\LocalDates::SKELETONS`); a format that is not listed is written as PHP writes it. Numbers are not changed.
+
+
 ## Using a translation
 
 Once a string has been registered, it is possible to echo the string, and have it translated:

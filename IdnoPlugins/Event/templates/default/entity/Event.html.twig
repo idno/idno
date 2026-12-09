@@ -4,7 +4,7 @@
            class="u-url">{{ object.getTitle()|striptags }}</a>
     </h2>
 {% endif %}
-{% set starttime = entity_value(object, 'starttime')|to_timestamp %}{% set endtime = entity_value(object, 'endtime')|to_timestamp %}{% set timeformat = 'l, jS F Y h:i A' %}
+{% set starttime = entity_value(object, 'starttime')|to_timestamp %}{% set endtime = entity_value(object, 'endtime')|to_timestamp %}
 <div class="idno-event-details">
     {% if entity_value(object, 'summary') %}
     <p class="p-summary">
@@ -20,16 +20,16 @@
     {% if entity_value(object, 'starttime') %}
         <p>
             <time class="dt-start"
-                  datetime="{{ starttime|date('c') }}">{{ starttime|date(timeformat) }}</time>
+                  datetime="{{ starttime|date('c') }}">{{ starttime|local_date('l, jS F Y h:i A') }}</time>
             {% if endtime and endtime < starttime + 86400 %}- <time class="dt-end"
-                  datetime="{{ endtime|date('c') }}">{{ endtime|date('h:i A') }}</time>{% endif %}
+                  datetime="{{ endtime|date('c') }}">{{ endtime|local_date('h:i A') }}</time>{% endif %}
         </p>
     {% endif %}
     {% if endtime and endtime >= starttime + 86400 %}
         <p>
         {{ t('Ends') }}:
             <time class="dt-end"
-                  datetime="{{ endtime|date('c') }}">{{ endtime|date(timeformat) }}</time>
+                  datetime="{{ endtime|date('c') }}">{{ endtime|local_date('l, jS F Y h:i A') }}</time>
         </p>
     {% endif %}
     {% if entity_value(object, 'timezone') %}
