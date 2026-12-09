@@ -17,11 +17,7 @@
         <h3><?php echo \Idno\Core\Idno::site()->language()->_('Manage site users'); ?></h3>
 
         <p>
-            <?php echo \Idno\Core\Idno::site()->language()->_('Your site has'); ?> <strong><?php echo $vars['count'] ?></strong> <?php if ($vars['count'] != 1) {
-                                                                                                                       echo \Idno\Core\Idno::site()->language()->_('users');
-            } else {
-                echo \Idno\Core\Idno::site()->language()->_('user');
-            } ?>.
+            <?php echo str_replace('@@count@@', '<strong>' . htmlspecialchars((string) $vars['count'], ENT_QUOTES, 'UTF-8') . '</strong>', htmlspecialchars(\Idno\Core\Idno::site()->language()->plural('Your site has %s user.', 'Your site has %s users.', (int) $vars['count'], ['@@count@@']), ENT_QUOTES, 'UTF-8')); ?>
         </p>
     </div>
 </div>

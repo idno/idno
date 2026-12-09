@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: indiepub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-12-09 07:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -114,20 +114,22 @@ msgstr ""
 msgid "Authenticate to %s?"
 msgstr ""
 
-#: ./templates/default/indiepub/auth.html.twig:17
+#: ./templates/default/indiepub/auth.html.twig:18
 #, php-format
-msgid "Authorize %s to access this site with the following permission(s)?<br />%s"
-msgstr ""
+msgid "Authorize %s to access this site with the following permission?"
+msgid_plural "Authorize %s to access this site with the following permissions?"
+msgstr[0] ""
+msgstr[1] ""
 
-#: ./templates/default/indiepub/auth.html.twig:24
+#: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authorize"
 msgstr ""
 
-#: ./templates/default/indiepub/auth.html.twig:24
+#: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authenticate"
 msgstr ""
 
-#: ./templates/default/indiepub/auth.html.twig:27
+#: ./templates/default/indiepub/auth.html.twig:28
 msgid "Cancel"
 msgstr ""
 

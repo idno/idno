@@ -6,8 +6,7 @@
     <div class="idno-admin-card">
         <h2 class="idno-admin-card-title">{{ t('Manage site users') }}</h2>
         <p>
-            {{ t('Your site has') }} <strong>{{ count }}</strong>
-            {% if count != 1 %}{{ t('users') }}{% else %}{{ t('user') }}{% endif %}.
+            {{ t_plural('Your site has %s user.', 'Your site has %s users.', count, ['@@count@@'])|e|replace({'@@count@@': '<strong>' ~ count|e ~ '</strong>'})|raw }}
         </p>
 
         {{ idno_include('forms/usersearch') }}

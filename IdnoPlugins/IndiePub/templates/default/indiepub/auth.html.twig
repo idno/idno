@@ -14,7 +14,8 @@
                 {% if not scope %}
                     {{ t('Authenticate to %s?', [client_id ?? '']) }}
                 {% else %}
-                    {{ t_html('Authorize %s to access this site with the following permission(s)?<br />%s', [client_id ?? '', scope ?? '']) }}
+                    {% set permissions = (scope ?? '')|split(' ')|filter(p => p != '')|length %}
+                    {{ t_plural('Authorize %s to access this site with the following permission?', 'Authorize %s to access this site with the following permissions?', permissions, [client_id ?? '']) }}<br />{{ scope ?? '' }}
                 {% endif %}
             </p>
 

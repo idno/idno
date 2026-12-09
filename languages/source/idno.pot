@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:05+0000\n"
+"POT-Creation-Date: 2026-12-09 07:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -208,26 +208,32 @@ msgstr ""
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr ""
 
-#: ./Idno/Core/Time.php:100
+#: ./Idno/Core/Time.php:98
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:99
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ./Idno/Core/Time.php:107
+#. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
+#: ./Idno/Core/Time.php:101
+#, php-format
+msgid "%1$s %2$s"
+msgstr ""
+
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%s ahead"
 msgstr ""
 
-#: ./Idno/Core/Time.php:107
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%s behind"
 msgstr ""
@@ -1730,53 +1736,46 @@ msgstr ""
 
 #: ./templates/classic/admin/users.tpl.php:20
 #: ./templates/default/admin/users.html.twig:9
-msgid "Your site has"
-msgstr ""
+#, php-format
+msgid "Your site has %s user."
+msgid_plural "Your site has %s users."
+msgstr[0] ""
+msgstr[1] ""
 
-#: ./templates/classic/admin/users.tpl.php:21
-#: ./templates/default/admin/users.html.twig:10
-msgid "users"
-msgstr ""
-
-#: ./templates/classic/admin/users.tpl.php:23
-#: ./templates/default/admin/users.html.twig:10
-msgid "user"
-msgstr ""
-
-#: ./templates/classic/admin/users.tpl.php:45
+#: ./templates/classic/admin/users.tpl.php:41
 msgid "Invite new users"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:48
+#: ./templates/classic/admin/users.tpl.php:44
 msgid "To invite new users to the site, enter one or more email addresses below."
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:54
+#: ./templates/classic/admin/users.tpl.php:50
 msgid "Send invite"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:74
+#: ./templates/classic/admin/users.tpl.php:70
 msgid "Invitations"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:93
+#: ./templates/classic/admin/users.tpl.php:89
 msgid "Sent"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:134
-#: ./templates/classic/admin/users.tpl.php:143
-#: ./templates/default/admin/users.html.twig:51
-#: ./templates/default/admin/users.html.twig:59
+#: ./templates/classic/admin/users.tpl.php:130
+#: ./templates/classic/admin/users.tpl.php:139
+#: ./templates/default/admin/users.html.twig:50
+#: ./templates/default/admin/users.html.twig:58
 msgid "Block email addresses"
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:137
-#: ./templates/default/admin/users.html.twig:53
+#: ./templates/classic/admin/users.tpl.php:133
+#: ./templates/default/admin/users.html.twig:52
 msgid "By blocking email addresses, you prevent people using those email addresses from registering on your site. Enter the email addresses you want to block below."
 msgstr ""
 
-#: ./templates/classic/admin/users.tpl.php:159
-#: ./templates/default/admin/users.html.twig:69
+#: ./templates/classic/admin/users.tpl.php:155
+#: ./templates/default/admin/users.html.twig:68
 msgid "Blocked email addresses"
 msgstr ""
 
@@ -2069,7 +2068,7 @@ msgid "We couldn't find anything that matches your search."
 msgstr ""
 
 #: ./templates/classic/shell/pagination.tpl.php:34
-#: ./templates/default/admin/users.html.twig:29
+#: ./templates/default/admin/users.html.twig:28
 #: ./templates/default/drafts.html.twig:34
 #: ./templates/default/shell/pagination.html.twig:9
 #: ./templates/markdown/shell.tpl.php:171
@@ -2077,7 +2076,7 @@ msgid "Newer"
 msgstr ""
 
 #: ./templates/classic/shell/pagination.tpl.php:35
-#: ./templates/default/admin/users.html.twig:30
+#: ./templates/default/admin/users.html.twig:29
 #: ./templates/default/drafts.html.twig:39
 #: ./templates/default/shell/pagination.html.twig:14
 #: ./templates/markdown/shell.tpl.php:174
@@ -2752,39 +2751,39 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:17
+#: ./templates/default/admin/users.html.twig:16
 msgid "Usernames kept back"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:18
+#: ./templates/default/admin/users.html.twig:17
 msgid "These belonged to accounts that were deleted. Nobody can register them, so that nobody is taken for the member who had them. Release one to let someone register it."
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:21
+#: ./templates/default/admin/users.html.twig:20
 msgid "deleted"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:22
+#: ./templates/default/admin/users.html.twig:21
 msgid "Release"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:22
+#: ./templates/default/admin/users.html.twig:21
 msgid "Are you sure? Anyone will be able to register this username. Other sites that knew the old member will see the same address."
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:25
+#: ./templates/default/admin/users.html.twig:24
 msgid "No usernames are kept back."
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:37
+#: ./templates/default/admin/users.html.twig:36
 msgid "Invite people"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:44
+#: ./templates/default/admin/users.html.twig:43
 msgid "Invitations waiting to be accepted"
 msgstr ""
 
-#: ./templates/default/admin/users.html.twig:75
+#: ./templates/default/admin/users.html.twig:74
 msgid "Remove block"
 msgstr ""
 

@@ -95,14 +95,10 @@ namespace Idno\Core {
             $hours = abs(intval($diff / 3600));
             $minutes = abs(intval($diff % 3600 / 60));
 
-            $parts = [];
-            if ($hours != 0) {
-                $parts[] = $language->plural('%d hour', '%d hours', $hours);
-            }
-            if ($minutes != 0) {
-                $parts[] = $language->plural('%d minute', '%d minutes', $minutes);
-            }
-            $time = implode(' ', $parts);
+            $hoursText = $hours != 0 ? $language->plural('%d hour', '%d hours', $hours) : '';
+            $minutesText = $minutes != 0 ? $language->plural('%d minute', '%d minutes', $minutes) : '';
+            // translators: the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
+            $time = ($hoursText !== '' && $minutesText !== '') ? $language->_('%1$s %2$s', [$hoursText, $minutesText]) : $hoursText . $minutesText;
 
             return ($diff > 0) ? $language->_('%s ahead', [$time]) : $language->_('%s behind', [$time]);
         }
