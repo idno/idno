@@ -206,6 +206,10 @@ Idno can now choose the right plural form for a count: `Idno::site()->language()
 * A `.mo` file gives plain strings only: a plural row in one is left out. Ship the `.po` file, which Idno reads first.
 * A `.po` entry marked fuzzy or with a `msgctxt` is not used.
 
+### A content type's address no longer follows the translation
+
+The address of your content type (`/content/<slug>/`), the `idno-<slug>` class on its entries and its feed addresses are built from the English `$category_title` (or `$title` when there is none), in every language. Before, they were built from the translated title, so a reader in another language saw another address. The translated title is still what is shown. Nothing needs changing unless a style or a script of yours relied on a translated class name; an old translated address still finds your content type.
+
 ## What changed in the plugins that ship with Idno
 
 These changes are in the plugins' own pages. Anyone who calls those addresses can notice them. The changelog lists each change with its reason, and the sections below say more about the endpoints.

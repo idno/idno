@@ -116,6 +116,12 @@ legacy application). `page` is the `Idno\Http\Page\PageContext` of the request a
   a viewer who may not read it it returns nothing (no `Response`: the ordinary home page is served), not a refusal and not a redirect to `/` (which asks for the same page
   again: an infinite redirect for a visitor). So on a private site whose home route a plugin made public, a static page with public access is shown and one that is not
   public is not.
+- Category addresses are English. A content type's slug (`ContentType::getCategoryTitleSlug()`: the `/content/<slug>/` address, the `idno-<slug>` class of its entries, the WebSub topic
+  addresses, `getRegisteredCategorySlugs()` and HomepageTypes' form values) is built from its untranslated `$category_title` (else `$title`); only `getCategoryTitle()`, what is shown,
+  is translated. Matching (`categoryTitleSlugToClass()`, `categoryTitleToClasses()`, `categoryTitleSlugToFriendlyName()`) tries the English source and its aliases, then the reader's
+  translated names, and only on a miss the translated name in each locale a catalogue ships (`Language::knownLocales()` with `inLocale()`), so a stored or shared translated address
+  (a home page choice an administrator saved from a French page) still finds its type for every reader. The next save of the home page settings stores the English slug.
+  Pinned by `Tests/Characterisation/CategoryAddressTest`.
 - ROOT ONLY, decided by the caller. The one place that serves the site's root as the home page, `HomepageController::home()`, passes `root: true`; `content()`
   (`/content/<types>`), `feed()`, `search()` and `tag()` never ask, which is how the stream stays reachable. A subclass of the deprecated `Idno\Pages\Homepage` shell that a
   plugin registered for the root (`hijackRoute('/')`) is NOT replaced (the shell's handlers never offer the root): a plugin that took the root with its own page keeps it
