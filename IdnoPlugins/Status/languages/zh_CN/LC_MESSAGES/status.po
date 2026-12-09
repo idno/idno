@@ -31,7 +31,7 @@ msgstr "编辑动态"
 
 #: ./ContentType.php:40
 msgid "Short update"
-msgstr "简短更新"
+msgstr "简短动态"
 
 #: ./Status.php:135
 msgid "You can't save an empty status update."
@@ -40,7 +40,7 @@ msgstr "无法保存空白动态。"
 #: ./templates/classic/entity/Status/edit.tpl.php:30
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "New Status Update"
-msgstr "新动态"
+msgstr "新建动态"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:32
 #: ./templates/default/entity/Status/edit.html.twig:8

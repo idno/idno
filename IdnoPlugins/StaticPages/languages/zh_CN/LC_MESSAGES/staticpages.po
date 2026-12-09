@@ -142,7 +142,7 @@ msgstr "大多数情况下请留空。如果希望访客直接跳转到某个外
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
 #: ./templates/default/entity/StaticPage/edit.html.twig:70
 msgid "Show the page title as a heading?"
-msgstr "把页面标题显示为标题吗？"
+msgstr "在页面顶部显示标题吗？"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:158
 #: ./templates/default/entity/StaticPage/edit.html.twig:89

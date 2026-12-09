@@ -80,7 +80,7 @@ msgstr "时区："
 #: ./templates/classic/entity/Event/edit.tpl.php:10
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "New Event"
-msgstr "新活动"
+msgstr "新建活动"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:12
 #: ./templates/default/entity/Event/edit.html.twig:7

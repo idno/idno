@@ -230,31 +230,31 @@ msgstr "Idno 自带的外观。已安装的主题会覆盖它的模板。"
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
-msgstr[0] "%d小时"
+msgstr[0] "%d 小时"
 
 #: ./Idno/Core/Time.php:99
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
-msgstr[0] "%d分钟"
+msgstr[0] "%d 分钟"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
 #: ./Idno/Core/Time.php:101
 #, php-format
 msgid "%1$s %2$s"
-msgstr "%1$s%2$s"
+msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
 #: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%s ahead"
-msgstr "比你快%s"
+msgstr "比你快 %s"
 
 #. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
 #: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%s behind"
-msgstr "比你慢%s"
+msgstr "比你慢 %s"
 
 #: ./Idno/Core/TokenProvider.php:34
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
@@ -301,7 +301,7 @@ msgstr "这个站点无法存储%s。没有保存任何内容。问题出在站�
 #: ./Idno/Core/Upload.php:270
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
-msgstr "你发送的内容超过了这个站点一次最多接受的大小（%s），所以没有任何内容到达，也没有保存任何内容。请换一个更小的文件，或者减少文件数量再试。"
+msgstr "你发送的内容超过了这个站点一次最多接受的大小（%s），所以上传没有成功，也没有保存任何内容。请换一个更小的文件，或者减少文件数量再试。"
 
 #: ./Idno/Core/Webservice.php:798
 msgid "Your version of PHP doesn't support CURLFile."
@@ -481,17 +481,17 @@ msgstr "抱歉，这个用户不存在！"
 #: ./Idno/Http/Controller/Account/FollowPages.php:95
 #, php-format
 msgid "You are now following %s"
-msgstr "你已关注 %s"
+msgstr "你已关注%s"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:98
 #, php-format
 msgid "You're already following %s"
-msgstr "你已经在关注 %s 了"
+msgstr "你已经在关注%s了"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:101
 #, php-format
 msgid "There was a problem saving that you are following %s."
-msgstr "保存你对 %s 的关注时出了问题。"
+msgstr "保存你对%s的关注时出了问题。"
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:59
 msgid "Password recovery email sent"
@@ -535,7 +535,7 @@ msgstr "无法用这个邮箱地址创建账号。"
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:143
 msgid "Please create a username."
-msgstr "请创建一个用户名。"
+msgstr "请设置用户名。"
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:146
 msgid "Your username is too long."
@@ -571,12 +571,12 @@ msgstr "注册成功！你可以开始使用了。不如发一条帖子打个招
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:176
 msgid "We couldn't register you."
-msgstr "我们没能为你注册。"
+msgstr "注册失败。"
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:189
 #, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
-msgstr "你已登录为 %s。要创建另一个账号，请先退出登录。"
+msgstr "你已经以%s的身份登录。要创建另一个账号，请先退出登录。"
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:254
 msgid "Create a new account"
@@ -643,7 +643,7 @@ msgstr "缺少 PHP 扩展：%s。"
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:82
 #, php-format
 msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
-msgstr "数据库中找到%d条配置，正常情况下应该只有一条。这几乎肯定不用担心。"
+msgstr "数据库中找到 %d 条配置，正常情况下应该只有一条。这几乎肯定不用担心。"
 
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:130
 msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
@@ -737,7 +737,7 @@ msgstr "未删除任何内容：从 Idno 1.x 的升级尚未完成。"
 #, php-format
 msgid "Deleted %d legacy table: %s."
 msgid_plural "Deleted %d legacy tables: %s."
-msgstr[0] "已删除%d个旧版数据表：%s。"
+msgstr[0] "已删除 %d 个旧版数据表：%s。"
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
 #, php-format
@@ -854,13 +854,13 @@ msgstr "没有找到邮箱地址。"
 #, php-format
 msgid "The email address was blocked."
 msgid_plural "%d emails were blocked."
-msgstr[0] "已屏蔽%d个邮箱地址。"
+msgstr[0] "已屏蔽 %d 个邮箱地址。"
 
 #: ./Idno/Http/Controller/Admin/UserPages.php:203
 #, php-format
 msgid "The email address was unblocked."
 msgid_plural "%d emails were unblocked."
-msgstr[0] "已取消屏蔽%d个邮箱地址。"
+msgstr[0] "已取消屏蔽 %d 个邮箱地址。"
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:86
 msgid "Your draft has been saved."
@@ -889,7 +889,7 @@ msgstr "草稿"
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
-msgstr[0] "%d个星标"
+msgstr[0] "%d 个赞"
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:74
 #: ./templates/classic/account/menu.tpl.php:8
@@ -993,7 +993,7 @@ msgstr "哎呀！用户名或密码不对，请重试。"
 
 #: ./Idno/Http/Controller/Session/SessionPages.php:150
 msgid "You've signed out. See you soon!"
-msgstr "你已退出登录，期待再见！"
+msgstr "你已退出登录，下次见！"
 
 #: ./Idno/Http/Webmention/WebmentionEndpoint.php:53
 msgid "Webmention endpoint"
@@ -1006,7 +1006,7 @@ msgstr "请设置用户名。"
 #: ./Idno/Install/AdministratorDetails.php:50
 #, php-format
 msgid "A username can be at most %d characters long."
-msgstr "用户名最长%d个字符。"
+msgstr "用户名最长 %d 个字符。"
 
 #: ./Idno/Install/AdministratorDetails.php:52
 msgid "A username can only have letters, numbers and underscores."
@@ -1019,7 +1019,7 @@ msgstr "这看起来不是有效的邮箱地址。"
 #: ./Idno/Install/AdministratorDetails.php:59
 #, php-format
 msgid "The password must be at least %d characters long."
-msgstr "密码至少需要%d个字符。"
+msgstr "密码至少需要 %d 个字符。"
 
 #: ./Idno/Install/AdministratorDetails.php:61
 msgid "That password is too long."
@@ -1153,7 +1153,7 @@ msgstr "检查服务器"
 #, php-format
 msgid "Idno needs a few things from this server before it can be set up. One needs fixing."
 msgid_plural "Idno needs a few things from this server before it can be set up. %d need fixing."
-msgstr[0] "Idno 需要这台服务器先满足几个条件才能完成设置，目前有%d项需要修复。"
+msgstr[0] "Idno 需要这台服务器先满足几个条件才能完成设置，目前有 %d 项需要修复。"
 
 #: ./Idno/Install/InstallPage.php:41
 msgid "This server can run Idno."
@@ -1242,7 +1242,7 @@ msgstr "这台服务器上的文件（SQLite）"
 
 #: ./Idno/Install/InstallPage.php:131
 msgid "The simple choice: nothing else to set up. Right for a personal site or a small group."
-msgstr "最简单的选择，无需其他设置。适合个人站点或小型社群。"
+msgstr "最简单的选择，无需其他设置。适合个人站点或小型社区。"
 
 #: ./Idno/Install/InstallPage.php:132
 msgid "Not available here: the folder data cannot be written to, or PHP's SQLite extension is missing."
@@ -1286,12 +1286,12 @@ msgstr "通常是 localhost。如果不是，主机控制面板里会写明。"
 
 #: ./Idno/Install/InstallPage.php:145
 msgid "Code from the server"
-msgstr "服务器上的验证码"
+msgstr "服务器上的安装码"
 
 #: ./Idno/Install/InstallPage.php:145
 #, php-format
 msgid "The code in the file %s in Idno's folder. It is not shown anywhere else."
-msgstr "验证码在 Idno 文件夹里的 %s 文件中，其他地方不会显示。"
+msgstr "安装码在 Idno 文件夹里的 %s 文件中，其他地方不会显示。"
 
 #: ./Idno/Install/InstallPage.php:146
 msgid "The site's address"
@@ -1361,7 +1361,7 @@ msgstr "密码"
 #: ./Idno/Install/InstallPage.php:179
 #, php-format
 msgid "At least %d characters. A few unrelated words work well."
-msgstr "至少%d个字符。几个互不相关的词组合在一起，效果很好。"
+msgstr "至少 %d 个字符。几个互不相关的词组合在一起，效果很好。"
 
 #: ./Idno/Install/InstallPage.php:180
 msgid "Password again"
@@ -1409,7 +1409,7 @@ msgstr "设置 Idno"
 #: ./Idno/Install/InstallPage.php:252
 #, php-format
 msgid "Step %d of %d"
-msgstr "第%d步，共%d步"
+msgstr "第 %d 步，共 %d 步"
 
 #: ./Idno/Install/InstallPage.php:258
 msgid "OK"
@@ -1422,7 +1422,7 @@ msgstr "请留意"
 #: ./Idno/Install/InstallPage.php:281
 msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
-msgstr[0] "有几项需要再看一下："
+msgstr[0] "以下内容需要再检查一下："
 
 #: ./Idno/Install/ServerChecks.php:38
 #: ./Idno/Install/ServerChecks.php:42
@@ -1475,11 +1475,11 @@ msgstr "文件夹 %s 可以写入"
 
 #: ./Idno/Install/ServerChecks.php:85
 msgid "Idno keeps its database in this folder when the database is a file on this server (you can still use a MySQL or MariaDB database)"
-msgstr "当数据库是这台服务器上的文件时，Idno 会把数据库保存在这个文件夹中（你仍然可以使用 MySQL 或 MariaDB 数据库）"
+msgstr "如果数据库是这台服务器上的文件，Idno 会把它保存在这个文件夹中（你仍然可以使用 MySQL 或 MariaDB 数据库）"
 
 #: ./Idno/Install/ServerChecks.php:86
 msgid "Idno keeps its database in this folder when the database is a file on this server"
-msgstr "当数据库是这台服务器上的文件时，Idno 会把数据库保存在这个文件夹中"
+msgstr "如果数据库是这台服务器上的文件，Idno 会把它保存在这个文件夹中"
 
 #: ./Idno/Install/ServerChecks.php:93
 msgid "Idno keeps prepared files in this folder to be fast; it is using a temporary folder instead, which is slower after each restart"
@@ -1583,22 +1583,22 @@ msgstr "Idno 无法读取这个数据库，请检查设置后重试。"
 #: ./Idno/Install/WebInstaller.php:314
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
-msgstr "%sIdno 无法写入验证码：configuration 文件夹不可写。请恢复站点的配置文件，或者通过命令行安装：php bin/console idno:install"
+msgstr "%sIdno 无法写入安装码：configuration 文件夹不可写。请恢复站点的配置文件，或者通过命令行安装：php bin/console idno:install"
 
 #: ./Idno/Install/WebInstaller.php:318
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
-msgstr "%sIdno 已把一个验证码写入 Idno 文件夹中的 %s 文件。请在服务器上读取它（例如在 Idno 文件夹中运行：sudo cat %s），把它输入下方，并确认站点地址；如果要保留数据库中的站点，还需要勾选复选框。验证码的有效期是一小时。不会替换数据库中的任何内容。如果之前的站点是你的，直接恢复它的 configuration/config.ini 会更简单。"
+msgstr "%sIdno 已把一个安装码写入 Idno 文件夹中的 %s 文件。请在服务器上读取它（例如在 Idno 文件夹中运行：sudo cat %s），把它输入下方，并确认站点地址；如果要保留数据库中的站点，还需要勾选复选框。安装码的有效期是一小时。不会替换数据库中的任何内容。如果之前的站点是你的，直接恢复它的 configuration/config.ini 会更简单。"
 
 #: ./Idno/Install/WebInstaller.php:319
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
-msgstr "%sIdno 已把一个验证码写入 Idno 文件夹中的 %s 文件。请在服务器上读取它（例如在 Idno 文件夹中运行：sudo cat %s），把它输入下方，并确认站点地址。验证码的有效期是一小时。不会替换数据库中的任何内容。如果之前的站点是你的，直接恢复它的 configuration/config.ini 会更简单。"
+msgstr "%sIdno 已把一个安装码写入 Idno 文件夹中的 %s 文件。请在服务器上读取它（例如在 Idno 文件夹中运行：sudo cat %s），把它输入下方，并确认站点地址。安装码的有效期是一小时。不会替换数据库中的任何内容。如果之前的站点是你的，直接恢复它的 configuration/config.ini 会更简单。"
 
 #: ./Idno/Install/WebInstaller.php:321
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
-msgstr "这不是 %s 中的验证码，或者它已过期（新的验证码已写入那里）。请重新读取该文件。"
+msgstr "这不是 %s 中的安装码，或者它已过期（新的安装码已写入那里）。请重新读取该文件。"
 
 #: ./Idno/Legacy/FlysystemFileSystem.php:156
 msgid "Something went wrong saving your file."
@@ -1631,7 +1631,7 @@ msgstr "这个密码对这个站点来说不够安全，请换一个更长的。
 
 #: ./Idno/Legacy/LegacyHomeStream.php:134
 msgid "An independent social website, powered by Idno."
-msgstr "一个由 Idno 驱动的独立社交网站。"
+msgstr "由 Idno 驱动的独立社交网站。"
 
 #: ./Idno/Legacy/LegacyMembers.php:140
 #, php-format
@@ -1674,7 +1674,7 @@ msgstr "没有找到邮箱地址。请输入一个或多个地址，用逗号或
 #: ./Idno/Legacy/LegacyMembers.php:193
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
-msgstr "没有邀请任何人：共有%d个地址，而一次最多只能邀请%d个。"
+msgstr "没有邀请任何人：共有 %d 个地址，而一次最多只能邀请 %d 个。"
 
 #: ./Idno/Legacy/LegacyMembers.php:241
 #, php-format
@@ -1799,11 +1799,11 @@ msgstr "欢迎回来！"
 #: ./templates/classic/account/login.tpl.php:14
 #: ./templates/default/account/login.html.twig:16
 msgid "Your email address or username"
-msgstr "你的邮箱地址或用户名"
+msgstr "邮箱地址或用户名"
 
 #: ./templates/classic/account/login.tpl.php:36
 msgid "New here? Register for an account."
-msgstr "新来的？注册一个账号吧。"
+msgstr "还没有账号？立即注册。"
 
 #: ./templates/classic/account/login.tpl.php:40
 #: ./templates/default/account/login.html.twig:38
@@ -1836,7 +1836,7 @@ msgstr "在这里更改你的账号设置。你也可以<a href=\"%s\">编辑个
 #: ./templates/default/account/settings.html.twig:17
 #: ./templates/default/account/settings.html.twig:18
 msgid "Your email address"
-msgstr "你的邮箱地址"
+msgstr "邮箱地址"
 
 #: ./templates/classic/account/settings.tpl.php:45
 #: ./templates/default/account/settings.html.twig:19
@@ -1846,7 +1846,7 @@ msgstr "用于找回账号和接收站点发来的邮件。"
 #: ./templates/classic/account/settings.tpl.php:51
 #: ./templates/default/account/settings.html.twig:23
 msgid "Your current password"
-msgstr "你的当前密码"
+msgstr "当前密码"
 
 #: ./templates/classic/account/settings.tpl.php:55
 #: ./templates/default/account/settings.html.twig:24
@@ -1860,7 +1860,7 @@ msgstr "修改邮箱地址或密码时需要填写。"
 
 #: ./templates/classic/account/settings.tpl.php:64
 msgid "Your password"
-msgstr "你的密码"
+msgstr "密码"
 
 #: ./templates/classic/account/settings.tpl.php:71
 #: ./templates/default/account/settings.html.twig:31
@@ -1870,7 +1870,7 @@ msgstr "如果不想更改，请留空。"
 #: ./templates/classic/account/settings.tpl.php:77
 #: ./templates/default/account/settings.html.twig:35
 msgid "Your timezone"
-msgstr "你的时区"
+msgstr "时区"
 
 #: ./templates/classic/account/settings.tpl.php:87
 #: ./templates/default/account/settings.html.twig:41
@@ -1887,7 +1887,7 @@ msgstr "请指定你的时区。"
 #: ./templates/default/account/settings.html.twig:48
 #: ./templates/default/admin/home.html.twig:127
 msgid "Save updates"
-msgstr "保存更新"
+msgstr "保存更改"
 
 #: ./templates/classic/account/settings/tools.tpl.php:13
 #: ./templates/default/account/settings/tools.html.twig:6
@@ -1938,7 +1938,7 @@ msgstr "选择<em>工具</em>，然后确保勾选了<em>收藏夹栏</em>。"
 
 #: ./templates/classic/account/settings/tools.tpl.php:64
 msgid "Your API key:"
-msgstr "你的 API 密钥："
+msgstr "API 密钥："
 
 #: ./templates/classic/account/settings/tools.tpl.php:69
 #: ./templates/default/account/settings/tools.html.twig:26
@@ -2102,7 +2102,7 @@ msgstr "完整存档"
 #: ./templates/classic/admin/export.tpl.php:88
 #: ./templates/default/admin/export.html.twig:46
 msgid "A complete copy of your site as one zip file: every post and its files, the settings, and the records of the database. It is what you restore your site from."
-msgstr "你的站点的完整副本，打包为一个 zip 文件：包含每篇帖子及其文件、设置和数据库记录。恢复站点时就用它。"
+msgstr "站点的完整副本，打包为一个 zip 文件：包含每篇帖子及其文件、设置和数据库记录。恢复站点时就用它。"
 
 #: ./templates/classic/admin/export.tpl.php:91
 #: ./templates/default/admin/export.html.twig:49
@@ -2112,7 +2112,7 @@ msgstr "请像保管数据库备份一样妥善保管它。"
 #: ./templates/classic/admin/export.tpl.php:92
 #: ./templates/default/admin/export.html.twig:50
 msgid "The archive contains every account's password hash and the private keys that sign each user's posts to the fediverse: whoever has the archive can sign as any user. It also holds every private post. Only administrators can download it, and it is removed from the site when you make a new one and after a week. The settings in it (config.json) are left out by the name of the setting: review config.json before you share the archive."
-msgstr "存档包含每个账号的密码哈希，以及用于向 Fediverse 签署每位成员帖子的私钥：拿到存档的人可以冒用任何成员的身份签名。存档中还有所有私密帖子。只有管理员可以下载它；生成新存档时，旧存档会从站点删除，一周后也会自动删除。存档中的设置（config.json）只按设置项的名称排除了部分内容，所以分享存档前，请先检查 config.json。"
+msgstr "存档包含每个账号的密码哈希，以及为每位成员发往 Fediverse 的帖子签名的私钥：拿到存档的人可以冒用任何成员的身份签名。存档中还有所有私密帖子。只有管理员可以下载它；生成新存档时，旧存档会从站点删除，一周后也会自动删除。存档中的设置（config.json）只按设置项的名称排除了部分内容，所以分享存档前，请先检查 config.json。"
 
 #: ./templates/classic/admin/export.tpl.php:96
 #: ./templates/default/admin/export.html.twig:54
@@ -2357,7 +2357,7 @@ msgstr "点击%s"
 #. %s is the name of a button on another website, in italics: "Click Download Export File"
 #: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
-msgstr "下载导出文件"
+msgstr "下载导出的文件"
 
 #: ./templates/classic/admin/import.tpl.php:50
 #: ./templates/default/admin/import.html.twig:16
@@ -2507,7 +2507,7 @@ msgstr "这个页面提供你的 Idno 站点的相关信息和统计数据。"
 #: ./templates/classic/admin/themes.tpl.php:7
 #: ./templates/default/admin/themes.html.twig:3
 msgid "Themes allow you to change the way your site looks. The following themes are installed."
-msgstr "主题可以改变你的站点的外观。下面是已安装的主题。"
+msgstr "主题可以改变站点的外观。下面是已安装的主题。"
 
 #: ./templates/classic/admin/themes/theme.tpl.php:41
 msgid "(Selected)"
@@ -2542,7 +2542,7 @@ msgstr "管理站点成员"
 #, php-format
 msgid "Your site has %s user."
 msgid_plural "Your site has %s users."
-msgstr[0] "你的站点有%s位成员。"
+msgstr[0] "你的站点有 %s 位成员。"
 
 #: ./templates/classic/admin/users.tpl.php:41
 msgid "Invite new users"
@@ -2566,7 +2566,7 @@ msgstr "发送时间"
 
 #: ./templates/classic/admin/users.tpl.php:99
 msgid "Resend"
-msgstr "重新发送"
+msgstr "再次发送"
 
 #: ./templates/classic/admin/users.tpl.php:99
 msgid "Are you sure? The user will receive a second email."
@@ -2665,13 +2665,13 @@ msgstr "%1$s发布于%2$s"
 
 #: ./templates/classic/content/end.tpl.php:59
 msgid "Star this!"
-msgstr "加星标"
+msgstr "点赞"
 
 #: ./templates/classic/content/end.tpl.php:92
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
-msgstr[0] "%d条评论"
+msgstr[0] "%d 条评论"
 
 #: ./templates/classic/entity/User.tpl.php:62
 msgid "A profile helps you describe yourself to other people on the site and on the web. You haven't described yourself yet."
@@ -2684,7 +2684,7 @@ msgstr "点击这里填写你的个人资料。"
 #: ./templates/classic/entity/User/edit.tpl.php:3
 #: ./templates/default/entity/User/edit.html.twig:7
 msgid "Edit your profile"
-msgstr "编辑你的个人资料"
+msgstr "编辑个人资料"
 
 #: ./templates/classic/entity/User/edit.tpl.php:6
 msgid "Your profile is how other users see you across the site. It's up to you how much or how little information you choose to provide."
@@ -2787,7 +2787,7 @@ msgstr "其他回复"
 #: ./templates/default/entity/annotations/shares.html.twig:11
 #, php-format
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
-msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">转发了这篇帖子</a>"
+msgstr "%1$s<a href=\"%2$s\" rel=\"nofollow\">转发了这篇帖子</a>"
 
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
 #: ./templates/classic/entity/shell.tpl.php:61
@@ -2845,12 +2845,12 @@ msgstr "设为管理员"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
-msgstr "取消屏蔽"
+msgstr "解除封禁"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
-msgstr "屏蔽"
+msgstr "封禁"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
@@ -2986,12 +2986,12 @@ msgstr "工具和应用"
 #: ./templates/email-text/account/password.txt.twig:4
 #: ./templates/email/account/password.html.twig:9
 msgid "Reset your password"
-msgstr "重置你的密码"
+msgstr "重置密码"
 
 #: ./templates/default/account/password.html.twig:5
 #, php-format
 msgid "Enter the email address of your %s account, and we will send you a link to choose a new password."
-msgstr "请输入你的 %s 账号的邮箱地址，我们会发给你一个链接，用来设置新密码。"
+msgstr "请输入你在%s的账号所用的邮箱地址，我们会给你发送一个设置新密码的链接。"
 
 #: ./templates/default/account/password.html.twig:17
 msgid "Send password reset email"
@@ -3032,7 +3032,7 @@ msgstr "保存新密码"
 
 #: ./templates/default/account/password/sent.html.twig:4
 msgid "Check your inbox"
-msgstr "查看你的收件箱"
+msgstr "请查收邮件"
 
 #: ./templates/default/account/password/sent.html.twig:5
 msgid "If there is an account with that email address, we have sent it a link to choose a new password. The link works for three hours."
@@ -3067,7 +3067,7 @@ msgstr "这个邀请是发给这个邮箱地址的，所以不能在这里更改
 
 #: ./templates/default/account/register.html.twig:43
 msgid "Choose a username"
-msgstr "选择用户名"
+msgstr "设置用户名"
 
 #: ./templates/default/account/register.html.twig:47
 msgid "Your username identifies you on the site and is part of your profile's address. Letters, numbers and underscores: for example, janedoe."
@@ -3117,7 +3117,7 @@ msgstr "已有账号？请直接登录。"
 
 #: ./templates/default/account/settings.html.twig:29
 msgid "Your new password"
-msgstr "你的新密码"
+msgstr "新密码"
 
 #: ./templates/default/account/settings/following.html.twig:5
 msgid "Following..."
@@ -3154,7 +3154,7 @@ msgstr "个人主页 URL"
 
 #: ./templates/default/account/settings/tools.html.twig:24
 msgid "Your API key"
-msgstr "你的 API 密钥"
+msgstr "API 密钥"
 
 #: ./templates/default/admin-shell.html.twig:9
 #: ./templates/default/shell/nav.html.twig:52
@@ -3261,7 +3261,7 @@ msgstr "还没有设置邮件服务。"
 
 #: ./templates/default/admin/email.html.twig:33
 msgid "Until you enter a mail server and a From address below, invitations and password reset emails will probably not arrive."
-msgstr "在你于下方填写邮件服务器和发件地址之前，邀请邮件和重置密码的邮件很可能收不到。"
+msgstr "在下方填写邮件服务器和发件地址之前，邀请邮件和重置密码邮件很可能无法送达。"
 
 #: ./templates/default/admin/email.html.twig:39
 #, php-format
@@ -3310,7 +3310,7 @@ msgstr "邮件服务器的名称，按你的邮件服务提供的填写，例如
 
 #: ./templates/default/admin/email.html.twig:59
 msgid "Security"
-msgstr "安全性"
+msgstr "安全方式"
 
 #: ./templates/default/admin/email.html.twig:61
 msgid "STARTTLS (usual, port 587)"
@@ -3574,7 +3574,7 @@ msgstr "未迁移的数据行"
 #, php-format
 msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
-msgstr[0] "Idno 1.x 数据库中有%d行数据未能迁移到新数据库，下面列出了每一行及其原因。它们的完整内容保存在数据库表 idno_upgrade_rejects 中，该表永远不会删除（删除旧版数据表也不会删除它）。"
+msgstr[0] "Idno 1.x 数据库中有 %d 行数据未能迁移到新数据库，下面列出了每一行及其原因。它们的完整内容保存在数据库表 idno_upgrade_rejects 中，该表永远不会删除（删除旧版数据表也不会删除它）。"
 
 #: ./templates/default/admin/legacytables/body.html.twig:61
 msgid "Collection"
@@ -3591,7 +3591,7 @@ msgstr "原因"
 #: ./templates/default/admin/legacytables/body.html.twig:75
 #, php-format
 msgid "Showing %d to %d of %d."
-msgstr "显示第%d至%d条，共%d条。"
+msgstr "显示第 %d 至 %d 条，共 %d 条。"
 
 #: ./templates/default/admin/legacytables/body.html.twig:89
 msgid "Tables created by an old Idno process"
@@ -3707,7 +3707,7 @@ msgstr "再次发送"
 #, php-format
 msgid "Send the invitation to %s again? Its link will work for another %d day."
 msgid_plural "Send the invitation to %s again? Its link will work for another %d days."
-msgstr[0] "再次向 %s 发送邀请吗？邀请链接将再有效%d天。"
+msgstr[0] "再次向 %s 发送邀请吗？邀请链接将再有效 %d 天。"
 
 #: ./templates/default/admin/users/invitations.html.twig:39
 msgid "Withdraw"
@@ -3752,7 +3752,7 @@ msgstr "邮箱地址"
 #, php-format
 msgid "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d day and for their address only."
 msgid_plural "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d days and for their address only."
-msgstr[0] "填写一个或多个地址，用逗号或换行分隔（最多%d个）。每个人都会收到一封带链接的邮件，链接%d天内有效，且仅限其本人的邮箱地址使用。"
+msgstr[0] "填写一个或多个地址，用逗号或换行分隔（最多 %d 个）。每个人都会收到一封带链接的邮件，链接 %d 天内有效，且仅限其本人的邮箱地址使用。"
 
 #: ./templates/default/admin/users/invite.html.twig:21
 msgid "Invite them as"
@@ -3777,7 +3777,7 @@ msgstr "发送邀请"
 #: ./templates/default/admin/welcome.html.twig:2
 #, php-format
 msgid "You are signed in as %s, the administrator of this site."
-msgstr "你已登录为 %s，是这个站点的管理员。"
+msgstr "你已以 %s 的身份登录，是这个站点的管理员。"
 
 #: ./templates/default/admin/welcome.html.twig:3
 msgid "What to do next"
@@ -3957,11 +3957,11 @@ msgstr "确定吗？这会继续删除这位成员及其所有内容。"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:44
 msgid "Remove admin"
-msgstr "取消管理员"
+msgstr "取消管理员权限"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Unblock"
-msgstr "取消屏蔽"
+msgstr "解除封禁"
 
 #: ./templates/default/forms/input/richtext.html.twig:3
 msgid "Enter URL"
@@ -4125,7 +4125,7 @@ msgstr "这是一个 <a href=\"%s\">Webmention 端点</a>。你好！"
 #: ./templates/default/shell/compose.html.twig:9
 #: ./templates/default/shell/nav.html.twig:74
 msgid "New Post"
-msgstr "新帖子"
+msgstr "新建帖子"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
@@ -4280,7 +4280,7 @@ msgstr "返回邮件设置"
 #: ./templates/email-text/admin/export.txt.twig:3
 #: ./templates/email/admin/export.html.twig:8
 msgid "Your export is ready"
-msgstr "你的导出已就绪"
+msgstr "导出文件已准备好"
 
 #: ./templates/email-text/admin/export.txt.twig:4
 #: ./templates/email/admin/export.html.twig:9
@@ -4293,12 +4293,12 @@ msgstr "%s上的所有内容已打包成一个存档。请以管理员身份登�
 #, php-format
 msgid "%d entry could not be rendered and is included as data only."
 msgid_plural "%d entries could not be rendered and are included as data only."
-msgstr[0] "有%d个条目无法渲染，只以数据形式包含在内。"
+msgstr[0] "有 %d 个条目无法渲染，只以数据形式包含在内。"
 
 #: ./templates/email-text/admin/export.txt.twig:8
 #: ./templates/email/admin/export.html.twig:13
 msgid "Get your export"
-msgstr "获取你的导出文件"
+msgstr "下载导出文件"
 
 #: ./templates/email-text/admin/export.txt.twig:9
 #: ./templates/email/admin/export.html.twig:14
@@ -4308,7 +4308,7 @@ msgstr "这个存档是站点的完整副本，请妥善保管。"
 #: ./templates/email-text/admin/export_failure.txt.twig:3
 #: ./templates/email/admin/export_failure.html.twig:8
 msgid "Your export did not finish"
-msgstr "你的导出没有完成"
+msgstr "导出未完成"
 
 #: ./templates/email-text/admin/export_failure.txt.twig:4
 #: ./templates/email/admin/export_failure.html.twig:9
@@ -4329,7 +4329,7 @@ msgstr "再试一次导出"
 #: ./templates/email-text/admin/import.txt.twig:3
 #: ./templates/email/admin/import.html.twig:8
 msgid "Your import is complete"
-msgstr "你的导入已完成"
+msgstr "导入已完成"
 
 #: ./templates/email-text/admin/import.txt.twig:4
 #: ./templates/email/admin/import.html.twig:9
@@ -4342,14 +4342,14 @@ msgstr "你上传的文件已转换成%s上的帖子。"
 #, php-format
 msgid "%d post was imported."
 msgid_plural "%d posts were imported."
-msgstr[0] "已导入%d篇帖子。"
+msgstr[0] "已导入 %d 篇帖子。"
 
 #: ./templates/email-text/admin/import.txt.twig:8
 #: ./templates/email/admin/import.html.twig:13
 #, php-format
 msgid "%d item in the file was not imported (pages, attachments, other types, or items that could not be imported)."
 msgid_plural "%d items in the file were not imported (pages, attachments, other types, or items that could not be imported)."
-msgstr[0] "文件中有%d项没有导入（页面、附件、其他类型，或无法导入的项目）。"
+msgstr[0] "文件中有 %d 项没有导入（页面、附件、其他类型，或无法导入的项目）。"
 
 #: ./templates/email-text/admin/import.txt.twig:11
 #: ./templates/email/admin/import.html.twig:16
@@ -4359,19 +4359,19 @@ msgstr "访问你的站点"
 #: ./templates/email-text/admin/import_failure.txt.twig:3
 #: ./templates/email/admin/import_failure.html.twig:8
 msgid "Your import did not finish"
-msgstr "你的导入没有完成"
+msgstr "导入未完成"
 
 #: ./templates/email-text/admin/import_failure.txt.twig:5
 #: ./templates/email/admin/import_failure.html.twig:10
 #, php-format
 msgid "The import was stopped after repeated errors. %d post was imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
 msgid_plural "The import was stopped after repeated errors. %d posts were imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
-msgstr[0] "导入在多次出错后已停止，停止前已导入%d篇帖子。请查看站点日志了解原因，并在再次导入文件之前检查你的帖子，否则可能会重复添加。"
+msgstr[0] "导入在多次出错后已停止，停止前已导入 %d 篇帖子。请查看站点日志了解原因，并在再次导入文件之前检查你的帖子，否则可能会重复添加。"
 
 #: ./templates/email-text/admin/import_failure.txt.twig:7
 #: ./templates/email/admin/import_failure.html.twig:12
 msgid "This import was started before and did not finish, so it was not run again: running it again would import its posts twice. Some posts may already have been imported. Check your posts first; if posts are missing, upload the file again."
-msgstr "这个导入之前已经开始但没有完成，所以没有再次运行：再次运行会把其中的帖子导入两次。有些帖子可能已经导入。请先检查你的帖子；如果有帖子缺失，请重新上传文件。"
+msgstr "这次导入之前已经开始，但没有完成，所以没有再次运行：再次运行会把其中的帖子导入两次。有些帖子可能已经导入。请先检查你的帖子；如果有帖子缺失，请重新上传文件。"
 
 #: ./templates/email-text/admin/import_failure.txt.twig:9
 #: ./templates/email/admin/import_failure.html.twig:14
@@ -4403,7 +4403,7 @@ msgstr "已登录的成员"
 #: ./templates/email-text/admin/oops.txt.twig:10
 #: ./templates/email/admin/oops.html.twig:16
 msgid "Nobody"
-msgstr "无人"
+msgstr "无"
 
 #: ./templates/email-text/admin/oops.txt.twig:11
 #: ./templates/email/admin/oops.html.twig:17
@@ -4495,7 +4495,7 @@ msgstr "你收到这封邮件，是因为%s的管理员向这个邮箱地址发�
 #: ./templates/email/admin/export.html.twig:4
 #, php-format
 msgid "Your export of %s is ready"
-msgstr "你对%s的导出已就绪"
+msgstr "%s的导出文件已准备好"
 
 #: ./templates/email/admin/export.html.twig:5
 msgid "The archive is ready to download."
@@ -4505,12 +4505,12 @@ msgstr "存档已可以下载。"
 #: ./templates/email/admin/export_failure.html.twig:6
 #, php-format
 msgid "You got this email because you asked for an export of %s."
-msgstr "你收到这封邮件，是因为你申请了%s的导出。"
+msgstr "你收到这封邮件，是因为你申请导出%s的数据。"
 
 #: ./templates/email/admin/export_failure.html.twig:4
 #, php-format
 msgid "Your export of %s did not finish"
-msgstr "你对%s的导出没有完成"
+msgstr "%s的导出未完成"
 
 #: ./templates/email/admin/export_failure.html.twig:5
 msgid "The archive could not be made."
@@ -4519,7 +4519,7 @@ msgstr "无法生成存档。"
 #: ./templates/email/admin/import.html.twig:4
 #, php-format
 msgid "Your import into %s is complete"
-msgstr "你向%s的导入已完成"
+msgstr "%s的导入已完成"
 
 #: ./templates/email/admin/import.html.twig:5
 msgid "The posts from your file are on the site."
@@ -4529,12 +4529,12 @@ msgstr "你文件中的帖子已经在站点上了。"
 #: ./templates/email/admin/import_failure.html.twig:6
 #, php-format
 msgid "You got this email because you started an import into %s."
-msgstr "你收到这封邮件，是因为你开始了向%s的导入。"
+msgstr "你收到这封邮件，是因为你在%s上发起了导入。"
 
 #: ./templates/email/admin/import_failure.html.twig:4
 #, php-format
 msgid "Your import into %s did not finish"
-msgstr "你向%s的导入没有完成"
+msgstr "%s的导入未完成"
 
 #: ./templates/email/admin/import_failure.html.twig:5
 msgid "Some or all of the file could not be imported."
@@ -4548,7 +4548,7 @@ msgstr "%s 上的错误"
 #: ./templates/email/admin/oops.html.twig:8
 #, php-format
 msgid "You got this email because this address is set to be told about errors on %s (the oops_notify setting)."
-msgstr "你收到这封邮件，是因为这个邮箱地址已设置为接收%s上的错误通知（oops_notify 设置）。"
+msgstr "你收到这封邮件，是因为这个邮箱地址已设置为接收 %s 上的错误通知（oops_notify 设置）。"
 
 #: ./templates/email/parts/button.html.twig:26
 msgid "Or copy this address into your browser:"

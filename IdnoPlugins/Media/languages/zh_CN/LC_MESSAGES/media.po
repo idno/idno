@@ -57,7 +57,7 @@ msgstr "抱歉，你的浏览器不支持 video 标签。"
 #: ./templates/classic/entity/Media/edit.tpl.php:13
 #: ./templates/default/entity/Media/edit.html.twig:7
 msgid "New Audio"
-msgstr "新音频"
+msgstr "新建音频"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:15
 #: ./templates/default/entity/Media/edit.html.twig:7

@@ -40,12 +40,12 @@ msgstr "无法保存空白文章。"
 #, php-format
 msgid "%d min read"
 msgid_plural "%d min read"
-msgstr[0] "阅读约%d分钟"
+msgstr[0] "阅读约 %d 分钟"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
 msgid "New Post"
-msgstr "新文章"
+msgstr "新建文章"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11

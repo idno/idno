@@ -18,11 +18,11 @@ msgstr "书签"
 
 #: ./ContentType.php:9
 msgid "Bookmarked pages"
-msgstr "收藏的页面"
+msgstr "书签"
 
 #: ./ContentType.php:16
 msgid "New bookmark"
-msgstr "新书签"
+msgstr "新建书签"
 
 #: ./ContentType.php:19
 msgid "Edit bookmark"
@@ -51,7 +51,7 @@ msgstr "这看起来不是有效的网址。"
 #: ./templates/classic/entity/Like/edit.tpl.php:11
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "New Bookmark"
-msgstr "新书签"
+msgstr "新建书签"
 
 #: ./templates/classic/entity/Like/edit.tpl.php:13
 #: ./templates/default/entity/Like/edit.html.twig:6

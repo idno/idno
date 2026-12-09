@@ -9,8 +9,8 @@ long-form post / entry,A post with a title and a long body (the Text plugin).,po
 photo / picture / image,The Photo plugin's posts and any picture.,picha,foto / imagen,photo / image,Foto / Bild,foto / afbeelding,写真 / 画像,사진 / 이미지,,照片（Photo 插件）；图片（泛指）
 audio / video,The Media plugin's posts.,sauti / video,audio / video,audio / vidéo,Audio / Video,audio / video,音声 / 動画,오디오 / 동영상,,音频 / 视频
 bookmark,The Like plugin's post type: a link to another page saved with a note.,alamisho,marcador,signet,Lesezeichen,bladwijzer (bladwijzers),ブックマーク,북마크,,书签
-like / liked,Showing that you appreciate someone's post.,kupenda / amependa,me gusta / dar me gusta,J’aime / aimer,„Gefällt mir“ (Verb: mit „Gefällt mir“ markieren),“Vind ik leuk” (werkwoord: leuk vinden),いいね,좋아요,,点赞 / 已点赞
-star,How Idno's look shows a like that a post received.,nyota,estrella,étoile,Stern (Sterne),ster (sterren),スター,별표,,星标；加星标
+like / liked,Showing that you appreciate someone's post.,kupenda / amependa,me gusta / dar me gusta,J’aime / aimer,„Gefällt mir“ (Verb: mit „Gefällt mir“ markieren),“Vind ik leuk” (werkwoord: leuk vinden),いいね,좋아요,,点赞 / 已点赞；赞
+star,How Idno's look shows a like that a post received.,nyota,estrella,étoile,Stern (Sterne),ster (sterren),スター,별표,,赞；点赞（按钮），%d 个赞（计数）
 reshare / repost,Sharing someone else's post again.,kushiriki tena,volver a compartir,republier,erneut teilen,opnieuw delen,リポスト,리포스트,,转发
 share,Posting about something you found (the share page and the bookmarklet).,shiriki,compartir,partager,teilen,delen,共有,공유,,分享
 reply,"A post that answers another post, on this site or another.",jibu (majibu),respuesta (responder),réponse (répondre),Antwort (antworten),antwoord (antwoorden; beantwoorden),返信,답글,,回复
@@ -61,7 +61,7 @@ edit,,hariri,editar,modifier,bearbeiten,bewerken,編集,수정,,编辑
 delete,,futa,eliminar,supprimer,löschen,verwijderen,削除,삭제,,删除
 cancel,,ghairi,cancelar,annuler,abbrechen,annuleren,キャンセル,취소,,取消
 enable / disable,Switching a plugin or a setting on and off.,washa / zima,activar / desactivar,activer / désactiver,aktivieren / deaktivieren,inschakelen / uitschakelen,有効にする / 無効にする,활성화 / 비활성화,,启用 / 停用
-block,Stopping an email address or an account from using the site.,zuia,bloquear,bloquer,sperren,blokkeren (deblokkeren),ブロック（ブロックを解除）,차단 (차단 해제),,屏蔽；取消屏蔽
+block,Stopping an email address or an account from using the site.,zuia,bloquear,bloquer,sperren,blokkeren (deblokkeren),ブロック（ブロックを解除）,차단 (차단 해제),,封禁 / 解除封禁（成员的账号）；屏蔽 / 取消屏蔽（被禁止注册的邮箱地址）
 time zone,,saa za eneo,zona horaria,fuseau horaire,Zeitzone,tijdzone,タイムゾーン,시간대,,时区
 server / web server,The computer the site runs on; the program that serves its pages.,seva / seva ya wavuti,servidor / servidor web,serveur / serveur web,Server / Webserver,server / webserver,サーバー / ウェブサーバー,서버 / 웹 서버,,服务器 / Web 服务器
 database,Where the site keeps its records.,database,base de datos,base de données,Datenbank,database,データベース,데이터베이스,,数据库
@@ -79,7 +79,7 @@ error,A problem the site reports in a message (not the condition of being wrong 
 "IndieWeb, Webmention, Micropub, IndieAuth, ActivityPub, WebSub, WebFinger, RSS, Markdown, HTML, CSS, JSON",Names of standards and formats. Never translated.,(as in English),(as in English),(as in English),(as in English),(as in English),(as in English),(as in English),,保持原样
 error log,"The server's or the site's log of problems. Kept apart from ""archive"" in languages where the two could share a word.",logi ya hitilafu,registro de errores,journal d’erreurs,Fehlerprotokoll,foutenlogboek,エラーログ,오류 로그,,错误日志
 configuration / configuration file,"The site's setup, and config.ini. The file name itself is never translated.",usanidi / faili la usanidi,configuración / archivo de configuración,configuration / fichier de configuration,Konfiguration / Konfigurationsdatei,configuratie / configuratiebestand,設定 / 設定ファイル,설정 / 설정 파일,,配置 / 配置文件
-installer / install,The web installer and the act of installing Idno.,kisakinishi / sakinisha,instalador / instalar,programme d’installation / installer,Installationsprogramm / installieren,installatieprogramma / installeren,インストーラー / インストール,설치 프로그램 / 설치,,安装程序 / 安装
+installer / install,The web installer and the act of installing Idno.,kisakinishi / sakinisha,instalador / instalar,programme d’installation / installer,Installationsprogramm / installieren,installatieprogramma / installeren,インストーラー / インストール,설치 프로그램 / 설치,,安装向导 / 安装；服务器文件里的代码称“安装码”（不是验证码）
 extension (PHP),"A part of PHP a server may lack, such as zip or intl. Extension names are never translated.",kiendelezi (viendelezi),extensión,extension (PHP),PHP-Erweiterung,PHP-extensie,拡張モジュール（PHP）,확장 모듈 (PHP),,扩展
 upgrade / update,Moving a site or a piece of software to a newer version.,sasisha,actualizar,mettre à jour,aktualisieren,bijwerken,アップグレード / 更新,업그레이드 / 업데이트,,升级 / 更新
 revoke,Making a key or token stop working.,batilisha,revocar,révoquer,widerrufen,intrekken,無効にする,"권한 취소 (접근 권한); 키와 토큰은 ""폐기""",,撤销

@@ -59,12 +59,12 @@ msgstr "这个站点无法存储“%s”，所以没有保存任何内容。请�
 #, php-format
 msgid "%d more..."
 msgid_plural "%d more..."
-msgstr[0] "还有%d张……"
+msgstr[0] "还有 %d 张……"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "New Photo"
-msgstr "新照片"
+msgstr "新建照片"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9

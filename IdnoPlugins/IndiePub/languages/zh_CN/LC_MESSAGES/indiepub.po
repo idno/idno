@@ -151,7 +151,7 @@ msgstr "确定要撤销这个令牌吗？"
 #: ./templates/default/indiepub/auth.html.twig:11
 #, php-format
 msgid "You are logged in as %s."
-msgstr "你已登录为 %s。"
+msgstr "你已以 %s 的身份登录。"
 
 #: ./templates/default/indiepub/auth.html.twig:15
 #, php-format

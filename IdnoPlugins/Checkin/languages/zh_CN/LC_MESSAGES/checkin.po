@@ -57,7 +57,7 @@ msgstr "分享位置"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "New Location"
-msgstr "新位置"
+msgstr "新建位置"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
