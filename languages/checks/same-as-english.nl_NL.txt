@@ -1,0 +1,18 @@
+# Words Nederlands writes as English does. One exact English string to a line.
+via %s
+Link
+Bookmarklet
+Account
+Server
+Dashboard
+Browser
+Status
+RSVP
+Audio
+Video
+Webhooks
+Client ID
+Redirect URI
+Token
+Version: %s+%s
+HTML

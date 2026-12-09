@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: media\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+#: ./ContentType.php:9
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Audio"
+msgstr "Audio"
+
+#: ./ContentType.php:16
+#: ./templates/classic/entity/Media/edit.tpl.php:27
+#: ./templates/default/entity/Media/edit.html.twig:14
+msgid "Upload audio"
+msgstr "Audio uploaden"
+
+#: ./ContentType.php:19
+msgid "Edit audio details"
+msgstr "Audiogegevens bewerken"
+
+#: ./Media.php:12
+msgid "Untitled"
+msgstr "Zonder titel"
+
+#: ./Media.php:139
+msgid "Media wasn't attached."
+msgstr "De media zijn niet toegevoegd."
+
+#: ./Media.php:145
+#, php-format
+msgid "This doesn't seem to be a media file .. %s"
+msgstr "Dit lijkt geen mediabestand te zijn .. %s"
+
+#: ./Media.php:151
+msgid "We couldn't access your media. Please try again."
+msgstr "We hadden geen toegang tot je media. Probeer het opnieuw."
+
+#: ./Media.php:165
+msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
+msgstr "Voor een audio- of videobericht is een bestand nodig en er is er geen aangekomen, dus er is niets opgeslagen. Kies een bestand en probeer het opnieuw."
+
+#: ./templates/classic/entity/Media.tpl.php:42
+#: ./templates/default/entity/Media.html.twig:15
+msgid "Sorry, your browser does not support the video tag."
+msgstr "Sorry, je browser ondersteunt de video-tag niet."
+
+#: ./templates/classic/entity/Media/edit.tpl.php:13
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "New Audio"
+msgstr "Nieuwe audio"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:15
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Edit Audio"
+msgstr "Audio bewerken"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:29
+#: ./templates/default/entity/Media/edit.html.twig:14
+msgid "Choose different audio"
+msgstr "Kies andere audio"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:43
+#: ./templates/default/entity/Media/edit.html.twig:27
+msgid "Title"
+msgstr "Titel"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:47
+#: ./templates/default/entity/Media/edit.html.twig:31
+msgid "Give it a title"
+msgstr "Geef een titel op"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:59
+#: ./templates/default/entity/Media/edit.html.twig:43
+msgid "Describe your audio"
+msgstr "Beschrijf je audio"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:60
+#: ./templates/default/entity/Media/edit.html.twig:44
+msgid "Description"
+msgstr "Beschrijving"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:71
+#: ./templates/default/entity/Media/edit.html.twig:59
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:72
+#: ./templates/default/entity/Media/edit.html.twig:56
+msgid "Publish"
+msgstr "Publiceren"
+
+#: ./templates/default/entity/Media.html.twig:21
+msgid "Sorry, your browser does not support the audio tag."
+msgstr "Sorry, je browser ondersteunt de audio-tag niet."
+
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Video"
+msgstr "Video"
+

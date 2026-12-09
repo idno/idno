@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: checkin\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Checkin.php:39
+#, php-format
+msgid "Checked into %s"
+msgstr "Ingecheckt: %s"
+
+#: ./Checkin.php:40
+msgid "somewhere near..."
+msgstr "ergens in de buurt"
+
+#: ./Checkin.php:282
+msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
+msgstr "De positie heeft een breedtegraad tussen -90 en 90 en een lengtegraad tussen -180 en 180 nodig, als decimale getallen. Je kunt ook beide leeg laten en de plek opgeven."
+
+#: ./Checkin.php:305
+msgid "You can't save an empty checkin."
+msgstr "Je kunt geen lege check-in opslaan."
+
+#: ./ContentType.php:8
+#: ./templates/classic/entity/Checkin/edit.tpl.php:34
+#: ./templates/default/entity/Checkin/edit.html.twig:21
+#: ./templates/markdown/entity/Checkin.tpl.php:18
+msgid "Location"
+msgstr "Locatie"
+
+#: ./ContentType.php:9
+msgid "Locations"
+msgstr "Locaties"
+
+#: ./ContentType.php:19
+#: ./templates/classic/entity/Checkin/edit.tpl.php:39
+#: ./templates/default/entity/Checkin/edit.html.twig:26
+msgid "Where are you?"
+msgstr "Waar ben je?"
+
+#: ./ContentType.php:22
+msgid "Edit checkin"
+msgstr "Check-in bewerken"
+
+#: ./ContentType.php:27
+msgid "Share location"
+msgstr "Locatie delen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:10
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "New Location"
+msgstr "Nieuwe locatie"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:12
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Edit Location"
+msgstr "Locatie bewerken"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:18
+msgid "Hang tight ... searching for your location."
+msgstr "Even geduld ... je locatie wordt gezocht."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:53
+#: ./templates/default/entity/Checkin/edit.html.twig:34
+msgid "Address"
+msgstr "Adres"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:54
+#: ./templates/default/entity/Checkin/edit.html.twig:42
+msgid "You can edit the address if it's wrong."
+msgstr "Je kunt het adres aanpassen als het niet klopt."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:77
+#: ./templates/default/entity/Checkin/edit.html.twig:75
+msgid "Description"
+msgstr "Beschrijving"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:83
+#: ./templates/default/entity/Checkin/edit.html.twig:83
+msgid "Protect my location for 24 hours"
+msgstr "Mijn locatie 24 uur beschermen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:85
+#: ./templates/default/entity/Checkin/edit.html.twig:82
+msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgstr "Als dit is aangevinkt, wordt je exacte locatie pas na 24 uur getoond aan bezoekers die niet zijn ingelogd"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:98
+#: ./templates/default/entity/Checkin/edit.html.twig:103
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:102
+#: ./templates/default/entity/Checkin/edit.html.twig:97
+msgid "Publish"
+msgstr "Publiceren"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:104
+msgid "Save"
+msgstr "Opslaan"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Draft"
+msgstr "Concept"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:10
+msgid "Looking for the place..."
+msgstr "Plek zoeken..."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:11
+msgid "Finding your location..."
+msgstr "Je locatie wordt gezocht..."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:12
+msgid "Your browser didn't share your location. You can type the place instead."
+msgstr "Je browser heeft je locatie niet gedeeld. Je kunt in plaats daarvan de plek intypen."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:13
+msgid "This site does not look places up. You can type the place instead."
+msgstr "Deze website zoekt geen plekken op. Je kunt de plek in plaats daarvan intypen."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:14
+msgid "Type a place or an address first."
+msgstr "Typ eerst een plek of een adres."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:15
+msgid "Try again in a moment."
+msgstr "Probeer het zo meteen opnieuw."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:16
+msgid "The place couldn't be found. You can type it instead."
+msgstr "De plek is niet gevonden. Je kunt die in plaats daarvan intypen."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:47
+msgid "Latitude"
+msgstr "Breedtegraad"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:51
+msgid "Longitude"
+msgstr "Lengtegraad"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:57
+msgid "Find my location"
+msgstr "Mijn locatie zoeken"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:58
+msgid "Find this place"
+msgstr "Deze plek zoeken"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:60
+msgid "The position is optional: leave latitude and longitude empty to check in to a place with no position."
+msgstr "De positie is optioneel: laat breedtegraad en lengtegraad leeg om in te checken op een plek zonder positie."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:61
+msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
+msgstr "“Deze plek zoeken” zoekt op wat je hebt getypt (een adres of een plek), één keer per keer dat je erop drukt."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:64
+msgid "contributors"
+msgstr "bijdragers"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:100
+msgid "Save as Draft"
+msgstr "Opslaan als concept"
+

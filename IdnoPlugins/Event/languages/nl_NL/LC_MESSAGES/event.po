@@ -1,0 +1,218 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: event\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Event"
+msgstr "Evenement"
+
+#: ./ContentType.php:9
+msgid "Events"
+msgstr "Evenementen"
+
+#: ./ContentType.php:17
+msgid "Write an event"
+msgstr "Schrijf een evenement"
+
+#: ./ContentType.php:20
+msgid "Edit event"
+msgstr "Evenement bewerken"
+
+#: ./ContentType.php:25
+msgid "Date & location"
+msgstr "Datum en locatie"
+
+#: ./Event.php:11
+msgid "Untitled"
+msgstr "Zonder titel"
+
+#: ./Event.php:100
+msgid "You can't save an event with no description."
+msgstr "Je kunt geen evenement zonder beschrijving opslaan."
+
+#: ./RSVP.php:124
+msgid "Your RSVP was successfully saved."
+msgstr "Je RSVP is opgeslagen."
+
+#: ./RSVP.php:128
+msgid "You can't save an RSVP with no status."
+msgstr "Je kunt geen RSVP zonder status opslaan."
+
+#: ./RSVPContentType.php:8
+msgid "RSVP"
+msgstr "RSVP"
+
+#: ./RSVPContentType.php:19
+msgid "Write an RSVP"
+msgstr "Schrijf een RSVP"
+
+#: ./RSVPContentType.php:22
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "Edit RSVP"
+msgstr "RSVP bewerken"
+
+#: ./templates/classic/entity/Event.tpl.php:21
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event.html.twig:16
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "Locatie"
+
+#: ./templates/classic/entity/Event.tpl.php:44
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends"
+msgstr "Eindigt"
+
+#: ./templates/classic/entity/Event.tpl.php:53
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone"
+msgstr "Tijdzone"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New Event"
+msgstr "Nieuw evenement"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Edit Event"
+msgstr "Evenement bewerken"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:21
+#: ./templates/default/entity/Event/edit.html.twig:12
+msgid "Event name"
+msgstr "Naam van het evenement"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:25
+#: ./templates/default/entity/Event/edit.html.twig:16
+msgid "Give it a name"
+msgstr "Voer een naam in"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:38
+#: ./templates/default/entity/Event/edit.html.twig:30
+msgid "Where will it take place?"
+msgstr "Waar vindt het evenement plaats?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:45
+#: ./templates/default/entity/Event/edit.html.twig:38
+msgid "Start day and time"
+msgstr "Startdag en -tijd"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:49
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time?"
+msgstr "Typ de startdag en -tijd in"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:55
+#: ./templates/default/entity/Event/edit.html.twig:50
+msgid "End day and time"
+msgstr "Einddag en -tijd"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:59
+#: ./templates/default/entity/Event/edit.html.twig:54
+msgid "Type in the end day and time"
+msgstr "Typ de einddag en -tijd in"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:66
+#: ./templates/default/entity/Event/edit.html.twig:62
+msgid "Time zone"
+msgstr "Tijdzone"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:82
+#: ./templates/default/entity/Event/edit.html.twig:78
+msgid "Brief summary"
+msgstr "Korte samenvatting"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:86
+#: ./templates/default/entity/Event/edit.html.twig:82
+msgid "What's this about?"
+msgstr "Waar gaat het over?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:94
+#: ./templates/default/entity/Event/edit.html.twig:90
+msgid "Description"
+msgstr "Beschrijving"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:110
+#: ./templates/classic/entity/RSVP/edit.tpl.php:77
+#: ./templates/default/entity/Event/edit.html.twig:115
+#: ./templates/default/entity/RSVP/edit.html.twig:61
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:111
+#: ./templates/classic/entity/RSVP/edit.tpl.php:78
+#: ./templates/default/entity/RSVP/edit.html.twig:62
+msgid "Save"
+msgstr "Opslaan"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "Nieuwe RSVP"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:22
+#: ./templates/default/entity/RSVP/edit.html.twig:15
+msgid "What's the URL of the event you're responding to?"
+msgstr "Wat is de URL van het evenement waarop je reageert?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:34
+#: ./templates/default/entity/RSVP/edit.html.twig:20
+msgid "The website address of the event"
+msgstr "Het webadres van het evenement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:40
+#: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/RSVP/edit.html.twig:26
+#: ./templates/default/entity/RSVP/edit.html.twig:31
+msgid "Are you going?"
+msgstr "Ga je erheen?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:49
+#: ./templates/default/entity/RSVP/edit.html.twig:35
+msgid "Yes: I am attending this event"
+msgstr "Ja: ik ga naar dit evenement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:50
+#: ./templates/default/entity/RSVP/edit.html.twig:36
+msgid "No: I am not attending this event"
+msgstr "Nee: ik ga niet naar dit evenement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:51
+#: ./templates/default/entity/RSVP/edit.html.twig:37
+msgid "Maybe: I might attend this event"
+msgstr "Misschien: ik ga misschien naar dit evenement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:59
+#: ./templates/default/entity/RSVP/edit.html.twig:45
+msgid "Any comments?"
+msgstr "Nog opmerkingen?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:63
+#: ./templates/default/entity/RSVP/edit.html.twig:49
+msgid "Say something here..."
+msgstr "Zeg hier iets..."
+
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Draft"
+msgstr "Concept"
+
+#: ./templates/default/entity/Event/edit.html.twig:109
+msgid "Publish"
+msgstr "Publiceren"
+
+#: ./templates/default/entity/Event/edit.html.twig:112
+msgid "Save as Draft"
+msgstr "Opslaan als concept"
+

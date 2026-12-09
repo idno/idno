@@ -1,0 +1,274 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: staticpages\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:55
+#: ./templates/classic/staticpages/admin.tpl.php:27
+#: ./templates/classic/staticpages/admin/menu.tpl.php:1
+#: ./templates/default/staticpages/admin.html.twig:4
+#: ./templates/default/staticpages/admin.html.twig:92
+#: ./templates/default/staticpages/admin/menu.html.twig:4
+msgid "Pages"
+msgstr "Pagina’s"
+
+#: ./Http/PageController.php:104
+#, php-format
+msgid "We couldn't delete %s."
+msgstr "We konden %s niet verwijderen."
+
+#: ./Http/PageController.php:195
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/staticpages/admin.html.twig:49
+msgid "Edit page"
+msgstr "Pagina bewerken"
+
+#: ./StaticPage.php:19
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:13
+#: ./templates/default/entity/StaticPage/edit.html.twig:3
+msgid "Untitled"
+msgstr "Zonder titel"
+
+#: ./StaticPage.php:144
+msgid "Your selected category wasn't found in the list."
+msgstr "De gekozen categorie is niet in de lijst gevonden."
+
+#: ./templates/classic/entity/StaticPage.tpl.php:10
+#: ./templates/default/entity/StaticPage.html.twig:6
+msgid "Manage pages"
+msgstr "Pagina’s beheren"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:19
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/classic/staticpages/admin.tpl.php:209
+#: ./templates/default/entity/StaticPage.html.twig:9
+msgid "Edit"
+msgstr "Bewerken"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Are you sure you want to permanently delete this entry?"
+msgstr "Weet je zeker dat je dit item definitief wilt verwijderen?"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:47
+#: ./templates/default/entity/StaticPage.html.twig:26
+msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to"
+msgstr "Je ziet deze pagina omdat je beheerder van de website bent. Andere leden worden doorgestuurd naar"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:30
+#: ./templates/default/entity/StaticPage/edit.html.twig:12
+msgid "New Page"
+msgstr "Nieuwe pagina"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
+msgid "Edit Page"
+msgstr "Pagina bewerken"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:44
+#: ./templates/classic/staticpages/admin.tpl.php:55
+#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/staticpages/admin.html.twig:21
+msgid "Title"
+msgstr "Titel"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:45
+#: ./templates/default/entity/StaticPage/edit.html.twig:19
+msgid "Give it a title"
+msgstr "Geef een titel op"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:57
+#: ./templates/default/entity/StaticPage/edit.html.twig:30
+msgid "Share something brilliant..."
+msgstr "Deel iets moois..."
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:58
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "Body"
+msgstr "Tekst"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:65
+#: ./templates/default/entity/StaticPage/edit.html.twig:38
+msgid "Parent category"
+msgstr "Bovenliggende categorie"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:70
+#: ./templates/default/entity/StaticPage/edit.html.twig:40
+msgid "No Category"
+msgstr "Geen categorie"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:95
+#: ./templates/default/entity/StaticPage/edit.html.twig:51
+msgid "Show advanced options"
+msgstr "Geavanceerde opties tonen"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:109
+#: ./templates/default/entity/StaticPage/edit.html.twig:56
+msgid "Hide advanced options"
+msgstr "Geavanceerde opties verbergen"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:115
+#: ./templates/default/entity/StaticPage/edit.html.twig:62
+msgid "Forward URL"
+msgstr "Doorstuur-URL"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:117
+#: ./templates/default/entity/StaticPage/edit.html.twig:64
+msgid "Website to forward users to"
+msgstr "Website waarnaar bezoekers worden doorgestuurd"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:119
+#: ./templates/default/entity/StaticPage/edit.html.twig:66
+msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
+msgstr "Meestal laat je dit leeg. Vul hier een URL in als bezoekers moeten worden doorgestuurd naar een externe pagina in plaats van de inhoud van de pagina te zien."
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:123
+#: ./templates/default/entity/StaticPage/edit.html.twig:70
+msgid "Show the page title as a heading?"
+msgstr "De titel van de pagina als kop tonen?"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:158
+#: ./templates/default/entity/StaticPage/edit.html.twig:89
+#: ./templates/default/staticpages/admin.html.twig:113
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:159
+#: ./templates/default/entity/StaticPage/edit.html.twig:90
+msgid "Publish"
+msgstr "Publiceren"
+
+#: ./templates/classic/staticpages/admin.tpl.php:31
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+msgstr "Pagina’s zijn een mooie manier om inhoud aan je website toe te voegen die je gescheiden wilt houden van je stroom gewone berichten en updates. Veelvoorkomende voorbeelden zijn een over-mij-pagina, een contactpagina of een cv."
+
+#: ./templates/classic/staticpages/admin.tpl.php:41
+#: ./templates/default/staticpages/admin.html.twig:6
+msgid "Add new page"
+msgstr "Nieuwe pagina toevoegen"
+
+#: ./templates/classic/staticpages/admin.tpl.php:56
+#: ./templates/default/staticpages/admin.html.twig:22
+msgid "Category"
+msgstr "Categorie"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Remove as homepage"
+msgstr "Niet meer als startpagina gebruiken"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Are you sure you want to remove this page from your homepage?"
+msgstr "Weet je zeker dat je deze pagina niet meer als startpagina wilt gebruiken?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Make homepage"
+msgstr "Als startpagina instellen"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Are you sure you want to make this page your homepage?"
+msgstr "Weet je zeker dat je van deze pagina je startpagina wilt maken?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Delete page"
+msgstr "Pagina verwijderen"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Are you sure you want to permanently delete this page?"
+msgstr "Weet je zeker dat je deze pagina definitief wilt verwijderen?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:131
+#: ./templates/default/staticpages/admin.html.twig:69
+msgid "Categories"
+msgstr "Categorieën"
+
+#: ./templates/classic/staticpages/admin.tpl.php:135
+msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+msgstr "Als je veel pagina’s gaat toevoegen, kun je ze groeperen in categorieën. Je hoeft een pagina echter niet aan een categorie toe te wijzen."
+
+#: ./templates/classic/staticpages/admin.tpl.php:143
+msgid "Add new category"
+msgstr "Nieuwe categorie toevoegen"
+
+#: ./templates/classic/staticpages/admin.tpl.php:153
+#: ./templates/default/staticpages/admin.html.twig:80
+msgid "Name of category to add"
+msgstr "Naam van de nieuwe categorie"
+
+#: ./templates/classic/staticpages/admin.tpl.php:154
+#: ./templates/default/staticpages/admin.html.twig:81
+msgid "Add"
+msgstr "Toevoegen"
+
+#: ./templates/classic/staticpages/admin.tpl.php:168
+#: ./templates/default/staticpages/admin.html.twig:91
+msgid "Category Name"
+msgstr "Naam van de categorie"
+
+#: ./templates/classic/staticpages/admin.tpl.php:169
+msgid "Count"
+msgstr "Aantal"
+
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/staticpages/admin.html.twig:125
+msgid "Are you sure you want to permanently delete this category?"
+msgstr "Weet je zeker dat je deze categorie definitief wilt verwijderen?"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "HTML"
+msgstr "HTML"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:73
+msgid "Yes"
+msgstr "Ja"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:77
+msgid "No"
+msgstr "Nee"
+
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
+msgstr "Pagina’s zijn een mooie manier om inhoud aan je website toe te voegen die je gescheiden wilt houden van je stroom gewone berichten en updates. Veelvoorkomende voorbeelden zijn een over-mij-pagina, een contactpagina of een cv."
+
+#: ./templates/default/staticpages/admin.html.twig:16
+msgid "All Pages"
+msgstr "Alle pagina’s"
+
+#: ./templates/default/staticpages/admin.html.twig:23
+#: ./templates/default/staticpages/admin.html.twig:93
+msgid "Actions"
+msgstr "Acties"
+
+#: ./templates/default/staticpages/admin.html.twig:71
+msgid "Add category"
+msgstr "Categorie toevoegen"
+
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
+msgstr "Als je veel pagina’s gaat toevoegen, kun je ze groeperen in categorieën. Je hoeft een pagina echter niet aan een categorie toe te wijzen."
+
+#: ./templates/default/staticpages/admin.html.twig:112
+msgid "Save"
+msgstr "Opslaan"
+
