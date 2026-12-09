@@ -45,6 +45,7 @@
             </section>
         {% endfor %}
         <h3>{{ t('So that your mail is not treated as spam') }}</h3>
+        {# translators: the first %s is the name of the DNS record, always _dmarc; the second %s is the value of that record, always v=DMARC1; p=none. Both are shown in code type and are written as they are, so a particle that follows one must suit how it is read. #}
         <p>{{ t_html('The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam.', ['_dmarc', 'v=DMARC1; p=none']) }}</p>
     </div>
 </details>

@@ -126,7 +126,7 @@ Fixture Site
 Join Fixture Site
 </h1>
 <p class="idno-gate-lead">
-Ada Admin invited you. Choose a name, a handle and a password to finish setting up your account.
+Ada Admin invited you. Choose a name, a username and a password to finish setting up your account.
 </p>
 <div class="idno-notice" role="note">
 <strong>You are invited as an administrator.</strong>
@@ -144,11 +144,11 @@ Administrators can change the site&#039;s settings, manage its members and see e
 <input type="text" id="register-name" name="name" class="idno-input" autocomplete="name" value="">
 </div>
 <div class="idno-form-field">
-<label class="idno-label" for="register-handle">Choose a handle</label>
+<label class="idno-label" for="register-handle">Choose a username</label>
 <input type="text" id="register-handle" name="handle" class="idno-input" required maxlength="32"
                        pattern="[A-Za-z0-9_]+" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username"
                        aria-describedby="register-handle-help" value="">
-<p class="idno-form-help" id="register-handle-help">Your handle identifies you on the site and is part of your profile&#039;s address. Letters, numbers and underscores: for example, janedoe.</p>
+<p class="idno-form-help" id="register-handle-help">Your username identifies you on the site and is part of your profile&#039;s address. Letters, numbers and underscores: for example, janedoe.</p>
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="register-password">Create a password</label>

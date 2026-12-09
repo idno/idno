@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-09 20:22+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -246,12 +246,14 @@ msgstr[1] "%d minutos"
 msgid "%1$s %2$s"
 msgstr "%1$s y %2$s"
 
-#: ./Idno/Core/Time.php:103
+#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%s ahead"
 msgstr "%s más"
 
-#: ./Idno/Core/Time.php:103
+#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%s behind"
 msgstr "%s menos"
@@ -1329,7 +1331,7 @@ msgstr "Esta es la cuenta de administración: la que se encarga de gestionar el 
 #: ./templates/classic/account/settings.tpl.php:27
 #: ./templates/classic/account/settings.tpl.php:30
 #: ./templates/classic/entity/User/edit.tpl.php:37
-#: ./templates/default/account/register.html.twig:37
+#: ./templates/default/account/register.html.twig:38
 #: ./templates/default/account/settings.html.twig:12
 #: ./templates/default/account/settings.html.twig:13
 #: ./templates/default/entity/User/edit.html.twig:28
@@ -1376,7 +1378,7 @@ msgid "Show passwords"
 msgstr "Mostrar contraseñas"
 
 #: ./Idno/Install/InstallPage.php:182
-#: ./templates/default/account/register.html.twig:64
+#: ./templates/default/account/register.html.twig:65
 msgid "Create account"
 msgstr "Crear cuenta"
 
@@ -1828,7 +1830,7 @@ msgstr "Cambia aquí la configuración de tu cuenta. Quizá también quieras <a 
 #: ./templates/classic/account/settings.tpl.php:42
 #: ./templates/default/account/password.html.twig:11
 #: ./templates/default/account/password/reset.html.twig:8
-#: ./templates/default/account/register.html.twig:27
+#: ./templates/default/account/register.html.twig:28
 #: ./templates/default/account/settings.html.twig:17
 #: ./templates/default/account/settings.html.twig:18
 msgid "Your email address"
@@ -3022,7 +3024,7 @@ msgid "New password"
 msgstr "Contraseña nueva"
 
 #: ./templates/default/account/password/reset.html.twig:16
-#: ./templates/default/account/register.html.twig:53
+#: ./templates/default/account/register.html.twig:54
 msgid "At least 7 characters."
 msgstr "Al menos 7 caracteres."
 
@@ -3047,44 +3049,45 @@ msgstr "Si existe una cuenta con esa dirección de correo electrónico, hemos en
 msgid "Join %s"
 msgstr "Únete a %s"
 
-#: ./templates/default/account/register.html.twig:12
+#. %s is the display name of the member who sent the invitation, never an email address or a username: "Ben invited you."
+#: ./templates/default/account/register.html.twig:13
 #, php-format
-msgid "%s invited you. Choose a name, a handle and a password to finish setting up your account."
+msgid "%s invited you. Choose a name, a username and a password to finish setting up your account."
 msgstr "%s te ha invitado. Elige un nombre, un nombre de usuario y una contraseña para terminar de configurar tu cuenta."
 
-#: ./templates/default/account/register.html.twig:14
-msgid "You have been invited. Choose a name, a handle and a password to finish setting up your account."
+#: ./templates/default/account/register.html.twig:15
+msgid "You have been invited. Choose a name, a username and a password to finish setting up your account."
 msgstr "Te han invitado. Elige un nombre, un nombre de usuario y una contraseña para terminar de configurar tu cuenta."
 
-#: ./templates/default/account/register.html.twig:19
+#: ./templates/default/account/register.html.twig:20
 msgid "You are invited as an administrator."
 msgstr "Te han invitado con permisos de administración."
 
-#: ./templates/default/account/register.html.twig:20
+#: ./templates/default/account/register.html.twig:21
 msgid "Administrators can change the site's settings, manage its members and see everything posted here."
 msgstr "Las personas administradoras pueden cambiar la configuración del sitio, gestionar a sus miembros y ver todo lo que se publica aquí."
 
-#: ./templates/default/account/register.html.twig:32
+#: ./templates/default/account/register.html.twig:33
 msgid "The invitation is for this address, so it can't be changed here. You can change it in your settings afterwards."
 msgstr "La invitación es para esta dirección, así que no se puede cambiar aquí. Puedes cambiarla después en tu configuración."
 
-#: ./templates/default/account/register.html.twig:42
-msgid "Choose a handle"
+#: ./templates/default/account/register.html.twig:43
+msgid "Choose a username"
 msgstr "Elige un nombre de usuario"
 
-#: ./templates/default/account/register.html.twig:46
-msgid "Your handle identifies you on the site and is part of your profile's address. Letters, numbers and underscores: for example, janedoe."
+#: ./templates/default/account/register.html.twig:47
+msgid "Your username identifies you on the site and is part of your profile's address. Letters, numbers and underscores: for example, janedoe."
 msgstr "Tu nombre de usuario te identifica en el sitio y forma parte de la dirección de tu perfil. Letras, números y guiones bajos; por ejemplo, janedoe."
 
-#: ./templates/default/account/register.html.twig:50
+#: ./templates/default/account/register.html.twig:51
 msgid "Create a password"
 msgstr "Crea una contraseña"
 
-#: ./templates/default/account/register.html.twig:57
+#: ./templates/default/account/register.html.twig:58
 msgid "Your password again"
 msgstr "Repite tu contraseña"
 
-#: ./templates/default/account/register.html.twig:71
+#: ./templates/default/account/register.html.twig:72
 msgid "Already have an account? Sign in"
 msgstr "¿Ya tienes una cuenta? Inicia sesión"
 
@@ -3168,28 +3171,29 @@ msgstr "Administración"
 msgid "Idno"
 msgstr "Idno"
 
-#: ./templates/default/admin/about.html.twig:15
+#. %s is always the product name, "Idno", as a link: "Idno is a social publishing platform for groups and individuals."
+#: ./templates/default/admin/about.html.twig:16
 #, php-format
 msgid "%s is a social publishing platform for groups and individuals."
 msgstr "%s es una plataforma de publicación social para grupos y personas."
 
-#: ./templates/default/admin/about.html.twig:17
+#: ./templates/default/admin/about.html.twig:18
 msgid "Open source project details"
 msgstr "Detalles del proyecto de código abierto"
 
-#: ./templates/default/admin/about.html.twig:20
+#: ./templates/default/admin/about.html.twig:21
 #: ./templates/default/admin/diagnostics.html.twig:4
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Versión: %s+%s"
 
-#: ./templates/default/admin/about.html.twig:29
+#: ./templates/default/admin/about.html.twig:30
 #: ./templates/default/admin/home.html.twig:140
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Hay una versión más reciente de Idno disponible: %s"
 
-#: ./templates/default/admin/about.html.twig:30
+#: ./templates/default/admin/about.html.twig:31
 msgid "You are running the newest version of Idno."
 msgstr "Estás usando la versión más reciente de Idno."
 
@@ -3486,7 +3490,8 @@ msgstr "Completa los valores de %s"
 msgid "So that your mail is not treated as spam"
 msgstr "Para que tu correo no se trate como spam"
 
-#: ./templates/default/admin/email/services.html.twig:48
+#. the first %s is the name of the DNS record, always _dmarc; the second %s is the value of that record, always v=DMARC1; p=none. Both are shown in code type and are written as they are, so a particle that follows one must suit how it is read.
+#: ./templates/default/admin/email/services.html.twig:49
 #, php-format
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr "La dirección del remitente debe estar en un dominio para el que el servicio tenga permiso de enviar. Cada servicio te pide demostrar que el dominio es tuyo añadiendo algunos registros DNS donde se gestiona tu dominio: normalmente registros DKIM y SPF que te da el servicio. Añade también un registro DMARC (un registro TXT llamado <code>%s</code>; con <code>%s</code> basta para empezar). Es probable que el correo desde una dirección de un dominio que no hayas configurado así, o desde una dirección gratuita como Gmail, se rechace o vaya a spam."
