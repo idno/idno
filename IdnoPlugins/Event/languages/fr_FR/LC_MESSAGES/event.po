@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: \n"
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10,168 +10,207 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: fr_FR\n"
 "X-Generator: Poedit 2.2.4\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
 
-#: ContentType.php:21
+#: ./ContentType.php:8
 msgid "Event"
 msgstr "Évènement"
 
-#: ContentType.php:30
+# diacritics will break /content/ link msgstr "Événements"
+#: ./ContentType.php:9
 msgid "Events"
 msgstr "Evenements"
-# diacritics will break /content/ link msgstr "Événements"
 
-#: Pages/Delete.php:29
-msgid "Delete %s"
-msgstr "Effacer %s"
-
-#: Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr "Vous n’avez pas la permission d’effectuer cette tâche."
-
-#: Pages/Delete.php:48
-msgid "%s was deleted."
-msgstr "%s a été supprimé."
-
-#: Pages/Delete.php:50
-msgid "We couldn't delete %s."
-msgstr "On n’a pas pu supprimer %s."
-
-#: Pages/RSVP/Edit.php:31
-msgid "Write an RSVP"
-msgstr "Écrire un RSVP"
-
-#: Pages/RSVP/Edit.php:33
-msgid "Edit RSVP"
-msgstr "Modifier le RSVP"
-
-#: Pages/Edit.php:42
+#: ./ContentType.php:17
 msgid "Write an event"
 msgstr "Écrire un évènement"
 
-#: Pages/Edit.php:44
+#: ./ContentType.php:20
 msgid "Edit event"
 msgstr "Modifier l’évènement"
 
-#: templates/default/entity/Event.tpl.php:21
-msgid "Location"
-msgstr "Lieu"
-
-#: templates/default/entity/Event.tpl.php:44
-msgid "Ends"
-msgstr "Se termine"
-
-#: templates/default/entity/Event.tpl.php:53
-msgid "Time Zone"
-msgstr "Fuseau horaire"
-
-#: templates/default/entity/RSVP/edit.tpl.php:12
-msgid "New RSVP"
-msgstr "Nouveau RSVP"
-
-#: templates/default/entity/RSVP/edit.tpl.php:22
-msgid "What's the URL of the event you're responding to?"
-msgstr "Quel est l’URL de l’évènement auquel vous répondez?"
-
-#: templates/default/entity/RSVP/edit.tpl.php:33
-msgid "The website address of the event"
-msgstr "L’adresse du site de l’évènement"
-
-#: templates/default/entity/RSVP/edit.tpl.php:39
-msgid "Are you going?"
-msgstr "Y allez-vous ?"
-
-#: templates/default/entity/RSVP/edit.tpl.php:48
-msgid "Yes: I am attending this event"
-msgstr "Oui : Je participe à cet évènement"
-
-#: templates/default/entity/RSVP/edit.tpl.php:49
-msgid "No: I am not attending this event"
-msgstr "Non: je ne participerai pas à cet évènement"
-
-#: templates/default/entity/RSVP/edit.tpl.php:50
-msgid "Maybe: I might attend this event"
-msgstr "Peut-être: je vais peut-être participer à cet évènement"
-
-#: templates/default/entity/RSVP/edit.tpl.php:58
-msgid "Any comments?"
-msgstr "Des commentaires ?"
-
-#: templates/default/entity/RSVP/edit.tpl.php:62
-msgid "Say something here..."
-msgstr "Dites quelque chose ici…"
-
-#: templates/default/entity/RSVP/edit.tpl.php:76
-msgid "Cancel"
-msgstr "Annuler"
-
-#: templates/default/entity/RSVP/edit.tpl.php:77
-msgid "Save"
-msgstr "Enregistrer"
-
-#: templates/default/entity/Event/edit.tpl.php:10
-msgid "New Event"
-msgstr "Nouvel évènement"
-
-#: templates/default/entity/Event/edit.tpl.php:12
-msgid "Edit Event"
-msgstr "Éditer évènement"
-
-#: templates/default/entity/Event/edit.tpl.php:21
-msgid "Event name"
-msgstr "Nom de l’évènement"
-
-#: templates/default/entity/Event/edit.tpl.php:25
-msgid "Give it a name"
-msgstr "Nommer-le"
-
-#: templates/default/entity/Event/edit.tpl.php:38
-msgid "Where will it take place?"
-msgstr "Où aura-t-il lieu ?"
-
-#: templates/default/entity/Event/edit.tpl.php:45
-msgid "Start day and time"
-msgstr "Jour et heure de début"
-
-#: templates/default/entity/Event/edit.tpl.php:49
-msgid "Type in the start day and time?"
-msgstr "Entrez la date et l’heure de début."
-
-#: templates/default/entity/Event/edit.tpl.php:55
-msgid "End day and time"
-msgstr "Date et heure de fin"
-
-#: templates/default/entity/Event/edit.tpl.php:59
-msgid "Type in the end day and time"
-msgstr "Entre la date et l’heure de fin"
-
-#: templates/default/entity/Event/edit.tpl.php:66
-msgid "Time zone"
-msgstr "Fuseau horaire"
-
-#: templates/default/entity/Event/edit.tpl.php:82
-msgid "Brief summary"
-msgstr "Résumé"
-
-#: templates/default/entity/Event/edit.tpl.php:86
-msgid "What's this about?"
-msgstr "Il s’agit de quoi?"
-
-#: templates/default/entity/Event/edit.tpl.php:94
-msgid "Description"
-msgstr "Description"
-
-#: RSVP.php:96
-msgid "Your RSVP was successfully saved."
-msgstr "Votre RSVP a été enregistré avec succès."
-
-#: RSVP.php:100
-msgid "You can't save an RSVP with no status."
-msgstr "Vous ne pouvez pas sauvegarder un RSVP sans statut."
-
-#: Event.php:10
+#: ./Event.php:11
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: Event.php:88
+#: ./Event.php:100
 msgid "You can't save an event with no description."
 msgstr "Vous ne pouvez pas sauvegarder un évènement sans description."
+
+#: ./RSVP.php:124
+msgid "Your RSVP was successfully saved."
+msgstr "Votre RSVP a été enregistré avec succès."
+
+#: ./RSVP.php:128
+msgid "You can't save an RSVP with no status."
+msgstr "Vous ne pouvez pas sauvegarder un RSVP sans statut."
+
+#: ./RSVPContentType.php:8
+msgid "RSVP"
+msgstr ""
+
+#: ./RSVPContentType.php:19
+msgid "Write an RSVP"
+msgstr "Écrire un RSVP"
+
+#: ./RSVPContentType.php:22
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "Edit RSVP"
+msgstr "Modifier le RSVP"
+
+#: ./templates/classic/entity/Event.tpl.php:21
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event.html.twig:16
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "Lieu"
+
+#: ./templates/classic/entity/Event.tpl.php:44
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends"
+msgstr "Se termine"
+
+#: ./templates/classic/entity/Event.tpl.php:53
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone"
+msgstr "Fuseau horaire"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New Event"
+msgstr "Nouvel évènement"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Edit Event"
+msgstr "Éditer évènement"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:21
+#: ./templates/default/entity/Event/edit.html.twig:12
+msgid "Event name"
+msgstr "Nom de l’évènement"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:25
+#: ./templates/default/entity/Event/edit.html.twig:16
+msgid "Give it a name"
+msgstr "Nommer-le"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:38
+#: ./templates/default/entity/Event/edit.html.twig:30
+msgid "Where will it take place?"
+msgstr "Où aura-t-il lieu ?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:45
+#: ./templates/default/entity/Event/edit.html.twig:38
+msgid "Start day and time"
+msgstr "Jour et heure de début"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:49
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time?"
+msgstr "Entrez la date et l’heure de début."
+
+#: ./templates/classic/entity/Event/edit.tpl.php:55
+#: ./templates/default/entity/Event/edit.html.twig:50
+msgid "End day and time"
+msgstr "Date et heure de fin"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:59
+#: ./templates/default/entity/Event/edit.html.twig:54
+msgid "Type in the end day and time"
+msgstr "Entre la date et l’heure de fin"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:66
+#: ./templates/default/entity/Event/edit.html.twig:62
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:82
+#: ./templates/default/entity/Event/edit.html.twig:78
+msgid "Brief summary"
+msgstr "Résumé"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:86
+#: ./templates/default/entity/Event/edit.html.twig:82
+msgid "What's this about?"
+msgstr "Il s’agit de quoi?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:94
+#: ./templates/default/entity/Event/edit.html.twig:90
+msgid "Description"
+msgstr "Description"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:110
+#: ./templates/classic/entity/RSVP/edit.tpl.php:77
+#: ./templates/default/entity/Event/edit.html.twig:115
+#: ./templates/default/entity/RSVP/edit.html.twig:61
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:111
+#: ./templates/classic/entity/RSVP/edit.tpl.php:78
+#: ./templates/default/entity/RSVP/edit.html.twig:62
+msgid "Save"
+msgstr "Enregistrer"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "Nouveau RSVP"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:22
+#: ./templates/default/entity/RSVP/edit.html.twig:15
+msgid "What's the URL of the event you're responding to?"
+msgstr "Quel est l’URL de l’évènement auquel vous répondez?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:34
+#: ./templates/default/entity/RSVP/edit.html.twig:20
+msgid "The website address of the event"
+msgstr "L’adresse du site de l’évènement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:40
+#: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/RSVP/edit.html.twig:26
+#: ./templates/default/entity/RSVP/edit.html.twig:31
+msgid "Are you going?"
+msgstr "Y allez-vous ?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:49
+#: ./templates/default/entity/RSVP/edit.html.twig:35
+msgid "Yes: I am attending this event"
+msgstr "Oui : Je participe à cet évènement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:50
+#: ./templates/default/entity/RSVP/edit.html.twig:36
+msgid "No: I am not attending this event"
+msgstr "Non: je ne participerai pas à cet évènement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:51
+#: ./templates/default/entity/RSVP/edit.html.twig:37
+msgid "Maybe: I might attend this event"
+msgstr "Peut-être: je vais peut-être participer à cet évènement"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:59
+#: ./templates/default/entity/RSVP/edit.html.twig:45
+msgid "Any comments?"
+msgstr "Des commentaires ?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:63
+#: ./templates/default/entity/RSVP/edit.html.twig:49
+msgid "Say something here..."
+msgstr "Dites quelque chose ici…"
+
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Draft"
+msgstr ""
+
+#: ./templates/default/entity/Event/edit.html.twig:109
+msgid "Publish"
+msgstr ""
+
+#: ./templates/default/entity/Event/edit.html.twig:112
+msgid "Save as Draft"
+msgstr ""
+

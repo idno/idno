@@ -1,11 +1,10 @@
 # Translation template for staticpages.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,30 +12,23 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Pages/Admin.php:26
+#: ./Http/AdminController.php:55
 #: ./templates/classic/staticpages/admin.tpl.php:27
 #: ./templates/classic/staticpages/admin/menu.tpl.php:1
-#: ./templates/default/staticpages/admin.html.twig:3
-#: ./templates/default/staticpages/admin.html.twig:91
+#: ./templates/default/staticpages/admin.html.twig:4
+#: ./templates/default/staticpages/admin.html.twig:92
 #: ./templates/default/staticpages/admin/menu.html.twig:4
 msgid "Pages"
 msgstr ""
 
-#: ./Pages/Delete.php:35
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:51
-msgid "Your page was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:53
+#: ./Http/PageController.php:104
+#, php-format
 msgid "We couldn't delete %s."
 msgstr ""
 
-#: ./Pages/Edit.php:48
+#: ./Http/PageController.php:195
 #: ./templates/classic/staticpages/admin.tpl.php:100
-#: ./templates/default/staticpages/admin.html.twig:48
+#: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
 msgstr ""
 
@@ -70,34 +62,34 @@ msgid "You are seeing this page because you are a site administrator. Other user
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
-#: ./templates/default/entity/StaticPage/edit.html.twig:11
+#: ./templates/default/entity/StaticPage/edit.html.twig:12
 msgid "New Page"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:36
-#: ./templates/default/entity/StaticPage/edit.html.twig:13
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
 msgid "Edit Page"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
 #: ./templates/classic/staticpages/admin.tpl.php:55
-#: ./templates/default/entity/StaticPage/edit.html.twig:17
-#: ./templates/default/staticpages/admin.html.twig:20
+#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/staticpages/admin.html.twig:21
 msgid "Title"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:45
-#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/entity/StaticPage/edit.html.twig:19
 msgid "Give it a title"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
-#: ./templates/default/entity/StaticPage/edit.html.twig:29
+#: ./templates/default/entity/StaticPage/edit.html.twig:30
 msgid "Share something brilliant..."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
-#: ./templates/default/entity/StaticPage/edit.html.twig:27
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
 msgid "Body"
 msgstr ""
 
@@ -157,47 +149,47 @@ msgid "Pages are a great way to add content to your site that you want to keep s
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
-#: ./templates/default/staticpages/admin.html.twig:5
+#: ./templates/default/staticpages/admin.html.twig:6
 msgid "Add new page"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:56
-#: ./templates/default/staticpages/admin.html.twig:21
+#: ./templates/default/staticpages/admin.html.twig:22
 msgid "Category"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:89
-#: ./templates/default/staticpages/admin.html.twig:42
+#: ./templates/default/staticpages/admin.html.twig:43
 msgid "Remove as homepage"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:89
-#: ./templates/default/staticpages/admin.html.twig:42
+#: ./templates/default/staticpages/admin.html.twig:43
 msgid "Are you sure you want to remove this page from your homepage?"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:93
-#: ./templates/default/staticpages/admin.html.twig:45
+#: ./templates/default/staticpages/admin.html.twig:46
 msgid "Make homepage"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:93
-#: ./templates/default/staticpages/admin.html.twig:45
+#: ./templates/default/staticpages/admin.html.twig:46
 msgid "Are you sure you want to make this page your homepage?"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
-#: ./templates/default/staticpages/admin.html.twig:52
+#: ./templates/default/staticpages/admin.html.twig:53
 msgid "Delete page"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
-#: ./templates/default/staticpages/admin.html.twig:52
+#: ./templates/default/staticpages/admin.html.twig:53
 msgid "Are you sure you want to permanently delete this page?"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:131
-#: ./templates/default/staticpages/admin.html.twig:68
+#: ./templates/default/staticpages/admin.html.twig:69
 msgid "Categories"
 msgstr ""
 
@@ -210,17 +202,17 @@ msgid "Add new category"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:153
-#: ./templates/default/staticpages/admin.html.twig:79
+#: ./templates/default/staticpages/admin.html.twig:80
 msgid "Name of category to add"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:154
-#: ./templates/default/staticpages/admin.html.twig:80
+#: ./templates/default/staticpages/admin.html.twig:81
 msgid "Add"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
-#: ./templates/default/staticpages/admin.html.twig:90
+#: ./templates/default/staticpages/admin.html.twig:91
 msgid "Category Name"
 msgstr ""
 
@@ -233,28 +225,28 @@ msgstr ""
 msgid "Are you sure you want to permanently delete this category?"
 msgstr ""
 
-#: ./templates/default/entity/StaticPage/edit.html.twig:27
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
 msgid "HTML"
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:9
+#: ./templates/default/staticpages/admin.html.twig:10
 msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:15
+#: ./templates/default/staticpages/admin.html.twig:16
 msgid "All Pages"
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:22
-#: ./templates/default/staticpages/admin.html.twig:92
+#: ./templates/default/staticpages/admin.html.twig:23
+#: ./templates/default/staticpages/admin.html.twig:93
 msgid "Actions"
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:70
+#: ./templates/default/staticpages/admin.html.twig:71
 msgid "Add category"
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:74
+#: ./templates/default/staticpages/admin.html.twig:75
 msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr ""
 

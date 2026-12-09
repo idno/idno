@@ -1,6 +1,5 @@
 # Translation template for webhooks.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: webhooks\n"
@@ -13,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Pages/Admin.php:20
+#: ./Http/AdminController.php:53
 #: ./templates/classic/webhooks/admin/home.tpl.php:6
 #: ./templates/classic/webhooks/admin/menu.tpl.php:1
 #: ./templates/default/webhooks/admin/home.html.twig:1
@@ -21,7 +20,8 @@ msgstr ""
 msgid "Webhooks"
 msgstr ""
 
-#: ./Pages/Admin.php:44
+#: ./Http/AdminController.php:62
+#, php-format
 msgid "%s doesn't seem to be a valid URL."
 msgstr ""
 

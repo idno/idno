@@ -78,6 +78,28 @@ final class CatalogueLoader
     }
 
     /**
+     * The review state a catalogue's header carries (`X-Idno-Review`: `machine` or `reviewed`), null when it has none or there is no
+     * `.po` file. Reads the header block only, not the whole file.
+     */
+    public function reviewState(string $directory, string $domain, string $locale): ?string
+    {
+        $file = $this->locate($directory, $domain, $locale);
+        if ($file === null || !str_ends_with($file, '.po')) {
+            return null;
+        }
+        $head = @file_get_contents($file, false, null, 0, 16384);
+        if ($head === false) {
+            return null;
+        }
+        $end = strpos($head, 'msgstr');
+        $blank = $end === false ? false : preg_match('/\r?\n\r?\n/', $head, $match, PREG_OFFSET_CAPTURE, $end);
+        $block = $blank === 1 ? substr($head, 0, (int) $match[0][1]) : $head;
+        $state = PoFile::parse($block)->headers['X-Idno-Review'] ?? null;
+
+        return in_array($state, ['machine', 'reviewed'], true) ? $state : null;
+    }
+
+    /**
      * The locale directories of the catalogue that hold the domain, sorted.
      *
      * @return list<string>
@@ -153,9 +175,12 @@ final class CatalogueLoader
     }
 
     /**
+     * What the site reads of a catalogue: the singular entries and the plural ones (see the class comment for what is left out). The
+     * translation tools use it to see what the site sees.
+     *
      * @return array{array<string, string>, array<string, list<string>>}
      */
-    private static function fromPo(PoFile $po): array
+    public static function fromPo(PoFile $po): array
     {
         $strings = [];
         $plurals = [];

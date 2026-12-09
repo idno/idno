@@ -60,7 +60,7 @@ final class Application extends FrameworkApplication
     public const NOT_INSTALLED = 'Idno is not installed yet: run php bin/console idno:install';
 
     /** The commands that run on a site that has no configuration. */
-    private const RUN_BEFORE_INSTALLATION = ['idno:install', 'list', 'help', 'completion', '_complete'];
+    private const RUN_BEFORE_INSTALLATION = ['idno:install', 'idno:translations:check', 'idno:translations:mark-reviewed', 'list', 'help', 'completion', '_complete'];
 
     private bool $gateClosedSaid = false;
 

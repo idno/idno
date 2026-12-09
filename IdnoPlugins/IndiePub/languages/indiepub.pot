@@ -1,6 +1,5 @@
 # Translation template for indiepub.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: indiepub\n"
@@ -13,23 +12,23 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Pages/Account.php:20
+#: ./Http/AccountController.php:49
 msgid "IndiePub Accounts"
 msgstr ""
 
-#: ./Pages/Add.php:21
+#: ./Http/AccountController.php:65
 msgid "Client ID can't be blank."
 msgstr ""
 
-#: ./Pages/Add.php:25
+#: ./Http/AccountController.php:68
 msgid "Redirect URI can't be blank."
 msgstr ""
 
-#: ./Pages/Revoke.php:21
+#: ./Http/AccountController.php:94
 msgid "Nothing to revoke."
 msgstr ""
 
-#: ./Pages/Revoke.php:27
+#: ./Http/AccountController.php:96
 msgid "No IndiePub account with that token."
 msgstr ""
 
@@ -106,14 +105,17 @@ msgid "Are you sure you want to revoke this token?"
 msgstr ""
 
 #: ./templates/default/indiepub/auth.html.twig:11
+#, php-format
 msgid "You are logged in as %s."
 msgstr ""
 
 #: ./templates/default/indiepub/auth.html.twig:15
+#, php-format
 msgid "Authenticate to %s?"
 msgstr ""
 
 #: ./templates/default/indiepub/auth.html.twig:17
+#, php-format
 msgid "Authorize %s to access this site with the following permission(s)?<br />%s"
 msgstr ""
 

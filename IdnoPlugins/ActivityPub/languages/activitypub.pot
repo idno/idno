@@ -1,0 +1,130 @@
+# Translation template for activitypub.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: activitypub\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ./templates/classic/activitypub/admin.tpl.php:5
+#: ./templates/default/activitypub/admin.html.twig:1
+msgid "ActivityPub Federation"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:9
+#: ./templates/default/activitypub/admin.html.twig:17
+msgid "Asynchronous queue required"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:11
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "ActivityPub needs the asynchronous event queue to deliver posts and accept follows from other platforms."
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:12
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "Please see the <a href=\"https://github.com/idno/idno#setting-up-the-async-pipeline\">setup instructions</a> in the README to enable it."
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:18
+#: ./templates/default/activitypub/admin.html.twig:3
+msgid "ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse."
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:22
+#: ./templates/default/activitypub/admin.html.twig:25
+msgid "Status"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:24
+msgid "Total users"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:26
+msgid "Total ActivityPub followers"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:31
+#: ./templates/default/activitypub/admin.html.twig:40
+msgid "Users"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:35
+#: ./templates/default/activitypub/admin.html.twig:44
+msgid "User"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:36
+#: ./templates/default/activitypub/admin.html.twig:45
+msgid "Handle"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:37
+#: ./templates/default/activitypub/admin.html.twig:33
+#: ./templates/default/activitypub/admin.html.twig:46
+msgid "AP Followers"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:38
+#: ./templates/default/activitypub/admin.html.twig:47
+msgid "Keys"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:58
+msgid "Generated"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:60
+msgid "Pending"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:54
+#: ./templates/default/activitypub/admin.html.twig:71
+msgid "Configuration"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:56
+#: ./templates/default/activitypub/admin.html.twig:72
+msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin."
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:59
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:63
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin.tpl.php:67
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo"
+msgstr ""
+
+#: ./templates/classic/activitypub/admin/menu.tpl.php:1
+#: ./templates/default/activitypub/admin/menu.html.twig:4
+msgid "ActivityPub"
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:8
+msgid "This site is private, so federation is off"
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:10
+msgid "Nothing posted here is sent to other servers, members cannot be found or followed from them, and no new follower is accepted. Followers from before the site was made private are kept, and are sent new posts again if the site is made public."
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:29
+msgid "Total Users"
+msgstr ""
+

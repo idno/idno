@@ -10,7 +10,7 @@ method hook.
 ## Adding a translation for a language
 
 Idno reads translations from [gettext](https://en.wikipedia.org/wiki/Gettext) files (`.po`, and compiled `.mo`), which is a widely supported localisation format and the recommended way
-to add translations to your code. Idno reads the files with Symfony's gettext loaders (`PoFileLoader`, `MoFileLoader`): the PHP `gettext` extension is not needed (and is never called), and Idno does not change the
+to add translations to your code. Idno reads a `.po` file itself and a `.mo` file with Symfony's `MoFileLoader`: the PHP `gettext` extension is not needed (and is never called), and Idno does not change the
 process's locale (`setlocale()`) or environment (`LANG`, `LANGUAGE`). A catalogue file is trusted like the plugin's own code: Idno checks a `.mo` file's header against its size, but nothing more, and a malformed or hostile `.mo` can still exhaust memory, so only ship catalogue files you trust.
 
 ### Creating .POT file
@@ -83,6 +83,23 @@ msgstr[1] "%d commentaires"
 Which form a count uses is fixed for each language: Japanese, Korean, Chinese and Malay have one form, French uses the first form for 0 and 1, and English and every other language use the first form for 1 only. An entry is used only when every form has a translation; otherwise, and when there is no entry, the English words are shown.
 
 If a translation has more placeholders than the values you give it, Idno shows your English text and writes one warning to the log instead of failing the page.
+
+### Keeping a catalogue up to date
+
+For the core and the plugins that come with Idno, `build-lang` does more than write the `.pot` template: it also updates the catalogue of every language that has one (`languages/<locale>/LC_MESSAGES/idno.po`, or the plugin's own `languages/` folder). A new string arrives empty, a string the code no longer has is removed, and everything a translator wrote stays: the translation, their comments, and the review mark described below. A template whose strings have not changed is not rewritten, so running `build-lang all` changes only what needs changing. Put a comment starting with `translators:` above a call (`// translators: %s is a person's name` in PHP, `{# translators: ... #}` in a template) and translators see it with the string.
+
+```bash
+# Check every catalogue that ships with Idno, or one language
+php bin/console idno:translations:check
+php bin/console idno:translations:check fr_FR
+
+# Also require every string to be translated and none to be marked fuzzy
+php bin/console idno:translations:check fr_FR --complete
+```
+
+The check finds the mistakes that would break a page: a placeholder (`%s`, `%d`) that is missing, added or in a different order, a percent sign that is not a placeholder (write `%%` for a literal one, and only where the English has one), changed HTML tags or attributes, the wrong number of plural forms, a different number of line breaks, a catalogue whose header names another language, and a translation that is the English text left as it was. A string can be allowed to stay the same in a language by adding it, exactly as written, on a line of its own in `languages/checks/same-as-english.txt` (for every language: names such as Webmention and ActivityPub) or `languages/checks/same-as-english.<locale>.txt` (for words one language writes as English does). Move a placeholder to another place in the sentence by numbering them: `%2$s liked %1$d posts`.
+
+Each catalogue says in its header whether someone who reads the language has checked it: `X-Idno-Review: machine` (not yet) or `reviewed`. A new catalogue starts as `machine`. When a native speaker has read a language, run `php bin/console idno:translations:mark-reviewed sw_KE` (or add `--machine` to undo it) and the mark is set in every catalogue of that language. Do not use the `fuzzy` flag for this: Idno does not show a fuzzy translation.
 
 ### Registering your translation
 

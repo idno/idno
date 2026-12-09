@@ -1,6 +1,5 @@
 # Translation template for text.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: text\n"
@@ -29,11 +28,12 @@ msgstr ""
 msgid "Edit entry"
 msgstr ""
 
-#: ./Entry.php:163
+#: ./Entry.php:166
 msgid "You can't save an empty entry."
 msgstr ""
 
 #: ./templates/classic/entity/Entry.tpl.php:39
+#, php-format
 msgid "%d min read"
 msgstr ""
 

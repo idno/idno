@@ -1,6 +1,5 @@
 # Translation template for photo.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
@@ -34,6 +33,7 @@ msgid "Untitled"
 msgstr ""
 
 #: ./Photo.php:161
+#, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr ""
 
@@ -46,11 +46,13 @@ msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choos
 msgstr ""
 
 #: ./Photo.php:238
+#, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr ""
 
 #: ./templates/classic/entity/Photo.tpl.php:41
 #: ./templates/default/entity/Photo.html.twig:24
+#, php-format
 msgid "%d more..."
 msgstr ""
 

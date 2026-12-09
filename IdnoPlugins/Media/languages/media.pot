@@ -1,6 +1,5 @@
 # Translation template for media.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: media\n"
@@ -38,6 +37,7 @@ msgid "Media wasn't attached."
 msgstr ""
 
 #: ./Media.php:145
+#, php-format
 msgid "This doesn't seem to be a media file .. %s"
 msgstr ""
 

@@ -1,6 +1,5 @@
 # Translation template for event.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: event\n"

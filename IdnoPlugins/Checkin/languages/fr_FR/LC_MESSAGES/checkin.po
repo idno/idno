@@ -1,68 +1,163 @@
-#: ./Pages/Delete.php:18
-msgid "You don't have permission to perform this task."
-msgstr "Vous n’avez pas la permission d’effectuer cette tâche."
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
 
-#: ./Pages/Delete.php:23
-msgid "Your checkin was deleted."
-msgstr "Votre checkin a été supprimé."
-
-#: ./Pages/Delete.php:25
-msgid "We couldn't delete %s."
-msgstr "On n’a pas pu supprimer %s."
-
-#: ./Pages/Edit.php:32
-msgid "Where are you?"
-msgstr "Où es-tu?"
-
-#: ./Pages/Edit.php:34
-msgid "Edit checkin"
-msgstr "Modifier le checkin"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:10
-msgid "New Location"
-msgstr "Nouvel emplacement"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:12
-msgid "Edit Location"
-msgstr "Modifier l’emplacement"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
-msgstr "Un moment s’il vous plaît ... recherche de votre emplacement."
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:34
-msgid "Location"
-msgstr "Emplacement"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:53
-msgid "Address"
-msgstr "Adresse"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:54
-msgid "You can edit the address if it's wrong."
-msgstr "Vous pouvez modifier l’adresse si elle est éronnée."
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:77
-msgid "Description"
-msgstr "Description"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:83
-msgid "Protect my location for 24 hours"
-msgstr "Protégez mon emplacement pendant 24 heures"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:89
-msgid "Publish"
-msgstr "Publier"
-
-#: ./templates/default/entity/Checkin/edit.tpl.php:91
-msgid "Save"
-msgstr "Enregistrer"
-
-#: ./Checkin.php:72
+#: ./Checkin.php:39
+#, php-format
 msgid "Checked into %s"
 msgstr "Enregistré à %s"
 
-#: ./Checkin.php:85
-msgid "You can\\'t save an empty checkin."
-msgstr "Vous ne pouvez pas sauver un checkin vide."
+#: ./Checkin.php:40
+msgid "somewhere near..."
+msgstr ""
+
+#: ./Checkin.php:282
+msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
+msgstr ""
+
+#: ./Checkin.php:305
+msgid "You can't save an empty checkin."
+msgstr ""
+
+#: ./ContentType.php:8
+#: ./templates/classic/entity/Checkin/edit.tpl.php:34
+#: ./templates/default/entity/Checkin/edit.html.twig:21
+#: ./templates/markdown/entity/Checkin.tpl.php:18
+msgid "Location"
+msgstr "Emplacement"
+
+#: ./ContentType.php:9
+msgid "Locations"
+msgstr ""
+
+#: ./ContentType.php:19
+#: ./templates/classic/entity/Checkin/edit.tpl.php:39
+#: ./templates/default/entity/Checkin/edit.html.twig:26
+msgid "Where are you?"
+msgstr "Où es-tu?"
+
+#: ./ContentType.php:22
+msgid "Edit checkin"
+msgstr "Modifier le checkin"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:10
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "New Location"
+msgstr "Nouvel emplacement"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:12
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Edit Location"
+msgstr "Modifier l’emplacement"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:18
+msgid "Hang tight ... searching for your location."
+msgstr "Un moment s’il vous plaît ... recherche de votre emplacement."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:53
+#: ./templates/default/entity/Checkin/edit.html.twig:34
+msgid "Address"
+msgstr "Adresse"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:54
+#: ./templates/default/entity/Checkin/edit.html.twig:42
+msgid "You can edit the address if it's wrong."
+msgstr "Vous pouvez modifier l’adresse si elle est éronnée."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:77
+#: ./templates/default/entity/Checkin/edit.html.twig:75
+msgid "Description"
+msgstr "Description"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:83
+#: ./templates/default/entity/Checkin/edit.html.twig:83
+msgid "Protect my location for 24 hours"
+msgstr "Protégez mon emplacement pendant 24 heures"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:85
+#: ./templates/default/entity/Checkin/edit.html.twig:82
+msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgstr ""
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:98
+#: ./templates/default/entity/Checkin/edit.html.twig:103
+msgid "Cancel"
+msgstr ""
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:102
+#: ./templates/default/entity/Checkin/edit.html.twig:97
+msgid "Publish"
+msgstr "Publier"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:104
+msgid "Save"
+msgstr "Enregistrer"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Draft"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:10
+msgid "Looking for the place..."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:11
+msgid "Finding your location..."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:12
+msgid "Your browser didn't share your location. You can type the place instead."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:13
+msgid "This site does not look places up. You can type the place instead."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:14
+msgid "Type a place or an address first."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:15
+msgid "Try again in a moment."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:16
+msgid "The place couldn't be found. You can type it instead."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:47
+msgid "Latitude"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:51
+msgid "Longitude"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:57
+msgid "Find my location"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:58
+msgid "Find this place"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:60
+msgid "The position is optional: leave latitude and longitude empty to check in to a place with no position."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:61
+msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:64
+msgid "contributors"
+msgstr ""
+
+#: ./templates/default/entity/Checkin/edit.html.twig:100
+msgid "Save as Draft"
+msgstr ""
 

@@ -1,6 +1,5 @@
 # Translation template for styles.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: styles\n"
@@ -13,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Pages/Admin.php:29
+#: ./Http/AdminController.php:48
 msgid "Site Styles"
 msgstr ""
 

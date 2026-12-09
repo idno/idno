@@ -1,11 +1,10 @@
 # Translation template for like.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: like\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 12:53+0000\n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -29,20 +28,20 @@ msgstr ""
 msgid "Edit bookmark"
 msgstr ""
 
-#: ./Like.php:185
+#: ./Http/CallbackController.php:56
+msgid "URL to page title callback"
+msgstr ""
+
+#: ./Like.php:182
 msgid "You need to specify a title."
 msgstr ""
 
-#: ./Like.php:214
+#: ./Like.php:211
 msgid "You can't bookmark an empty URL."
 msgstr ""
 
-#: ./Like.php:218
+#: ./Like.php:215
 msgid "That doesn't look like a valid URL."
-msgstr ""
-
-#: ./Pages/Callback.php:31
-msgid "URL to page title callback"
 msgstr ""
 
 #: ./templates/classic/entity/Like/edit.tpl.php:11

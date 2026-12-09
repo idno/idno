@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Translation;
 
+use Idno\Translation\PoEntry;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
@@ -81,13 +82,51 @@ final class PoFileTest extends TestCase
         $this->assertSame(['Premier'], $file->entries[0]->translations);
     }
 
-    /** Catches: a NUL byte (or a character from an escape gettext never writes) reaching pages and logs from a translation. */
-    public function testOnlyTheEscapesGettextWritesAreDecoded(): void
+    /** Catches: a NUL byte reaching pages and logs from a translation (the escapes that would make one stay as typed), and a sequence that is no escape at all losing its backslash. */
+    public function testNoEscapeMakesANulByteAndAnUnknownOneStaysAsTyped(): void
     {
-        $file = PoFile::parse(self::HEADER . "msgid \"a\"\nmsgstr \"x\\0y\\x41\\q\\r\"\n");
+        $file = PoFile::parse(self::HEADER . "msgid \"a\"\nmsgstr \"x\\0y\\00\\000\\x0\\x00\\q\\400\\r\"\n");
 
-        $this->assertSame("x\\0y\\x41\\q\r", $file->entries[0]->translations[0]);
+        $this->assertSame("x\\0y\\00\\000\\x0\\x00\\q\\400\r", $file->entries[0]->translations[0]);
         $this->assertStringNotContainsString("\0", $file->entries[0]->translations[0]);
+    }
+
+    /** Catches: a catalogue saved by `msgcat --escape` (octal bytes for every non-ASCII character) showing `\303\251` on the page instead of the letter. */
+    public function testOctalAndHexEscapesAreDecodedToTheirBytes(): void
+    {
+        $file = PoFile::parse(self::HEADER . "msgid \"a\"\nmsgstr \"\\303\\251t\\xc3\\xA9\\a\\b\\f\\v\\0012\"\n");
+
+        $this->assertSame("\u{e9}t\u{e9}\x07\x08\x0c\x0b\x012", $file->entries[0]->translations[0]);
+    }
+
+    /** Catches: `build-lang` changing a translator's text when it rewrites the file (quotes, backslashes, control characters, markup, multi-line strings, plurals, context, comments and flags all come back as they were). */
+    public function testRenderingAndParsingGiveTheSameCatalogue(): void
+    {
+        $text = "# Translation of the site\n#\n" . self::HEADER
+            . "# a translator note\n#. an extracted note\n#: Idno/Foo.php:12\n#: templates/a.twig:3\n#, fuzzy, php-format\nmsgid \"Say \\\"hi\\\" to %s\"\nmsgstr \"Dites \\\"salut\\\" \\\\ \\t \\303\\251 %s\"\n\n"
+            . "msgid \"\"\n\"First line\\n\"\n\"Second line\\r\\n\"\n\"Third\"\nmsgstr \"\"\n\"Un\\n\"\n\"Deux\\n\"\n\"\\033[0m\\x01 \\\\0 \\\\n\"\n\n"
+            . "msgid \"%d file\"\nmsgid_plural \"%d files\"\nmsgstr[0] \"%d fichier\"\nmsgstr[1] \"%d fichiers\"\n\n"
+            . "msgctxt \"menu\"\nmsgid \"Open\"\nmsgstr \"\"\n\n"
+            . "msgid \"<a href=\\\"%s\\\">日本語 &amp; more</a>\"\nmsgstr \"\"\n";
+        $first = PoFile::parse($text);
+
+        $rendered = $first->render();
+        $second = PoFile::parse($rendered);
+
+        $this->assertEquals($first, $second);
+        $this->assertSame($rendered, $second->render(), 'writing the file again changes nothing');
+        $this->assertCount(5, $second->entries);
+    }
+
+    /** Catches: a catalogue that renders a multi-line string on one line (a diff of a whole translation for one word) or that starts a continued string wrongly. */
+    public function testALongStringIsWrittenOneLinePerLineBreak(): void
+    {
+        $file = new PoFile(['Language' => 'fr_FR'], [new PoEntry("One\nTwo\n", null, ["Un\nDeux\n"]), new PoEntry('Single', null, ['Seul'])]);
+
+        $text = $file->render();
+
+        $this->assertStringContainsString("msgid \"\"\n\"One\\n\"\n\"Two\\n\"\nmsgstr \"\"\n\"Un\\n\"\n\"Deux\\n\"\n", $text);
+        $this->assertStringContainsString("msgid \"Single\"\nmsgstr \"Seul\"\n", $text);
     }
 
     /** Catches: one catalogue with absurd plural form numbers (`msgstr[255]`) exhausting memory and taking every page down; the entry is lost, nothing else, quickly. */

@@ -3,6 +3,7 @@
 namespace Tests\Core;
 
 use Idno\Core\PotGenerator;
+use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
 class PotGeneratorTest extends TestCase
@@ -286,14 +287,64 @@ class PotGeneratorTest extends TestCase
         $this->assertStringContainsString('msgid "String with \\"quotes\\""', $pot);
     }
 
-    public function testGeneratePotEscapesNewlines()
+    // A string with a line break is written one line per break, so a diff shows the line that changed
+    public function testGeneratePotWritesAStringWithLineBreaksOnePerLine()
     {
         $code = '<?php $language->_("Line one\nLine two"); ?>';
         $this->generator->extractFromSource($code, 'test.php');
 
         $pot = $this->generator->generatePot('test');
 
-        $this->assertStringContainsString('msgid "Line one\\nLine two"', $pot);
+        $this->assertStringContainsString("msgid \"\"\n\"Line one\\n\"\n\"Line two\"\nmsgstr \"\"", $pot);
+        $this->assertSame('Line one' . "\n" . 'Line two', PoFile::parse($pot)->entries[0]->msgid);
+    }
+
+    // Catches: a counted string translators never see (a plural call extracted as nothing, or as its singular alone), so every language shows English counts
+    public function testAPluralCallIsExtractedWithItsPluralForm()
+    {
+        $this->generator->extractFromSource("<?php\n\$n = \$language->plural('%d comment', '%d comments', \$count);\n\$x = \$this->language()->plural(\$variable, 'x', 1);", 'a.php');
+        $this->generator->extractFromTwigSource("{{ t_plural('%d star', \"%d stars\", stars) }}\n{{ t_plural(one, 'many', 2) }}{{ other.t_plural('a', 'b', 1) }}", 'b.twig');
+
+        $entries = PoFile::parse($this->generator->generatePot('test'))->entries;
+
+        $this->assertSame(['%d comment', '%d star'], array_map(static fn ($e) => $e->msgid, $entries));
+        $this->assertSame(['%d comments', '%d stars'], array_map(static fn ($e) => $e->msgidPlural, $entries));
+        $this->assertSame([['', ''], ['', '']], array_map(static fn ($e) => $e->translations, $entries), 'two empty forms to fill in');
+        $this->assertSame(['a.php:2'], array_map(static fn ($r) => $r, $entries[0]->references));
+    }
+
+    // Catches: a translator guessing what `%s` stands for because the developer's note never reached the template
+    public function testATranslatorsCommentReachesTheTemplate()
+    {
+        $this->generator->extractFromSource("<?php\n// translators: %s is the name of the person who liked it\n// and it is always a name\n\$a = \$language->_('%s liked this');\n\n\$b = \$language->_('No note here');\n/* translators: the label of a button */\n\$c = \$language->_('Go');", 'a.php');
+        $this->generator->extractFromTwigSource("{# translators: shown on the button #}\n<button>{{ t('Send') }}</button>\n\n<p>{{ t('Away') }}</p>", 'b.twig');
+
+        $entries = [];
+        foreach (PoFile::parse($this->generator->generatePot('test'))->entries as $entry) {
+            $entries[$entry->msgid] = $entry;
+        }
+
+        $this->assertSame(['%s is the name of the person who liked it', 'and it is always a name'], $entries['%s liked this']->extractedComments);
+        $this->assertSame([], $entries['No note here']->extractedComments);
+        $this->assertSame(['the label of a button'], $entries['Go']->extractedComments);
+        $this->assertSame(['shown on the button'], $entries['Send']->extractedComments);
+        $this->assertSame([], $entries['Away']->extractedComments);
+        $this->assertSame(['php-format'], $entries['%s liked this']->flags, 'an editor checks the placeholders of a string that has them');
+        $this->assertSame([], $entries['Go']->flags);
+    }
+
+    // Catches: every `build-lang` run rewriting every template (the date changes each minute) when no string changed
+    public function testAnUnchangedTemplateKeepsItsDate()
+    {
+        $this->generator->extractFromSource("<?php \$l->_('One'); \$l->plural('%d two', '%d twos', 2);", 'a.php');
+        $earlier = str_replace(PoFile::parse($this->generator->generatePot('test'))->headers['POT-Creation-Date'], '2020-01-02 03:04+0000', $this->generator->generatePot('test'));
+
+        $same = $this->generator->generatePot('test', $earlier);
+        $this->generator->extractFromSource("<?php \$l->_('Three');", 'b.php');
+        $changed = $this->generator->generatePot('test', $earlier);
+
+        $this->assertSame('2020-01-02 03:04+0000', PoFile::parse($same)->headers['POT-Creation-Date']);
+        $this->assertNotSame('2020-01-02 03:04+0000', PoFile::parse($changed)->headers['POT-Creation-Date']);
     }
 
     public function testGeneratePotWithoutHeader()

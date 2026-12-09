@@ -1,6 +1,5 @@
 # Translation template for status.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: status\n"
@@ -30,7 +29,7 @@ msgstr ""
 msgid "Edit status update"
 msgstr ""
 
-#: ./Status.php:132
+#: ./Status.php:135
 msgid "You can't save an empty status update."
 msgstr ""
 

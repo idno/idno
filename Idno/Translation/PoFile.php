@@ -9,7 +9,8 @@ namespace Idno\Translation;
  * the translation tools use, so they cannot disagree about what a file says.
  *
  * What it reads: `msgctxt`, `msgid`, `msgid_plural`, `msgstr` and `msgstr[n]` (any number of digits) with continued
- * lines, the escapes gettext writes decoded (`\n`, `\t`, `\r`, `\"`, `\\`; any other backslash sequence stays literal), a leading UTF-8 byte order mark ignored, and the comments of each entry (translator `# `,
+ * lines, the escapes gettext writes decoded (`\n`, `\t`, `\r`, `\a`, `\b`, `\f`, `\v`, `\"`, `\\`, octal `\303` and hex `\xC3` bytes; any other
+ * backslash sequence stays literal, and so does one that would make a NUL byte), a leading UTF-8 byte order mark ignored, and the comments of each entry (translator `# `,
  * extracted `#.`, references `#:`, flags `#,`). An obsolete entry (`#~`) is not an entry. The entry with an empty `msgid`
  * is the header. Reading never throws: a line it does not understand is skipped.
  */
@@ -168,15 +169,112 @@ final class PoFile
             return null;
         }
 
-        // Only the escapes gettext writes; any other backslash sequence stays as it is (`\0` must not make a NUL byte)
-        return preg_replace_callback('/\\\\(.)/s', static fn (array $m): string => match ($m[1]) {
-            'n' => "\n",
-            't' => "\t",
-            'r' => "\r",
-            '"' => '"',
-            '\\' => '\\',
-            default => $m[0],
+        // The escapes gettext writes (`msgcat --escape` writes non-ASCII bytes as octal); any other sequence stays as it is, and so does
+        // one that would make a NUL byte (`\0` must never put a NUL into a page)
+        return preg_replace_callback('/\\\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|(.))/s', static function (array $m): string {
+            if (($m[1] ?? '') !== '') {
+                $byte = octdec($m[1]);
+
+                return $byte > 0 && $byte < 256 ? chr((int) $byte) : $m[0];
+            }
+            if (($m[2] ?? '') !== '') {
+                $byte = hexdec($m[2]);
+
+                return $byte > 0 ? chr((int) $byte) : $m[0];
+            }
+
+            return match ($m[3] ?? '') {
+                'n' => "\n",
+                't' => "\t",
+                'r' => "\r",
+                'a' => "\x07",
+                'b' => "\x08",
+                'f' => "\x0c",
+                'v' => "\x0b",
+                '"' => '"',
+                '\\' => '\\',
+                default => $m[0],
+            };
         }, substr($line, 1, -1)) ?? '';
+    }
+
+    /**
+     * The catalogue as a `.po` file: the header comments and header first, then the entries in order, each with its translator comments, extracted
+     * comments, references and flags. A string is written on one line for each line break it holds, so a diff shows what changed. Reading the
+     * result gives the catalogue back (obsolete entries and lines the reader skips are not part of it).
+     */
+    public function render(): string
+    {
+        $out = '';
+        foreach ($this->headerComments as $comment) {
+            $out .= $comment === '' ? "#\n" : '# ' . $comment . "\n";
+        }
+        $header = '';
+        foreach ($this->headers as $name => $value) {
+            $header .= $name . ': ' . $value . "\n";
+        }
+        $out .= self::field('msgid', '') . self::field('msgstr', $header) . "\n";
+        foreach ($this->entries as $entry) {
+            foreach ($entry->translatorComments as $comment) {
+                $out .= $comment === '' ? "#\n" : '# ' . $comment . "\n";
+            }
+            foreach ($entry->extractedComments as $comment) {
+                $out .= '#. ' . $comment . "\n";
+            }
+            foreach ($entry->references as $reference) {
+                $out .= '#: ' . $reference . "\n";
+            }
+            if ($entry->flags !== []) {
+                $out .= '#, ' . implode(', ', $entry->flags) . "\n";
+            }
+            if ($entry->context !== null) {
+                $out .= self::field('msgctxt', $entry->context);
+            }
+            $out .= self::field('msgid', $entry->msgid);
+            if ($entry->msgidPlural !== null) {
+                $out .= self::field('msgid_plural', $entry->msgidPlural);
+                foreach ($entry->translations === [] ? [''] : $entry->translations as $index => $translation) {
+                    $out .= self::field('msgstr[' . $index . ']', $translation);
+                }
+            } else {
+                $out .= self::field('msgstr', $entry->translations[0] ?? '');
+            }
+            $out .= "\n";
+        }
+
+        return $out;
+    }
+
+    /** A keyword and its string, one quoted line for each line break (the keyword's own line is empty when there is more than one). */
+    private static function field(string $keyword, string $text): string
+    {
+        $lines = preg_split('/(?<=\n)/', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (count($lines) <= 1) {
+            return $keyword . ' "' . self::escape($text) . "\"\n";
+        }
+        $out = $keyword . " \"\"\n";
+        foreach ($lines as $line) {
+            $out .= '"' . self::escape($line) . "\"\n";
+        }
+
+        return $out;
+    }
+
+    /** The text as it goes between quotes: what `quoted()` reads back is the text as it was. */
+    private static function escape(string $text): string
+    {
+        return preg_replace_callback('/[\\\\"\x01-\x1f]/', static fn (array $m): string => match ($m[0]) {
+            '\\' => '\\\\',
+            '"' => '\\"',
+            "\n" => '\\n',
+            "\t" => '\\t',
+            "\r" => '\\r',
+            "\x07" => '\\a',
+            "\x08" => '\\b',
+            "\x0c" => '\\f',
+            "\x0b" => '\\v',
+            default => sprintf('\\%03o', ord($m[0])),
+        }, $text) ?? '';
     }
 
     /**

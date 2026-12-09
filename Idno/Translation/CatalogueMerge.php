@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Translation;
+
+/**
+ * Brings a locale's catalogue in step with the template: every string of the code is there (new ones empty), what the code no
+ * longer has is gone, and what a translator wrote stays: the translation, their comments, their flags, the header's own lines and the
+ * review mark. The header's language, encoding and plural rule are the ones the site reads.
+ */
+final class CatalogueMerge
+{
+    /** The review state a new catalogue starts in: nobody who reads the language has checked it. */
+    public const REVIEW_MACHINE = 'machine';
+
+    public const REVIEW_REVIEWED = 'reviewed';
+
+    public function merge(PoFile $template, ?PoFile $existing, string $locale): PoFile
+    {
+        $known = [];
+        foreach ($existing?->entries ?? [] as $entry) {
+            if ($entry->context === null && $entry->msgid !== '') {
+                $known[$entry->msgid . "\0" . ($entry->msgidPlural ?? '')] ??= $entry;
+            }
+        }
+        $forms = PluralRules::count($locale);
+
+        $entries = [];
+        foreach ($template->entries as $source) {
+            if ($source->context !== null || $source->msgid === '') {
+                continue;
+            }
+            $before = $known[$source->msgid . "\0" . ($source->msgidPlural ?? '')] ?? null;
+            $translations = $before?->translations ?? ($source->msgidPlural === null ? [''] : array_fill(0, $forms, ''));
+            $flags = array_values(array_unique(array_merge(
+                array_values(array_filter($before?->flags ?? [], static fn (string $flag): bool => $flag !== 'php-format')),
+                array_values(array_filter($source->flags, static fn (string $flag): bool => $flag === 'php-format')),
+            )));
+            $entries[] = new PoEntry($source->msgid, $source->msgidPlural, $translations, null, $flags, $source->references, $source->extractedComments, $before?->translatorComments ?? []);
+        }
+
+        $review = $existing?->headers['X-Idno-Review'] ?? '';
+        $headers = $existing?->headers ?? [
+            'Project-Id-Version' => $template->headers['Project-Id-Version'] ?? '',
+            'PO-Revision-Date' => '',
+            'Last-Translator' => '',
+            'Language-Team' => '',
+            'MIME-Version' => '1.0',
+            'Content-Transfer-Encoding' => '8bit',
+        ];
+        if (isset($template->headers['POT-Creation-Date'])) {
+            $headers['POT-Creation-Date'] = $template->headers['POT-Creation-Date'];
+        }
+        $headers['Language'] = $locale;
+        $headers['Content-Type'] = 'text/plain; charset=UTF-8';
+        $headers['Plural-Forms'] = PluralRules::header($locale);
+        $headers['X-Idno-Review'] = $review === self::REVIEW_REVIEWED ? self::REVIEW_REVIEWED : self::REVIEW_MACHINE;
+
+        return new PoFile($headers, $entries, $existing?->headerComments ?? []);
+    }
+}

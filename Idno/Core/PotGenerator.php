@@ -2,17 +2,21 @@
 
 namespace Idno\Core;
 
+use Idno\Translation\PoEntry;
+use Idno\Translation\PoFile;
+use Idno\Translation\PrintfFormat;
+
 /**
  * Extracts translatable strings from PHP source files and generates
  * gettext .pot (Portable Object Template) files.
  *
  * Uses PHP's built-in token_get_all() for reliable parsing, looking
- * for ->_(), ->esc_() and ->translate() method calls used by the Idno i18n system, for the
+ * for ->_(), ->esc_(), ->translate() and ->plural() method calls used by the Idno i18n system, for the
  * `$title` and `$category_title` of a class that extends a ContentType (the
  * base class translates them when it is asked for them, so no call names
  * them), and,
  * in Twig templates (.twig files), Twig's own lexer, looking for the
- * t(), t_html() and t_format() functions.
+ * t(), t_html(), t_format() and t_plural() functions.
  *
  * Replaces the external mapkyca/known-language-tools package.
  */
@@ -26,10 +30,16 @@ class PotGenerator
     private array $strings = [];
 
     /**
+     * What each extracted string also has, under the same key: its plural source and the translator's notes written above its call.
+     * @var array<string, array{id: string, plural: ?string, notes: list<string>}>
+     */
+    private array $details = [];
+
+    /**
      * Method names to extract translations from.
      * @var string[]
      */
-    private array $methodNames = ['_', 'esc_', 'translate'];
+    private array $methodNames = ['_', 'esc_', 'translate', 'plural'];
 
     /**
      * Extract translatable strings from a single PHP file (or a Twig one, by its `.twig` extension).
@@ -80,6 +90,7 @@ class PotGenerator
 
         $count = count($tokens);
         $i = 0;
+        $notes = $this->phpNotes($tokens);
 
         while ($i < $count) {
             $token = $tokens[$i];
@@ -119,9 +130,16 @@ class PotGenerator
                             $rawString = $stringToken[1];
                             $line = $stringToken[2];
                             $decoded = $this->decodePhpString($rawString);
+                            $plural = null;
+                            if ($nextToken[1] === 'plural') {
+                                $plural = $this->pluralArgument($tokens, $stringIdx, $count);
+                                if ($plural === null) {
+                                    $decoded = null;
+                                }
+                            }
 
                             if ($decoded !== null) {
-                                $this->addString($decoded, $fileReference, $line);
+                                $this->addString($decoded, $fileReference, $line, $plural, $this->notesFor($notes, $nextToken[2], $nextIdx));
                             }
                         }
                     }
@@ -209,10 +227,11 @@ class PotGenerator
         // Twig's lexer calls `(` and `|` operators and `)` and `,` punctuation, and may change that: either type counts
         $is = static fn (\Twig\Token $token, string|array $values): bool => $token->test(\Twig\Token::PUNCTUATION_TYPE, $values) || $token->test(\Twig\Token::OPERATOR_TYPE, $values);
 
+        $notes = $this->twigNotes($source);
         $count = count($tokens);
         for ($i = 0; $i + 3 < $count; $i++) {
             $name = $tokens[$i];
-            if (!$name->test(\Twig\Token::NAME_TYPE) || !in_array($name->getValue(), ['t', 't_html', 't_format'], true)) {
+            if (!$name->test(\Twig\Token::NAME_TYPE) || !in_array($name->getValue(), ['t', 't_html', 't_format', 't_plural'], true)) {
                 continue;
             }
             // `object.t(...)` and `x|t(...)` call something else
@@ -222,12 +241,147 @@ class PotGenerator
             if (!$is($tokens[$i + 1], '(') || !$tokens[$i + 2]->test(\Twig\Token::STRING_TYPE)) {
                 continue;
             }
-            // The literal is the whole first argument
-            if (!$is($tokens[$i + 3], [',', ')'])) {
+            $plural = null;
+            if ($name->getValue() === 't_plural') {
+                // Both forms are string literals: `t_plural('%d star', '%d stars', count)`
+                if (!$is($tokens[$i + 3], ',') || !isset($tokens[$i + 5]) || !$tokens[$i + 4]->test(\Twig\Token::STRING_TYPE) || !$is($tokens[$i + 5], [',', ')'])) {
+                    continue;
+                }
+                $plural = (string) $tokens[$i + 4]->getValue();
+            } elseif (!$is($tokens[$i + 3], [',', ')'])) {
+                // The literal is the whole first argument
                 continue;
             }
-            $this->addString((string) $tokens[$i + 2]->getValue(), $fileReference, $tokens[$i + 2]->getLine());
+            $line = $tokens[$i + 2]->getLine();
+            $this->addString((string) $tokens[$i + 2]->getValue(), $fileReference, $line, $plural, $this->twigNotesFor($notes, $name->getLine()));
         }
+    }
+
+    /**
+     * The second argument of a `plural('one', 'other', ...)` call when it too is a string literal (`$first` is the index of the first one), else null.
+     *
+     * @param array $tokens The file's tokens
+     */
+    private function pluralArgument(array $tokens, int $first, int $count): ?string
+    {
+        $comma = $this->skipWhitespace($tokens, $first + 1, $count);
+        $second = $comma === null || $tokens[$comma] !== ',' ? null : $this->skipWhitespace($tokens, $comma + 1, $count);
+        if ($second === null || !is_array($tokens[$second]) || $tokens[$second][0] !== T_CONSTANT_ENCAPSED_STRING) {
+            return null;
+        }
+        $after = $this->skipWhitespace($tokens, $second + 1, $count);
+        if ($after === null || !in_array($tokens[$after], [',', ')'], true)) {
+            return null;
+        }
+
+        return $this->decodePhpString($tokens[$second][1]);
+    }
+
+    /**
+     * The `translators:` comments of a PHP file: `// translators: ...` (and the `//` lines that follow it) and `/* translators: ... *\/`,
+     * each with the line it ends on, its position among the tokens and its text, a line to each entry.
+     *
+     * @param array $tokens The file's tokens
+     * @return list<array{end: int, index: int, lines: list<string>, block: bool}>
+     */
+    private function phpNotes(array $tokens): array
+    {
+        $notes = [];
+        $open = null;
+        foreach ($tokens as $index => $token) {
+            if (!is_array($token) || $token[0] === T_WHITESPACE) {
+                continue;
+            }
+            if ($token[0] !== T_COMMENT && $token[0] !== T_DOC_COMMENT) {
+                $open = null;
+                continue;
+            }
+            $text = $token[1];
+            if (str_starts_with($text, '//') || str_starts_with($text, '#')) {
+                $line = trim(ltrim($text, '/#'));
+                if ($open !== null && $notes[$open]['end'] + 1 === $token[2] && !$notes[$open]['block'] && $line !== '') {
+                    $notes[$open]['lines'][] = $line;
+                    $notes[$open]['end'] = $token[2];
+                    continue;
+                }
+                $open = null;
+                if (preg_match('/^translators:\s*(.*)$/i', $line, $match) === 1) {
+                    $notes[] = ['end' => $token[2], 'index' => $index, 'lines' => $match[1] === '' ? [] : [$match[1]], 'block' => false];
+                    $open = array_key_last($notes);
+                }
+                continue;
+            }
+            $open = null;
+            $inner = trim(substr($text, 2, -2), "*\t\r\n ");
+            if (preg_match('/^translators:/i', $inner) === 1) {
+                $notes[] = ['end' => $token[2] + substr_count($text, "\n"), 'index' => $index, 'lines' => $this->noteLines(substr($inner, strlen('translators:'))), 'block' => true];
+            }
+        }
+
+        return $notes;
+    }
+
+    /** @return list<string> */
+    private function noteLines(string $text): array
+    {
+        $lines = [];
+        foreach (preg_split('/\R/', $text) ?: [] as $line) {
+            $line = trim(ltrim(trim($line), '*'));
+            if ($line !== '') {
+                $lines[] = $line;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The notes above the call on `$line` (the note ends on the line above it, or a block note before it on the same line).
+     *
+     * @param list<array{end: int, index: int, lines: list<string>, block: bool}> $notes
+     * @return list<string>
+     */
+    private function notesFor(array $notes, int $line, int $index): array
+    {
+        foreach ($notes as $note) {
+            if ($note['index'] < $index && ($note['end'] === $line - 1 || ($note['block'] && $note['end'] === $line))) {
+                return $note['lines'];
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * The `{# translators: ... #}` comments of a Twig template (the lexer drops comments), each with the line it ends on.
+     *
+     * @return list<array{end: int, lines: list<string>}>
+     */
+    private function twigNotes(string $source): array
+    {
+        $notes = [];
+        if (preg_match_all('/\{#-?\s*translators:(.*?)-?#\}/is', $source, $matches, PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($matches[0] as $index => $whole) {
+                $notes[] = ['end' => substr_count($source, "\n", 0, $whole[1] + strlen($whole[0])) + 1, 'lines' => $this->noteLines($matches[1][$index][0])];
+            }
+        }
+
+        return $notes;
+    }
+
+    /**
+     * @param list<array{end: int, lines: list<string>}> $notes
+     * @return list<string>
+     */
+    private function twigNotesFor(array $notes, int $line): array
+    {
+        foreach ($notes as $note) {
+            if ($note['end'] === $line || $note['end'] === $line - 1) {
+                return $note['lines'];
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -293,37 +447,62 @@ class PotGenerator
     public function reset(): void
     {
         $this->strings = [];
+        $this->details = [];
     }
 
     /**
      * Generate a .pot file content string.
      *
+     * A counted string (a plural call) is an entry with `msgid_plural` and one empty `msgstr[n]` for each of two forms; a string with a
+     * placeholder is flagged `php-format`; the translator's notes above a call are the entry's `#.` lines. The template's creation
+     * date stays the one of `$existing` (the template as it was) when the strings are the same, so an unchanged template is not rewritten.
+     *
      * @param string $domain Translation domain name
+     * @param string|null $existing The template file's current content, if there is one
      * @return string Valid gettext .pot file content
      */
-    public function generatePot(string $domain = ''): string
+    public function generatePot(string $domain = '', ?string $existing = null): string
     {
-        $output = '';
+        $entries = [];
+        foreach ($this->sortedKeys() as $key) {
+            $detail = $this->details[$key];
+            $references = array_map(static fn (array $ref): string => $ref['file'] . ':' . $ref['line'], $this->strings[$key]);
+            $flags = PrintfFormat::hasPlaceholder($detail['id'] . ($detail['plural'] ?? '')) ? ['php-format'] : [];
+            $entries[] = new PoEntry($detail['id'], $detail['plural'], $detail['plural'] === null ? [''] : ['', ''], null, $flags, $references, $detail['notes']);
+        }
 
-        // POT header
         $date = date('Y-m-d H:iO');
-        $output .= "# Translation template for {$domain}.\n";
-        $output .= "#\n";
-        $output .= "#, fuzzy\n";
-        $output .= "msgid \"\"\n";
-        $output .= "msgstr \"\"\n";
-        $output .= "\"Project-Id-Version: {$domain}\\n\"\n";
-        $output .= "\"Report-Msgid-Bugs-To: \\n\"\n";
-        $output .= "\"POT-Creation-Date: {$date}\\n\"\n";
-        $output .= "\"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n\"\n";
-        $output .= "\"Last-Translator: \\n\"\n";
-        $output .= "\"Language-Team: \\n\"\n";
-        $output .= "\"MIME-Version: 1.0\\n\"\n";
-        $output .= "\"Content-Type: text/plain; charset=UTF-8\\n\"\n";
-        $output .= "\"Content-Transfer-Encoding: 8bit\\n\"\n";
-        $output .= "\n";
+        if ($existing !== null) {
+            $before = PoFile::parse($existing);
+            $keys = static fn (array $list): array => array_map(static fn (PoEntry $e): string => $e->msgid . "\0" . ($e->msgidPlural ?? ''), $list);
+            $kept = $before->headers['POT-Creation-Date'] ?? '';
+            if ($kept !== '' && $keys($before->entries) === $keys($entries)) {
+                $date = $kept;
+            }
+        }
 
-        // Sort strings by their first reference for deterministic output
+        $headers = [
+            'Project-Id-Version' => $domain,
+            'Report-Msgid-Bugs-To' => '',
+            'POT-Creation-Date' => $date,
+            'PO-Revision-Date' => 'YEAR-MO-DA HO:MI+ZONE',
+            'Last-Translator' => '',
+            'Language-Team' => '',
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding' => '8bit',
+        ];
+
+        return (new PoFile($headers, $entries, ["Translation template for {$domain}.", '']))->render();
+    }
+
+    /**
+     * The keys of the extracted strings, in the order of their first reference (the file, then the line).
+     *
+     * @return list<string>
+     */
+    private function sortedKeys(): array
+    {
         $sorted = $this->strings;
         uksort($sorted, function ($a, $b) use ($sorted) {
             $refA = $sorted[$a][0];
@@ -335,20 +514,7 @@ class PotGenerator
             return $refA['line'] <=> $refB['line'];
         });
 
-        foreach ($sorted as $msgid => $references) {
-            // Output file references
-            foreach ($references as $ref) {
-                $output .= "#: {$ref['file']}:{$ref['line']}\n";
-            }
-
-            // Output msgid with proper escaping
-            $escaped = $this->escapeForPot($msgid);
-            $output .= "msgid \"{$escaped}\"\n";
-            $output .= "msgstr \"\"\n";
-            $output .= "\n";
-        }
-
-        return $output;
+        return array_map('strval', array_keys($sorted));
     }
 
     /**
@@ -395,17 +561,26 @@ class PotGenerator
      * @param string $string The translatable string
      * @param string $file File path reference
      * @param int $line Line number
+     * @param string|null $plural The plural source of a counted string
+     * @param list<string> $notes The translator's notes written above the call
      */
-    private function addString(string $string, string $file, int $line): void
+    private function addString(string $string, string $file, int $line, ?string $plural = null, array $notes = []): void
     {
-        if (!isset($this->strings[$string])) {
-            $this->strings[$string] = [];
+        $key = $plural === null ? $string : $string . "\0" . $plural;
+        if (!isset($this->strings[$key])) {
+            $this->strings[$key] = [];
+            $this->details[$key] = ['id' => $string, 'plural' => $plural, 'notes' => []];
         }
 
-        $this->strings[$string][] = [
+        $this->strings[$key][] = [
             'file' => $file,
             'line' => $line,
         ];
+        foreach ($notes as $note) {
+            if (!in_array($note, $this->details[$key]['notes'], true)) {
+                $this->details[$key]['notes'][] = $note;
+            }
+        }
     }
 
     /**

@@ -1,11 +1,10 @@
 # Translation template for idno.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:22+0000\n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,10 +13,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ./Idno/Common/ContentType.php:65
+#, php-format
 msgid "New %s"
 msgstr ""
 
 #: ./Idno/Common/ContentType.php:68
+#, php-format
 msgid "Edit %s"
 msgstr ""
 
@@ -25,57 +26,63 @@ msgstr ""
 msgid "There was a problem syndicating."
 msgstr ""
 
-#: ./Idno/Common/Page.php:431
-#: ./Idno/Common/Page.php:432
-#: ./Idno/Legacy/LegacyPageLifecycle.php:181
+#: ./Idno/Common/Page.php:435
+#: ./Idno/Common/Page.php:436
 #: ./Idno/Legacy/LegacyPageLifecycle.php:182
+#: ./Idno/Legacy/LegacyPageLifecycle.php:183
 msgid "Invalid token."
 msgstr ""
 
-#: ./Idno/Common/Page.php:449
+#: ./Idno/Common/Page.php:453
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr ""
 
-#: ./Idno/Common/Page.php:677
-#: ./Idno/Legacy/LegacyPageLifecycle.php:179
+#: ./Idno/Common/Page.php:681
+#: ./Idno/Legacy/LegacyPageLifecycle.php:180
 msgid "The page you were on timed out."
 msgstr ""
 
-#: ./Idno/Common/Page.php:717
-#: ./Idno/Common/Page.php:806
+#: ./Idno/Common/Page.php:721
+#: ./Idno/Common/Page.php:810
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr ""
 
-#: ./Idno/Common/Page.php:876
+#: ./Idno/Common/Page.php:880
 #: ./Idno/Http/Page/PageRenderer.php:119
 msgid "This content isn't here."
 msgstr ""
 
-#: ./Idno/Common/Page.php:889
+#: ./Idno/Common/Page.php:893
 #: ./Idno/Http/Page/PageRenderer.php:109
 msgid "This page can't be found."
 msgstr ""
 
-#: ./Idno/Common/Page.php:1078
+#: ./Idno/Common/Page.php:1082
 #: ./Idno/Http/Controller/Content/ContentPages.php:183
 #: ./Idno/Legacy/LegacyPermalinks.php:148
+#, php-format
 msgid "%s was deleted."
 msgstr ""
 
 #: ./Idno/Common/Plugin.php:91
+#, php-format
 msgid "Plugin %s doesn't have a version"
 msgstr ""
 
-#: ./Idno/Console/Application.php:274
+#: ./Idno/Console/Application.php:314
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr ""
 
-#: ./Idno/Console/Application.php:283
-msgid "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\nUpdate now: https://github.com/idno/idno\n"
+#: ./Idno/Console/Application.php:323
+#, php-format
+msgid ""
+"WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
+"Update now: https://github.com/idno/idno\n"
 msgstr ""
 
 #: ./Idno/Core/Email.php:516
+#, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr ""
 
@@ -88,38 +95,47 @@ msgid "The message could not be sent: one of the addresses in it is not a valid 
 msgstr ""
 
 #: ./Idno/Core/Email.php:539
+#, php-format
 msgid "port %d"
 msgstr ""
 
 #: ./Idno/Core/Email.php:541
+#, php-format
 msgid "The server said: %s"
 msgstr ""
 
 #: ./Idno/Core/Email.php:544
+#, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr ""
 
 #: ./Idno/Core/Email.php:545
+#, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr ""
 
 #: ./Idno/Core/Email.php:546
+#, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr ""
 
 #: ./Idno/Core/Email.php:547
+#, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr ""
 
 #: ./Idno/Core/Email.php:548
+#, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr ""
 
 #: ./Idno/Core/Email.php:549
+#, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr ""
 
 #: ./Idno/Core/Email.php:550
+#, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr ""
 
@@ -144,12 +160,13 @@ msgstr ""
 msgid "Oh no! Something went wrong."
 msgstr ""
 
-#: ./Idno/Core/Idno.php:432
+#: ./Idno/Core/Idno.php:442
+#, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr ""
 
-#: ./Idno/Core/PageHandler.php:414
-#: ./Idno/Legacy/LegacyPageLifecycle.php:101
+#: ./Idno/Core/PageHandler.php:418
+#: ./Idno/Legacy/LegacyPageLifecycle.php:102
 #: ./Idno/Legacy/PageShell.php:97
 msgid "Account pages are not available to API requests."
 msgstr ""
@@ -187,6 +204,7 @@ msgid "Your password was changed, so you have been signed out here. Please sign 
 msgstr ""
 
 #: ./Idno/Core/Themes.php:115
+#, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr ""
 
@@ -219,10 +237,12 @@ msgid "Token was generated using an a cryptographically weak algorithm, this pro
 msgstr ""
 
 #: ./Idno/Core/Upload.php:130
+#, php-format
 msgid "Up to %s per file, %s in all."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:133
+#, php-format
 msgid "Up to %s."
 msgstr ""
 
@@ -235,22 +255,27 @@ msgid "No file arrived, so nothing was saved."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:186
+#, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:189
+#, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:192
+#, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:197
+#, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr ""
 
 #: ./Idno/Core/Upload.php:270
+#, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr ""
 
@@ -263,6 +288,7 @@ msgid "GenericDataItem classes must have a datatype label set."
 msgstr ""
 
 #: ./Idno/Entities/Mutate.php:21
+#, php-format
 msgid "%s is not a parent or child of %s"
 msgstr ""
 
@@ -279,26 +305,32 @@ msgid "Too many accounts are being deleted at once. Wait until some of them are 
 msgstr ""
 
 #: ./Idno/Entities/User.php:1452
+#, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr ""
 
 #: ./Idno/Entities/User.php:1458
+#, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr ""
 
 #: ./Idno/Entities/User.php:1460
+#, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr ""
 
 #: ./Idno/Entities/User.php:1483
+#, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr ""
 
 #: ./Idno/Entities/User.php:1485
+#, php-format
 msgid "%s is being deleted by another job already."
 msgstr ""
 
 #: ./Idno/Entities/User.php:1487
+#, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr ""
 
@@ -307,6 +339,7 @@ msgid "You can't take away your own administration rights or delete your own acc
 msgstr ""
 
 #: ./Idno/Entities/User.php:1759
+#, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr ""
 
@@ -364,6 +397,7 @@ msgid "That doesn't look like an email address, so it was not changed."
 msgstr ""
 
 #: ./Idno/Http/Controller/Account/AccountPages.php:110
+#, php-format
 msgid "Someone is already using %s as their email address."
 msgstr ""
 
@@ -424,6 +458,7 @@ msgid "We couldn't register you."
 msgstr ""
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:188
+#, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
 msgstr ""
 
@@ -471,40 +506,40 @@ msgstr ""
 msgid "Diagnostics"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:55
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/classic/admin/plugins/plugin.tpl.php:119
+#: ./templates/classic/admin/plugins/plugin.tpl.php:122
 #: ./templates/default/admin/menu.html.twig:15
 #: ./templates/default/admin/plugins.html.twig:1
 msgid "Plugins"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:136
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:139
 msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:139
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:142
 msgid "The plugin was disabled."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:144
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:147
 msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:147
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:150
 msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:151
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
 msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:157
 msgid "The plugin was enabled."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:191
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:194
 #: ./templates/classic/admin/menu.tpl.php:4
 #: ./templates/classic/admin/themes.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:10
@@ -512,7 +547,7 @@ msgstr ""
 msgid "Themes"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:233
+#: ./Idno/Http/Controller/Admin/ExtensionPages.php:236
 #: ./templates/default/admin/themes.html.twig:9
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr ""
@@ -542,14 +577,17 @@ msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+#, php-format
 msgid "Deleted %d legacy tables: %s."
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+#, php-format
 msgid "Deleted before the error: %s."
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+#, php-format
 msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
 msgstr ""
 
@@ -606,10 +644,12 @@ msgid "User Management"
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/UserPages.php:67
+#, php-format
 msgid "Invalid sort type %s"
 msgstr ""
 
 #: ./Idno/Http/Controller/Admin/UserPages.php:71
+#, php-format
 msgid "Invalid sort order %s"
 msgstr ""
 
@@ -626,6 +666,7 @@ msgid "We couldn't find the post."
 msgstr ""
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:185
+#, php-format
 msgid "We couldn't delete %s."
 msgstr ""
 
@@ -697,6 +738,7 @@ msgid "We couldn't open the file you uploaded. Please try again."
 msgstr ""
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:218
+#, php-format
 msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
 msgstr ""
 
@@ -714,10 +756,12 @@ msgstr ""
 
 #: ./Idno/Http/Controller/Profile/ProfilePages.php:75
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
+#, php-format
 msgid "The %s profile for %s"
 msgstr ""
 
 #: ./Idno/Http/Controller/Profile/ProfilePages.php:113
+#, php-format
 msgid "Edit profile: %s"
 msgstr ""
 
@@ -751,14 +795,17 @@ msgid "Check that your upload directory is writeable by the web server and try a
 msgstr ""
 
 #: ./Idno/Legacy/LegacyAnnotations.php:57
+#, php-format
 msgid "Annotations on: %s"
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:140
+#, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:145
+#, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr ""
 
@@ -768,10 +815,12 @@ msgid "You can't add any more users to your site."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:158
+#, php-format
 msgid "The invitation was sent to %s again."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:160
+#, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr ""
 
@@ -780,6 +829,7 @@ msgid "Nobody was invited. To invite someone as an administrator, tick the box t
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:185
+#, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr ""
 
@@ -788,31 +838,38 @@ msgid "No email addresses were found. Enter one or more addresses, separated by 
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:193
+#, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:241
+#, php-format
 msgid "Invited as administrators: %s"
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:243
+#, php-format
 msgid "Invited: %s"
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:247
+#, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:250
+#, php-format
 msgid "Already members, so not invited: %s"
 msgstr ""
 
 #: ./Idno/Legacy/LegacyMembers.php:253
+#, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr ""
 
 #: ./Idno/Stats/Timer.php:41
 #: ./Idno/Stats/TotalTimer.php:46
+#, php-format
 msgid "Timer %s has not been started."
 msgstr ""
 
@@ -932,6 +989,7 @@ msgstr ""
 
 #: ./templates/classic/account/settings.tpl.php:14
 #: ./templates/default/account/settings.html.twig:6
+#, php-format
 msgid "Change your user account settings here. You may also want to <a href=\"%s\">edit your profile</a>."
 msgstr ""
 
@@ -1564,9 +1622,19 @@ msgstr ""
 msgid "Plugins allow you to add features to your site. These include new kinds of content, options to syndicate content to different sites, and features to change the way Idno behaves. To enable or disable a plugin, just click its enable or disable button."
 msgstr ""
 
-#: ./templates/classic/admin/plugins.tpl.php:19
-#: ./templates/default/admin/plugins.html.twig:11
+#: ./templates/classic/admin/plugins.tpl.php:23
+#: ./templates/classic/admin/plugins/plugin.tpl.php:50
+#: ./templates/default/admin/plugins.html.twig:13
+#: ./templates/default/admin/plugins/plugin.html.twig:31
+#, php-format
 msgid "This plugin could not be loaded: %s"
+msgstr ""
+
+#: ./templates/classic/admin/plugins.tpl.php:31
+#: ./templates/classic/admin/plugins/plugin.tpl.php:153
+#: ./templates/default/admin/plugins.html.twig:21
+#: ./templates/default/admin/plugins/plugin.html.twig:45
+msgid "Disable"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:36
@@ -1577,30 +1645,31 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:58
+#: ./templates/classic/admin/plugins/plugin.tpl.php:61
 msgid "Idno Version"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:71
+#: ./templates/classic/admin/plugins/plugin.tpl.php:74
 msgid "Idno Build"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:84
+#: ./templates/classic/admin/plugins/plugin.tpl.php:87
 msgid "PHP Version"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:100
+#: ./templates/classic/admin/plugins/plugin.tpl.php:103
 msgid "Extensions"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:149
-#: ./templates/default/admin/plugins/plugin.html.twig:41
-msgid "Disable"
+#: ./templates/classic/admin/plugins/plugin.tpl.php:159
+#: ./templates/default/admin/plugins.html.twig:25
+#: ./templates/default/admin/plugins/plugin.html.twig:38
+msgid "Could not be loaded"
 msgstr ""
 
-#: ./templates/classic/admin/plugins/plugin.tpl.php:162
+#: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:49
+#: ./templates/default/admin/plugins/plugin.html.twig:53
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
 msgstr ""
@@ -1620,7 +1689,7 @@ msgid "(Selected)"
 msgstr ""
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:16
+#: ./templates/default/admin/plugins/plugin.html.twig:17
 #: ./templates/default/admin/themes/theme.html.twig:25
 msgid "by"
 msgstr ""
@@ -2014,6 +2083,7 @@ msgid "Export as RSS"
 msgstr ""
 
 #: ./templates/default/account/login.html.twig:8
+#, php-format
 msgid "%s is a private community. Sign in to read it. If you have been invited, use the link in your invitation email to create your account."
 msgstr ""
 
@@ -2032,6 +2102,7 @@ msgid "Reset your password"
 msgstr ""
 
 #: ./templates/default/account/password.html.twig:5
+#, php-format
 msgid "Enter the email address of your %s account, and we will send you a link to choose a new password."
 msgstr ""
 
@@ -2081,6 +2152,7 @@ msgid "If there is an account with that email address, we have sent it a link to
 msgstr ""
 
 #: ./templates/default/account/register.html.twig:6
+#, php-format
 msgid "Join %s"
 msgstr ""
 
@@ -2091,6 +2163,7 @@ msgid "Create your account"
 msgstr ""
 
 #: ./templates/default/account/register.html.twig:12
+#, php-format
 msgid "%s invited you. Choose a name, a handle and a password to finish setting up your account."
 msgstr ""
 
@@ -2139,6 +2212,7 @@ msgid "This invitation has expired"
 msgstr ""
 
 #: ./templates/default/account/register/refused.html.twig:7
+#, php-format
 msgid "Invitations to %s work for a limited time, and this one is too old. Ask the person who invited you to send it again."
 msgstr ""
 
@@ -2147,6 +2221,7 @@ msgid "You need an invitation to join"
 msgstr ""
 
 #: ./templates/default/account/register/refused.html.twig:10
+#, php-format
 msgid "%s is open to people who have been invited. If you were invited, use the link in your invitation email."
 msgstr ""
 
@@ -2213,11 +2288,13 @@ msgstr ""
 
 #: ./templates/default/admin/about.html.twig:19
 #: ./templates/default/admin/diagnostics.html.twig:4
+#, php-format
 msgid "Version: %s+%s"
 msgstr ""
 
 #: ./templates/default/admin/about.html.twig:28
 #: ./templates/default/admin/home.html.twig:140
+#, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr ""
 
@@ -2229,10 +2306,12 @@ msgstr ""
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
 #: ./templates/default/admin/diagnostics.html.twig:31
+#, php-format
 msgid "%s installed"
 msgstr ""
 
 #: ./templates/default/admin/dependencies/plugin.html.twig:1
+#, php-format
 msgid "(v%s required)"
 msgstr ""
 
@@ -2249,6 +2328,7 @@ msgid "What Idno needs from this server"
 msgstr ""
 
 #: ./templates/default/admin/diagnostics.html.twig:30
+#, php-format
 msgid "Version %s or greater"
 msgstr ""
 
@@ -2282,6 +2362,7 @@ msgid "Your site sends email to invite people, to reset passwords and to notify 
 msgstr ""
 
 #: ./templates/default/admin/email.html.twig:28
+#, php-format
 msgid "Mail is sent through %s, from %s."
 msgstr ""
 
@@ -2294,6 +2375,7 @@ msgid "Until you enter a mail server and a From address below, invitations and p
 msgstr ""
 
 #: ./templates/default/admin/email.html.twig:39
+#, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
 msgstr ""
 
@@ -2420,6 +2502,7 @@ msgstr ""
 
 #: ./templates/default/admin/email/services.html.twig:5
 #: ./templates/default/admin/email/services.html.twig:20
+#, php-format
 msgid "The word <code>%s</code>, exactly as written"
 msgstr ""
 
@@ -2504,6 +2587,7 @@ msgid "Port and security"
 msgstr ""
 
 #: ./templates/default/admin/email/services.html.twig:43
+#, php-format
 msgid "Fill in the values for %s"
 msgstr ""
 
@@ -2512,6 +2596,7 @@ msgid "So that your mail is not treated as spam"
 msgstr ""
 
 #: ./templates/default/admin/email/services.html.twig:48
+#, php-format
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr ""
 
@@ -2596,6 +2681,7 @@ msgid "Rows that were not carried over"
 msgstr ""
 
 #: ./templates/default/admin/legacytables/body.html.twig:57
+#, php-format
 msgid "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgstr ""
 
@@ -2612,6 +2698,7 @@ msgid "Reason"
 msgstr ""
 
 #: ./templates/default/admin/legacytables/body.html.twig:75
+#, php-format
 msgid "Showing %d to %d of %d."
 msgstr ""
 
@@ -2631,20 +2718,16 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: ./templates/default/admin/plugins.html.twig:14
-#: ./templates/default/admin/plugins/plugin.html.twig:34
-msgid "Could not be loaded"
-msgstr ""
-
-#: ./templates/default/admin/plugins/plugin.html.twig:32
+#: ./templates/default/admin/plugins/plugin.html.twig:36
 msgid "Turned off"
 msgstr ""
 
-#: ./templates/default/admin/plugins/plugin.html.twig:54
+#: ./templates/default/admin/plugins/plugin.html.twig:58
 msgid "Always on"
 msgstr ""
 
 #: ./templates/default/admin/themes.html.twig:10
+#, php-format
 msgid "In use: %s"
 msgstr ""
 
@@ -2700,6 +2783,7 @@ msgid "Expired"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:21
+#, php-format
 msgid "Invited by %s"
 msgstr ""
 
@@ -2708,18 +2792,22 @@ msgid "email not sent"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:25
+#, php-format
 msgid "email sent %s"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:27
+#, php-format
 msgid "made %s"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:31
+#, php-format
 msgid "expired %s"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:33
+#, php-format
 msgid "expires %s"
 msgstr ""
 
@@ -2728,6 +2816,7 @@ msgid "Send again"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:38
+#, php-format
 msgid "Send the invitation to %s again? Its link will work for another %d days."
 msgstr ""
 
@@ -2736,10 +2825,12 @@ msgid "Withdraw"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:39
+#, php-format
 msgid "Withdraw the invitation for %s? Its link will stop working."
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:44
+#, php-format
 msgid "Invitation link for %s"
 msgstr ""
 
@@ -2769,6 +2860,7 @@ msgid "Email addresses"
 msgstr ""
 
 #: ./templates/default/admin/users/invite.html.twig:16
+#, php-format
 msgid "One or more addresses, separated by commas or new lines (%d at most). Each person gets an email with a link that works for %d days and for their address only."
 msgstr ""
 
@@ -2793,6 +2885,7 @@ msgid "Send invitations"
 msgstr ""
 
 #: ./templates/default/admin/welcome.html.twig:2
+#, php-format
 msgid "You are signed in as %s, the administrator of this site."
 msgstr ""
 
@@ -2905,10 +2998,12 @@ msgid "Delete this post? This can't be undone."
 msgstr ""
 
 #: ./templates/default/entity/edit/delete.html.twig:12
+#, php-format
 msgid "Delete the draft \"%s\"? This can't be undone."
 msgstr ""
 
 #: ./templates/default/entity/edit/delete.html.twig:12
+#, php-format
 msgid "Delete \"%s\"? This can't be undone."
 msgstr ""
 
@@ -2978,18 +3073,22 @@ msgid "Unblock"
 msgstr ""
 
 #: ./templates/default/forms/upload/limits.html.twig:11
+#, php-format
 msgid "%s or %s"
 msgstr ""
 
 #: ./templates/default/forms/upload/limits.html.twig:12
+#, php-format
 msgid "\"%s\" is %s, and this site accepts files of up to %s. Please choose a smaller file."
 msgstr ""
 
 #: ./templates/default/forms/upload/limits.html.twig:13
+#, php-format
 msgid "Together these files are %s, and this site accepts %s at once. Please choose smaller files, or fewer of them."
 msgstr ""
 
 #: ./templates/default/pages/403.html.twig:6
+#, php-format
 msgid "%s is private"
 msgstr ""
 
@@ -3026,6 +3125,7 @@ msgid "Whatever you were looking for, it's not here. It might have been moved, d
 msgstr ""
 
 #: ./templates/default/pages/404.html.twig:8
+#, php-format
 msgid "Maybe you'll find something interesting if you head back to the <a href=\"%s\">%s homepage</a>."
 msgstr ""
 
@@ -3038,10 +3138,12 @@ msgid "You may be wondering where it went, but we can't tell you. It's a secret.
 msgstr ""
 
 #: ./templates/default/pages/410.html.twig:10
+#, php-format
 msgid "Maybe you'd like to head back to the <a href=\"%s\">%s homepage</a> instead."
 msgstr ""
 
 #: ./templates/default/pages/500.html.twig:15
+#, php-format
 msgid "<a href=\"#\" onclick=\"window.history.back();\">Click here to try again</a> or <a href=\"%s\">click here to go back to the homepage</a>."
 msgstr ""
 
@@ -3087,26 +3189,31 @@ msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:8
 #: ./templates/email/account/invite.html.twig:16
+#, php-format
 msgid "You're invited to join %s"
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:10
 #: ./templates/email/account/invite.html.twig:18
+#, php-format
 msgid "%s has invited you to join %s as an administrator."
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:10
 #: ./templates/email/account/invite.html.twig:18
+#, php-format
 msgid "%s has invited you to join %s."
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:12
 #: ./templates/email/account/invite.html.twig:20
+#, php-format
 msgid "You have been invited to join %s as an administrator."
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:12
 #: ./templates/email/account/invite.html.twig:20
+#, php-format
 msgid "You have been invited to join %s."
 msgstr ""
 
@@ -3137,11 +3244,13 @@ msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:27
 #: ./templates/email/account/invite.html.twig:35
+#, php-format
 msgid "This invitation is for %s only and works until %s."
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:27
 #: ./templates/email/account/invite.html.twig:35
+#, php-format
 msgid "This invitation is for %s only."
 msgstr ""
 
@@ -3152,6 +3261,7 @@ msgstr ""
 
 #: ./templates/email-text/account/password.txt.twig:5
 #: ./templates/email/account/password.html.twig:10
+#, php-format
 msgid "Somebody, probably you, asked to reset the password of your account on %s."
 msgstr ""
 
@@ -3172,6 +3282,7 @@ msgstr ""
 
 #: ./templates/email-text/admin/emailtest.txt.twig:4
 #: ./templates/email/admin/emailtest.html.twig:9
+#, php-format
 msgid "If you can read this, %s can send email."
 msgstr ""
 
@@ -3192,11 +3303,13 @@ msgstr ""
 
 #: ./templates/email-text/admin/export.txt.twig:4
 #: ./templates/email/admin/export.html.twig:9
+#, php-format
 msgid "Everything on %s has been gathered into one archive. Sign in as an administrator to download it."
 msgstr ""
 
 #: ./templates/email-text/admin/export.txt.twig:6
 #: ./templates/email/admin/export.html.twig:11
+#, php-format
 msgid "%s entries could not be rendered and are included as data only."
 msgstr ""
 
@@ -3217,6 +3330,7 @@ msgstr ""
 
 #: ./templates/email-text/admin/export_failure.txt.twig:4
 #: ./templates/email/admin/export_failure.html.twig:9
+#, php-format
 msgid "The archive of %s could not be made."
 msgstr ""
 
@@ -3237,16 +3351,19 @@ msgstr ""
 
 #: ./templates/email-text/admin/import.txt.twig:4
 #: ./templates/email/admin/import.html.twig:9
+#, php-format
 msgid "The file you uploaded has been turned into posts on %s."
 msgstr ""
 
 #: ./templates/email-text/admin/import.txt.twig:6
 #: ./templates/email/admin/import.html.twig:11
+#, php-format
 msgid "%s posts were imported, and %s items in the file were not (pages, attachments, other types, or items that could not be imported)."
 msgstr ""
 
 #: ./templates/email-text/admin/import.txt.twig:6
 #: ./templates/email/admin/import.html.twig:11
+#, php-format
 msgid "%s posts were imported."
 msgstr ""
 
@@ -3262,6 +3379,7 @@ msgstr ""
 
 #: ./templates/email-text/admin/import_failure.txt.twig:5
 #: ./templates/email/admin/import_failure.html.twig:10
+#, php-format
 msgid "The import was stopped after repeated errors. %s posts were imported before it stopped. Check the site's log for the cause, and check your posts before you import the file again, or it may add them twice."
 msgstr ""
 
@@ -3272,6 +3390,7 @@ msgstr ""
 
 #: ./templates/email-text/admin/import_failure.txt.twig:9
 #: ./templates/email/admin/import_failure.html.twig:14
+#, php-format
 msgid "Some or all of the file you uploaded to %s could not be imported."
 msgstr ""
 
@@ -3287,6 +3406,7 @@ msgstr ""
 
 #: ./templates/email-text/admin/oops.txt.twig:4
 #: ./templates/email/admin/oops.html.twig:10
+#, php-format
 msgid "An error occurred on %s"
 msgstr ""
 
@@ -3316,18 +3436,22 @@ msgid "Referrer"
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:12
+#, php-format
 msgid "You've been invited to join %s"
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:13
+#, php-format
 msgid "%s invited you. The invitation works until %s."
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:13
+#, php-format
 msgid "%s invited you to join %s."
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:13
+#, php-format
 msgid "Create your account. The invitation works until %s."
 msgstr ""
 
@@ -3336,14 +3460,17 @@ msgid "Create your account."
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:14
+#, php-format
 msgid "You got this email because %s invited this address to join %s."
 msgstr ""
 
 #: ./templates/email/account/invite.html.twig:14
+#, php-format
 msgid "You got this email because an administrator invited this address to join %s."
 msgstr ""
 
 #: ./templates/email/account/password.html.twig:5
+#, php-format
 msgid "Reset your password for %s"
 msgstr ""
 
@@ -3352,10 +3479,12 @@ msgid "Choose a new password within three hours."
 msgstr ""
 
 #: ./templates/email/account/password.html.twig:7
+#, php-format
 msgid "You got this email because somebody asked to reset the password of the account with this address on %s."
 msgstr ""
 
 #: ./templates/email/admin/emailtest.html.twig:4
+#, php-format
 msgid "Test email from %s"
 msgstr ""
 
@@ -3364,10 +3493,12 @@ msgid "If you can read this, the email settings work."
 msgstr ""
 
 #: ./templates/email/admin/emailtest.html.twig:6
+#, php-format
 msgid "You got this email because an administrator of %s sent a test to this address."
 msgstr ""
 
 #: ./templates/email/admin/export.html.twig:4
+#, php-format
 msgid "Your export of %s is ready"
 msgstr ""
 
@@ -3377,10 +3508,12 @@ msgstr ""
 
 #: ./templates/email/admin/export.html.twig:6
 #: ./templates/email/admin/export_failure.html.twig:6
+#, php-format
 msgid "You got this email because you asked for an export of %s."
 msgstr ""
 
 #: ./templates/email/admin/export_failure.html.twig:4
+#, php-format
 msgid "Your export of %s did not finish"
 msgstr ""
 
@@ -3389,6 +3522,7 @@ msgid "The archive could not be made."
 msgstr ""
 
 #: ./templates/email/admin/import.html.twig:4
+#, php-format
 msgid "Your import into %s is complete"
 msgstr ""
 
@@ -3398,10 +3532,12 @@ msgstr ""
 
 #: ./templates/email/admin/import.html.twig:6
 #: ./templates/email/admin/import_failure.html.twig:6
+#, php-format
 msgid "You got this email because you started an import into %s."
 msgstr ""
 
 #: ./templates/email/admin/import_failure.html.twig:4
+#, php-format
 msgid "Your import into %s did not finish"
 msgstr ""
 
@@ -3410,10 +3546,12 @@ msgid "Some or all of the file could not be imported."
 msgstr ""
 
 #: ./templates/email/admin/oops.html.twig:6
+#, php-format
 msgid "Error on %s"
 msgstr ""
 
 #: ./templates/email/admin/oops.html.twig:8
+#, php-format
 msgid "You got this email because this address is set to be told about errors on %s (the oops_notify setting)."
 msgstr ""
 

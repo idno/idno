@@ -1,0 +1,23 @@
+# Strings every language keeps as they are: names and terms that are not translated. One exact English string to a line.
+Idno
+IndieWeb
+Webmention
+Webmentions
+Micropub
+IndieAuth
+ActivityPub
+Fediverse
+Mastodon
+Bluesky
+AT Protocol
+WebFinger
+WebSub
+WordPress
+RSS
+JSON
+HTML
+CSS
+Markdown
+URL
+OK
+RSVP

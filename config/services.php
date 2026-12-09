@@ -621,6 +621,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire(false)
         ->autoconfigure(false);
     $services->alias(\Idno\Templating\TemplateTranslation::class, \Idno\Legacy\LegacyTemplateTranslation::class);
+    // The languages the site can be set to: Idno/Translation/ is not scanned for services, so this one is registered by hand
+    $services->set(\Idno\Translation\SiteLanguages::class)
+        ->args(['%kernel.project_dir%'])
+        ->autowire(false)
+        ->autoconfigure(false);
     // The helpers' adapter holds nothing and touches the legacy application only when a method is called, so it can be built
     // (and the environment with it) where that application is not booted.
     $services->set(\Idno\Legacy\LegacyTemplateHelpers::class)

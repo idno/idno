@@ -77,6 +77,29 @@ final class CatalogueLoaderTest extends TestCase
         return [new CatalogueLoader($logger), $log];
     }
 
+    /** Catches: the language list showing a reviewed language as machine translated (or the reverse), because the mark was read from the wrong place or a language fell back to another's. */
+    public function testTheReviewStateIsTheHeadersAndAnEntryCannotFakeIt(): void
+    {
+        $directory = $this->copyOf('regional');
+        $write = static function (string $locale, string $text) use ($directory): void {
+            @mkdir($directory . '/' . $locale . '/LC_MESSAGES', 0777, true);
+            file_put_contents($directory . '/' . $locale . '/LC_MESSAGES/test.po', $text);
+        };
+        $write('de_DE', "msgid \"\"\nmsgstr \"\"\n\"X-Idno-Review: reviewed\\n\"\n\nmsgid \"A\"\nmsgstr \"B\"\n");
+        $write('nl_NL', "msgid \"\"\nmsgstr \"\"\n\"X-Idno-Review: machine\\n\"\n\nmsgid \"X-Idno-Review: reviewed\\n\"\nmsgstr \"B\"\n");
+        $write('es_ES', "msgid \"\"\nmsgstr \"\"\n\"Language: es_ES\\n\"\n\nmsgid \"A\"\nmsgstr \"B\"\n");
+        $write('ja_JP', "msgid \"\"\nmsgstr \"\"\n\"X-Idno-Review: approved\\n\"\n");
+
+        $loader = new CatalogueLoader();
+
+        $this->assertSame('reviewed', $loader->reviewState($directory, 'test', 'de_DE'));
+        $this->assertSame('machine', $loader->reviewState($directory, 'test', 'nl_NL'));
+        $this->assertNull($loader->reviewState($directory, 'test', 'es_ES'), 'no mark');
+        $this->assertNull($loader->reviewState($directory, 'test', 'ja_JP'), 'a mark that is neither state');
+        $this->assertNull($loader->reviewState($directory, 'test', 'ko_KR'), 'no catalogue');
+        $this->assertSame('reviewed', $loader->reviewState($directory, 'test', 'de'), 'the language finds its region\'s file, as a page does');
+    }
+
     public function testReadsAPoFile(): void
     {
         $strings = (new CatalogueLoader())->load(self::FIXTURES . '/po', 'test', 'fr_FR');

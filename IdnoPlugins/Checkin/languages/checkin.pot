@@ -1,6 +1,5 @@
 # Translation template for checkin.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: checkin\n"
@@ -14,6 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ./Checkin.php:39
+#, php-format
 msgid "Checked into %s"
 msgstr ""
 

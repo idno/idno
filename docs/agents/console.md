@@ -54,6 +54,7 @@ effect here. A legacy `ConsolePlugin` must not define options named `--env`/`-e`
   `Idno\Install\FirstAdministrator` (`--handle`, `--email`, `--name`, `--site-title`,
   `--password-file`, `--password-stdin`, or prompts). It needs the tables (it says to run `idno:upgrade`
   while the gate is closed), refuses once the site has an administrator, and removes the setup marker.
+- **`idno:translations:check [locale] [--complete]`** (`Idno\Console\TranslationsCheckCommand`) checks the shipped catalogues (the core's and the bundled plugins') with `ShippedCatalogues::problems()`, prints each problem on a line of its own and exits 1 if there is one; `--complete` also requires every string to be translated and none fuzzy. **`idno:translations:mark-reviewed <locale> [--machine]`** (`TranslationsMarkReviewedCommand`) sets `X-Idno-Review` to `reviewed` (or `machine`) in every catalogue of the locale. Both read and write files only (they run on a site that is not installed, and while the schema gate is closed). See "Translation" (docs/agents/templates.md).
 - **`idno:setup:link`** (`Idno\Console\SetupLinkCommand`): makes a new setup token (the marker is
   rewritten: an earlier link and the installer's cookie stop working) and prints `<url>/_setup/<token>`,
   the link to the "Create your account" step, which works once; refuses once the site has an administrator.
@@ -125,7 +126,7 @@ effect here. A legacy `ConsolePlugin` must not define options named `--env`/`-e`
   (`final`, `#[AsCommand]`, descriptions set in `configure()` through `CommandTranslator`), scanned by `config/services.php`
   (only these four folders: a class that does not load in any other `ConsolePlugins/` folder must not fail the container build, and
   third-party console plugins are the old-style ones below) and not tagged `idno.plugin`, so they have no on/off switch. `example <text>` echoes the text. `build-lang [core|all|plugin:Name|theme:Name]`
-  writes the `.pot` files of the project (`%kernel.project_dir%`) next to the code they come from. `export` and `ghost-export` read every
+  writes the `.pot` files of the project (`%kernel.project_dir%`) next to the code they come from (none for `ShippedCatalogues::NOT_TRANSLATED`) and merges each shipped template into the catalogues of its locales (see "Translation" in docs/agents/templates.md). `export` and `ghost-export` read every
   post of every content type and its author with the entity classes, whatever the post's access setting: with no signed-in member
   on the command line nothing is filtered, so the output holds members' content and their email addresses. `export` writes one JSON
   document to standard output (raw: a post's text is never read as console formatting) and nothing else. `ghost-export [directory] [--force]`

@@ -142,8 +142,10 @@ Idno/
                                MarkdownRequest (whether a request asks for it), FrontMatter (the YAML block) and
                                HtmlToMarkdown (the conversion). See "Markdown output" (docs/agents/templates.md)
   Translation/                 Translation without the gettext extension (modern style, NOT a scanned directory:
-                               nothing in it is a service): CatalogueLoader (`.po`/`.mo` files into an array),
-                               LocaleNegotiator (the locale of a request or console run). See "Translation"
+                               nothing in it is a service): CatalogueLoader (`.po`/`.mo` files into an array), PoFile/PoEntry (the reader
+                               and writer of a `.po`), PluralRules, LocaleNegotiator (the locale of a request or console run) and the
+                               catalogue tooling (CatalogueMerge, CatalogueCheck, PrintfFormat, ShippedCatalogues, CatalogueDomain,
+                               SiteLanguages, SiteLanguage). See "Translation"
   Upgrade/                     The schema gate and the upgrade (modern style; runs while the legacy
                                application is NOT booted): SchemaState (what the database is: a
                                SchemaStatus), SchemaGate (whether the legacy application may boot),
@@ -175,6 +177,9 @@ var/                           The compiled container (var/cache/); must be writ
                                deny-all .htaccess; none of them may be served (see Code Style)
 data/                          Where an SQLite site's database file lives (data/idno.sqlite): only its
                                deny-all .htaccess and readme.txt are tracked; never served (see Code Style)
+languages/                     The core's translation template (`source/idno.pot`) and catalogues (`<locale>/LC_MESSAGES/idno.po`); `checks/` holds the
+                               allow-lists of the catalogue checks (`same-as-english.txt`, `same-as-english.<locale>.txt`: one string for each line).
+                               A bundled plugin keeps its own `languages/` the same way. Denied over HTTP by its `.htaccess` (see "Translation" in docs/agents/templates.md)
 templates/                     Templates (Twig for web pages and mail, `.tpl.php` for the other types), one directory per template type: `default` is Idno 2026, the built-in
                                look (also the fallback of every type); `classic` the entity templates of the look it replaced, which
                                feeds, JSON, Markdown, ActivityPub, KML and mail still draw, with a copy of each `default` file they reach (never selectable); `rss`, `json`, ...

@@ -6,6 +6,11 @@ namespace ConsolePlugins\BuildLanguage\Console;
 
 use Idno\Console\CommandTranslator;
 use Idno\Core\PotGenerator;
+use Idno\Translation\CatalogueDomain;
+use Idno\Translation\CatalogueMerge;
+use Idno\Translation\PoFile;
+use Idno\Translation\ShippedCatalogues;
+use Idno\Translation\SiteLanguages;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -15,7 +20,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * `build-lang [core|all|plugin:Name|theme:Name]`: extracts the translatable strings of the code and templates into `.pot` files, in the
- * `languages/` folder of what they belong to.
+ * `languages/` folder of what they belong to, and brings the locale catalogues of the core and of the bundled plugins in step with their
+ * template: a new string arrives empty, one the code no longer has goes, what translators wrote stays, and a language of `SiteLanguages::LOCALES`
+ * that has no catalogue gets one. A bundled plugin that is not translated (`ShippedCatalogues::NOT_TRANSLATED`) gets no template.
  */
 #[AsCommand(name: 'build-lang')]
 final class BuildLanguageCommand extends Command
@@ -88,11 +95,11 @@ final class BuildLanguageCommand extends Command
         }
 
         $potFile = $outputDir . '/idno.pot';
-        $content = $generator->generatePot('idno');
-        file_put_contents($potFile, $content);
+        $this->writeIfChanged($potFile, $generator->generatePot('idno', is_file($potFile) ? (string) file_get_contents($potFile) : null));
 
         $count = count($generator->getStrings());
         $output->writeln("Core: extracted {$count} strings -> languages/source/idno.pot");
+        $this->mergeCatalogues($basePath, 'idno', $output);
     }
 
     private function buildPlugin(
@@ -111,6 +118,12 @@ final class BuildLanguageCommand extends Command
             }
         }
 
+        if (str_starts_with($pluginDir, $basePath . '/IdnoPlugins/') && in_array($name, ShippedCatalogues::NOT_TRANSLATED, true)) {
+            $output->writeln("{$name}: not translated, skipped");
+
+            return;
+        }
+
         $domain = strtolower($name);
         $generator = new PotGenerator();
         $generator->extractFromDirectory($pluginDir, $pluginDir);
@@ -121,14 +134,14 @@ final class BuildLanguageCommand extends Command
         }
 
         $potFile = $outputDir . '/' . $domain . '.pot';
-        $content = $generator->generatePot($domain);
-        file_put_contents($potFile, $content);
+        $this->writeIfChanged($potFile, $generator->generatePot($domain, is_file($potFile) ? (string) file_get_contents($potFile) : null));
 
         $count = count($generator->getStrings());
         $relative = str_starts_with($pluginDir, $basePath)
             ? substr($pluginDir, strlen($basePath) + 1)
             : $pluginDir;
         $output->writeln("{$name}: extracted {$count} strings -> {$relative}/languages/{$domain}.pot");
+        $this->mergeCatalogues($basePath, $domain, $output);
     }
 
     private function buildTheme(
@@ -153,8 +166,7 @@ final class BuildLanguageCommand extends Command
         }
 
         $potFile = $outputDir . '/' . $domain . '.pot';
-        $content = $generator->generatePot($domain);
-        file_put_contents($potFile, $content);
+        $this->writeIfChanged($potFile, $generator->generatePot($domain, is_file($potFile) ? (string) file_get_contents($potFile) : null));
 
         $count = count($generator->getStrings());
         $output->writeln("{$name}: extracted {$count} strings -> Themes/{$name}/languages/{$domain}.pot");
@@ -203,5 +215,49 @@ final class BuildLanguageCommand extends Command
 
         $output->writeln('');
         $output->writeln('Done.');
+    }
+
+    /**
+     * Merges a shipped domain's template into each of its locale catalogues, and creates the catalogue of every language of
+     * `SiteLanguages::LOCALES` that has none. A domain that is not shipped (a console plugin, a theme) has no catalogues.
+     */
+    private function mergeCatalogues(string $basePath, string $domainName, OutputInterface $output): void
+    {
+        $domain = null;
+        foreach (ShippedCatalogues::domains($basePath) as $shipped) {
+            if ($shipped->domain === $domainName && str_starts_with($shipped->template, rtrim($basePath, '/') . '/')) {
+                $domain = $shipped;
+            }
+        }
+        if (!$domain instanceof CatalogueDomain || !is_file($domain->template)) {
+            return;
+        }
+        $template = PoFile::parse((string) file_get_contents($domain->template));
+        $locales = array_values(array_unique(array_merge($domain->locales(), array_keys(SiteLanguages::LOCALES))));
+        sort($locales, SORT_STRING);
+        $merge = new CatalogueMerge();
+        $written = 0;
+        foreach ($locales as $locale) {
+            $file = $domain->catalogue($locale);
+            $existing = is_file($file) ? PoFile::parse((string) file_get_contents($file)) : null;
+            if (!is_dir(dirname($file))) {
+                mkdir(dirname($file), 0755, true);
+            }
+            $written += $this->writeIfChanged($file, $merge->merge($template, $existing, $locale)->render()) ? 1 : 0;
+        }
+        if ($written > 0) {
+            $output->writeln("  {$domainName}: updated {$written} catalogue" . ($written === 1 ? '' : 's'));
+        }
+    }
+
+    /** Writes the file unless it already holds exactly this; whether it was written. */
+    private function writeIfChanged(string $file, string $content): bool
+    {
+        if (is_file($file) && file_get_contents($file) === $content) {
+            return false;
+        }
+        file_put_contents($file, $content);
+
+        return true;
     }
 }
