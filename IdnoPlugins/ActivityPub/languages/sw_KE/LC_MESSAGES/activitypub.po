@@ -126,5 +126,5 @@ msgstr "Hakuna kinachopostiwa hapa kinachotumwa kwa seva nyingine, wanachama haw
 
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"
-msgstr "Jumla ya Watumiaji"
+msgstr "Jumla ya watumiaji"
 

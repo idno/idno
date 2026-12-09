@@ -216,7 +216,7 @@ msgstr "Nenosiri lako lilibadilishwa, kwa hiyo umetolewa nje hapa. Tafadhali ing
 #: ./Idno/Core/Themes.php:115
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
-msgstr "Mandhari %s imestaafishwa. Tovuti yako sasa inatumia Idno 2026."
+msgstr "Mandhari %s haitumiki tena. Tovuti yako sasa inatumia Idno 2026."
 
 #: ./Idno/Core/Themes.php:167
 msgid "Idno 2026 (built in)"
@@ -309,7 +309,7 @@ msgstr "Toleo lako la PHP haliauni CURLFile."
 
 #: ./Idno/Entities/GenericDataItem.php:46
 msgid "GenericDataItem classes must have a datatype label set."
-msgstr "Madarasa ya GenericDataItem lazima yawe na lebo ya aina ya data."
+msgstr "Klasi za GenericDataItem lazima ziwe na lebo ya aina ya data."
 
 #: ./Idno/Entities/Mutate.php:21
 #, php-format
@@ -511,7 +511,7 @@ msgstr "Nenosiri lako limebadilishwa. Ingia kwa nenosiri lako jipya."
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:146
 msgid "You're already signed in. Sign out first to reset a password."
-msgstr "Tayari umeingia. Toka kwanza ili kuweka upya nenosiri."
+msgstr "Tayari umeingia. Ondoka kwanza ili kuweka upya nenosiri."
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:156
 msgid "The password reset code wasn't valid. They expire after three hours, so you might need to try again."
@@ -543,7 +543,7 @@ msgstr "Jina lako la mtumiaji ni refu mno."
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:149
 msgid "Usernames can only have letters, numbers and underscores."
-msgstr "Majina ya watumiaji yanaweza kuwa na herufi, namba na mistari ya chini (_) tu."
+msgstr "Majina ya watumiaji yanaweza kuwa na herufi, namba na vistari vya chini (_) tu."
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:152
 msgid "Unfortunately, someone is already using that username. Please choose another."
@@ -576,7 +576,7 @@ msgstr "Hatukuweza kukusajili."
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:189
 #, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
-msgstr "Tayari umeingia kama %s. Ili kuunda akaunti nyingine, toka kwanza."
+msgstr "Tayari umeingia kama %s. Ili kufungua akaunti nyingine, ondoka kwanza."
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:254
 msgid "Create a new account"
@@ -633,7 +633,7 @@ msgstr "Inaonekana tovuti yako haipakiwi kupitia HTTPS. Tunapendekeza sana utumi
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:62
 #, php-format
 msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
-msgstr "Unatumia PHP toleo %s, ambalo haliwezi kuendesha Idno. Huenda ukahitaji kumwomba msimamizi wa seva yako akusasishie PHP."
+msgstr "Unatumia toleo %s la PHP, ambalo haliwezi kuendesha Idno. Huenda ukahitaji kumwomba msimamizi wa seva yako akusasishie PHP."
 
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:75
 #, php-format
@@ -643,7 +643,7 @@ msgstr "Viendelezi vya PHP vinavyokosekana: %s."
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:82
 #, php-format
 msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
-msgstr "Rekodi %d za usanidi zimepatikana kwenye database; inapaswa kuwa moja tu. Karibu hakika hili si jambo la kuhofia."
+msgstr "Rekodi %d za usanidi zimepatikana kwenye database; inapaswa kuwa moja tu. Kwa kawaida hili si jambo la kuwa na wasiwasi."
 
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:130
 msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
@@ -957,7 +957,7 @@ msgstr "Hatukuweza kufungua faili ulilopakia. Tafadhali jaribu tena."
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:218
 #, php-format
 msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
-msgstr "Faili hilo ni kubwa kuliko MB %d, ambacho ndicho kiwango cha juu ambacho kuleta data kunasoma. Hamisha kipindi kifupi zaidi, kisha ulete mafaili moja baada ya jingine."
+msgstr "Faili hilo ni kubwa kuliko MB %d, kiwango cha juu kinachoweza kusomwa wakati wa kuleta data. Hamisha kipindi kifupi zaidi, kisha ulete mafaili moja baada ya jingine."
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:231
 msgid "We couldn't keep the file you uploaded. Please try again."
@@ -969,7 +969,7 @@ msgstr "Hatukuweza kuanza kuleta data yako. Tafadhali jaribu tena."
 
 #: ./Idno/Http/Controller/Portability/PortabilityPages.php:246
 msgid "Your import has started. We'll email you when it's done."
-msgstr "Kuleta data yako kumeanza. Tutakutumia barua pepe kikikamilika."
+msgstr "Tumeanza kuleta data yako. Tutakutumia barua pepe tukimaliza."
 
 #: ./Idno/Http/Controller/Profile/ProfilePages.php:75
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
@@ -997,7 +997,7 @@ msgstr "Lo! Jina hilo la mtumiaji au nenosiri si sahihi. Tafadhali jaribu tena."
 
 #: ./Idno/Http/Controller/Session/SessionPages.php:150
 msgid "You've signed out. See you soon!"
-msgstr "Umetoka. Tutaonana hivi karibuni!"
+msgstr "Umeondoka. Tutaonana hivi karibuni!"
 
 #: ./Idno/Http/Webmention/WebmentionEndpoint.php:53
 msgid "Webmention endpoint"
@@ -1320,7 +1320,7 @@ msgstr "Hifadhi na usanidi tovuti"
 #: ./templates/email-text/account/invite.txt.twig:21
 #: ./templates/email/account/invite.html.twig:29
 msgid "Create your account"
-msgstr "Unda akaunti yako"
+msgstr "Fungua akaunti yako"
 
 #: ./Idno/Install/InstallPage.php:174
 msgid "This is the administrator account: the one that runs the site."
@@ -1379,7 +1379,7 @@ msgstr "Onyesha manenosiri"
 #: ./Idno/Install/InstallPage.php:182
 #: ./templates/default/account/register.html.twig:64
 msgid "Create account"
-msgstr "Unda akaunti"
+msgstr "Fungua akaunti"
 
 #: ./Idno/Install/InstallPage.php:207
 #: ./Idno/Install/InstallPage.php:208
@@ -1967,7 +1967,7 @@ msgstr "Idno hujaribu kutuma barua pepe kwa kutumia mipangilio ya kawaida ya bar
 #: ./templates/classic/admin/email.tpl.php:12
 #: ./templates/default/admin/email.html.twig:23
 msgid "After changing the mail settings, restart the queue worker: the mails it sends (the export and import results) use the settings it read when it started."
-msgstr "Baada ya kubadilisha mipangilio ya barua pepe, anzisha upya worker ya foleni: barua pepe inazotuma (matokeo ya kuhamisha na kuleta data) zinatumia mipangilio iliyosoma ilipoanza."
+msgstr "Baada ya kubadilisha mipangilio ya barua pepe, anzisha upya worker ya foleni: barua pepe inazotuma (matokeo ya kuhamisha na kuleta data) zinatumia mipangilio iliyoisoma ilipoanza."
 
 #: ./templates/classic/admin/email.tpl.php:23
 msgid "Fill in the site email address if you would like your site to send email."
@@ -2606,7 +2606,7 @@ msgstr "Hariri"
 #: ./templates/classic/content/edit.tpl.php:9
 #: ./templates/default/content/edit.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
-msgstr "Una uhakika unataka kufuta ukurasa huu kabisa?"
+msgstr "Una uhakika unataka kufuta posti hii kabisa?"
 
 #: ./templates/classic/content/end.tpl.php:26
 msgid "published this"
@@ -2918,7 +2918,7 @@ msgstr "Tuma barua pepe ya kuweka upya nenosiri"
 #: ./templates/default/account/password.html.twig:23
 #: ./templates/default/account/password/sent.html.twig:8
 msgid "Back to sign in"
-msgstr "Rudi kwenye kuingia"
+msgstr "Rudi kwenye ukurasa wa kuingia"
 
 #: ./templates/default/account/password/nomail.html.twig:4
 msgid "This site isn't set up to send email yet, so a reset email may not reach you. If it doesn't arrive, ask an administrator of the site for help."
@@ -2988,7 +2988,7 @@ msgstr "Chagua jina la mtumiaji"
 
 #: ./templates/default/account/register.html.twig:46
 msgid "Your handle identifies you on the site and is part of your profile's address. Letters, numbers and underscores: for example, janedoe."
-msgstr "Jina lako la mtumiaji linakutambulisha kwenye tovuti na ni sehemu ya anwani ya wasifu wako. Herufi, namba na mistari ya chini (_): kwa mfano, janedoe."
+msgstr "Jina lako la mtumiaji linakutambulisha kwenye tovuti na ni sehemu ya anwani ya wasifu wako. Herufi, namba na vistari vya chini (_): kwa mfano, janedoe."
 
 #: ./templates/default/account/register.html.twig:50
 msgid "Create a password"
@@ -3270,7 +3270,7 @@ msgstr "Nenosiri limehifadhiwa na halionyeshwi hapa. Acha hapa patupu ili ulibak
 
 #: ./templates/default/admin/email.html.twig:82
 msgid "The password or API key for SMTP. It is stored on your site and never shown again."
-msgstr "Nenosiri au ufunguo wa API wa SMTP. Inahifadhiwa kwenye tovuti yako na haionyeshwi tena kamwe."
+msgstr "Nenosiri au ufunguo wa API wa SMTP. Linahifadhiwa kwenye tovuti yako na halionyeshwi tena kamwe."
 
 #: ./templates/default/admin/email.html.twig:88
 msgid "Remove the saved password"
@@ -3824,7 +3824,7 @@ msgstr "Futa posti hii? Hili haliwezi kutenduliwa."
 #: ./templates/default/entity/edit/delete.html.twig:12
 #, php-format
 msgid "Delete the draft \"%s\"? This can't be undone."
-msgstr "Futa rasimu: \"%s\"? Hili haliwezi kutenduliwa."
+msgstr "Futa rasimu \"%s\"? Hili haliwezi kutenduliwa."
 
 #: ./templates/default/entity/edit/delete.html.twig:12
 #, php-format
@@ -3878,7 +3878,7 @@ msgstr "Rekodi zilizobaki hazilingani: jaribu tena."
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:35
 msgid "A plugin's listener may have refused to delete them: disable that plugin and press Continue deleting, or delete the records by hand."
-msgstr "Huenda listener wa plugin amekataa kuzifuta: zima plugin hiyo kisha ubofye Endelea kufuta, au ufute rekodi hizo mwenyewe."
+msgstr "Huenda listener ya plugin imekataa kuzifuta: zima plugin hiyo kisha ubofye Endelea kufuta, au ufute rekodi hizo mwenyewe."
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:40
 msgid "Continue deleting"
@@ -3961,7 +3961,7 @@ msgstr "Kipande cha msimbo"
 
 #: ./templates/default/forms/input/richtext.html.twig:47
 msgid "Horizontal rule"
-msgstr "Mstari wa kulala"
+msgstr "Mstari mlalo"
 
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
@@ -4053,7 +4053,7 @@ msgstr "Bofya hapa ili kuona maelezo ya kiufundi."
 #: ./templates/default/pages/webmention.html.twig:2
 #, php-format
 msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
-msgstr "Hii ni <a href=\"%s\">anwani ya kupokea Webmention</a>. Jambo!"
+msgstr "Hii ni <a href=\"%s\">anwani ya kupokea Webmention</a>. Habari!"
 
 #: ./templates/default/shell/compose.html.twig:9
 #: ./templates/default/shell/nav.html.twig:74
@@ -4085,7 +4085,7 @@ msgstr "Tafuta"
 
 #: ./templates/default/shell/nav.html.twig:58
 msgid "Log out"
-msgstr "Toka"
+msgstr "Ondoka"
 
 #: ./templates/default/shell/nav.html.twig:67
 msgid "Log in"
@@ -4139,7 +4139,7 @@ msgstr "Kama msimamizi, utaweza kubadilisha mipangilio ya tovuti, kusimamia wana
 #: ./templates/email-text/account/invite.txt.twig:20
 #: ./templates/email/account/invite.html.twig:28
 msgid "To accept, create your account:"
-msgstr "Kukubali, unda akaunti yako:"
+msgstr "Ili kukubali, fungua akaunti yako:"
 
 #: ./templates/email-text/account/invite.txt.twig:23
 #: ./templates/email/account/invite.html.twig:31
@@ -4373,11 +4373,11 @@ msgstr "%s amekualika kujiunga na %s."
 #: ./templates/email/account/invite.html.twig:13
 #, php-format
 msgid "Create your account. The invitation works until %s."
-msgstr "Unda akaunti yako. Mwaliko unatumika hadi %s."
+msgstr "Fungua akaunti yako. Mwaliko unatumika hadi %s."
 
 #: ./templates/email/account/invite.html.twig:13
 msgid "Create your account."
-msgstr "Unda akaunti yako."
+msgstr "Fungua akaunti yako."
 
 #: ./templates/email/account/invite.html.twig:14
 #, php-format
