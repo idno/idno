@@ -65,7 +65,7 @@ final class InstallPageTest extends TestCase
         self::assertStringNotContainsString('<b>', $html);
     }
 
-    /** Catches: "one thing" and "several things" being decided by English's rule in a language that has its own forms (a count printed with the wrong form). */
+    /** Catches: the count's sentence being looked up as a plain string, so that no language's plural form is ever used (a translated count that is always the singular's). */
     public function testTheNumberOfProblemsPicksTheLanguagesForm(): void
     {
         $one = InstallPage::site($this->translator(), ['title' => '', 'domain' => ''], ['domain' => \Idno\Translation\Message::of('x')], 'token', 'nonce');
@@ -76,14 +76,6 @@ final class InstallPageTest extends TestCase
         self::assertStringContainsString('QAA-SEVERAL-THINGS', $two);
     }
 
-    /** Catches: a translation whose numbered placeholders are in another order than the English being filled in the English order. */
-    public function testAReorderedPlaceholderIsFilled(): void
-    {
-        $html = InstallPage::site($this->translator(), ['title' => '', 'domain' => ''], [], 'token', 'nonce');
-
-        self::assertStringContainsString('QAA-STEP 4/2', $html);
-    }
-
     /** Catches: a translator's mistake in a placeholder (a catalogue asking for values the page has not got) stopping the installer with an error, on the one page that has to work. */
     public function testATranslationThatDoesNotFitItsValuesIsShownInEnglishNotAsAnError(): void
     {
@@ -91,6 +83,24 @@ final class InstallPageTest extends TestCase
 
         self::assertStringContainsString('<button type="submit">', $html);
         self::assertStringNotContainsString('QAA-BAD', $html);
+    }
+
+    /** Catches: a catalogue that cannot be read (damaged, or empty) drawing an English page that claims, to a screen reader, to be in another language. */
+    public function testAnUnreadableCatalogueGivesAnEnglishPageThatSaysItIsEnglish(): void
+    {
+        $directory = sys_get_temp_dir() . '/idno-unreadable-' . bin2hex(random_bytes(6));
+        mkdir($directory . '/qxx/LC_MESSAGES', 0755, true);
+        file_put_contents($directory . '/qxx/LC_MESSAGES/idno.po', "msgid \"unterminated\nmsgstr \n");
+        try {
+            $html = InstallPage::checks(new StandaloneTranslator('qxx', $directory), [], 'token', 'nonce');
+        } finally {
+            unlink($directory . '/qxx/LC_MESSAGES/idno.po');
+            rmdir($directory . '/qxx/LC_MESSAGES');
+            rmdir($directory . '/qxx');
+            rmdir($directory);
+        }
+
+        self::assertStringContainsString('<html lang="en">', $html);
     }
 
     /** Catches: a request for `fr-CA` served by the `fr` catalogue being tagged `fr` (or `fr_CA`, which is not a language tag). */

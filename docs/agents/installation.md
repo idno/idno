@@ -158,8 +158,9 @@ application is not booted, so the site's `Language` service does not exist: each
 It reads the core catalogue (`languages/<locale>/LC_MESSAGES/idno.po`, under `InstallPaths::root()` for the web installer and the kernel's project
 directory for the setup step) from the file alone: no database, no site settings, no plugin and no logger. The request's value is untrusted and only
 chooses among the catalogues the project ships: it is used only when it is a locale identifier (`LocaleNegotiator`: the pattern, 35 characters, a
-header of over 1000 bytes ignored), `CatalogueLoader` checks the locale again before it builds a path, and the page's `lang` is the locale a catalogue
-serves (`StandaloneTranslator::locale()`, English when none does), never the header. The installer logs nothing of it. A translation that does not fit
+header of over 1000 bytes ignored), `CatalogueLoader` checks the locale again before it builds a path, and the page's `lang` is the locale the request
+asked for once it is known to be a locale and a catalogue of its language with something in it is there (`StandaloneTranslator::locale()`; English when none is,
+including a catalogue that cannot be read), and nothing else of the header is printed. The installer logs nothing of it. A translation that does not fit
 its values is the English text, and a translation is text: every sentence of a page is escaped (`InstallPage::text()` for the content of an element,
 `e()` for an attribute and for every value), never printed raw. `HomePages` draws the "being set up" page with the site's own translation.
 The language is not carried into the site: the installer writes no `language` setting, so a new site follows the browser until its administrator

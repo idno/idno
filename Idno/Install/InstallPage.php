@@ -335,8 +335,8 @@ JS;
     }
 
     /**
-     * The `lang` of a page: the locale whose catalogue the translation read (`en` for any English one), as a language tag. It is never
-     * what the request asked for, only a locale a catalogue of this server serves.
+     * The `lang` of a page: the locale of the translation (`en` for any English one), as a language tag. That is the locale the request asked
+     * for once it is known to be a locale and a catalogue of its language, with something in it, is there; English when none is.
      */
     private static function language(TemplateTranslation $t): string
     {

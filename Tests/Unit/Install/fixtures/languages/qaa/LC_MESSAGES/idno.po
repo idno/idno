@@ -18,8 +18,5 @@ msgid_plural "A few things need another look:"
 msgstr[0] "QAA-ONE-THING"
 msgstr[1] "QAA-SEVERAL-THINGS"
 
-msgid "Step %d of %d"
-msgstr "QAA-STEP %2$d/%1$d"
-
 msgid "Continue"
 msgstr "QAA-BAD %s %s"

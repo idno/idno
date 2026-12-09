@@ -25,11 +25,10 @@ final class StandaloneTranslator implements TemplateTranslation
     /** @var array<string, list<string>>|null */
     private ?array $plurals = null;
 
-    private readonly bool $served;
+    private ?bool $served = null;
 
     public function __construct(private readonly string $locale, private readonly string $languagesDirectory)
     {
-        $this->served = (new CatalogueLoader())->has($this->languagesDirectory, self::DOMAIN, $this->locale);
     }
 
     /**
@@ -55,7 +54,7 @@ final class StandaloneTranslator implements TemplateTranslation
 
     public function translate(string $text, array $subs = []): string
     {
-        $translated = $this->served ? ($this->strings()[$text] ?? $text) : $text;
+        $translated = $this->served() ? ($this->strings()[$text] ?? $text) : $text;
         if ($translated === $text) {
             return vsprintf($text, $subs);
         }
@@ -82,11 +81,21 @@ final class StandaloneTranslator implements TemplateTranslation
     }
 
     /**
-     * The locale whose core catalogue serves the page (the one asked for, even when a sibling region's file provides it), `en_US` when none does.
+     * The locale whose core catalogue serves the page (the one asked for, even when a sibling region's file provides it), `en_US` when none does or when the catalogue holds nothing.
      */
     public function locale(): string
     {
-        return $this->served ? $this->locale : 'en_US';
+        return $this->served() ? $this->locale : 'en_US';
+    }
+
+    /**
+     * Whether a catalogue serves the locale: a file is there and it holds at least one translation (a file that cannot be read, or that has
+     * nothing in it, leaves the page in English, and the page says so).
+     */
+    private function served(): bool
+    {
+        return $this->served ??= (new CatalogueLoader())->has($this->languagesDirectory, self::DOMAIN, $this->locale)
+            && ($this->strings() !== [] || $this->plurals() !== []);
     }
 
     /**
