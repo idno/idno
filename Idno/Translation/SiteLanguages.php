@@ -13,6 +13,7 @@ final class SiteLanguages
     public const LOCALES = [
         'sw_KE' => 'Kiswahili',
         'es_ES' => 'Español',
+        'fr_FR' => 'Français',
     ];
 
     public function __construct(private readonly string $projectDir)

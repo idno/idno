@@ -1,2 +1,30 @@
 # Words French writes as English does. One exact English string to a line.
 Description
+%d minute
+%d minutes
+Public
+Image
+via %s
+Latitude
+Longitude
+Photo
+Photos
+Audio
+Pages
+Actions
+Webhooks
+Client ID
+Redirect URI
+port %d
+Admin
+Configuration
+Bookmarklet
+pdo_sqlite (or pdo_mysql)
+Administration
+Plugins
+Extensions
+Invitations
+TLS (port 465)
+Port
+Table
+Collection

@@ -1,0 +1,71 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: styles\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:48
+msgid "Site Styles"
+msgstr "Styles du site"
+
+#: ./templates/classic/styles/admin.tpl.php:5
+#: ./templates/classic/styles/admin/menu.tpl.php:1
+#: ./templates/default/styles/admin.html.twig:1
+#: ./templates/default/styles/admin/menu.html.twig:4
+msgid "Custom CSS"
+msgstr "CSS personnalisé"
+
+#: ./templates/classic/styles/admin.tpl.php:9
+#: ./templates/default/styles/admin.html.twig:3
+msgid "The site styles CSS editor lets you easily modify the visual style of your Idno site by overriding the default CSS. With Custom CSS, you have more control over the fonts, colors, and visual impact of your site."
+msgstr "L’éditeur CSS des styles du site vous permet de modifier facilement l’apparence de votre site Idno en remplaçant le CSS par défaut. Avec du CSS personnalisé, vous contrôlez davantage les polices, les couleurs et l’impact visuel de votre site."
+
+#: ./templates/classic/styles/admin.tpl.php:17
+#: ./templates/default/styles/admin.html.twig:8
+msgid "Stylesheet editor"
+msgstr "Éditeur de feuille de style"
+
+#: ./templates/classic/styles/admin.tpl.php:22
+#: ./templates/default/styles/admin.html.twig:10
+msgid "Add your changes to Idno's core CSS below."
+msgstr "Ajoutez vos modifications au CSS de base d’Idno ci-dessous."
+
+#: ./templates/classic/styles/admin.tpl.php:24
+#: ./templates/default/styles/admin.html.twig:17
+msgid "Do you have an existing stylesheet that you'd like to use? Import a CSS file from your computer."
+msgstr "Vous avez déjà une feuille de style que vous aimeriez utiliser ? Téléversez un fichier CSS depuis votre ordinateur."
+
+#: ./templates/classic/styles/admin.tpl.php:26
+#: ./templates/default/styles/admin.html.twig:14
+#: ./templates/default/styles/admin.html.twig:44
+msgid "Upload a stylesheet"
+msgstr "Téléverser une feuille de style"
+
+#: ./templates/classic/styles/admin.tpl.php:36
+#: ./templates/default/styles/admin.html.twig:25
+msgid "You can also"
+msgstr "Vous pouvez aussi"
+
+#: ./templates/classic/styles/admin.tpl.php:36
+#: ./templates/default/styles/admin.html.twig:26
+msgid "download your stylesheet"
+msgstr "télécharger votre feuille de style"
+
+#: ./templates/classic/styles/admin.tpl.php:36
+#: ./templates/default/styles/admin.html.twig:27
+msgid "to work on it locally."
+msgstr "pour travailler dessus en local."
+
+#: ./templates/classic/styles/admin.tpl.php:43
+#: ./templates/default/styles/admin.html.twig:32
+msgid "Save stylesheet"
+msgstr "Enregistrer la feuille de style"
+

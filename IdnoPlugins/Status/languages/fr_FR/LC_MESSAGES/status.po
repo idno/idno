@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: status\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+#: ./Status.php:13
+msgid "Status update"
+msgstr "Statut"
+
+#: ./ContentType.php:9
+msgid "Status updates"
+msgstr "Statuts"
+
+#: ./ContentType.php:21
+msgid "What are you up to?"
+msgstr "Quoi de neuf ?"
+
+#: ./ContentType.php:24
+msgid "Edit status update"
+msgstr "Modifier le statut"
+
+#: ./ContentType.php:40
+msgid "Short update"
+msgstr "Message court"
+
+#: ./Status.php:135
+msgid "You can't save an empty status update."
+msgstr "Vous ne pouvez pas enregistrer un statut vide."
+
+#: ./templates/classic/entity/Status/edit.tpl.php:30
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "New Status Update"
+msgstr "Nouveau statut"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "Edit Status Update"
+msgstr "Modifier le statut"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:48
+#: ./templates/default/entity/Status/edit.html.twig:16
+msgid "Share a quick note or comment. You can use links and #hashtags."
+msgstr "Partagez une note ou un commentaire rapide. Vous pouvez utiliser des liens et des #hashtags."
+
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:91
+#: ./templates/classic/entity/Status/edit.tpl.php:156
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr "Ajoutez l’URL à laquelle vous répondez"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:95
+#: ./templates/classic/entity/Status/edit.tpl.php:159
+msgid "Remove URL"
+msgstr "Retirer l’URL"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:80
+#: ./templates/default/entity/Status/edit.html.twig:42
+msgid "Reply to a site"
+msgstr "Répondre à un site"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:112
+#: ./templates/default/entity/Status/edit.html.twig:67
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:113
+#: ./templates/default/entity/Status/edit.html.twig:61
+msgid "Publish"
+msgstr "Publier"
+
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "Draft"
+msgstr "Brouillon"
+
+#: ./templates/default/entity/Status/edit.html.twig:64
+msgid "Save as Draft"
+msgstr "Enregistrer comme brouillon"
+

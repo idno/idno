@@ -32,7 +32,7 @@ msgstr "Modifier l’évènement"
 
 #: ./ContentType.php:25
 msgid "Date & location"
-msgstr ""
+msgstr "Date et lieu"
 
 #: ./Event.php:11
 msgid "Untitled"
@@ -52,7 +52,7 @@ msgstr "Vous ne pouvez pas sauvegarder un RSVP sans statut."
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
-msgstr ""
+msgstr "RSVP"
 
 #: ./RSVPContentType.php:19
 msgid "Write an RSVP"
@@ -208,13 +208,13 @@ msgstr "Dites quelque chose ici…"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
-msgstr ""
+msgstr "Brouillon"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
-msgstr ""
+msgstr "Publier"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
-msgstr ""
+msgstr "Enregistrer comme brouillon"
 
