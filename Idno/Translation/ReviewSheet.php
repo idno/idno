@@ -9,7 +9,7 @@ namespace Idno\Translation;
  * sheet. One row for each string (each form of a counted one), the English beside the translation as it stands, a note on where the string
  * appears and what its placeholders stand for, and an empty column for the correction.
  *
- * A row is named by `Row`, the first ten characters of `sha1(domain, msgid, msgid_plural, form)`, so the same English in two places is two rows
+ * A row is named by `Row`, `r` and the first ten characters of `sha1(domain, msgid, msgid_plural, form)`, so the same English in two places is two rows
  * and a row survives being sorted, deleted or moved. The import is for a returned sheet, which is untrusted: it takes a correction only for a
  * string the catalogue already has (matched by `Row`, with the English still the same), never adds or changes a source string, runs every
  * correction through `CatalogueCheck::checkEntry()` and reports every row it does not take; the rest are taken. It never changes the review mark.
@@ -78,6 +78,9 @@ final class ReviewSheet
 
     /** The longest correction the import takes for one string, in characters. */
     private const MAX_CORRECTION = 20000;
+
+    /** In front of every row's number so that no program reads it as a number (`0137664855`, `19179950e1`). */
+    private const ID_PREFIX = 'r';
 
     private const ID_LENGTH = 10;
 
@@ -312,15 +315,13 @@ final class ReviewSheet
 
     private static function id(CatalogueDomain $domain, PoEntry $entry, ?int $form): string
     {
-        return substr(sha1($domain->domain . "\0" . $entry->msgid . "\0" . ($entry->msgidPlural ?? '') . "\0" . ($form === null ? '' : (string) $form)), 0, self::ID_LENGTH);
+        return self::ID_PREFIX . substr(sha1($domain->domain . "\0" . $entry->msgid . "\0" . ($entry->msgidPlural ?? '') . "\0" . ($form === null ? '' : (string) $form)), 0, self::ID_LENGTH);
     }
 
-    /** What a program may have done to a `Row` cell: an apostrophe in front, capitals, the leading zeros a number loses. */
+    /** What a program may have done to a `Row` cell: an apostrophe in front, capitals, spaces. */
     private static function cleanId(string $cell): string
     {
-        $id = strtolower(trim(self::stripApostrophe(SheetCsv::unprotect(trim($cell)))));
-
-        return preg_match('/^[0-9a-f]{1,' . self::ID_LENGTH . '}$/', $id) === 1 ? str_pad($id, self::ID_LENGTH, '0', STR_PAD_LEFT) : $id;
+        return strtolower(trim(self::stripApostrophe(SheetCsv::unprotect(trim($cell)))));
     }
 
     private static function stripApostrophe(string $text): string

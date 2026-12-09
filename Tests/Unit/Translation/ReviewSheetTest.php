@@ -33,8 +33,7 @@ final class ReviewSheetTest extends TestCase
             . "#: ./Idno/Stars.php:9\n#, php-format\nmsgid \"%d star\"\nmsgid_plural \"%d stars\"\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n\n"
             . "#: ./Idno/Mentions.php:9\n#, php-format\nmsgid \"@%s mentioned you\"\nmsgstr \"\"\n\n"
             . "#: ./Idno/Mentions.php:12\n#, php-format\nmsgid \"=%s\"\nmsgstr \"\"\n\n"
-            . "#: ./Idno/Mentions.php:14\nmsgid \"Yes\"\nmsgstr \"\"\n\n"
-        . "#: ./Idno/Items.php:1\nmsgid \"Item 1423\"\nmsgstr \"\"\n");
+        . "#: ./Idno/Mentions.php:14\nmsgid \"Yes\"\nmsgstr \"\"\n");
         file_put_contents($this->root . '/IdnoPlugins/Foo/languages/foo.pot', $header
         . "#: ./templates/default/admin/x.html.twig:2\nmsgid \"Cancel\"\nmsgstr \"\"\n");
 
@@ -224,18 +223,6 @@ final class ReviewSheetTest extends TestCase
         $this->assertSame('Willkommen %s', $this->translation(self::CORE, 'Welcome %s'));
     }
 
-    /** Catches: a row number made only of digits (a program reads `0137664855` as a number and saves `137664855`) leaving that row refused. */
-    public function testARowNumberThatAProgramReadAsANumberStillMatches(): void
-    {
-        $csv = $this->corrected($this->sheet()->export($this->domains(), 'de_DE'), ['Item 1423' => 'Kitu 1423']);
-        $rows = $this->rows($csv);
-        $at = $this->indexOf($rows, 'Item 1423');
-        $this->assertSame('0137664855', $rows[$at][0]);
-        $rows[$at][0] = '137664855';
-
-        $this->assertSame(['applied' => 1, 'refused' => []], $this->sheet()->import($this->domains(), 'de_DE', SheetCsv::write($rows)));
-    }
-
     /** Catches: one correction applied to `Cancel` in a plugin when it was meant for core's (the same English in two domains). */
     public function testTheSameEnglishInTwoDomainsIsTwoRows(): void
     {
@@ -309,6 +296,9 @@ final class ReviewSheetTest extends TestCase
         $csv = $this->sheet()->export($this->domains(), 'de_DE');
         $rows = $this->rows($csv);
 
+        foreach (array_slice($rows, 1) as $row) {
+            $this->assertMatchesRegularExpression('/^r[0-9a-f]{10}$/', $row[0], 'a row number no program can read as a number');
+        }
         foreach ($rows as $row) {
             foreach ($row as $cell) {
                 $this->assertDoesNotMatchRegularExpression('/^[=+\-@\t\r]/', $cell, 'no cell begins with a character a spreadsheet runs');

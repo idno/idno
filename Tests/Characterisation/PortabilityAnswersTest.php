@@ -79,6 +79,7 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
             }
             $text = preg_replace('/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?/', '{time}', $text) ?? $text;
             $text = preg_replace('/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? [A-Z][a-z]+ \d{1,2}(?:st|nd|rd|th)?,? \d{4}( at)? ?\d{1,2}:\d{2}( ?[AP]M)?/', '{time}', $text) ?? $text;
+            $text = preg_replace('/\b[A-Z][a-z]{2} \d{1,2}, \d{4} \d{1,2}:\d{2} ?[ap]m\b/i', '{time}', $text) ?? $text;
 
             return $text;
         };
