@@ -155,7 +155,7 @@ Fixture Site
 </a>
 <div class="idno-annotation-content">
 <div>
-<a href="https://example.org/carol" class="p-name u-url p-author h-card" rel="nofollow" style="font-weight:600;color:var(--color-text-strong)">
+<a href="https://example.org/carol" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
 Carol
 </a>
 <span class="idno-entry-meta">
@@ -166,7 +166,7 @@ Dec 11, 2025
 </a>
 </span>
 </div>
-<div class="e-content" style="margin-top:0.25rem">
+<div class="e-content idno-annotation-text">
 <p>Carol replies to Bob.</p>
 </div>
 <div class="idno-annotation-source">
@@ -184,7 +184,7 @@ example.org
 <div class="idno-annotation h-cite" id="annotation-f37f655d224f6f6090c28333786c34a4">
 <div class="idno-annotation-content">
 <div>
-<a href="{site}/profile/carol" class="p-name u-url p-author h-card" rel="nofollow" style="font-weight:600;color:var(--color-text-strong)">
+<a href="{site}/profile/carol" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
 Carol Member
 </a>
 <span class="idno-entry-meta">
@@ -195,7 +195,7 @@ Dec 11, 2025
 </a>
 </span>
 </div>
-<div class="e-content" style="margin-top:0.25rem">
+<div class="e-content idno-annotation-text">
 <p>Carol comments on Bob&#039;s note herself.</p>
 </div>
 </div>

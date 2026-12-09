@@ -17,7 +17,9 @@ use Twig\Token;
  * another language does not show a label, a button or a sentence in English. The guard reads each Twig template of the types
  * `default`, `email` and `email-text` of core and the bundled plugins (StandardSiteSync is another party's) with Twig's own lexer
  * and reports each run of two or more letters that Twig did not print through a function: the text between tags, and the
- * values of `title`, `alt`, `placeholder` and `aria-label`; in a plain-text mail, all the text. What is allowed is listed in
+ * values of `title`, `alt`, `placeholder` and `aria-label` (and the `value` of a submit, button or reset input); in a plain-text mail, all the text.
+ * The `.tpl.php` templates (the `classic` ones, which feeds and ActivityPub draw, and a third party's) are not read, and neither is a word
+ * a Twig expression prints (`{{ x ? 'Yes' : 'No' }}`). What is allowed is listed in
  * `fixtures/untranslated-text-allowlist.php`.
  */
 final class UntranslatedTemplateTextTest extends TestCase
@@ -75,6 +77,8 @@ final class UntranslatedTemplateTextTest extends TestCase
         $this->assertSame(['Hello'], self::wordsIn('<p>{% if x %}Hello {% endif %}{{ t(\'Welcome\') }}</p>', false), 'text around a statement');
         $this->assertSame([], self::wordsIn('<a class="btn" href="https://example.org/a" title="{{ t(\'Bold\') }}">{{ t_html(\'<b>Go</b>\') }}</a> &times; &nbsp; <!-- Comment --> {# Note #} <script>var word = "x";</script><style>.a { color: red }</style> https://example.org/path <b>A</b> 12 <code>bin/console</code><pre>php run</pre> you@example.org <!DOCTYPE html>', false), 'translated, entities, comments, scripts, styles, code, web and mail addresses, the document type, single letters, numbers');
         $this->assertSame(['Éteindre'], self::wordsIn('<p>Éteindre</p>', false), 'letters beyond ASCII');
+        $this->assertSame(['Save', 'now'], self::wordsIn('<button{% if x %} disabled{% endif %} title="Save now">{{ t(\'Go\') }}</button>', false), 'an attribute after a Twig tag that follows the tag name');
+        $this->assertSame(['Send', 'Reset'], self::wordsIn('<input type="submit" value="Send"><input value=\'Reset\' type=reset><input type="text" value="Typed"><input type="hidden" value="secret">', false), 'the value of a button input');
     }
 
     /**
@@ -82,7 +86,8 @@ final class UntranslatedTemplateTextTest extends TestCase
      */
     public static function wordsIn(string $source, bool $plainText, string $name = 'source'): array
     {
-        $lexer = new Lexer(new Environment(new ArrayLoader()));
+        static $lexer = null;
+        $lexer ??= new Lexer(new Environment(new ArrayLoader()));
         $stream = $lexer->tokenize(new Source($source, $name));
         // The template as the reader's browser would get it, with each Twig tag (anything Twig computes) as one mark
         $text = '';
@@ -96,6 +101,9 @@ final class UntranslatedTemplateTextTest extends TestCase
             $stream->next();
         }
 
+        // A Twig tag between a tag's name and its attributes (`<button{% if x %} disabled{% endif %} title="...">`) is white space to the tag pattern
+        $text = str_replace(self::MARK, ' ', $text);
+
         $shown = [];
         if ($plainText) {
             $shown[] = $text;
@@ -104,7 +112,12 @@ final class UntranslatedTemplateTextTest extends TestCase
             $tag = '~<[a-zA-Z][a-zA-Z0-9:-]*(?:\s+[^\s"\'<>/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'<>]+))?)*\s*/?>~s';
             if (preg_match_all($tag, $text, $tags) > 0) {
                 foreach ($tags[0] as $element) {
-                    if (preg_match_all('~\s(?:title|alt|placeholder|aria-label)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'<>]+))~i', $element, $values, PREG_SET_ORDER) > 0) {
+                    $names = 'title|alt|placeholder|aria-label';
+                    // The label of a button made with an input
+                    if (preg_match('~^<input\b(?=[^>]*\stype\s*=\s*["\']?(?:submit|button|reset)\b)~i', $element) === 1) {
+                        $names .= '|value';
+                    }
+                    if (preg_match_all('~\s(?:' . $names . ')\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'<>]+))~i', $element, $values, PREG_SET_ORDER) > 0) {
                         foreach ($values as $value) {
                             $shown[] = $value[1] . ($value[2] ?? '') . ($value[3] ?? '');
                         }

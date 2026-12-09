@@ -90,7 +90,7 @@ on
 </a>
 <div class="idno-annotation-content">
 <div>
-<a href="{site}/profile/carol" class="p-name u-url p-author h-card" rel="nofollow" style="font-weight:600;color:var(--color-text-strong)">
+<a href="{site}/profile/carol" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
 Carol Member
 </a>
 <span class="idno-entry-meta">
@@ -101,7 +101,7 @@ Apr 2, 2026
 </a>
 </span>
 </div>
-<div class="e-content" style="margin-top:0.25rem">
+<div class="e-content idno-annotation-text">
 <p>Carol answers Bob&#039;s note.</p>
 </div>
 </div>

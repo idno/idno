@@ -16,6 +16,8 @@ return [
         'OpenStreetMap' => 'the name of the map data\'s source, in the credit its licence asks for',
     ],
     'IdnoPlugins/Webhooks/templates/default/webhooks/admin/home.html.twig' => [
+        'text' => 'the name of a field in the data a webhook is sent',
+        'username' => 'the name of a field in the data a webhook is sent',
         'icon' => 'part of `icon_url`, the name of a field in the data a webhook is sent',
         'url' => 'part of `icon_url`, the name of a field in the data a webhook is sent',
         'content' => 'part of `content_type`, the name of a field in the data a webhook is sent',

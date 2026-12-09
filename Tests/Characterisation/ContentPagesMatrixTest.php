@@ -71,6 +71,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
     private const MARKUP_WHY = 'the profile form and the picture field draw their layout with classes of the built-in look, where the legacy markup had inline styles';
 
     /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
+    // The ORDER matters: the first glob that matches a cell wins, so an entry for one cell sits before the group glob that would also match it.
     public const CHANGED = [
         'get /photo/edit/ as owner' => [self::PAGE_NAME_WHY . '; ' . self::NEW_TITLE_WHY . '; ' . self::MARKUP_WHY . '; ' . self::EDITOR_WHY, ['main' => '78031cf4f8a9ae10', 'shell' => 'idno_pages_entity_edit', 'title' => 'Upload a picture']],
         'get /photo/edit/ as member' => [self::PAGE_NAME_WHY . '; ' . self::NEW_TITLE_WHY . '; ' . self::MARKUP_WHY . '; ' . self::EDITOR_WHY, ['main' => '5b773c8b27e93abb', 'shell' => 'idno_pages_entity_edit', 'title' => 'Upload a picture']],

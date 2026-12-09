@@ -44,7 +44,6 @@ msgid "When content is syndicated via Webhooks, the external URL is sent the fol
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:17
-#: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "text"
 msgstr ""
 
@@ -54,7 +53,6 @@ msgid "the text of the update"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:18
-#: ./templates/default/webhooks/admin/home.html.twig:11
 msgid "username"
 msgstr ""
 

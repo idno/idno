@@ -9,7 +9,7 @@
         {% endif %}
         <div class="idno-annotation-content">
             <div>
-                <a href="{{ owner_url }}" class="p-name u-url p-author h-card" rel="nofollow" style="font-weight:600;color:var(--color-text-strong)">
+                <a href="{{ owner_url }}" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
                     {{ annotation.owner_name }}
                 </a>
                 <span class="idno-entry-meta">
@@ -21,7 +21,7 @@
                 </span>
             </div>
             {% if annotation.content is not empty %}
-            <div class="e-content" style="margin-top:0.25rem">
+            <div class="e-content idno-annotation-text">
                 {{ annotation.content|striptags|parse_urls('rel="nofollow"')|autop }}
             </div>
             {% endif %}
