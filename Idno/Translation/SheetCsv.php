@@ -40,6 +40,12 @@ final class SheetCsv
         } elseif (str_starts_with($text, "\xEF\xBB\xBF")) {
             $text = substr($text, 3);
         }
+        if (str_starts_with($text, "PK\x03\x04")) {
+            throw new \InvalidArgumentException('This is a spreadsheet workbook (an Excel or LibreOffice file), not a CSV file. Open it and save it again as "CSV UTF-8".');
+        }
+        if (substr_count($text, "\0") * 10 > strlen($text)) {
+            throw new \InvalidArgumentException('This looks like Unicode text saved without its marker, or not a text file at all. Save the sheet again as "CSV UTF-8".');
+        }
         if (preg_match('//u', $text) !== 1) {
             throw new \InvalidArgumentException('The file is not UTF-8 text. Save the sheet again as "CSV UTF-8" (or as "Unicode text") and try again.');
         }

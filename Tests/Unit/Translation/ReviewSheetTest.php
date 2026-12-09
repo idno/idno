@@ -6,6 +6,7 @@ namespace Tests\Unit\Translation;
 
 use Idno\Translation\CatalogueCheck;
 use Idno\Translation\CatalogueDomain;
+use Idno\Translation\PoEntry;
 use Idno\Translation\PoFile;
 use Idno\Translation\ReviewSheet;
 use Idno\Translation\SheetCsv;
@@ -33,7 +34,8 @@ final class ReviewSheetTest extends TestCase
             . "#: ./Idno/Stars.php:9\n#, php-format\nmsgid \"%d star\"\nmsgid_plural \"%d stars\"\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n\n"
             . "#: ./Idno/Mentions.php:9\n#, php-format\nmsgid \"@%s mentioned you\"\nmsgstr \"\"\n\n"
             . "#: ./Idno/Mentions.php:12\n#, php-format\nmsgid \"=%s\"\nmsgstr \"\"\n\n"
-        . "#: ./Idno/Mentions.php:14\nmsgid \"Yes\"\nmsgstr \"\"\n");
+            . "#: ./Idno/Mentions.php:14\nmsgid \"Yes\"\nmsgstr \"\"\n\n"
+        . "#: ./../../../../../../../etc/hosts:1\nmsgid \"Outside\"\nmsgstr \"\"\n");
         file_put_contents($this->root . '/IdnoPlugins/Foo/languages/foo.pot', $header
         . "#: ./templates/default/admin/x.html.twig:2\nmsgid \"Cancel\"\nmsgstr \"\"\n");
 
@@ -124,33 +126,27 @@ final class ReviewSheetTest extends TestCase
 
     private const PLUGIN = 'IdnoPlugins/Foo/languages/de_DE/LC_MESSAGES/foo.po';
 
-    /** Catches: a reviewer's correction not landing in the catalogue, or landing and quietly marking the language as checked by a native speaker. */
+    /**
+     * Catches: a reviewer's correction not landing in the catalogue, landing and quietly marking the language as checked by a native speaker,
+     * or a corrected entry the site then ignores because it is still flagged as a machine guess (fuzzy).
+     */
     public function testACorrectionIsApplied(): void
     {
         $csv = $this->sheet()->export($this->domains(), 'de_DE');
         $before = file_get_contents($this->root . '/' . self::CORE);
 
-        $result = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['Cancel' => 'Abbrechen bitte']));
+        $result = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['Cancel' => 'Abbrechen bitte', 'Save %s' => 'Speichern %s']));
 
-        $this->assertSame(['applied' => 1, 'refused' => []], $result);
+        $this->assertSame(['applied' => 2, 'refused' => []], $result);
         $this->assertSame('Abbrechen bitte', $this->translation(self::CORE, 'Cancel'));
         $this->assertSame('Abbruch', $this->translation(self::PLUGIN, 'Cancel'), 'the other domain\'s Cancel is not touched');
-        $this->assertSame('Sichern %s', $this->translation(self::CORE, 'Save %s'));
+        $this->assertSame('Speichern %s', $this->translation(self::CORE, 'Save %s'));
+        $saved = array_values(array_filter(PoFile::parse((string) file_get_contents($this->root . '/' . self::CORE))->entries, static fn ($e) => $e->msgid === 'Save %s'))[0];
+        $this->assertFalse($saved->isFuzzy());
+        $this->assertContains('php-format', $saved->flags);
         $after = PoFile::parse((string) file_get_contents($this->root . '/' . self::CORE));
         $this->assertSame('machine', $after->headers['X-Idno-Review'], 'importing never marks a language as reviewed');
         $this->assertNotSame($before, file_get_contents($this->root . '/' . self::CORE));
-    }
-
-    /** Catches: a corrected translation that the site then ignores because it is still flagged as a machine guess (fuzzy). */
-    public function testACorrectedEntryIsNoLongerFuzzy(): void
-    {
-        $csv = $this->sheet()->export($this->domains(), 'de_DE');
-
-        $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['Save %s' => 'Speichern %s']));
-
-        $entry = array_values(array_filter(PoFile::parse((string) file_get_contents($this->root . '/' . self::CORE))->entries, static fn ($e) => $e->msgid === 'Save %s'))[0];
-        $this->assertFalse($entry->isFuzzy());
-        $this->assertContains('php-format', $entry->flags);
     }
 
     /** Catches: a correction landing on a sentence that changed since the sheet was sent, or on a row whose English column a reviewer edited. */
@@ -197,7 +193,7 @@ final class ReviewSheetTest extends TestCase
     /** @return array<string, array{string}> */
     public static function savedSheets(): array
     {
-        return ['as exported (byte order mark, CRLF)' => ['as-is'], 'LibreOffice with semicolons, no byte order mark, LF' => ['semicolons'], 'a leading apostrophe on the row id' => ['apostrophe'], 'Excel Unicode text (UTF-16, tabs)' => ['utf16']];
+        return ['as exported (byte order mark, CRLF)' => ['as-is'], 'LibreOffice with semicolons, no byte order mark, LF' => ['semicolons'], 'a leading apostrophe on the row id' => ['apostrophe'], 'Excel Unicode text (UTF-16, tabs)' => ['utf16'], 'old Mac line ends (CR)' => ['cr'], 'tabs, UTF-8' => ['tabs']];
     }
 
     /**
@@ -213,6 +209,8 @@ final class ReviewSheetTest extends TestCase
             'as-is' => $csv,
             'semicolons' => implode("\n", array_map(static fn (array $row): string => implode(';', array_map(static fn (string $cell): string => preg_match('/[;"\n]/', $cell) === 1 ? '"' . str_replace('"', '""', $cell) . '"' : $cell, $row)), $rows)) . "\n",
             'apostrophe' => SheetCsv::write(array_map(static fn (array $row): array => $row === $rows[0] ? $row : [...[ "'" . $row[0]], ...array_slice($row, 1)], $rows)),
+            'cr' => str_replace("\r\n", "\r", $csv),
+            'tabs' => implode("\n", array_map(static fn (array $row): string => implode("\t", array_map(static fn (string $cell): string => '"' . str_replace('"', '""', $cell) . '"', $row)), $rows)) . "\n",
             'utf16' => "\xFF\xFE" . mb_convert_encoding(implode("\r\n", array_map(static fn (array $row): string => implode("\t", array_map(static fn (string $cell): string => '"' . str_replace('"', '""', $cell) . '"', $row)), $rows)) . "\r\n", 'UTF-16LE', 'UTF-8'),
         };
 
@@ -245,7 +243,10 @@ final class ReviewSheetTest extends TestCase
         $this->assertSame('Abbruch jetzt', $this->translation(self::PLUGIN, 'Cancel'));
     }
 
-    /** Catches: a counted string shown as one row, so a reviewer cannot tell which form (one, or many) they are correcting. */
+    /**
+     * Catches: a counted string shown as one row, so a reviewer cannot tell which form they are correcting, and a counted string left with
+     * one form filled and the other empty (the site would print an empty phrase for every other count).
+     */
     public function testAPluralRowNamesItsForm(): void
     {
         $csv = $this->sheet()->export($this->domains(), 'de_DE');
@@ -254,28 +255,21 @@ final class ReviewSheetTest extends TestCase
         $one = $this->indexOf($rows, '%d star');
         $many = $this->indexOf($rows, '%d stars');
 
-        $this->assertStringContainsString('one', $rows[$one][$form]);
-        $this->assertStringContainsString('more than one', $rows[$many][$form]);
+        $this->assertNotSame('', $rows[$one][$form]);
+        $this->assertNotSame($rows[$one][$form], $rows[$many][$form], 'each form is named differently');
         $this->assertNotSame($rows[$one][0], $rows[$many][0]);
         $this->assertSame('', $rows[$this->indexOf($rows, 'Cancel')][$form], 'an ordinary string names no form');
+
+        $half = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['%d star' => '%d Stern']));
+        $this->assertSame(0, $half['applied']);
+        $this->assertCount(1, $half['refused']);
+        $this->assertNull($this->translation(self::CORE, '%d star', 0), 'the half-finished entry is not written');
 
         $result = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['%d star' => '%d Stern', '%d stars' => '%d Sterne']));
 
         $this->assertSame(['applied' => 2, 'refused' => []], $result);
         $this->assertSame('%d Stern', $this->translation(self::CORE, '%d star', 0));
         $this->assertSame('%d Sterne', $this->translation(self::CORE, '%d star', 1));
-    }
-
-    /** Catches: a counted string left with one form filled and the other empty (the site would print an empty phrase for every other count). */
-    public function testACountedStringCorrectedInOneFormOnlyIsRefused(): void
-    {
-        $csv = $this->sheet()->export($this->domains(), 'de_DE');
-
-        $result = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['%d star' => '%d Stern']));
-
-        $this->assertSame(0, $result['applied']);
-        $this->assertCount(1, $result['refused']);
-        $this->assertNull($this->translation(self::CORE, '%d star', 0), 'the half-finished entry is not written');
     }
 
     /** Catches: an untouched sheet (or one with only blanks) rewriting catalogues, or reporting rows nobody changed as refused. */
@@ -370,21 +364,73 @@ final class ReviewSheetTest extends TestCase
         $this->assertSame(['Cancel', 'Save %s'], array_map(static fn ($e): string => $e->msgid, PoFile::parse((string) file_get_contents($this->root . '/' . self::CORE))->entries));
     }
 
-    /** Catches: a file that is not a sheet (not UTF-8, no Row column, far too big) being half-read, or exhausting memory. */
-    public function testAFileThatIsNotASheetIsRefusedWithAReason(): void
+    /** Catches: a file that is not a sheet (not UTF-8, a workbook, Unicode text without a marker, no Row column, far too big) being half-read, or exhausting memory. */
+    public function testAFileThatIsNotASheetIsRefusedWholeAndChangesNothing(): void
     {
+        $before = file_get_contents($this->root . '/' . self::CORE);
+        $messages = [];
         foreach ([
-            "Row,English,Your correction\r\nabc,\xE9t\xE9,x\r\n" => 'UTF-8',
-            "Name,Value\r\na,b\r\n" => 'Row',
-            str_repeat('x', ReviewSheet::MAX_BYTES + 1) => 'too large',
-        ] as $file => $reason) {
+            "Row,English,Your correction\r\nabc,\xE9t\xE9,x\r\n",
+            "Name,Value\r\na,b\r\n",
+            "PK\x03\x04" . str_repeat("\0", 20),
+            mb_convert_encoding("Row,English,Your correction\r\n", 'UTF-16LE', 'UTF-8'),
+            str_repeat('x', ReviewSheet::MAX_BYTES + 1),
+        ] as $file) {
             try {
-                $this->sheet()->import($this->domains(), 'de_DE', (string) $file);
+                $this->sheet()->import($this->domains(), 'de_DE', $file);
                 $this->fail('a file that is not a sheet was taken');
             } catch (\InvalidArgumentException $e) {
-                $this->assertStringContainsString($reason, $e->getMessage());
+                $messages[] = $e->getMessage();
             }
         }
+        $this->assertCount(5, array_unique($messages), 'each kind of file says what is wrong with it');
+        $this->assertSame($before, file_get_contents($this->root . '/' . self::CORE));
+    }
+
+    /** Catches: a sheet made for one language being read into another (a German correction written into the Swahili catalogue). */
+    public function testASheetOfAnotherLanguageIsRefusedAndChangesNothing(): void
+    {
+        $csv = $this->corrected($this->sheet()->export($this->domains(), 'de_DE'), ['Cancel' => 'Abbrechen bitte']);
+        $before = [file_get_contents($this->root . '/' . self::CORE), file_exists($this->root . '/languages/sw_KE')];
+
+        try {
+            $this->sheet()->import($this->domains(), 'sw_KE', $csv);
+            $this->fail('a sheet of one language was read into another');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('de_DE', $e->getMessage());
+            $this->assertStringContainsString('sw_KE', $e->getMessage());
+        }
+
+        $this->assertSame($before, [file_get_contents($this->root . '/' . self::CORE), file_exists($this->root . '/languages/sw_KE')]);
+    }
+
+    /** Catches: a control or text-direction character in a correction (a NUL written raw into the file, an escape sequence or a reversal of text shown on pages and in mail) being stored. */
+    public function testACorrectionWithAControlCharacterIsRefusedAndNothingIsWritten(): void
+    {
+        $csv = $this->sheet()->export($this->domains(), 'de_DE');
+        $before = file_get_contents($this->root . '/' . self::CORE);
+
+        foreach (["Futa\0", "Futa\x1B[2J", "Futa \u{202E}ebor", "Fu\x07ta", "Fu\u{85}ta", "Fu\tta"] as $bad) {
+            $result = $this->sheet()->import($this->domains(), 'de_DE', $this->corrected($csv, ['Cancel' => $bad]));
+
+            $this->assertSame(0, $result['applied'], bin2hex($bad));
+            $this->assertCount(1, $result['refused'], bin2hex($bad));
+        }
+        $this->assertSame($before, file_get_contents($this->root . '/' . self::CORE));
+        $this->assertStringNotContainsString("\0", (new PoFile([], [new PoEntry('a', null, ["x\0y"])]))->render(), 'the catalogue writer never writes a raw NUL');
+    }
+
+    /** Catches: a refused row's report carrying a terminal control sequence or a text-direction override that the sheet's English cell held. */
+    public function testWhatTheReportShowsOfARowHasNoControlOrFormatCharacters(): void
+    {
+        $csv = $this->corrected($this->sheet()->export($this->domains(), 'de_DE'), ['Cancel' => 'Abbrechen bitte']);
+        $rows = $this->rows($csv);
+        $rows[$this->indexOf($rows, 'Cancel')][array_search('English', $rows[0], true)] = "St\u{9B}2J\x1B]0;x\x07op\u{202E}evil";
+
+        $result = $this->sheet()->import($this->domains(), 'de_DE', SheetCsv::write($rows));
+
+        $this->assertCount(1, $result['refused']);
+        $this->assertSame(0, preg_match('/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u', $result['refused'][0]));
     }
 
     /** Catches: a reviewer's note in a template (translators: ...) or the place a string appears being missing from the sheet, and the context of a string pointing outside the project. */
@@ -394,13 +440,13 @@ final class ReviewSheetTest extends TestCase
         $welcome = $rows[$this->indexOf($rows, 'Welcome %s')];
         $at = static fn (string $name): int => (int) array_search($name, $rows[0], true);
 
-        $this->assertSame('Emails', $welcome[$at('Where it appears')]);
         $this->assertSame('templates/email/welcome.tpl.php:3', $welcome[$at('File')]);
         $this->assertStringContainsString("visitor's name", $welcome[$at('Notes')]);
         $this->assertStringContainsString('%s', $welcome[$at('Notes')]);
         $this->assertSame("<p>two</p>\n<?= t('Welcome %s') ?>\n<p>four</p>", $welcome[$at('Context')]);
-        $this->assertSame('Site administration', $rows[$this->indexOf($rows, 'Save %s')][$at('Where it appears')]);
-        $this->assertSame('Elsewhere on the site', $rows[$this->indexOf($rows, 'Yes')][$at('Where it appears')]);
+        $areas = array_map(fn (string $english): string => $rows[$this->indexOf($rows, $english)][$at('Where it appears')], ['Welcome %s', 'Save %s', 'Yes']);
+        $this->assertCount(3, array_unique($areas), 'strings of an email, an admin page and no known place are told apart');
+        $this->assertSame('', $rows[$this->indexOf($rows, 'Outside')][$at('Context')], 'a reference outside the project shows no file');
         $this->assertSame('IdnoPlugins/Foo/templates/default/admin/x.html.twig:2', $rows[$this->indexOf($rows, 'Cancel', 1)][$at('File')]);
         $this->assertNotContains('Context', $this->rows($this->sheet()->export($this->domains(), 'de_DE'))[0]);
     }

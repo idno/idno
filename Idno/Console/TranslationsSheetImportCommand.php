@@ -71,6 +71,10 @@ final class TranslationsSheetImportCommand extends Command
             $errors->writeln($file . ': ' . $e->getMessage(), OutputInterface::OUTPUT_PLAIN);
 
             return Command::FAILURE;
+        } catch (\RuntimeException $e) {
+            $errors->writeln('A catalogue could not be written (' . $e->getMessage() . '). Some catalogues may already have been updated: run the import again once it is fixed; corrections that are already there are skipped.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
         }
 
         foreach ($result['refused'] as $refusal) {

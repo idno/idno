@@ -263,7 +263,7 @@ final class PoFile
     /** The text as it goes between quotes: what `quoted()` reads back is the text as it was. */
     private static function escape(string $text): string
     {
-        return preg_replace_callback('/[\\\\"\x01-\x1f]/', static fn (array $m): string => match ($m[0]) {
+        return preg_replace_callback('/[\\\\"\x00-\x1f]/', static fn (array $m): string => match ($m[0]) {
             '\\' => '\\\\',
             '"' => '\\"',
             "\n" => '\\n',

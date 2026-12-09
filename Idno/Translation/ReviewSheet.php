@@ -84,6 +84,9 @@ final class ReviewSheet
 
     private const ID_LENGTH = 10;
 
+    /** The most refusals the import lists one by one. */
+    private const MAX_REPORTED = 50;
+
     public function __construct(private readonly CatalogueCheck $check)
     {
     }
@@ -150,17 +153,26 @@ final class ReviewSheet
         $rows = SheetCsv::read($csv);
         $columns = null;
         $first = 0;
+        $headerCells = [];
         foreach (array_slice($rows, 0, 10, true) as $at => $row) {
             $names = array_map(static fn (string $name): string => strtolower(trim($name)), $row);
             $found = ['row' => array_search('row', $names, true), 'english' => array_search('english', $names, true), 'correction' => array_search('your correction', $names, true)];
             if (!in_array(false, $found, true)) {
                 $columns = $found;
                 $first = $at + 1;
+                $headerCells = $row;
                 break;
             }
         }
         if ($columns === null) {
             throw new \InvalidArgumentException('This does not look like the review sheet: it needs the columns "Row", "English" and "Your correction" in its first rows.');
+        }
+
+        $expected = SiteLanguages::LOCALES[$locale] ?? $locale;
+        foreach ($headerCells as $cell) {
+            if (preg_match('/^(.*\S)\s+now$/iu', trim($cell), $match) === 1 && mb_strtolower(trim($match[1])) !== mb_strtolower($expected)) {
+                throw new \InvalidArgumentException('This sheet is for ' . self::clean(trim($match[1])) . ', and you are reading it into ' . self::clean($expected) . ' (' . $locale . '). Nothing was changed: check that the sheet and the language are the same.');
+            }
         }
 
         $index = $this->index($domains, $locale);
@@ -201,6 +213,11 @@ final class ReviewSheet
             }
             if (mb_strlen($correction) > self::MAX_CORRECTION) {
                 $refused[] = $label . ': not applied, because the correction is far too long.';
+                continue;
+            }
+            $visible = str_replace(str_contains($target['english'], "\t") ? ["\n", "\t"] : ["\n"], '', $correction);
+            if (preg_match('/[\p{Cc}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', $visible) === 1) {
+                $refused[] = $label . ': not applied, because the correction holds a character that cannot be seen or typed (a control or text-direction character); retype it.';
                 continue;
             }
             $pending[$target['domain']][$target['key']]['entry'] = $target['entry'];
@@ -264,6 +281,11 @@ final class ReviewSheet
             }
         }
 
+        if (count($refused) > self::MAX_REPORTED) {
+            $more = count($refused) - self::MAX_REPORTED;
+            $refused = [...array_slice($refused, 0, self::MAX_REPORTED), 'and ' . $more . ' more rows were not taken (the list is cut here).'];
+        }
+
         return ['applied' => $applied, 'refused' => $refused];
     }
 
@@ -321,7 +343,9 @@ final class ReviewSheet
     /** What a program may have done to a `Row` cell: an apostrophe in front, capitals, spaces. */
     private static function cleanId(string $cell): string
     {
-        return strtolower(trim(self::stripApostrophe(SheetCsv::unprotect(trim($cell)))));
+        $trim = static fn (string $text): string => (string) preg_replace('/^[\s\x{00A0}\x{200B}\x{FEFF}]+|[\s\x{00A0}\x{200B}\x{FEFF}]+$/u', '', $text);
+
+        return strtolower($trim(self::stripApostrophe(SheetCsv::unprotect($trim($cell)))));
     }
 
     private static function stripApostrophe(string $text): string
@@ -465,9 +489,15 @@ final class ReviewSheet
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
+    /** Text from a sheet as it may be shown on a terminal: no control, format or line-separator character. */
+    private static function clean(string $text): string
+    {
+        return trim((string) preg_replace('/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/u', ' ', $text));
+    }
+
     private static function shorten(string $text): string
     {
-        $text = (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $text);
+        $text = self::clean($text);
 
         return mb_strlen($text) > 40 ? mb_substr($text, 0, 40) . '...' : $text;
     }

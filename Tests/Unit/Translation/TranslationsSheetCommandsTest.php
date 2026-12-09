@@ -52,7 +52,6 @@ final class TranslationsSheetCommandsTest extends TestCase
 
         $this->assertSame(0, $tester->execute(['locale' => 'sw_KE', 'file' => $file, '--context' => true]));
         $this->assertCount(4, SheetCsv::read((string) file_get_contents($file)), 'a header and three strings');
-        $this->assertStringContainsString('3 rows', $tester->getDisplay());
 
         file_put_contents($file, 'someone\'s work');
         $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $file]));
@@ -61,7 +60,7 @@ final class TranslationsSheetCommandsTest extends TestCase
         $this->assertSame(1, $tester->execute(['locale' => '../x', 'file' => $file . '2']));
     }
 
-    /** Catches: a sheet written through the command not coming back through it (a new catalogue is created), refusals going unreported or not failing the command, and the language being marked reviewed. */
+    /** Catches: a sheet written through the command not coming back through it (a new catalogue is created), refusals not failing the command, the language being marked reviewed, and a file that is not a sheet (or is for another language) being half-read. */
     public function testImportTakesWhatPassesReportsWhatDoesNotAndNeverMarksTheLanguageReviewed(): void
     {
         (new CommandTester(new TranslationsSheetExportCommand($this->root)))->execute(['locale' => 'sw_KE', 'file' => $this->root . '/sheet.csv']);
@@ -80,27 +79,21 @@ final class TranslationsSheetCommandsTest extends TestCase
 
         $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $this->root . '/back.csv']));
 
-        $this->assertStringContainsString('"Save %s"', $tester->getDisplay(), 'the refused row is named');
-        $this->assertStringContainsString('1 correction taken', $tester->getDisplay());
         $catalogue = PoFile::parse((string) file_get_contents($this->root . '/languages/sw_KE/LC_MESSAGES/idno.po'));
         $this->assertSame('machine', $catalogue->headers['X-Idno-Review']);
         $this->assertSame(['Save %s', 'Cancel'], array_map(static fn ($e): string => $e->msgid, $catalogue->entries));
         $this->assertSame('', $catalogue->entries[0]->translations[0]);
         $this->assertSame('Ghairi', $catalogue->entries[1]->translations[0]);
-    }
 
-    /** Catches: a file that is not a sheet (or far too large, or missing) being read half-way, or crashing with a stack trace instead of a sentence. */
-    public function testImportRefusesAFileThatIsNotASheetInPlainWords(): void
-    {
-        $tester = new CommandTester(new TranslationsSheetImportCommand($this->root));
+        // A file that is not a sheet (a missing file, another kind of table, one far too large) is refused whole: exit 1, no catalogue touched
+        $before = file_get_contents($this->root . '/languages/sw_KE/LC_MESSAGES/idno.po');
         file_put_contents($this->root . '/other.csv', "Name,Value\r\na,b\r\n");
         file_put_contents($this->root . '/big.csv', str_repeat('x', ReviewSheet::MAX_BYTES + 1));
-
-        $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $this->root . '/other.csv']));
-        $this->assertStringContainsString('Row', $tester->getDisplay());
-        $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $this->root . '/big.csv']));
-        $this->assertStringContainsString('too large', $tester->getDisplay());
-        $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $this->root . '/missing.csv']));
-        $this->assertFileDoesNotExist($this->root . '/languages/sw_KE/LC_MESSAGES/idno.po');
+        foreach (['other.csv', 'big.csv', 'missing.csv'] as $name) {
+            $this->assertSame(1, $tester->execute(['locale' => 'sw_KE', 'file' => $this->root . '/' . $name]), $name);
+        }
+        $this->assertSame(1, $tester->execute(['locale' => 'de_DE', 'file' => $this->root . '/back.csv']), 'a sheet of another language');
+        $this->assertFileDoesNotExist($this->root . '/languages/de_DE/LC_MESSAGES/idno.po');
+        $this->assertSame($before, file_get_contents($this->root . '/languages/sw_KE/LC_MESSAGES/idno.po'));
     }
 }

@@ -57,6 +57,11 @@ final class TranslationsSheetExportCommand extends Command
 
             return Command::FAILURE;
         }
+        if (is_dir($file)) {
+            $errors->writeln($file . ' is a folder: give the name of the file to write.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
         if (file_exists($file) && !$input->getOption('force')) {
             $errors->writeln($file . ' is already there, and may hold someone\'s corrections. Choose another name, or add --force to replace it.', OutputInterface::OUTPUT_PLAIN);
 
@@ -76,8 +81,7 @@ final class TranslationsSheetExportCommand extends Command
         }
 
         $rows = SheetCsv::read($csv);
-        $now = array_search(true, array_map(static fn (string $name): bool => str_ends_with($name, ' now'), $rows[0]), true);
-        $empty = count(array_filter(array_slice($rows, 1), static fn (array $row): bool => ($row[$now] ?? '') === ''));
+        $empty = count(array_filter(array_slice($rows, 1), static fn (array $row): bool => ($row[3] ?? '') === ''));
         $output->writeln('Wrote ' . (count($rows) - 1) . ' rows to ' . $file . ' (' . $empty . ' without a translation yet).', OutputInterface::OUTPUT_PLAIN);
 
         return Command::SUCCESS;

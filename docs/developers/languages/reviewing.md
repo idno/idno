@@ -1,76 +1,75 @@
 # Reviewing a translation
 
-You do not need to be a developer to help translate Idno. You only need to read the language well. A **review sheet** is a spreadsheet with every sentence Idno shows, the English next to the translation as it stands today, and an empty column where you write what should be better. You change what reads wrong, save the file and send it back. This page is for the people who review a language, for whoever sends them the sheet, and for the maintainer who reads it back in.
+You do not need to be a developer to help translate Idno. You need to read the language well. A **review sheet** is a spreadsheet with every sentence Idno shows: the English, the translation as it stands today, and an empty column where you write what should be better. You change what reads wrong, save the file and send it back.
 
 ## If you are reviewing
 
-### Opening the sheet
+### What you need
 
-The sheet is a `.csv` file (a plain table). Open it in whatever you have. Two things matter: the text is **UTF-8**, and the columns are separated by a **comma**.
+A computer with a spreadsheet program: LibreOffice Calc, Excel, or Google Sheets in a web browser. A phone is fine for reading the sheet, but not for sending corrections back, because it cannot save the file in the form Idno reads.
 
-* **Excel:** do not double-click the file. Choose *Data*, *From Text/CSV*, pick the file, set *File origin* to **65001: Unicode (UTF-8)** and *Delimiter* to **Comma**, then *Load*. (On a phone or tablet, open it with Google Sheets instead.)
-* **LibreOffice Calc:** open the file. In the window that appears, set *Character set* to **Unicode (UTF-8)**, *Separated by* to **Comma**, and leave *Detect special numbers* off.
-* **Google Sheets:** *File*, *Import*, *Upload*, then set *Separator type* to **Comma** and untick *Convert text to numbers, dates, and formulas*.
+The sheet is a `.csv` file (a plain table of text). Open it, change only the **Your correction** column, and save it as CSV again.
 
-If every row ends up in one long column, or accents and letters look broken, the file was opened with the wrong choices: close it without saving and open it again.
+* **LibreOffice Calc:** open the file; when the import window appears, choose **Unicode (UTF-8)** and the separator **Comma**. To save, use *File*, *Save As*, file type **Text CSV**, and keep the format when asked.
+* **Excel:** do not double-click the file. Use *Data*, *From Text/CSV*, choose **UTF-8** and **Comma**, then *Load*. To save, use *File*, *Save As*, **CSV UTF-8 (Comma delimited)**.
+* **Google Sheets:** in a browser, use *File*, *Import*, *Upload*, pick the file, choose *Replace spreadsheet*, and untick *Convert text to numbers, dates, and formulas*. To save, use *File*, *Download*, **Comma-separated values (.csv)**.
 
-### What each column is
+If every row ends up in one long column, or letters look broken, close the file without saving and open it again with the choices above. A program that uses a semicolon instead of a comma is fine.
+
+### The columns
 
 | Column | What it is |
 |---|---|
-| **Row** | A number that tells Idno which sentence this is. Leave it alone. |
-| **Where it appears** | The part of Idno the sentence belongs to. The sheet is sorted by it, so the sentences you read together belong together. |
-| **English** | The sentence in English. Leave it alone. |
+| **Row** | A short code (like `r09f7bc7d64`) that tells Idno which sentence this is. Do not change it. |
+| **Where it appears** | The part of Idno the sentence is in. The sheet is sorted by it, so sentences that belong together are together. |
+| **English** | The English sentence. Do not change it. |
 | **... now** | The translation as it stands today. Empty means nobody has translated it yet. |
 | **Your correction** | **This is the one to fill in.** |
-| **Comment** | Anything you want to tell us: a doubt, a better idea, a word you could not place. |
-| **Form** | For a sentence about a number ("1 comment", "5 comments"): which one this row is. |
+| **Comment** | A note for the person who reads the sheet in: a doubt, a better idea. A person reads it; the software does not. |
+| **Form** | For a sentence about a number ("1 comment", "5 comments"): which form this row is. |
 | **Notes** | What the parts like `%s` stand for, and what has to stay as it is. |
-| **File** | Where the developers find it. You can ignore it. |
-| **Context** | (Only in some sheets.) The lines of the page around the sentence, to help you see where it is used. |
+| **File** | Where developers find it. You can ignore it. |
+| **Context** | (Only in some sheets.) The lines around the sentence, to help you see where it is used. |
 
 ### What to write
 
 * If the translation is already good, **leave "Your correction" empty**. Only rows with something in that column are read.
 * If it reads wrong, type the whole sentence the way it should be, not only the part that changes.
-* Keep the parts that Idno fills in, written `%s`, `%d` or like `%1$s`. They become a name, a number or an address. You may move them to where the sentence needs them.
-* Keep anything between `<` and `>` (such as `<a href="%s">`) exactly as it is, and translate the words around and between the tags.
-* A sentence about a number has two rows, one for "one" and one for "more than one". Fill in both.
+* Keep the parts Idno fills in, written `%s`, `%d` or like `%1$s`. They become a name, a number or an address. You may move them to where the sentence needs them.
+* Keep anything between `<` and `>` (such as `<a href="%s">`) exactly as it is, and translate the words around it.
+* A sentence about a number has a row for each form your language has. If you change one, check the others too.
 * Idno is always written *Idno*; it is never translated.
-* You can sort the sheet, delete the rows you did not touch, or add a column of your own. Do not change **Row** or **English**: a row whose English was changed is not read.
+* You may sort the sheet, delete the rows you did not touch, or add a column of your own. Do not change **Row** or **English**, and do not change the first row (the column names).
 
-If a program puts an apostrophe in front of a sentence that starts with `=`, `+`, `-` or `@`, leave it there: Idno takes it away.
+If a program puts an apostrophe in front of a sentence that starts with `=`, `+`, `-` or `@`, leave it there: it is taken away when the sheet is read in.
 
-### Saving and sending it back
+### Sending it back
 
-Save it as a **CSV with UTF-8**, and keep the comma.
-
-* **Excel:** *File*, *Save As*, and choose **CSV UTF-8 (Comma delimited)**.
-* **LibreOffice Calc:** *File*, *Save As*, file type **Text CSV**, tick *Edit filter settings*, and choose **Unicode (UTF-8)**, separator **,** and quote **"**.
-* **Google Sheets:** *File*, *Download*, **Comma-separated values (.csv)**.
-
-Send the file back to whoever sent it to you. Your corrections are checked when they are read in: if one of them loses a `%s` or a tag, that row is returned to you with the reason, and every other row is still taken.
+Save the sheet as CSV (see above) and send the file to whoever sent it to you. They read it in and tell you which rows were not taken and why, for example because a `%s` or a tag was lost. Fix those rows and send the file again; the rows that were taken do not need to be sent twice.
 
 ## If you send the sheet
 
-Send the `.csv` file with the instructions above (or a link to this page). Ask for it back as a `.csv` too, and keep a copy of what you sent: the **Row** numbers in a returned sheet are matched to the strings Idno has when it is read in, so a sheet from a much older copy of Idno may have rows that no longer exist (they are reported and skipped).
+Send the `.csv` file with a link to this page, and ask for it back as a `.csv`. Keep a copy of what you sent.
+
+When it comes back, read the **Comment** column yourself: it is not read in. After reading the sheet in (below), tell the reviewer which rows were not taken and why. A row is not taken when its English was changed, when the sentence no longer exists in Idno (the sheet came from an older version), or when its correction loses a `%s`, changes a tag or leaves a counted sentence half done.
 
 ## If you maintain the language
 
-Both commands read and write files only; they do not need a running site.
+The commands read and write files in the Idno folder. They need no database, and they run even before the site is installed.
 
 ```bash
-# Write the sheet of a language (every string of Idno and of the bundled plugins)
+# Write the sheet of a language (every sentence of Idno and of its bundled plugins)
 php bin/console idno:translations:sheet-export sw_KE sw_KE.csv
 
 # Add the lines of code around each sentence, for the people translating it
 php bin/console idno:translations:sheet-export sw_KE sw_KE.csv --context
 
-# Read a returned sheet back in
+# Read a returned sheet in
 php bin/console idno:translations:sheet-import sw_KE sw_KE-returned.csv
 ```
 
-* The export refuses to replace a file that is already there (it may hold someone's work); add `--force` to replace it. A language that has no catalogue yet exports with an empty "now" column.
-* The import takes a correction only for a sentence the catalogue already has and whose English is unchanged. It never adds or changes an English sentence. A correction goes through the same checks as every catalogue (`idno:translations:check`): the placeholders and tags must match the English, and a sentence with a number needs all its forms. Every row it does not take is printed with its row number in the sheet and the reason, and the command then exits with 1; the rows that passed are written.
-* A sheet bigger than 8 MB, a file that is not UTF-8 text, or one without the **Row**, **English** and **Your correction** columns is refused with a message.
-* Importing never says that the language has been read by a native speaker. When the reviewers are done, run `idno:translations:check sw_KE`, then `idno:translations:mark-reviewed sw_KE`.
+* The export refuses to replace a file that is already there (it may hold someone's work); add `--force` to replace it. A language with no catalogue yet exports with an empty "now" column.
+* The import takes a correction only for a sentence Idno has, whose English is unchanged, and only if it passes the same checks as every translation (`idno:translations:check`). It never adds or changes an English sentence. It refuses a sheet that was made for another language, and a correction with a control character in it. A row it does not take is listed with its row number in the sheet and the reason, and the command then exits with 1; the rows that passed are already written, so run it again after the fixes.
+* A row where the correction equals the "now" column approves a machine translation: the sentence is no longer marked as a guess, and the site starts using it.
+* A sheet bigger than 8 MB, a workbook (`.xlsx`, `.ods`), a file that is not UTF-8 text, or one without the **Row**, **English** and **Your correction** columns is refused with a message.
+* Reading a sheet in never says the language has been read by a native speaker. When the reviewers are done, run `idno:translations:check sw_KE`, then `idno:translations:mark-reviewed sw_KE`.
