@@ -742,7 +742,8 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   The Micropub endpoint holds a request to the scope the member approved for the access token
   that authenticated it. `Micropub::authenticate()` remembers what is stored with the token and
   `Micropub::requireScope()` asks, in `MicropubController`, after the request is parsed and before
-  anything is logged, stored, fetched or announced with the `indiepub/post/start` event, for every action the endpoint knows (an unknown action asks for no scope and is answered 501 or 400, as it always was): creating a
+  anything is logged, stored, fetched or announced with the `indiepub/post/start` event, for every action
+  the endpoint knows (an unknown action asks for no scope and is answered 501 or 400): creating a
   post (an annotation included) needs `create` or `post`; `update` needs `update`; `delete` and
   `undelete` need `delete` (the endpoint has neither `update` nor `undelete`, and a token with the
   scope is still answered 501 or 400); a file sent to the media endpoint needs `media`, `create` or

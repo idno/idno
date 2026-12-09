@@ -39,7 +39,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         $user->save(true);
 
         $tokens = Idno::container()->get(Tokens::class);
-        foreach (['profile' => 'profile email', 'read' => 'read', 'draft' => 'draft', 'create' => 'create', 'post' => 'post', 'update' => 'update', 'delete' => 'delete', 'media' => 'media', 'empty' => ''] as $name => $scope) {
+        foreach (['profile' => 'profile email', 'draft' => 'draft', 'create' => 'create', 'post' => 'post', 'update' => 'update', 'delete' => 'delete', 'media' => 'media', 'empty' => ''] as $name => $scope) {
             static::$tokens[$name] = $tokens->issue($user, new Grant((string) $user->getUUID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', $scope));
         }
         // A token as the earliest versions stored it, with no scope at all
@@ -94,7 +94,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
 
             $status = $this->createStatus();
             $posts = count($this->statuses());
-            $this->assertRefusedForScope($this->micropub($name, ['h' => 'annotation', 'type' => 'like', 'url' => $status->getUUID()]), "$name: annotation");
+            $this->assertRefusedForScope($this->micropub($name, $this->like($status)), "$name: annotation");
             $this->assertRefusedForScope($this->micropub($name, ['action' => 'delete', 'url' => $status->getUUID()]), "$name: delete");
             $kept = \IdnoPlugins\Status\Status::getByID($status->getID());
             $this->assertNotEmpty($kept, "A token approved for \"$name\" must not delete.");
@@ -120,6 +120,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
             $this->assertTrue($this->statusExists($marker));
 
             $status = $this->createStatus();
+            // (the request that the sign-in-only client is refused is a complete one: it is stored for this token)
+            $this->assertEquals(204, $this->micropub($name, $this->like($status))['status'], "A token approved for \"$name\" should annotate.");
+            $this->assertCount(1, \IdnoPlugins\Status\Status::getByID($status->getID())->getAllAnnotations());
             $this->assertRefusedForScope($this->micropub($name, ['action' => 'delete', 'url' => $status->getUUID()]), "$name: delete");
             $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()), "A token approved for \"$name\" must not delete.");
         }
@@ -252,15 +255,31 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
     private function storedFiles(): array
     {
         $root = (string) Idno::site()->config()->uploadpath;
+        $this->assertDirectoryExists($root, 'The upload directory must be there to count what is stored in it.');
         $paths = [];
-        if ($root !== '' && is_dir($root)) {
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $item) {
-                $paths[] = $item->getPathname();
-            }
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $item) {
+            $paths[] = $item->getPathname();
         }
         sort($paths);
 
         return $paths;
+    }
+
+    /**
+     * A complete request to like a post, which the endpoint would store for a token that may publish.
+     *
+     * @return array<string, string>
+     */
+    private function like(\IdnoPlugins\Status\Status $status): array
+    {
+        return [
+            'h' => 'annotation',
+            'type' => 'like',
+            'url' => 'http://example.com/' . $status->getSlug(),
+            'username' => 'A Reader',
+            'userurl' => 'http://reader.example.com/',
+            'userphoto' => 'http://reader.example.com/photo.jpg',
+        ];
     }
 
     private function marker(): string

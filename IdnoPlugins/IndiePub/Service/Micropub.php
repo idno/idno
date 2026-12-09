@@ -52,8 +52,8 @@ final class Micropub
         'undelete' => ['delete'],
     ];
 
-    /** The scopes the member approved for the IndieAuth access token that authenticated the request; null when no such token did, or it was stored with no scope. */
-    private ?array $scopes = null;
+    /** The scopes the member approved for the IndieAuth access token that authenticated the request; null when no such token did, or it was stored with no scope; until `authenticate()` has run, none (a request nothing has authenticated is refused). */
+    private ?array $scopes = [];
 
     public function __construct(
         private readonly Tokens $tokens,
