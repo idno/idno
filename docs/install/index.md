@@ -12,6 +12,7 @@
 # Configuring Idno
 
 * [Using config.ini to configure Idno](config.md)
+* [Choosing your site's language](site-language.md)
 * [Advanced options: the asynchronous event queue](advanced.md)
 
 # Debugging Idno

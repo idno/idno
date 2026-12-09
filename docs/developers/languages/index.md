@@ -1,11 +1,10 @@
 # Translating Idno
 
-Idno has a mechanism for translating strings used into other languages. When Idno boots,
-it creates a new Language() object on the Idno object for the current language, which is addressable
-by ```\Idno\Core\Idno::site()->language();```.
+Idno ships in English and nine translations: Kiswahili (`sw_KE`), Español (`es_ES`), Français (`fr_FR`), Deutsch (`de_DE`), Nederlands (`nl_NL`), 日本語 (`ja_JP`), 한국어 (`ko_KR`), 简体中文 (`zh_CN`) and Bahasa Melayu (`ms_MY`). Each is marked machine-translated until someone who speaks it as their own language has checked it (see [The review mark](#the-review-mark)). A site's administrator chooses among them in the site settings: see [Choosing your site's language](../../install/site-language.md).
 
-Your code/plugin can add strings to this object for later use, usually by registering them on the ```registerTranslations()``` 
-method hook.
+This page is for people who add strings to Idno or to a plugin, and for the people who look after the translations. If you speak a language well and want to correct it, you do not need any of this: [Reviewing a translation](reviewing.md) is written for you.
+
+When Idno boots, it creates a `Language` object for the current language, which is addressable by `\Idno\Core\Idno::site()->language()`. Your code or plugin can add strings to it by registering them in the `registerTranslations()` method.
 
 ## Adding a translation for a language
 
@@ -59,8 +58,7 @@ The exception is Traditional Chinese (`zh_TW`, `zh_HK`, `zh_MO`, `zh_Hant`, `zh_
 The region is normalised (`fr-fr` is `fr_FR`, `zh-hant` is `zh_Hant`). A string with no translation, or an empty one, is shown as it is in the source (English).
 A `.po` entry with a plural (`msgid_plural`) is read with all its forms; see [Counted strings](#counted-strings) below. A translation that is empty, marked fuzzy or has a context (`msgctxt`) is not used: Idno has no lookup by context. A file that cannot be read is ignored, with one warning in the log.
 
-The locale is the first language of the browser's `Accept-Language` header (on the command line, `LANGUAGE`, then `LANG`). It is used as a directory name, so only a
-locale identifier is accepted (`fr`, `fr_FR`, `zh_Hant_TW`); anything else is `en_US`. An `Accept-Language` header over 1000 bytes is ignored, and a locale you pass to `new Language()` yourself loses its encoding (`en_US.UTF-8` is `en_US`). A catalogue is read the first time one of its strings is needed, and only for that locale.
+The language of a page is chosen in this order: the signed-in member's own `language` attribute (nothing in Idno sets one yet), then the site's `language` setting (an administrator's choice in the site settings, or `language` in `config.ini`, or `IDNO_LANGUAGE`), then the first language in the browser's `Accept-Language` header that a core catalogue serves (an `en` listed before it means English), then English. On the command line it is `LANGUAGE`, then `LANG`. The language is used as a directory name, so only a locale identifier is accepted (`fr`, `fr_FR`, `zh_Hant_TW`); anything else is ignored. An `Accept-Language` header over 1000 bytes is ignored, and a locale you pass to `new Language()` yourself loses its encoding (`en_US.UTF-8` is `en_US`). A catalogue is read the first time one of its strings is needed, and only for that locale. The mail a site sends, and the work the queue worker does, are always in the site's language, never the language of whoever caused them (`Language::inLocale()`).
 
 ### A method that translates the text it is given
 
@@ -122,7 +120,73 @@ php bin/console idno:translations:check fr_FR --complete
 
 The check finds the mistakes that would break a page: a placeholder (`%s`, `%d`) that is missing, added or in a different order, a percent sign that is not a placeholder (write `%%` for a literal one, and only where the English has one), changed HTML tags or attributes, the wrong number of plural forms, a different number of line breaks, a catalogue whose header names another language, and a translation that is the English text left as it was. A string can be allowed to stay the same in a language by adding it, exactly as written, on a line of its own in `languages/checks/same-as-english.txt` (for every language: names such as Webmention and ActivityPub) or `languages/checks/same-as-english.<locale>.txt` (for words one language writes as English does). Move a placeholder to another place in the sentence by numbering them: `%2$s liked %1$d posts`. Text inside an HTML attribute of a string (`title="Edit"`) cannot be translated, because the check wants the tags exactly as in the English: put such text in a string of its own.
 
-Each catalogue says in its header whether someone who reads the language has checked it: `X-Idno-Review: machine` (not yet) or `reviewed`. A new catalogue starts as `machine`. When a native speaker has read a language, run `php bin/console idno:translations:mark-reviewed sw_KE` (or add `--machine` to undo it) and the mark is set in every catalogue of that language. Do not use the `fuzzy` flag for this: Idno does not show a fuzzy translation.
+Words that a language keeps in English are listed so the check accepts them, and the people translating can see which are meant to be kept. `languages/checks/same-as-english.txt` has the terms every language keeps (Webmention, Micropub, ActivityPub, the names of services). `languages/checks/same-as-english.<locale>.txt` has the words one language writes as English does (French `Description`, German `Plugins`). `languages/glossary.csv` is the translators' glossary: one row for each recurring term (post, member, follow, publish and so on), with a note on what it means in Idno and a column for what each language calls it, so one word stands for one thing across the site. Add a term to it when a new word starts to recur.
+
+### The review mark
+
+Each catalogue says in its header whether someone who reads the language has checked it: `X-Idno-Review: machine` (not yet) or `reviewed`. A new catalogue starts as `machine`. The site settings list the languages marked `machine` under the language field, as "Machine translation, not yet checked by a native speaker". When a native speaker has read a language, run `php bin/console idno:translations:mark-reviewed sw_KE` (or add `--machine` to undo it) and the mark is set in every catalogue of that language. The check requires a plugin's catalogue to carry the same mark as the core's. Do not use the `fuzzy` flag for this: Idno does not show a fuzzy translation. Importing a returned review sheet never changes the mark.
+
+### Translating and reviewing with a sheet
+
+A spreadsheet is the way to translate and to review a language, for people who are not developers and for those who are. `idno:translations:sheet-export <locale> <file.csv>` writes one row for each sentence of Idno and of its bundled plugins, with the English, today's translation and an empty column for corrections. `idno:translations:sheet-import <locale> <file.csv>` reads a returned sheet and writes the corrections into the `.po` files, taking only the ones that pass `idno:translations:check` and listing the rest with the reason. [Reviewing a translation](reviewing.md) has the commands, the columns and what a refusal means. You can still edit the `.po` files with Poedit or any gettext editor; the sheet is for everyone else.
+
+### What is not translated
+
+* **The address of a content type.** A content type's displayed name is translated, but its address is built from the English name: `/content/photo/`, the `idno-photo` class on its entries, the WebSub topic addresses and the values of the home page settings are the same in every language. Matching an address accepts the English name first, then the name in the reader's language, then the name in any shipped language, so a link shared from a page in another language still works. Do not build an address from a translated name (`getCategoryTitle()` is for display; `getCategoryTitleSlug()` is for addresses).
+* **StandardSiteSync.** This bundled plugin has no catalogue and is left out of `build-lang`'s merging and of the checks (`ShippedCatalogues::NOT_TRANSLATED`): its menu item and pages stay English, and a string it shares with core, such as `Save`, takes core's translation.
+* **Console plugins and themes.** Idno writes no catalogues for them; `build-lang theme:Name` makes a template for a theme's own strings.
+* **Numbers.** They are written as PHP writes them. The nine languages all use the digits 0 to 9.
+
+### Starting a new language
+
+To add a language to Idno itself:
+
+1. Pick its code (`pt_BR`: the language, an underscore, the region) and add it to `Idno\Translation\SiteLanguages::LOCALES` with its name in its own language (`'pt_BR' => 'Português'`). That list is what the site settings offer, and what `build-lang` and the checks read.
+2. Run `php bin/console build-lang all`. It creates an empty catalogue of the language for the core and for each bundled plugin, marked `machine`.
+3. Write the sheet and have it filled in: `php bin/console idno:translations:sheet-export pt_BR pt_BR.csv`.
+4. Read the returned sheet in: `php bin/console idno:translations:sheet-import pt_BR pt_BR.csv`.
+5. Run `php bin/console idno:translations:check pt_BR --complete` until it reports no problems, and add the words the language keeps in English to `languages/checks/same-as-english.pt_BR.txt`.
+
+From then on `build-lang all` keeps the catalogues in step as strings change.
+
+The rules for counted strings are a fixed table (`Idno\Translation\PluralRules`): one form for Japanese, Korean, Chinese and Malay, the first form for 0 and 1 in French, and the English rule for everything else. A language that needs more than two forms (Russian, Arabic, Polish) needs its rule added there first, and Idno does not read the `Plural-Forms` line of a catalogue.
+
+To change a language's code (Spanish for Mexico instead of Spain, say), rename its directories and change the `Language:` line of each file. From the Idno folder:
+
+```bash
+old=es_ES new=es_MX
+for dir in languages IdnoPlugins/*/languages; do
+  [ -d "$dir/$old" ] && git mv "$dir/$old" "$dir/$new"
+done
+[ -f languages/checks/same-as-english.$old.txt ] && git mv languages/checks/same-as-english.$old.txt languages/checks/same-as-english.$new.txt
+perl -pi -e "s/^\"Language: \Q$old\E\\\\n\"/\"Language: $new\\\\n\"/" languages/$new/LC_MESSAGES/*.po IdnoPlugins/*/languages/$new/LC_MESSAGES/*.po
+```
+
+Then change the code in `SiteLanguages::LOCALES` and the glossary's column heading.
+
+### A language that ships as a plugin
+
+A language that is not one of the nine does not belong in Idno's own `languages/` folder: a folder you drop there is not part of the release, is lost when Idno is replaced on upgrade, and is merged and checked by the commands above as if it were. Ship it in a plugin instead. The plugin holds the core strings in a catalogue of the `idno` domain, and its own domain for the plugin's strings:
+
+```
+MyLanguagePack/
+  Main.php
+  languages/
+    pt_BR/LC_MESSAGES/idno.po
+```
+
+Start the file from `languages/source/idno.pot` (Poedit, or any gettext tool), keeping the `Language:` header as the code of the directory, and register it:
+
+```php
+function registerTranslations()
+{
+    \Idno\Core\Idno::site()->language()->register(
+        new \Idno\Core\GetTextTranslation('idno', dirname(__FILE__) . '/languages/')
+    );
+}
+```
+
+The site's administrator sets `language = 'pt_BR'` in `configuration/config.ini` (the site settings offer only the languages Idno ships, and show a language that is already set as an extra choice). A visitor whose browser asks for `pt-BR`, and for no language Idno ships before it, is shown it as well. A page in it is shown with `lang="pt-BR"` and its dates in Portuguese when the server has `intl`.
 
 ### Registering your translation
 

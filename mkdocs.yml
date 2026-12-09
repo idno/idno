@@ -9,7 +9,9 @@ exclude_docs: |
   agents/
 nav:
 - Home: 'index.md'
-- Installing and Upgrading Idno: 'install/index.md'
+- Installing and Upgrading Idno:
+  - 'install/index.md'
+  - Choosing your site's language: 'install/site-language.md'
 - Plugins: 'plugins/index.md'
 - Idno for Developers:
   - 'developers/index.md'

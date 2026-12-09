@@ -46,6 +46,9 @@ reads it). Nothing else uses it.
 **dbuser**<br>
 Your database user.
 
+**language**<br>
+The language of the whole site: a code such as `sw_KE` or `fr_FR` (or `en_US` for English). It can also be set with the environment variable `IDNO_LANGUAGE`. When it is set here, the Site Settings page shows it and cannot change it. Leave it out to let an administrator choose in the Site Settings, or each visitor's browser. See [Choosing your site's language](site-language.md).
+
 **filesystem**<br>
 Deprecated. Leave it blank or set it to "local": files are stored in the `uploadpath`. Other plugins may still
 supply a file system class, named here. With `filesystem = local` and no `uploadpath` there is no file storage at all:
