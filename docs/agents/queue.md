@@ -119,15 +119,19 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   `LegacyUserContext` reads the user uncached, never from the entity cache, so a user deleted after an earlier
   event cached them does not pass), returns what the listeners returned,
   and LETS EVERY THROWABLE OUT (`\Error` too) so that Messenger moves the message to the failure
-  transport; nobody is left logged on either way. It depends on two interfaces of `Idno\Queue\`, not on
-  the legacy application: `EventTrigger` (trigger a named event with its data) and `UserContext`
-  (`runAs($uuid, $work)`, `ensureNobodyLoggedOn()`); `Idno\Legacy\LegacyEventTrigger` and
-  `Idno\Legacy\LegacyUserContext` implement them over the legacy event dispatcher and session
+  transport; nobody is left logged on either way. It depends on three interfaces of `Idno\Queue\`, not on
+  the legacy application: `EventTrigger` (trigger a named event with its data), `UserContext`
+  (`runAs($uuid, $work)`, `ensureNobodyLoggedOn()`) and `SiteLanguageContext` (`run($work)`); `Idno\Legacy\LegacyEventTrigger`,
+  `Idno\Legacy\LegacyUserContext` and `Idno\Legacy\LegacySiteLanguageContext` implement them over the legacy event dispatcher, session and language service
   (aliased in `config/services.php`; they need the legacy application, so they are built only when a
   message is dispatched or consumed). The unit test uses doubles (`Tests/Unit/Queue/`). The event is replayed
   by its name (an earlier name of a renamed event is triggered as the event it is now) on the legacy dispatcher, which is the
   kernel's own ("One event path" (docs/agents/kernel-and-services.md)), so it reaches the listeners `addListener()` added and the
   container's listeners alike, an enabled plugin's `#[AsEventListener]` included (`Tests/Queue/QueuedPluginEventTest`).
+  The event is handled IN THE SITE'S LANGUAGE (inside `runAs()`, `SiteLanguageContext::run()`: `Language::inLocale()` with the `language` setting, else `en_US`), so what the site sends to other servers
+  (a check-in's text, a webmention's summary) is not in the language of whoever started the worker (`Tests/Queue/QueuedEventLanguageTest`). A worker lives long: `LegacySiteLanguageContext` reads the stored
+  setting again for each event (and brings the setting in memory up to date, which is what `Email::inSiteLanguage()` reads), so a language an administrator saves applies to the next event without a restart;
+  a language that `config.ini` or `IDNO_LANGUAGE` sets is the one in memory, which wins over what is stored.
 - `Idno\Queue\WorkerHygiene` (a bus middleware, named in `config/packages/messenger.php`, and a
   subscriber of the worker's `WorkerRunningEvent`): for RECEIVED messages only (a `ReceivedStamp`; a
   message dispatched by a web request is untouched) it checks the site's DBAL connection before the

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 20:56+0000\n"
+"POT-Creation-Date: 2026-12-09 22:26+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -582,40 +582,54 @@ msgstr "你已经以%s的身份登录。要创建另一个账号，请先退出�
 msgid "Create a new account"
 msgstr "创建新账号"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:49
+#: ./Idno/Http/Controller/Admin/AdminPages.php:58
 msgid "Administration"
 msgstr "管理"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:86
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Http/Controller/Admin/AdminPages.php:78
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s、%2$s"
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:133
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "WebSub 中心必须是以 http:// 或 https:// 开头的网址，设置未保存。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:92
+#: ./Idno/Http/Controller/Admin/AdminPages.php:139
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "每页显示条数必须是 1 到 100 之间的数字，设置未保存。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:105
+#: ./Idno/Http/Controller/Admin/AdminPages.php:144
+msgid "Choose a language from the list."
+msgstr "请从列表中选择一种语言。"
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:159
 msgid "Your settings could not be saved."
 msgstr "无法保存你的设置。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:115
+#: ./Idno/Http/Controller/Admin/AdminPages.php:169
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "关于 Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:138
+#: ./Idno/Http/Controller/Admin/AdminPages.php:192
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "你的站点已就绪"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:164
+#: ./Idno/Http/Controller/Admin/AdminPages.php:218
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "统计"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:186
+#: ./Idno/Http/Controller/Admin/AdminPages.php:240
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
@@ -1707,15 +1721,6 @@ msgstr "这个站点已屏蔽这些地址，所以没有邀请：%s"
 msgid "Timer %s has not been started."
 msgstr "计时器 %s 尚未启动。"
 
-#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s、%2$s"
-
 #: ./templates/classic/account/export.tpl.php:8
 #: ./templates/default/account/export.html.twig:2
 msgid "Export your data"
@@ -1885,7 +1890,7 @@ msgstr "请指定你的时区。"
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:127
+#: ./templates/default/admin/home.html.twig:147
 msgid "Save updates"
 msgstr "保存更改"
 
@@ -2183,8 +2188,8 @@ msgstr "你的站点是关于什么的？"
 
 #: ./templates/classic/admin/home.tpl.php:50
 #: ./templates/classic/admin/home.tpl.php:53
-#: ./templates/default/admin/home.html.twig:26
-#: ./templates/default/admin/home.html.twig:28
+#: ./templates/default/admin/home.html.twig:46
+#: ./templates/default/admin/home.html.twig:48
 msgid "Homepage title"
 msgstr "首页标题"
 
@@ -2193,7 +2198,7 @@ msgid "What should the browser display as the title on your homepage?<br>By defa
 msgstr "浏览器应该把什么显示为首页的标题？<br>默认就是站点名称。"
 
 #: ./templates/classic/admin/home.tpl.php:65
-#: ./templates/default/admin/home.html.twig:33
+#: ./templates/default/admin/home.html.twig:53
 msgid "Items per page"
 msgstr "每页显示条数"
 
@@ -2210,12 +2215,12 @@ msgid "Is this a single-user site? If so, your profile information will be shown
 msgstr "这是单人站点吗？如果是，你的个人资料会显示在首页顶部。"
 
 #: ./templates/classic/admin/home.tpl.php:103
-#: ./templates/default/admin/home.html.twig:52
+#: ./templates/default/admin/home.html.twig:72
 msgid "Registration and privacy"
 msgstr "注册与隐私"
 
 #: ./templates/classic/admin/home.tpl.php:111
-#: ./templates/default/admin/home.html.twig:58
+#: ./templates/default/admin/home.html.twig:78
 msgid "Allow registration"
 msgstr "允许注册"
 
@@ -2224,7 +2229,7 @@ msgid "Allow registration if you want others to sign up for your site."
 msgstr "如果希望其他人注册加入你的站点，请允许注册。"
 
 #: ./templates/classic/admin/home.tpl.php:134
-#: ./templates/default/admin/home.html.twig:67
+#: ./templates/default/admin/home.html.twig:87
 msgid "Make site private"
 msgstr "设为私密站点"
 
@@ -2233,7 +2238,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "私密站点上的内容只有登录后才能看到。"
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:77
+#: ./templates/default/admin/home.html.twig:97
 msgid "Per-post privacy"
 msgstr "单帖隐私设置"
 
@@ -2242,12 +2247,12 @@ msgid "Show per-post privacy settings."
 msgstr "显示每篇帖子的隐私设置。"
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:86
+#: ./templates/default/admin/home.html.twig:106
 msgid "Technical Settings"
 msgstr "技术设置"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:89
+#: ./templates/default/admin/home.html.twig:109
 msgid "WebSub hub"
 msgstr "WebSub 中心"
 
@@ -2273,17 +2278,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "使用成员的头像图片作为站点的网站图标（favicon）。"
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:106
+#: ./templates/default/admin/home.html.twig:126
 msgid "Backup share image"
 msgstr "备用分享图片"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:128
 msgid "Backup share image URL"
 msgstr "备用分享图片地址"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:110
+#: ./templates/default/admin/home.html.twig:130
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "指定一张图片的地址，作为默认的社交分享图片。"
 
@@ -3182,7 +3187,7 @@ msgid "Version: %s+%s"
 msgstr "版本：%s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:140
+#: ./templates/default/admin/home.html.twig:160
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "有新版本的 Idno 可用：%s"
@@ -3264,6 +3269,7 @@ msgid "Until you enter a mail server and a From address below, invitations and p
 msgstr "在下方填写邮件服务器和发件地址之前，邀请邮件和重置密码邮件很可能无法送达。"
 
 #: ./templates/default/admin/email.html.twig:39
+#: ./templates/default/admin/home.html.twig:35
 #, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
 msgstr "以下设置已在站点的配置文件（config.ini）或环境变量中指定，优先于这里保存的内容：%s。请在那里修改。"
@@ -3494,23 +3500,40 @@ msgstr "发件地址必须属于该服务获准代发邮件的域名。每个服
 msgid "Site Settings"
 msgstr "站点设置"
 
-#: ./templates/default/admin/home.html.twig:43
+#: ./templates/default/admin/home.html.twig:26
+msgid "Site language"
+msgstr "站点语言"
+
+#: ./templates/default/admin/home.html.twig:29
+msgid "Each visitor's own language"
+msgstr "每位访客自己的语言"
+
+#: ./templates/default/admin/home.html.twig:38
+#, php-format
+msgid "Translated by machine; not yet checked by a native speaker: %s."
+msgstr "机器翻译；尚未经母语人士检查：%s。"
+
+#: ./templates/default/admin/home.html.twig:41
+msgid "Dates are shown in English: this server's PHP has no intl extension."
+msgstr "日期将以英语显示：这台服务器的 PHP 没有 intl 扩展。"
+
+#: ./templates/default/admin/home.html.twig:63
 msgid "Single user site"
 msgstr "单人站点"
 
-#: ./templates/default/admin/home.html.twig:45
+#: ./templates/default/admin/home.html.twig:65
 msgid "Show profile info on homepage."
 msgstr "在首页显示个人资料。"
 
-#: ./templates/default/admin/home.html.twig:93
+#: ./templates/default/admin/home.html.twig:113
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "这个站点保存的 WebSub 中心没有生效，因为它不是以 http:// 或 https:// 开头的普通网址。请输入一个，或者留空表示不使用中心。"
 
-#: ./templates/default/admin/home.html.twig:101
+#: ./templates/default/admin/home.html.twig:121
 msgid "Avatar as favicon"
 msgstr "用头像作网站图标"
 
-#: ./templates/default/admin/home.html.twig:117
+#: ./templates/default/admin/home.html.twig:137
 msgid "Include permalinks when syndicating"
 msgstr "同步发布时包含永久链接"
 

@@ -216,6 +216,27 @@ namespace Tests\Core {
             $this->assertSame('en_US', $other->servedLocale());
         }
 
+        /** Catches: a page in English announcing itself as French or Japanese in `<html lang>` (reading tools switch voice and hyphenation by it), and a translated page not saying what it is. */
+        public function testTheHtmlTagIsEnglishWhenTheCoreCatalogueDoesNotServeTheLocale()
+        {
+            $directory = __DIR__ . '/fixtures/languages';
+
+            $plugin = new \Idno\Core\Language('fr_FR');
+            $plugin->register(new \Idno\Core\GetTextTranslation('langtest', $directory));
+            $this->assertSame('en', $plugin->htmlTag(), 'a plugin has French strings, the page is English');
+
+            $core = new \Idno\Core\Language('fr_FR');
+            $core->register(new \Idno\Core\GetTextTranslation('idno', $directory));
+            $this->assertSame('fr-FR', $core->htmlTag());
+
+            $other = new \Idno\Core\Language('de_DE');
+            $other->register(new \Idno\Core\GetTextTranslation('idno', $directory));
+            $this->assertSame('en', $other->htmlTag());
+
+            $this->assertSame('en', (new \Idno\Core\Language('en_GB'))->htmlTag());
+            $this->assertSame('en', (new \Idno\Core\Language('en_US'))->htmlTag());
+        }
+
         /** Catches: the classic look's dates (printed by PHP's `date()`) staying in English, month names and order, on a site in another language. */
         public function testALocalDateFollowsTheLanguageOfThePage()
         {

@@ -72,11 +72,8 @@ namespace Idno\Core\Templating {
                 $vars['title'] = implode(' ', array_slice(explode(' ', strip_tags($vars['description'])), 0, 10));
             }
 
-            // Use appropriate language
-            $vars['lang'] = 'en';
-            if (!empty(\Idno\Core\Idno::site()->config()->lang)) {
-                $vars['lang'] = \Idno\Core\Idno::site()->config()->lang;
-            }
+            // The language the page is in
+            $vars['lang'] = \Idno\Core\Idno::site()->language()->htmlTag();
 
             // H-feed vars
             $vars['html_className'] = '';

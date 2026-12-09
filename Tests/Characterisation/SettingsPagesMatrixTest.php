@@ -92,6 +92,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const SEARCH_DOOR_WHY = 'a visitor refused at the door of a private site is answered in the page\'s own type, JSON (the legacy page was not asked yet, so the refusal was the HTML page)';
 
+    private const LANGUAGE_WHY = 'the site settings form has the site language field, with the sentences under it';
+
     private const TEST_MAIL_WHY = 'the test mail is a POST only: any other method is the legacy router\'s 404 page (the legacy page had no handler for it, and answered its 501 page, or a private site\'s 403 to a visitor)';
 
     private const DIAGNOSTICS_WHY = 'a refusal of a site page carries the session\'s caching lines (the legacy page set its no-cache lines before its gatekeeper); the administrator\'s answers keep the page\'s own no-cache lines, less the obsolete `post-check=0, pre-check=0` line';
@@ -141,7 +143,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'put /admin/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
         'host /admin/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
         'host /admin/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'xhr /admin/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/ as {member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'xhr /admin/ as admin' => [self::XHR_WHY . '; ' . self::LANGUAGE_WHY, ['main' => 'f8b7ce43e07419ea', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'get /admin/ as admin@private' => [self::LANGUAGE_WHY, ['main' => '9120908cbc8f97ac']],
         'xhr /admin/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'get /admin/emailtest/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
         'get /admin/emailtest/ as {admin,admin@private,member,member@private,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],

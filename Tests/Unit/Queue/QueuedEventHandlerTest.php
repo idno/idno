@@ -15,7 +15,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testItTriggersTheEventWithItsData(): void
     {
         $trigger = new RecordingEventTrigger('result');
-        $handler = new QueuedEventHandler($trigger, new RecordingUserContext());
+        $handler = new QueuedEventHandler($trigger, new RecordingUserContext(), new RecordingSiteLanguageContext());
 
         $result = $handler(new QueuedEvent('default', 'syndicate', ['a' => 1, 'b' => [2]], null));
 
@@ -26,7 +26,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testItLogsTheUserOnAndOffAroundTheEvent(): void
     {
         $log = new \ArrayObject();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log));
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext());
 
         $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/1'));
 
@@ -36,7 +36,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testAnEventWithNoUserRunsAsNobody(): void
     {
         $log = new \ArrayObject();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log));
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext());
 
         $handler(new QueuedEvent('default', 'syndicate', [], null));
 
@@ -48,7 +48,7 @@ final class QueuedEventHandlerTest extends TestCase
         $log = new \ArrayObject();
         $trigger = new RecordingEventTrigger(true, $log, new \RuntimeException('listener failed'));
         $context = new RecordingUserContext($log);
-        $handler = new QueuedEventHandler($trigger, $context);
+        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext());
 
         try {
             $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/1'));
@@ -64,7 +64,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testAnErrorIsNotSwallowedEither(): void
     {
         $context = new RecordingUserContext();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, null, new \TypeError('wrong type')), $context);
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, null, new \TypeError('wrong type')), $context, new RecordingSiteLanguageContext());
 
         $this->expectException(\TypeError::class);
         try {
@@ -78,7 +78,7 @@ final class QueuedEventHandlerTest extends TestCase
     {
         $trigger = new RecordingEventTrigger();
         $context = new RecordingUserContext(null, ['https://example.com/user/1']);
-        $handler = new QueuedEventHandler($trigger, $context);
+        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext());
 
         try {
             $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/gone'));

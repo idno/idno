@@ -7,7 +7,7 @@ namespace Idno\Http\Controller\Admin;
 use Idno\Http\Page\PageContext;
 
 /**
- * What the site settings form posts: the thirteen fields it has, each read as text (a field sent as an array is an empty one). A box that is not ticked
+ * What the site settings form posts: the fourteen fields it has, each read as text (a field sent as an array is an empty one, but for the language, which is then a refused value). A box that is not ticked
  * sends nothing, so it reads as off. Nothing else is read from a request: the site's address, path and host are never a setting a form changes.
  */
 final class SiteSettingsForm
@@ -26,6 +26,10 @@ final class SiteSettingsForm
         public readonly bool $userAvatarFavicons,
         public readonly bool $singleUser,
         public readonly string $itemsPerPage,
+        /** The language chosen: null when the form sent none (the setting stays as it is). */
+        public readonly ?string $language = null,
+        /** Whether the form sent a language that is no text (an array): it is refused, whatever it holds. */
+        public readonly bool $languageIsNotText = false,
     )
     {
     }
@@ -33,6 +37,7 @@ final class SiteSettingsForm
     public static function fromContext(PageContext $page): self
     {
         $ticked = static fn (string $name): bool => $page->text($name) === 'true';
+        $language = $page->input('language');
 
         return new self(
             title: $page->text('title'),
@@ -48,6 +53,8 @@ final class SiteSettingsForm
             userAvatarFavicons: $ticked('user_avatar_favicons'),
             singleUser: $ticked('single_user'),
             itemsPerPage: trim($page->text('items_per_page')),
+            language: is_string($language) ? $language : null,
+            languageIsNotText: $language !== null && !is_string($language),
         );
     }
 }

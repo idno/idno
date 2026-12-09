@@ -82,7 +82,31 @@ final class AdminPagesTest extends TestCase
             {
                 return $text;
             }
-        }, $this->messages, new FixedAddresses(), self::release());
+        }, $this->messages, new FixedAddresses(), self::release(), self::settings(), new \Idno\Translation\SiteLanguages(dirname(__DIR__, 5)));
+    }
+
+    /** The site settings with nothing stored and nothing set by the configuration file. */
+    private static function settings(): \Idno\Config\SiteSettings
+    {
+        return new class implements \Idno\Config\SiteSettings {
+            public function get(string $key, mixed $default = null): mixed
+            {
+                return $default;
+            }
+
+            public function set(string $key, mixed $value): void
+            {
+            }
+
+            public function isOverridden(string $key): bool
+            {
+                return false;
+            }
+
+            public function save(): void
+            {
+            }
+        };
     }
 
     /** @param array<string, mixed> $fields */

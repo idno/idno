@@ -23,6 +23,26 @@
             </div>
 
             <div class="idno-form-group">
+                <label class="idno-label" for="language">{{ t('Site language') }}</label>
+                {% set language_help = [language_fixed ? 'language-fixed' : null, language_unreviewed ? 'language-review' : null, language_dates_missing ? 'language-dates' : null]|filter(id => id is not null) %}
+                <select id="language" name="language" class="idno-select"{% if language_help %} aria-describedby="{{ language_help|join(' ') }}"{% endif %}{% if language_fixed %} disabled{% endif %}>
+                    <option value=""{% if language == '' %} selected{% endif %}>{{ t("Each visitor's own language") }}</option>
+                    {% for choice in languages %}
+                    <option value="{{ choice.locale }}" lang="{{ choice.tag }}"{% if choice.locale == language %} selected{% endif %}>{{ choice.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if language_fixed %}
+                <p class="idno-form-help" id="language-fixed">{{ t("These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there.", ['language']) }}</p>
+                {% endif %}
+                {% if language_unreviewed %}
+                <p class="idno-form-help" id="language-review">{{ t('Translated by machine; not yet checked by a native speaker: %s.', [language_unreviewed]) }}</p>
+                {% endif %}
+                {% if language_dates_missing %}
+                <p class="idno-form-help" id="language-dates">{{ t("Dates are shown in English: this server's PHP has no intl extension.") }}</p>
+                {% endif %}
+            </div>
+
+            <div class="idno-form-group">
                 <label class="idno-label" for="homepage-title">{{ t('Homepage title') }}</label>
                 <input type="text" id="homepage-title" name="homepagetitle" class="idno-input"
                        placeholder="{{ t('Homepage title') }}"

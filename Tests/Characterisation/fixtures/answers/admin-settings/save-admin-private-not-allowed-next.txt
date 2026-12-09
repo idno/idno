@@ -42,6 +42,23 @@ Site configuration</h1>
 <p class="idno-form-help">What&#039;s your site about?</p>
 </div>
 <div class="idno-form-group">
+<label class="idno-label" for="language">Site language</label>
+<select id="language" name="language" class="idno-select" aria-describedby="language-review">
+<option value="" selected>Each visitor&#039;s own language</option>
+<option value="en_US" lang="en-US">English</option>
+<option value="sw_KE" lang="sw-KE">Kiswahili</option>
+<option value="es_ES" lang="es-ES">Español</option>
+<option value="fr_FR" lang="fr-FR">Français</option>
+<option value="de_DE" lang="de-DE">Deutsch</option>
+<option value="nl_NL" lang="nl-NL">Nederlands</option>
+<option value="ja_JP" lang="ja-JP">日本語</option>
+<option value="ko_KR" lang="ko-KR">한국어</option>
+<option value="ms_MY" lang="ms-MY">Bahasa Melayu</option>
+<option value="zh_CN" lang="zh-CN">简体中文</option>
+</select>
+<p class="idno-form-help" id="language-review">Translated by machine; not yet checked by a native speaker: Kiswahili, Español, Français, Deutsch, Nederlands, 日本語, 한국어, Bahasa Melayu, 简体中文.</p>
+</div>
+<div class="idno-form-group">
 <label class="idno-label" for="homepage-title">Homepage title</label>
 <input type="text" id="homepage-title" name="homepagetitle" class="idno-input"
                        placeholder="Homepage title"

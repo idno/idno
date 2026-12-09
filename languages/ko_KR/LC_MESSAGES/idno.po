@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 20:56+0000\n"
+"POT-Creation-Date: 2026-12-09 22:26+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -582,40 +582,54 @@ msgstr "이미 로그인했어요: %s. 다른 계정을 만들려면 먼저 로�
 msgid "Create a new account"
 msgstr "새 계정 만들기"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:49
+#: ./Idno/Http/Controller/Admin/AdminPages.php:58
 msgid "Administration"
 msgstr "관리"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:86
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Http/Controller/Admin/AdminPages.php:78
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:133
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "WebSub 허브는 http:// 또는 https://로 시작하는 웹 주소여야 해요. 저장하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:92
+#: ./Idno/Http/Controller/Admin/AdminPages.php:139
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "페이지당 항목 수는 1에서 100 사이의 숫자여야 해요. 저장하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:105
+#: ./Idno/Http/Controller/Admin/AdminPages.php:144
+msgid "Choose a language from the list."
+msgstr "목록에서 언어를 선택하세요."
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:159
 msgid "Your settings could not be saved."
 msgstr "설정을 저장하지 못했어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:115
+#: ./Idno/Http/Controller/Admin/AdminPages.php:169
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Idno 정보"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:138
+#: ./Idno/Http/Controller/Admin/AdminPages.php:192
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "사이트가 준비됐어요"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:164
+#: ./Idno/Http/Controller/Admin/AdminPages.php:218
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "통계"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:186
+#: ./Idno/Http/Controller/Admin/AdminPages.php:240
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
@@ -1707,15 +1721,6 @@ msgstr "이 사이트에서 차단된 주소라서 초대하지 않았어요: %s
 msgid "Timer %s has not been started."
 msgstr "타이머가 시작되지 않았어요: %s"
 
-#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
-
 #: ./templates/classic/account/export.tpl.php:8
 #: ./templates/default/account/export.html.twig:2
 msgid "Export your data"
@@ -1885,7 +1890,7 @@ msgstr "시간대를 지정하세요."
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:127
+#: ./templates/default/admin/home.html.twig:147
 msgid "Save updates"
 msgstr "변경 사항 저장"
 
@@ -2183,8 +2188,8 @@ msgstr "어떤 사이트인가요?"
 
 #: ./templates/classic/admin/home.tpl.php:50
 #: ./templates/classic/admin/home.tpl.php:53
-#: ./templates/default/admin/home.html.twig:26
-#: ./templates/default/admin/home.html.twig:28
+#: ./templates/default/admin/home.html.twig:46
+#: ./templates/default/admin/home.html.twig:48
 msgid "Homepage title"
 msgstr "메인 페이지 제목"
 
@@ -2193,7 +2198,7 @@ msgid "What should the browser display as the title on your homepage?<br>By defa
 msgstr "메인 페이지의 제목으로 브라우저에 무엇을 표시할까요?<br>기본값은 사이트 제목이에요."
 
 #: ./templates/classic/admin/home.tpl.php:65
-#: ./templates/default/admin/home.html.twig:33
+#: ./templates/default/admin/home.html.twig:53
 msgid "Items per page"
 msgstr "페이지당 항목 수"
 
@@ -2210,12 +2215,12 @@ msgid "Is this a single-user site? If so, your profile information will be shown
 msgstr "1인 사이트인가요? 그렇다면 내 프로필 정보가 메인 페이지 맨 위에 표시돼요."
 
 #: ./templates/classic/admin/home.tpl.php:103
-#: ./templates/default/admin/home.html.twig:52
+#: ./templates/default/admin/home.html.twig:72
 msgid "Registration and privacy"
 msgstr "가입 및 개인정보 보호"
 
 #: ./templates/classic/admin/home.tpl.php:111
-#: ./templates/default/admin/home.html.twig:58
+#: ./templates/default/admin/home.html.twig:78
 msgid "Allow registration"
 msgstr "가입 허용"
 
@@ -2224,7 +2229,7 @@ msgid "Allow registration if you want others to sign up for your site."
 msgstr "다른 사람이 사이트에 가입할 수 있게 하려면 가입을 허용하세요."
 
 #: ./templates/classic/admin/home.tpl.php:134
-#: ./templates/default/admin/home.html.twig:67
+#: ./templates/default/admin/home.html.twig:87
 msgid "Make site private"
 msgstr "사이트를 비공개로 설정"
 
@@ -2233,7 +2238,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "비공개 사이트의 콘텐츠는 로그인해야만 볼 수 있어요."
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:77
+#: ./templates/default/admin/home.html.twig:97
 msgid "Per-post privacy"
 msgstr "게시물별 공개 범위"
 
@@ -2242,12 +2247,12 @@ msgid "Show per-post privacy settings."
 msgstr "게시물별 공개 범위 설정을 표시해요."
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:86
+#: ./templates/default/admin/home.html.twig:106
 msgid "Technical Settings"
 msgstr "기술 설정"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:89
+#: ./templates/default/admin/home.html.twig:109
 msgid "WebSub hub"
 msgstr "WebSub 허브"
 
@@ -2273,17 +2278,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "회원의 아바타 이미지를 사이트 파비콘으로 사용해요."
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:106
+#: ./templates/default/admin/home.html.twig:126
 msgid "Backup share image"
 msgstr "대체 공유 이미지"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:128
 msgid "Backup share image URL"
 msgstr "대체 공유 이미지 주소"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:110
+#: ./templates/default/admin/home.html.twig:130
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "소셜 미디어에서 기본 공유 이미지로 쓸 이미지의 주소를 입력하세요."
 
@@ -3182,7 +3187,7 @@ msgid "Version: %s+%s"
 msgstr "버전: %s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:140
+#: ./templates/default/admin/home.html.twig:160
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Idno의 새 버전이 있어요: %s"
@@ -3264,6 +3269,7 @@ msgid "Until you enter a mail server and a From address below, invitations and p
 msgstr "아래에 메일 서버와 보낸 사람 주소를 입력하기 전에는 초대와 비밀번호 재설정 이메일이 도착하지 않을 가능성이 높아요."
 
 #: ./templates/default/admin/email.html.twig:39
+#: ./templates/default/admin/home.html.twig:35
 #, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
 msgstr "이 설정은 사이트의 설정 파일(config.ini)이나 환경 변수에서 지정되며, 여기에 저장한 값보다 우선해요: %s. 그곳에서 바꾸세요."
@@ -3494,23 +3500,40 @@ msgstr "보낸 사람 주소는 서비스가 대신 보낼 수 있도록 허용�
 msgid "Site Settings"
 msgstr "사이트 설정"
 
-#: ./templates/default/admin/home.html.twig:43
+#: ./templates/default/admin/home.html.twig:26
+msgid "Site language"
+msgstr "사이트 언어"
+
+#: ./templates/default/admin/home.html.twig:29
+msgid "Each visitor's own language"
+msgstr "방문자마다 각자의 언어"
+
+#: ./templates/default/admin/home.html.twig:38
+#, php-format
+msgid "Translated by machine; not yet checked by a native speaker: %s."
+msgstr "기계 번역이라서 아직 원어민이 확인하지 않았어요: %s."
+
+#: ./templates/default/admin/home.html.twig:41
+msgid "Dates are shown in English: this server's PHP has no intl extension."
+msgstr "날짜는 영어로 표시돼요: 이 서버의 PHP에 intl 확장 모듈이 없어요."
+
+#: ./templates/default/admin/home.html.twig:63
 msgid "Single user site"
 msgstr "1인 사이트"
 
-#: ./templates/default/admin/home.html.twig:45
+#: ./templates/default/admin/home.html.twig:65
 msgid "Show profile info on homepage."
 msgstr "메인 페이지에 프로필 정보를 표시해요."
 
-#: ./templates/default/admin/home.html.twig:93
+#: ./templates/default/admin/home.html.twig:113
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "이 사이트에 저장된 허브는 http:// 또는 https://로 시작하는 일반 웹 주소가 아니어서 사용하지 않아요. 주소를 입력하거나, 허브를 쓰지 않으려면 비워 두세요."
 
-#: ./templates/default/admin/home.html.twig:101
+#: ./templates/default/admin/home.html.twig:121
 msgid "Avatar as favicon"
 msgstr "아바타를 파비콘으로 사용"
 
-#: ./templates/default/admin/home.html.twig:117
+#: ./templates/default/admin/home.html.twig:137
 msgid "Include permalinks when syndicating"
 msgstr "동시 게시할 때 퍼머링크 포함"
 

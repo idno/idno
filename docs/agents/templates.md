@@ -614,9 +614,12 @@ needs a locale sets it itself.
   `LANGUAGE` (its first entry) then `LANG` without `.encoding` or `@modifier`. The result matches
   `/^[a-z]{2,3}(_[A-Za-z0-9]{2,8})*\z/` (at most 35 bytes) or is the default (`*`, `C`, `POSIX`, a header
   with a line break or `../`, a 300-byte value). The locale comes from a request header, so this is what keeps it out of a path.
-- `Language::__construct($language = null)`: an explicit locale, else the logged-in user's `language` attribute (nothing
-  in Idno sets it; the early `return` that left the object half built is gone), else the browser's (the console's, under
-  `IDNO_CONSOLE`), else `en_US`; always through `LocaleNegotiator::normalise()`. `_()`, `esc_()`, `get()`,
+- `Language::__construct($language = null)`: an explicit locale, else (`LocaleChoice::forRequest()`) the logged-in user's `language` attribute (nothing
+  in Idno sets it), then the site's `language` setting (chosen in the site settings, or set by `config.ini` or `IDNO_LANGUAGE`; unset on a site whose administrator has chosen none), then the first language
+  of the browser's `Accept-Language`, by weight, that the core catalogue serves (`en` listed before a served language is English; a reader who asked for Traditional Chinese is never given Simplified; when
+  none is served, the first asked for, which a plugin's catalogue may serve), else `en_US`; the console's is the environment's (`LocaleChoice::forConsole()`, under `IDNO_CONSOLE`: the site language
+  is not the terminal's); always through `LocaleNegotiator::normalise()`. `htmlTag()` is what `<html lang>`, `Content-Language` and an RSS feed's `<language>` say (the template variable `lang`, set by
+  `Variables.php`; the old setting `lang` is not read): `en` for an English locale and for one the core catalogue does not serve, else the locale as a BCP 47 tag (`sw_KE` is `sw-KE`). `_()`, `esc_()`, `get()`,
   `getTranslation()`, `register()`, `getLanguage()` and `detectBrowserLanguage()` keep their signatures; lookup is the same: registration order, the first translation
   whose string is non-empty and differs from the key, else the key. `register()` keeps a translation only if `canProvide()` is true for the locale.
 - The catalogue tooling (`Idno/Translation/`, pure, nothing of the legacy application): `Idno\Core\PotGenerator` extracts `->_()`, `->esc_()`, `->translate()`, `->plural('one', 'other', ...)` and the Twig calls above, with a `// translators: ...` (PHP) or `{# translators: ... #}` (Twig) comment above a call as the entry's `#.` lines and `php-format` on every string that has a placeholder; strings are written one line for each line break, and a template whose strings did not change keeps its `POT-Creation-Date`.

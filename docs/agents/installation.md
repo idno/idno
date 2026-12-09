@@ -154,7 +154,7 @@ summary, every value escaped, a password never printed. Every response is `no-st
 application is not booted, so the site's `Language` service does not exist: each public `InstallPage` method that draws a page takes a
 `Idno\Templating\TemplateTranslation` first, and the callers (`WebInstaller`, `SetupGateListener`, `InstallGateListener`) build an
 `Idno\Translation\StandaloneTranslator` for the request with `StandaloneTranslator::forBootConfig()`: the language the boot configuration names
-(`language` in `config.ini`, or `IDNO_LANGUAGE`), else the browser's `Accept-Language` (`LocaleChoice::forRequest(null, $boot, $header)`), else English.
+(`language` in `config.ini`, or `IDNO_LANGUAGE`), else the first language of the browser's `Accept-Language`, by weight, that the core catalogue serves (`LocaleChoice::forRequest(null, $boot, $header, LocaleChoice::servedBy($languages))`; `en` listed before one means English), else English.
 It reads the core catalogue (`languages/<locale>/LC_MESSAGES/idno.po`, under `InstallPaths::root()` for the web installer and the kernel's project
 directory for the setup step) from the file alone: no database, no site settings, no plugin and no logger. The request's value is untrusted and only
 chooses among the catalogues the project ships: it is used only when it is a locale identifier (`LocaleNegotiator`: the pattern, 35 characters, a

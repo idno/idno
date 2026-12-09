@@ -6,6 +6,7 @@ namespace Idno\Core {
     use Idno\Storage\QuoteNormaliser;
     use Idno\Translation\LocaleChoice;
     use Idno\Translation\LocaleNegotiator;
+    use Idno\Translation\LocaleTag;
     use Idno\Translation\PluralRules;
 
     class Language extends Component
@@ -41,7 +42,7 @@ namespace Idno\Core {
         public function __construct($language = null)
         {
             // An explicit locale wins. Otherwise a request is in the signed-in member's own language (a `language` attribute, which nothing in
-            // Idno sets today), then the browser's first language a catalogue serves, then English;
+            // Idno sets today), then the site's (the `language` setting), then the browser's first language a catalogue serves, then English;
             // the console's is the environment's (LocaleChoice).
             if (empty($language)) {
                 if (defined('IDNO_CONSOLE')) {
@@ -52,7 +53,8 @@ namespace Idno\Core {
                     if (!empty($session) && ($user = $session->currentUser()) && !empty($user->language) && is_string($user->language)) {
                         $member = $user->language;
                     }
-                    $site     = null;
+                    $settings = \Idno\Core\Idno::site()->config()->config;
+                    $site     = is_array($settings) && is_string($settings['language'] ?? null) ? $settings['language'] : null;
                     $header   = !empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : null;
                     $language = LocaleChoice::forRequest($member, $site, $header, LocaleChoice::servedBy(rtrim((string) \Idno\Core\Idno::site()->config()->getPath(), '/') . '/languages'));
                 }
@@ -183,6 +185,19 @@ namespace Idno\Core {
             }
 
             return 'en_US';
+        }
+
+        /**
+         * What `<html lang>` and a feed's `<language>` say: `en` for an English locale and for a locale the core catalogue does not serve (the page is
+         * English, even when a plugin ships strings for the locale), else the served locale as a BCP 47 tag (`sw_KE` is `sw-KE`).
+         *
+         * @return string
+         */
+        public function htmlTag()
+        {
+            $locale = $this->servedLocale();
+
+            return str_starts_with($locale, 'en') ? 'en' : LocaleTag::bcp47($locale);
         }
 
         /**

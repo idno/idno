@@ -18,6 +18,7 @@ use Symfony\Component\Messenger\EventListener\SendFailedMessageToFailureTranspor
 use Symfony\Component\Messenger\Worker;
 use Tests\Storage\PrivateDatabase;
 use Tests\Unit\Queue\RecordingEventTrigger;
+use Tests\Unit\Queue\RecordingSiteLanguageContext;
 use Tests\Unit\Queue\RecordingUserContext;
 
 /**
@@ -290,7 +291,7 @@ final class TransportTest extends TestCase
         $main = MessengerRig::transport($connection, 'idno');
         $failed = MessengerRig::transport($connection, 'failed');
         $trigger = new RecordingEventTrigger();
-        $handler = new QueuedEventHandler($trigger, new RecordingUserContext(null, ['https://example.com/user/1']));
+        $handler = new QueuedEventHandler($trigger, new RecordingUserContext(null, ['https://example.com/user/1']), new RecordingSiteLanguageContext());
         $bus = MessengerRig::bus([QueuedEvent::class => [$handler]]);
         $main->send(new Envelope(new QueuedEvent('idno', 'first', [], 'https://example.com/user/gone')));
         $main->send(new Envelope(new QueuedEvent('idno', 'second', [], 'https://example.com/user/1')));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller\Admin;
 
+use Idno\Config\SiteSettings;
 use Idno\Core\UrlValidator;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -11,6 +12,9 @@ use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Portability\SettingsRedactor;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\LocaleTag;
+use Idno\Translation\SiteLanguage;
+use Idno\Translation\SiteLanguages;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  * The administration pages: the ones that tell the administrator about the site (what Idno is, what it runs on, how to begin, the statistics and the
  * diagnostics) and the one that saves its settings (the site settings). The one implementation
  * `AdminController` calls; each asks for an administrator, and a save for the form token, before it runs, so nothing here checks who is asking.
+ *
+ * The site language field offers what the project ships (`SiteLanguages`) and is saved only as one of those, or empty for "each visitor's own language"; a
+ * language the site's configuration file or the environment sets is shown, and is not changed by the form.
  *
  * The save reads only the fields of its form, each as text, and send the administrator back to the site's CONFIGURED address, whatever the request
  * said: the site's address, path and host are never a setting a form changes. The settings are stored by one call, which writes the whole settings
@@ -38,6 +45,8 @@ final class AdminPages
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
         private readonly ReleaseCheck $release,
+        private readonly SiteSettings $settings,
+        private readonly SiteLanguages $languages,
     )
     {
     }
@@ -47,8 +56,46 @@ final class AdminPages
     {
         return $this->renderer->page($page, [
             'title' => $this->translation->translate('Administration'),
-            'body' => $this->renderer->templateOnACopy('admin/home', ['hub_refused' => $this->hubIsRefused(), 'hub_stored' => $this->site->storedHub()]),
+            'body' => $this->renderer->templateOnACopy('admin/home', ['hub_refused' => $this->hubIsRefused(), 'hub_stored' => $this->site->storedHub()] + $this->languageField()),
         ]);
+    }
+
+    /**
+     * What the language field of the form draws: `languages` (each offered language: `locale`, its own `name` and its BCP 47 `tag`), `language` (the one
+     * chosen: the stored one, or the one the configuration sets, else empty for "each visitor's own language"), `language_fixed` (the configuration sets it),
+     * `language_unreviewed` (the names of the languages whose translation nobody has checked, joined as the page's language joins a list; empty when none)
+     * and `language_dates_missing` (this server cannot write dates in other languages).
+     *
+     * @return array<string, mixed>
+     */
+    private function languageField(): array
+    {
+        $choices = [];
+        $unreviewed = '';
+        foreach ($this->languages->offered() as $language) {
+            $choices[] = ['locale' => $language->locale, 'name' => $language->name, 'tag' => LocaleTag::bcp47($language->locale)];
+            if (!$language->reviewed) {
+                $unreviewed = $unreviewed === '' ? $language->name : $this->translation->translate('%1$s, %2$s', [$unreviewed, $language->name]);
+            }
+        }
+        $value = $this->settings->get('language');
+        $chosen = is_string($value) ? $value : '';
+        if ($chosen !== '' && !in_array($chosen, array_column($choices, 'locale'), true)) {
+            if ($this->settings->isOverridden('language')) {
+                // a language the configuration sets that the project does not ship (a plugin's catalogue): shown as it is set
+                $choices[] = ['locale' => $chosen, 'name' => $chosen, 'tag' => LocaleTag::bcp47($chosen)];
+            } else {
+                $chosen = '';
+            }
+        }
+
+        return [
+            'languages' => $choices,
+            'language' => $chosen,
+            'language_fixed' => $this->settings->isOverridden('language'),
+            'language_unreviewed' => $unreviewed,
+            'language_dates_missing' => !$this->site->isExtensionLoaded('intl'),
+        ];
     }
 
     /** Whether the stored hub is one the site does not use (it is no plain web address: it was stored before the form checked it). */
@@ -90,6 +137,13 @@ final class AdminPages
                 $settings['items_per_page'] = (int) $form->itemsPerPage;
             } else {
                 $this->messages->addError($this->translation->translate('Items per page must be a number from 1 to 100, and was not saved.'));
+            }
+        }
+        if (!$this->settings->isOverridden('language')) {
+            if ($form->languageIsNotText || ($form->language !== null && $form->language !== '' && !in_array($form->language, array_map(static fn (SiteLanguage $language): string => $language->locale, $this->languages->offered()), true))) {
+                $this->messages->addError($this->translation->translate('Choose a language from the list.'));
+            } elseif ($form->language !== null) {
+                $settings['language'] = $form->language;
             }
         }
         $settings['open_registration'] = $form->openRegistration;
