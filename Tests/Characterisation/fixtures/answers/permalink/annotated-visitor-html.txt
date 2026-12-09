@@ -170,9 +170,7 @@ Bob Member
                  alt="Dave" />
 <div class="idno-annotation-content">
 <span>
-<a href="https://example.org/dave" rel="nofollow">
-Dave
-</a>
+<a href="https://example.org/dave" rel="nofollow">Dave</a>
 liked this post
 </span>
 <br>
@@ -189,12 +187,8 @@ on
                  alt="Frank" />
 <div class="idno-annotation-content">
 <span>
-<a href="https://example.org/frank" rel="nofollow">
-Frank
-</a>
-<a href="https://example.org/frank/share" rel="nofollow">
-reshared this post
-</a>
+<a href="https://example.org/frank" rel="nofollow">Frank</a>
+<a href="https://example.org/frank/share" rel="nofollow">reshared this post</a>
 </span>
 <br>
 <span class="idno-entry-meta">
@@ -245,9 +239,7 @@ Mentioned in:
 </span>
 <br>
 <span class="idno-entry-meta">
-<a href="https://example.org/erin" rel="nofollow">
-Erin
-</a>,
+<a href="https://example.org/erin" rel="nofollow">Erin</a>,
 <a href="https://example.org/erin/mention" rel="nofollow">Dec 11, 2025</a>
 on
 <a href="https://example.org/erin/mention" rel="nofollow">example.org</a>

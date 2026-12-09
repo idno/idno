@@ -14,13 +14,11 @@
             <a href="{{ details.client_id|http_url }}" target="_blank">{{ details.client_id }}</a>
         </h2>
         <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
-            {{ t('Authorized') }}
-            <strong>{{ details.issued_at|date('Y-m-d') }}</strong>
-            {{ t('with the scope') }}
-            <strong>{{ details.scope }}</strong>
+            {% set issued %}<strong>{{ details.issued_at|date('Y-m-d') }}</strong>{% endset %}{% set scope %}<strong>{{ details.scope }}</strong>{% endset %}
+            {{ t_html('Authorized %1$s with the scope %2$s.', [issued, scope]) }}
         </p>
         <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
-            {{ t('Redirect URI') }}: {{ details.redirect_uri }}
+            {{ t('Redirect URI:') }} {{ details.redirect_uri }}
         </p>
         <form action="{{ site_url() }}account/indiepub/revoke" method="POST" style="margin-top:0.75rem;">
             <input name="token" type="hidden" value="{{ token }}">

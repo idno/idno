@@ -126,9 +126,7 @@ Fixture Site
                  alt="Dave" />
 <div class="idno-annotation-content">
 <span>
-<a href="https://example.org/dave" rel="nofollow">
-Dave
-</a>
+<a href="https://example.org/dave" rel="nofollow">Dave</a>
 liked this post
 </span>
 <br>

@@ -22,8 +22,8 @@
                 <span class="idno-plugin-version">{{ desc['version'] }}</span>
             </div>
             <div class="idno-plugin-author">
-                {{ t('by') }}
-                <a href="{{ desc['author_url']|http_url }}">{{ desc['author'] }}</a>
+                {% set author %}<a href="{{ desc['author_url']|http_url }}">{{ desc['author'] }}</a>{% endset %}
+                {{ t_html('by %s', [author]) }}
             </div>
             {% if desc['description'] ?? null %}
                 <div class="idno-plugin-description">{{ desc['description'] }}</div>

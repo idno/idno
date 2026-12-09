@@ -5,7 +5,7 @@
 {% set has_position = location.latitude is not null and location.longitude is not null %}
 {% if tiles matches '~^https?://~i' %}
 {% if form or has_position %}
-<div class="idno-checkin-map"{% if form %} id="checkinMap" hidden{% else %} id="map_{{ map_id }}" data-latitude="{{ location.latitude }}" data-longitude="{{ location.longitude }}"{% endif %} data-checkin-map data-tiles="{{ tiles }}"{% if tiles != 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' %} data-attribution="{{ setting('map_attribution') }}"{% endif %} data-leaflet-css="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.min.css') }}" data-leaflet-js="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.js') }}"></div>
+<div class="idno-checkin-map"{% if form %} id="checkinMap" hidden{% else %} id="map_{{ map_id }}" data-latitude="{{ location.latitude }}" data-longitude="{{ location.longitude }}"{% endif %} data-checkin-map data-tiles="{{ tiles }}"{% if tiles != 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' %} data-attribution="{{ setting('map_attribution') }}"{% else %} data-credit="{{ t('© %s contributors', ['%s']) }}"{% endif %} data-leaflet-css="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.min.css') }}" data-leaflet-js="{{ static_url('IdnoPlugins/Checkin/external/leaflet/leaflet.js') }}"></div>
 <script src="{{ static_url('IdnoPlugins/Checkin/checkin-map.js') }}"></script>
 {% endif %}
 {% elseif not form and (location.address != '' or has_position) %}

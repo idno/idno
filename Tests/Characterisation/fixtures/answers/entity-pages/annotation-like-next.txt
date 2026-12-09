@@ -66,9 +66,7 @@ Bob Member
                  alt="Carol Member" />
 <div class="idno-annotation-content">
 <span>
-<a href="{site}/profile/carol" rel="nofollow">
-Carol Member
-</a>
+<a href="{site}/profile/carol" rel="nofollow">Carol Member</a>
 liked this post
 </span>
 <br>

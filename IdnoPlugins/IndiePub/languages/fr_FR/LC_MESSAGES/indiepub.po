@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -85,24 +85,21 @@ msgstr "Aucun compte Micropub n’est associé à ce site pour le moment."
 
 #: ./templates/classic/account/indiepub.tpl.php:28
 #: ./templates/classic/account/indiepub.tpl.php:65
-#: ./templates/default/account/indiepub.html.twig:50
+#: ./templates/default/account/indiepub.html.twig:48
 msgid "Client ID"
 msgstr "Client ID"
 
 #: ./templates/classic/account/indiepub.tpl.php:32
-#: ./templates/default/account/indiepub.html.twig:17
 msgid "Authorized"
 msgstr "Autorisation accordée le"
 
 #: ./templates/classic/account/indiepub.tpl.php:33
-#: ./templates/default/account/indiepub.html.twig:19
 msgid "with the scope"
 msgstr "avec la portée"
 
 #: ./templates/classic/account/indiepub.tpl.php:36
 #: ./templates/classic/account/indiepub.tpl.php:71
-#: ./templates/default/account/indiepub.html.twig:23
-#: ./templates/default/account/indiepub.html.twig:54
+#: ./templates/default/account/indiepub.html.twig:52
 msgid "Redirect URI"
 msgstr "Redirect URI"
 
@@ -111,24 +108,24 @@ msgid "Token"
 msgstr "Jeton"
 
 #: ./templates/classic/account/indiepub.tpl.php:43
-#: ./templates/default/account/indiepub.html.twig:29
+#: ./templates/default/account/indiepub.html.twig:27
 msgid "Revoke Access"
 msgstr "Révoquer l’accès"
 
 #: ./templates/classic/account/indiepub.tpl.php:53
 #: ./templates/classic/account/indiepub.tpl.php:57
-#: ./templates/default/account/indiepub.html.twig:40
-#: ./templates/default/account/indiepub.html.twig:45
+#: ./templates/default/account/indiepub.html.twig:38
+#: ./templates/default/account/indiepub.html.twig:43
 msgid "Add Micropub Account"
 msgstr "Ajouter un compte Micropub"
 
 #: ./templates/classic/account/indiepub.tpl.php:60
-#: ./templates/default/account/indiepub.html.twig:46
+#: ./templates/default/account/indiepub.html.twig:44
 msgid "To manually add a micropub client account and generate an API token, enter the details below."
 msgstr "Pour ajouter manuellement un compte client Micropub et générer un jeton d’API, saisissez les informations ci-dessous."
 
 #: ./templates/classic/account/indiepub.tpl.php:75
-#: ./templates/default/account/indiepub.html.twig:58
+#: ./templates/default/account/indiepub.html.twig:56
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -141,7 +138,16 @@ msgstr "IndiePub"
 msgid "Manage third-party apps authorized to post to your site via Micropub."
 msgstr "Gérez les applications tierces autorisées à publier sur votre site via Micropub."
 
-#: ./templates/default/account/indiepub.html.twig:28
+#: ./templates/default/account/indiepub.html.twig:18
+#, php-format
+msgid "Authorized %1$s with the scope %2$s."
+msgstr "Autorisation accordée le %1$s avec la portée %2$s."
+
+#: ./templates/default/account/indiepub.html.twig:21
+msgid "Redirect URI:"
+msgstr "Redirect URI :"
+
+#: ./templates/default/account/indiepub.html.twig:26
 msgid "Are you sure you want to revoke this token?"
 msgstr "Voulez-vous vraiment révoquer ce jeton ?"
 

@@ -15,6 +15,12 @@ final class CheckinMapTest extends PrivateSiteTestCase
 {
     private string $cookie = '';
 
+    /** A catalogue of the map's credit in `qaa`, a locale nothing ships (`Tests\Fixtures\TestCatalogue`). */
+    protected function siteEnvironment(): array
+    {
+        return parent::siteEnvironment() + ['IDNO_TEST_TRANSLATIONS' => json_encode(['qaa' => ['© %s contributors' => 'QAA-CONTRIBUTORS-OF %s']], JSON_THROW_ON_ERROR)];
+    }
+
     private function checkIn(array $fields = []): string
     {
         $this->cookie = $this->registerUser('ada');
@@ -88,6 +94,16 @@ final class CheckinMapTest extends PrivateSiteTestCase
         $this->setting('map_tile_url', 'https://tiles.example.org/{z}/{x}/{y}.png');
         $this->setting('map_attribution', '© Example <b>Tiles</b>');
         $this->assertStringContainsString('data-attribution="© Example &lt;b&gt;Tiles&lt;/b&gt;"', $this->visitor($path)->body);
+    }
+
+    // Catches: the map's credit staying English ("contributors") on a site in another language, or its words being fixed in front of the name so a translator cannot move OpenStreetMap
+    public function testTheMapCreditIsTheReadersLanguageWithAPlaceForTheName(): void
+    {
+        $path = $this->checkIn();
+
+        $this->assertStringContainsString('data-credit="© %s contributors"', $this->visitor($path)->body);
+        $translated = $this->site()->request('GET', $path, ['Accept-Language' => 'qaa'])->body;
+        $this->assertStringContainsString('data-credit="QAA-CONTRIBUTORS-OF %s"', $translated);
     }
 
     // Catches: an owner who switched maps off (an empty setting), or set something that is not a web address, still having a position sent to a tile host

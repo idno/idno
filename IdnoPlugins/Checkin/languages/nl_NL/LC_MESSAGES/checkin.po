@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -79,33 +79,40 @@ msgid "You can edit the address if it's wrong."
 msgstr "Je kunt het adres aanpassen als het niet klopt."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:77
-#: ./templates/default/entity/Checkin/edit.html.twig:75
+#: ./templates/default/entity/Checkin/edit.html.twig:77
 msgid "Description"
 msgstr "Beschrijving"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:83
-#: ./templates/default/entity/Checkin/edit.html.twig:83
+#: ./templates/default/entity/Checkin/edit.html.twig:85
 msgid "Protect my location for 24 hours"
 msgstr "Mijn locatie 24 uur beschermen"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
-#: ./templates/default/entity/Checkin/edit.html.twig:82
+#: ./templates/default/entity/Checkin/edit.html.twig:84
 msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
 msgstr "Als dit is aangevinkt, wordt je exacte locatie pas na 24 uur getoond aan bezoekers die niet zijn ingelogd"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
-#: ./templates/default/entity/Checkin/edit.html.twig:103
+#: ./templates/default/entity/Checkin/edit.html.twig:105
 msgid "Cancel"
 msgstr "Annuleren"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:102
-#: ./templates/default/entity/Checkin/edit.html.twig:97
+#: ./templates/default/entity/Checkin/edit.html.twig:99
 msgid "Publish"
 msgstr "Publiceren"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:104
 msgid "Save"
 msgstr "Opslaan"
+
+#. %s is a link named OpenStreetMap: the credit its map data must carry, "© OpenStreetMap contributors"
+#: ./templates/default/checkin/map.html.twig:8
+#: ./templates/default/entity/Checkin/edit.html.twig:66
+#, php-format
+msgid "© %s contributors"
+msgstr "© %s-bijdragers"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Draft"
@@ -163,11 +170,7 @@ msgstr "De positie is optioneel: laat breedtegraad en lengtegraad leeg om in te 
 msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
 msgstr "“Deze plek zoeken” zoekt bij elke klik één keer op wat je hebt getypt (een adres of een plek)."
 
-#: ./templates/default/entity/Checkin/edit.html.twig:64
-msgid "contributors"
-msgstr "bijdragers"
-
-#: ./templates/default/entity/Checkin/edit.html.twig:100
+#: ./templates/default/entity/Checkin/edit.html.twig:102
 msgid "Save as Draft"
 msgstr "Opslaan als concept"
 

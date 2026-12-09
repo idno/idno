@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webhooks\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:48+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -39,7 +39,6 @@ msgid "PBWiki Webhooks page"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:14
-#: ./templates/default/webhooks/admin/home.html.twig:8
 msgid "When content is syndicated via Webhooks, the external URL is sent the following data"
 msgstr ""
 
@@ -49,17 +48,17 @@ msgid "the text of the update"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:18
-#: ./templates/default/webhooks/admin/home.html.twig:11
+#: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the username of the account-holder"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:19
-#: ./templates/default/webhooks/admin/home.html.twig:12
+#: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the URL of the user's icon"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:20
-#: ./templates/default/webhooks/admin/home.html.twig:13
+#: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the type of content being sent"
 msgstr ""
 
@@ -99,6 +98,15 @@ msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:7
 msgid "About Webhooks"
+msgstr ""
+
+#: ./templates/default/webhooks/admin/home.html.twig:8
+msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
+msgstr ""
+
+#: ./templates/default/webhooks/admin/home.html.twig:12
+#, php-format
+msgid "%1$s: %2$s"
 msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:27

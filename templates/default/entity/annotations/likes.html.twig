@@ -7,15 +7,14 @@
             {% endif %}
             <div class="idno-annotation-content">
                 <span>
-                    <a href="{{ owner_url }}" rel="nofollow">
-                        {{ annotation.owner_name }}
-                    </a>
-                    {{ t('liked this post') }}
+                    {% set who %}<a href="{{ owner_url }}" rel="nofollow">{{ annotation.owner_name }}</a>{% endset %}
+                    {{ t_html('%s liked this post', [who]) }}
                 </span>
                 <br>
                 <span class="idno-entry-meta">
-                    <a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>
-                    {{ t_html('on <a href="%s" rel="nofollow">%s</a>', [permalink, permalink|url_host]) }}
+                    {% set when %}<a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
+                    {# translators: %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org" #}
+                    {{ t_html('%1$s on %2$s', [when, source]) }}
                 </span>
             </div>
             {% if object.canEditAnnotation(locallink) %}{{ idno_include('content/annotation/edit', {annotation_permalink: locallink}) }}{% endif %}

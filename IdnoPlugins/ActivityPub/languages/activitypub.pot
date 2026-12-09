@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: activitypub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -97,17 +97,14 @@ msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactiv
 msgstr ""
 
 #: ./templates/classic/activitypub/admin.tpl.php:59
-#: ./templates/default/activitypub/admin.html.twig:75
 msgid "WebFinger"
 msgstr ""
 
 #: ./templates/classic/activitypub/admin.tpl.php:63
-#: ./templates/default/activitypub/admin.html.twig:79
 msgid "Shared Inbox"
 msgstr ""
 
 #: ./templates/classic/activitypub/admin.tpl.php:67
-#: ./templates/default/activitypub/admin.html.twig:83
 msgid "NodeInfo"
 msgstr ""
 
@@ -126,5 +123,17 @@ msgstr ""
 
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger:"
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox:"
+msgstr ""
+
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo:"
 msgstr ""
 

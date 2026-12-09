@@ -25,12 +25,13 @@
             {% set inreplyto = entity_value(object, 'inreplyto') %}{% if inreplyto %}{% if inreplyto is not iterable %}{% set inreplyto = [inreplyto] %}{% endif %}{% if inreplyto is not empty %}
                     <div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-                        {{ t('Replied to') }}
-                        {% for inreplytolink in inreplyto %}{% if loop.index0 > 0 %}{{ inreplyto|length > 2 and loop.index0 < inreplyto|length - 1 ? ', ' : ' and ' }}{% endif %}{% set link_text = inreplytolink|url_host %}{% set reply_target = local_entity(inreplytolink) %}{% if reply_target %}{% set target_title = reply_target.getTitle() %}{% if target_title %}{% set link_text = target_title %}{% endif %}{% endif %}
-                            {# The address of the post being replied to is the author's word, or another site's: only an http or https one is linked, and a refused one is text #}{% set reply_href = inreplytolink|http_url %}{% if reply_href %}<a href="{{ reply_href }}" rel="in-reply-to" class="u-in-reply-to">
-                                {{ link_text }}
-                            </a>{% else %}{{ link_text }}{% endif %}
-                            {% endfor %}
+                        {% set targets = [] %}
+                        {% for inreplytolink in inreplyto %}{% set link_text = inreplytolink|url_host %}{% set reply_target = local_entity(inreplytolink) %}{% if reply_target %}{% set target_title = reply_target.getTitle() %}{% if target_title %}{% set link_text = target_title %}{% endif %}{% endif %}
+                            {# The address of the post being replied to is the author's word, or another site's: only an http or https one is linked, and a refused one is text #}{% set reply_href = inreplytolink|http_url %}{% set target %}{% if reply_href %}<a href="{{ reply_href }}" rel="in-reply-to" class="u-in-reply-to">{{ link_text }}</a>{% else %}{{ link_text }}{% endif %}{% endset %}{% set targets = targets|merge([target]) %}
+                        {% endfor %}
+                        {# The links are joined by the reader's language: "a, b and c" #}
+                        {% set listed = targets|first %}{% for target in targets|slice(1) %}{% if loop.last %}{% set listed = t_html('%1$s and %2$s', [listed, target]) %}{% else %}{% set listed = t_html('%1$s, %2$s', [listed, target]) %}{% endif %}{% endfor %}
+                        {{ t_html('Replied to %s', [listed]) }}
                     </div>
                     {% endif %}{% endif %}
 

@@ -164,9 +164,7 @@ Bob Member
 <div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
 Replied to
-<a href="https://example.org/post/2" rel="in-reply-to" class="u-in-reply-to">
-example.org
-</a>
+<a href="https://example.org/post/2" rel="in-reply-to" class="u-in-reply-to">example.org</a>
 </div>
 <div class="idno-entry-body">
 <div class="idno-entry-content">

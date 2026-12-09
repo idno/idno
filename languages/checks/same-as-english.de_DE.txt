@@ -19,3 +19,7 @@ Port
 Version: %s+%s
 Server
 Dashboard
+Plugins:
+Version %s
+Shared Inbox:
+Token:

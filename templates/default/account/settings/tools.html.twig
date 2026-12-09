@@ -23,7 +23,7 @@
     <div class="idno-form-group">
         <label>{{ t('Your API key') }}</label>
         <form id="apikey_form">{{ form_token('/account/settings/tools/') }}
-            <input type="text" id="apikey" class="idno-input" name="apikey" value="Click to show" readonly>
+            <input type="text" id="apikey" class="idno-input" name="apikey" value="{{ t('Click to show') }}" readonly>
         </form>
         {% if entity_value(user, 'apikey') %}
             {% set confirmText = t('Revoking this key will mean you must update any applications that use this key!') %}

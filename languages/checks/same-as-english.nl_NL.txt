@@ -16,3 +16,6 @@ Redirect URI
 Token
 Version: %s+%s
 HTML
+Client ID:
+Redirect URI:
+Token:

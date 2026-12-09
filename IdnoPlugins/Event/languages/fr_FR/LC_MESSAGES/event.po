@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -66,18 +66,15 @@ msgstr "Modifier le RSVP"
 
 #: ./templates/classic/entity/Event.tpl.php:21
 #: ./templates/classic/entity/Event/edit.tpl.php:35
-#: ./templates/default/entity/Event.html.twig:16
 #: ./templates/default/entity/Event/edit.html.twig:26
 msgid "Location"
 msgstr "Lieu"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:30
 msgid "Ends"
 msgstr "Se termine"
 
 #: ./templates/classic/entity/Event.tpl.php:53
-#: ./templates/default/entity/Event.html.twig:37
 msgid "Time Zone"
 msgstr "Fuseau horaire"
 
@@ -112,7 +109,6 @@ msgid "Start day and time"
 msgstr "Jour et heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
-#: ./templates/default/entity/Event/edit.html.twig:42
 msgid "Type in the start day and time?"
 msgstr "Entrez la date et l’heure de début."
 
@@ -206,9 +202,25 @@ msgstr "Des commentaires ?"
 msgid "Say something here..."
 msgstr "Dites quelque chose ici…"
 
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr "Lieu :"
+
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr "Se termine :"
+
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr "Fuseau horaire :"
+
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
 msgstr "Brouillon"
+
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
+msgstr "Entrez la date et l’heure de début"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
@@ -217,4 +229,21 @@ msgstr "Publier"
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
 msgstr "Enregistrer comme brouillon"
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "Oui :"
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "Non :"
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "Peut-être :"
+
+#: ./templates/default/entity/RSVP.html.twig:1
+#, php-format
+msgid "%s:"
+msgstr "%s :"
 

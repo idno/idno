@@ -13,7 +13,7 @@
     {% endif %}
     {% if entity_value(object, 'location') %}
     <p>
-        {{ t('Location') }}: <span
+        {{ t('Location:') }} <span
                 class="p-location">{{ entity_value(object, 'location')|striptags }}</span>
     </p>
     {% endif %}
@@ -27,14 +27,14 @@
     {% endif %}
     {% if endtime and endtime >= starttime + 86400 %}
         <p>
-        {{ t('Ends') }}:
+        {{ t('Ends:') }}
             <time class="dt-end"
                   datetime="{{ endtime|date('c') }}">{{ endtime|local_date('l, jS F Y h:i A') }}</time>
         </p>
     {% endif %}
     {% if entity_value(object, 'timezone') %}
     <p>
-        {{ t('Time Zone') }}:
+        {{ t('Time Zone:') }}
         {{ idno_include('forms/output/timezones', {value: entity_value(object, 'timezone')}) }}
     </p>
     {% endif %}

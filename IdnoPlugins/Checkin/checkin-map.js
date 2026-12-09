@@ -9,15 +9,17 @@
 (function () {
     'use strict';
 
-    var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors';
+    // The credit's words come from the page: `data-credit` is the translated sentence with %s where OpenStreetMap's name goes; a page that leaves it out still names the map's source.
+    var OPENSTREETMAP = '<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>';
     var loading = null;
 
     // OpenStreetMap's own tiles (the box has no `data-attribution`) carry its attribution; another tile source shows the administrator's words (plain text, none when empty).
     function attributionOf(box) {
-        if (!box.hasAttribute('data-attribution')) {
-            return ATTRIBUTION;
-        }
         var text = document.createElement('span');
+        if (!box.hasAttribute('data-attribution')) {
+            text.textContent = box.getAttribute('data-credit') || '\u00a9 %s';
+            return text.innerHTML.replace('%s', OPENSTREETMAP);
+        }
         text.textContent = box.getAttribute('data-attribution') || '';
         return text.innerHTML;
     }

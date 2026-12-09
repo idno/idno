@@ -23,7 +23,7 @@
 
     {% if entity_value(object, 'forward_url') %}
             <h2>
-            {{ t('You are seeing this page because you are a site administrator. Other users will be forwarded to') }} <a href="{{ entity_value(object, 'forward_url')|http_url }}">{{ entity_value(object, 'forward_url') }}</a>.
+            {% set forward %}<a href="{{ entity_value(object, 'forward_url')|http_url }}">{{ entity_value(object, 'forward_url') }}</a>{% endset %}{{ t_html('You are seeing this page because you are a site administrator. Other users will be forwarded to %s.', [forward]) }}
             </h2>
     {% endif %}
 

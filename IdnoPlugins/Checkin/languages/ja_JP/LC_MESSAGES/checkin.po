@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -79,33 +79,40 @@ msgid "You can edit the address if it's wrong."
 msgstr "住所が間違っている場合は、編集できます。"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:77
-#: ./templates/default/entity/Checkin/edit.html.twig:75
+#: ./templates/default/entity/Checkin/edit.html.twig:77
 msgid "Description"
 msgstr "説明"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:83
-#: ./templates/default/entity/Checkin/edit.html.twig:83
+#: ./templates/default/entity/Checkin/edit.html.twig:85
 msgid "Protect my location for 24 hours"
 msgstr "位置情報を24時間保護する"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
-#: ./templates/default/entity/Checkin/edit.html.twig:82
+#: ./templates/default/entity/Checkin/edit.html.twig:84
 msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
 msgstr "オンにすると、ログインしていない人には、24時間が過ぎてから正確な位置情報が表示されます。"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
-#: ./templates/default/entity/Checkin/edit.html.twig:103
+#: ./templates/default/entity/Checkin/edit.html.twig:105
 msgid "Cancel"
 msgstr "キャンセル"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:102
-#: ./templates/default/entity/Checkin/edit.html.twig:97
+#: ./templates/default/entity/Checkin/edit.html.twig:99
 msgid "Publish"
 msgstr "投稿する"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:104
 msgid "Save"
 msgstr "保存"
+
+#. %s is a link named OpenStreetMap: the credit its map data must carry, "© OpenStreetMap contributors"
+#: ./templates/default/checkin/map.html.twig:8
+#: ./templates/default/entity/Checkin/edit.html.twig:66
+#, php-format
+msgid "© %s contributors"
+msgstr "© %sの貢献者"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Draft"
@@ -163,11 +170,7 @@ msgstr "位置は任意です。位置のない場所にチェックインする
 msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
 msgstr "「この場所を検索」を押すたびに、入力した住所（または場所）を1回検索します。"
 
-#: ./templates/default/entity/Checkin/edit.html.twig:64
-msgid "contributors"
-msgstr "貢献者"
-
-#: ./templates/default/entity/Checkin/edit.html.twig:100
+#: ./templates/default/entity/Checkin/edit.html.twig:102
 msgid "Save as Draft"
 msgstr "下書きとして保存"
 

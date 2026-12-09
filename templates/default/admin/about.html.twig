@@ -11,7 +11,8 @@
         <a href="https://idno.co"><img src="{{ static_url('gfx/logos/logo_k.png') }}" style="width: 70px; border: 0"></a>
     </div>
     <div class="col-md-5">
-        <p style="font-size: 1.6em"><a href="https://idno.co/?utm_source=admin&utm_medium=installation">{{ t('Idno') }}</a> {{ t('is a social publishing platform for groups and individuals.') }}</p>
+        {% set product %}<a href="https://idno.co/?utm_source=admin&utm_medium=installation">{{ t('Idno') }}</a>{% endset %}
+        <p style="font-size: 1.6em">{{ t_html('%s is a social publishing platform for groups and individuals.', [product]) }}</p>
         <p class="explanation">
             <a href="https://idno.co/opensource/?utm_source=admin&utm_medium=installation">{{ t('Open source project details') }}</a>
         </p>

@@ -83,6 +83,44 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
+     * Catches: a list or a sentence put together in a template with an English word between its parts (`{{ last ? \' and \' : \', \' }}`, `a ~ \' on \' ~ b`),
+     * which no translator can reorder or replace: the joiner has to be a string of its own (`t(\'%1$s and %2$s\')`).
+     */
+    public function testNoTemplateJoinsWordsWithAnEnglishJoiner(): void
+    {
+        $this->assertSame([' and ', 'on '], self::joinersIn('{{ x ? \', \' : \' and \' }}{% set y = a ~ \'on \' ~ b %}{{ t(\'and\') }}{{ \'android\' }}{{ \'and\' }}'), 'a joiner with a space at one side, and not a word that merely starts with one or a lone word');
+
+        $root = dirname(__DIR__, 2);
+        $found = [];
+        foreach (self::templates($root) as $relative => $path) {
+            foreach (self::joinersIn((string) file_get_contents($path), $relative) as $joiner) {
+                $found[] = $relative . ': ' . json_encode($joiner);
+            }
+        }
+        $this->assertSame([], $found, 'a Twig expression that puts an English joiner between two values: make the sentence one string');
+    }
+
+    /**
+     * @return list<string> each string a Twig expression holds that is only an English joiner with white space at an edge, in order
+     */
+    private static function joinersIn(string $source, string $name = 'source'): array
+    {
+        static $lexer = null;
+        $lexer ??= new Lexer(new Environment(new ArrayLoader()));
+        $stream = $lexer->tokenize(new Source($source, $name));
+        $joiners = [];
+        while (!$stream->isEOF()) {
+            $token = $stream->getCurrent();
+            if ($token->test(Token::STRING_TYPE) && preg_match('~^\s*(?:and|or|on|by|of|to|in|at|for|with|from)\s*$~i', $token->getValue()) === 1 && $token->getValue() !== trim($token->getValue())) {
+                $joiners[] = $token->getValue();
+            }
+            $stream->next();
+        }
+
+        return $joiners;
+    }
+
+    /**
      * @return list<string> each run of two or more letters (once) the template prints outside a translation function, in order
      */
     public static function wordsIn(string $source, bool $plainText, string $name = 'source'): array

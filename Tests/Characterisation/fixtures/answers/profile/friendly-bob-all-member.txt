@@ -384,9 +384,7 @@ Bob Member
                  alt="Dave" />
 <div class="idno-annotation-content">
 <span>
-<a href="https://example.org/dave" rel="nofollow">
-Dave
-</a>
+<a href="https://example.org/dave" rel="nofollow">Dave</a>
 liked this post
 </span>
 <br>
@@ -403,12 +401,8 @@ on
                  alt="Frank" />
 <div class="idno-annotation-content">
 <span>
-<a href="https://example.org/frank" rel="nofollow">
-Frank
-</a>
-<a href="https://example.org/frank/share" rel="nofollow">
-reshared this post
-</a>
+<a href="https://example.org/frank" rel="nofollow">Frank</a>
+<a href="https://example.org/frank/share" rel="nofollow">reshared this post</a>
 </span>
 <br>
 <span class="idno-entry-meta">
@@ -459,9 +453,7 @@ Mentioned in:
 </span>
 <br>
 <span class="idno-entry-meta">
-<a href="https://example.org/erin" rel="nofollow">
-Erin
-</a>,
+<a href="https://example.org/erin" rel="nofollow">Erin</a>,
 <a href="https://example.org/erin/mention" rel="nofollow">Dec 11, 2025</a>
 on
 <a href="https://example.org/erin/mention" rel="nofollow">example.org</a>
@@ -585,9 +577,7 @@ Bob Member
 <div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
 Replied to
-<a href="https://example.org/event/2" rel="in-reply-to" class="u-in-reply-to">
-example.org
-</a>
+<a href="https://example.org/event/2" rel="in-reply-to" class="u-in-reply-to">example.org</a>
 </div>
 <div class="idno-entry-body">
 <p class="p-name e-content entry-content"><data class="p-rsvp" value="yes"><strong>Yes:</strong>
@@ -744,7 +734,7 @@ Bob Member
 <data class="p-latitude" value="51.5033"></data>
 <data class="p-longitude" value="-0.1195"></data>
 </span>
-<div class="idno-checkin-map" id="map_00000000000040008000000000000066" data-latitude="51.5033" data-longitude="-0.1195" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
+<div class="idno-checkin-map" id="map_00000000000040008000000000000066" data-latitude="51.5033" data-longitude="-0.1195" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
 <script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
 <div class="idno-entry-body e-content entry-content">
 <p>Coffee with Bob.</p>

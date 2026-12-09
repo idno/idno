@@ -14,12 +14,8 @@
             </div>
             {% if plugin_description['author'] ?? null %}
             <div class="idno-plugin-author">
-                {{ t('by') }}
-                {% if plugin_description['author_url'] ?? null %}
-                    <a href="{{ plugin_description['author_url']|http_url }}">{{ plugin_description['author'] }}</a>
-                {% else %}
-                    {{ plugin_description['author'] }}
-                {% endif %}
+                {% set author %}{% if plugin_description['author_url'] ?? null %}<a href="{{ plugin_description['author_url']|http_url }}">{{ plugin_description['author'] }}</a>{% else %}{{ plugin_description['author'] }}{% endif %}{% endset %}
+                {{ t_html('by %s', [author]) }}
             </div>
             {% endif %}
             {% if plugin_description['description'] ?? null %}

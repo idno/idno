@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 17:14+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2130,27 +2130,26 @@ msgid "Download your data"
 msgstr "Deine Daten herunterladen"
 
 #: ./templates/classic/admin/export.tpl.php:106
-#: ./templates/default/admin/export.html.twig:64
 msgid "Generated"
 msgstr "Erstellt"
 
 #: ./templates/classic/admin/export.tpl.php:110
-#: ./templates/default/admin/export.html.twig:67
+#: ./templates/default/admin/export.html.twig:68
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "Du kannst auch eine neue Kopie deines Datenarchivs erstellen. Sie ersetzt das bisherige Archiv."
 
 #: ./templates/classic/admin/export.tpl.php:115
-#: ./templates/default/admin/export.html.twig:72
+#: ./templates/default/admin/export.html.twig:73
 msgid "Re-archive your data"
 msgstr "Deine Daten neu archivieren"
 
 #: ./templates/classic/admin/export.tpl.php:115
-#: ./templates/default/admin/export.html.twig:72
+#: ./templates/default/admin/export.html.twig:73
 msgid "Create archive"
 msgstr "Archiv erstellen"
 
 #: ./templates/classic/admin/export.tpl.php:124
-#: ./templates/default/admin/export.html.twig:77
+#: ./templates/default/admin/export.html.twig:78
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "Es kann etwas dauern, dein Archiv zu erstellen. Du kannst diese Seite währenddessen verlassen. Sobald das Archiv fertig ist, schicken wir dir eine E-Mail, und du kannst es gleich hier herunterladen."
 
@@ -2440,7 +2439,7 @@ msgstr "Mit Plugins fügst du deiner Website Funktionen hinzu. Dazu gehören neu
 #: ./templates/classic/admin/plugins.tpl.php:23
 #: ./templates/classic/admin/plugins/plugin.tpl.php:50
 #: ./templates/default/admin/plugins.html.twig:13
-#: ./templates/default/admin/plugins/plugin.html.twig:31
+#: ./templates/default/admin/plugins/plugin.html.twig:27
 #, php-format
 msgid "This plugin could not be loaded: %s"
 msgstr "Dieses Plugin konnte nicht geladen werden: %s"
@@ -2448,7 +2447,7 @@ msgstr "Dieses Plugin konnte nicht geladen werden: %s"
 #: ./templates/classic/admin/plugins.tpl.php:31
 #: ./templates/classic/admin/plugins/plugin.tpl.php:153
 #: ./templates/default/admin/plugins.html.twig:21
-#: ./templates/default/admin/plugins/plugin.html.twig:45
+#: ./templates/default/admin/plugins/plugin.html.twig:41
 msgid "Disable"
 msgstr "Deaktivieren"
 
@@ -2478,13 +2477,13 @@ msgstr "PHP-Erweiterungen"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
-#: ./templates/default/admin/plugins/plugin.html.twig:38
+#: ./templates/default/admin/plugins/plugin.html.twig:34
 msgid "Could not be loaded"
 msgstr "Konnte nicht geladen werden"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:53
+#: ./templates/default/admin/plugins/plugin.html.twig:49
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
 msgstr "Aktivieren"
@@ -2504,8 +2503,6 @@ msgid "(Selected)"
 msgstr "(Ausgewählt)"
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:17
-#: ./templates/default/admin/themes/theme.html.twig:25
 msgid "by"
 msgstr "von"
 
@@ -2702,37 +2699,34 @@ msgid "Leave Comment"
 msgstr "Kommentar hinterlassen"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:13
 msgid "liked this post"
 msgstr "gefällt dieser Beitrag"
 
 #: ./templates/classic/entity/annotations/mentions.tpl.php:22
-#: ./templates/default/entity/annotations/mentions.html.twig:10
 msgid "Mentioned in"
 msgstr "Erwähnt in"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:41
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "Dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:44
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "Vielleicht dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "Nicht dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "Weitere Antworten"
 
 #: ./templates/classic/entity/annotations/shares.tpl.php:25
-#: ./templates/default/entity/annotations/shares.html.twig:14
 msgid "reshared this post"
 msgstr "hat diesen Beitrag erneut geteilt"
 
@@ -3076,6 +3070,10 @@ msgstr "Spitzname (zu deiner Orientierung)"
 msgid "Profile URL"
 msgstr "Profil-URL"
 
+#: ./templates/default/account/settings/tools.html.twig:26
+msgid "Click to show"
+msgstr "Zum Anzeigen klicken"
+
 #: ./templates/default/admin-shell.html.twig:9
 #: ./templates/default/shell/nav.html.twig:52
 msgid "Admin"
@@ -3085,27 +3083,28 @@ msgstr "Administration"
 msgid "Idno"
 msgstr "Idno"
 
-#: ./templates/default/admin/about.html.twig:14
-msgid "is a social publishing platform for groups and individuals."
-msgstr "ist eine soziale Publishing-Plattform für Gruppen und Einzelpersonen."
+#: ./templates/default/admin/about.html.twig:15
+#, php-format
+msgid "%s is a social publishing platform for groups and individuals."
+msgstr "%s ist eine soziale Publishing-Plattform für Gruppen und Einzelpersonen."
 
-#: ./templates/default/admin/about.html.twig:16
+#: ./templates/default/admin/about.html.twig:17
 msgid "Open source project details"
 msgstr "Details zum Open-Source-Projekt"
 
-#: ./templates/default/admin/about.html.twig:19
+#: ./templates/default/admin/about.html.twig:20
 #: ./templates/default/admin/diagnostics.html.twig:4
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Version: %s+%s"
 
-#: ./templates/default/admin/about.html.twig:28
+#: ./templates/default/admin/about.html.twig:29
 #: ./templates/default/admin/home.html.twig:140
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Es ist eine neuere Version von Idno verfügbar: %s"
 
-#: ./templates/default/admin/about.html.twig:29
+#: ./templates/default/admin/about.html.twig:30
 msgid "You are running the newest version of Idno."
 msgstr "Du verwendest die neueste Version von Idno."
 
@@ -3407,6 +3406,11 @@ msgstr "Damit deine E-Mails nicht als Spam behandelt werden"
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr "Die Absenderadresse muss zu einer Domain gehören, für die der Dienst senden darf. Jeder Dienst verlangt, dass du nachweist, dass dir die Domain gehört, indem du ein paar DNS-Einträge dort hinzufügst, wo deine Domain verwaltet wird: meist DKIM- und SPF-Einträge, die der Dienst dir nennt. Füge außerdem einen DMARC-Eintrag hinzu (ein TXT-Eintrag mit dem Namen <code>%s</code>; <code>%s</code> genügt für den Anfang). E-Mails von einer Adresse auf einer Domain, die du nicht so eingerichtet hast, oder von einer kostenlosen Adresse wie Gmail werden wahrscheinlich abgelehnt oder landen im Spam."
 
+#: ./templates/default/admin/export.html.twig:65
+#, php-format
+msgid "Generated %s"
+msgstr "Erstellt am %s"
+
 #: ./templates/default/admin/home.html.twig:1
 msgid "Site Settings"
 msgstr "Website-Einstellungen"
@@ -3527,11 +3531,17 @@ msgstr "Diese Tabellen haben die Namen der Idno-1.x-Tabellen, wurden aber nach d
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:36
+#: ./templates/default/admin/plugins/plugin.html.twig:18
+#: ./templates/default/admin/themes/theme.html.twig:26
+#, php-format
+msgid "by %s"
+msgstr "von %s"
+
+#: ./templates/default/admin/plugins/plugin.html.twig:32
 msgid "Turned off"
 msgstr "Ausgeschaltet"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:58
+#: ./templates/default/admin/plugins/plugin.html.twig:54
 msgid "Always on"
 msgstr "Immer an"
 
@@ -3803,18 +3813,38 @@ msgstr "Weitere Website hinzufügen"
 msgid "Comment"
 msgstr "Kommentieren"
 
-#: ./templates/default/entity/annotations/likes.html.twig:18
-#: ./templates/default/entity/annotations/mentions.html.twig:19
-#: ./templates/default/entity/annotations/rsvps.html.twig:13
-#: ./templates/default/entity/annotations/shares.html.twig:20
+#: ./templates/default/entity/annotations/likes.html.twig:11
 #, php-format
-msgid "on <a href=\"%s\" rel=\"nofollow\">%s</a>"
-msgstr "auf <a href=\"%s\" rel=\"nofollow\">%s</a>"
+msgid "%s liked this post"
+msgstr "%s gefällt dieser Beitrag"
+
+#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
+#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/shares.html.twig:17
+#, php-format
+msgid "%1$s on %2$s"
+msgstr "%1$s auf %2$s"
+
+#: ./templates/default/entity/annotations/mentions.html.twig:10
+msgid "Mentioned in:"
+msgstr "Erwähnt in:"
+
+#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#: ./templates/default/entity/annotations/mentions.html.twig:17
+#, php-format
+msgid "%1$s, %2$s on %3$s"
+msgstr "%1$s, %2$s auf %3$s"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
 msgid "via %s"
 msgstr "über %s"
+
+#: ./templates/default/entity/annotations/shares.html.twig:11
+#, php-format
+msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
+msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">hat diesen Beitrag erneut geteilt</a>"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
@@ -3855,9 +3885,20 @@ msgstr "Entwurf"
 msgid "only visible to you"
 msgstr "nur für dich sichtbar"
 
-#: ./templates/default/entity/shell.html.twig:28
-msgid "Replied to"
-msgstr "Antwort auf"
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s and %2$s"
+msgstr "%1$s und %2$s"
+
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: ./templates/default/entity/shell.html.twig:34
+#, php-format
+msgid "Replied to %s"
+msgstr "Antwort auf %s"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:18
 msgid "Last post"
@@ -4227,8 +4268,10 @@ msgstr "Alles auf %s wurde in einem Archiv zusammengefasst. Melde dich mit einem
 #: ./templates/email-text/admin/export.txt.twig:6
 #: ./templates/email/admin/export.html.twig:11
 #, php-format
-msgid "%s entries could not be rendered and are included as data only."
-msgstr "Einträge, die nicht aufbereitet werden konnten und nur als Daten enthalten sind: %s."
+msgid "%d entry could not be rendered and is included as data only."
+msgid_plural "%d entries could not be rendered and are included as data only."
+msgstr[0] "%d Eintrag konnte nicht aufbereitet werden und ist nur als Daten enthalten."
+msgstr[1] "%d Einträge konnten nicht aufbereitet werden und sind nur als Daten enthalten."
 
 #: ./templates/email-text/admin/export.txt.twig:8
 #: ./templates/email/admin/export.html.twig:13
@@ -4357,6 +4400,16 @@ msgstr "Query-String"
 #: ./templates/email/admin/oops.html.twig:19
 msgid "Referrer"
 msgstr "Verweisende Seite"
+
+#: ./templates/email-text/parts/button.txt.twig:3
+#, php-format
+msgid "%s:"
+msgstr "%s:"
+
+#: ./templates/email-text/parts/rows.txt.twig:5
+#, php-format
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
 
 #: ./templates/email/account/invite.html.twig:12
 #, php-format

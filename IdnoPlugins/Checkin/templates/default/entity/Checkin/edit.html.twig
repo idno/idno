@@ -61,7 +61,9 @@
                 <p class="idno-form-help">{{ t('"Find this place" looks up the address (or the place) you typed, once each time you press it.') }}</p>
                 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
                 {{ idno_include('checkin/map', {form: true, location: {latitude: null, longitude: null, address: ''}, map_id: ''}) }}
-                <p id="checkin-attribution" class="idno-form-help" hidden>&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> {{ t('contributors') }}</p>
+                {% set osm %}<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>{% endset %}
+                {# translators: %s is a link named OpenStreetMap: the credit its map data must carry, "© OpenStreetMap contributors" #}
+                <p id="checkin-attribution" class="idno-form-help" hidden>{{ t_html('© %s contributors', [osm]) }}</p>
             </div>
         </div>
 

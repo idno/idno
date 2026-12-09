@@ -28,3 +28,8 @@ Blogger
 Chrome
 Firefox
 Internet Explorer
+Chrome:
+Firefox:
+Internet Explorer:
+WebFinger:
+NodeInfo:

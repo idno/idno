@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: event\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -64,18 +64,15 @@ msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:21
 #: ./templates/classic/entity/Event/edit.tpl.php:35
-#: ./templates/default/entity/Event.html.twig:16
 #: ./templates/default/entity/Event/edit.html.twig:26
 msgid "Location"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:30
 msgid "Ends"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:53
-#: ./templates/default/entity/Event.html.twig:37
 msgid "Time Zone"
 msgstr ""
 
@@ -110,7 +107,6 @@ msgid "Start day and time"
 msgstr ""
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
-#: ./templates/default/entity/Event/edit.html.twig:42
 msgid "Type in the start day and time?"
 msgstr ""
 
@@ -204,8 +200,24 @@ msgstr ""
 msgid "Say something here..."
 msgstr ""
 
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr ""
+
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
+msgstr ""
+
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
 msgstr ""
 
 #: ./templates/default/entity/Event/edit.html.twig:109
@@ -214,5 +226,22 @@ msgstr ""
 
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
+msgstr ""
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr ""
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr ""
+
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr ""
+
+#: ./templates/default/entity/RSVP.html.twig:1
+#, php-format
+msgid "%s:"
 msgstr ""
 

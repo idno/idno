@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: styles\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -45,27 +45,29 @@ msgstr ""
 
 #: ./templates/classic/styles/admin.tpl.php:26
 #: ./templates/default/styles/admin.html.twig:14
-#: ./templates/default/styles/admin.html.twig:44
+#: ./templates/default/styles/admin.html.twig:42
 msgid "Upload a stylesheet"
 msgstr ""
 
 #: ./templates/classic/styles/admin.tpl.php:36
-#: ./templates/default/styles/admin.html.twig:25
 msgid "You can also"
 msgstr ""
 
 #: ./templates/classic/styles/admin.tpl.php:36
-#: ./templates/default/styles/admin.html.twig:26
 msgid "download your stylesheet"
 msgstr ""
 
 #: ./templates/classic/styles/admin.tpl.php:36
-#: ./templates/default/styles/admin.html.twig:27
 msgid "to work on it locally."
 msgstr ""
 
 #: ./templates/classic/styles/admin.tpl.php:43
-#: ./templates/default/styles/admin.html.twig:32
+#: ./templates/default/styles/admin.html.twig:30
 msgid "Save stylesheet"
+msgstr ""
+
+#: ./templates/default/styles/admin.html.twig:25
+#, php-format
+msgid "You can also <a href=\"%s\">download your stylesheet</a> to work on it locally."
 msgstr ""
 

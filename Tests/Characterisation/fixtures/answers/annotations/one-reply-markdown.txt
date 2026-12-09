@@ -28,4 +28,4 @@ link: "{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e
 
 Carol replies: hello to you too.
 
-   [](https://example.org/carol.png) [Carol](https://example.org/carol), [Mar 01 2026](https://example.org/carol/reply) on [example.org](https://example.org/carol/reply)
+  [](https://example.org/carol.png)[Carol](https://example.org/carol), [Mar 01 2026](https://example.org/carol/reply) on [example.org](https://example.org/carol/reply)

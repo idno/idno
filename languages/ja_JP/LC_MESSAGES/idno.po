@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 17:14+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -2122,27 +2122,26 @@ msgid "Download your data"
 msgstr "データをダウンロード"
 
 #: ./templates/classic/admin/export.tpl.php:106
-#: ./templates/default/admin/export.html.twig:64
 msgid "Generated"
 msgstr "生成日時"
 
 #: ./templates/classic/admin/export.tpl.php:110
-#: ./templates/default/admin/export.html.twig:67
+#: ./templates/default/admin/export.html.twig:68
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "データのアーカイブの新しいコピーを作成することもできます。新しいコピーは、このアーカイブを置き換えます。"
 
 #: ./templates/classic/admin/export.tpl.php:115
-#: ./templates/default/admin/export.html.twig:72
+#: ./templates/default/admin/export.html.twig:73
 msgid "Re-archive your data"
 msgstr "データを再アーカイブ"
 
 #: ./templates/classic/admin/export.tpl.php:115
-#: ./templates/default/admin/export.html.twig:72
+#: ./templates/default/admin/export.html.twig:73
 msgid "Create archive"
 msgstr "アーカイブを作成"
 
 #: ./templates/classic/admin/export.tpl.php:124
-#: ./templates/default/admin/export.html.twig:77
+#: ./templates/default/admin/export.html.twig:78
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "アーカイブの生成には時間がかかることがあります。作成中はこのページを離れても構いません。完了したらメールでお知らせします。ダウンロードはこのページからできます。"
 
@@ -2432,7 +2431,7 @@ msgstr "プラグインを使うと、サイトに機能を追加できます。
 #: ./templates/classic/admin/plugins.tpl.php:23
 #: ./templates/classic/admin/plugins/plugin.tpl.php:50
 #: ./templates/default/admin/plugins.html.twig:13
-#: ./templates/default/admin/plugins/plugin.html.twig:31
+#: ./templates/default/admin/plugins/plugin.html.twig:27
 #, php-format
 msgid "This plugin could not be loaded: %s"
 msgstr "このプラグインを読み込めませんでした：%s"
@@ -2440,7 +2439,7 @@ msgstr "このプラグインを読み込めませんでした：%s"
 #: ./templates/classic/admin/plugins.tpl.php:31
 #: ./templates/classic/admin/plugins/plugin.tpl.php:153
 #: ./templates/default/admin/plugins.html.twig:21
-#: ./templates/default/admin/plugins/plugin.html.twig:45
+#: ./templates/default/admin/plugins/plugin.html.twig:41
 msgid "Disable"
 msgstr "無効にする"
 
@@ -2470,13 +2469,13 @@ msgstr "拡張モジュール"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
-#: ./templates/default/admin/plugins/plugin.html.twig:38
+#: ./templates/default/admin/plugins/plugin.html.twig:34
 msgid "Could not be loaded"
 msgstr "読み込めませんでした"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:53
+#: ./templates/default/admin/plugins/plugin.html.twig:49
 #: ./templates/default/admin/themes/theme.html.twig:36
 msgid "Enable"
 msgstr "有効にする"
@@ -2496,8 +2495,6 @@ msgid "(Selected)"
 msgstr "（選択中）"
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:17
-#: ./templates/default/admin/themes/theme.html.twig:25
 msgid "by"
 msgstr "作者："
 
@@ -2692,37 +2689,34 @@ msgid "Leave Comment"
 msgstr "コメントを残す"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:13
 msgid "liked this post"
 msgstr "がこの投稿にいいねしました"
 
 #: ./templates/classic/entity/annotations/mentions.tpl.php:22
-#: ./templates/default/entity/annotations/mentions.html.twig:10
 msgid "Mentioned in"
 msgstr "言及元"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:41
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "参加予定"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:44
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "未定"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "不参加"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:20
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "その他の返答"
 
 #: ./templates/classic/entity/annotations/shares.tpl.php:25
-#: ./templates/default/entity/annotations/shares.html.twig:14
 msgid "reshared this post"
 msgstr "がこの投稿をリポストしました"
 
@@ -3066,6 +3060,10 @@ msgstr "呼び名（自分用）"
 msgid "Profile URL"
 msgstr "プロフィールURL"
 
+#: ./templates/default/account/settings/tools.html.twig:26
+msgid "Click to show"
+msgstr "クリックして表示"
+
 #: ./templates/default/admin-shell.html.twig:9
 #: ./templates/default/shell/nav.html.twig:52
 msgid "Admin"
@@ -3075,27 +3073,28 @@ msgstr "管理"
 msgid "Idno"
 msgstr "Idno"
 
-#: ./templates/default/admin/about.html.twig:14
-msgid "is a social publishing platform for groups and individuals."
-msgstr "は、グループや個人のためのソーシャルな公開プラットフォームです。"
+#: ./templates/default/admin/about.html.twig:15
+#, php-format
+msgid "%s is a social publishing platform for groups and individuals."
+msgstr "%sは、グループや個人のためのソーシャルな公開プラットフォームです。"
 
-#: ./templates/default/admin/about.html.twig:16
+#: ./templates/default/admin/about.html.twig:17
 msgid "Open source project details"
 msgstr "オープンソースプロジェクトの詳細"
 
-#: ./templates/default/admin/about.html.twig:19
+#: ./templates/default/admin/about.html.twig:20
 #: ./templates/default/admin/diagnostics.html.twig:4
 #, php-format
 msgid "Version: %s+%s"
 msgstr "バージョン：%s+%s"
 
-#: ./templates/default/admin/about.html.twig:28
+#: ./templates/default/admin/about.html.twig:29
 #: ./templates/default/admin/home.html.twig:140
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Idnoの新しいバージョンがあります：%s"
 
-#: ./templates/default/admin/about.html.twig:29
+#: ./templates/default/admin/about.html.twig:30
 msgid "You are running the newest version of Idno."
 msgstr "Idnoは最新バージョンです。"
 
@@ -3397,6 +3396,11 @@ msgstr "メールが迷惑メールとして扱われないようにする"
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr "送信元アドレスは、サービスが送信を許可されているドメインのアドレスにする必要があります。どのサービスでも、ドメインが自分のものであることを証明するため、ドメインを管理している場所にDNSレコードをいくつか追加するよう求められます。通常は、サービスが提示するDKIMレコードとSPFレコードです。DMARCレコードも追加してください（名前が<code>%s</code>のTXTレコードで、最初は<code>%s</code>で十分です）。このように設定していないドメインのアドレスや、Gmailなどの無料のアドレスから送信したメールは、拒否されたり、迷惑メールに入ったりする可能性が高くなります。"
 
+#: ./templates/default/admin/export.html.twig:65
+#, php-format
+msgid "Generated %s"
+msgstr "生成日時：%s"
+
 #: ./templates/default/admin/home.html.twig:1
 msgid "Site Settings"
 msgstr "サイト設定"
@@ -3516,11 +3520,17 @@ msgstr "これらのテーブルは、Idno 1.xのテーブルと同じ名前で�
 msgid "Dashboard"
 msgstr "ダッシュボード"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:36
+#: ./templates/default/admin/plugins/plugin.html.twig:18
+#: ./templates/default/admin/themes/theme.html.twig:26
+#, php-format
+msgid "by %s"
+msgstr "作者：%s"
+
+#: ./templates/default/admin/plugins/plugin.html.twig:32
 msgid "Turned off"
 msgstr "オフ"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:58
+#: ./templates/default/admin/plugins/plugin.html.twig:54
 msgid "Always on"
 msgstr "常にオン"
 
@@ -3790,18 +3800,38 @@ msgstr "ウェブサイトを追加"
 msgid "Comment"
 msgstr "コメント"
 
-#: ./templates/default/entity/annotations/likes.html.twig:18
-#: ./templates/default/entity/annotations/mentions.html.twig:19
-#: ./templates/default/entity/annotations/rsvps.html.twig:13
-#: ./templates/default/entity/annotations/shares.html.twig:20
+#: ./templates/default/entity/annotations/likes.html.twig:11
 #, php-format
-msgid "on <a href=\"%s\" rel=\"nofollow\">%s</a>"
-msgstr "（<a href=\"%s\" rel=\"nofollow\">%s</a>）"
+msgid "%s liked this post"
+msgstr "%sがこの投稿にいいねしました"
+
+#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
+#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/shares.html.twig:17
+#, php-format
+msgid "%1$s on %2$s"
+msgstr "%1$s（%2$s）"
+
+#: ./templates/default/entity/annotations/mentions.html.twig:10
+msgid "Mentioned in:"
+msgstr "言及元："
+
+#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#: ./templates/default/entity/annotations/mentions.html.twig:17
+#, php-format
+msgid "%1$s, %2$s on %3$s"
+msgstr "%1$s、%2$s（%3$s）"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
 msgid "via %s"
 msgstr "%s経由"
+
+#: ./templates/default/entity/annotations/shares.html.twig:11
+#, php-format
+msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
+msgstr "%1$sが<a href=\"%2$s\" rel=\"nofollow\">この投稿をリポストしました</a>"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
@@ -3842,9 +3872,20 @@ msgstr "下書き"
 msgid "only visible to you"
 msgstr "自分だけに表示されます"
 
-#: ./templates/default/entity/shell.html.twig:28
-msgid "Replied to"
-msgstr "返信先"
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s and %2$s"
+msgstr "%1$sと%2$s"
+
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s、%2$s"
+
+#: ./templates/default/entity/shell.html.twig:34
+#, php-format
+msgid "Replied to %s"
+msgstr "返信先：%s"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:18
 msgid "Last post"
@@ -4214,8 +4255,9 @@ msgstr "%sのすべてを1つのアーカイブにまとめました。ダウン
 #: ./templates/email-text/admin/export.txt.twig:6
 #: ./templates/email/admin/export.html.twig:11
 #, php-format
-msgid "%s entries could not be rendered and are included as data only."
-msgstr "%s件のエントリーは表示用に変換できなかったため、データとしてのみ含まれています。"
+msgid "%d entry could not be rendered and is included as data only."
+msgid_plural "%d entries could not be rendered and are included as data only."
+msgstr[0] "%d件のエントリーは表示用に変換できなかったため、データとしてのみ含まれています。"
 
 #: ./templates/email-text/admin/export.txt.twig:8
 #: ./templates/email/admin/export.html.twig:13
@@ -4341,6 +4383,16 @@ msgstr "クエリ文字列"
 #: ./templates/email/admin/oops.html.twig:19
 msgid "Referrer"
 msgstr "リファラー"
+
+#: ./templates/email-text/parts/button.txt.twig:3
+#, php-format
+msgid "%s:"
+msgstr "%s："
+
+#: ./templates/email-text/parts/rows.txt.twig:5
+#, php-format
+msgid "%1$s: %2$s"
+msgstr "%1$s：%2$s"
 
 #: ./templates/email/account/invite.html.twig:12
 #, php-format

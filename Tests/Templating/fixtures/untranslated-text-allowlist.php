@@ -20,14 +20,6 @@ return [
     'IdnoPlugins/Checkin/templates/default/entity/Checkin/edit.html.twig' => [
         'OpenStreetMap' => 'the name of the map data\'s source, in the credit its licence asks for',
     ],
-    'IdnoPlugins/Webhooks/templates/default/webhooks/admin/home.html.twig' => [
-        'text' => 'the name of a field in the data a webhook is sent',
-        'username' => 'the name of a field in the data a webhook is sent',
-        'icon' => 'part of `icon_url`, the name of a field in the data a webhook is sent',
-        'url' => 'part of `icon_url`, the name of a field in the data a webhook is sent',
-        'content' => 'part of `content_type`, the name of a field in the data a webhook is sent',
-        'type' => 'part of `content_type`, the name of a field in the data a webhook is sent',
-    ],
     'templates/default/account/settings/tools.html.twig' => [
         'API' => 'an abbreviation that reads the same in every language, as the heading of the section that shows the API key',
     ],

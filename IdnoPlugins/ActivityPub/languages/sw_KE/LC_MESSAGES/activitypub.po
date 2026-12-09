@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -97,17 +97,14 @@ msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactiv
 msgstr "ActivityPub imewashwa. Kuizima, nenda kwenye ukurasa wa Plugin na uzime plugin ya ActivityPub."
 
 #: ./templates/classic/activitypub/admin.tpl.php:59
-#: ./templates/default/activitypub/admin.html.twig:75
 msgid "WebFinger"
 msgstr "WebFinger"
 
 #: ./templates/classic/activitypub/admin.tpl.php:63
-#: ./templates/default/activitypub/admin.html.twig:79
 msgid "Shared Inbox"
 msgstr "Inbox ya pamoja"
 
 #: ./templates/classic/activitypub/admin.tpl.php:67
-#: ./templates/default/activitypub/admin.html.twig:83
 msgid "NodeInfo"
 msgstr "NodeInfo"
 
@@ -127,4 +124,16 @@ msgstr "Hakuna kinachopostiwa hapa kinachotumwa kwa seva nyingine, wanachama haw
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"
 msgstr "Jumla ya watumiaji"
+
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger:"
+msgstr "WebFinger:"
+
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox:"
+msgstr "Inbox ya pamoja:"
+
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo:"
+msgstr "NodeInfo:"
 

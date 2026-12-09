@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -73,33 +73,40 @@ msgid "You can edit the address if it's wrong."
 msgstr "Vous pouvez modifier l’adresse si elle est éronnée."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:77
-#: ./templates/default/entity/Checkin/edit.html.twig:75
+#: ./templates/default/entity/Checkin/edit.html.twig:77
 msgid "Description"
 msgstr "Description"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:83
-#: ./templates/default/entity/Checkin/edit.html.twig:83
+#: ./templates/default/entity/Checkin/edit.html.twig:85
 msgid "Protect my location for 24 hours"
 msgstr "Protégez mon emplacement pendant 24 heures"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
-#: ./templates/default/entity/Checkin/edit.html.twig:82
+#: ./templates/default/entity/Checkin/edit.html.twig:84
 msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
 msgstr "Si cette case est cochée, votre position précise ne sera montré aux visiteurs non connectés qu’après 24 heures"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
-#: ./templates/default/entity/Checkin/edit.html.twig:103
+#: ./templates/default/entity/Checkin/edit.html.twig:105
 msgid "Cancel"
 msgstr "Annuler"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:102
-#: ./templates/default/entity/Checkin/edit.html.twig:97
+#: ./templates/default/entity/Checkin/edit.html.twig:99
 msgid "Publish"
 msgstr "Publier"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:104
 msgid "Save"
 msgstr "Enregistrer"
+
+#. %s is a link named OpenStreetMap: the credit its map data must carry, "© OpenStreetMap contributors"
+#: ./templates/default/checkin/map.html.twig:8
+#: ./templates/default/entity/Checkin/edit.html.twig:66
+#, php-format
+msgid "© %s contributors"
+msgstr "© contributeurs %s"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Draft"
@@ -157,11 +164,7 @@ msgstr "La position est facultative : laissez la latitude et la longitude vides
 msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
 msgstr "« Trouver ce lieu » recherche ce que vous avez saisi (une adresse ou un lieu), une seule fois à chaque clic."
 
-#: ./templates/default/entity/Checkin/edit.html.twig:64
-msgid "contributors"
-msgstr "contributeurs"
-
-#: ./templates/default/entity/Checkin/edit.html.twig:100
+#: ./templates/default/entity/Checkin/edit.html.twig:102
 msgid "Save as Draft"
 msgstr "Enregistrer comme brouillon"
 

@@ -22,9 +22,7 @@
         </div>
 
         <p style="font-size:0.875rem;">
-            {{ t('You can also') }}
-            {% set base_url = setting('url') ?: '/' %}<a href="{{ base_url }}styles/site/">{{ t('download your stylesheet') }}</a>
-            {{ t('to work on it locally.') }}
+            {% set base_url = setting('url') ?: '/' %}{{ t_html('You can also <a href="%s">download your stylesheet</a> to work on it locally.', [base_url ~ 'styles/site/']) }}
         </p>
     </div>
 
