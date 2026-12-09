@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 22:26+0000\n"
+"POT-Creation-Date: 2026-12-09 23:03+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -584,13 +584,13 @@ msgstr "Du bist bereits als %s angemeldet. Um ein weiteres Konto zu erstellen, m
 msgid "Create a new account"
 msgstr "Neues Konto erstellen"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:58
+#: ./Idno/Http/Controller/Admin/AdminPages.php:59
 msgid "Administration"
 msgstr "Administration"
 
 #. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./Idno/Http/Controller/Admin/AdminPages.php:78
+#: ./Idno/Http/Controller/Admin/AdminPages.php:79
 #: ./Idno/Translation/Message.php:50
 #: ./templates/classic/entity/shell.tpl.php:64
 #: ./templates/default/entity/shell.html.twig:40
@@ -598,40 +598,40 @@ msgstr "Administration"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:133
+#: ./Idno/Http/Controller/Admin/AdminPages.php:135
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "Der WebSub-Hub wurde nicht gespeichert: Er muss eine Webadresse sein, die mit http:// oder https:// beginnt."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:139
+#: ./Idno/Http/Controller/Admin/AdminPages.php:141
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "„Einträge pro Seite“ wurde nicht gespeichert: Es muss eine Zahl von 1 bis 100 sein."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:144
+#: ./Idno/Http/Controller/Admin/AdminPages.php:151
 msgid "Choose a language from the list."
 msgstr "Wähle eine Sprache aus der Liste."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:159
+#: ./Idno/Http/Controller/Admin/AdminPages.php:166
 msgid "Your settings could not be saved."
 msgstr "Deine Einstellungen konnten nicht gespeichert werden."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:169
+#: ./Idno/Http/Controller/Admin/AdminPages.php:176
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Über Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:192
+#: ./Idno/Http/Controller/Admin/AdminPages.php:199
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "Deine Website ist bereit"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:218
+#: ./Idno/Http/Controller/Admin/AdminPages.php:225
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "Statistik"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:240
+#: ./Idno/Http/Controller/Admin/AdminPages.php:247
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
@@ -1898,7 +1898,7 @@ msgstr "Lege deine Zeitzone fest."
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:147
+#: ./templates/default/admin/home.html.twig:149
 msgid "Save updates"
 msgstr "Änderungen speichern"
 
@@ -2196,8 +2196,8 @@ msgstr "Worum geht es auf deiner Website?"
 
 #: ./templates/classic/admin/home.tpl.php:50
 #: ./templates/classic/admin/home.tpl.php:53
-#: ./templates/default/admin/home.html.twig:46
 #: ./templates/default/admin/home.html.twig:48
+#: ./templates/default/admin/home.html.twig:50
 msgid "Homepage title"
 msgstr "Titel der Startseite"
 
@@ -2206,7 +2206,7 @@ msgid "What should the browser display as the title on your homepage?<br>By defa
 msgstr "Was soll der Browser als Titel deiner Startseite anzeigen?<br>Standardmäßig ist das einfach der Titel deiner Website."
 
 #: ./templates/classic/admin/home.tpl.php:65
-#: ./templates/default/admin/home.html.twig:53
+#: ./templates/default/admin/home.html.twig:55
 msgid "Items per page"
 msgstr "Einträge pro Seite"
 
@@ -2223,12 +2223,12 @@ msgid "Is this a single-user site? If so, your profile information will be shown
 msgstr "Hat diese Website nur ein Mitglied? Dann werden deine Profilangaben oben auf der Startseite angezeigt."
 
 #: ./templates/classic/admin/home.tpl.php:103
-#: ./templates/default/admin/home.html.twig:72
+#: ./templates/default/admin/home.html.twig:74
 msgid "Registration and privacy"
 msgstr "Registrierung und Privatsphäre"
 
 #: ./templates/classic/admin/home.tpl.php:111
-#: ./templates/default/admin/home.html.twig:78
+#: ./templates/default/admin/home.html.twig:80
 msgid "Allow registration"
 msgstr "Registrierung erlauben"
 
@@ -2237,7 +2237,7 @@ msgid "Allow registration if you want others to sign up for your site."
 msgstr "Erlaube die Registrierung, wenn sich andere auf deiner Website registrieren sollen."
 
 #: ./templates/classic/admin/home.tpl.php:134
-#: ./templates/default/admin/home.html.twig:87
+#: ./templates/default/admin/home.html.twig:89
 msgid "Make site private"
 msgstr "Website privat machen"
 
@@ -2246,7 +2246,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "Inhalte einer privaten Website sind nur sichtbar, wenn man angemeldet ist."
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:97
+#: ./templates/default/admin/home.html.twig:99
 msgid "Per-post privacy"
 msgstr "Sichtbarkeit pro Beitrag"
 
@@ -2255,12 +2255,12 @@ msgid "Show per-post privacy settings."
 msgstr "Einstellungen zur Sichtbarkeit pro Beitrag anzeigen."
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:106
+#: ./templates/default/admin/home.html.twig:108
 msgid "Technical Settings"
 msgstr "Technische Einstellungen"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:109
+#: ./templates/default/admin/home.html.twig:111
 msgid "WebSub hub"
 msgstr "WebSub-Hub"
 
@@ -2286,17 +2286,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "Dafür werden die Avatarbilder der Mitglieder als Favicon der Website verwendet."
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:126
+#: ./templates/default/admin/home.html.twig:128
 msgid "Backup share image"
 msgstr "Ersatzbild zum Teilen"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:128
+#: ./templates/default/admin/home.html.twig:130
 msgid "Backup share image URL"
 msgstr "URL des Ersatzbilds zum Teilen"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:130
+#: ./templates/default/admin/home.html.twig:132
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "Gib die URL eines Bildes an, das als Standardbild zum Teilen in sozialen Netzwerken dienen soll."
 
@@ -3197,7 +3197,7 @@ msgid "Version: %s+%s"
 msgstr "Version: %s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:160
+#: ./templates/default/admin/home.html.twig:162
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Es ist eine neuere Version von Idno verfügbar: %s"
@@ -3279,7 +3279,6 @@ msgid "Until you enter a mail server and a From address below, invitations and p
 msgstr "Solange du unten keinen Mailserver und keine Absenderadresse eingibst, kommen Einladungen und E-Mails zum Zurücksetzen von Passwörtern vermutlich nicht an."
 
 #: ./templates/default/admin/email.html.twig:39
-#: ./templates/default/admin/home.html.twig:35
 #, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
 msgstr "Diese Einstellungen sind in der Konfigurationsdatei der Website (config.ini) oder in der Umgebung festgelegt, die Vorrang vor dem hier Gespeicherten haben: %s. Ändere sie dort."
@@ -3518,32 +3517,38 @@ msgstr "Sprache der Website"
 msgid "Each visitor's own language"
 msgstr "Die jeweils eigene Sprache der Besucher"
 
-#: ./templates/default/admin/home.html.twig:38
+#. the site language is fixed by the configuration file or the environment, so this form cannot change it
+#: ./templates/default/admin/home.html.twig:36
+msgid "The site language is set in the site's configuration file (config.ini) or environment, which wins over what is saved here. Change it there."
+msgstr "Die Sprache der Website ist in der Konfigurationsdatei der Website (config.ini) oder in der Umgebung festgelegt, die Vorrang vor dem hier Gespeicherten haben. Ändere sie dort."
+
+#. %s is a list of language names, each written in its own language and joined by the list separator ("Kiswahili, Español"); there may be one or several, so do not make the sentence agree with a number
+#: ./templates/default/admin/home.html.twig:40
 #, php-format
-msgid "Translated by machine; not yet checked by a native speaker: %s."
-msgstr "Maschinell übersetzt; noch nicht von Muttersprachlern geprüft: %s."
+msgid "Machine translation, not yet checked by a native speaker: %s."
+msgstr "Maschinelle Übersetzung, noch nicht von Muttersprachlern geprüft: %s."
 
-#: ./templates/default/admin/home.html.twig:41
+#: ./templates/default/admin/home.html.twig:43
 msgid "Dates are shown in English: this server's PHP has no intl extension."
-msgstr "Daten werden auf Englisch angezeigt: Dieser Server hat keine PHP-Erweiterung intl."
+msgstr "Datumsangaben werden auf Englisch angezeigt: Dieser Server hat keine PHP-Erweiterung intl."
 
-#: ./templates/default/admin/home.html.twig:63
+#: ./templates/default/admin/home.html.twig:65
 msgid "Single user site"
 msgstr "Website mit nur einem Mitglied"
 
-#: ./templates/default/admin/home.html.twig:65
+#: ./templates/default/admin/home.html.twig:67
 msgid "Show profile info on homepage."
 msgstr "Profilangaben auf der Startseite anzeigen."
 
-#: ./templates/default/admin/home.html.twig:113
+#: ./templates/default/admin/home.html.twig:115
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "Der für diese Website gespeicherte Hub wird nicht verwendet, weil er keine einfache Webadresse ist, die mit http:// oder https:// beginnt. Gib eine ein oder lass das Feld leer, wenn du keinen Hub möchtest."
 
-#: ./templates/default/admin/home.html.twig:121
+#: ./templates/default/admin/home.html.twig:123
 msgid "Avatar as favicon"
 msgstr "Avatar als Favicon"
 
-#: ./templates/default/admin/home.html.twig:137
+#: ./templates/default/admin/home.html.twig:139
 msgid "Include permalinks when syndicating"
 msgstr "Permalinks beim Übertragen einschließen"
 

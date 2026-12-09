@@ -32,10 +32,12 @@
                     {% endfor %}
                 </select>
                 {% if language_fixed %}
-                <p class="idno-form-help" id="language-fixed">{{ t("These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there.", ['language']) }}</p>
+                {# translators: the site language is fixed by the configuration file or the environment, so this form cannot change it #}
+                <p class="idno-form-help" id="language-fixed">{{ t("The site language is set in the site's configuration file (config.ini) or environment, which wins over what is saved here. Change it there.") }}</p>
                 {% endif %}
                 {% if language_unreviewed %}
-                <p class="idno-form-help" id="language-review">{{ t('Translated by machine; not yet checked by a native speaker: %s.', [language_unreviewed]) }}</p>
+                {# translators: %s is a list of language names, each written in its own language and joined by the list separator ("Kiswahili, Español"); there may be one or several, so do not make the sentence agree with a number #}
+                <p class="idno-form-help" id="language-review">{{ t('Machine translation, not yet checked by a native speaker: %s.', [language_unreviewed]) }}</p>
                 {% endif %}
                 {% if language_dates_missing %}
                 <p class="idno-form-help" id="language-dates">{{ t("Dates are shown in English: this server's PHP has no intl extension.") }}</p>
