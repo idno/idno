@@ -71,7 +71,7 @@
                 <div>{{ email }}</div>
                 <div>
                     <small>
-                        {{ action_link(site_url() ~ 'admin/users', t('Remove block'), {blocked_emails: email, action: 'unblock_emails'}, {class: 'idno-btn idno-btn-small', confirm: true, 'confirm-text': "Are you sure? The user will be able to log in and post again."}) }}
+                        {{ action_link(site_url() ~ 'admin/users', t('Remove block'), {blocked_emails: email, action: 'unblock_emails'}, {class: 'idno-btn idno-btn-small', confirm: true, 'confirm-text': t('Are you sure? The user will be able to log in and post again.')}) }}
                     </small>
                 </div>
             </div>

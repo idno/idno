@@ -12,6 +12,11 @@ declare(strict_types=1);
  * @return array<string, array<string, string>> file => (word => reason)
  */
 return [
+    'templates/default/admin/email.html.twig' => [
+        'smtp' => 'part of the host name `smtp.example.com`, the example in the mail server field',
+        'example' => 'part of the host name `smtp.example.com`, the example in the mail server field',
+        'com' => 'part of the host name `smtp.example.com`, the example in the mail server field',
+    ],
     'IdnoPlugins/Checkin/templates/default/entity/Checkin/edit.html.twig' => [
         'OpenStreetMap' => 'the name of the map data\'s source, in the credit its licence asks for',
     ],

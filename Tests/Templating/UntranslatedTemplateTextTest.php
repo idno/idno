@@ -76,6 +76,7 @@ final class UntranslatedTemplateTextTest extends TestCase
         $this->assertSame(['Hello', 'welcome'], self::wordsIn('Hello {{ name }}, welcome', true), 'a plain-text mail');
         $this->assertSame(['Hello'], self::wordsIn('<p>{% if x %}Hello {% endif %}{{ t(\'Welcome\') }}</p>', false), 'text around a statement');
         $this->assertSame([], self::wordsIn('<a class="btn" href="https://example.org/a" title="{{ t(\'Bold\') }}">{{ t_html(\'<b>Go</b>\') }}</a> &times; &nbsp; <!-- Comment --> {# Note #} <script>var word = "x";</script><style>.a { color: red }</style> https://example.org/path <b>A</b> 12 <code>bin/console</code><pre>php run</pre> you@example.org <!DOCTYPE html>', false), 'translated, entities, comments, scripts, styles, code, web and mail addresses, the document type, single letters, numbers');
+        $this->assertSame(['Are', 'you', 'sure'], self::wordsIn('{{ action_link(u, t(\'Go\'), {}, {class: \'btn\', \'confirm-text\': "Are you sure?"}) }}{{ action_link(u, t(\'Go\'), {}, {\'confirm-text\': t(\'Are you sure?\'), title: x ? \'Yes\' : \'No\'}) }}', false), 'the text a hash hands to a link');
         $this->assertSame(['Éteindre'], self::wordsIn('<p>Éteindre</p>', false), 'letters beyond ASCII');
         $this->assertSame(['Save', 'now'], self::wordsIn('<button{% if x %} disabled{% endif %} title="Save now">{{ t(\'Go\') }}</button>', false), 'an attribute after a Twig tag that follows the tag name');
         $this->assertSame(['Send', 'Reset'], self::wordsIn('<input type="submit" value="Send"><input value=\'Reset\' type=reset><input type="text" value="Typed"><input type="hidden" value="secret">', false), 'the value of a button input');
@@ -91,8 +92,17 @@ final class UntranslatedTemplateTextTest extends TestCase
         $stream = $lexer->tokenize(new Source($source, $name));
         // The template as the reader's browser would get it, with each Twig tag (anything Twig computes) as one mark
         $text = '';
+        $literals = [];
+        $keys = ['confirm-text', 'title', 'label', 'placeholder', 'alt', 'aria-label'];
+        $before = [null, null];
         while (!$stream->isEOF()) {
             $token = $stream->getCurrent();
+            // A word a hash passes to a function under a key that is shown to the reader (`{confirm-text: 'Are you sure?'}`)
+            if ($token->test(Token::STRING_TYPE) && $before[1] !== null && $before[1]->test(Token::PUNCTUATION_TYPE, ':')
+                && $before[0] !== null && ($before[0]->test(Token::NAME_TYPE) || $before[0]->test(Token::STRING_TYPE)) && in_array($before[0]->getValue(), $keys, true)) {
+                $literals[] = $token->getValue();
+            }
+            $before = [$before[1], $token];
             if ($token->test(Token::TEXT_TYPE)) {
                 $text .= $token->getValue();
             } elseif ($token->test(Token::VAR_START_TYPE) || $token->test(Token::BLOCK_START_TYPE)) {
@@ -104,7 +114,7 @@ final class UntranslatedTemplateTextTest extends TestCase
         // A Twig tag between a tag's name and its attributes (`<button{% if x %} disabled{% endif %} title="...">`) is white space to the tag pattern
         $text = str_replace(self::MARK, ' ', $text);
 
-        $shown = [];
+        $shown = $literals;
         if ($plainText) {
             $shown[] = $text;
         } else {

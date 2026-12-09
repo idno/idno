@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 11:30+0000\n"
+"POT-Creation-Date: 2026-12-09 17:14+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2564,6 +2564,18 @@ msgstr "Ukizuia anwani za barua pepe, watu wanaotumia anwani hizo hawataweza kuj
 msgid "Blocked email addresses"
 msgstr "Anwani za barua pepe zilizozuiwa"
 
+#: ./templates/classic/admin/users.tpl.php:177
+#: ./templates/default/admin/users.html.twig:74
+msgid "Remove block"
+msgstr "Ondoa kizuizi"
+
+#: ./templates/classic/admin/users.tpl.php:177
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/default/admin/users.html.twig:74
+#: ./templates/default/forms/components/usersearch/user.html.twig:50
+msgid "Are you sure? The user will be able to log in and post again."
+msgstr "Una uhakika? Mtumiaji ataweza kuingia na kuposti tena."
+
 #: ./templates/classic/content/access.tpl.php:34
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
@@ -2767,11 +2779,6 @@ msgstr "Mfanye msimamizi"
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
 msgstr "Ondoa kizuizi"
-
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
-msgid "Are you sure? The user will be able to log in and post again."
-msgstr "Una uhakika? Mtumiaji ataweza kuingia na kuposti tena."
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
@@ -3573,10 +3580,6 @@ msgstr "Alika watu"
 #: ./templates/default/admin/users.html.twig:43
 msgid "Invitations waiting to be accepted"
 msgstr "Mialiko inayosubiri kukubaliwa"
-
-#: ./templates/default/admin/users.html.twig:74
-msgid "Remove block"
-msgstr "Ondoa kizuizi"
 
 #: ./templates/default/admin/users/invitations.html.twig:14
 #: ./templates/default/forms/components/usersearch/user.html.twig:27

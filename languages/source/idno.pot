@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:30+0000\n"
+"POT-Creation-Date: 2026-12-09 17:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2562,6 +2562,18 @@ msgstr ""
 msgid "Blocked email addresses"
 msgstr ""
 
+#: ./templates/classic/admin/users.tpl.php:177
+#: ./templates/default/admin/users.html.twig:74
+msgid "Remove block"
+msgstr ""
+
+#: ./templates/classic/admin/users.tpl.php:177
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/default/admin/users.html.twig:74
+#: ./templates/default/forms/components/usersearch/user.html.twig:50
+msgid "Are you sure? The user will be able to log in and post again."
+msgstr ""
+
 #: ./templates/classic/content/access.tpl.php:34
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
@@ -2764,11 +2776,6 @@ msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
-msgstr ""
-
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
-msgid "Are you sure? The user will be able to log in and post again."
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:88
@@ -3570,10 +3577,6 @@ msgstr ""
 
 #: ./templates/default/admin/users.html.twig:43
 msgid "Invitations waiting to be accepted"
-msgstr ""
-
-#: ./templates/default/admin/users.html.twig:74
-msgid "Remove block"
 msgstr ""
 
 #: ./templates/default/admin/users/invitations.html.twig:14
