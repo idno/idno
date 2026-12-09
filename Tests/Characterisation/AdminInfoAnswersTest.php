@@ -185,7 +185,8 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         $report = $this->site()->request('GET', '/admin/diagnostics/', $this->asViewer('admin', ['Accept-Language' => 'qaa', 'X-Requested-With' => 'XMLHttpRequest']));
 
         $this->assertStringContainsString('>QAA-NOT-HTTPS<', $page->body, 'the page is in the language of the request');
-        $this->assertStringContainsString('Idno Diagnostics', $report->body);
+        $this->assertSame(200, $report->status);
+        $this->assertSame('text/plain; charset=utf-8', $report->header('Content-Type'), 'the pasted report is the plain-text one, not the page');
         // (the report also prints the server's variables, which hold the catalogue: only the line of the check is looked at)
         $this->assertStringNotContainsString(' - QAA-NOT-HTTPS', $report->body);
     }
