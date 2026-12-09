@@ -34,7 +34,7 @@ msgstr "Er is geen IndiePub-account met dat token."
 
 #: ./Http/ApproveController.php:60
 msgid "You can only approve a sign-in as yourself."
-msgstr "Je kunt alleen inloggen als jezelf goedkeuren."
+msgstr "Je kunt alleen een aanmelding als jezelf goedkeuren."
 
 #: ./Http/AuthController.php:74
 #, php-format
@@ -139,7 +139,7 @@ msgstr "IndiePub"
 
 #: ./templates/default/account/indiepub.html.twig:3
 msgid "Manage third-party apps authorized to post to your site via Micropub."
-msgstr "Beheer apps van derden die via Micropub op je website mogen plaatsen."
+msgstr "Beheer apps van derden die via Micropub berichten op je website mogen plaatsen."
 
 #: ./templates/default/account/indiepub.html.twig:28
 msgid "Are you sure you want to revoke this token?"

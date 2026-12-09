@@ -96,7 +96,7 @@ msgstr "Geef een titel op"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
 #: ./templates/default/entity/StaticPage/edit.html.twig:30
 msgid "Share something brilliant..."
-msgstr "Deel iets moois..."
+msgstr "Deel iets briljants..."
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
 #: ./templates/default/entity/StaticPage/edit.html.twig:28

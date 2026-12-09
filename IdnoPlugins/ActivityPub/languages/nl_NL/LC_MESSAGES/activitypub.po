@@ -25,7 +25,7 @@ msgstr "Asynchrone wachtrij vereist"
 #: ./templates/classic/activitypub/admin.tpl.php:11
 #: ./templates/default/activitypub/admin.html.twig:19
 msgid "ActivityPub needs the asynchronous event queue to deliver posts and accept follows from other platforms."
-msgstr "ActivityPub heeft de asynchrone gebeurtenissenwachtrij nodig om berichten af te leveren en volgverzoeken van andere platforms te accepteren."
+msgstr "ActivityPub heeft de asynchrone wachtrij nodig om berichten af te leveren en volgverzoeken van andere platforms te accepteren."
 
 #: ./templates/classic/activitypub/admin.tpl.php:12
 #: ./templates/default/activitypub/admin.html.twig:19

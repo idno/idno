@@ -427,7 +427,7 @@ msgstr "Iemand gebruikt %s al als e-mailadres."
 
 #: ./Idno/Http/Controller/Account/AccountPages.php:117
 msgid "Your password has been updated."
-msgstr "Je wachtwoord is bijgewerkt."
+msgstr "Je wachtwoord is gewijzigd."
 
 #: ./Idno/Http/Controller/Account/AccountPages.php:120
 msgid "Sorry, your password is too weak"
@@ -481,12 +481,12 @@ msgstr "Sorry, dat lid bestaat niet!"
 #: ./Idno/Http/Controller/Account/FollowPages.php:95
 #, php-format
 msgid "You are now following %s"
-msgstr "Je volgt nu: %s"
+msgstr "Je volgt nu %s"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:98
 #, php-format
 msgid "You're already following %s"
-msgstr "Je volgt al: %s"
+msgstr "Je volgt %s al"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:101
 #, php-format
@@ -567,7 +567,7 @@ msgstr "Welkom! Je account is klaar en je bent beheerder van deze website."
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:168
 msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
-msgstr "Je bent geregistreerd! Je kunt aan de slag. Waarom plaats je niet een bericht om hallo te zeggen?"
+msgstr "Je bent geregistreerd! Je kunt aan de slag. Waarom plaats je geen bericht om hallo te zeggen?"
 
 #: ./Idno/Http/Controller/Account/RegistrationPages.php:176
 msgid "We couldn't register you."
@@ -691,7 +691,7 @@ msgstr "Deze plug-in kon niet worden geladen en kan dus niet worden ingeschakeld
 
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
 msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
-msgstr "De plug-in is ingeschakeld, maar de indexen die hij aanmeldt konden niet worden aangemaakt. De website werkt ook zonder; de fout is gelogd."
+msgstr "De plug-in is ingeschakeld, maar de indexen die hij vastlegt konden niet worden aangemaakt. De website werkt ook zonder; de fout is gelogd."
 
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:157
 msgid "The plugin was enabled."
@@ -1056,7 +1056,7 @@ msgstr "MongoDB wordt niet meer ondersteund. Kies MySQL (of MariaDB) of SQLite. 
 
 #: ./Idno/Install/DatabaseChoice.php:103
 msgid "The path of the database file cannot contain a single quote or a control character."
-msgstr "Het pad van het databasebestand mag geen enkel aanhalingsteken of stuurteken bevatten."
+msgstr "Het pad van het databasebestand mag geen apostrof (') of stuurteken bevatten."
 
 #: ./Idno/Install/DatabaseChoice.php:107
 msgid "The path of the database file cannot contain \"..\"."
@@ -1166,11 +1166,11 @@ msgstr "Deze server kan Idno draaien."
 
 #: ./Idno/Install/InstallPage.php:46
 msgid "Page addresses"
-msgstr "Paginaadressen"
+msgstr "Pagina-adressen"
 
 #: ./Idno/Install/InstallPage.php:47
 msgid "The web server is not passing page addresses to Idno, so only this page would work."
-msgstr "De webserver geeft paginaadressen niet door aan Idno, dus alleen deze pagina zou werken."
+msgstr "De webserver geeft pagina-adressen niet door aan Idno, dus alleen deze pagina zou werken."
 
 #: ./Idno/Install/InstallPage.php:48
 msgid "On Apache this usually means .htaccess files are switched off: ask your host to allow them (the setting is called AllowOverride All), and check that the file .htaccess was uploaded with the rest of Idno (it is hidden in some file managers). On nginx or Caddy, use the sample configuration in the folder warmup/webserver-configs."
@@ -1308,7 +1308,7 @@ msgstr "Het domein waarmee mensen de website bereiken, zonder https:// ervoor. H
 
 #: ./Idno/Install/InstallPage.php:147
 msgid "Use the Idno site that is already in this database. Nothing in it is replaced; if it is from an older version of Idno it is upgraded, and its own accounts sign in as before."
-msgstr "Gebruik de Idno-website die al in deze database staat. Er wordt niets in vervangen; als hij van een oudere versie van Idno is, wordt hij bijgewerkt en loggen de accounts erin in zoals eerst."
+msgstr "Gebruik de Idno-website die al in deze database staat. Er wordt niets in vervangen; als hij van een oudere versie van Idno is, wordt hij bijgewerkt en kunnen de accounts ervan inloggen zoals voorheen."
 
 #: ./Idno/Install/InstallPage.php:149
 msgid "Save and set up the site"
@@ -1444,7 +1444,7 @@ msgstr "Idno heeft PHP %s of hoger nodig en deze server draait PHP %s."
 #: ./Idno/Install/ServerChecks.php:44
 #, php-format
 msgid "In your hosting control panel, look for \"PHP version\" (sometimes \"Select PHP version\" or \"MultiPHP\") and choose %s or later for this domain. If there is no such choice, ask your host to upgrade PHP."
-msgstr "Zoek in het beheerpaneel van je hosting naar “PHP-versie” (soms “Select PHP version” of “MultiPHP”) en kies %s of hoger voor dit domein. Is er geen zo’n keuze, vraag je host dan PHP bij te werken."
+msgstr "Zoek in het beheerpaneel van je hosting naar “PHP-versie” (soms “Select PHP version” of “MultiPHP”) en kies %s of hoger voor dit domein. Staat die keuze er niet bij, vraag je host dan PHP bij te werken."
 
 #: ./Idno/Install/ServerChecks.php:50
 #: ./Idno/Install/ServerChecks.php:61
@@ -1493,11 +1493,11 @@ msgstr "Idno bewaart voorbereide bestanden in deze map om snel te zijn; nu gebru
 
 #: ./Idno/Install/ServerChecks.php:102
 msgid "Idno at the top of its domain"
-msgstr "Idno bovenaan zijn domein"
+msgstr "Idno in de root van zijn domein"
 
 #: ./Idno/Install/ServerChecks.php:103
 msgid "Idno is in a folder of this domain, and it has to be at the top of a domain or subdomain (for example notes.example.com)."
-msgstr "Idno staat in een map van dit domein, maar moet bovenaan een domein of subdomein staan (bijvoorbeeld notes.example.com)."
+msgstr "Idno staat in een map van dit domein, maar moet in de root van een domein of subdomein staan (bijvoorbeeld notes.example.com)."
 
 #: ./Idno/Install/ServerChecks.php:104
 msgid "In your hosting control panel, create a subdomain and point it at the folder Idno is in, then open that subdomain."
@@ -1576,7 +1576,7 @@ msgstr "Vul de databaseserver in. Dat is bijna altijd localhost."
 #: ./Idno/Install/WebInstaller.php:230
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
-msgstr "Idno heeft gevonden wat een eerdere Idno-website op deze server heeft achtergelaten (%s), maar geen configuratiebestand. Zolang er geen website is ingesteld, antwoordt dit installatieprogramma aan wie dit adres als eerste bereikt; om er hier een in te stellen is dus bewijs nodig dat je bij de bestanden van deze server kunt."
+msgstr "Idno heeft gevonden wat een eerdere Idno-website op deze server heeft achtergelaten (%s), maar geen configuratiebestand. Zolang er geen website is ingesteld, reageert dit installatieprogramma op iedereen die dit adres als eerste bereikt; om er hier een in te stellen is dus bewijs nodig dat je bij de bestanden van deze server kunt."
 
 #: ./Idno/Install/WebInstaller.php:257
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
@@ -2112,7 +2112,7 @@ msgstr "Bewaar het net zo zorgvuldig als een back-up van de database."
 #: ./templates/classic/admin/export.tpl.php:92
 #: ./templates/default/admin/export.html.twig:50
 msgid "The archive contains every account's password hash and the private keys that sign each user's posts to the fediverse: whoever has the archive can sign as any user. It also holds every private post. Only administrators can download it, and it is removed from the site when you make a new one and after a week. The settings in it (config.json) are left out by the name of the setting: review config.json before you share the archive."
-msgstr "Het archief bevat de wachtwoordhash van elk account en de privésleutels waarmee de berichten van elk lid naar het Fediverse worden ondertekend: wie het archief heeft, kan zich voordoen als elk lid. Het bevat ook alle privéberichten. Alleen beheerders kunnen het downloaden en het wordt van de website verwijderd zodra je een nieuw archief maakt en na een week. Uit de instellingen erin (config.json) zijn instellingen weggelaten op basis van hun naam: controleer config.json voordat je het archief deelt."
+msgstr "Het archief bevat de wachtwoordhash van elk account en de privésleutels waarmee de berichten van elk lid voor het Fediverse worden ondertekend: wie het archief heeft, kan zich voordoen als elk lid. Het bevat ook alle privéberichten. Alleen beheerders kunnen het downloaden en het wordt van de website verwijderd zodra je een nieuw archief maakt en na een week. Uit de instellingen erin (config.json) zijn instellingen weggelaten op basis van hun naam: controleer config.json voordat je het archief deelt."
 
 #: ./templates/classic/admin/export.tpl.php:96
 #: ./templates/default/admin/export.html.twig:54
@@ -2304,7 +2304,7 @@ msgstr "Importeer je inhoud van andere websites in Idno. Alle geïmporteerde inh
 #: ./templates/classic/admin/import.tpl.php:15
 #: ./templates/default/admin/import.html.twig:6
 msgid "Importing the same file twice creates the posts twice."
-msgstr "Als je hetzelfde bestand twee keer importeert, ontstaan de berichten twee keer."
+msgstr "Als je hetzelfde bestand twee keer importeert, worden de berichten twee keer aangemaakt."
 
 #: ./templates/classic/admin/import.tpl.php:27
 #: ./templates/default/admin/import.html.twig:10
@@ -2545,7 +2545,7 @@ msgstr "Uitnodigingen"
 
 #: ./templates/classic/admin/users.tpl.php:89
 msgid "Sent"
-msgstr "Verzonden op"
+msgstr "Verstuurd op"
 
 #: ./templates/classic/admin/users.tpl.php:130
 #: ./templates/classic/admin/users.tpl.php:139
@@ -2650,7 +2650,7 @@ msgstr "Je profiel bewerken"
 
 #: ./templates/classic/entity/User/edit.tpl.php:6
 msgid "Your profile is how other users see you across the site. It's up to you how much or how little information you choose to provide."
-msgstr "Je profiel is hoe andere leden je op de hele website zien. Jij bepaalt hoeveel of hoe weinig je daarin vertelt."
+msgstr "Via je profiel zien andere leden op de website wie je bent. Jij bepaalt hoeveel of hoe weinig je daarin vertelt."
 
 #: ./templates/classic/entity/User/edit.tpl.php:23
 msgid "Select a user picture"
@@ -2966,16 +2966,16 @@ msgstr "Als er een account bestaat met dat e-mailadres, hebben we een link gestu
 #: ./templates/default/account/register.html.twig:6
 #, php-format
 msgid "Join %s"
-msgstr "Doe mee met %s"
+msgstr "Word lid van %s"
 
 #: ./templates/default/account/register.html.twig:12
 #, php-format
 msgid "%s invited you. Choose a name, a handle and a password to finish setting up your account."
-msgstr "%s heeft je uitgenodigd. Kies een naam, een gebruikersnaam en een wachtwoord om je account af te maken."
+msgstr "%s heeft je uitgenodigd. Kies een naam, een gebruikersnaam en een wachtwoord om je account in te stellen."
 
 #: ./templates/default/account/register.html.twig:14
 msgid "You have been invited. Choose a name, a handle and a password to finish setting up your account."
-msgstr "Je bent uitgenodigd. Kies een naam, een gebruikersnaam en een wachtwoord om je account af te maken."
+msgstr "Je bent uitgenodigd. Kies een naam, een gebruikersnaam en een wachtwoord om je account in te stellen."
 
 #: ./templates/default/account/register.html.twig:19
 msgid "You are invited as an administrator."
@@ -3020,7 +3020,7 @@ msgstr "Uitnodigingen voor %s zijn beperkt geldig en deze is te oud. Vraag degen
 
 #: ./templates/default/account/register/refused.html.twig:9
 msgid "You need an invitation to join"
-msgstr "Je hebt een uitnodiging nodig om mee te doen"
+msgstr "Je hebt een uitnodiging nodig om lid te worden"
 
 #: ./templates/default/account/register/refused.html.twig:10
 #, php-format
@@ -3429,7 +3429,7 @@ msgstr "Avatar als favicon"
 
 #: ./templates/default/admin/home.html.twig:117
 msgid "Include permalinks when syndicating"
-msgstr "Permalinks meesturen bij het doorsturen naar andere diensten"
+msgstr "Permalinks meesturen naar andere diensten"
 
 #: ./templates/default/admin/home/description.html.twig:5
 msgid "On this page you can change the basic settings for your site, like the site name and the number of posts visible on each page."
@@ -4228,7 +4228,7 @@ msgstr "Alles op %s is verzameld in één archief. Log in als beheerder om het t
 #: ./templates/email/admin/export.html.twig:11
 #, php-format
 msgid "%s entries could not be rendered and are included as data only."
-msgstr "Items die niet konden worden weergegeven, zijn alleen als gegevens opgenomen: %s."
+msgstr "%s items konden niet worden weergegeven en zijn alleen als gegevens opgenomen."
 
 #: ./templates/email-text/admin/export.txt.twig:8
 #: ./templates/email/admin/export.html.twig:13
