@@ -1,0 +1,170 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: indiepub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:49
+msgid "IndiePub Accounts"
+msgstr "IndiePub 账号"
+
+#: ./Http/AccountController.php:65
+msgid "Client ID can't be blank."
+msgstr "客户端 ID 不能为空。"
+
+#: ./Http/AccountController.php:68
+msgid "Redirect URI can't be blank."
+msgstr "重定向 URI 不能为空。"
+
+#: ./Http/AccountController.php:94
+msgid "Nothing to revoke."
+msgstr "没有可撤销的内容。"
+
+#: ./Http/AccountController.php:96
+msgid "No IndiePub account with that token."
+msgstr "没有使用该令牌的 IndiePub 账号。"
+
+#: ./Http/ApproveController.php:60
+msgid "You can only approve a sign-in as yourself."
+msgstr "你只能以自己的身份批准登录。"
+
+#: ./Http/AuthController.php:74
+#, php-format
+msgid "\"%s\" does not match the logged in user \"%s\"."
+msgstr "“%s”与已登录的用户“%s”不匹配。"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authenticate"
+msgstr "验证身份"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authorize"
+msgstr "授权"
+
+#: ./Service/Clients.php:29
+msgid "client_id must be an http or https address."
+msgstr "client_id 必须是 http 或 https 地址。"
+
+#: ./Service/Clients.php:32
+msgid "redirect_uri must be an http or https address."
+msgstr "redirect_uri 必须是 http 或 https 地址。"
+
+#: ./Service/Clients.php:35
+msgid "redirect_uri must be on the same domain as client_id."
+msgstr "redirect_uri 必须与 client_id 在同一个域名下。"
+
+#: ./Service/Codes.php:146
+msgid "code_challenge_method must be S256."
+msgstr "code_challenge_method 必须是 S256。"
+
+#: ./Service/Codes.php:149
+msgid "code_challenge is not a valid S256 challenge."
+msgstr "code_challenge 不是有效的 S256 质询值。"
+
+#: ./templates/classic/account/indiepub.tpl.php:12
+#: ./templates/default/account/indiepub.html.twig:1
+msgid "Micropub Accounts"
+msgstr "Micropub 账号"
+
+#: ./templates/classic/account/indiepub.tpl.php:20
+#: ./templates/default/account/indiepub.html.twig:8
+msgid "There are currently no micropub accounts associated with this site."
+msgstr "目前没有与这个站点关联的 Micropub 账号。"
+
+#: ./templates/classic/account/indiepub.tpl.php:28
+msgid "Client ID:"
+msgstr "客户端 ID："
+
+#. %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update."
+#: ./templates/classic/account/indiepub.tpl.php:33
+#: ./templates/default/account/indiepub.html.twig:19
+#, php-format
+msgid "Authorized on %1$s with the scope %2$s."
+msgstr "于%1$s授权，权限范围为 %2$s。"
+
+#: ./templates/classic/account/indiepub.tpl.php:36
+#: ./templates/default/account/indiepub.html.twig:22
+msgid "Redirect URI:"
+msgstr "重定向 URI："
+
+#: ./templates/classic/account/indiepub.tpl.php:39
+msgid "Token:"
+msgstr "令牌："
+
+#: ./templates/classic/account/indiepub.tpl.php:43
+#: ./templates/default/account/indiepub.html.twig:28
+msgid "Revoke Access"
+msgstr "撤销访问权限"
+
+#: ./templates/classic/account/indiepub.tpl.php:53
+#: ./templates/classic/account/indiepub.tpl.php:57
+#: ./templates/default/account/indiepub.html.twig:39
+#: ./templates/default/account/indiepub.html.twig:44
+msgid "Add Micropub Account"
+msgstr "添加 Micropub 账号"
+
+#: ./templates/classic/account/indiepub.tpl.php:60
+#: ./templates/default/account/indiepub.html.twig:45
+msgid "To manually add a micropub client account and generate an API token, enter the details below."
+msgstr "要手动添加 Micropub 客户端账号并生成 API 令牌，请在下面输入详细信息。"
+
+#: ./templates/classic/account/indiepub.tpl.php:65
+#: ./templates/default/account/indiepub.html.twig:49
+msgid "Client ID"
+msgstr "客户端 ID"
+
+#: ./templates/classic/account/indiepub.tpl.php:71
+#: ./templates/default/account/indiepub.html.twig:53
+msgid "Redirect URI"
+msgstr "重定向 URI"
+
+#: ./templates/classic/account/indiepub.tpl.php:75
+#: ./templates/default/account/indiepub.html.twig:57
+msgid "Save"
+msgstr "保存"
+
+#: ./templates/classic/account/menu/items/indiepub.tpl.php:6
+#: ./templates/default/account/menu/items/indiepub.html.twig:4
+msgid "IndiePub"
+msgstr "IndiePub"
+
+#: ./templates/default/account/indiepub.html.twig:3
+msgid "Manage third-party apps authorized to post to your site via Micropub."
+msgstr "管理通过 Micropub 获准向你的站点发布内容的第三方应用。"
+
+#: ./templates/default/account/indiepub.html.twig:27
+msgid "Are you sure you want to revoke this token?"
+msgstr "确定要撤销这个令牌吗？"
+
+#: ./templates/default/indiepub/auth.html.twig:11
+#, php-format
+msgid "You are logged in as %s."
+msgstr "你已登录为 %s。"
+
+#: ./templates/default/indiepub/auth.html.twig:15
+#, php-format
+msgid "Authenticate to %s?"
+msgstr "向 %s 验证你的身份吗？"
+
+#: ./templates/default/indiepub/auth.html.twig:18
+#, php-format
+msgid "Authorize %s to access this site with the following permission?"
+msgid_plural "Authorize %s to access this site with the following permissions?"
+msgstr[0] "授权 %s 以下列权限访问这个站点吗？"
+
+#: ./templates/default/indiepub/auth.html.twig:28
+msgid "Cancel"
+msgstr "取消"
+

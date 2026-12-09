@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: homepagetypes\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:56
+#: ./templates/classic/homepagetypes/admin/menu.tpl.php:1
+#: ./templates/default/homepagetypes/admin.html.twig:1
+#: ./templates/default/homepagetypes/admin/menu.html.twig:4
+msgid "Homepage content"
+msgstr "首页内容"
+
+#: ./Http/AdminController.php:69
+msgid "The default homepage content types were saved."
+msgstr "默认的首页内容类型已保存。"
+
+#: ./templates/default/homepagetypes/admin.html.twig:3
+msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
+msgstr "在这里可以选择访客在站点首页看到哪些内容。默认情况下，所有已发布的内容都会显示在首页。如果想在首页隐藏某些内容类型，可以在下面把它们关掉。"
+
+#: ./templates/default/homepagetypes/admin.html.twig:8
+msgid "Content types"
+msgstr "内容类型"
+
+#: ./templates/default/homepagetypes/admin.html.twig:9
+msgid "Turn off content types to hide them from the homepage of your site."
+msgstr "关闭某个内容类型，即可在站点首页隐藏它。"
+
+#: ./templates/default/homepagetypes/admin.html.twig:23
+msgid "Save"
+msgstr "保存"
+

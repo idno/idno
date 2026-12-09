@@ -1,0 +1,176 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: checkin\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Checkin.php:39
+#, php-format
+msgid "Checked into %s"
+msgstr "在%s签到"
+
+#: ./Checkin.php:40
+msgid "somewhere near..."
+msgstr "附近某处……"
+
+#: ./Checkin.php:282
+msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
+msgstr "位置需要纬度（-90 到 90）和经度（-180 到 180），均为十进制数。你也可以两项都留空，只填写地点。"
+
+#: ./Checkin.php:305
+msgid "You can't save an empty checkin."
+msgstr "无法保存空白签到。"
+
+#: ./ContentType.php:8
+#: ./templates/classic/entity/Checkin/edit.tpl.php:34
+#: ./templates/default/entity/Checkin/edit.html.twig:21
+#: ./templates/markdown/entity/Checkin.tpl.php:18
+msgid "Location"
+msgstr "位置"
+
+#: ./ContentType.php:9
+msgid "Locations"
+msgstr "位置"
+
+#: ./ContentType.php:19
+#: ./templates/classic/entity/Checkin/edit.tpl.php:39
+#: ./templates/default/entity/Checkin/edit.html.twig:26
+msgid "Where are you?"
+msgstr "你在哪里？"
+
+#: ./ContentType.php:22
+msgid "Edit checkin"
+msgstr "编辑签到"
+
+#: ./ContentType.php:27
+msgid "Share location"
+msgstr "分享位置"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:10
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "New Location"
+msgstr "新位置"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:12
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Edit Location"
+msgstr "编辑位置"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:18
+msgid "Hang tight ... searching for your location."
+msgstr "请稍候……正在查找你的位置。"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:53
+#: ./templates/default/entity/Checkin/edit.html.twig:34
+msgid "Address"
+msgstr "地址"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:54
+#: ./templates/default/entity/Checkin/edit.html.twig:42
+msgid "You can edit the address if it's wrong."
+msgstr "如果地址不对，你可以修改。"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:77
+#: ./templates/default/entity/Checkin/edit.html.twig:77
+msgid "Description"
+msgstr "描述"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:83
+#: ./templates/default/entity/Checkin/edit.html.twig:85
+msgid "Protect my location for 24 hours"
+msgstr "24 小时内保护我的位置"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:85
+#: ./templates/default/entity/Checkin/edit.html.twig:84
+msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgstr "选中后，要过 24 小时，未登录的访客才能看到你的精确位置"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:98
+#: ./templates/default/entity/Checkin/edit.html.twig:105
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:102
+#: ./templates/default/entity/Checkin/edit.html.twig:99
+msgid "Publish"
+msgstr "发布"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:104
+msgid "Save"
+msgstr "保存"
+
+#. %s is a link named OpenStreetMap: the credit its map data must carry, "© OpenStreetMap contributors"
+#: ./templates/default/checkin/map.html.twig:8
+#: ./templates/default/entity/Checkin/edit.html.twig:66
+#, php-format
+msgid "© %s contributors"
+msgstr "© %s 贡献者"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Draft"
+msgstr "草稿"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:10
+msgid "Looking for the place..."
+msgstr "正在查找地点……"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:11
+msgid "Finding your location..."
+msgstr "正在获取你的位置……"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:12
+msgid "Your browser didn't share your location. You can type the place instead."
+msgstr "你的浏览器没有共享你的位置，你可以直接输入地点。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:13
+msgid "This site does not look places up. You can type the place instead."
+msgstr "这个站点不提供地点查询，你可以直接输入地点。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:14
+msgid "Type a place or an address first."
+msgstr "请先输入地点或地址。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:15
+msgid "Try again in a moment."
+msgstr "请稍后再试。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:16
+msgid "The place couldn't be found. You can type it instead."
+msgstr "找不到这个地点，你可以直接输入。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:47
+msgid "Latitude"
+msgstr "纬度"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:51
+msgid "Longitude"
+msgstr "经度"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:57
+msgid "Find my location"
+msgstr "获取我的位置"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:58
+msgid "Find this place"
+msgstr "查找这个地点"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:60
+msgid "The position is optional: leave latitude and longitude empty to check in to a place with no position."
+msgstr "位置是可选的：要签到的地点没有具体位置时，请将纬度和经度留空。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:61
+msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
+msgstr "“查找这个地点”会查找你输入的地址（或地点），每按一次只查找一次。"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:102
+msgid "Save as Draft"
+msgstr "存为草稿"
+

@@ -1,0 +1,275 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: staticpages\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:55
+#: ./templates/classic/staticpages/admin.tpl.php:27
+#: ./templates/classic/staticpages/admin/menu.tpl.php:1
+#: ./templates/default/staticpages/admin.html.twig:4
+#: ./templates/default/staticpages/admin.html.twig:92
+#: ./templates/default/staticpages/admin/menu.html.twig:4
+msgid "Pages"
+msgstr "页面"
+
+#: ./Http/PageController.php:104
+#, php-format
+msgid "We couldn't delete %s."
+msgstr "无法删除%s。"
+
+#: ./Http/PageController.php:195
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/staticpages/admin.html.twig:49
+msgid "Edit page"
+msgstr "编辑页面"
+
+#: ./StaticPage.php:19
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:13
+#: ./templates/default/entity/StaticPage/edit.html.twig:3
+msgid "Untitled"
+msgstr "无标题"
+
+#: ./StaticPage.php:144
+msgid "Your selected category wasn't found in the list."
+msgstr "在列表中找不到你选择的分类。"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:10
+#: ./templates/default/entity/StaticPage.html.twig:6
+msgid "Manage pages"
+msgstr "管理页面"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:19
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/classic/staticpages/admin.tpl.php:209
+#: ./templates/default/entity/StaticPage.html.twig:9
+msgid "Edit"
+msgstr "编辑"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Delete"
+msgstr "删除"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Are you sure you want to permanently delete this entry?"
+msgstr "确定要永久删除这个页面吗？"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:47
+#: ./templates/default/entity/StaticPage.html.twig:26
+#, php-format
+msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
+msgstr "你能看到这个页面，是因为你是站点管理员。其他访客会跳转到 %s。"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:30
+#: ./templates/default/entity/StaticPage/edit.html.twig:12
+msgid "New Page"
+msgstr "新建页面"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
+msgid "Edit Page"
+msgstr "编辑页面"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:44
+#: ./templates/classic/staticpages/admin.tpl.php:55
+#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/staticpages/admin.html.twig:21
+msgid "Title"
+msgstr "标题"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:45
+#: ./templates/default/entity/StaticPage/edit.html.twig:19
+msgid "Give it a title"
+msgstr "起个标题"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:57
+#: ./templates/default/entity/StaticPage/edit.html.twig:30
+msgid "Share something brilliant..."
+msgstr "分享点精彩的内容……"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:58
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "Body"
+msgstr "正文"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:65
+#: ./templates/default/entity/StaticPage/edit.html.twig:38
+msgid "Parent category"
+msgstr "上级分类"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:70
+#: ./templates/default/entity/StaticPage/edit.html.twig:40
+msgid "No Category"
+msgstr "无分类"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:95
+#: ./templates/default/entity/StaticPage/edit.html.twig:51
+msgid "Show advanced options"
+msgstr "显示高级选项"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:109
+#: ./templates/default/entity/StaticPage/edit.html.twig:56
+msgid "Hide advanced options"
+msgstr "隐藏高级选项"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:115
+#: ./templates/default/entity/StaticPage/edit.html.twig:62
+msgid "Forward URL"
+msgstr "跳转网址"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:117
+#: ./templates/default/entity/StaticPage/edit.html.twig:64
+msgid "Website to forward users to"
+msgstr "要让访客跳转到的网站"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:119
+#: ./templates/default/entity/StaticPage/edit.html.twig:66
+msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
+msgstr "大多数情况下请留空。如果希望访客直接跳转到某个外部页面，而不是显示页面内容，请在这里填写网址。"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:123
+#: ./templates/default/entity/StaticPage/edit.html.twig:70
+msgid "Show the page title as a heading?"
+msgstr "把页面标题显示为标题吗？"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:158
+#: ./templates/default/entity/StaticPage/edit.html.twig:89
+#: ./templates/default/staticpages/admin.html.twig:113
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:159
+#: ./templates/default/entity/StaticPage/edit.html.twig:90
+msgid "Publish"
+msgstr "发布"
+
+#: ./templates/classic/staticpages/admin.tpl.php:31
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+msgstr "页面适合存放你想与日常帖子和更新分开的内容。常见的例子有“关于”页面、联系页面或简历。"
+
+#: ./templates/classic/staticpages/admin.tpl.php:41
+#: ./templates/default/staticpages/admin.html.twig:6
+msgid "Add new page"
+msgstr "添加新页面"
+
+#: ./templates/classic/staticpages/admin.tpl.php:56
+#: ./templates/default/staticpages/admin.html.twig:22
+msgid "Category"
+msgstr "分类"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Remove as homepage"
+msgstr "取消设为首页"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Are you sure you want to remove this page from your homepage?"
+msgstr "确定要把这个页面从首页移除吗？"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Make homepage"
+msgstr "设为首页"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Are you sure you want to make this page your homepage?"
+msgstr "确定要把这个页面设为首页吗？"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Delete page"
+msgstr "删除页面"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Are you sure you want to permanently delete this page?"
+msgstr "确定要永久删除这个页面吗？"
+
+#: ./templates/classic/staticpages/admin.tpl.php:131
+#: ./templates/default/staticpages/admin.html.twig:69
+msgid "Categories"
+msgstr "分类"
+
+#: ./templates/classic/staticpages/admin.tpl.php:135
+msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+msgstr "如果你打算添加很多页面，可以把它们归入不同的分类。不过，页面并不一定要归入某个分类。"
+
+#: ./templates/classic/staticpages/admin.tpl.php:143
+msgid "Add new category"
+msgstr "添加新分类"
+
+#: ./templates/classic/staticpages/admin.tpl.php:153
+#: ./templates/default/staticpages/admin.html.twig:80
+msgid "Name of category to add"
+msgstr "要添加的分类名称"
+
+#: ./templates/classic/staticpages/admin.tpl.php:154
+#: ./templates/default/staticpages/admin.html.twig:81
+msgid "Add"
+msgstr "添加"
+
+#: ./templates/classic/staticpages/admin.tpl.php:168
+#: ./templates/default/staticpages/admin.html.twig:91
+msgid "Category Name"
+msgstr "分类名称"
+
+#: ./templates/classic/staticpages/admin.tpl.php:169
+msgid "Count"
+msgstr "数量"
+
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/staticpages/admin.html.twig:125
+msgid "Are you sure you want to permanently delete this category?"
+msgstr "确定要永久删除这个分类吗？"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "HTML"
+msgstr "HTML"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:73
+msgid "Yes"
+msgstr "是"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:77
+msgid "No"
+msgstr "否"
+
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
+msgstr "页面适合存放你想与日常帖子和更新分开的内容。常见的例子有“关于”页面、联系页面或简历。"
+
+#: ./templates/default/staticpages/admin.html.twig:16
+msgid "All Pages"
+msgstr "所有页面"
+
+#: ./templates/default/staticpages/admin.html.twig:23
+#: ./templates/default/staticpages/admin.html.twig:93
+msgid "Actions"
+msgstr "操作"
+
+#: ./templates/default/staticpages/admin.html.twig:71
+msgid "Add category"
+msgstr "添加分类"
+
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
+msgstr "如果你打算添加很多页面，可以把它们归入不同的分类。不过，页面并不一定要归入某个分类。"
+
+#: ./templates/default/staticpages/admin.html.twig:112
+msgid "Save"
+msgstr "保存"
+

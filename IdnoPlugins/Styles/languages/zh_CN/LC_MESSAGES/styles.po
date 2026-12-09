@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: styles\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:48
+msgid "Site Styles"
+msgstr "站点样式"
+
+#: ./templates/classic/styles/admin.tpl.php:5
+#: ./templates/classic/styles/admin/menu.tpl.php:1
+#: ./templates/default/styles/admin.html.twig:1
+#: ./templates/default/styles/admin/menu.html.twig:4
+msgid "Custom CSS"
+msgstr "自定义 CSS"
+
+#: ./templates/classic/styles/admin.tpl.php:9
+#: ./templates/default/styles/admin.html.twig:3
+msgid "The site styles CSS editor lets you easily modify the visual style of your Idno site by overriding the default CSS. With Custom CSS, you have more control over the fonts, colors, and visual impact of your site."
+msgstr "站点样式的 CSS 编辑器可以覆盖默认 CSS，让你轻松修改 Idno 站点的外观。使用自定义 CSS，你可以更自由地控制站点的字体、颜色和视觉效果。"
+
+#: ./templates/classic/styles/admin.tpl.php:17
+#: ./templates/default/styles/admin.html.twig:8
+msgid "Stylesheet editor"
+msgstr "样式表编辑器"
+
+#: ./templates/classic/styles/admin.tpl.php:22
+#: ./templates/default/styles/admin.html.twig:10
+msgid "Add your changes to Idno's core CSS below."
+msgstr "请在下面添加你对 Idno 核心 CSS 的修改。"
+
+#: ./templates/classic/styles/admin.tpl.php:24
+#: ./templates/default/styles/admin.html.twig:17
+msgid "Do you have an existing stylesheet that you'd like to use? Import a CSS file from your computer."
+msgstr "已经有现成的样式表想使用吗？可以从电脑导入 CSS 文件。"
+
+#: ./templates/classic/styles/admin.tpl.php:26
+#: ./templates/default/styles/admin.html.twig:14
+#: ./templates/default/styles/admin.html.twig:42
+msgid "Upload a stylesheet"
+msgstr "上传样式表"
+
+#: ./templates/classic/styles/admin.tpl.php:36
+#: ./templates/default/styles/admin.html.twig:25
+#, php-format
+msgid "You can also <a href=\"%s\">download your stylesheet</a> to work on it locally."
+msgstr "你也可以<a href=\"%s\">下载样式表</a>，在本地编辑。"
+
+#: ./templates/classic/styles/admin.tpl.php:43
+#: ./templates/default/styles/admin.html.twig:30
+msgid "Save stylesheet"
+msgstr "保存样式表"
+

@@ -1,0 +1,115 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Photo"
+msgstr "照片"
+
+#: ./ContentType.php:9
+msgid "Photos"
+msgstr "照片"
+
+#: ./ContentType.php:16
+msgid "Upload a picture"
+msgstr "上传照片"
+
+#: ./ContentType.php:19
+msgid "Edit picture details"
+msgstr "编辑照片详情"
+
+#: ./ContentType.php:24
+msgid "Image post"
+msgstr "图片帖子"
+
+#: ./Photo.php:15
+msgid "Untitled"
+msgstr "无标题"
+
+#: ./Photo.php:161
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "“%s”不是这个站点能显示的图片，所以没有保存任何内容。照片可以是 %s。"
+
+#: ./Photo.php:167
+msgid "Image seems to contain malicious code and cannot be uploaded."
+msgstr "图片似乎含有恶意代码，无法上传。"
+
+#: ./Photo.php:177
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "照片帖子需要一张照片，但没有收到，所以没有保存任何内容。请选择一张照片后重试。"
+
+#: ./Photo.php:238
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "这个站点无法存储“%s”，所以没有保存任何内容。请重试。"
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#: ./templates/default/entity/Photo.html.twig:24
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "还有%d张……"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New Photo"
+msgstr "新照片"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit Photo"
+msgstr "编辑照片"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:29
+msgid "Title"
+msgstr "标题"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Give it a title"
+msgstr "起个标题"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:45
+msgid "Describe your photo"
+msgstr "描述一下你的照片"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "Description"
+msgstr "描述"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:68
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:62
+msgid "Publish"
+msgstr "发布"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "草稿"
+
+#: ./templates/default/entity/Photo/edit.html.twig:22
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "照片帖子需要一张照片，请选择后再发布。"
+
+#: ./templates/default/entity/Photo/edit.html.twig:65
+msgid "Save as Draft"
+msgstr "存为草稿"
+
