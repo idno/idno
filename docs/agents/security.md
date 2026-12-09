@@ -221,7 +221,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   token. Don't call `authenticate()` from an event listener or anywhere else that runs for
   every request; a plugin that wants to accept tokens does so in its own controller. The token
   endpoint (`GET /indieauth/token`) looks a token up to describe it and logs nobody in.
-  The scope stored with a token is not enforced. The core signed API (`X-IDNO-USERNAME` /
+  The Micropub endpoint holds a token to the scope stored with it (see "IndieAuth PKCE and scope" below). The core signed API (`X-IDNO-USERNAME` /
   `X-IDNO-SIGNATURE`, made with the user's API key) is a separate, general credential: it
   authenticates a request to any page, and `User::isAdmin()` is false for every API
   request (and `ROLE_ADMIN` is never granted to one), so neither credential passes `adminGatekeeper()`.
@@ -738,8 +738,21 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   requires the matching `code_verifier`. A client that sends no challenge is still
   accepted, but a `code_verifier` for a code issued without a challenge is refused. The
   token endpoint issues no token for a code granted with an empty scope; such a code can
-  only be confirmed at the authorization endpoint. Scope is otherwise not enforced: the
-  Micropub endpoint does not read it.
+  only be confirmed at the authorization endpoint.
+  The Micropub endpoint holds a request to the scope the member approved for the access token
+  that authenticated it. `Micropub::authenticate()` remembers what is stored with the token and
+  `Micropub::requireScope()` asks, in `MicropubController`, after the request is parsed and before
+  anything is logged, stored, fetched or announced with the `indiepub/post/start` event: creating a
+  post (an annotation included) needs `create` or `post`; `update` needs `update`; `delete` and
+  `undelete` need `delete` (the endpoint has neither `update` nor `undelete`, and a token with the
+  scope is still answered 501 or 400); a file sent to the media endpoint needs `media`, `create` or
+  `post`; a `q=` query needs any of `Micropub::MICROPUB_SCOPES` (which has `draft` too). A refusal is 403
+  with Micropub's `insufficient_scope` error in JSON (`MicropubError::insufficientScope()`, with a
+  `WWW-Authenticate` header). A request is NOT held to a scope when no IndieAuth token authenticated
+  it (a signed API request, the first administrator's API key) or when its token was stored with no
+  scope or an empty one, as earlier versions could issue: such a token does what every token did.
+  A new action gets an entry in `Micropub::ACTION_SCOPES`.
+  `IdnoPlugins/IndiePub/Tests/MicropubTokenScopeTest.php` checks this over HTTP.
   `IdnoPlugins/IndiePub/Tests/IndieAuthCodeAndTokenTest.php` checks this.
 - A file served in parts: `Idno\Http\Controller\File\ByteRange::parse()` reads a `Range` header
   (one range of bytes: `first-last`, `first-` or `-suffix`, both positions inclusive; any
@@ -807,7 +820,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   - The photo preview, the upload limits check and the check-in script are plain JavaScript that no test runs in a browser; the server decides in every case.
   - A webmention annotation stored before sources were recorded (every one on an upgraded site) has no `webmention_source` and is still replaced by any page that declares its address, once: the record then belongs to that page.
   - On a private site the webmention endpoint (public, as a sender is no visitor) tells a stranger which public-access posts exist (`target_not_found` or not) and stores mentions of them, which members then see.
-  - IndieAuth access tokens are stored in plain text, never expire, and their scope is not enforced by the Micropub endpoint.
+  - IndieAuth access tokens are stored in plain text, never expire, and tokens stored with no scope are not held to one by the Micropub endpoint.
   - A site that sets no `trusted_proxies` still believes `X-Forwarded-Proto` from any client (`TrustedProxies::isSecure()`, behind `Page::isSSL()`), so a visitor can claim https for their own request; with the setting it is believed from the listed proxies alone (see "Configuration" (docs/agents/configuration.md)). The line an API login failure logs still names the first `X-Forwarded-For` entry, which a client can choose. The login throttle counts by account,
     not by address, because a client address is not dependable.
   - Registration and the password reset request let someone learn whether a handle or an email address has an account.

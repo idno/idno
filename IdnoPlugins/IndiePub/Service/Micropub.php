@@ -41,6 +41,20 @@ final class Micropub
     /** How many addresses of files one request may ask the site to fetch, over `photo`, `video` and `audio`. */
     public const MAX_ADDRESSES = 10;
 
+    /** The scopes that mean something to the endpoint. "post" is what "create" was called before, and "draft" is asked for by clients that only save drafts. */
+    public const MICROPUB_SCOPES = ['create', 'post', 'update', 'delete', 'media', 'draft'];
+
+    /** The scopes of which an access token needs one for each action of a POST ("post" is what "create" was called before). */
+    public const ACTION_SCOPES = [
+        'create' => ['create', 'post'],
+        'update' => ['update'],
+        'delete' => ['delete'],
+        'undelete' => ['delete'],
+    ];
+
+    /** The scopes the member approved for the IndieAuth access token that authenticated the request; null when no such token did, or it was stored with no scope. */
+    private ?array $scopes = null;
+
     public function __construct(
         private readonly Tokens $tokens,
         private readonly Session $session,
@@ -61,13 +75,18 @@ final class Micropub
      * 2. that same value as the API key of the first administrator whose account is not closed;
      * 3. a signed API request: the signature in `X-IDNO-Username` and `X-IDNO-Signature` made with the member's API key.
      * A token of a member whose account is closed, or that was revoked, is none.
+     *
+     * The scope stored with an IndieAuth token is remembered for `requireScope()`.
      */
     public function authenticate(PageContext $page): bool
     {
+        $this->scopes = null;
         $token = $this->token($page);
         if ($token !== '') {
-            $user = $this->tokens->ownerOf($token)?->user ?? $this->tokens->administratorForApiKey($token);
+            $owner = $this->tokens->ownerOf($token);
+            $user = $owner?->user ?? $this->tokens->administratorForApiKey($token);
             if ($user instanceof User) {
+                $this->scopes = $owner === null ? null : self::parseScope($owner->stored['scope'] ?? null);
                 $this->session->authenticateStatelessly($user);
 
                 return $this->isSignedIn();
@@ -83,6 +102,45 @@ final class Micropub
         }
 
         return $this->isSignedIn();
+    }
+
+    /**
+     * Refuses a request whose IndieAuth access token was not approved for any of the given scopes. A request that is not held to a scope passes: one no
+     * IndieAuth token authenticated (a signed API request, the administrator's API key), or one whose token was stored with no scope or an empty one, as
+     * earlier versions could issue (such a token does what every token did, so clients approved before the check keep working).
+     *
+     * @param list<string> $anyOf scopes of which one is enough
+     *
+     * @throws MicropubError `insufficient_scope`, naming the first of them
+     */
+    public function requireScope(array $anyOf): void
+    {
+        if ($this->scopes === null || array_intersect($anyOf, $this->scopes) !== []) {
+            return;
+        }
+
+        throw MicropubError::insufficientScope($anyOf[0]);
+    }
+
+    /**
+     * The scopes of a stored scope value: names separated by spaces (or commas, as some early clients sent them).
+     *
+     * @return list<string>|null null for a value that records no scope (missing or empty); an empty list for anything that is no text
+     */
+    public static function parseScope(mixed $scope): ?array
+    {
+        if ($scope === null || $scope === false) {
+            return null;
+        }
+        if (is_array($scope)) {
+            $scope = implode(' ', array_filter($scope, 'is_string'));
+        } elseif (!is_string($scope)) {
+            return [];
+        } elseif (trim($scope) === '') {
+            return null;
+        }
+
+        return array_values(array_unique(preg_split('/[\s,]+/', $scope, -1, PREG_SPLIT_NO_EMPTY)));
     }
 
     /**
@@ -476,7 +534,7 @@ final class Micropub
     /**
      * What the client is told of a refusal: its code, and its description with the errors the site added to the session while it tried.
      *
-     * @return array{error: string, error_description: string}
+     * @return array{error: string, error_description: string, scope?: string}
      */
     public function describe(MicropubError $error): array
     {
@@ -487,7 +545,7 @@ final class Micropub
             }
         }
 
-        return ['error' => $error->error, 'error_description' => $description];
+        return ['error' => $error->error, 'error_description' => $description] + ($error->scope === null ? [] : ['scope' => $error->scope]);
     }
 
     /**

@@ -131,6 +131,7 @@ These changes are on the `dev` branch and will be part of the next release.
 * Security: API requests (signed with a user's API key, or carrying an access token) are refused on the account pages under `/account/`, so a leaked key or token can't change the account's password or email address or read its API key. Those pages need a browser session
 * Security: IndieAuth authorization codes and Micropub access tokens are generated from the system's random source. Tokens already issued keep working
 * Security: a Micropub access token authenticates requests to the Micropub endpoint only. Before, a request to any page of the site could carry one and act as the token's user.
+* Security: the Micropub endpoint holds an access token to the scope its member approved: publishing needs `create` (or `post`), deleting needs `delete`, a file needs `media` or `create`, and asking what the endpoint can do needs any Micropub scope. A token that lacks one is answered 403 with `insufficient_scope`. Tokens stored with no scope keep working as before, and the member can revoke any of them at `/account/indiepub`.
 * IndieAuth supports PKCE (`S256`), and no longer issues an access token when a client asked only to authenticate (no scope)
 * Fixed draft posts being readable by URL when their access was set to public
 * Fixed posts containing emoji and other multi-byte text failing to save or to be found in search on MySQL

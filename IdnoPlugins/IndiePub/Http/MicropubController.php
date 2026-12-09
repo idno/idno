@@ -42,6 +42,14 @@ final class MicropubController
 
         $query = $page->requestField('q');
         $query = is_string($query) ? trim($query) : '';
+        if ($query !== '') {
+            // What the endpoint can do, and the member's syndication accounts, are for a client that was approved for Micropub: not for one approved only to sign in
+            try {
+                $this->micropub->requireScope(Micropub::MICROPUB_SCOPES);
+            } catch (MicropubError $error) {
+                return $this->refused($page, $error);
+            }
+        }
         if ($query === 'config') {
             return $this->answer($page, 200, (string) json_encode($this->micropub->config(), JSON_PRETTY_PRINT), 'application/json');
         }
@@ -70,19 +78,30 @@ final class MicropubController
             if (!$this->micropub->authenticate($page)) {
                 throw MicropubError::unauthorized();
             }
-            $this->micropub->logArrival($page);
-            $this->micropub->started($page);
 
             $request = MicropubRequest::from($page);
             // A file with no action is for the media endpoint
-            if (empty($request->action) && $page->files('file') !== []) {
+            $media = empty($request->action) && $page->files('file') !== [];
+            $action = $request->action ?? 'create';
+
+            // A token does what the member approved it for, and is refused before anything is stored, fetched or announced to plugins. An action the endpoint
+            // does not have still asks for its scope first.
+            if ($media) {
+                $this->micropub->requireScope(['media', 'create', 'post']);
+            } elseif (is_string($action) && isset(Micropub::ACTION_SCOPES[$action])) {
+                $this->micropub->requireScope(Micropub::ACTION_SCOPES[$action]);
+            }
+
+            $this->micropub->logArrival($page);
+            $this->micropub->started($page);
+
+            if ($media) {
                 $url = $this->micropub->media($page);
                 $json = Micropub::asksForJson($page->request());
 
                 return $this->answer($page, 201, $json ? (string) json_encode(['url' => $url], JSON_PRETTY_PRINT) : $url, null, $url);
             }
 
-            $action = $request->action ?? 'create';
             if ($action === 'create') {
                 if ($request->annotation) {
                     $this->micropub->createAnnotation($request);
@@ -113,7 +132,12 @@ final class MicropubController
         $this->template->setTemplateType('json');
         $page->setStatus($error->status);
 
-        return $this->renderer->page($page, $this->micropub->describe($error), $error->status);
+        $response = $this->renderer->page($page, $this->micropub->describe($error), $error->status);
+        if ($error->scope !== null) {
+            $response->headers->set('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="' . $error->scope . '"');
+        }
+
+        return $response;
     }
 
     private function answer(PageContext $page, int $status, string $body, ?string $type, ?string $location = null): Response
