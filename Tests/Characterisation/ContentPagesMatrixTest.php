@@ -282,6 +282,8 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         'json /checkin/edit/ as admin' => [self::NEW_TITLE_WHY, ['main' => 'body:67184d4446fb0e46']],
         'json /checkin/edit/ as member' => [self::NEW_TITLE_WHY, ['main' => 'body:5a44bfe4f2f1ab82']],
         'json /checkin/edit/ as owner' => [self::NEW_TITLE_WHY, ['main' => 'body:eb6297772d44d015']],
+        'json /event/edit/00000000000040008000000000000067 as {admin,owner}' => [self::EVENT_START_HINT_WHY, ['main' => 'body:3505b8983e64faad']],
+        '{get,json} /event/edit/00000000000040008000000000000067 as owner-signed' => [self::EVENT_START_HINT_WHY, ['main' => 'body:bffb6a3a8811d715']],
         'json /event/edit/ as admin' => [self::NEW_TITLE_WHY . '; ' . self::EVENT_START_HINT_WHY, ['main' => 'body:cd573bca05e8e1d6']],
         'json /event/edit/ as member' => [self::NEW_TITLE_WHY . '; ' . self::EVENT_START_HINT_WHY, ['main' => 'body:a8d91b0b6330ca00']],
         'json /event/edit/ as owner' => [self::NEW_TITLE_WHY . '; ' . self::EVENT_START_HINT_WHY, ['main' => 'body:ca49dd96a1a92a31']],
