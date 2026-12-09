@@ -360,7 +360,7 @@ final class AdminPagesTest extends TestCase
         $this->assertFalse($this->site->saved['show_privacy']);
     }
 
-    /** @return array<string, array{mixed, ?string}> what the form sends for the language, what is stored then (null: no language is stored) */
+    /** @return array<string, array{0: mixed, 1: ?string, 2?: string}> what the form sends for the language, what is stored then (null: no language is stored), the language the site holds (de_DE unless given) */
     public static function languages(): array
     {
         return [
@@ -371,6 +371,7 @@ final class AdminPagesTest extends TestCase
             'the wrong letter case' => ['SW_KE', null],
             'a trailing space' => ['sw_KE ', null],
             'a path' => ['../x', null],
+            'the language the site holds, when it has a suffix that is stripped when it is read' => ['en_GB@euro', null, 'en_GB@euro'],
             'a null byte' => ["sw_KE\0", null],
             'a list' => [['sw_KE'], null],
         ];
@@ -382,9 +383,9 @@ final class AdminPagesTest extends TestCase
      *
      * @dataProvider languages
      */
-    public function testOnlyALanguageTheFormOffersIsStored(mixed $sent, ?string $stored): void
+    public function testOnlyALanguageTheFormOffersIsStored(mixed $sent, ?string $stored, string $held = 'de_DE'): void
     {
-        $pages = $this->pages(['language' => 'de_DE']);
+        $pages = $this->pages(['language' => $held]);
 
         $pages->saveHome(self::posted('/admin/', ['title' => 'Still Saved'] + ($sent === null ? [] : ['language' => $sent])));
 

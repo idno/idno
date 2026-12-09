@@ -84,7 +84,7 @@ final class AdminPages
         if ($chosen !== '' && !in_array($chosen, array_column($choices, 'locale'), true)) {
             // a language the project does not ship that the site is set to (a plugin's catalogue, or a regional form such as en_GB): shown as it is
             // set, so that saving the form keeps it
-            if (LocaleNegotiator::normalise($chosen, '') !== '') {
+            if (self::isWellFormedLocale($chosen)) {
                 $choices[] = ['locale' => $chosen, 'name' => $chosen, 'tag' => LocaleTag::bcp47($chosen)];
             } else {
                 $chosen = '';
@@ -98,6 +98,12 @@ final class AdminPages
             'language_unreviewed' => $unreviewed,
             'language_dates_missing' => !$this->site->isExtensionLoaded('intl'),
         ];
+    }
+
+    /** Whether the text is a locale as it is written when it is clean (`en_GB`), so that a value with a suffix the negotiator would strip (`en_GB@x`) is not one. */
+    private static function isWellFormedLocale(string $locale): bool
+    {
+        return $locale !== '' && LocaleNegotiator::normalise($locale, '') === $locale;
     }
 
     /** Whether the stored hub is one the site does not use (it is no plain web address: it was stored before the form checked it). */
@@ -144,7 +150,7 @@ final class AdminPages
         if (!$this->settings->isOverridden('language')) {
             $current = $this->settings->get('language');
             $accepted = array_map(static fn (SiteLanguage $language): string => $language->locale, $this->languages->offered());
-            if (is_string($current) && $current !== '' && LocaleNegotiator::normalise($current, '') !== '') {
+            if (is_string($current) && self::isWellFormedLocale($current)) {
                 $accepted[] = $current; // the language the site is set to now is kept, whether or not the form offers it; no other is accepted
             }
             if ($form->languageIsNotText || ($form->language !== null && $form->language !== '' && !in_array($form->language, $accepted, true))) {

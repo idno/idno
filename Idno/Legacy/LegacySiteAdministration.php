@@ -185,12 +185,13 @@ final class LegacySiteAdministration implements SiteAdministration
                 unset($config->config['language']);
             }
         }
-        $saved = (bool) $config->save();
-        if ($pinned && isset($inMemory)) {
-            $config->config['language'] = $inMemory;
+        try {
+            return (bool) $config->save();
+        } finally {
+            if ($pinned && isset($inMemory)) {
+                $config->config['language'] = $inMemory;
+            }
         }
-
-        return $saved;
     }
 
     public function version(): string
