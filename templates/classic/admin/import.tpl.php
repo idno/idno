@@ -40,7 +40,8 @@
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click on Tools'); ?></li>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click on Export'); ?></li>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click to export posts'); ?></li>
-                    <li><?php echo \Idno\Core\Idno::site()->language()->_('Click %s', ['<em>' . \Idno\Core\Idno::site()->language()->_('Download Export File') . '</em>']); ?></li>
+                    <li><?php // translators: %s is the name of a button on another website, in italics: "Click Download Export File"
+                    echo \Idno\Core\Idno::site()->language()->_('Click %s', ['<em>' . \Idno\Core\Idno::site()->language()->_('Download Export File') . '</em>']); ?></li>
                 </ol>
             </div>
             <p>

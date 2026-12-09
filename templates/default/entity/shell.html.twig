@@ -30,7 +30,17 @@
                             {# The address of the post being replied to is the author's word, or another site's: only an http or https one is linked, and a refused one is text #}{% set reply_href = inreplytolink|http_url %}{% set target %}{% if reply_href %}<a href="{{ reply_href }}" rel="in-reply-to" class="u-in-reply-to">{{ link_text }}</a>{% else %}{{ link_text }}{% endif %}{% endset %}{% set targets = targets|merge([target]) %}
                         {% endfor %}
                         {# The links are joined by the reader's language: "a, b and c" #}
-                        {% set listed = targets|first %}{% for target in targets|slice(1) %}{% if loop.last %}{% set listed = t_html('%1$s and %2$s', [listed, target]) %}{% else %}{% set listed = t_html('%1$s, %2$s', [listed, target]) %}{% endif %}{% endfor %}
+                        {% set listed = targets|first %}
+                        {% for target in targets|slice(1) %}
+                            {% if loop.last %}
+                                {# translators: %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example" #}
+                                {% set listed = t_html('%1$s and %2$s', [listed, target]) %}
+                            {% else %}
+                                {# translators: %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example" #}
+                                {% set listed = t_html('%1$s, %2$s', [listed, target]) %}
+                            {% endif %}
+                        {% endfor %}
+                        {# translators: %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example" #}
                         {{ t_html('Replied to %s', [listed]) }}
                     </div>
                     {% endif %}{% endif %}

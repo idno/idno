@@ -1,0 +1,52 @@
+<div class="row">
+<div class="col-md-offset-1 col-md-10">
+<ul class="nav">
+<li  role="presentation"><a
+            href="{site}/account/settings/">Settings</a></li>
+<li  role="presentation">
+<a href="{site}/account/settings/tools/">Tools and Apps</a></li>
+<li  role="presentation">
+<a href="{site}/account/indiepub/">IndiePub</a>
+</li>
+<li  role="presentation"><a href="{site}/account/settings/standardsitesync/">Standard.site Sync</a></li>
+<li  role="presentation">
+<a href="{site}/account/export/">Export Data</a></li>
+</ul>
+<h1>Micropub Accounts</h1>
+<div class="explanation">
+<p>
+There are currently no micropub accounts associated with this site.
+</p>
+</div>
+<p id="addtoken-link">
+<a href="#" onclick="$('#addtoken').show(); $('#addtoken-link').hide(); return false;">Add Micropub Account</a>
+</p>
+<div id="addtoken" style="display: none; width: 100%">
+<h3>
+Add Micropub Account
+</h3>
+<p>
+To manually add a micropub client account and generate an API token, enter the details below.
+</p>
+<form action="{site}/account/indiepub/add" method="post">
+<div>
+<label>
+Client ID<br>
+<input type="text" name="client_id" value="" required />
+</label>
+</div>
+<div>
+<label>
+Redirect URI<br>
+<input type="text" name="redirect_uri" value="" required />
+</label>
+</div>
+<button class="btn btn-warning" type="submit">Save</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="account/indiepub/add" />
+</form>
+</div>
+</div>
+</div>

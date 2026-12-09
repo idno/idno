@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:39+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1922,7 +1922,7 @@ msgstr "Firefox:"
 
 #: ./templates/classic/account/settings/tools.tpl.php:48
 msgid "Select <em>View</em>, then <em>Toolbars</em>, and make sure <em>Bookmarks Toolbar</em> is checked."
-msgstr "Selecciona <em>Ver</em>, luego <em>Barras de herramientas</em>, y asegúrate de que <em>Barra de marcadores</em> está marcada."
+msgstr "Selecciona <em>Ver</em>, luego <em>Barras de herramientas</em>, y asegúrate de que <em>Barra de marcadores</em> esté marcada."
 
 #: ./templates/classic/account/settings/tools.tpl.php:49
 msgid "Internet Explorer:"
@@ -2125,29 +2125,30 @@ msgstr "Se está creando un archivo con tus datos. Vuelve a comprobar en unos mi
 msgid "Download your data"
 msgstr "Descarga tus datos"
 
-#: ./templates/classic/admin/export.tpl.php:106
-#: ./templates/default/admin/export.html.twig:65
+#. %s is the date and time the archive was made: "Generated Jan 5, 2026 2:07pm"
+#: ./templates/classic/admin/export.tpl.php:107
+#: ./templates/default/admin/export.html.twig:66
 #, php-format
 msgid "Generated %s"
 msgstr "Generado el %s"
 
-#: ./templates/classic/admin/export.tpl.php:109
-#: ./templates/default/admin/export.html.twig:68
+#: ./templates/classic/admin/export.tpl.php:110
+#: ./templates/default/admin/export.html.twig:69
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "También puedes crear una copia nueva del archivo de tus datos. Sustituye a esta."
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Re-archive your data"
 msgstr "Volver a crear el archivo de tus datos"
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Create archive"
 msgstr "Crear archivo ZIP"
 
-#: ./templates/classic/admin/export.tpl.php:123
-#: ./templates/default/admin/export.html.twig:78
+#: ./templates/classic/admin/export.tpl.php:124
+#: ./templates/default/admin/export.html.twig:79
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "Generar tu archivo puede tardar un poco. Puedes salir de esta página mientras tanto. Cuando el archivo esté completo te enviaremos un correo y podrás descargarlo aquí mismo."
 
@@ -2342,62 +2343,64 @@ msgstr "Haz clic en Exportar"
 msgid "Click to export posts"
 msgstr "Haz clic para exportar las entradas"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 #, php-format
 msgid "Click %s"
 msgstr "Haz clic en %s"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
 msgstr "Descargar archivo de exportación"
 
-#: ./templates/classic/admin/import.tpl.php:49
+#: ./templates/classic/admin/import.tpl.php:50
 #: ./templates/default/admin/import.html.twig:16
 msgid "Select WordPress export file"
 msgstr "Selecciona el archivo de exportación de WordPress"
 
-#: ./templates/classic/admin/import.tpl.php:55
-#: ./templates/classic/admin/import.tpl.php:98
+#: ./templates/classic/admin/import.tpl.php:56
+#: ./templates/classic/admin/import.tpl.php:99
 #: ./templates/default/admin/import.html.twig:22
 #: ./templates/default/admin/import.html.twig:40
 msgid "Import your data"
 msgstr "Importa tus datos"
 
-#: ./templates/classic/admin/import.tpl.php:69
+#: ./templates/classic/admin/import.tpl.php:70
 #: ./templates/default/admin/import.html.twig:28
 msgid "Blogger"
 msgstr "Blogger"
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 #: ./templates/default/admin/import.html.twig:31
 msgid "Upload a Blogger XML file and turn it into Idno posts."
 msgstr "Sube un archivo XML de Blogger y conviértelo en publicaciones de Idno."
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 msgid "How do I get my Blogger XML file?"
 msgstr "¿Cómo obtengo mi archivo XML de Blogger?"
 
-#: ./templates/classic/admin/import.tpl.php:76
+#: ./templates/classic/admin/import.tpl.php:77
 msgid "To get your Blogger XML file:"
 msgstr "Para obtener tu archivo XML de Blogger:"
 
-#: ./templates/classic/admin/import.tpl.php:80
+#: ./templates/classic/admin/import.tpl.php:81
 msgid "Log into Blogger, and click on your blog title"
 msgstr "Inicia sesión en Blogger y haz clic en el título de tu blog"
 
-#: ./templates/classic/admin/import.tpl.php:81
+#: ./templates/classic/admin/import.tpl.php:82
 msgid "Click on Settings"
 msgstr "Haz clic en Configuración"
 
-#: ./templates/classic/admin/import.tpl.php:82
+#: ./templates/classic/admin/import.tpl.php:83
 msgid "Click on Other"
 msgstr "Haz clic en Otros"
 
-#: ./templates/classic/admin/import.tpl.php:83
+#: ./templates/classic/admin/import.tpl.php:84
 msgid "Click on Export Posts at the top of your page"
 msgstr "Haz clic en Exportar entradas en la parte superior de la página"
 
-#: ./templates/classic/admin/import.tpl.php:84
+#: ./templates/classic/admin/import.tpl.php:85
 msgid "Click on Export Blog"
 msgstr "Haz clic en Exportar blog"
 
@@ -2438,7 +2441,7 @@ msgstr "Los complementos te permiten añadir funciones a tu sitio. Incluyen nuev
 #: ./templates/classic/admin/plugins.tpl.php:23
 #: ./templates/classic/admin/plugins/plugin.tpl.php:50
 #: ./templates/default/admin/plugins.html.twig:13
-#: ./templates/default/admin/plugins/plugin.html.twig:27
+#: ./templates/default/admin/plugins/plugin.html.twig:28
 #, php-format
 msgid "This plugin could not be loaded: %s"
 msgstr "No se pudo cargar este complemento: %s"
@@ -2446,7 +2449,7 @@ msgstr "No se pudo cargar este complemento: %s"
 #: ./templates/classic/admin/plugins.tpl.php:31
 #: ./templates/classic/admin/plugins/plugin.tpl.php:153
 #: ./templates/default/admin/plugins.html.twig:21
-#: ./templates/default/admin/plugins/plugin.html.twig:41
+#: ./templates/default/admin/plugins/plugin.html.twig:42
 msgid "Disable"
 msgstr "Desactivar"
 
@@ -2480,14 +2483,14 @@ msgstr "Complementos:"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
-#: ./templates/default/admin/plugins/plugin.html.twig:34
+#: ./templates/default/admin/plugins/plugin.html.twig:35
 msgid "Could not be loaded"
 msgstr "No se pudo cargar"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:49
-#: ./templates/default/admin/themes/theme.html.twig:36
+#: ./templates/default/admin/plugins/plugin.html.twig:50
+#: ./templates/default/admin/themes/theme.html.twig:37
 msgid "Enable"
 msgstr "Activar"
 
@@ -2510,9 +2513,11 @@ msgstr "(Seleccionado)"
 msgid "Version %s"
 msgstr "Versión %s"
 
-#: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:18
-#: ./templates/default/admin/themes/theme.html.twig:26
+#. %s is the name of the person or group who made the theme, a link when they have a website: "by Ben"
+#. %s is the name of the person or group who made the plugin or theme, a link when they have a website: "by Ben"
+#: ./templates/classic/admin/themes/theme.tpl.php:49
+#: ./templates/default/admin/plugins/plugin.html.twig:19
+#: ./templates/default/admin/themes/theme.html.twig:27
 #, php-format
 msgid "by %s"
 msgstr "por %s"
@@ -2781,25 +2786,23 @@ msgstr "Otras respuestas"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">volvió a compartir esta publicación</a>"
 
-#: ./templates/classic/entity/shell.tpl.php:55
-#, php-format
-msgid "a post on %s"
-msgstr "una publicación en %s"
-
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
+#: ./templates/classic/entity/shell.tpl.php:61
+#: ./templates/default/entity/shell.html.twig:37
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s y %2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:62
-#: ./templates/default/entity/shell.html.twig:34
+#. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
+#: ./templates/classic/entity/shell.tpl.php:68
+#: ./templates/default/entity/shell.html.twig:44
 #, php-format
 msgid "Replied to %s"
 msgstr "En respuesta a %s"
@@ -3604,11 +3607,11 @@ msgstr "Estas tablas tienen los nombres de las tablas de Idno 1.x, pero se crear
 msgid "Dashboard"
 msgstr "Panel"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:32
+#: ./templates/default/admin/plugins/plugin.html.twig:33
 msgid "Turned off"
 msgstr "Desactivado"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:54
+#: ./templates/default/admin/plugins/plugin.html.twig:55
 msgid "Always on"
 msgstr "Siempre activado"
 
@@ -3617,11 +3620,11 @@ msgstr "Siempre activado"
 msgid "In use: %s"
 msgstr "En uso: %s"
 
-#: ./templates/default/admin/themes/theme.html.twig:34
+#: ./templates/default/admin/themes/theme.html.twig:35
 msgid "Active"
 msgstr "Activo"
 
-#: ./templates/default/admin/themes/theme.html.twig:42
+#: ./templates/default/admin/themes/theme.html.twig:43
 #, php-format
 msgid "%s preview"
 msgstr "Vista previa de %s"

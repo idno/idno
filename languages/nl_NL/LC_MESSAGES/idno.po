@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:39+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2125,29 +2125,30 @@ msgstr "Er wordt een archief van je gegevens gemaakt. Kijk over een paar minuten
 msgid "Download your data"
 msgstr "Je gegevens downloaden"
 
-#: ./templates/classic/admin/export.tpl.php:106
-#: ./templates/default/admin/export.html.twig:65
+#. %s is the date and time the archive was made: "Generated Jan 5, 2026 2:07pm"
+#: ./templates/classic/admin/export.tpl.php:107
+#: ./templates/default/admin/export.html.twig:66
 #, php-format
 msgid "Generated %s"
 msgstr "Aangemaakt op %s"
 
-#: ./templates/classic/admin/export.tpl.php:109
-#: ./templates/default/admin/export.html.twig:68
+#: ./templates/classic/admin/export.tpl.php:110
+#: ./templates/default/admin/export.html.twig:69
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "Je kunt ook een nieuwe kopie van je gegevensarchief maken. Die vervangt dit archief."
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Re-archive your data"
 msgstr "Je gegevens opnieuw archiveren"
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Create archive"
 msgstr "Archief maken"
 
-#: ./templates/classic/admin/export.tpl.php:123
-#: ./templates/default/admin/export.html.twig:78
+#: ./templates/classic/admin/export.tpl.php:124
+#: ./templates/default/admin/export.html.twig:79
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "Het kan even duren om je archief te maken. Je kunt deze pagina verlaten terwijl het bezig is. Zodra het archief klaar is, sturen we je een e-mail en kun je het hier downloaden."
 
@@ -2342,62 +2343,64 @@ msgstr "Klik op Exporteren"
 msgid "Click to export posts"
 msgstr "Klik om berichten te exporteren"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 #, php-format
 msgid "Click %s"
 msgstr "Klik op %s"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
 msgstr "Exportbestand downloaden"
 
-#: ./templates/classic/admin/import.tpl.php:49
+#: ./templates/classic/admin/import.tpl.php:50
 #: ./templates/default/admin/import.html.twig:16
 msgid "Select WordPress export file"
 msgstr "Kies het WordPress-exportbestand"
 
-#: ./templates/classic/admin/import.tpl.php:55
-#: ./templates/classic/admin/import.tpl.php:98
+#: ./templates/classic/admin/import.tpl.php:56
+#: ./templates/classic/admin/import.tpl.php:99
 #: ./templates/default/admin/import.html.twig:22
 #: ./templates/default/admin/import.html.twig:40
 msgid "Import your data"
 msgstr "Je gegevens importeren"
 
-#: ./templates/classic/admin/import.tpl.php:69
+#: ./templates/classic/admin/import.tpl.php:70
 #: ./templates/default/admin/import.html.twig:28
 msgid "Blogger"
 msgstr "Blogger"
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 #: ./templates/default/admin/import.html.twig:31
 msgid "Upload a Blogger XML file and turn it into Idno posts."
 msgstr "Upload een Blogger-XML-bestand en maak er Idno-berichten van."
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 msgid "How do I get my Blogger XML file?"
 msgstr "Hoe krijg ik mijn Blogger-XML-bestand?"
 
-#: ./templates/classic/admin/import.tpl.php:76
+#: ./templates/classic/admin/import.tpl.php:77
 msgid "To get your Blogger XML file:"
 msgstr "Zo krijg je je Blogger-XML-bestand:"
 
-#: ./templates/classic/admin/import.tpl.php:80
+#: ./templates/classic/admin/import.tpl.php:81
 msgid "Log into Blogger, and click on your blog title"
 msgstr "Log in op Blogger en klik op de titel van je blog"
 
-#: ./templates/classic/admin/import.tpl.php:81
+#: ./templates/classic/admin/import.tpl.php:82
 msgid "Click on Settings"
 msgstr "Klik op Instellingen"
 
-#: ./templates/classic/admin/import.tpl.php:82
+#: ./templates/classic/admin/import.tpl.php:83
 msgid "Click on Other"
 msgstr "Klik op Overig"
 
-#: ./templates/classic/admin/import.tpl.php:83
+#: ./templates/classic/admin/import.tpl.php:84
 msgid "Click on Export Posts at the top of your page"
 msgstr "Klik bovenaan de pagina op Berichten exporteren"
 
-#: ./templates/classic/admin/import.tpl.php:84
+#: ./templates/classic/admin/import.tpl.php:85
 msgid "Click on Export Blog"
 msgstr "Klik op Blog exporteren"
 
@@ -2438,7 +2441,7 @@ msgstr "Met plug-ins voeg je functies aan je website toe. Daaronder vallen nieuw
 #: ./templates/classic/admin/plugins.tpl.php:23
 #: ./templates/classic/admin/plugins/plugin.tpl.php:50
 #: ./templates/default/admin/plugins.html.twig:13
-#: ./templates/default/admin/plugins/plugin.html.twig:27
+#: ./templates/default/admin/plugins/plugin.html.twig:28
 #, php-format
 msgid "This plugin could not be loaded: %s"
 msgstr "Deze plug-in kon niet worden geladen: %s"
@@ -2446,7 +2449,7 @@ msgstr "Deze plug-in kon niet worden geladen: %s"
 #: ./templates/classic/admin/plugins.tpl.php:31
 #: ./templates/classic/admin/plugins/plugin.tpl.php:153
 #: ./templates/default/admin/plugins.html.twig:21
-#: ./templates/default/admin/plugins/plugin.html.twig:41
+#: ./templates/default/admin/plugins/plugin.html.twig:42
 msgid "Disable"
 msgstr "Uitschakelen"
 
@@ -2480,14 +2483,14 @@ msgstr "Plug-ins:"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
-#: ./templates/default/admin/plugins/plugin.html.twig:34
+#: ./templates/default/admin/plugins/plugin.html.twig:35
 msgid "Could not be loaded"
 msgstr "Kon niet worden geladen"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:49
-#: ./templates/default/admin/themes/theme.html.twig:36
+#: ./templates/default/admin/plugins/plugin.html.twig:50
+#: ./templates/default/admin/themes/theme.html.twig:37
 msgid "Enable"
 msgstr "Inschakelen"
 
@@ -2510,9 +2513,11 @@ msgstr "(Geselecteerd)"
 msgid "Version %s"
 msgstr "Versie %s"
 
-#: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:18
-#: ./templates/default/admin/themes/theme.html.twig:26
+#. %s is the name of the person or group who made the theme, a link when they have a website: "by Ben"
+#. %s is the name of the person or group who made the plugin or theme, a link when they have a website: "by Ben"
+#: ./templates/classic/admin/themes/theme.tpl.php:49
+#: ./templates/default/admin/plugins/plugin.html.twig:19
+#: ./templates/default/admin/themes/theme.html.twig:27
 #, php-format
 msgid "by %s"
 msgstr "door %s"
@@ -2781,25 +2786,23 @@ msgstr "Andere reacties"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">deelde dit bericht opnieuw</a>"
 
-#: ./templates/classic/entity/shell.tpl.php:55
-#, php-format
-msgid "a post on %s"
-msgstr "een bericht op %s"
-
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
+#: ./templates/classic/entity/shell.tpl.php:61
+#: ./templates/default/entity/shell.html.twig:37
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s en %2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:62
-#: ./templates/default/entity/shell.html.twig:34
+#. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
+#: ./templates/classic/entity/shell.tpl.php:68
+#: ./templates/default/entity/shell.html.twig:44
 #, php-format
 msgid "Replied to %s"
 msgstr "Als antwoord op %s"
@@ -3604,11 +3607,11 @@ msgstr "Deze tabellen hebben de namen van de tabellen van Idno 1.x, maar zijn na
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:32
+#: ./templates/default/admin/plugins/plugin.html.twig:33
 msgid "Turned off"
 msgstr "Uitgezet"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:54
+#: ./templates/default/admin/plugins/plugin.html.twig:55
 msgid "Always on"
 msgstr "Altijd aan"
 
@@ -3617,11 +3620,11 @@ msgstr "Altijd aan"
 msgid "In use: %s"
 msgstr "In gebruik: %s"
 
-#: ./templates/default/admin/themes/theme.html.twig:34
+#: ./templates/default/admin/themes/theme.html.twig:35
 msgid "Active"
 msgstr "Actief"
 
-#: ./templates/default/admin/themes/theme.html.twig:42
+#: ./templates/default/admin/themes/theme.html.twig:43
 #, php-format
 msgid "%s preview"
 msgstr "Voorbeeld: %s"

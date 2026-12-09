@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -179,9 +179,8 @@ msgstr "Peut-être :"
 
 #: ./templates/classic/entity/RSVP.tpl.php:11
 #: ./templates/default/entity/RSVP.html.twig:1
-#, php-format
-msgid "%s:"
-msgstr "%s :"
+msgid "RSVP:"
+msgstr "RSVP :"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9

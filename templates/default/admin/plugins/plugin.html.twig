@@ -15,6 +15,7 @@
             {% if plugin_description['author'] ?? null %}
             <div class="idno-plugin-author">
                 {% set author %}{% if plugin_description['author_url'] ?? null %}<a href="{{ plugin_description['author_url']|http_url }}">{{ plugin_description['author'] }}</a>{% else %}{{ plugin_description['author'] }}{% endif %}{% endset %}
+                {# translators: %s is the name of the person or group who made the plugin or theme, a link when they have a website: "by Ben" #}
                 {{ t_html('by %s', [author]) }}
             </div>
             {% endif %}

@@ -14,8 +14,9 @@
             <a href="{{ details.client_id|http_url }}" target="_blank">{{ details.client_id }}</a>
         </h2>
         <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
-            {% set issued %}<strong>{{ details.issued_at|date('Y-m-d') }}</strong>{% endset %}{% set scope %}<strong>{{ details.scope }}</strong>{% endset %}
-            {{ t_html('Authorized %1$s with the scope %2$s.', [issued, scope]) }}
+            {% set issued %}<strong>{{ details.issued_at|local_date('M j, Y') }}</strong>{% endset %}{% set scope %}<strong>{{ details.scope }}</strong>{% endset %}
+            {# translators: %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update." #}
+            {{ t_html('Authorized on %1$s with the scope %2$s.', [issued, scope]) }}
         </p>
         <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
             {{ t('Redirect URI:') }} {{ details.redirect_uri }}

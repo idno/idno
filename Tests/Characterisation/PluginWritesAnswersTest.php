@@ -245,12 +245,12 @@ final class PluginWritesAnswersTest extends PrivateSiteTestCase
 
     /**
      * The answer with each secret replaced by its label, in the body and in every header, , the day a token was issued (the account page prints it in
-     * `<strong>`: the day of the run) by `{day}` and the random id of a page a case made (a dashed uuid; the ids the test seeds have no dashes) by `{random-id}`.
+     * `<strong>`, as "Jan 5, 2026": the day of the run) by `{day}` and the random id of a page a case made (a dashed uuid; the ids the test seeds have no dashes) by `{random-id}`.
      */
     private function masked(SiteResponse $response, array $labels): SiteResponse
     {
         $mask = static fn (string $text): string => (string) preg_replace(
-            ['#<strong>\d{4}-\d{2}-\d{2}</strong>#', '#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}#'],
+            ['#<strong>[A-Z][a-z]{2} \d{1,2}, \d{4}</strong>#', '#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}#'],
             ['<strong>{day}</strong>', '{random-id}'],
             strtr($text, $labels),
         );

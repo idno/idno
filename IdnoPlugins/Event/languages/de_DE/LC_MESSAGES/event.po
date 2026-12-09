@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -177,9 +177,8 @@ msgstr "Vielleicht:"
 
 #: ./templates/classic/entity/RSVP.tpl.php:11
 #: ./templates/default/entity/RSVP.html.twig:1
-#, php-format
-msgid "%s:"
-msgstr "%s:"
+msgid "RSVP:"
+msgstr "RSVP:"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9

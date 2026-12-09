@@ -33,3 +33,4 @@ Firefox:
 Internet Explorer:
 WebFinger:
 NodeInfo:
+RSVP:

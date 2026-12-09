@@ -103,7 +103,8 @@
             <?php if (!empty($vars['export_file_id'])) { ?>
                 <p style="text-align: left">
                     <a class="btn btn-primary" href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>file/<?php echo urlencode((string)$vars['export_file_id'])?>/<?php echo urlencode((string)($vars['export_filename'] ?? 'archive.zip'))?>"><?php echo \Idno\Core\Idno::site()->language()->_('Download your data'); ?></a><br>
-                    <small><?php echo \Idno\Core\Idno::site()->language()->_('Generated %s', ['<time class="dt-published" datetime="' . date('c', (int)$vars['export_last_requested']) . '">' . htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate((int)$vars['export_last_requested'], 'M j, Y g:ia')) . '</time>']); ?></small>
+                    <small><?php // translators: %s is the date and time the archive was made: "Generated Jan 5, 2026 2:07pm"
+                    echo \Idno\Core\Idno::site()->language()->_('Generated %s', ['<time class="dt-published" datetime="' . date('c', (int)$vars['export_last_requested']) . '">' . htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate((int)$vars['export_last_requested'], 'M j, Y g:ia')) . '</time>']); ?></small>
                 </p>
                 <p>
                     <?php echo \Idno\Core\Idno::site()->language()->_('You can also make a new copy of your data archive. It replaces this one.'); ?>

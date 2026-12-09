@@ -29,7 +29,8 @@ $user = Idno::site()->session()->currentUser();
                 </div>
                 <div class="panel-body" >
                     <p>
-                        <?php echo \Idno\Core\Idno::site()->language()->_('Authorized %1$s with the scope %2$s.', ['<strong>' . date('Y-m-d', (int) $details['issued_at']) . '</strong>', '<strong>' . htmlspecialchars((string) ($details['scope'] ?? '')) . '</strong>']); ?>
+                        <?php // translators: %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update."
+                        echo \Idno\Core\Idno::site()->language()->_('Authorized on %1$s with the scope %2$s.', ['<strong>' . htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate((int) ($details['issued_at'] ?? 0), 'M j, Y')) . '</strong>', '<strong>' . htmlspecialchars((string) ($details['scope'] ?? '')) . '</strong>']); ?>
                     </p>
                     <p>
                         <?php echo \Idno\Core\Idno::site()->language()->_('Redirect URI:'); ?> <?php echo htmlspecialchars((string) ($details['redirect_uri'] ?? '')); ?>

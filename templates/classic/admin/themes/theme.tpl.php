@@ -45,7 +45,8 @@ if (!empty($vars['theme'])) {
         ?></h4>
 
     <p>
-        <strong><?php echo \Idno\Core\Idno::site()->language()->_('Version %s', [htmlspecialchars((string) $vars['theme']['Theme description']['version'])]) ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('by %s', ['<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($vars['theme']['Theme description']['author_url'] ?? '')) . '">' . htmlspecialchars((string) $vars['theme']['Theme description']['author']) . '</a>']); ?>
+        <strong><?php echo \Idno\Core\Idno::site()->language()->_('Version %s', [htmlspecialchars((string) $vars['theme']['Theme description']['version'])]) ?></strong> <?php // translators: %s is the name of the person or group who made the theme, a link when they have a website: "by Ben"
+    echo \Idno\Core\Idno::site()->language()->_('by %s', ['<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($vars['theme']['Theme description']['author_url'] ?? '')) . '">' . htmlspecialchars((string) $vars['theme']['Theme description']['author']) . '</a>']); ?>
     </p>
 
     <p>

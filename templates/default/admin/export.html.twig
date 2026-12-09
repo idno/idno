@@ -62,6 +62,7 @@
                 <p>
                     <a class="idno-btn idno-btn-primary" href="{{ site_url() }}file/{{ export_file_id|form_urlencode }}/{{ (export_filename ?? 'archive.zip')|form_urlencode }}">{{ t('Download your data') }}</a><br>
                     {% set generated %}<time class="dt-published" datetime="{{ export_last_requested|to_int|date('c') }}">{{ export_last_requested|to_int|local_date('M j, Y g:ia') }}</time>{% endset %}
+                    {# translators: %s is the date and time the archive was made: "Generated Jan 5, 2026 2:07pm" #}
                     <small>{{ t_html('Generated %s', [generated]) }}</small>
                 </p>
                 <p>

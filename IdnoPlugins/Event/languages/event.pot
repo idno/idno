@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: event\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -177,8 +177,7 @@ msgstr ""
 
 #: ./templates/classic/entity/RSVP.tpl.php:11
 #: ./templates/default/entity/RSVP.html.twig:1
-#, php-format
-msgid "%s:"
+msgid "RSVP:"
 msgstr ""
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12

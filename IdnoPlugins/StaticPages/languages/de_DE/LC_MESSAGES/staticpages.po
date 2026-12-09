@@ -70,7 +70,7 @@ msgstr "Möchtest du diesen Eintrag wirklich endgültig löschen?"
 #: ./templates/default/entity/StaticPage.html.twig:26
 #, php-format
 msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
-msgstr "Du siehst diese Seite, weil du die Website verwaltest. Andere Personen werden weitergeleitet an %s."
+msgstr "Du siehst diese Seite, weil du die Website verwaltest. Andere Personen werden an %s weitergeleitet."
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12

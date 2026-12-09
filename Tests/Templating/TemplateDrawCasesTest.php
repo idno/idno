@@ -551,6 +551,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ] as $label => $inreplyto) {
             $reply->inreplyto = $inreplyto;
             $out['in reply to ' . $label] = $draw('entity/shell', ['object' => $reply]);
+            $out['in reply to ' . $label . ', in the classic look'] = $draw('entity/shell', ['object' => $reply], 'rss');
         }
         $out['a body given to the shell'] = $draw('entity/shell', ['object' => $status, 'body' => '<p>The body</p>']);
         $out['the feed of nothing and of entities'] = $draw('entity/feed', ['items' => []]) . $draw('entity/feed', ['items' => [$status, false, 'not an entity'], 'count' => 3]);
@@ -1376,6 +1377,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         foreach ($tokens as $label => $stored) {
             $site->session()->currentUser()->indieauth_tokens = $stored;
             $out['micropub accounts, ' . $label] = $draw('account/indiepub', ['tokens' => $stored]);
+            $out['micropub accounts, ' . $label . ', in the classic look'] = $draw('account/indiepub', ['tokens' => $stored], 'rss');
         }
         $site->session()->currentUser()->indieauth_tokens = [];
         $request = ['me' => 'http://127.0.0.1/', 'client_id' => 'https://client.example/', 'pretty_id' => 'client.example/', 'redirect_uri' => 'https://client.example/cb', 'state' => 's1', 'code_challenge' => 'abc', 'code_challenge_method' => 'S256'];

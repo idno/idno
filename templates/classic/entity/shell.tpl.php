@@ -51,14 +51,20 @@ if ($object) {
                                                 <i class="fa fa-reply"></i> <?php
                                         $targets = [];
                                         foreach ($inreplyto as $inreplytolink) {
-                                            $targets[] = '<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($inreplytolink), ENT_QUOTES) . '" rel="in-reply-to" class="u-in-reply-to">'
-                                                . \Idno\Core\Idno::site()->language()->_('a post on %s', ['<strong>' . htmlspecialchars((string) parse_url($inreplytolink, PHP_URL_HOST)) . '</strong>']) . '</a>';
+                                            $targets[] = '<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($inreplytolink), ENT_QUOTES) . '" rel="in-reply-to" class="u-in-reply-to"><strong>' . htmlspecialchars((string) parse_url($inreplytolink, PHP_URL_HOST)) . '</strong></a>';
                                         }
                                         // The links are joined by the reader's language: "a, b and c"
                                         $listed = (string) array_shift($targets);
                                         foreach ($targets as $position => $target) {
-                                            $listed = $position === count($targets) - 1 ? \Idno\Core\Idno::site()->language()->_('%1$s and %2$s', [$listed, $target]) : \Idno\Core\Idno::site()->language()->_('%1$s, %2$s', [$listed, $target]);
+                                            if ($position === count($targets) - 1) {
+                                                // translators: %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
+                                                $listed = \Idno\Core\Idno::site()->language()->_('%1$s and %2$s', [$listed, $target]);
+                                            } else {
+                                                // translators: %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+                                                $listed = \Idno\Core\Idno::site()->language()->_('%1$s, %2$s', [$listed, $target]);
+                                            }
                                         }
+                                        // translators: %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
                                         echo \Idno\Core\Idno::site()->language()->_('Replied to %s', [$listed]);
 
                                         ?>

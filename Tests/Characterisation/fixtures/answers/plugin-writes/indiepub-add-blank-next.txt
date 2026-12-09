@@ -39,10 +39,10 @@ Manage third-party apps authorized to post to your site via Micropub.</p>
 <a href="https://client.example/" target="_blank">https://client.example/</a>
 </h2>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
-Authorized
+Authorized on
 <strong>{day}</strong>
 with the scope
-<strong>create media</strong>
+<strong>create media</strong>.
 </p>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
 Redirect URI: https://client.example/callback
@@ -64,10 +64,10 @@ Revoke Access
 <a href="https://client.example/app" target="_blank">https://client.example/app</a>
 </h2>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
-Authorized
+Authorized on
 <strong>{day}</strong>
 with the scope
-<strong>create media</strong>
+<strong>create media</strong>.
 </p>
 <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
 Redirect URI: https://client.example/app/callback

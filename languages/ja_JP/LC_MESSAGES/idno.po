@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:39+0000\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -2117,29 +2117,30 @@ msgstr "データのアーカイブを作成中です。数分後にもう一度
 msgid "Download your data"
 msgstr "データをダウンロード"
 
-#: ./templates/classic/admin/export.tpl.php:106
-#: ./templates/default/admin/export.html.twig:65
+#. %s is the date and time the archive was made: "Generated Jan 5, 2026 2:07pm"
+#: ./templates/classic/admin/export.tpl.php:107
+#: ./templates/default/admin/export.html.twig:66
 #, php-format
 msgid "Generated %s"
 msgstr "生成日時：%s"
 
-#: ./templates/classic/admin/export.tpl.php:109
-#: ./templates/default/admin/export.html.twig:68
+#: ./templates/classic/admin/export.tpl.php:110
+#: ./templates/default/admin/export.html.twig:69
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "データのアーカイブの新しいコピーを作成することもできます。新しいコピーは、このアーカイブを置き換えます。"
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Re-archive your data"
 msgstr "データを再アーカイブ"
 
-#: ./templates/classic/admin/export.tpl.php:114
-#: ./templates/default/admin/export.html.twig:73
+#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/default/admin/export.html.twig:74
 msgid "Create archive"
 msgstr "アーカイブを作成"
 
-#: ./templates/classic/admin/export.tpl.php:123
-#: ./templates/default/admin/export.html.twig:78
+#: ./templates/classic/admin/export.tpl.php:124
+#: ./templates/default/admin/export.html.twig:79
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "アーカイブの生成には時間がかかることがあります。作成中はこのページを離れても構いません。完了したらメールでお知らせします。ダウンロードはこのページからできます。"
 
@@ -2334,62 +2335,64 @@ msgstr "「エクスポート」をクリック"
 msgid "Click to export posts"
 msgstr "投稿のエクスポートをクリック"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 #, php-format
 msgid "Click %s"
 msgstr "「%s」をクリック"
 
-#: ./templates/classic/admin/import.tpl.php:43
+#. %s is the name of a button on another website, in italics: "Click Download Export File"
+#: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
 msgstr "エクスポートファイルをダウンロード"
 
-#: ./templates/classic/admin/import.tpl.php:49
+#: ./templates/classic/admin/import.tpl.php:50
 #: ./templates/default/admin/import.html.twig:16
 msgid "Select WordPress export file"
 msgstr "WordPressのエクスポートファイルを選択"
 
-#: ./templates/classic/admin/import.tpl.php:55
-#: ./templates/classic/admin/import.tpl.php:98
+#: ./templates/classic/admin/import.tpl.php:56
+#: ./templates/classic/admin/import.tpl.php:99
 #: ./templates/default/admin/import.html.twig:22
 #: ./templates/default/admin/import.html.twig:40
 msgid "Import your data"
 msgstr "データをインポート"
 
-#: ./templates/classic/admin/import.tpl.php:69
+#: ./templates/classic/admin/import.tpl.php:70
 #: ./templates/default/admin/import.html.twig:28
 msgid "Blogger"
 msgstr "Blogger"
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 #: ./templates/default/admin/import.html.twig:31
 msgid "Upload a Blogger XML file and turn it into Idno posts."
 msgstr "BloggerのXMLファイルをアップロードして、Idnoの投稿に変換します。"
 
-#: ./templates/classic/admin/import.tpl.php:72
+#: ./templates/classic/admin/import.tpl.php:73
 msgid "How do I get my Blogger XML file?"
 msgstr "BloggerのXMLファイルはどうやって入手しますか？"
 
-#: ./templates/classic/admin/import.tpl.php:76
+#: ./templates/classic/admin/import.tpl.php:77
 msgid "To get your Blogger XML file:"
 msgstr "BloggerのXMLファイルを入手するには："
 
-#: ./templates/classic/admin/import.tpl.php:80
+#: ./templates/classic/admin/import.tpl.php:81
 msgid "Log into Blogger, and click on your blog title"
 msgstr "Bloggerにログインし、ブログのタイトルをクリック"
 
-#: ./templates/classic/admin/import.tpl.php:81
+#: ./templates/classic/admin/import.tpl.php:82
 msgid "Click on Settings"
 msgstr "「設定」をクリック"
 
-#: ./templates/classic/admin/import.tpl.php:82
+#: ./templates/classic/admin/import.tpl.php:83
 msgid "Click on Other"
 msgstr "「その他」をクリック"
 
-#: ./templates/classic/admin/import.tpl.php:83
+#: ./templates/classic/admin/import.tpl.php:84
 msgid "Click on Export Posts at the top of your page"
 msgstr "ページ上部の「投稿をエクスポート」をクリック"
 
-#: ./templates/classic/admin/import.tpl.php:84
+#: ./templates/classic/admin/import.tpl.php:85
 msgid "Click on Export Blog"
 msgstr "「ブログをエクスポート」をクリック"
 
@@ -2430,7 +2433,7 @@ msgstr "プラグインを使うと、サイトに機能を追加できます。
 #: ./templates/classic/admin/plugins.tpl.php:23
 #: ./templates/classic/admin/plugins/plugin.tpl.php:50
 #: ./templates/default/admin/plugins.html.twig:13
-#: ./templates/default/admin/plugins/plugin.html.twig:27
+#: ./templates/default/admin/plugins/plugin.html.twig:28
 #, php-format
 msgid "This plugin could not be loaded: %s"
 msgstr "このプラグインを読み込めませんでした：%s"
@@ -2438,7 +2441,7 @@ msgstr "このプラグインを読み込めませんでした：%s"
 #: ./templates/classic/admin/plugins.tpl.php:31
 #: ./templates/classic/admin/plugins/plugin.tpl.php:153
 #: ./templates/default/admin/plugins.html.twig:21
-#: ./templates/default/admin/plugins/plugin.html.twig:41
+#: ./templates/default/admin/plugins/plugin.html.twig:42
 msgid "Disable"
 msgstr "無効にする"
 
@@ -2472,14 +2475,14 @@ msgstr "プラグイン："
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
-#: ./templates/default/admin/plugins/plugin.html.twig:34
+#: ./templates/default/admin/plugins/plugin.html.twig:35
 msgid "Could not be loaded"
 msgstr "読み込めませんでした"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:168
 #: ./templates/classic/admin/themes/theme.tpl.php:43
-#: ./templates/default/admin/plugins/plugin.html.twig:49
-#: ./templates/default/admin/themes/theme.html.twig:36
+#: ./templates/default/admin/plugins/plugin.html.twig:50
+#: ./templates/default/admin/themes/theme.html.twig:37
 msgid "Enable"
 msgstr "有効にする"
 
@@ -2502,9 +2505,11 @@ msgstr "（選択中）"
 msgid "Version %s"
 msgstr "バージョン%s"
 
-#: ./templates/classic/admin/themes/theme.tpl.php:48
-#: ./templates/default/admin/plugins/plugin.html.twig:18
-#: ./templates/default/admin/themes/theme.html.twig:26
+#. %s is the name of the person or group who made the theme, a link when they have a website: "by Ben"
+#. %s is the name of the person or group who made the plugin or theme, a link when they have a website: "by Ben"
+#: ./templates/classic/admin/themes/theme.tpl.php:49
+#: ./templates/default/admin/plugins/plugin.html.twig:19
+#: ./templates/default/admin/themes/theme.html.twig:27
 #, php-format
 msgid "by %s"
 msgstr "作者：%s"
@@ -2771,25 +2776,23 @@ msgstr "その他の返答"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$sが<a href=\"%2$s\" rel=\"nofollow\">この投稿をリポストしました</a>"
 
-#: ./templates/classic/entity/shell.tpl.php:55
-#, php-format
-msgid "a post on %s"
-msgstr "%sの投稿"
-
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
+#: ./templates/classic/entity/shell.tpl.php:61
+#: ./templates/default/entity/shell.html.twig:37
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$sと%2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:60
-#: ./templates/default/entity/shell.html.twig:33
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s、%2$s"
 
-#: ./templates/classic/entity/shell.tpl.php:62
-#: ./templates/default/entity/shell.html.twig:34
+#. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
+#: ./templates/classic/entity/shell.tpl.php:68
+#: ./templates/default/entity/shell.html.twig:44
 #, php-format
 msgid "Replied to %s"
 msgstr "返信先：%s"
@@ -3593,11 +3596,11 @@ msgstr "これらのテーブルは、Idno 1.xのテーブルと同じ名前で�
 msgid "Dashboard"
 msgstr "ダッシュボード"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:32
+#: ./templates/default/admin/plugins/plugin.html.twig:33
 msgid "Turned off"
 msgstr "オフ"
 
-#: ./templates/default/admin/plugins/plugin.html.twig:54
+#: ./templates/default/admin/plugins/plugin.html.twig:55
 msgid "Always on"
 msgstr "常にオン"
 
@@ -3606,11 +3609,11 @@ msgstr "常にオン"
 msgid "In use: %s"
 msgstr "使用中：%s"
 
-#: ./templates/default/admin/themes/theme.html.twig:34
+#: ./templates/default/admin/themes/theme.html.twig:35
 msgid "Active"
 msgstr "使用中"
 
-#: ./templates/default/admin/themes/theme.html.twig:42
+#: ./templates/default/admin/themes/theme.html.twig:43
 #, php-format
 msgid "%s preview"
 msgstr "%sのプレビュー"
