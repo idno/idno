@@ -177,7 +177,8 @@ final class AdminPages
     public function diagnostics(PageContext $page): Response
     {
         $page->setCaching(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma' => 'no-cache']);
-        $basics = $this->checks->basics();
+        // The plain-text report (the XHR answer) is pasted to whoever helps with the site: it is in English, the page is in the site's language
+        $basics = $this->checks->basics($page->isXhr());
         $requirements = $this->checks->requirements();
 
         if (!$page->isXhr()) {

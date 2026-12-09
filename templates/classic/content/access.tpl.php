@@ -47,7 +47,7 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                             }
                             ?>
                                     <li><a href="#" data-acl="<?php echo $acl->getUUID(); ?>" class="acl-ctrl-option"><i
-                                                class="<?php echo $icon; ?>"> </i> <?php echo $acl->title; ?></a></li>
+                                                class="<?php echo $icon; ?>"> </i> <?php echo $acl->access_group_type == 'FOLLOWING' && $acl->title == 'People I follow...' ? \Idno\Core\Idno::site()->language()->esc_('People I follow...') : htmlspecialchars((string) $acl->title); ?></a></li>
                                 <?php
                         }
                     }

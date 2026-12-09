@@ -79,6 +79,8 @@ $this->messages->add($this->say('%s was removed.', [$name]));
 
 Without the mark the method works, but its strings reach no catalogue and can never be translated. A call that passes a variable on is left alone; a call that gives anything but one string literal is reported by `build-lang` as one it cannot extract.
 
+What `build-lang` reads is limited: it looks for calls only in the file that declares the marked parameter, and it matches them by the method's name (whatever object the call is on). A text that is passed in a variable, or in a call from another file or a subclass, is not extracted, so give the helper literals, and keep the helper and its calls in the same file.
+
 ### Counted strings
 
 When a string shows a number of things, give Idno both the singular and the plural, so every language can use its own rule:

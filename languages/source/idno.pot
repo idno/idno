@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-09 11:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -567,16 +567,16 @@ msgstr ""
 msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
 msgstr ""
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:175
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:176
 msgid "We couldn't register you."
 msgstr ""
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:188
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:189
 #, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
 msgstr ""
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:253
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:254
 msgid "Create a new account"
 msgstr ""
 
@@ -613,51 +613,51 @@ msgstr ""
 msgid "Statistics"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:185
+#: ./Idno/Http/Controller/Admin/AdminPages.php:186
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:40
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:44
 msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:48
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:52
 msgid "Your site doesn't seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:58
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:62
 #, php-format
 msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:71
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:75
 #, php-format
 msgid "PHP Extension(s): %s missing."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:78
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:82
 #, php-format
 msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:126
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:130
 msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:133
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:137
 #, php-format
 msgid "The upload path %s either doesn't exist or isn't a directory."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:138
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
 #, php-format
 msgid "We can't read data from %s - please check permissions and try again."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:141
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:145
 #, php-format
 msgid "We can't write data to %s - please check it is writable by your web server user."
 msgstr ""
@@ -1982,6 +1982,11 @@ msgstr ""
 #: ./templates/classic/content/access.tpl.php:38
 #: ./templates/default/content/access.html.twig:4
 msgid "Private"
+msgstr ""
+
+#: ./templates/classic/content/access.tpl.php:50
+#: ./templates/default/content/access.html.twig:5
+msgid "People I follow..."
 msgstr ""
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5

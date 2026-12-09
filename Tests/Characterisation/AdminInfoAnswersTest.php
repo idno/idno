@@ -169,6 +169,27 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         $this->assertSame(['no-cache'], $answer->lines('Pragma'));
     }
 
+    /** A catalogue in `qaa`, a locale nothing ships, with one sentence of the diagnostics (`Tests\Fixtures\TestCatalogue`). */
+    protected function siteEnvironment(): array
+    {
+        return ['IDNO_TEST_TRANSLATIONS' => json_encode(['qaa' => ['Your site doesn\'t seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy.' => 'QAA-NOT-HTTPS']], JSON_THROW_ON_ERROR)];
+    }
+
+    /**
+     * Catches: the plain-text diagnostics report, which an administrator pastes to whoever helps with the site, turning into the site's language
+     * (and so unreadable to them) on a translated site, while the page a person reads is translated.
+     */
+    public function testThePastedDiagnosticsReportStaysEnglishOnATranslatedSite(): void
+    {
+        $page = $this->site()->request('GET', '/admin/diagnostics/', $this->asViewer('admin', ['Accept-Language' => 'qaa']));
+        $report = $this->site()->request('GET', '/admin/diagnostics/', $this->asViewer('admin', ['Accept-Language' => 'qaa', 'X-Requested-With' => 'XMLHttpRequest']));
+
+        $this->assertStringContainsString('>QAA-NOT-HTTPS<', $page->body, 'the page is in the language of the request');
+        $this->assertStringContainsString('Idno Diagnostics', $report->body);
+        // (the report also prints the server's variables, which hold the catalogue: only the line of the check is looked at)
+        $this->assertStringNotContainsString(' - QAA-NOT-HTTPS', $report->body);
+    }
+
     /** @return list<string> every spelling a secret may be printed in: as it is, URL-encoded, escaped for JSON, and in base64 */
     private static function spellings(string $secret): array
     {

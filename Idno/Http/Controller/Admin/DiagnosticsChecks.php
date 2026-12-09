@@ -6,6 +6,7 @@ namespace Idno\Http\Controller\Admin;
 
 use Idno\Install\ServerChecks;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
 
 /**
  * The quick checks of the diagnostics page: which fact about the site is a problem, at what level, and what an administrator is told. The facts are the
@@ -23,9 +24,12 @@ final class DiagnosticsChecks
     }
 
     /**
+     * `$inEnglish` is for the plain-text report an administrator pastes to whoever helps with the site: its messages are the English sentences, whatever the page's
+     * language.
+     *
      * @return array<string, mixed>
      */
-    public function basics(): array
+    public function basics(bool $inEnglish = false): array
     {
         $basics = ['status' => 'Ok', 'report' => []];
         $requirements = $this->requirements();
@@ -37,7 +41,7 @@ final class DiagnosticsChecks
             $basics['status'] = 'Failure';
             $basics['report']['package'] = [
                 'status' => 'Warning',
-                'message' => $this->translation->translate('You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable.'),
+                'message' => $this->say($inEnglish, 'You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable.'),
             ];
         }
 
@@ -45,7 +49,7 @@ final class DiagnosticsChecks
             $basics['status'] = 'Failure';
             $basics['report']['security'] = [
                 'status' => 'Warning',
-                'message' => $this->translation->translate('Your site doesn\'t seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy.'),
+                'message' => $this->say($inEnglish, 'Your site doesn\'t seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy.'),
             ];
         }
 
@@ -55,7 +59,7 @@ final class DiagnosticsChecks
             $basics['status'] = 'Failure';
             $basics['report']['php-version'] = [
                 'status' => 'Failure',
-                'message' => $this->translation->translate('You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you.', [$this->site->phpVersion()]),
+                'message' => $this->say($inEnglish, 'You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you.', [$this->site->phpVersion()]),
             ];
         }
 
@@ -68,19 +72,19 @@ final class DiagnosticsChecks
                 $basics['status'] = 'Failure';
             }
         }
-        $basics['report']['php-extensions']['message'] = $this->translation->translate('PHP Extension(s): %s missing.', [implode(', ', $absent)]);
+        $basics['report']['php-extensions']['message'] = $this->say($inEnglish, 'PHP Extension(s): %s missing.', [implode(', ', $absent)]);
 
         $configs = $this->site->configRecordCount();
         if ($configs !== 1) {
             $basics['status'] = 'Failure';
             $basics['report']['configuration'] = [
                 'status' => 'Warning',
-                'message' => $this->translation->translate('%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern.', [$configs]),
+                'message' => $this->say($inEnglish, '%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern.', [$configs]),
             ];
         }
 
         $basics['report']['upload-path'] = ['status' => 'Ok', 'message' => ''];
-        $this->uploadPath($basics);
+        $this->uploadPath($basics, $inEnglish);
 
         return $this->site->filterBasics($basics);
     }
@@ -111,7 +115,7 @@ final class DiagnosticsChecks
     /**
      * @param array<string, mixed> $basics
      */
-    private function uploadPath(array &$basics): void
+    private function uploadPath(array &$basics, bool $inEnglish): void
     {
         $folder = $this->site->uploadFolder();
         $fail = static function (string $message) use (&$basics): void {
@@ -123,22 +127,36 @@ final class DiagnosticsChecks
         if (!$folder['configured']) {
             // No upload path is set: a site whose files are local needs one
             if ($this->site->filesystem() === 'local') {
-                $fail($this->translation->translate("Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"));
+                $fail($this->say($inEnglish, "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"));
             }
 
             return;
         }
         $path = htmlspecialchars((string) $folder['resolved']);
         if ($folder['resolved'] === null || !$folder['directory']) {
-            $fail($this->translation->translate('The upload path %s either doesn\'t exist or isn\'t a directory.', [$path]));
+            $fail($this->say($inEnglish, 'The upload path %s either doesn\'t exist or isn\'t a directory.', [$path]));
 
             return;
         }
         if (!$folder['readable']) {
-            $fail($this->translation->translate('We can\'t read data from %s - please check permissions and try again.', [$path]));
+            $fail($this->say($inEnglish, 'We can\'t read data from %s - please check permissions and try again.', [$path]));
         }
         if (!$folder['writable']) {
-            $fail($this->translation->translate('We can\'t write data to %s - please check it is writable by your web server user.', [$path]));
+            $fail($this->say($inEnglish, 'We can\'t write data to %s - please check it is writable by your web server user.', [$path]));
         }
+    }
+
+    /**
+     * A message in the page's language, or in English with its values put in.
+     *
+     * @param array<int, string|int> $subs
+     */
+    private function say(bool $inEnglish, #[TranslatedText] string $text, array $subs = []): string
+    {
+        if ($inEnglish) {
+            return $subs === [] ? $text : vsprintf($text, $subs);
+        }
+
+        return $this->translation->translate($text, $subs);
     }
 }
