@@ -12,6 +12,7 @@ final class SiteLanguages
     /** @var array<string, string> locale => the language's name in that language */
     public const LOCALES = [
         'sw_KE' => 'Kiswahili',
+        'es_ES' => 'Español',
     ];
 
     public function __construct(private readonly string $projectDir)

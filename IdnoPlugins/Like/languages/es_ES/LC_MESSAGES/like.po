@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: like\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: es_ES\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Bookmark"
+msgstr "Marcador"
+
+#: ./ContentType.php:9
+msgid "Bookmarked pages"
+msgstr "Páginas en marcadores"
+
+#: ./ContentType.php:16
+msgid "New bookmark"
+msgstr "Nuevo marcador"
+
+#: ./ContentType.php:19
+msgid "Edit bookmark"
+msgstr "Editar marcador"
+
+#: ./ContentType.php:48
+msgid "Save a link"
+msgstr "Guardar un enlace"
+
+#: ./Http/CallbackController.php:56
+msgid "URL to page title callback"
+msgstr "Obtención del título de una página a partir de su URL"
+
+#: ./Like.php:182
+msgid "You need to specify a title."
+msgstr "Debes indicar un título."
+
+#: ./Like.php:211
+msgid "You can't bookmark an empty URL."
+msgstr "No puedes guardar un marcador con una URL vacía."
+
+#: ./Like.php:215
+msgid "That doesn't look like a valid URL."
+msgstr "Eso no parece una URL válida."
+
+#: ./templates/classic/entity/Like/edit.tpl.php:11
+#: ./templates/default/entity/Like/edit.html.twig:6
+msgid "New Bookmark"
+msgstr "Nuevo marcador"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:13
+#: ./templates/default/entity/Like/edit.html.twig:6
+msgid "Edit Bookmark"
+msgstr "Editar marcador"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:21
+#: ./templates/default/entity/Like/edit.html.twig:11
+msgid "Link Address"
+msgstr "Dirección del enlace"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:60
+#: ./templates/default/entity/Like/edit.html.twig:31
+msgid "Title"
+msgstr "Título"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:65
+#: ./templates/default/entity/Like/edit.html.twig:36
+msgid "Page name"
+msgstr "Nombre de la página"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:80
+#: ./templates/default/entity/Like/edit.html.twig:51
+msgid "Add notes to your bookmark..."
+msgstr "Añade notas a tu marcador..."
+
+#: ./templates/classic/entity/Like/edit.tpl.php:81
+#: ./templates/default/entity/Like/edit.html.twig:52
+msgid "Description"
+msgstr "Descripción"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:95
+#: ./templates/default/entity/Like/edit.html.twig:71
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ./templates/classic/entity/Like/edit.tpl.php:96
+msgid "Save"
+msgstr "Guardar"
+
+#: ./templates/default/entity/Like/edit.html.twig:6
+msgid "Draft"
+msgstr "Borrador"
+
+#: ./templates/default/entity/Like/edit.html.twig:65
+msgid "Publish"
+msgstr "Publicar"
+
+#: ./templates/default/entity/Like/edit.html.twig:68
+msgid "Save as Draft"
+msgstr "Guardar como borrador"
+
+#: ./templates/markdown/entity/Like.tpl.php:11
+msgid "Liked"
+msgstr "Me gusta"
+
+#: ./templates/markdown/entity/Like.tpl.php:13
+msgid "Reposted"
+msgstr "Compartido de nuevo"
+
+#: ./templates/markdown/entity/Like.tpl.php:15
+msgid "Bookmarked"
+msgstr "Marcador"
+

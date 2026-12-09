@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: homepagetypes\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"Language: es_ES\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:56
+#: ./templates/classic/homepagetypes/admin/menu.tpl.php:1
+#: ./templates/default/homepagetypes/admin.html.twig:1
+#: ./templates/default/homepagetypes/admin/menu.html.twig:4
+msgid "Homepage content"
+msgstr "Contenido de la página de inicio"
+
+#: ./Http/AdminController.php:69
+msgid "The default homepage content types were saved."
+msgstr "Se guardaron los tipos de contenido predeterminados de la página de inicio."
+
+#: ./templates/default/homepagetypes/admin.html.twig:3
+msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
+msgstr "Aquí puedes elegir qué contenido ven los visitantes en la página de inicio de tu sitio. De forma predeterminada, todo el contenido publicado aparece en la página principal. Si quieres ocultar algunos tipos de contenido de la página principal, puedes desactivarlos abajo."
+
+#: ./templates/default/homepagetypes/admin.html.twig:8
+msgid "Content types"
+msgstr "Tipos de contenido"
+
+#: ./templates/default/homepagetypes/admin.html.twig:9
+msgid "Turn off content types to hide them from the homepage of your site."
+msgstr "Desactiva tipos de contenido para ocultarlos de la página de inicio de tu sitio."
+
+#: ./templates/default/homepagetypes/admin.html.twig:23
+msgid "Save"
+msgstr "Guardar"
+

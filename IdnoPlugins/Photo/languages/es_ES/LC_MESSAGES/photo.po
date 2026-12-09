@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: es_ES\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Photo"
+msgstr "Foto"
+
+#: ./ContentType.php:9
+msgid "Photos"
+msgstr "Fotos"
+
+#: ./ContentType.php:16
+msgid "Upload a picture"
+msgstr "Subir una imagen"
+
+#: ./ContentType.php:19
+msgid "Edit picture details"
+msgstr "Editar los detalles de la imagen"
+
+#: ./ContentType.php:24
+msgid "Image post"
+msgstr "Publicación con imagen"
+
+#: ./Photo.php:15
+msgid "Untitled"
+msgstr "Sin título"
+
+#: ./Photo.php:161
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "\"%s\" no es una imagen que este sitio pueda mostrar, así que no se guardó nada. Una foto puede ser %s."
+
+#: ./Photo.php:167
+msgid "Image seems to contain malicious code and cannot be uploaded."
+msgstr "La imagen parece contener código malicioso y no se puede subir."
+
+#: ./Photo.php:177
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "Una publicación de foto necesita una foto, y no llegó ninguna, así que no se guardó nada. Elige una foto e inténtalo de nuevo."
+
+#: ./Photo.php:238
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "Este sitio no pudo almacenar \"%s\", así que no se guardó nada. Inténtalo de nuevo."
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#: ./templates/default/entity/Photo.html.twig:24
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "%d más..."
+msgstr[1] "%d más..."
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New Photo"
+msgstr "Nueva foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit Photo"
+msgstr "Editar foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:29
+msgid "Title"
+msgstr "Título"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Give it a title"
+msgstr "Ponle un título"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:45
+msgid "Describe your photo"
+msgstr "Describe tu foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "Description"
+msgstr "Descripción"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:68
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:62
+msgid "Publish"
+msgstr "Publicar"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "Borrador"
+
+#: ./templates/default/entity/Photo/edit.html.twig:22
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "Una publicación de foto necesita una foto. Elige una antes de publicar."
+
+#: ./templates/default/entity/Photo/edit.html.twig:65
+msgid "Save as Draft"
+msgstr "Guardar como borrador"
+
