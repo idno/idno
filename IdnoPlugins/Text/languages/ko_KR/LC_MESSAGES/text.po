@@ -1,0 +1,110 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: text\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Post"
+msgstr "게시물"
+
+#: ./ContentType.php:9
+msgid "Posts"
+msgstr "게시물"
+
+#: ./ContentType.php:17
+msgid "Write an entry"
+msgstr "글 쓰기"
+
+#: ./ContentType.php:20
+msgid "Edit entry"
+msgstr "글 수정"
+
+#: ./ContentType.php:25
+msgid "Long-form post"
+msgstr "긴 글"
+
+#: ./Entry.php:166
+msgid "You can't save an empty entry."
+msgstr "내용이 없는 글은 저장할 수 없어요."
+
+#: ./templates/classic/entity/Entry.tpl.php:39
+#, php-format
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] "%d분 읽기"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:52
+#: ./templates/default/entity/Entry/edit.html.twig:9
+msgid "New Post"
+msgstr "새 게시물"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
+#: ./templates/default/entity/Entry/edit.html.twig:11
+msgid "Edit Post"
+msgstr "게시물 수정"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:66
+#: ./templates/default/entity/Entry/edit.html.twig:19
+msgid "Title"
+msgstr "제목"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:67
+#: ./templates/default/entity/Entry/edit.html.twig:20
+msgid "Give it a title"
+msgstr "제목을 입력하세요"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:71
+#: ./templates/default/entity/Entry/edit.html.twig:24
+msgid "Subtitle"
+msgstr "부제목"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:72
+#: ./templates/default/entity/Entry/edit.html.twig:25
+msgid "Optional sub title for this post"
+msgstr "이 게시물의 부제목 (선택 사항)"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:118
+#: ./templates/classic/entity/Entry/edit.tpl.php:167
+#: ./templates/default/entity/Entry/edit.html.twig:60
+msgid "Add the URL that you're replying to"
+msgstr "답글을 보낼 주소(URL)를 입력하세요"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:122
+#: ./templates/classic/entity/Entry/edit.tpl.php:170
+msgid "Remove URL"
+msgstr "URL 제거"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:107
+#: ./templates/default/entity/Entry/edit.html.twig:56
+msgid "Reply to a site"
+msgstr "다른 사이트에 답글 달기"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:141
+#: ./templates/default/entity/Entry/edit.html.twig:82
+msgid "Cancel"
+msgstr "취소"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:142
+#: ./templates/default/entity/Entry/edit.html.twig:76
+msgid "Publish"
+msgstr "게시"
+
+#: ./templates/default/entity/Entry/edit.html.twig:13
+msgid "Draft"
+msgstr "초안"
+
+#: ./templates/default/entity/Entry/edit.html.twig:79
+msgid "Save as Draft"
+msgstr "초안으로 저장"
+

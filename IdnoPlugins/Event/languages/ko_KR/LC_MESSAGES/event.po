@@ -1,0 +1,241 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: event\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Event"
+msgstr "이벤트"
+
+#: ./ContentType.php:9
+msgid "Events"
+msgstr "이벤트"
+
+#: ./ContentType.php:17
+msgid "Write an event"
+msgstr "이벤트 만들기"
+
+#: ./ContentType.php:20
+msgid "Edit event"
+msgstr "이벤트 수정"
+
+#: ./ContentType.php:25
+msgid "Date & location"
+msgstr "날짜 및 위치"
+
+#: ./Event.php:11
+msgid "Untitled"
+msgstr "제목 없음"
+
+#: ./Event.php:100
+msgid "You can't save an event with no description."
+msgstr "설명이 없는 이벤트는 저장할 수 없어요."
+
+#: ./RSVP.php:124
+msgid "Your RSVP was successfully saved."
+msgstr "참석 회신을 저장했어요."
+
+#: ./RSVP.php:128
+msgid "You can't save an RSVP with no status."
+msgstr "참석 여부를 선택하지 않으면 참석 회신을 저장할 수 없어요."
+
+#: ./RSVPContentType.php:8
+msgid "RSVP"
+msgstr "참석 회신"
+
+#: ./RSVPContentType.php:19
+msgid "Write an RSVP"
+msgstr "참석 회신 쓰기"
+
+#: ./RSVPContentType.php:22
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "Edit RSVP"
+msgstr "참석 회신 수정"
+
+#: ./templates/classic/entity/Event.tpl.php:21
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr "위치:"
+
+#: ./templates/classic/entity/Event.tpl.php:44
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr "종료:"
+
+#: ./templates/classic/entity/Event.tpl.php:54
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr "시간대:"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New Event"
+msgstr "새 이벤트"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Edit Event"
+msgstr "이벤트 수정"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:21
+#: ./templates/default/entity/Event/edit.html.twig:12
+msgid "Event name"
+msgstr "이벤트 이름"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:25
+#: ./templates/default/entity/Event/edit.html.twig:16
+msgid "Give it a name"
+msgstr "이름을 입력하세요"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "위치"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:38
+#: ./templates/default/entity/Event/edit.html.twig:30
+msgid "Where will it take place?"
+msgstr "어디에서 열리나요?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:45
+#: ./templates/default/entity/Event/edit.html.twig:38
+msgid "Start day and time"
+msgstr "시작 날짜 및 시간"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:49
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
+msgstr "시작 날짜와 시간을 입력하세요"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:55
+#: ./templates/default/entity/Event/edit.html.twig:50
+msgid "End day and time"
+msgstr "종료 날짜 및 시간"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:59
+#: ./templates/default/entity/Event/edit.html.twig:54
+msgid "Type in the end day and time"
+msgstr "종료 날짜와 시간을 입력하세요"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:66
+#: ./templates/default/entity/Event/edit.html.twig:62
+msgid "Time zone"
+msgstr "시간대"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:82
+#: ./templates/default/entity/Event/edit.html.twig:78
+msgid "Brief summary"
+msgstr "간단한 요약"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:86
+#: ./templates/default/entity/Event/edit.html.twig:82
+msgid "What's this about?"
+msgstr "어떤 이벤트인가요?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:94
+#: ./templates/default/entity/Event/edit.html.twig:90
+msgid "Description"
+msgstr "설명"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:110
+#: ./templates/classic/entity/RSVP/edit.tpl.php:77
+#: ./templates/default/entity/Event/edit.html.twig:115
+#: ./templates/default/entity/RSVP/edit.html.twig:61
+msgid "Cancel"
+msgstr "취소"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:111
+#: ./templates/classic/entity/RSVP/edit.tpl.php:78
+#: ./templates/default/entity/RSVP/edit.html.twig:62
+msgid "Save"
+msgstr "저장"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "참석:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "불참:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "미정:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "RSVP:"
+msgstr "참석 회신:"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "새 참석 회신"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:22
+#: ./templates/default/entity/RSVP/edit.html.twig:15
+msgid "What's the URL of the event you're responding to?"
+msgstr "회신할 이벤트의 URL은 무엇인가요?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:34
+#: ./templates/default/entity/RSVP/edit.html.twig:20
+msgid "The website address of the event"
+msgstr "이벤트의 웹사이트 주소"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:40
+#: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/RSVP/edit.html.twig:26
+#: ./templates/default/entity/RSVP/edit.html.twig:31
+msgid "Are you going?"
+msgstr "참석할 건가요?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:49
+#: ./templates/default/entity/RSVP/edit.html.twig:35
+msgid "Yes: I am attending this event"
+msgstr "참석: 이 이벤트에 참석해요"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:50
+#: ./templates/default/entity/RSVP/edit.html.twig:36
+msgid "No: I am not attending this event"
+msgstr "불참: 이 이벤트에 참석하지 않아요"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:51
+#: ./templates/default/entity/RSVP/edit.html.twig:37
+msgid "Maybe: I might attend this event"
+msgstr "미정: 이 이벤트에 참석할지도 몰라요"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:59
+#: ./templates/default/entity/RSVP/edit.html.twig:45
+msgid "Any comments?"
+msgstr "하고 싶은 말이 있나요?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:63
+#: ./templates/default/entity/RSVP/edit.html.twig:49
+msgid "Say something here..."
+msgstr "여기에 입력하세요…"
+
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Draft"
+msgstr "초안"
+
+#: ./templates/default/entity/Event/edit.html.twig:109
+msgid "Publish"
+msgstr "게시"
+
+#: ./templates/default/entity/Event/edit.html.twig:112
+msgid "Save as Draft"
+msgstr "초안으로 저장"
+

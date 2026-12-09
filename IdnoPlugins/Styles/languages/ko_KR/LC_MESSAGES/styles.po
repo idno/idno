@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: styles\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:48
+msgid "Site Styles"
+msgstr "사이트 스타일"
+
+#: ./templates/classic/styles/admin.tpl.php:5
+#: ./templates/classic/styles/admin/menu.tpl.php:1
+#: ./templates/default/styles/admin.html.twig:1
+#: ./templates/default/styles/admin/menu.html.twig:4
+msgid "Custom CSS"
+msgstr "사용자 지정 CSS"
+
+#: ./templates/classic/styles/admin.tpl.php:9
+#: ./templates/default/styles/admin.html.twig:3
+msgid "The site styles CSS editor lets you easily modify the visual style of your Idno site by overriding the default CSS. With Custom CSS, you have more control over the fonts, colors, and visual impact of your site."
+msgstr "사이트 스타일 CSS 편집기에서는 기본 CSS를 덮어써서 Idno 사이트의 시각적 스타일을 쉽게 바꿀 수 있어요. 사용자 지정 CSS를 쓰면 글꼴, 색상, 사이트의 전체적인 인상을 더 세밀하게 조절할 수 있어요."
+
+#: ./templates/classic/styles/admin.tpl.php:17
+#: ./templates/default/styles/admin.html.twig:8
+msgid "Stylesheet editor"
+msgstr "스타일시트 편집기"
+
+#: ./templates/classic/styles/admin.tpl.php:22
+#: ./templates/default/styles/admin.html.twig:10
+msgid "Add your changes to Idno's core CSS below."
+msgstr "Idno 기본 CSS에 적용할 변경 내용을 아래에 추가하세요."
+
+#: ./templates/classic/styles/admin.tpl.php:24
+#: ./templates/default/styles/admin.html.twig:17
+msgid "Do you have an existing stylesheet that you'd like to use? Import a CSS file from your computer."
+msgstr "쓰고 싶은 스타일시트가 이미 있나요? 컴퓨터에서 CSS 파일을 가져오세요."
+
+#: ./templates/classic/styles/admin.tpl.php:26
+#: ./templates/default/styles/admin.html.twig:14
+#: ./templates/default/styles/admin.html.twig:42
+msgid "Upload a stylesheet"
+msgstr "스타일시트 업로드"
+
+#: ./templates/classic/styles/admin.tpl.php:36
+#: ./templates/default/styles/admin.html.twig:25
+#, php-format
+msgid "You can also <a href=\"%s\">download your stylesheet</a> to work on it locally."
+msgstr "<a href=\"%s\">스타일시트를 다운로드</a>해서 내 컴퓨터에서 작업할 수도 있어요."
+
+#: ./templates/classic/styles/admin.tpl.php:43
+#: ./templates/default/styles/admin.html.twig:30
+msgid "Save stylesheet"
+msgstr "스타일시트 저장"
+

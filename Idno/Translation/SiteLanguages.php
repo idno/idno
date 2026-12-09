@@ -17,6 +17,7 @@ final class SiteLanguages
         'de_DE' => 'Deutsch',
         'nl_NL' => 'Nederlands',
         'ja_JP' => '日本語',
+        'ko_KR' => '한국어',
     ];
 
     public function __construct(private readonly string $projectDir)

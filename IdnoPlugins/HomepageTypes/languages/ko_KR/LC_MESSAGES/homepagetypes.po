@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: homepagetypes\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:56
+#: ./templates/classic/homepagetypes/admin/menu.tpl.php:1
+#: ./templates/default/homepagetypes/admin.html.twig:1
+#: ./templates/default/homepagetypes/admin/menu.html.twig:4
+msgid "Homepage content"
+msgstr "메인 페이지 콘텐츠"
+
+#: ./Http/AdminController.php:69
+msgid "The default homepage content types were saved."
+msgstr "기본 메인 페이지 콘텐츠 유형을 저장했어요."
+
+#: ./templates/default/homepagetypes/admin.html.twig:3
+msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
+msgstr "방문자가 사이트의 메인 페이지에서 볼 콘텐츠를 고를 수 있어요. 기본적으로 게시된 모든 콘텐츠가 메인 페이지에 표시돼요. 일부 콘텐츠 유형을 메인 페이지에서 숨기려면 아래에서 끄세요."
+
+#: ./templates/default/homepagetypes/admin.html.twig:8
+msgid "Content types"
+msgstr "콘텐츠 유형"
+
+#: ./templates/default/homepagetypes/admin.html.twig:9
+msgid "Turn off content types to hide them from the homepage of your site."
+msgstr "메인 페이지에서 숨길 콘텐츠 유형을 끄세요."
+
+#: ./templates/default/homepagetypes/admin.html.twig:23
+msgid "Save"
+msgstr "저장"
+

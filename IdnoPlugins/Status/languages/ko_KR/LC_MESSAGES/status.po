@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: status\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+#: ./Status.php:13
+msgid "Status update"
+msgstr "짧은 글"
+
+#: ./ContentType.php:9
+msgid "Status updates"
+msgstr "짧은 글"
+
+#: ./ContentType.php:21
+msgid "What are you up to?"
+msgstr "무슨 일이 있나요?"
+
+#: ./ContentType.php:24
+msgid "Edit status update"
+msgstr "짧은 글 수정"
+
+#: ./ContentType.php:40
+msgid "Short update"
+msgstr "짧은 소식"
+
+#: ./Status.php:135
+msgid "You can't save an empty status update."
+msgstr "내용이 없는 짧은 글은 저장할 수 없어요."
+
+#: ./templates/classic/entity/Status/edit.tpl.php:30
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "New Status Update"
+msgstr "새 짧은 글"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "Edit Status Update"
+msgstr "짧은 글 수정"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:48
+#: ./templates/default/entity/Status/edit.html.twig:16
+msgid "Share a quick note or comment. You can use links and #hashtags."
+msgstr "간단한 메모나 의견을 공유해 보세요. 링크와 #해시태그를 쓸 수 있어요."
+
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:91
+#: ./templates/classic/entity/Status/edit.tpl.php:156
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr "답글을 보낼 주소(URL)를 입력하세요"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:95
+#: ./templates/classic/entity/Status/edit.tpl.php:159
+msgid "Remove URL"
+msgstr "URL 제거"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:80
+#: ./templates/default/entity/Status/edit.html.twig:42
+msgid "Reply to a site"
+msgstr "다른 사이트에 답글 달기"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:112
+#: ./templates/default/entity/Status/edit.html.twig:67
+msgid "Cancel"
+msgstr "취소"
+
+#: ./templates/classic/entity/Status/edit.tpl.php:113
+#: ./templates/default/entity/Status/edit.html.twig:61
+msgid "Publish"
+msgstr "게시"
+
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "Draft"
+msgstr "초안"
+
+#: ./templates/default/entity/Status/edit.html.twig:64
+msgid "Save as Draft"
+msgstr "초안으로 저장"
+
