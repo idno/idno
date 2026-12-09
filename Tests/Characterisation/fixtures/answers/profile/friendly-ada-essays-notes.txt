@@ -11,7 +11,7 @@ link: <{site}/micropub/endpoint>; rel="micropub"
 link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
 link: <https://hub.example/>; rel="hub"
-link: <{site}/profile/ada/articles>; rel="self"
+link: <{site}/profile/ada/essays/notes>; rel="self"
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
@@ -48,7 +48,7 @@ x-powered-by: https://idno.co
 <meta property="og:site_name" content="Fixture Site" />
 <meta property="og:image" content="{site}/gfx/users/default-04.png" />
 <meta property="og:description" content="The Fixture Site profile for Ada Admin" />
-<meta property="og:url" content="{site}/profile/ada/articles" />
+<meta property="og:url" content="{site}/profile/ada/essays/notes" />
 <!-- JSON+LD Structured Data -->
 <script type="application/ld+json">
     {
@@ -66,9 +66,9 @@ x-powered-by: https://idno.co
 <link rel="alternate" type="application/activity+json" href="{site}/actor/ada" />
 <!-- To silo is human, to syndicate divine -->
 <link rel="alternate" type="application/rss+xml" title="Ada Admin"
-      href="{site}/profile/ada/articles?_t=rss"/>
+      href="{site}/profile/ada/essays/notes?_t=rss"/>
 <link rel="feed" type="application/rss+xml" title="Ada Admin"
-      href="{site}/profile/ada/articles?_t=rss"/>
+      href="{site}/profile/ada/essays/notes?_t=rss"/>
 <link rel="alternate feed" type="application/rss+xml"
       title="Fixture Site: all content"
       href="{site}/content/all?_t=rss"/>
@@ -88,7 +88,7 @@ x-powered-by: https://idno.co
 <link rel="token_endpoint" href="{site}/indieauth/token">
 <link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
-<body class="idno_pages_user_view page-profile page-profile-ada page-profile-ada-articles logged-out">
+<body class="idno_pages_user_view page-profile page-profile-ada page-profile-ada-essays page-profile-ada-essays-notes logged-out">
 <div class="idno-shell">
 <nav class="idno-nav-sidebar" aria-label="Main navigation">
 <a href="{site}/" class="idno-nav-logo">
@@ -620,12 +620,12 @@ Ada Admin
 <nav class="idno-pagination " data-count="17" data-limit="10" data-offset="0" data-control-id="" data-source-url="">
 <ul>
 <li class="newer pagination-disabled">
-<a href="{site}/profile/ada/articles?offset=0" rel="next">
+<a href="{site}/profile/ada/essays/notes?offset=0" rel="next">
 <span>&laquo; Newer</span>
 </a>
 </li>
 <li class="older ">
-<a href="{site}/profile/ada/articles?offset=10" rel="prev">
+<a href="{site}/profile/ada/essays/notes?offset=10" rel="prev">
 <span>Older &raquo;</span>
 </a>
 </li>
