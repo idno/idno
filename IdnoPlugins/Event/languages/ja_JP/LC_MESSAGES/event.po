@@ -210,7 +210,7 @@ msgstr "下書き"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"

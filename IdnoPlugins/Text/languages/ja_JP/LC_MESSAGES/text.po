@@ -98,7 +98,7 @@ msgstr "キャンセル"
 #: ./templates/classic/entity/Entry/edit.tpl.php:142
 #: ./templates/default/entity/Entry/edit.html.twig:76
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/default/entity/Entry/edit.html.twig:13
 msgid "Draft"

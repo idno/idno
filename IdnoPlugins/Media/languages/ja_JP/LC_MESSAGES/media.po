@@ -97,7 +97,7 @@ msgstr "キャンセル"
 #: ./templates/classic/entity/Media/edit.tpl.php:72
 #: ./templates/default/entity/Media/edit.html.twig:56
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/default/entity/Media.html.twig:21
 msgid "Sorry, your browser does not support the audio tag."

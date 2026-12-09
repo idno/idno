@@ -26,7 +26,7 @@ msgstr "カスタムCSS"
 #: ./templates/classic/styles/admin.tpl.php:9
 #: ./templates/default/styles/admin.html.twig:3
 msgid "The site styles CSS editor lets you easily modify the visual style of your Idno site by overriding the default CSS. With Custom CSS, you have more control over the fonts, colors, and visual impact of your site."
-msgstr "サイトスタイルのCSSエディターでは、既定のCSSを上書きして、Idnoサイトの見た目を手軽に変更できます。カスタムCSSを使えば、フォントや色など、サイトの印象をより細かく調整できます。"
+msgstr "サイトスタイルのCSSエディターでは、初期設定のCSSを上書きして、Idnoサイトの見た目を手軽に変更できます。カスタムCSSを使えば、フォントや色など、サイトの印象をより細かく調整できます。"
 
 #: ./templates/classic/styles/admin.tpl.php:17
 #: ./templates/default/styles/admin.html.twig:8

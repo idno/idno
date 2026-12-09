@@ -101,7 +101,7 @@ msgstr "キャンセル"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:102
 #: ./templates/default/entity/Checkin/edit.html.twig:97
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:104
 msgid "Save"
@@ -165,7 +165,7 @@ msgstr "「この場所を検索」を押すたびに、入力した住所（ま
 
 #: ./templates/default/entity/Checkin/edit.html.twig:64
 msgid "contributors"
-msgstr "コントリビューター"
+msgstr "貢献者"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:100
 msgid "Save as Draft"

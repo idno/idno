@@ -21,19 +21,19 @@ msgstr "ホームページに表示するコンテンツ"
 
 #: ./Http/AdminController.php:69
 msgid "The default homepage content types were saved."
-msgstr "ホームページに表示するコンテンツタイプの初期設定を保存しました。"
+msgstr "ホームページに表示するコンテンツの種類の初期設定を保存しました。"
 
 #: ./templates/default/homepagetypes/admin.html.twig:3
 msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
-msgstr "サイトのホームページに表示するコンテンツを選べます。初期設定では、公開されているすべてのコンテンツがトップページに表示されます。一部のコンテンツタイプをトップページから外したい場合は、下でオフにしてください。"
+msgstr "サイトのホームページに表示するコンテンツを選べます。初期設定では、公開されているすべてのコンテンツがホームページに表示されます。一部のコンテンツの種類をホームページに表示したくない場合は、下でオフにしてください。"
 
 #: ./templates/default/homepagetypes/admin.html.twig:8
 msgid "Content types"
-msgstr "コンテンツタイプ"
+msgstr "コンテンツの種類"
 
 #: ./templates/default/homepagetypes/admin.html.twig:9
 msgid "Turn off content types to hide them from the homepage of your site."
-msgstr "サイトのホームページに表示したくないコンテンツタイプをオフにします。"
+msgstr "サイトのホームページに表示したくないコンテンツの種類をオフにします。"
 
 #: ./templates/default/homepagetypes/admin.html.twig:23
 msgid "Save"

@@ -18,7 +18,7 @@ msgstr ""
 #: ./templates/default/webhooks/admin/home.html.twig:1
 #: ./templates/default/webhooks/admin/menu.html.twig:4
 msgid "Webhooks"
-msgstr "Webhook"
+msgstr "Webhooks"
 
 #: ./Http/AdminController.php:62
 #, php-format

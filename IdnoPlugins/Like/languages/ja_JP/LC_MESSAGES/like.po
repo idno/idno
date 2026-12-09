@@ -98,7 +98,7 @@ msgstr "下書き"
 
 #: ./templates/default/entity/Like/edit.html.twig:65
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/default/entity/Like/edit.html.twig:68
 msgid "Save as Draft"

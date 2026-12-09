@@ -69,7 +69,7 @@ msgstr "このコンテンツを完全に削除しますか？"
 #: ./templates/classic/entity/StaticPage.tpl.php:47
 #: ./templates/default/entity/StaticPage.html.twig:26
 msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to"
-msgstr "このページが表示されているのは、サイトの管理者だからです。他のメンバーの転送先："
+msgstr "このページが表示されているのは、サイトの管理者だからです。ほかの訪問者は次のアドレスに転送されます："
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
@@ -131,7 +131,7 @@ msgstr "転送先URL"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
 msgid "Website to forward users to"
-msgstr "メンバーの転送先のウェブサイト"
+msgstr "訪問者の転送先のウェブサイト"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
@@ -152,7 +152,7 @@ msgstr "キャンセル"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:159
 #: ./templates/default/entity/StaticPage/edit.html.twig:90
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
 msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."

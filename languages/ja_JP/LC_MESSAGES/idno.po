@@ -143,7 +143,7 @@ msgstr "メールサーバーが接続を拒否しました（%s）。ホスト�
 #: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
-msgstr "メールサーバーから応答がありませんでした（%s）。ホスト名とポートを確認し、セキュリティの設定がポートと合っているかも確かめてください。587にはSTARTTLS、465にはTLSを使います。ウェブホストによっては、メール送信用のポートを遮断していることもあります。"
+msgstr "メールサーバーから応答がありませんでした（%s）。ホスト名とポートを確認し、セキュリティの設定がポートと合っているかも確かめてください。587にはSTARTTLS、465にはTLSを使います。ホスティング会社によっては、メール送信用のポートを遮断していることもあります。"
 
 #: ./Idno/Core/Email.php:551
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
@@ -1581,17 +1581,17 @@ msgstr "Idnoはそのデータベースを読み取れませんでした。設�
 #: ./Idno/Install/WebInstaller.php:314
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
-msgstr "%s Idnoはそのコードを書き込めません。configurationフォルダーに書き込めないためです。サイトの設定ファイルを元に戻すか、コマンドラインからインストールしてください：php bin/console idno:install"
+msgstr "%sIdnoはそのコードを書き込めません。configurationフォルダーに書き込めないためです。サイトの設定ファイルを元に戻すか、コマンドラインからインストールしてください：php bin/console idno:install"
 
 #: ./Idno/Install/WebInstaller.php:318
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
-msgstr "%s Idnoは、Idnoのフォルダーにあるファイル%sにコードを書き込みました。サーバー上でそのコードを読み（例：Idnoのフォルダーで「sudo cat %s」を実行）、下に入力して、サイトのアドレスを確認してください。データベースにあるサイトをそのまま使うには、チェックボックスもオンにしてください。コードの有効時間は1時間です。データベースの内容は何も置き換えられません。以前のサイトが自分のものであれば、そのconfiguration/config.iniを元に戻すほうが簡単です。"
+msgstr "%sIdnoは、Idnoのフォルダーにあるファイル%sにコードを書き込みました。サーバー上でそのコードを読み（例：Idnoのフォルダーで「sudo cat %s」を実行）、下に入力して、サイトのアドレスを確認してください。データベースにあるサイトをそのまま使うには、チェックボックスもオンにしてください。コードの有効時間は1時間です。データベースの内容は何も置き換えられません。以前のサイトが自分のものであれば、そのconfiguration/config.iniを元に戻すほうが簡単です。"
 
 #: ./Idno/Install/WebInstaller.php:319
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
-msgstr "%s Idnoは、Idnoのフォルダーにあるファイル%sにコードを書き込みました。サーバー上でそのコードを読み（例：Idnoのフォルダーで「sudo cat %s」を実行）、下に入力して、サイトのアドレスを確認してください。コードの有効時間は1時間です。データベースの内容は何も置き換えられません。以前のサイトが自分のものであれば、そのconfiguration/config.iniを元に戻すほうが簡単です。"
+msgstr "%sIdnoは、Idnoのフォルダーにあるファイル%sにコードを書き込みました。サーバー上でそのコードを読み（例：Idnoのフォルダーで「sudo cat %s」を実行）、下に入力して、サイトのアドレスを確認してください。コードの有効時間は1時間です。データベースの内容は何も置き換えられません。以前のサイトが自分のものであれば、そのconfiguration/config.iniを元に戻すほうが簡単です。"
 
 #: ./Idno/Install/WebInstaller.php:321
 #, php-format
@@ -1654,7 +1654,7 @@ msgstr "%s宛てに招待を再送信しました。"
 #: ./Idno/Legacy/LegacyMembers.php:160
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
-msgstr "%s宛ての招待は有効なままですが、メールを送信できませんでした。%s 下の一覧からその招待のリンクをコピーして、自分で送ってください。"
+msgstr "%s宛ての招待は有効なままですが、メールを送信できませんでした。%s下の一覧からその招待のリンクをコピーして、自分で送ってください。"
 
 #: ./Idno/Legacy/LegacyMembers.php:178
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
@@ -1687,7 +1687,7 @@ msgstr "招待しました：%s"
 #: ./Idno/Legacy/LegacyMembers.php:247
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
-msgstr "%s宛ての招待を作成しましたが、メールを送信できませんでした。%s 下の一覧から各招待のリンクをコピーして、自分で送ってください。"
+msgstr "%s宛ての招待を作成しましたが、メールを送信できませんでした。%s下の一覧から各招待のリンクをコピーして、自分で送ってください。"
 
 #: ./Idno/Legacy/LegacyMembers.php:250
 #, php-format
@@ -1954,7 +1954,7 @@ msgstr "メール設定"
 
 #: ./templates/classic/admin/email.tpl.php:9
 msgid "Idno tries to send email using your server's default email settings. If you'd like it to do something else - for example, if you'd like to send email using an external provider - enter the new SMTP settings below."
-msgstr "Idnoは、サーバーの既定のメール設定を使ってメールを送信しようとします。別の方法で送信したい場合（たとえば、外部のプロバイダーを使いたい場合）は、下に新しいSMTP設定を入力してください。"
+msgstr "Idnoは、サーバーの初期設定のメール設定を使ってメールを送信しようとします。別の方法で送信したい場合（たとえば、外部のプロバイダーを使いたい場合）は、下に新しいSMTP設定を入力してください。"
 
 #: ./templates/classic/admin/email.tpl.php:12
 #: ./templates/default/admin/email.html.twig:23
@@ -2124,7 +2124,7 @@ msgstr "データをダウンロード"
 #: ./templates/classic/admin/export.tpl.php:106
 #: ./templates/default/admin/export.html.twig:64
 msgid "Generated"
-msgstr "生成済み"
+msgstr "生成日時"
 
 #: ./templates/classic/admin/export.tpl.php:110
 #: ./templates/default/admin/export.html.twig:67
@@ -2274,7 +2274,7 @@ msgstr "予備の共有画像のURL"
 #: ./templates/classic/admin/home.tpl.php:242
 #: ./templates/default/admin/home.html.twig:110
 msgid "Specify the URL of an image to use as your default social share image."
-msgstr "ソーシャルメディアで共有するときの既定の画像として使う、画像のURLを指定してください。"
+msgstr "ソーシャルメディアで共有するときの初期設定の画像として使う、画像のURLを指定してください。"
 
 #: ./templates/classic/admin/home.tpl.php:250
 msgid "Include permalinks"
@@ -2617,7 +2617,7 @@ msgstr "が公開しました"
 
 #: ./templates/classic/content/end.tpl.php:55
 msgid "Star this!"
-msgstr "スターを付ける！"
+msgstr "スターを付ける"
 
 #: ./templates/classic/content/end.tpl.php:88
 #, php-format
@@ -2709,7 +2709,7 @@ msgstr "参加予定"
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:44
 #: ./templates/default/entity/annotations/rsvps.html.twig:20
 msgid "Maybe attending"
-msgstr "参加するかも"
+msgstr "未定"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
 #: ./templates/default/entity/annotations/rsvps.html.twig:20
@@ -2733,7 +2733,7 @@ msgstr "参加日"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:35
 msgid "Last update posted"
-msgstr "最後の投稿"
+msgstr "最終投稿日"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:45
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
@@ -3174,7 +3174,7 @@ msgstr "下にメールサーバーと送信元アドレスを入力するまで
 #: ./templates/default/admin/email.html.twig:39
 #, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
-msgstr "これらの設定は、サイトの設定ファイル（config.ini）または環境で指定されています。それらがここで保存した内容より優先されます：%s。変更はそちらで行ってください。"
+msgstr "次の設定は、サイトの設定ファイル（config.ini）または環境変数で指定されており、ここで保存した内容より優先されます：%s。変更はそちらで行ってください。"
 
 #: ./templates/default/admin/email.html.twig:45
 msgid "Who the mail is from"
@@ -3202,7 +3202,7 @@ msgstr "返信先アドレス（任意）"
 
 #: ./templates/default/admin/email.html.twig:49
 msgid "Where replies go, if not to the From address: for example your own inbox."
-msgstr "送信元アドレスではなく別の宛先に返信してほしい場合に指定します。たとえば、自分の受信箱です。"
+msgstr "送信元アドレスとは別の宛先に返信を受け取りたい場合に指定します（例：自分の受信トレイ）。"
 
 #: ./templates/default/admin/email.html.twig:53
 msgid "Mail server"
@@ -3373,7 +3373,7 @@ msgstr "メールサービスを使う"
 
 #: ./templates/default/admin/email/services.html.twig:27
 msgid "A mail service delivers your site's email so that it reaches inboxes. Create an account with one, then enter its values here. These are the values for the common ones:"
-msgstr "メールサービスは、サイトのメールが受信箱に届くように配信を代行します。いずれかのサービスでアカウントを作成し、その値をここに入力してください。主なサービスの値は次のとおりです："
+msgstr "メールサービスは、サイトのメールが受信トレイに届くように配信を代行します。いずれかのサービスでアカウントを作成し、その値をここに入力してください。主なサービスの値は次のとおりです："
 
 #: ./templates/default/admin/email/services.html.twig:32
 msgid "Server"
@@ -3667,7 +3667,7 @@ msgstr[0] "1件以上のアドレスを、カンマまたは改行で区切っ�
 
 #: ./templates/default/admin/users/invite.html.twig:21
 msgid "Invite them as"
-msgstr "招待する権限"
+msgstr "招待時の役割"
 
 #: ./templates/default/admin/users/invite.html.twig:24
 msgid "Members: they can post, comment and read the site"
@@ -3688,7 +3688,7 @@ msgstr "招待を送信"
 #: ./templates/default/admin/welcome.html.twig:2
 #, php-format
 msgid "You are signed in as %s, the administrator of this site."
-msgstr "%sとしてサインインしています。このサイトの管理者です。"
+msgstr "%sとしてログインしています。このサイトの管理者です。"
 
 #: ./templates/default/admin/welcome.html.twig:3
 msgid "What to do next"
@@ -3796,7 +3796,7 @@ msgstr "コメント"
 #: ./templates/default/entity/annotations/shares.html.twig:20
 #, php-format
 msgid "on <a href=\"%s\" rel=\"nofollow\">%s</a>"
-msgstr "<a href=\"%s\" rel=\"nofollow\">%s</a>上"
+msgstr "（<a href=\"%s\" rel=\"nofollow\">%s</a>）"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -3848,7 +3848,7 @@ msgstr "返信先"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:18
 msgid "Last post"
-msgstr "最後の投稿"
+msgstr "最終投稿日"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Being deleted"
@@ -4402,7 +4402,7 @@ msgstr "このメールが読めていれば、メールの設定は正常に動
 #: ./templates/email/admin/emailtest.html.twig:6
 #, php-format
 msgid "You got this email because an administrator of %s sent a test to this address."
-msgstr "このメールは、%sの管理者がこのアドレスにテストを送信したため、届きました。"
+msgstr "このメールは、%sの管理者がこのアドレスにテストを送信したため、送信されました。"
 
 #: ./templates/email/admin/export.html.twig:4
 #, php-format
@@ -4464,7 +4464,7 @@ msgstr "このメールは、このアドレスが%sのエラー通知先に設�
 
 #: ./templates/email/parts/button.html.twig:26
 msgid "Or copy this address into your browser:"
-msgstr "または、次のアドレスをブラウザーにコピーしてください："
+msgstr "または、次のアドレスをコピーして、ブラウザーに貼り付けてください："
 
 #: ./templates/markdown/shell.tpl.php:52
 msgid "In reply to"

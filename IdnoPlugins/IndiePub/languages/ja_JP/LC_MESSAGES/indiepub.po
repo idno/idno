@@ -153,7 +153,7 @@ msgstr "%sとしてログインしています。"
 #: ./templates/default/indiepub/auth.html.twig:15
 #, php-format
 msgid "Authenticate to %s?"
-msgstr "%sに認証しますか？"
+msgstr "%sにログインしますか？"
 
 #: ./templates/default/indiepub/auth.html.twig:18
 #, php-format

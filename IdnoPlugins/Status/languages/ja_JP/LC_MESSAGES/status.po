@@ -78,7 +78,7 @@ msgstr "キャンセル"
 #: ./templates/classic/entity/Status/edit.tpl.php:113
 #: ./templates/default/entity/Status/edit.html.twig:61
 msgid "Publish"
-msgstr "公開"
+msgstr "投稿する"
 
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Draft"

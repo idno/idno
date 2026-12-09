@@ -69,7 +69,7 @@ msgstr "ハンドル"
 #: ./templates/default/activitypub/admin.html.twig:33
 #: ./templates/default/activitypub/admin.html.twig:46
 msgid "AP Followers"
-msgstr "APフォロワー"
+msgstr "ActivityPubフォロワー"
 
 #: ./templates/classic/activitypub/admin.tpl.php:38
 #: ./templates/default/activitypub/admin.html.twig:47
@@ -84,7 +84,7 @@ msgstr "生成済み"
 #: ./templates/classic/activitypub/admin.tpl.php:47
 #: ./templates/default/activitypub/admin.html.twig:60
 msgid "Pending"
-msgstr "保留中"
+msgstr "未生成"
 
 #: ./templates/classic/activitypub/admin.tpl.php:54
 #: ./templates/default/activitypub/admin.html.twig:71
