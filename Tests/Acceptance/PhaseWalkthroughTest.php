@@ -193,10 +193,10 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
         // Idno 2026 shows the name of each content type (the Event plugin's catalogue has `Event`) in the compose dialog of a signed-in member
         $french = $this->browser->get('content/all/', $bob, ['Accept-Language' => 'fr-FR,fr;q=0.9,en;q=0.8']);
         $this->assertSame(200, $french->status, $this->step);
-        $this->assertStringContainsString('Évènement', $french->body, $this->step);
+        $this->assertStringContainsString($this->eventInFrench(), $french->body, $this->step);
         $english = $this->browser->get('content/all/', $bob);
         $this->assertSame(200, $english->status);
-        $this->assertStringNotContainsString('Évènement', $english->body, $this->step);
+        $this->assertStringNotContainsString($this->eventInFrench(), $english->body, $this->step);
         $this->assertStringContainsString('Event</div>', $english->body, $this->step);
 
         // ---------------------------------------------------------------- 6 the full archive
@@ -522,5 +522,17 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
             }
         }
         @rmdir($path);
+    }
+
+    /**
+     * The name of the Event content type as the plugin's own French catalogue has it, read at test time as the page prints it: the test never
+     * spells a translation, so the catalogue can be corrected without it.
+     */
+    private function eventInFrench(): string
+    {
+        $french = (new \Idno\Translation\CatalogueLoader())->load(dirname(__DIR__, 2) . '/IdnoPlugins/Event/languages', 'event', 'fr_FR')['Event'] ?? '';
+        $this->assertNotContains($french, ['', 'Event'], 'the Event plugin has no French name for itself to look for');
+
+        return htmlspecialchars($french, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

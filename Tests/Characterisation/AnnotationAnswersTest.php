@@ -209,10 +209,10 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
         $this->assertTrue($this->runInSite(str_replace(['%CODES%', '%POSTS%'], [$this->literal($codes), $this->literal($posts)], $code)));
     }
 
-    /** A French catalogue of the list's title: core ships none, so the site is given one (`Tests\Fixtures\TestCatalogue`). */
+    /** A catalogue of the list's title in `qaa`, a locale nothing ships (ISO 639 keeps it for private use), so no shipped language can shadow it (`Tests\Fixtures\TestCatalogue`). */
     protected function siteEnvironment(): array
     {
-        return ['IDNO_TEST_TRANSLATIONS' => json_encode(['fr_FR' => ['Annotations on: %s' => 'Annotations sur : %s']], JSON_THROW_ON_ERROR)];
+        return ['IDNO_TEST_TRANSLATIONS' => json_encode(['qaa' => ['Annotations on: %s' => 'Annotations sur : %s']], JSON_THROW_ON_ERROR)];
     }
 
     /**
@@ -222,10 +222,10 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
     public function testTheListsTitleIsTranslated(): void
     {
         $list = $this->target('status') . '/annotations/';
-        $french = $this->site()->request('GET', $list, ['Accept-Language' => 'fr-FR,fr;q=0.9']);
-        $this->assertSame(200, $french->status);
-        $this->assertMatchesRegularExpression('#<title[^>]*>Annotations sur : #', $french->body);
-        $this->assertStringNotContainsString('Annotations on: ', $french->body);
+        $translated = $this->site()->request('GET', $list, ['Accept-Language' => 'qaa']);
+        $this->assertSame(200, $translated->status);
+        $this->assertMatchesRegularExpression('#<title[^>]*>Annotations sur : #', $translated->body);
+        $this->assertStringNotContainsString('Annotations on: ', $translated->body);
         $english = $this->site()->request('GET', $list);
         $this->assertMatchesRegularExpression('#<title[^>]*>Annotations on: #', $english->body);
         $this->assertStringNotContainsString('Annotations sur', $english->body);
