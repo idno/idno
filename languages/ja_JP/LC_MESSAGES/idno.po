@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 20:22+0000\n"
+"POT-Creation-Date: 2026-12-09 20:56+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -966,13 +966,14 @@ msgstr "インポートを開始できませんでした。もう一度お試し
 msgid "Your import has started. We'll email you when it's done."
 msgstr "インポートを開始しました。完了したらメールでお知らせします。"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:75
-#: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
+#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
-msgid "The %s profile for %s"
+msgid "The %1$s profile for %2$s"
 msgstr "%2$sの%1$sでのプロフィール"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:113
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
 #, php-format
 msgid "Edit profile: %s"
 msgstr "プロフィールを編集：%s"
@@ -1706,6 +1707,15 @@ msgstr "このサイトでブロックされているアドレスのため、招
 msgid "Timer %s has not been started."
 msgstr "タイマー%sは開始されていません。"
 
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s、%2$s"
+
 #: ./templates/classic/account/export.tpl.php:8
 #: ./templates/default/account/export.html.twig:2
 msgid "Export your data"
@@ -2250,8 +2260,9 @@ msgid "You can probably leave this as is."
 msgstr "おそらく、このままで問題ありません。"
 
 #: ./templates/classic/admin/home.tpl.php:204
-msgid "Learn more about WebSub"
-msgstr "WebSubについて詳しく見る"
+#, php-format
+msgid "<a href=\"%s\" target=\"_blank\">Learn more about WebSub</a>."
+msgstr "<a href=\"%s\" target=\"_blank\">WebSubについて詳しく見る</a>。"
 
 #: ./templates/classic/admin/home.tpl.php:214
 msgid "Avatar as icon"
@@ -2784,13 +2795,6 @@ msgstr "%1$sが<a href=\"%2$s\" rel=\"nofollow\">この投稿をリポストし�
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$sと%2$s"
-
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s、%2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
 #: ./templates/classic/entity/shell.tpl.php:68

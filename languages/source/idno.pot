@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 20:22+0000\n"
+"POT-Creation-Date: 2026-12-09 20:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -970,13 +970,14 @@ msgstr ""
 msgid "Your import has started. We'll email you when it's done."
 msgstr ""
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:75
-#: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
+#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
-msgid "The %s profile for %s"
+msgid "The %1$s profile for %2$s"
 msgstr ""
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:113
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
 #, php-format
 msgid "Edit profile: %s"
 msgstr ""
@@ -1712,6 +1713,15 @@ msgstr ""
 msgid "Timer %s has not been started."
 msgstr ""
 
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
 #: ./templates/classic/account/export.tpl.php:8
 #: ./templates/default/account/export.html.twig:2
 msgid "Export your data"
@@ -2256,7 +2266,8 @@ msgid "You can probably leave this as is."
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:204
-msgid "Learn more about WebSub"
+#, php-format
+msgid "<a href=\"%s\" target=\"_blank\">Learn more about WebSub</a>."
 msgstr ""
 
 #: ./templates/classic/admin/home.tpl.php:214
@@ -2791,13 +2802,6 @@ msgstr ""
 #: ./templates/default/entity/shell.html.twig:37
 #, php-format
 msgid "%1$s and %2$s"
-msgstr ""
-
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
-#, php-format
-msgid "%1$s, %2$s"
 msgstr ""
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"

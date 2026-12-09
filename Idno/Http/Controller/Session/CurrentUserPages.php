@@ -40,7 +40,8 @@ final class CurrentUserPages
         return $this->renderer->page($page, [
             'title' => $title,
             'body' => $this->renderer->template('entity/User/profile', ['user' => $user]),
-            'description' => $this->translation->translate('The %s profile for %s', [$this->signIn->siteTitle(), $title]),
+            // translators: %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+            'description' => $this->translation->translate('The %1$s profile for %2$s', [$this->signIn->siteTitle(), $title]),
         ]);
     }
 }

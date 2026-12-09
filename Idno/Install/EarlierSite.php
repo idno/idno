@@ -89,7 +89,7 @@ final class EarlierSite
      */
     public static function describe(array $signs): string
     {
-        return Message::joined(', ', ...self::phrases($signs))->english();
+        return Message::joined(...self::phrases($signs))->english();
     }
 
     /**

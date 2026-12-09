@@ -39,11 +39,18 @@ final class Message
     }
 
     /**
-     * Several messages one after another, with the same text between them (`a, b, c`): the separator is not translated.
+     * Several messages one after another as a list (`a, b, c`): each is joined to the ones before it by the translatable `%1$s, %2$s`, which the
+     * reader's language may write with its own separator (the ideographic comma, for one).
      */
-    public static function joined(string $separator, self ...$parts): self
+    public static function joined(self ...$parts): self
     {
-        return new self(implode(str_replace('%', '%%', $separator), array_fill(0, count($parts), '%s')), array_values($parts), false);
+        $joined = array_shift($parts) ?? self::verbatim('');
+        foreach ($parts as $part) {
+            // translators: %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+            $joined = Message::of('%1$s, %2$s', $joined, $part);
+        }
+
+        return $joined;
     }
 
     /**

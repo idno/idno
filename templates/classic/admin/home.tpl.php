@@ -201,7 +201,7 @@
                 </div>
                 <div class="col-md-6">
                     <p class="config-desc"><?php echo \Idno\Core\Idno::site()->language()->_('You can probably leave this as is.'); ?>
-                        <a href="https://www.w3.org/TR/websub/" target="_blank"><?php echo \Idno\Core\Idno::site()->language()->_('Learn more about WebSub'); ?></a>.
+                        <?php echo \Idno\Core\Idno::site()->language()->_('<a href="%s" target="_blank">Learn more about WebSub</a>.', ['https://www.w3.org/TR/websub/']); ?>
 
                     </p>
                 </div>

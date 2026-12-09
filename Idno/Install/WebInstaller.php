@@ -227,7 +227,7 @@ final class WebInstaller
         $code = new InstallCode($this->paths);
         $proven = $code->matches($form->raw('install_code'));
         if ($signs !== [] && !$proven) {
-            return $this->askForCode($code, $form, $request, Message::of('Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server\'s files.', Message::joined(', ', ...EarlierSite::phrases($signs))), in_array(EarlierSite::DATABASE, $signs, true));
+            return $this->askForCode($code, $form, $request, Message::of('Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server\'s files.', Message::joined(...EarlierSite::phrases($signs))), in_array(EarlierSite::DATABASE, $signs, true));
         }
 
         $config = new ConfigFile($this->paths);

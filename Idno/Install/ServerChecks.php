@@ -59,7 +59,7 @@ final class ServerChecks
                 'extensions',
                 CheckResult::FAIL,
                 Message::of('PHP extensions'),
-                Message::of('Idno needs these PHP extensions, which are not switched on: %s.', Message::joined(', ', ...$named)),
+                Message::of('Idno needs these PHP extensions, which are not switched on: %s.', Message::joined(...$named)),
                 Message::of('In your hosting control panel, look for "PHP extensions" and tick them. On your own server, install the packages for your PHP version, then restart the web server. For example:'),
                 'sudo apt install ' . implode(' ', array_map(static fn (string $name): string => 'php-' . self::package($name), $needed === [] ? ['sqlite3'] : array_map(static fn (string $n): string => explode(' ', $n)[0], $needed)))
             );

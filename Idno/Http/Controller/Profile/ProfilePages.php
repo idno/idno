@@ -72,7 +72,8 @@ final class ProfilePages implements ReceivesWebmentions
         return $this->renderer->page($page, [
             'title' => $this->profiles->title($user),
             'body' => $this->renderer->template('entity/User/profile', ['user' => $user, 'items' => $items, 'count' => $stream['count'], 'offset' => $offset]),
-            'description' => $this->translation->translate('The %s profile for %s', [$this->profiles->siteTitle(), $this->profiles->title($user)]),
+            // translators: %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+            'description' => $this->translation->translate('The %1$s profile for %2$s', [$this->profiles->siteTitle(), $this->profiles->title($user)]),
         ]);
     }
 

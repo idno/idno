@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 20:22+0000\n"
+"POT-Creation-Date: 2026-12-09 20:56+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -972,13 +972,14 @@ msgstr "Nous n’avons pas pu lancer votre importation. Veuillez réessayer."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Votre importation a commencé. Nous vous enverrons un e-mail quand elle sera terminée."
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:75
-#: ./Idno/Http/Controller/Session/CurrentUserPages.php:43
+#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
-msgid "The %s profile for %s"
-msgstr "Profil sur %s : %s"
+msgid "The %1$s profile for %2$s"
+msgstr "Profil sur %1$s : %2$s"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:113
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
 #, php-format
 msgid "Edit profile: %s"
 msgstr "Modifier le profil : %s"
@@ -1714,6 +1715,15 @@ msgstr "Ces adresses sont bloquées sur ce site, donc aucune invitation n’a é
 msgid "Timer %s has not been started."
 msgstr "Le minuteur %s n’a pas été démarré."
 
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:64
+#: ./templates/default/entity/shell.html.twig:40
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
 #: ./templates/classic/account/export.tpl.php:8
 #: ./templates/default/account/export.html.twig:2
 msgid "Export your data"
@@ -2258,8 +2268,9 @@ msgid "You can probably leave this as is."
 msgstr "Vous pouvez probablement laisser cela tel quel."
 
 #: ./templates/classic/admin/home.tpl.php:204
-msgid "Learn more about WebSub"
-msgstr "En savoir plus sur WebSub"
+#, php-format
+msgid "<a href=\"%s\" target=\"_blank\">Learn more about WebSub</a>."
+msgstr "<a href=\"%s\" target=\"_blank\">En savoir plus sur WebSub</a>."
 
 #: ./templates/classic/admin/home.tpl.php:214
 msgid "Avatar as icon"
@@ -2794,13 +2805,6 @@ msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">a republié cette publication</a>
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s et %2$s"
-
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
 #: ./templates/classic/entity/shell.tpl.php:68

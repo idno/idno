@@ -171,7 +171,8 @@ What the installer's value classes (`ServerChecks`' `CheckResult`s, `Administrat
 `build-lang` extracts; a value may be a `Message` too), shown by the page with `translated($translation)` and by a terminal with `english()`.
 A failure that may be shown is an `InstallProblem` (a `ConfigurationException` whose message is the English sentence and whose `message()` is the
 `Message`); `Message::verbatim()` is for words that are no sentence of ours (the upgrade's own refusal texts, a library's message), which no
-catalogue holds. A count in a sentence is a `plural()`.
+catalogue holds. A list of messages is `Message::joined(...$parts)`: each part is joined to the ones before by the translatable `%1$s, %2$s`, so
+a language sets its own separator (the English text is `a, b, c`). A count in a sentence is a `plural()`.
 
 The safety rules, kept from the old installers and pinned by `Tests/Unit/Install/`: the name of an
 SQLite database file must match `ConnectionParameters::SQLITE_FILE_NAME` (`DatabaseChoice::sqlitePath()`
