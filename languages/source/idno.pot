@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 08:12+0000\n"
+"POT-Creation-Date: 2026-12-09 09:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -895,6 +895,12 @@ msgstr ""
 #: ./Idno/Legacy/LegacyMembers.php:253
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
+msgstr ""
+
+#: ./Idno/Legacy/RepositoryDataConcierge.php:331
+#: ./Idno/Legacy/RepositoryDataConcierge.php:593
+#: ./Idno/Legacy/RepositoryDataConcierge.php:642
+msgid "The database was busy."
 msgstr ""
 
 #: ./Idno/Stats/Timer.php:41

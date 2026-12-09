@@ -141,7 +141,7 @@ namespace IdnoPlugins\StaticPages {
                     }
 
                 } else {
-                    \Idno\Core\Idno::site()->session()->addMessage("Your selected category wasn't found in the list.");
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_("Your selected category wasn't found in the list."));
                 }
             }
 

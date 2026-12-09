@@ -570,6 +570,13 @@ the tag pages and the small public endpoints are served through them (and the fi
   `testAnErrorIsTheSites500PageAsItIsForALegacyPage`, `testNothingTechnicalIsShownWhenDebugIsOff` (a site with `debug` off: a friendly exception, a technical one, a 5xx and an `\Error`, in the web page, JSON, JSONP and Markdown types, the same as a legacy page, nothing technical shown), `testAServerErrorExceptionIsTheSites500PageAtItsStatus`, `testAClientErrorExceptionIsSymfonysAndNotReportedAsAFailure`, `testAnErrorAndAServerErrorAreMailedToTheAdministratorAsAnExceptionIs`,
   `testAWalledGardenRefusalIsTheDrawn403`: the caching lines of the refusal, line by line) and `SitePageLifecycleTest::testAWalledGardenRefusalIsTheDrawn403AndIsNotLoggedAsAnError`. The `throw-*` cases of the two
   fixtures (`LegacyDrawPage`, `SitePageFixtureController`) stay identical.
+- A page's messages and form errors go through `Idno\Templating\TemplateTranslation` (`translate()`, `plural()`; injected, never `Idno::site()`), whether they are left for
+  the next page (`SessionMessages::add()`, `addError()`, `addAtStart()`) or drawn in this one; a legacy class translates with `Idno::site()->language()->_()`. Text a person
+  or another site supplied is a substitution into the translated sentence and is escaped where it is printed. `Tests/Unit/Translation/UntranslatedMessagesTest` fails for
+  a call of `add`, `addError`, `addAtStart`, `addMessage` or `addErrorMessage` in `Idno/Http/`, `Idno/Install/` or a bundled plugin's `Http/` and `Service/` (and of the legacy
+  session's `addMessage()` and `addErrorMessage()` anywhere in core and the bundled plugins) whose first argument is a plain string; the allow-list
+  (`Tests/Unit/Translation/fixtures/untranslated-messages-allowlist.php`) is for text that is the same in every language. It does not see a message built from a variable, so
+  such a message is translated where it is made. StandardSiteSync is another party's and is not read.
 - Drawing a site page into a Response (`Idno\Http\Page\PageRenderer`, a service in a scanned directory, public because `ControllerPage::forward()` takes the
   forward rule from it; it depends on the interfaces `PageDrawer` and `Idno\Templating\TemplateTranslation`, so that a test can double it, and
   `Idno\Legacy\LegacyPageDrawer` implements `PageDrawer` over `Idno::site()`, built when the renderer is and reading the application only when something is

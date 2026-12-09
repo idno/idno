@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:56+0000\n"
+"POT-Creation-Date: 2026-12-09 09:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,6 +30,10 @@ msgstr ""
 #: ./templates/classic/staticpages/admin.tpl.php:100
 #: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
+msgstr ""
+
+#: ./StaticPage.php:144
+msgid "Your selected category wasn't found in the list."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage.tpl.php:10

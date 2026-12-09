@@ -642,6 +642,10 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   - to show a message whose type would be taken as technical, throw
     `\Idno\Exceptions\FriendlyException` or implement `\Idno\Exceptions\Friendly`.
 
+  A message written for a visitor is also translated: the throw site passes it through the site's translation (`Idno::site()->language()->_()` in a legacy class,
+  as `DatabaseBusyException`'s "The database was busy."), so a visitor of a translated site reads it in their language. A message for the maintainer is a
+  `TechnicalException`, in English, and is never translated (nor are log lines and console output). The text of an exception a page puts in a session
+  message is not translated by the page: translate it where it is thrown.
   Code that catches an exception and shows its message itself is not affected, except that
   a page which puts a caught exception's message in a session message (the visitor sees
   it) passes it through `ExceptionMessage::forVisitor()` first, and escapes the result (`htmlspecialchars()`: a session message is printed as markup, so any text from a member, the request, a remote server or an exception is escaped by whoever adds the message): the admin's test mail
