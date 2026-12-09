@@ -11,6 +11,9 @@ namespace Idno\Common {
 
         // Property containing the entity class associated with this content type (default is generic object type)
         static public $registered = array();
+
+        /** @var array<string, ContentType>|null the names of the content types in every language a catalogue ships, built when first needed */
+        private static $namesInEveryLanguage = null;
         public $entity_class = 'Idno\\Entities\\BaseObject';
         public $handler_class = 'Idno\\Common\\ContentType';
         public $title = 'Content type';
@@ -93,41 +96,31 @@ namespace Idno\Common {
         }
 
         /**
-         * Given a content type category slug, retrieves its namespaced class name
-         *
-         * @param  $friendly_name
-         * @return bool|string
-         */
-        static function categoryTitleSlugToClass($slug)
-        {
-            $type = self::findByName((string) $slug, true);
-
-            return $type ? $type->getEntityClass() : false;
-        }
-
-        /**
          * The registered content type a name or address belongs to: matched against the English source and its aliases,
-         * then the reader's translated names, and only when neither fits, the translated names of every language a
+         * then the reader's translated names, and only when neither fits, the translated names in every language a
          * catalogue ships (so an address saved or shared from a page in another language still finds its type).
+         * That last step reads every language's catalogues once for the process, into one map of names to types
+         * (nothing is kept by the value asked for), and lets the catalogues go; a later miss is answered from the map.
          *
-         * @param  string $name
-         * @param  bool   $asSlug compare as an address (no aliases) instead of as a name
+         * @param  mixed $name
          * @return ContentType|null
          */
-        private static function findByName($name, $asSlug)
+        private static function findByName($name)
         {
+            if (!is_string($name)) {
+                return null;
+            }
             $normalise = static fn ($value) => str_replace(' ', '', trim(strtolower((string) $value)));
             $wanted    = $normalise($name);
             if ($wanted === '' || !($registered = self::getRegistered())) {
                 return null;
             }
-            $search = static function (bool $translated) use ($registered, $normalise, $wanted, $asSlug) {
+            $search = static function (bool $translated) use ($registered, $normalise, $wanted) {
                 foreach ($registered as $contentType) {
                     if (!($contentType instanceof ContentType)) {
                         continue;
                     }
-                    foreach ($contentType->addressNames($translated, $asSlug) as $candidate) {
-                        $candidate = $asSlug ? self::slugOf($candidate) : $candidate;
+                    foreach ($contentType->addressNames($translated) as $candidate) {
                         if ($wanted === $normalise($candidate)) {
                             return $contentType;
                         }
@@ -136,41 +129,59 @@ namespace Idno\Common {
 
                 return null;
             };
-            if (($found = $search(false)) || ($found = $search(true))) {
+            $language = \Idno\Core\Idno::site()->language();
+            if (($found = $search(false)) || ($language->getLanguage() !== 'en_US' && ($found = $search(true)))) {
                 return $found;
             }
-            $language = \Idno\Core\Idno::site()->language();
-            foreach ($language->knownLocales() as $locale) {
-                if ($found = $language->inLocale($locale, static fn () => $search(true))) {
-                    return $found;
-                }
-            }
+            $found = self::namesInEveryLanguage($registered, $normalise)[$wanted] ?? null;
 
-            return null;
+            return $found !== null && in_array($found, $registered, true) ? $found : null;
         }
 
         /**
-         * The names this content type answers to: its English source (and aliases), or the same in the reader's language.
+         * Every registered content type's names (and aliases) in each language a catalogue ships, normalised, to the type (the first
+         * in registration order, then in locale order, keeps a name two types share). Built once for the process.
+         *
+         * @param  array<int, mixed> $registered
+         * @return array<string, ContentType>
+         */
+        private static function namesInEveryLanguage($registered, callable $normalise)
+        {
+            if (self::$namesInEveryLanguage === null) {
+                $language = \Idno\Core\Idno::site()->language();
+                $map      = array();
+                foreach ($language->knownLocales() as $locale) {
+                    $language->inLocale($locale, static function () use ($registered, $normalise, &$map) {
+                        foreach ($registered as $contentType) {
+                            if ($contentType instanceof ContentType) {
+                                foreach ($contentType->addressNames(true) as $name) {
+                                    $map[$normalise($name)] ??= $contentType;
+                                }
+                            }
+                        }
+                    });
+                }
+                unset($map['']);
+                self::$namesInEveryLanguage = $map;
+                \Idno\Translation\CatalogueLoader::keepOnly((string) $language->getLanguage());
+            }
+
+            return self::$namesInEveryLanguage;
+        }
+
+        /**
+         * The names this content type answers to: its English source and aliases, or the same in the reader's language.
          *
          * @return array<int, string>
          */
-        private function addressNames($translated, $asSlug)
+        private function addressNames($translated)
         {
             if (!$translated) {
-                $names = array($this->categoryTitleSource());
-                if (!$asSlug) {
-                    foreach ((array) $this->categoryTitleAliases as $alias) {
-                        $names[] = $alias;
-                    }
-                }
-
-                return $names;
+                return array_merge(array($this->categoryTitleSource()), array_values((array) $this->categoryTitleAliases));
             }
             $names = array($this->getCategoryTitle());
-            if (!$asSlug) {
-                foreach ((array) $this->categoryTitleAliases as $alias) {
-                    $names[] = \Idno\Core\Idno::site()->language()->get($alias);
-                }
+            foreach ((array) $this->categoryTitleAliases as $alias) {
+                $names[] = \Idno\Core\Idno::site()->language()->get($alias);
             }
 
             return $names;
@@ -329,45 +340,9 @@ namespace Idno\Common {
             if (!is_string($title)) {
                 return array();
             }
-            $type = self::findByName($title, false);
+            $type = self::findByName($title);
 
             return $type ? $type->getEntityClasses() : array();
-        }
-
-        /**
-         * Given multiple content types, creates a friendly string describing all of them
-         *
-         * @param  $slugs
-         * @return string
-         */
-        static function categoryTitleSlugsToFriendlyName($slugs)
-        {
-            if (!is_array($slugs)) {
-                $slugs = explode(', ', $slugs);
-            }
-            $friendly = array();
-            foreach ($slugs as $content) {
-                $friendly[] = self::categoryTitleSlugToFriendlyName($content);
-            }
-
-            return implode(', ', $friendly);
-        }
-
-        /**
-         * Given a content type category slug, retrieves its friendly name
-         *
-         * @param  $slug
-         * @return bool|string
-         */
-        static function categoryTitleSlugToFriendlyName($slug)
-        {
-            $friendly_name = str_replace(' ', '', trim(strtolower($slug)));
-            if ($friendly_name == 'all') {
-                return 'All content';
-            }
-            $type = self::findByName($friendly_name, true);
-
-            return $type ? \Idno\Core\Idno::site()->language()->get($type->getCategoryTitle()) : false;
         }
 
         /**
@@ -378,18 +353,9 @@ namespace Idno\Common {
          */
         static function categoryTitleToClass($friendly_name)
         {
-            $friendly_name = str_replace(' ', '', trim(strtolower($friendly_name)));
-            if ($registered = self::getRegistered()) {
-                foreach ($registered as $contentType) {
-                    /* @var ContentType $contentType */
-                    $categoryTitle = $contentType->getCategoryTitle();
-                    if ($friendly_name == str_replace(' ', '', trim(strtolower($categoryTitle)))) {
-                        return $contentType->getEntityClass();
-                    }
-                }
-            }
+            $type = is_string($friendly_name) ? self::findByName($friendly_name) : null;
 
-            return false;
+            return $type ? $type->getEntityClass() : false;
         }
 
         /**
@@ -404,6 +370,7 @@ namespace Idno\Common {
                 if (is_subclass_of($class, 'Idno\\Common\\ContentType')) {
                     $contentType        = new $class();
                     self::$registered[] = $contentType;
+                    self::$namesInEveryLanguage = null;
 
                     return true;
                 }

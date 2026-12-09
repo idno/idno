@@ -589,8 +589,8 @@ needs a locale sets it itself.
   and ONE warning that names the file as `<locale>/LC_MESSAGES/<file>` (never the server's path). The locale and the domain
   (`[A-Za-z0-9_-]{1,64}`) are validated (patterns end in `\z`, which `$` does not: `$` matches before a trailing newline)
   BEFORE a path is built from them. A catalogue is read the first time it is looked
-  up and kept for the process, both maps together (a static array keyed by the file, its size and its modification time;
-  `CatalogueLoader::forget()` for tests); `has()` only looks for the file. Parsing a catalogue of 764 filled entries (the core template) takes under a millisecond, so there is no disk cache; do not add one without a
+  up and kept while its locale is one of the two most recently read (a static array keyed by the file, its size and its modification time, and the locale it was asked for:
+  the locale served and one other, so a mail in another locale and back reads nothing twice; both maps together; `CatalogueLoader::keepOnly()` drops all but one locale, `forget()` everything, for tests and the memory guard, which calls it after each test class); `has()` only looks for the file. Parsing a catalogue of 764 filled entries (the core template) takes under a millisecond, so there is no disk cache; do not add one without a
   measurement.
 - Plurals. `Idno\Translation\PluralRules` (pure) is a FIXED table, never the `Plural-Forms` expression of a file (that would be code read from a file): `index($locale, $count)` is the form for a count, using the absolute value (`-1` reads like `1`);
   `count($locale)` the number of forms (`nplurals`); `header($locale)` the `Plural-Forms` header; `servesOnlyOne($locale, $index)` is true for the one form of a language that has one (the checks ask something else: whether a form serves the count one and no other, which is what lets it leave the count out). The rules: one form for `ja`, `ko`, `zh`, `ms`;

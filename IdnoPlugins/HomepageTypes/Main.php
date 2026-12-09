@@ -44,7 +44,8 @@ namespace IdnoPlugins\HomepageTypes {
 
         /**
          * The content type classes a stored choice names, in the order it names them. A name that is no content type's slug, and a stored value
-         * that is not a list, are left out; nothing left means no choice.
+         * that is not a list, are left out; nothing left means no choice. A slug saved from a page in another language (before addresses were English) still names its
+         * type, and is stored as the English slug the next time the form is saved.
          *
          * @param  mixed $stored
          * @return array<int, string>

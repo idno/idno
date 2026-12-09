@@ -372,7 +372,7 @@ What it guarantees:
 - `config` (`ConfigCopier`): one transaction recomputes `idno_settings` and the config rejects: the
   newest row (the 1.x `created` column, then the greatest uuid) whose contents are a document
   `SettingsRecordStore::rowsOf()` can hold becomes the settings (written directly, no defaults, but for one addition: `Idno\Upgrade\HomepageTypesPlugin::added()` appends `HomepageTypes`
-  to the stored `plugins` when `default_feed_content` is a non-empty list, and the read-back and the verify pass's recompute hold the document with it); the
+  to the stored `plugins` when `default_feed_content` is a non-empty list, and the read-back and the verify pass's recompute hold the document with it; the choice's entries are copied as they are: a slug saved from a page in another language is read through the content types' names in every language when the home page is drawn (`ContentType::categoryTitleToClasses()`), because the content types are not known while the upgrade runs, and the form's next save stores the English slug); the
   other valid rows are rejects `superseded configuration`, an invalid one gets its reason
   (`cannot be the settings: ...`). With none usable the settings stay empty. The settings are each
   key's value re-encoded by `json_encode()`, as a save writes them; the 1.x row stays in `legacy_config`.

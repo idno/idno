@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use Idno\Translation\CatalogueLoader;
 use PHPUnit\Framework\TestListener;
 use PHPUnit\Framework\TestListenerDefaultImplementation;
 use PHPUnit\Framework\TestSuite;
@@ -24,6 +25,8 @@ final class MemoryGuardListener implements TestListener
 
     public function endTestSuite(TestSuite $suite): void
     {
+        // parsed catalogues do not pile up over the run: a class that needs one reads it again
+        CatalogueLoader::forget();
         MemoryGuard::suiteEnded($suite->getName());
     }
 }

@@ -118,10 +118,12 @@ legacy application). `page` is the `Idno\Http\Page\PageContext` of the request a
   public is not.
 - Category addresses are English. A content type's slug (`ContentType::getCategoryTitleSlug()`: the `/content/<slug>/` address, the `idno-<slug>` class of its entries, the WebSub topic
   addresses, `getRegisteredCategorySlugs()` and HomepageTypes' form values) is built from its untranslated `$category_title` (else `$title`); only `getCategoryTitle()`, what is shown,
-  is translated. Matching (`categoryTitleSlugToClass()`, `categoryTitleToClasses()`, `categoryTitleSlugToFriendlyName()`) tries the English source and its aliases, then the reader's
-  translated names, and only on a miss the translated name in each locale a catalogue ships (`Language::knownLocales()` with `inLocale()`), so a stored or shared translated address
-  (a home page choice an administrator saved from a French page) still finds its type for every reader. The next save of the home page settings stores the English slug.
-  Pinned by `Tests/Characterisation/CategoryAddressTest`.
+  is translated. Matching (`categoryTitleToClasses()`, which `categoryTitleToClass()` also uses) tries the English source and its aliases, then (for a reader whose language is not English) the reader's
+  translated names, and only on a miss the translated name in each locale a catalogue ships (`Language::knownLocales()` with `inLocale()`), so an address someone followed or shared from a
+  page in another language still finds its type. That last step reads every language's catalogues once for the process, into one map of every type's names (and aliases) in each language (nothing is kept
+  by the value asked for: a request value is looked up as a non-empty string or finds nothing), and lets the catalogues go; a later miss is answered from the map. A home page choice saved from a page in
+  another language is read through the same matching, so it applies to every reader and nothing is written when the page is drawn; the next save of the form stores the English slugs. There is no per-member copy of the choice.
+  Pinned by `Tests/Characterisation/HomepageTypesPluginTest`.
 - ROOT ONLY, decided by the caller. The one place that serves the site's root as the home page, `HomepageController::home()`, passes `root: true`; `content()`
   (`/content/<types>`), `feed()`, `search()` and `tag()` never ask, which is how the stream stays reachable. A subclass of the deprecated `Idno\Pages\Homepage` shell that a
   plugin registered for the root (`hijackRoute('/')`) is NOT replaced (the shell's handlers never offer the root): a plugin that took the root with its own page keeps it

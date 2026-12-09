@@ -24,8 +24,10 @@ use Symfony\Component\Translation\Loader\MoFileLoader;
  * obsolete and has no context (Idno has no context lookup), and its translation is not empty (a plural entry: every form).
  * A `.mo` gives singular entries only: a plural row of a compiled catalogue is left out.
  *
- * A catalogue is read the first time it is asked for and kept for the life of the process (keyed by the
- * file, its size and its modification time). A file is trusted input from a plugin's own directory, but a
+ * A catalogue is read the first time it is asked for and kept (keyed by the file, its size and its modification
+ * time) while its locale is one of the two most recently used: the locale being served and one other, so a mail
+ * in another locale and back does not read the file again, and a process that reads many locales in turn holds
+ * the parsed catalogues of two. A file is trusted input from a plugin's own directory, but a
  * file that cannot be read never throws: it is an empty catalogue and one warning that names the file.
  * The locale and the domain are validated before they build a path.
  */
@@ -33,6 +35,12 @@ final class CatalogueLoader
 {
     /** @var array<string, array{array<string, string>, array<string, list<string>>}> the singular and the plural entries of each file */
     private static array $loaded = [];
+
+    /** @var array<string, string> the locale each loaded file was asked for */
+    private static array $owner = [];
+
+    /** @var list<string> the locales read most recently first, at most two */
+    private static array $recent = [];
 
     /** @var array<string, list<string>> the locale directories `<language>_*` of a catalogue, sorted */
     private static array $regions = [];
@@ -50,7 +58,44 @@ final class CatalogueLoader
     public static function forget(): void
     {
         self::$loaded = [];
+        self::$owner = [];
+        self::$recent = [];
         self::$regions = [];
+    }
+
+    /**
+     * Drop every parsed catalogue but those of one locale (what a lookup that read other locales leaves behind).
+     */
+    public static function keepOnly(string $locale): void
+    {
+        foreach (self::$owner as $key => $owner) {
+            if ($owner !== $locale) {
+                unset(self::$loaded[$key], self::$owner[$key]);
+            }
+        }
+        self::$recent = in_array($locale, self::$recent, true) ? [$locale] : [];
+    }
+
+    /**
+     * How many catalogue files are held parsed.
+     */
+    public static function retained(): int
+    {
+        return count(self::$loaded);
+    }
+
+    private static function touch(string $locale): void
+    {
+        $recent = array_values(array_diff(self::$recent, [$locale]));
+        array_unshift($recent, $locale);
+        foreach (array_slice($recent, 2) as $old) {
+            foreach (self::$owner as $key => $owner) {
+                if ($owner === $old) {
+                    unset(self::$loaded[$key], self::$owner[$key]);
+                }
+            }
+        }
+        self::$recent = array_slice($recent, 0, 2);
     }
 
     /**
@@ -132,9 +177,11 @@ final class CatalogueLoader
         }
         $stat = @stat($file);
         $key = $file . '|' . ($stat['size'] ?? 0) . '|' . ($stat['mtime'] ?? 0);
+        self::touch($locale);
         if (isset(self::$loaded[$key])) {
             return self::$loaded[$key];
         }
+        self::$owner[$key] = $locale;
 
         return self::$loaded[$key] = $this->read($file, $domain);
     }

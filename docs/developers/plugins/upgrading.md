@@ -208,7 +208,7 @@ Idno can now choose the right plural form for a count: `Idno::site()->language()
 
 ### A content type's address no longer follows the translation
 
-The address of your content type (`/content/<slug>/`), the `idno-<slug>` class on its entries and its feed addresses are built from the English `$category_title` (or `$title` when there is none), in every language. Before, they were built from the translated title, so a reader in another language saw another address. The translated title is still what is shown. Nothing needs changing unless a style or a script of yours relied on a translated class name; an old translated address still finds your content type.
+The address of your content type (`/content/<slug>/`), the `idno-<slug>` class on its entries and its feed addresses are built from the English `$category_title` (or `$title` when there is none), in every language. Before, they were built from the translated title, so a reader in another language saw another address. The translated title is still what is shown. Nothing needs changing unless a style or a script of yours relied on a translated class name; an old translated address still finds your content type. `ContentType::categoryTitleSlugToClass()`, `categoryTitleSlugToFriendlyName()` and `categoryTitleSlugsToFriendlyName()` are gone (nothing used them); `categoryTitleToClasses()` and `categoryTitleToClass()` find a type by its English name, its aliases or its name in any language.
 
 ## What changed in the plugins that ship with Idno
 

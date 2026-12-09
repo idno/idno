@@ -77,6 +77,27 @@ final class CatalogueLoaderTest extends TestCase
         return [new CatalogueLoader($logger), $log];
     }
 
+    /** Catches: a process that reads many languages in turn (mails, address lookups) keeping every parsed catalogue in memory for its life, while an evicted catalogue still reads back right. */
+    public function testReadingManyLocalesInTurnKeepsABoundedNumberOfParsedCatalogues(): void
+    {
+        $directory = $this->copyOf('regional');
+        foreach (['de_DE' => 'Hallo', 'nl_NL' => 'Hallo!', 'es_ES' => 'Hola', 'ja_JP' => 'Kon'] as $locale => $text) {
+            mkdir($directory . '/' . $locale . '/LC_MESSAGES', 0777, true);
+            file_put_contents($directory . '/' . $locale . '/LC_MESSAGES/test.po', "msgid \"\"\nmsgstr \"\"\n\"Language: {$locale}\\n\"\n\nmsgid \"Hi\"\nmsgstr \"{$text}\"\n");
+        }
+        $loader = new CatalogueLoader();
+        foreach (['de_DE', 'nl_NL', 'es_ES', 'ja_JP'] as $locale) {
+            $loader->load($directory, 'test', $locale);
+            $this->assertLessThanOrEqual(2, CatalogueLoader::retained());
+        }
+        $this->assertSame(2, CatalogueLoader::retained());
+        $this->assertSame(['Hi' => 'Hallo'], $loader->load($directory, 'test', 'de_DE'), 'an evicted catalogue is read again');
+
+        $loader->load($directory, 'test', 'ja_JP');
+        CatalogueLoader::keepOnly('ja_JP');
+        $this->assertSame(1, CatalogueLoader::retained());
+    }
+
     /** Catches: the language list showing a reviewed language as machine translated (or the reverse), because the mark was read from the wrong place or a language fell back to another's. */
     public function testTheReviewStateIsTheHeadersAndAnEntryCannotFakeIt(): void
     {
