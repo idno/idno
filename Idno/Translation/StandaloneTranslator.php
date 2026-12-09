@@ -37,9 +37,10 @@ final class StandaloneTranslator implements TemplateTranslation
      */
     public static function forRequest(Request $request, string $projectDir, ?string $bootLanguage): self
     {
-        $locale = LocaleChoice::forRequest(null, $bootLanguage, $request->headers->get('Accept-Language'));
+        $languages = rtrim($projectDir, '/') . '/languages';
+        $locale = LocaleChoice::forRequest(null, $bootLanguage, $request->headers->get('Accept-Language'), LocaleChoice::servedBy($languages));
 
-        return new self($locale, rtrim($projectDir, '/') . '/languages');
+        return new self($locale, $languages);
     }
 
     /**

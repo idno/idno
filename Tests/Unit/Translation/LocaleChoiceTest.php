@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Translation;
 
 use Idno\Translation\LocaleChoice;
+use Idno\Translation\StandaloneTranslator;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 
 final class LocaleChoiceTest extends TestCase
 {
@@ -44,5 +46,40 @@ final class LocaleChoiceTest extends TestCase
         $this->assertSame('de', LocaleChoice::forConsole(['LANGUAGE' => 'de:fr', 'LANG' => 'fr_FR.UTF-8']));
         $this->assertSame('en_US', LocaleChoice::forConsole([]));
         $this->assertSame('en_US', LocaleChoice::forConsole(['LANG' => 'C']));
+    }
+
+    /**
+     * Catches: a reader whose first language is not shipped but whose second is (`id,ms;q=0.8` with Malay shipped) being shown English, on the site and in the
+     * installer; `en` listed before a shipped language still meaning English; and a Traditional Chinese reader being shown Simplified through a bare `zh`.
+     */
+    public function testAReaderWhoseSecondLanguageShipsGetsItInsteadOfEnglish(): void
+    {
+        $project = sys_get_temp_dir() . '/idno-choice-' . bin2hex(random_bytes(6));
+        foreach (['ms_MY', 'zh_CN'] as $locale) {
+            mkdir($project . '/languages/' . $locale . '/LC_MESSAGES', 0777, true);
+            file_put_contents($project . '/languages/' . $locale . '/LC_MESSAGES/idno.po', "msgid \"Hello!\"\nmsgstr \"x\"\n");
+        }
+        try {
+            $serves = LocaleChoice::servedBy($project . '/languages');
+            $this->assertSame('ms', LocaleChoice::forRequest(null, null, 'id,ms;q=0.8', $serves));
+            $this->assertSame('ms', LocaleChoice::forRequest(null, null, 'ca,id;q=0.9,ms;q=0.8', $serves), 'any later entry, not only the second');
+            $this->assertSame('ms', LocaleChoice::forRequest(null, null, 'id;q=0.5,ms;q=0.9', $serves), 'in the order of weight');
+            $this->assertSame('en', LocaleChoice::forRequest(null, null, 'en,ms;q=0.8', $serves), 'English listed first is English');
+            $this->assertSame('en', LocaleChoice::forRequest(null, null, 'zh-TW,zh;q=0.9,en;q=0.5', $serves), 'Simplified is never the stand-in for a Traditional reader');
+            $this->assertSame('zh_CN', LocaleChoice::forRequest(null, null, 'zh-TW,zh-CN;q=0.9', $serves), 'unless the reader names it');
+            $this->assertSame('pt_BR', LocaleChoice::forRequest(null, null, 'pt-BR,fr;q=0.5', $serves), 'a language nothing here serves at all is left as asked, for a catalogue a plugin adds');
+            $this->assertSame('ms', LocaleChoice::forRequest(null, null, 'ms', null), 'with no way to tell what is served the first language is taken as before');
+
+            $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => 'id,ms;q=0.8']);
+            $this->assertSame('ms', StandaloneTranslator::forRequest($request, $project, null)->locale(), 'the installer');
+        } finally {
+            foreach (['ms_MY', 'zh_CN'] as $locale) {
+                @unlink($project . '/languages/' . $locale . '/LC_MESSAGES/idno.po');
+                @rmdir($project . '/languages/' . $locale . '/LC_MESSAGES');
+                @rmdir($project . '/languages/' . $locale);
+            }
+            @rmdir($project . '/languages');
+            @rmdir($project);
+        }
     }
 }

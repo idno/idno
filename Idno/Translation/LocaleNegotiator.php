@@ -29,8 +29,19 @@ final class LocaleNegotiator
      */
     public static function fromAcceptLanguage(?string $header, string $default = 'en_US'): string
     {
+        return self::acceptedLocales($header)[0] ?? $default;
+    }
+
+    /**
+     * Every locale a browser asks for, in the order it prefers them (by weight, entries of the same weight in the order written), under the rules of
+     * `fromAcceptLanguage()`. Empty for a header that is over 1000 bytes or has no usable entry.
+     *
+     * @return list<string>
+     */
+    public static function acceptedLocales(?string $header): array
+    {
         if ($header === null || strlen($header) > 1000) {
-            return $default;
+            return [];
         }
         $candidates = [];
         foreach (explode(',', $header, self::MAX_ENTRIES + 1) as $position => $entry) {
@@ -55,7 +66,7 @@ final class LocaleNegotiator
         }
         usort($candidates, static fn (array $a, array $b): int => [$b[0], $a[1]] <=> [$a[0], $b[1]]);
 
-        return $candidates[0][2] ?? $default;
+        return array_map(static fn (array $candidate): string => $candidate[2], $candidates);
     }
 
     /**

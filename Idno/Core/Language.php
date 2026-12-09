@@ -4,6 +4,7 @@ namespace Idno\Core {
 
     use Idno\Common\Component;
     use Idno\Storage\QuoteNormaliser;
+    use Idno\Translation\LocaleChoice;
     use Idno\Translation\LocaleNegotiator;
     use Idno\Translation\PluralRules;
 
@@ -39,21 +40,22 @@ namespace Idno\Core {
          */
         public function __construct($language = null)
         {
-            // An explicit locale wins; then the logged-in user's own (a `language` attribute, which nothing
-            // in Idno sets today); then the browser's, or on the console the environment's.
+            // An explicit locale wins. Otherwise a request is in the signed-in member's own language (a `language` attribute, which nothing in
+            // Idno sets today), then the browser's first language a catalogue serves, then English;
+            // the console's is the environment's (LocaleChoice).
             if (empty($language)) {
-                $session = \Idno\Core\Idno::site()->session();
-                if (!empty($session)) {
-                    if ($user = $session->currentUser()) {
-                        if (!empty($user->language) && is_string($user->language)) {
-                            $language = $user->language;
-                        }
+                if (defined('IDNO_CONSOLE')) {
+                    $language = LocaleChoice::forConsole(['LANGUAGE' => getenv('LANGUAGE'), 'LANG' => getenv('LANG')]);
+                } else {
+                    $member   = null;
+                    $session  = \Idno\Core\Idno::site()->session();
+                    if (!empty($session) && ($user = $session->currentUser()) && !empty($user->language) && is_string($user->language)) {
+                        $member = $user->language;
                     }
+                    $site     = null;
+                    $header   = !empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : null;
+                    $language = LocaleChoice::forRequest($member, $site, $header, LocaleChoice::servedBy(rtrim((string) \Idno\Core\Idno::site()->config()->getPath(), '/') . '/languages'));
                 }
-            }
-
-            if (empty($language)) {
-                $language = self::detectBrowserLanguage();
             }
 
             // The value can come from a request header: only a locale identifier is used, because it builds a path.

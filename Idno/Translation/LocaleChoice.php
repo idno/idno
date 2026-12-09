@@ -14,7 +14,12 @@ final class LocaleChoice
 {
     private const DEFAULT = 'en_US';
 
-    public static function forRequest(?string $member, ?string $site, ?string $acceptLanguage): string
+    /**
+     * @param \Closure(string): bool|null $serves Whether a catalogue serves a locale (`servedBy()`). With it, the browser's choice is the first language in its list that a
+     *                                           catalogue serves, `en` anywhere before one meaning English; with none served, the first language asked for (a catalogue a
+     *                                           plugin adds is found later). Without it, the browser's first language.
+     */
+    public static function forRequest(?string $member, ?string $site, ?string $acceptLanguage, ?\Closure $serves = null): string
     {
         foreach ([$member, $site] as $own) {
             $locale = LocaleNegotiator::normalise((string) $own, '');
@@ -23,7 +28,35 @@ final class LocaleChoice
             }
         }
 
-        return LocaleNegotiator::fromAcceptLanguage($acceptLanguage, self::DEFAULT);
+        $asked = LocaleNegotiator::acceptedLocales($acceptLanguage);
+        if ($serves === null) {
+            return $asked[0] ?? self::DEFAULT;
+        }
+        $refusedTraditional = false;
+        foreach ($asked as $locale) {
+            if ($refusedTraditional && $locale === 'zh') {
+                // a reader who asked for Traditional Chinese is not given Simplified because a later entry says only "Chinese"
+                continue;
+            }
+            if (explode('_', $locale, 2)[0] === 'en' || $serves($locale)) {
+                return $locale;
+            }
+            $refusedTraditional = $refusedTraditional || LocaleNegotiator::isTraditionalChinese($locale);
+        }
+
+        return $asked[0] ?? self::DEFAULT;
+    }
+
+    /**
+     * Whether the core catalogue in a languages directory serves a locale (the loader's rule: the locale, its language, or a sibling region; never Simplified for Traditional Chinese).
+     *
+     * @return \Closure(string): bool
+     */
+    public static function servedBy(string $languagesDirectory): \Closure
+    {
+        $loader = new CatalogueLoader();
+
+        return static fn (string $locale): bool => $loader->has($languagesDirectory, 'idno', $locale);
     }
 
     /**
