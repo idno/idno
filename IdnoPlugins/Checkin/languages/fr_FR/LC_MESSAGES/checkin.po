@@ -46,7 +46,7 @@ msgstr "Modifier le checkin"
 
 #: ./ContentType.php:27
 msgid "Share location"
-msgstr "Partager l’emplacement"
+msgstr "Partager ma position"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
@@ -85,7 +85,7 @@ msgstr "Protégez mon emplacement pendant 24 heures"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:82
 msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "Si cette case est cochée, votre emplacement précis ne sera montré aux visiteurs non connectés qu’après 24 heures"
+msgstr "Si cette case est cochée, votre position précise ne sera montré aux visiteurs non connectés qu’après 24 heures"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:103
@@ -111,11 +111,11 @@ msgstr "Recherche du lieu..."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:11
 msgid "Finding your location..."
-msgstr "Recherche de votre emplacement..."
+msgstr "Recherche de votre position..."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:12
 msgid "Your browser didn't share your location. You can type the place instead."
-msgstr "Votre navigateur n’a pas transmis votre emplacement. Vous pouvez saisir le lieu à la place."
+msgstr "Votre navigateur n’a pas transmis votre position. Vous pouvez saisir le lieu à la place."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:13
 msgid "This site does not look places up. You can type the place instead."
@@ -143,7 +143,7 @@ msgstr "Longitude"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:57
 msgid "Find my location"
-msgstr "Trouver mon emplacement"
+msgstr "Trouver ma position"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:58
 msgid "Find this place"

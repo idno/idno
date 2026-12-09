@@ -14,19 +14,19 @@ msgstr ""
 
 #: ./ContentType.php:8
 msgid "Post"
-msgstr "Publication"
+msgstr "Article"
 
 #: ./ContentType.php:9
 msgid "Posts"
-msgstr "Publications"
+msgstr "Articles"
 
 #: ./ContentType.php:17
 msgid "Write an entry"
-msgstr "Écrire une publication"
+msgstr "Écrire un article"
 
 #: ./ContentType.php:20
 msgid "Edit entry"
-msgstr "Modifier la publication"
+msgstr "Modifier l’article"
 
 #: ./ContentType.php:25
 msgid "Long-form post"
@@ -34,7 +34,7 @@ msgstr "Article"
 
 #: ./Entry.php:166
 msgid "You can't save an empty entry."
-msgstr "Vous ne pouvez pas enregistrer une publication vide."
+msgstr "Vous ne pouvez pas enregistrer un article vide."
 
 #: ./templates/classic/entity/Entry.tpl.php:39
 #, php-format
@@ -46,12 +46,12 @@ msgstr[1] "%d min de lecture"
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
 msgid "New Post"
-msgstr "Nouvelle publication"
+msgstr "Nouvel article"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit Post"
-msgstr "Modifier la publication"
+msgstr "Modifier l’article"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:66
 #: ./templates/default/entity/Entry/edit.html.twig:19
@@ -71,7 +71,7 @@ msgstr "Sous-titre"
 #: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
 msgid "Optional sub title for this post"
-msgstr "Sous-titre facultatif pour cette publication"
+msgstr "Sous-titre facultatif pour cet article"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:118

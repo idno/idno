@@ -1,7 +1,6 @@
 # Words French writes as English does. One exact English string to a line.
 Description
 %d minute
-%d minutes
 Public
 Image
 via %s
@@ -19,7 +18,6 @@ port %d
 Admin
 Configuration
 Bookmarklet
-pdo_sqlite (or pdo_mysql)
 Administration
 Plugins
 Extensions

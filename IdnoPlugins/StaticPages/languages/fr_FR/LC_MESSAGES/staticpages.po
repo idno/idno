@@ -171,7 +171,7 @@ msgstr "Catégorie"
 #: ./templates/classic/staticpages/admin.tpl.php:89
 #: ./templates/default/staticpages/admin.html.twig:43
 msgid "Remove as homepage"
-msgstr "Retirer comme page d’accueil"
+msgstr "Ne plus utiliser comme page d’accueil"
 
 #: ./templates/classic/staticpages/admin.tpl.php:89
 #: ./templates/default/staticpages/admin.html.twig:43

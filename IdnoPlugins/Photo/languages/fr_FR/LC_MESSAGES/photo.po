@@ -30,7 +30,7 @@ msgstr "Modifier les détails de l’image"
 
 #: ./ContentType.php:24
 msgid "Image post"
-msgstr "Publication d’image"
+msgstr "Publication photo"
 
 #: ./Photo.php:15
 msgid "Untitled"

@@ -18,11 +18,11 @@ msgstr "Comptes IndiePub"
 
 #: ./Http/AccountController.php:65
 msgid "Client ID can't be blank."
-msgstr "Client ID ne peut pas être vide."
+msgstr "Le champ Client ID ne peut pas être vide."
 
 #: ./Http/AccountController.php:68
 msgid "Redirect URI can't be blank."
-msgstr "Redirect URI ne peut pas être vide."
+msgstr "Le champ Redirect URI ne peut pas être vide."
 
 #: ./Http/AccountController.php:94
 msgid "Nothing to revoke."

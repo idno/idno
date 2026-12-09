@@ -1,6 +1,6 @@
 English term,Note,sw_KE,es_ES,fr_FR,de_DE,nl_NL,ja_JP,ko_KR,ms_MY,zh_CN
 Idno,"The name of the software. Never translated, transliterated or declined.",Idno,Idno,Idno,,,,,,
-post (noun),"Anything a member publishes: a status update, an article, a photo, an event, a bookmark. Also the Text plugin's type name ""Post"".",posti,publicación (plural: publicaciones),publication (pluriel : publications),,,,,,
+post (noun),"Anything a member publishes: a status update, an article, a photo, an event, a bookmark. Also the Text plugin's type name ""Post"".",posti,publicación (plural: publicaciones),publication (pluriel : publications) ; le type du plugin Text s’appelle « Article / Articles »,,,,,,
 post (verb),To put something on the site.,kuposti,publicar,publier,,,,,,
 publish,The button that makes a post visible to its readers (as opposed to saving it as a draft).,chapisha,publicar,publier,,,,,,
 draft,A post that is saved but not published; only its author sees it.,rasimu,borrador,brouillon,,,,,,
@@ -16,7 +16,7 @@ share,Posting about something you found (the share page and the bookmarklet).,sh
 reply,"A post that answers another post, on this site or another.",jibu (majibu),respuesta (responder),réponse (répondre),,,,,,
 comment,A reply shown under a post; the button that sends one.,maoni (toa maoni),comentario (comentar),commentaire (commenter),,,,,,
 mention,Another site linking to a post (shown under it).,kutajwa,mención (menciones),mention (mentions),,,,,,
-location / check-in,"The Checkin plugin: a post that says where you are. Its type is called ""Location"".",mahali,ubicación,emplacement (type du plugin) / lieu (un endroit) / check-in,,,,,,
+location / check-in,"The Checkin plugin: a post that says where you are. Its type is called ""Location"".",mahali,ubicación,position (la position de la personne) / lieu (un endroit) / check-in (la publication),,,,,,
 event,The Event plugin's post: something that happens at a time and place.,tukio (matukio),evento,évènement,,,,,,
 RSVP,A reply to an event saying whether you will go. Kept as is.,RSVP,confirmación de asistencia,RSVP,,,,,,
 member,A person with an account on the site.,mwanachama (wanachama),miembro (miembros),membre (membres),,,,,,
