@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webhooks\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -31,82 +31,80 @@ msgid "Webhooks let you syndicate content to external applications very simply. 
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:12
-msgid "To learn more about Webhooks and what they can be used for, read the"
-msgstr ""
-
-#: ./templates/classic/webhooks/admin/home.tpl.php:12
-msgid "PBWiki Webhooks page"
+#, php-format
+msgid "To learn more about Webhooks and what they can be used for, read the <a href=\"%s\">PBWiki Webhooks page</a>."
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:14
-msgid "When content is syndicated via Webhooks, the external URL is sent the following data"
+#: ./templates/default/webhooks/admin/home.html.twig:8
+msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:17
-#: ./templates/default/webhooks/admin/home.html.twig:10
-msgid "the text of the update"
+#: ./templates/classic/webhooks/admin/home.tpl.php:18
+#: ./templates/classic/webhooks/admin/home.tpl.php:19
+#: ./templates/classic/webhooks/admin/home.tpl.php:20
+#: ./templates/classic/webhooks/admin/home.tpl.php:21
+#: ./templates/default/webhooks/admin/home.html.twig:12
+#, php-format
+msgid "%1$s: %2$s"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:18
 #: ./templates/default/webhooks/admin/home.html.twig:10
-msgid "the username of the account-holder"
+msgid "the text of the update"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:19
 #: ./templates/default/webhooks/admin/home.html.twig:10
-msgid "the URL of the user's icon"
+msgid "the username of the account-holder"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:20
 #: ./templates/default/webhooks/admin/home.html.twig:10
+msgid "the URL of the user's icon"
+msgstr ""
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:21
+#: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the type of content being sent"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:29
+#: ./templates/classic/webhooks/admin/home.tpl.php:30
 msgid "Create a new Webhook"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:42
-#: ./templates/classic/webhooks/admin/home.tpl.php:60
-#: ./templates/classic/webhooks/admin/home.tpl.php:83
+#: ./templates/classic/webhooks/admin/home.tpl.php:43
+#: ./templates/classic/webhooks/admin/home.tpl.php:61
+#: ./templates/classic/webhooks/admin/home.tpl.php:84
 #: ./templates/default/webhooks/admin/home.html.twig:34
 msgid "Name of this webhook"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:45
-#: ./templates/classic/webhooks/admin/home.tpl.php:63
-#: ./templates/classic/webhooks/admin/home.tpl.php:86
+#: ./templates/classic/webhooks/admin/home.tpl.php:46
+#: ./templates/classic/webhooks/admin/home.tpl.php:64
+#: ./templates/classic/webhooks/admin/home.tpl.php:87
 #: ./templates/default/webhooks/admin/home.html.twig:39
 msgid "Webhook URL"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:48
-#: ./templates/classic/webhooks/admin/home.tpl.php:66
-#: ./templates/classic/webhooks/admin/home.tpl.php:89
+#: ./templates/classic/webhooks/admin/home.tpl.php:49
+#: ./templates/classic/webhooks/admin/home.tpl.php:67
+#: ./templates/classic/webhooks/admin/home.tpl.php:90
 msgid "Remove this Webhook"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:72
+#: ./templates/classic/webhooks/admin/home.tpl.php:73
 #: ./templates/default/webhooks/admin/home.html.twig:52
 msgid "Add another Webhook"
 msgstr ""
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:76
+#: ./templates/classic/webhooks/admin/home.tpl.php:77
 #: ./templates/default/webhooks/admin/home.html.twig:58
 msgid "Save Webhooks"
 msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:7
 msgid "About Webhooks"
-msgstr ""
-
-#: ./templates/default/webhooks/admin/home.html.twig:8
-msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
-msgstr ""
-
-#: ./templates/default/webhooks/admin/home.html.twig:12
-#, php-format
-msgid "%1$s: %2$s"
 msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:27

@@ -32,14 +32,15 @@
             </p>
             <div id="wordpress-explanation" class="well" style="display:none">
                 <p>
-                    <?php echo \Idno\Core\Idno::site()->language()->_('To get your WordPress XML file'); ?>:
+                    <?php echo \Idno\Core\Idno::site()->language()->_('To get your WordPress XML file:'); ?>
+
                 </p>
                 <ol>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Log into your WordPress site'); ?></li>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click on Tools'); ?></li>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click on Export'); ?></li>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Click to export posts'); ?></li>
-                    <li><?php echo \Idno\Core\Idno::site()->language()->_('Click'); ?> <em><?php echo \Idno\Core\Idno::site()->language()->_('Download Export File'); ?></em></li>
+                    <li><?php echo \Idno\Core\Idno::site()->language()->_('Click %s', ['<em>' . \Idno\Core\Idno::site()->language()->_('Download Export File') . '</em>']); ?></li>
                 </ol>
             </div>
             <p>
@@ -72,7 +73,8 @@
             </p>
             <div id="blogger-explanation" class="well" style="display:none">
                 <p>
-                    <?php echo \Idno\Core\Idno::site()->language()->_('To get your Blogger XML file'); ?>:
+                    <?php echo \Idno\Core\Idno::site()->language()->_('To get your Blogger XML file:'); ?>
+
                 </p>
                 <ol>
                     <li><?php echo \Idno\Core\Idno::site()->language()->_('Log into Blogger, and click on your blog title'); ?></li>

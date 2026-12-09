@@ -216,6 +216,23 @@ namespace Tests\Core {
             $this->assertSame('en_US', $other->servedLocale());
         }
 
+        /** Catches: the classic look's dates (printed by PHP's `date()`) staying in English, month names and order, on a site in another language. */
+        public function testALocalDateFollowsTheLanguageOfThePage()
+        {
+            if (!extension_loaded('intl')) {
+                $this->markTestSkipped('Local dates need the intl extension.');
+            }
+            $when = new \DateTimeImmutable('2026-01-05 14:07:00', new \DateTimeZone('UTC'));
+
+            $english = new \Idno\Core\Language('en_US');
+            $this->assertSame('05 January 2026', $english->localDate($when, 'd F Y'));
+            $this->assertSame('Jan 5, 2026', $english->localDate($when->getTimestamp(), 'M j, Y'), 'a timestamp is read in the server\'s time zone, as date() reads it');
+
+            $french = new \Idno\Core\Language('fr_FR');
+            $french->register(new \Idno\Core\GetTextTranslation('idno', __DIR__ . '/fixtures/languages'));
+            $this->assertSame('5 janvier 2026', $french->localDate($when, 'd F Y'));
+        }
+
         /** Catches: a language offered to a site owner that no catalogue has, or one a plugin ships left out (the union of every registered translation's locales). */
         public function testKnownLocalesAreTheUnionOfEveryRegisteredTranslation()
         {

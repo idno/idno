@@ -44,7 +44,7 @@
 
         ?>
             <h2>
-            <?php echo \Idno\Core\Idno::site()->language()->_('You are seeing this page because you are a site administrator. Other users will be forwarded to'); ?> <a href="<?php echo $vars['object']->forward_url ?>"><?php echo $vars['object']->forward_url ?></a>.
+            <?php echo \Idno\Core\Idno::site()->language()->_('You are seeing this page because you are a site administrator. Other users will be forwarded to %s.', ['<a href="' . $vars['object']->forward_url . '">' . $vars['object']->forward_url . '</a>']); ?>
             </h2>
             <?php
 

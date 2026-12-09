@@ -48,27 +48,20 @@ if ($object) {
                                     ?>
 
                                             <p>
-                                                <i class="fa fa-reply"></i> Replied to
-                                        <?php
-
-                                            $replies = 0;
+                                                <i class="fa fa-reply"></i> <?php
+                                        $targets = [];
                                         foreach ($inreplyto as $inreplytolink) {
-                                            if ($replies > 0) {
-                                                if (sizeof($inreplyto) > 2 && $replies < sizeof($inreplyto) - 1) {
-                                                    echo ', ';
-                                                } else {
-                                                    echo ' and ';
-                                                }
-                                            }
-                                            ?>
-                                                    <a href="<?php echo htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($inreplytolink), ENT_QUOTES) ?>" rel="in-reply-to"
-                                                       class="u-in-reply-to">a post on
-                                                        <strong><?php echo parse_url($inreplytolink, PHP_URL_HOST); ?></strong>
-                                                        </a><?php
-                                                        $replies++;
+                                            $targets[] = '<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($inreplytolink), ENT_QUOTES) . '" rel="in-reply-to" class="u-in-reply-to">'
+                                                . \Idno\Core\Idno::site()->language()->_('a post on %s', ['<strong>' . htmlspecialchars((string) parse_url($inreplytolink, PHP_URL_HOST)) . '</strong>']) . '</a>';
                                         }
+                                        // The links are joined by the reader's language: "a, b and c"
+                                        $listed = (string) array_shift($targets);
+                                        foreach ($targets as $position => $target) {
+                                            $listed = $position === count($targets) - 1 ? \Idno\Core\Idno::site()->language()->_('%1$s and %2$s', [$listed, $target]) : \Idno\Core\Idno::site()->language()->_('%1$s, %2$s', [$listed, $target]);
+                                        }
+                                        echo \Idno\Core\Idno::site()->language()->_('Replied to %s', [$listed]);
 
-                                        ?>:
+                                        ?>
                                             </p>
 
                                         <?php

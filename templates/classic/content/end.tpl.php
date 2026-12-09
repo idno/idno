@@ -23,9 +23,13 @@ if (!empty($owner)) {
 
         <div class="permalink">
             <p>
-                <a href="<?php echo $owner->getDisplayURL() ?>"><?php echo htmlentities(strip_tags($owner->getTitle()), ENT_QUOTES, 'UTF-8') ?></a> <?php echo \Idno\Core\Idno::site()->language()->_('published this'); ?>
-                <a class="u-url url" href="<?php echo $vars['object']->getDisplayURL() ?>" rel="permalink"><time class="dt-published"
-                          datetime="<?php echo date(DATE_ATOM, $vars['object']->created) ?>"><?php echo date('d F Y', $vars['object']->created) ?></time></a>
+                <?php
+                // translators: %1$s is a link with the name of the person who published the post, %2$s a link showing the date: "Ben published this on 5 January 2026"
+                echo \Idno\Core\Idno::site()->language()->_('%1$s published this on %2$s', [
+                    '<a href="' . $owner->getDisplayURL() . '">' . htmlentities(strip_tags($owner->getTitle()), ENT_QUOTES, 'UTF-8') . '</a>',
+                    '<a class="u-url url" href="' . $vars['object']->getDisplayURL() . '" rel="permalink"><time class="dt-published" datetime="' . date(DATE_ATOM, $vars['object']->created) . '">' . htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($vars['object']->created, 'd F Y')) . '</time></a>',
+                ]);
+                ?>
             <?php
 
             if ($vars['object']->access != 'PUBLIC') {

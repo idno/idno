@@ -44,10 +44,9 @@
         <p>
             <?php echo \Idno\Core\Idno::site()->language()->_("Sometimes web browsers have their bookmarked links bar hidden by default. Here's how to reveal it:"); ?></p>
             <p>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Chrome'); ?>:</strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>Always Show Bookmarks Bar</em> from the <em>View</em> menu.'); ?><br>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Firefox'); ?>:</strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>View</em>, then <em>Toolbars</em>, and make sure'); ?>
-            <em><?php echo \Idno\Core\Idno::site()->language()->_('Bookmarks Toolbar'); ?></em> <?php echo \Idno\Core\Idno::site()->language()->_('is checked.'); ?><br>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Internet Explorer'); ?>:</strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>Tools</em>, then make sure <em>Favorites Bar</em> is checked.'); ?>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Chrome:'); ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>Always Show Bookmarks Bar</em> from the <em>View</em> menu.'); ?><br>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Firefox:'); ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>View</em>, then <em>Toolbars</em>, and make sure <em>Bookmarks Toolbar</em> is checked.'); ?><br>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Internet Explorer:'); ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('Select <em>Tools</em>, then make sure <em>Favorites Bar</em> is checked.'); ?>
         </p>
     </div>
 </div>
@@ -62,12 +61,12 @@
         
         <div class="form-group">
             <div class="col-md-2">
-                <label class="control-label"><?php echo \Idno\Core\Idno::site()->language()->_('Your API key'); ?>: </label>
+                <label class="control-label"><?php echo \Idno\Core\Idno::site()->language()->_('Your API key:'); ?></label>
             </div>
             <div class="col-md-8">
                 
                 <form id="apikey_form"><?php echo $t->__(['action' => '/account/settings/tools/'])->draw('forms/token')?>
-                    <input type="text" id="apikey" class=" form-control" name="apikey" value="Click to show" readonly></form>
+                    <input type="text" id="apikey" class=" form-control" name="apikey" value="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Click to show')); ?>" readonly></form>
             </div>
 
             <div class="col-md-1">

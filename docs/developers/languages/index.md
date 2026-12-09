@@ -144,6 +144,17 @@ function registerTranslations()
 ```
 
 
+### Writing sentences translators can use
+
+Other languages put words in other places: Japanese ends a sentence with its verb, German moves the verb to the end of a clause, and French wants a space before a colon. A translator can only do that if a sentence is **one string**. So:
+
+* One sentence, one string, with a placeholder for each thing that is filled in: `t('%s liked this post', [name])`, never `name` + `t('liked this post')`.
+* When a sentence holds two or more values, number them (`%1$s`, `%2$s`) so a translator can swap them: `t_html('%1$s published this on %2$s', [who, when])`. Add a `{# translators: ... #}` note (`// translators: ...` in PHP) saying what each one is.
+* A link or other markup inside a sentence is part of the sentence. In a Twig template, build the link first (`{% set who %}<a href="...">{{ name }}</a>{% endset %}`) and give it to `t_html()`, which escapes what you put in and keeps the markup you captured. In a `.tpl.php` template, escape each value yourself (`htmlspecialchars()`), put the finished markup in the placeholder and print the result of `_()`.
+* A label that is followed by a colon carries its colon in the string: `t('Location:')`, not `t('Location')` followed by a `:` in the template. French writes `Lieu :` and Japanese `場所：`. For "label: value" with a label you do not control, use `t('%1$s: %2$s', [label, value])`.
+* Never build a list or a date by hand. Do not join items with `', '` or `' and '` (give the translator `t('%1$s and %2$s')`) and do not print a date with `date()`; use `local_date` (below).
+* Plural words are counted strings (`t_plural()`), also when a count sits in a longer sentence.
+
 ### Dates
 
 A page shows its dates in the language of the page when the server has PHP's `intl` extension: the month names and the order of day, month and year follow the language, and times use that language's clock. Without `intl`, and for English, dates are written as they always were. Only the dates a person reads change; the `datetime` attributes, feeds, microformat values and everything another program reads stay the same in every language. In a template, print a date for reading with `local_date` (it takes the same arguments as `date`):
@@ -153,6 +164,8 @@ A page shows its dates in the language of the page when the server has PHP's `in
 ```
 
 The format has to be one of the ones Idno knows (`Idno\Translation\LocalDates::SKELETONS`); a format that is not listed is written as PHP writes it. Numbers are not changed.
+
+In a `.tpl.php` template, `\Idno\Core\Idno::site()->language()->localDate($timestamp, 'M j, Y')` does the same (print it through `htmlspecialchars()`).
 
 ## Using a translation
 

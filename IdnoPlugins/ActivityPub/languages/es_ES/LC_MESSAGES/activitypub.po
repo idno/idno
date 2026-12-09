@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -43,12 +43,12 @@ msgid "Status"
 msgstr "Estado"
 
 #: ./templates/classic/activitypub/admin.tpl.php:24
-msgid "Total users"
-msgstr "Total de cuentas"
+msgid "Total users:"
+msgstr "Total de cuentas:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:26
-msgid "Total ActivityPub followers"
-msgstr "Total de seguidores de ActivityPub"
+msgid "Total ActivityPub followers:"
+msgstr "Total de seguidores de ActivityPub:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:31
 #: ./templates/default/activitypub/admin.html.twig:40
@@ -97,16 +97,19 @@ msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactiv
 msgstr "ActivityPub está activado. Para desactivarlo, ve a la página de complementos y desactiva el complemento ActivityPub."
 
 #: ./templates/classic/activitypub/admin.tpl.php:59
-msgid "WebFinger"
-msgstr "WebFinger"
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger:"
+msgstr "WebFinger:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:63
-msgid "Shared Inbox"
-msgstr "Bandeja de entrada compartida"
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox:"
+msgstr "Bandeja de entrada compartida:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:67
-msgid "NodeInfo"
-msgstr "NodeInfo"
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo:"
+msgstr "NodeInfo:"
 
 #: ./templates/classic/activitypub/admin/menu.tpl.php:1
 #: ./templates/default/activitypub/admin/menu.html.twig:4
@@ -124,16 +127,4 @@ msgstr "Nada de lo que se publica aquí se envía a otros servidores, no se pued
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"
 msgstr "Total de cuentas"
-
-#: ./templates/default/activitypub/admin.html.twig:75
-msgid "WebFinger:"
-msgstr "WebFinger:"
-
-#: ./templates/default/activitypub/admin.html.twig:79
-msgid "Shared Inbox:"
-msgstr "Bandeja de entrada compartida:"
-
-#: ./templates/default/activitypub/admin.html.twig:83
-msgid "NodeInfo:"
-msgstr "NodeInfo:"
 

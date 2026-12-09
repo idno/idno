@@ -88,7 +88,7 @@ if (!empty($vars['invitations'])) {
                                         <p class="user-tbl">
                                             <small><strong><?php echo \Idno\Core\Idno::site()->language()->_('Sent'); ?></strong><br>
                                             <time datetime="<?php echo date('r', $invitation->created) ?>"
-                                                  class="dt-published"><?php echo date('r', $invitation->created) ?></time></small>
+                                                  class="dt-published"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($invitation->created, 'j M Y, H:i')) ?></time></small>
                                         </p>
                                     </div>
                                     <div class="col-lg-5">

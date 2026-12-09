@@ -58,7 +58,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                     <?php
                     if (isset($requirements['known'])) {
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Version'); ?>: <?php echo $this->__(
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Version:'); ?> <?php echo $this->__(
                             [
                             'version' => $requirements['known'],
                             ]
@@ -71,7 +71,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                     <?php
                     if (isset($requirements['build'])) {
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Build'); ?>: <?php echo $this->__(
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Idno Build:'); ?> <?php echo $this->__(
                             [
                             'version' => $requirements['build'],
                             ]
@@ -84,7 +84,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                     <?php
                     if (isset($requirements['php'])) {
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('PHP Version'); ?>: <?php echo $this->__(
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('PHP Version:'); ?> <?php echo $this->__(
                             [
                             'version' => $requirements['php']
                             ]
@@ -100,7 +100,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                             $requirements['extension'] = [$requirements['extension']];
                         }
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Extensions'); ?>: <?php
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Extensions:'); ?> <?php
                         foreach ($requirements['extension'] as $extension) {
                             echo $this->__(
                                 [
@@ -119,7 +119,7 @@ foreach (['php', 'known', 'idno', 'build', 'extension', 'plugin'] as $field) {
                             $requirements['plugin'] = array($requirements['plugin']);
                         }
                         ?>
-                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Plugins'); ?>: <?php
+                        <p><label><?php echo \Idno\Core\Idno::site()->language()->_('Plugins:'); ?> <?php
                         foreach ($requirements['plugin'] as $plugin) {
                             @list($plugin, $version) = explode(',', $plugin);
                             echo $this->__(

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -43,12 +43,12 @@ msgid "Status"
 msgstr "Status"
 
 #: ./templates/classic/activitypub/admin.tpl.php:24
-msgid "Total users"
-msgstr "Mitglieder insgesamt"
+msgid "Total users:"
+msgstr "Mitglieder insgesamt:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:26
-msgid "Total ActivityPub followers"
-msgstr "ActivityPub-Follower insgesamt"
+msgid "Total ActivityPub followers:"
+msgstr "ActivityPub-Follower insgesamt:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:31
 #: ./templates/default/activitypub/admin.html.twig:40
@@ -97,16 +97,19 @@ msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactiv
 msgstr "ActivityPub ist aktiviert. Um es zu deaktivieren, gehe zur Seite „Plugins“ und deaktiviere das ActivityPub-Plugin."
 
 #: ./templates/classic/activitypub/admin.tpl.php:59
-msgid "WebFinger"
-msgstr "WebFinger"
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger:"
+msgstr "WebFinger:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:63
-msgid "Shared Inbox"
-msgstr "Shared Inbox"
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox:"
+msgstr "Shared Inbox:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:67
-msgid "NodeInfo"
-msgstr "NodeInfo"
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo:"
+msgstr "NodeInfo:"
 
 #: ./templates/classic/activitypub/admin/menu.tpl.php:1
 #: ./templates/default/activitypub/admin/menu.html.twig:4
@@ -124,16 +127,4 @@ msgstr "Nichts, was hier veröffentlicht wird, wird an andere Server gesendet, v
 #: ./templates/default/activitypub/admin.html.twig:29
 msgid "Total Users"
 msgstr "Mitglieder insgesamt"
-
-#: ./templates/default/activitypub/admin.html.twig:75
-msgid "WebFinger:"
-msgstr "WebFinger:"
-
-#: ./templates/default/activitypub/admin.html.twig:79
-msgid "Shared Inbox:"
-msgstr "Shared Inbox:"
-
-#: ./templates/default/activitypub/admin.html.twig:83
-msgid "NodeInfo:"
-msgstr "NodeInfo:"
 

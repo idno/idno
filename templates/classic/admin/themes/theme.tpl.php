@@ -45,8 +45,7 @@ if (!empty($vars['theme'])) {
         ?></h4>
 
     <p>
-        <strong>Version <?php echo $vars['theme']['Theme description']['version'] ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('by'); ?>
-        <a href="<?php echo $vars['theme']['Theme description']['author_url'] ?>"><?php echo $vars['theme']['Theme description']['author'] ?></a>
+        <strong><?php echo \Idno\Core\Idno::site()->language()->_('Version %s', [$vars['theme']['Theme description']['version']]) ?></strong> <?php echo \Idno\Core\Idno::site()->language()->_('by %s', ['<a href="' . $vars['theme']['Theme description']['author_url'] . '">' . $vars['theme']['Theme description']['author'] . '</a>']); ?>
     </p>
 
     <p>

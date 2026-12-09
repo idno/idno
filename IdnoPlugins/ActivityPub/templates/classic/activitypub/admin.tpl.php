@@ -21,9 +21,9 @@
         <div class="well">
             <h3><?php echo \Idno\Core\Idno::site()->language()->_('Status'); ?></h3>
             <p>
-                <strong><?php echo \Idno\Core\Idno::site()->language()->_('Total users'); ?>:</strong> <?php echo $vars['total_users']?>
+                <strong><?php echo \Idno\Core\Idno::site()->language()->_('Total users:'); ?></strong> <?php echo $vars['total_users']?>
                 &nbsp;&nbsp;&nbsp;
-                <strong><?php echo \Idno\Core\Idno::site()->language()->_('Total ActivityPub followers'); ?>:</strong> <?php echo $vars['total_followers']?>
+                <strong><?php echo \Idno\Core\Idno::site()->language()->_('Total ActivityPub followers:'); ?></strong> <?php echo $vars['total_followers']?>
             </p>
         </div>
 
@@ -56,15 +56,15 @@
             <?php echo \Idno\Core\Idno::site()->language()->_('ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin.'); ?>
         </p>
         <p>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('WebFinger'); ?>:</strong>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('WebFinger:'); ?></strong>
             <code><?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>.well-known/webfinger</code>
         </p>
         <p>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Shared Inbox'); ?>:</strong>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('Shared Inbox:'); ?></strong>
             <code><?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>inbox</code>
         </p>
         <p>
-            <strong><?php echo \Idno\Core\Idno::site()->language()->_('NodeInfo'); ?>:</strong>
+            <strong><?php echo \Idno\Core\Idno::site()->language()->_('NodeInfo:'); ?></strong>
             <code><?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>.well-known/nodeinfo</code>
         </p>
 

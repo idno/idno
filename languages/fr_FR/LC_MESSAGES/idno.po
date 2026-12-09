@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -667,7 +667,6 @@ msgstr "Impossible d’écrire des données dans %s : vérifiez que l’utilisa
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/classic/admin/plugins/plugin.tpl.php:122
 #: ./templates/default/admin/menu.html.twig:15
 #: ./templates/default/admin/plugins.html.twig:1
 msgid "Plugins"
@@ -889,7 +888,7 @@ msgid "Drafts"
 msgstr "Brouillons"
 
 #: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:60
+#: ./templates/classic/content/end.tpl.php:64
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
@@ -1910,48 +1909,44 @@ msgid "Sometimes web browsers have their bookmarked links bar hidden by default.
 msgstr "Certains navigateurs masquent par défaut la barre de favoris. Voici comment l’afficher :"
 
 #: ./templates/classic/account/settings/tools.tpl.php:47
-msgid "Chrome"
-msgstr "Chrome"
+msgid "Chrome:"
+msgstr "Chrome :"
 
 #: ./templates/classic/account/settings/tools.tpl.php:47
 msgid "Select <em>Always Show Bookmarks Bar</em> from the <em>View</em> menu."
 msgstr "Sélectionnez <em>Toujours afficher la barre de favoris</em> dans le menu <em>Présentation</em>."
 
 #: ./templates/classic/account/settings/tools.tpl.php:48
-msgid "Firefox"
-msgstr "Firefox"
+msgid "Firefox:"
+msgstr "Firefox :"
 
 #: ./templates/classic/account/settings/tools.tpl.php:48
-msgid "Select <em>View</em>, then <em>Toolbars</em>, and make sure"
-msgstr "Sélectionnez <em>Affichage</em>, puis <em>Barres d’outils</em>, et vérifiez que"
+msgid "Select <em>View</em>, then <em>Toolbars</em>, and make sure <em>Bookmarks Toolbar</em> is checked."
+msgstr "Sélectionnez <em>Affichage</em>, puis <em>Barres d’outils</em>, et vérifiez que <em>Barre d’outils des marque-pages</em> est cochée."
 
 #: ./templates/classic/account/settings/tools.tpl.php:49
-msgid "Bookmarks Toolbar"
-msgstr "Barre d’outils des marque-pages"
+msgid "Internet Explorer:"
+msgstr "Internet Explorer :"
 
 #: ./templates/classic/account/settings/tools.tpl.php:49
-msgid "is checked."
-msgstr "est cochée."
-
-#: ./templates/classic/account/settings/tools.tpl.php:50
-msgid "Internet Explorer"
-msgstr "Internet Explorer"
-
-#: ./templates/classic/account/settings/tools.tpl.php:50
 msgid "Select <em>Tools</em>, then make sure <em>Favorites Bar</em> is checked."
 msgstr "Sélectionnez <em>Outils</em>, puis vérifiez que <em>Barre des favoris</em> est cochée."
 
-#: ./templates/classic/account/settings/tools.tpl.php:65
-#: ./templates/default/account/settings/tools.html.twig:24
-msgid "Your API key"
-msgstr "Votre clé d’API"
+#: ./templates/classic/account/settings/tools.tpl.php:64
+msgid "Your API key:"
+msgstr "Votre clé d’API :"
 
-#: ./templates/classic/account/settings/tools.tpl.php:76
+#: ./templates/classic/account/settings/tools.tpl.php:69
+#: ./templates/default/account/settings/tools.html.twig:26
+msgid "Click to show"
+msgstr "Cliquez pour afficher"
+
+#: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:30
 msgid "Revoke"
 msgstr "Révoquer"
 
-#: ./templates/classic/account/settings/tools.tpl.php:76
+#: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:29
 msgid "Revoking this key will mean you must update any applications that use this key!"
 msgstr "Révoquer cette clé vous obligera à mettre à jour toutes les applications qui l’utilisent !"
@@ -2031,8 +2026,8 @@ msgid "Save settings"
 msgstr "Enregistrer les paramètres"
 
 #: ./templates/classic/admin/email.tpl.php:160
-msgid "Send a test message to"
-msgstr "Envoyer un message de test à"
+msgid "Send a test message to:"
+msgstr "Envoyer un message de test à :"
 
 #: ./templates/classic/admin/email.tpl.php:163
 msgid "To address"
@@ -2130,25 +2125,27 @@ msgid "Download your data"
 msgstr "Télécharger vos données"
 
 #: ./templates/classic/admin/export.tpl.php:106
-msgid "Generated"
-msgstr "Générée le"
+#: ./templates/default/admin/export.html.twig:65
+#, php-format
+msgid "Generated %s"
+msgstr "Générée le %s"
 
-#: ./templates/classic/admin/export.tpl.php:110
+#: ./templates/classic/admin/export.tpl.php:109
 #: ./templates/default/admin/export.html.twig:68
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr "Vous pouvez aussi créer une nouvelle copie de l’archive de vos données. Elle remplace celle-ci."
 
-#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/classic/admin/export.tpl.php:114
 #: ./templates/default/admin/export.html.twig:73
 msgid "Re-archive your data"
 msgstr "Archiver de nouveau vos données"
 
-#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/classic/admin/export.tpl.php:114
 #: ./templates/default/admin/export.html.twig:73
 msgid "Create archive"
 msgstr "Créer l’archive"
 
-#: ./templates/classic/admin/export.tpl.php:124
+#: ./templates/classic/admin/export.tpl.php:123
 #: ./templates/default/admin/export.html.twig:78
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr "La génération de votre archive peut prendre un certain temps. Vous pouvez quitter cette page pendant ce temps. Dès que l’archive sera terminée, nous vous enverrons un e-mail et vous pourrez la télécharger ici même."
@@ -2325,80 +2322,81 @@ msgid "How do I get my WordPress XML file?"
 msgstr "Comment obtenir mon fichier XML WordPress ?"
 
 #: ./templates/classic/admin/import.tpl.php:35
-msgid "To get your WordPress XML file"
-msgstr "Pour obtenir votre fichier XML WordPress"
+msgid "To get your WordPress XML file:"
+msgstr "Pour obtenir votre fichier XML WordPress :"
 
-#: ./templates/classic/admin/import.tpl.php:38
+#: ./templates/classic/admin/import.tpl.php:39
 msgid "Log into your WordPress site"
 msgstr "Connectez-vous à votre site WordPress"
 
-#: ./templates/classic/admin/import.tpl.php:39
+#: ./templates/classic/admin/import.tpl.php:40
 msgid "Click on Tools"
 msgstr "Cliquez sur Outils"
 
-#: ./templates/classic/admin/import.tpl.php:40
+#: ./templates/classic/admin/import.tpl.php:41
 msgid "Click on Export"
 msgstr "Cliquez sur Exporter"
 
-#: ./templates/classic/admin/import.tpl.php:41
+#: ./templates/classic/admin/import.tpl.php:42
 msgid "Click to export posts"
 msgstr "Cliquez pour exporter les articles"
 
-#: ./templates/classic/admin/import.tpl.php:42
-msgid "Click"
-msgstr "Cliquez sur"
+#: ./templates/classic/admin/import.tpl.php:43
+#, php-format
+msgid "Click %s"
+msgstr "Cliquez sur %s"
 
-#: ./templates/classic/admin/import.tpl.php:42
+#: ./templates/classic/admin/import.tpl.php:43
 msgid "Download Export File"
 msgstr "Télécharger le fichier d’export"
 
-#: ./templates/classic/admin/import.tpl.php:48
+#: ./templates/classic/admin/import.tpl.php:49
 #: ./templates/default/admin/import.html.twig:16
 msgid "Select WordPress export file"
 msgstr "Sélectionner le fichier d’export WordPress"
 
-#: ./templates/classic/admin/import.tpl.php:54
-#: ./templates/classic/admin/import.tpl.php:96
+#: ./templates/classic/admin/import.tpl.php:55
+#: ./templates/classic/admin/import.tpl.php:98
 #: ./templates/default/admin/import.html.twig:22
 #: ./templates/default/admin/import.html.twig:40
 msgid "Import your data"
 msgstr "Importer vos données"
 
-#: ./templates/classic/admin/import.tpl.php:68
+#: ./templates/classic/admin/import.tpl.php:69
 #: ./templates/default/admin/import.html.twig:28
 msgid "Blogger"
 msgstr "Blogger"
 
-#: ./templates/classic/admin/import.tpl.php:71
+#: ./templates/classic/admin/import.tpl.php:72
 #: ./templates/default/admin/import.html.twig:31
 msgid "Upload a Blogger XML file and turn it into Idno posts."
 msgstr "Téléversez un fichier XML Blogger pour le transformer en publications Idno."
 
-#: ./templates/classic/admin/import.tpl.php:71
+#: ./templates/classic/admin/import.tpl.php:72
 msgid "How do I get my Blogger XML file?"
 msgstr "Comment obtenir mon fichier XML Blogger ?"
 
-#: ./templates/classic/admin/import.tpl.php:75
-msgid "To get your Blogger XML file"
-msgstr "Pour obtenir votre fichier XML Blogger"
+#: ./templates/classic/admin/import.tpl.php:76
+msgid "To get your Blogger XML file:"
+msgstr "Pour obtenir votre fichier XML Blogger :"
 
-#: ./templates/classic/admin/import.tpl.php:78
+#: ./templates/classic/admin/import.tpl.php:80
 msgid "Log into Blogger, and click on your blog title"
 msgstr "Connectez-vous à Blogger, puis cliquez sur le titre de votre blog"
 
-#: ./templates/classic/admin/import.tpl.php:79
+#: ./templates/classic/admin/import.tpl.php:81
 msgid "Click on Settings"
 msgstr "Cliquez sur Paramètres"
 
-#: ./templates/classic/admin/import.tpl.php:80
+#: ./templates/classic/admin/import.tpl.php:82
 msgid "Click on Other"
 msgstr "Cliquez sur Autre"
 
-#: ./templates/classic/admin/import.tpl.php:81
+#: ./templates/classic/admin/import.tpl.php:83
 msgid "Click on Export Posts at the top of your page"
 msgstr "Cliquez sur Exporter les articles en haut de votre page"
 
-#: ./templates/classic/admin/import.tpl.php:82
+#: ./templates/classic/admin/import.tpl.php:84
 msgid "Click on Export Blog"
 msgstr "Cliquez sur Exporter le blog"
 
@@ -2460,20 +2458,24 @@ msgid "Disabled"
 msgstr "Désactivé"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:61
-msgid "Idno Version"
-msgstr "Version d’Idno"
+msgid "Idno Version:"
+msgstr "Version d’Idno :"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:74
-msgid "Idno Build"
-msgstr "Build d’Idno"
+msgid "Idno Build:"
+msgstr "Build d’Idno :"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:87
-msgid "PHP Version"
-msgstr "Version de PHP"
+msgid "PHP Version:"
+msgstr "Version de PHP :"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:103
-msgid "Extensions"
-msgstr "Extensions"
+msgid "Extensions:"
+msgstr "Extensions :"
+
+#: ./templates/classic/admin/plugins/plugin.tpl.php:122
+msgid "Plugins:"
+msgstr "Plugins :"
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
 #: ./templates/default/admin/plugins.html.twig:25
@@ -2503,8 +2505,16 @@ msgid "(Selected)"
 msgstr "(Sélectionné)"
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-msgid "by"
-msgstr "par"
+#, php-format
+msgid "Version %s"
+msgstr "Version %s"
+
+#: ./templates/classic/admin/themes/theme.tpl.php:48
+#: ./templates/default/admin/plugins/plugin.html.twig:18
+#: ./templates/default/admin/themes/theme.html.twig:26
+#, php-format
+msgid "by %s"
+msgstr "par %s"
 
 #: ./templates/classic/admin/users.tpl.php:9
 #: ./templates/default/admin/users.html.twig:3
@@ -2617,15 +2627,17 @@ msgstr "Modifier"
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "Voulez-vous vraiment supprimer cet élément définitivement ?"
 
-#: ./templates/classic/content/end.tpl.php:26
-msgid "published this"
-msgstr "a publié ceci"
+#. %1$s is a link with the name of the person who published the post, %2$s a link showing the date: "Ben published this on 5 January 2026"
+#: ./templates/classic/content/end.tpl.php:28
+#, php-format
+msgid "%1$s published this on %2$s"
+msgstr "%1$s a publié ceci le %2$s"
 
-#: ./templates/classic/content/end.tpl.php:55
+#: ./templates/classic/content/end.tpl.php:59
 msgid "Star this!"
 msgstr "Mettre une étoile !"
 
-#: ./templates/classic/content/end.tpl.php:88
+#: ./templates/classic/content/end.tpl.php:92
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -2698,37 +2710,85 @@ msgstr "Ajouter un commentaire..."
 msgid "Leave Comment"
 msgstr "Laisser un commentaire"
 
-#: ./templates/classic/entity/annotations/likes.tpl.php:28
-msgid "liked this post"
-msgstr "a aimé cette publication"
+#: ./templates/classic/entity/annotations/likes.tpl.php:27
+#: ./templates/default/entity/annotations/likes.html.twig:11
+#, php-format
+msgid "%s liked this post"
+msgstr "%s a aimé cette publication"
+
+#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
+#: ./templates/classic/entity/annotations/likes.tpl.php:31
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:31
+#: ./templates/classic/entity/annotations/shares.tpl.php:28
+#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/shares.html.twig:17
+#, php-format
+msgid "%1$s on %2$s"
+msgstr "%1$s sur %2$s"
 
 #: ./templates/classic/entity/annotations/mentions.tpl.php:22
-msgid "Mentioned in"
-msgstr "Mention dans"
+#: ./templates/default/entity/annotations/mentions.html.twig:10
+msgid "Mentioned in:"
+msgstr "Mention dans :"
 
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:41
+#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#. %1$s is a link with the name of the person who replied, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#: ./templates/classic/entity/annotations/mentions.tpl.php:33
+#: ./templates/classic/entity/annotations/replies.tpl.php:28
+#: ./templates/default/entity/annotations/mentions.html.twig:17
+#, php-format
+msgid "%1$s, %2$s on %3$s"
+msgstr "%1$s, %2$s sur %3$s"
+
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:47
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "Personnes qui participent"
 
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:44
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:50
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "Personnes qui participent peut-être"
 
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:47
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:53
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "Personnes qui ne participent pas"
 
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:50
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:56
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "Autres réponses"
 
-#: ./templates/classic/entity/annotations/shares.tpl.php:25
-msgid "reshared this post"
-msgstr "a republié cette publication"
+#: ./templates/classic/entity/annotations/shares.tpl.php:24
+#: ./templates/default/entity/annotations/shares.html.twig:11
+#, php-format
+msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
+msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">a republié cette publication</a>"
+
+#: ./templates/classic/entity/shell.tpl.php:55
+#, php-format
+msgid "a post on %s"
+msgstr "une publication sur %s"
+
+#: ./templates/classic/entity/shell.tpl.php:60
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s and %2$s"
+msgstr "%1$s et %2$s"
+
+#: ./templates/classic/entity/shell.tpl.php:60
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:34
+#, php-format
+msgid "Replied to %s"
+msgstr "En réponse à %s"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:27
 #: ./templates/default/forms/components/usersearch/user.html.twig:14
@@ -2843,10 +2903,16 @@ msgid "Descending"
 msgstr "Décroissant"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
+#: ./templates/default/admin/legacytables/body.html.twig:77
+msgid "Previous"
+msgstr "Précédent"
+
+#: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
 msgid "Prev"
 msgstr "Précédent"
 
+#: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:80
 #: ./templates/default/forms/usersearch.html.twig:28
@@ -2859,6 +2925,7 @@ msgid "We couldn't find anything that matches your search."
 msgstr "Nous n’avons rien trouvé qui corresponde à votre recherche."
 
 #: ./templates/classic/shell/pagination.tpl.php:34
+#: ./templates/classic/shell/pagination.tpl.php:34
 #: ./templates/default/admin/users.html.twig:28
 #: ./templates/default/drafts.html.twig:34
 #: ./templates/default/shell/pagination.html.twig:9
@@ -2866,6 +2933,7 @@ msgstr "Nous n’avons rien trouvé qui corresponde à votre recherche."
 msgid "Newer"
 msgstr "Plus récents"
 
+#: ./templates/classic/shell/pagination.tpl.php:35
 #: ./templates/classic/shell/pagination.tpl.php:35
 #: ./templates/default/admin/users.html.twig:29
 #: ./templates/default/drafts.html.twig:39
@@ -3070,9 +3138,9 @@ msgstr "Identifiant (pour mémoire)"
 msgid "Profile URL"
 msgstr "URL du profil"
 
-#: ./templates/default/account/settings/tools.html.twig:26
-msgid "Click to show"
-msgstr "Cliquez pour afficher"
+#: ./templates/default/account/settings/tools.html.twig:24
+msgid "Your API key"
+msgstr "Votre clé d’API"
 
 #: ./templates/default/admin-shell.html.twig:9
 #: ./templates/default/shell/nav.html.twig:52
@@ -3406,11 +3474,6 @@ msgstr "Pour que vos e-mails ne soient pas traités comme du spam"
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr "L’adresse d’expédition doit se trouver sur un domaine pour lequel le service est autorisé à envoyer. Chaque service vous demande de prouver que le domaine est le vôtre en ajoutant quelques enregistrements DNS là où votre domaine est géré : en général des enregistrements DKIM et SPF que le service vous fournit. Ajoutez aussi un enregistrement DMARC (un enregistrement TXT nommé <code>%s</code> ; <code>%s</code> suffit pour commencer). Un e-mail envoyé depuis une adresse d’un domaine que vous n’avez pas configuré ainsi, ou depuis une adresse gratuite comme Gmail, risque d’être refusé ou d’atterrir dans les courriers indésirables."
 
-#: ./templates/default/admin/export.html.twig:65
-#, php-format
-msgid "Generated %s"
-msgstr "Générée le %s"
-
 #: ./templates/default/admin/home.html.twig:1
 msgid "Site Settings"
 msgstr "Paramètres du site"
@@ -3515,10 +3578,6 @@ msgstr "Raison"
 msgid "Showing %d to %d of %d."
 msgstr "Affichage de %d à %d sur %d."
 
-#: ./templates/default/admin/legacytables/body.html.twig:77
-msgid "Previous"
-msgstr "Précédent"
-
 #: ./templates/default/admin/legacytables/body.html.twig:89
 msgid "Tables created by an old Idno process"
 msgstr "Tables créées par un ancien processus Idno"
@@ -3530,12 +3589,6 @@ msgstr "Ces tables portent les noms des tables d’Idno 1.x, mais elles ont ét�
 #: ./templates/default/admin/menu.html.twig:5
 msgid "Dashboard"
 msgstr "Tableau de bord"
-
-#: ./templates/default/admin/plugins/plugin.html.twig:18
-#: ./templates/default/admin/themes/theme.html.twig:26
-#, php-format
-msgid "by %s"
-msgstr "par %s"
 
 #: ./templates/default/admin/plugins/plugin.html.twig:32
 msgid "Turned off"
@@ -3813,38 +3866,10 @@ msgstr "Ajouter un autre site web"
 msgid "Comment"
 msgstr "Commenter"
 
-#: ./templates/default/entity/annotations/likes.html.twig:11
-#, php-format
-msgid "%s liked this post"
-msgstr "%s a aimé cette publication"
-
-#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
-#: ./templates/default/entity/annotations/likes.html.twig:17
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
-#: ./templates/default/entity/annotations/shares.html.twig:17
-#, php-format
-msgid "%1$s on %2$s"
-msgstr "%1$s sur %2$s"
-
-#: ./templates/default/entity/annotations/mentions.html.twig:10
-msgid "Mentioned in:"
-msgstr "Mention dans :"
-
-#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
-#: ./templates/default/entity/annotations/mentions.html.twig:17
-#, php-format
-msgid "%1$s, %2$s on %3$s"
-msgstr "%1$s, %2$s sur %3$s"
-
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
 msgid "via %s"
 msgstr "via %s"
-
-#: ./templates/default/entity/annotations/shares.html.twig:11
-#, php-format
-msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
-msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">a republié cette publication</a>"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
@@ -3884,21 +3909,6 @@ msgstr "Brouillon"
 #: ./templates/default/entity/shell.html.twig:9
 msgid "only visible to you"
 msgstr "visible uniquement par vous"
-
-#: ./templates/default/entity/shell.html.twig:33
-#, php-format
-msgid "%1$s and %2$s"
-msgstr "%1$s et %2$s"
-
-#: ./templates/default/entity/shell.html.twig:33
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
-
-#: ./templates/default/entity/shell.html.twig:34
-#, php-format
-msgid "Replied to %s"
-msgstr "En réponse à %s"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:18
 msgid "Last post"

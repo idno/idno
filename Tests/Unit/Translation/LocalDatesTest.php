@@ -107,5 +107,20 @@ final class LocalDatesTest extends TestCase
             }
         }
         $this->assertGreaterThan(0, $used);
+
+        // The classic look prints its dates with `language()->localDate($when, 'format')`
+        foreach (array_merge(glob($root . '/templates/classic/{,*/,*/*/,*/*/*/}*.tpl.php', GLOB_BRACE) ?: [], glob($root . '/IdnoPlugins/*/templates/classic/{,*/,*/*/,*/*/*/}*.tpl.php', GLOB_BRACE) ?: []) as $file) {
+            if (str_contains($file, '/StandardSiteSync/')) {
+                continue;
+            }
+            $source = (string) file_get_contents($file);
+            // (a format held in a variable, `$timeformat`, is one of the literals the same file assigns)
+            preg_match_all('/->localDate\([^;]*?,\s*\'((?:[^\'\\\\]|\\\\.)*)\'\s*\)/', $source, $classic);
+            preg_match_all('/\$timeformat\s*=\s*\'((?:[^\'\\\\]|\\\\.)*)\'/', $source, $assigned);
+            $classic[1] = array_merge($classic[1], $assigned[1]);
+            foreach ($classic[1] as $format) {
+                $this->assertArrayHasKey(stripslashes($format), LocalDates::SKELETONS, $file);
+            }
+        }
     }
 }

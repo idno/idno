@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -65,18 +65,19 @@ msgid "Edit RSVP"
 msgstr "Modifier le RSVP"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/classic/entity/Event/edit.tpl.php:35
-#: ./templates/default/entity/Event/edit.html.twig:26
-msgid "Location"
-msgstr "Lieu"
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr "Lieu :"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-msgid "Ends"
-msgstr "Se termine"
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr "Se termine :"
 
-#: ./templates/classic/entity/Event.tpl.php:53
-msgid "Time Zone"
-msgstr "Fuseau horaire"
+#: ./templates/classic/entity/Event.tpl.php:54
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr "Fuseau horaire :"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:10
 #: ./templates/default/entity/Event/edit.html.twig:7
@@ -98,6 +99,11 @@ msgstr "Nom de l’évènement"
 msgid "Give it a name"
 msgstr "Nommer-le"
 
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "Lieu"
+
 #: ./templates/classic/entity/Event/edit.tpl.php:38
 #: ./templates/default/entity/Event/edit.html.twig:30
 msgid "Where will it take place?"
@@ -109,8 +115,9 @@ msgid "Start day and time"
 msgstr "Jour et heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
-msgid "Type in the start day and time?"
-msgstr "Entrez la date et l’heure de début."
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
+msgstr "Entrez la date et l’heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
 #: ./templates/default/entity/Event/edit.html.twig:50
@@ -154,6 +161,27 @@ msgstr "Annuler"
 #: ./templates/default/entity/RSVP/edit.html.twig:62
 msgid "Save"
 msgstr "Enregistrer"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "Oui :"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "Non :"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "Peut-être :"
+
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:1
+#, php-format
+msgid "%s:"
+msgstr "%s :"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
@@ -202,25 +230,9 @@ msgstr "Des commentaires ?"
 msgid "Say something here..."
 msgstr "Dites quelque chose ici…"
 
-#: ./templates/default/entity/Event.html.twig:16
-msgid "Location:"
-msgstr "Lieu :"
-
-#: ./templates/default/entity/Event.html.twig:30
-msgid "Ends:"
-msgstr "Se termine :"
-
-#: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
-msgstr "Fuseau horaire :"
-
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
 msgstr "Brouillon"
-
-#: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "Entrez la date et l’heure de début"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
@@ -229,21 +241,4 @@ msgstr "Publier"
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
 msgstr "Enregistrer comme brouillon"
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Yes:"
-msgstr "Oui :"
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "No:"
-msgstr "Non :"
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Maybe:"
-msgstr "Peut-être :"
-
-#: ./templates/default/entity/RSVP.html.twig:1
-#, php-format
-msgid "%s:"
-msgstr "%s :"
 

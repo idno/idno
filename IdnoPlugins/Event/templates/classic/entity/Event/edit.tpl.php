@@ -46,7 +46,7 @@
                 <?php echo $this->__([
                             'name' => 'starttime',
                             'id' => 'starttime',
-                            'placeholder' => \Idno\Core\Idno::site()->language()->_('Type in the start day and time?'),
+                            'placeholder' => \Idno\Core\Idno::site()->language()->_('Type in the start day and time'),
                             'value' => $vars['object']->starttime,
                 'class' => 'form-control'])->draw('forms/input/datetime-local'); ?>
             </div>

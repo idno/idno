@@ -143,6 +143,28 @@ namespace Idno\Core {
         }
 
         /**
+         * A date written for a person to read, in the language of the page: the `.tpl.php` templates' twin of the `local_date` filter
+         * (`Idno\Translation\LocalDates`; English, and a format that has no skeleton there, are exactly what `date()` writes). A
+         * `datetime` attribute, a feed or anything a program reads is still `date('c', ...)`.
+         *
+         * @param  \DateTimeInterface|int|string|null $when   A timestamp (as `date()` takes it, in the server's time zone), a date, or null for now
+         * @param  string                             $format A PHP date format that is a key of `LocalDates::SKELETONS`
+         * @return string
+         */
+        public function localDate($when, $format)
+        {
+            if ($when instanceof \DateTimeInterface) {
+                $date = $when;
+            } else {
+                $date = (new \DateTimeImmutable('@' . (is_numeric($when) ? (int) $when : time())))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+            }
+            static $dates = null;
+            $dates ??= new \Idno\Translation\LocalDates();
+
+            return $dates->format($date, (string) $format, $this->servedLocale());
+        }
+
+        /**
          * The locale whose core catalogue serves the current language: the current locale when the core catalogue
          * (domain `idno`) provides it, else en_US.
          *

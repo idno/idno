@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -31,67 +31,74 @@ msgid "Webhooks let you syndicate content to external applications very simply. 
 msgstr "Webhooks zinakuwezesha kusambaza posti zako kwa programu za nje kwa urahisi. Maudhui ya posti yako yanatumwa kwa URL ya nje. Huduma kama Slack, Wufoo na Mailchimp zote zinatumia Webhooks."
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:12
-msgid "To learn more about Webhooks and what they can be used for, read the"
-msgstr "Kujua zaidi kuhusu Webhooks na zinavyoweza kutumika, soma"
-
-#: ./templates/classic/webhooks/admin/home.tpl.php:12
-msgid "PBWiki Webhooks page"
-msgstr "ukurasa wa Webhooks wa PBWiki"
+#, php-format
+msgid "To learn more about Webhooks and what they can be used for, read the <a href=\"%s\">PBWiki Webhooks page</a>."
+msgstr "Kujua zaidi kuhusu Webhooks na zinavyoweza kutumika, soma <a href=\"%s\">ukurasa wa Webhooks wa PBWiki</a>."
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:14
-msgid "When content is syndicated via Webhooks, the external URL is sent the following data"
-msgstr "Posti ikisambazwa kupitia Webhooks, URL ya nje inatumiwa data ifuatayo"
+#: ./templates/default/webhooks/admin/home.html.twig:8
+msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
+msgstr "Posti ikisambazwa kupitia Webhooks, URL ya nje inatumiwa data ifuatayo:"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:17
+#: ./templates/classic/webhooks/admin/home.tpl.php:18
+#: ./templates/classic/webhooks/admin/home.tpl.php:19
+#: ./templates/classic/webhooks/admin/home.tpl.php:20
+#: ./templates/classic/webhooks/admin/home.tpl.php:21
+#: ./templates/default/webhooks/admin/home.html.twig:12
+#, php-format
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+#: ./templates/classic/webhooks/admin/home.tpl.php:18
 #: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the text of the update"
 msgstr "maandishi ya posti"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:18
+#: ./templates/classic/webhooks/admin/home.tpl.php:19
 #: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the username of the account-holder"
 msgstr "jina la mtumiaji la mwenye akaunti"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:19
+#: ./templates/classic/webhooks/admin/home.tpl.php:20
 #: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the URL of the user's icon"
 msgstr "URL ya ikoni ya mtumiaji"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:20
+#: ./templates/classic/webhooks/admin/home.tpl.php:21
 #: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the type of content being sent"
 msgstr "aina ya posti inayotumwa"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:29
+#: ./templates/classic/webhooks/admin/home.tpl.php:30
 msgid "Create a new Webhook"
 msgstr "Unda Webhook mpya"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:42
-#: ./templates/classic/webhooks/admin/home.tpl.php:60
-#: ./templates/classic/webhooks/admin/home.tpl.php:83
+#: ./templates/classic/webhooks/admin/home.tpl.php:43
+#: ./templates/classic/webhooks/admin/home.tpl.php:61
+#: ./templates/classic/webhooks/admin/home.tpl.php:84
 #: ./templates/default/webhooks/admin/home.html.twig:34
 msgid "Name of this webhook"
 msgstr "Jina la webhook hii"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:45
-#: ./templates/classic/webhooks/admin/home.tpl.php:63
-#: ./templates/classic/webhooks/admin/home.tpl.php:86
+#: ./templates/classic/webhooks/admin/home.tpl.php:46
+#: ./templates/classic/webhooks/admin/home.tpl.php:64
+#: ./templates/classic/webhooks/admin/home.tpl.php:87
 #: ./templates/default/webhooks/admin/home.html.twig:39
 msgid "Webhook URL"
 msgstr "URL ya webhook"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:48
-#: ./templates/classic/webhooks/admin/home.tpl.php:66
-#: ./templates/classic/webhooks/admin/home.tpl.php:89
+#: ./templates/classic/webhooks/admin/home.tpl.php:49
+#: ./templates/classic/webhooks/admin/home.tpl.php:67
+#: ./templates/classic/webhooks/admin/home.tpl.php:90
 msgid "Remove this Webhook"
 msgstr "Ondoa Webhook hii"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:72
+#: ./templates/classic/webhooks/admin/home.tpl.php:73
 #: ./templates/default/webhooks/admin/home.html.twig:52
 msgid "Add another Webhook"
 msgstr "Ongeza Webhook nyingine"
 
-#: ./templates/classic/webhooks/admin/home.tpl.php:76
+#: ./templates/classic/webhooks/admin/home.tpl.php:77
 #: ./templates/default/webhooks/admin/home.html.twig:58
 msgid "Save Webhooks"
 msgstr "Hifadhi Webhooks"
@@ -99,15 +106,6 @@ msgstr "Hifadhi Webhooks"
 #: ./templates/default/webhooks/admin/home.html.twig:7
 msgid "About Webhooks"
 msgstr "Kuhusu Webhooks"
-
-#: ./templates/default/webhooks/admin/home.html.twig:8
-msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
-msgstr "Posti ikisambazwa kupitia Webhooks, URL ya nje inatumiwa data ifuatayo:"
-
-#: ./templates/default/webhooks/admin/home.html.twig:12
-#, php-format
-msgid "%1$s: %2$s"
-msgstr "%1$s: %2$s"
 
 #: ./templates/default/webhooks/admin/home.html.twig:27
 msgid "Your Webhooks"

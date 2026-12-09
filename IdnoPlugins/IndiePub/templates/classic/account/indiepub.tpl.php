@@ -25,18 +25,17 @@ $user = Idno::site()->session()->currentUser();
             foreach ((array) $user->indieauth_tokens as $token => $details) { ?>
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <?php echo \Idno\Core\Idno::site()->language()->_('Client ID'); ?>: <a href="<?php echo $details['client_id'] ?>" target="_blank"><?php echo $details['client_id'] ?></a>
+                    <?php echo \Idno\Core\Idno::site()->language()->_('Client ID:'); ?> <a href="<?php echo $details['client_id'] ?>" target="_blank"><?php echo $details['client_id'] ?></a>
                 </div>
                 <div class="panel-body" >
                     <p>
-                        <?php echo \Idno\Core\Idno::site()->language()->_('Authorized'); ?> <strong><?php echo strftime('%Y-%m-%d', $details['issued_at']) ?></strong>
-                        <?php echo \Idno\Core\Idno::site()->language()->_('with the scope'); ?> <strong><?php echo $details['scope'] ?></strong>.
+                        <?php echo \Idno\Core\Idno::site()->language()->_('Authorized %1$s with the scope %2$s.', ['<strong>' . date('Y-m-d', (int) $details['issued_at']) . '</strong>', '<strong>' . $details['scope'] . '</strong>']); ?>
                     </p>
                     <p>
-                        <?php echo \Idno\Core\Idno::site()->language()->_('Redirect URI'); ?>: <?php echo $details['redirect_uri']; /*substr($token, 0, 5) */ ?>
+                        <?php echo \Idno\Core\Idno::site()->language()->_('Redirect URI:'); ?> <?php echo $details['redirect_uri']; /*substr($token, 0, 5) */ ?>
                     </p>
                     <p>
-                      <?php echo \Idno\Core\Idno::site()->language()->_('Token'); ?>: <?php echo $token; /*substr($token, 0, 5) */ ?>
+                      <?php echo \Idno\Core\Idno::site()->language()->_('Token:'); ?> <?php echo $token; /*substr($token, 0, 5) */ ?>
                     </p>
                     <form action="<?php echo Idno::site()->config()->getDisplayURL() ?>account/indiepub/revoke" method="POST">
                         <input name="token" type="hidden" value="<?php echo $token ?>">

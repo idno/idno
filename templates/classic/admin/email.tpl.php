@@ -157,7 +157,7 @@
 
                     <div class="row">
                         <div class="col-md-2">
-                            <p class="control-label" for="to_email"><strong><?php echo \Idno\Core\Idno::site()->language()->_('Send a test message to'); ?>:</strong></p>
+                            <p class="control-label" for="to_email"><strong><?php echo \Idno\Core\Idno::site()->language()->_('Send a test message to:'); ?></strong></p>
                         </div>
                         <div class="col-md-4">
                             <input type="text" id="to_email" placeholder="<?php echo \Idno\Core\Idno::site()->language()->_('To address'); ?>" class="form-control" name="to_email"

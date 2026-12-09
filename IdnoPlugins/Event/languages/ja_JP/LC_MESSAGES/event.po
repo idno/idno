@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -63,18 +63,19 @@ msgid "Edit RSVP"
 msgstr "出欠を編集"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/classic/entity/Event/edit.tpl.php:35
-#: ./templates/default/entity/Event/edit.html.twig:26
-msgid "Location"
-msgstr "場所"
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr "場所："
 
 #: ./templates/classic/entity/Event.tpl.php:44
-msgid "Ends"
-msgstr "終了"
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr "終了："
 
-#: ./templates/classic/entity/Event.tpl.php:53
-msgid "Time Zone"
-msgstr "タイムゾーン"
+#: ./templates/classic/entity/Event.tpl.php:54
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr "タイムゾーン："
 
 #: ./templates/classic/entity/Event/edit.tpl.php:10
 #: ./templates/default/entity/Event/edit.html.twig:7
@@ -96,6 +97,11 @@ msgstr "イベント名"
 msgid "Give it a name"
 msgstr "名前を入力"
 
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "場所"
+
 #: ./templates/classic/entity/Event/edit.tpl.php:38
 #: ./templates/default/entity/Event/edit.html.twig:30
 msgid "Where will it take place?"
@@ -107,7 +113,8 @@ msgid "Start day and time"
 msgstr "開始日時"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
-msgid "Type in the start day and time?"
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
 msgstr "開始日時を入力"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
@@ -152,6 +159,27 @@ msgstr "キャンセル"
 #: ./templates/default/entity/RSVP/edit.html.twig:62
 msgid "Save"
 msgstr "保存"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "はい："
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "いいえ："
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "たぶん："
+
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:1
+#, php-format
+msgid "%s:"
+msgstr "%s："
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
@@ -200,25 +228,9 @@ msgstr "コメントはありますか？"
 msgid "Say something here..."
 msgstr "ここに書いてください…"
 
-#: ./templates/default/entity/Event.html.twig:16
-msgid "Location:"
-msgstr "場所："
-
-#: ./templates/default/entity/Event.html.twig:30
-msgid "Ends:"
-msgstr "終了："
-
-#: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
-msgstr "タイムゾーン："
-
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
 msgstr "下書き"
-
-#: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "開始日時を入力"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
@@ -227,21 +239,4 @@ msgstr "投稿する"
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
 msgstr "下書きとして保存"
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Yes:"
-msgstr "はい："
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "No:"
-msgstr "いいえ："
-
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Maybe:"
-msgstr "たぶん："
-
-#: ./templates/default/entity/RSVP.html.twig:1
-#, php-format
-msgid "%s:"
-msgstr "%s："
 

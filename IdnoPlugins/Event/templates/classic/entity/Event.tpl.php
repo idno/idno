@@ -18,18 +18,18 @@ $timeformat = 'l, jS F Y h:i A';
         <strong><?php echo htmlentities(strip_tags($vars['object']->summary), ENT_QUOTES, 'UTF-8'); ?></strong>
     </p>
     <p>
-        <?php echo \Idno\Core\Idno::site()->language()->_('Location'); ?>: <span
+        <?php echo \Idno\Core\Idno::site()->language()->_('Location:'); ?> <span
                 class="p-location"><?php echo htmlentities(strip_tags($vars['object']->location), ENT_QUOTES, 'UTF-8'); ?></span>
     </p>
     <?php if (!empty($vars['object']->starttime)) { ?>
         <p>
             <time class="dt-start"
-                  datetime="<?php echo date('c', $starttime) ?>"><?php echo date($timeformat, $starttime)?></time>
+                  datetime="<?php echo date('c', $starttime) ?>"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($starttime, $timeformat)) ?></time>
             <?php
 
             if ($endtime && $endtime < $starttime + 86400) {
                 ?>- <time class="dt-end"
-                  datetime="<?php echo date('c', $endtime) ?>"><?php echo date('h:i A', $endtime);?></time><?php
+                  datetime="<?php echo date('c', $endtime) ?>"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($endtime, 'h:i A')) ?></time><?php
             }
 
             ?>
@@ -41,16 +41,18 @@ $timeformat = 'l, jS F Y h:i A';
     if ($endtime && $endtime >= $starttime + 86400) {
         ?>
         <p>
-        <?php echo \Idno\Core\Idno::site()->language()->_('Ends'); ?>:
+        <?php echo \Idno\Core\Idno::site()->language()->_('Ends:'); ?>
+
             <time class="dt-end"
-                  datetime="<?php echo date('c', $endtime) ?>"><?php echo date($timeformat, $endtime) ?></time>
+                  datetime="<?php echo date('c', $endtime) ?>"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($endtime, $timeformat)) ?></time>
         </p>
         <?php
     }
     ?>
     <?php if (!empty($vars['object']->timezone)) { ?>
     <p>
-        <?php echo \Idno\Core\Idno::site()->language()->_('Time Zone'); ?>:
+        <?php echo \Idno\Core\Idno::site()->language()->_('Time Zone:'); ?>
+
         <?php echo $this->__(['value' => $vars['object']->timezone])->draw('forms/output/timezones'); ?>
     </p>
     <?php } ?>

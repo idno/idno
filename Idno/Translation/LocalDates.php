@@ -19,6 +19,8 @@ final class LocalDates
      */
     public const SKELETONS = [
         'M j, Y' => 'yMMMd',
+        'M d Y' => 'yMMMd',
+        'r' => 'yMMMEdjmmss',
         'M j, Y g:ia' => 'yMMMdjmm',
         'd F Y' => 'yMMMMd',
         'j F Y' => 'yMMMMd',

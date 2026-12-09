@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -665,7 +665,6 @@ msgstr ""
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/classic/admin/plugins/plugin.tpl.php:122
 #: ./templates/default/admin/menu.html.twig:15
 #: ./templates/default/admin/plugins.html.twig:1
 msgid "Plugins"
@@ -887,7 +886,7 @@ msgid "Drafts"
 msgstr ""
 
 #: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:60
+#: ./templates/classic/content/end.tpl.php:64
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
@@ -1908,7 +1907,7 @@ msgid "Sometimes web browsers have their bookmarked links bar hidden by default.
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:47
-msgid "Chrome"
+msgid "Chrome:"
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:47
@@ -1916,40 +1915,36 @@ msgid "Select <em>Always Show Bookmarks Bar</em> from the <em>View</em> menu."
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:48
-msgid "Firefox"
+msgid "Firefox:"
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:48
-msgid "Select <em>View</em>, then <em>Toolbars</em>, and make sure"
+msgid "Select <em>View</em>, then <em>Toolbars</em>, and make sure <em>Bookmarks Toolbar</em> is checked."
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:49
-msgid "Bookmarks Toolbar"
+msgid "Internet Explorer:"
 msgstr ""
 
 #: ./templates/classic/account/settings/tools.tpl.php:49
-msgid "is checked."
-msgstr ""
-
-#: ./templates/classic/account/settings/tools.tpl.php:50
-msgid "Internet Explorer"
-msgstr ""
-
-#: ./templates/classic/account/settings/tools.tpl.php:50
 msgid "Select <em>Tools</em>, then make sure <em>Favorites Bar</em> is checked."
 msgstr ""
 
-#: ./templates/classic/account/settings/tools.tpl.php:65
-#: ./templates/default/account/settings/tools.html.twig:24
-msgid "Your API key"
+#: ./templates/classic/account/settings/tools.tpl.php:64
+msgid "Your API key:"
 msgstr ""
 
-#: ./templates/classic/account/settings/tools.tpl.php:76
+#: ./templates/classic/account/settings/tools.tpl.php:69
+#: ./templates/default/account/settings/tools.html.twig:26
+msgid "Click to show"
+msgstr ""
+
+#: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:30
 msgid "Revoke"
 msgstr ""
 
-#: ./templates/classic/account/settings/tools.tpl.php:76
+#: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:29
 msgid "Revoking this key will mean you must update any applications that use this key!"
 msgstr ""
@@ -2029,7 +2024,7 @@ msgid "Save settings"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:160
-msgid "Send a test message to"
+msgid "Send a test message to:"
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:163
@@ -2128,25 +2123,27 @@ msgid "Download your data"
 msgstr ""
 
 #: ./templates/classic/admin/export.tpl.php:106
-msgid "Generated"
+#: ./templates/default/admin/export.html.twig:65
+#, php-format
+msgid "Generated %s"
 msgstr ""
 
-#: ./templates/classic/admin/export.tpl.php:110
+#: ./templates/classic/admin/export.tpl.php:109
 #: ./templates/default/admin/export.html.twig:68
 msgid "You can also make a new copy of your data archive. It replaces this one."
 msgstr ""
 
-#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/classic/admin/export.tpl.php:114
 #: ./templates/default/admin/export.html.twig:73
 msgid "Re-archive your data"
 msgstr ""
 
-#: ./templates/classic/admin/export.tpl.php:115
+#: ./templates/classic/admin/export.tpl.php:114
 #: ./templates/default/admin/export.html.twig:73
 msgid "Create archive"
 msgstr ""
 
-#: ./templates/classic/admin/export.tpl.php:124
+#: ./templates/classic/admin/export.tpl.php:123
 #: ./templates/default/admin/export.html.twig:78
 msgid "It may take a while to generate your archive. You can leave this page while it's working. Once the archive is complete we will email you, and you'll be able to download it right here."
 msgstr ""
@@ -2323,80 +2320,81 @@ msgid "How do I get my WordPress XML file?"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:35
-msgid "To get your WordPress XML file"
-msgstr ""
-
-#: ./templates/classic/admin/import.tpl.php:38
-msgid "Log into your WordPress site"
+msgid "To get your WordPress XML file:"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:39
-msgid "Click on Tools"
+msgid "Log into your WordPress site"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:40
-msgid "Click on Export"
+msgid "Click on Tools"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:41
+msgid "Click on Export"
+msgstr ""
+
+#: ./templates/classic/admin/import.tpl.php:42
 msgid "Click to export posts"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:42
-msgid "Click"
+#: ./templates/classic/admin/import.tpl.php:43
+#, php-format
+msgid "Click %s"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:42
+#: ./templates/classic/admin/import.tpl.php:43
 msgid "Download Export File"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:48
+#: ./templates/classic/admin/import.tpl.php:49
 #: ./templates/default/admin/import.html.twig:16
 msgid "Select WordPress export file"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:54
-#: ./templates/classic/admin/import.tpl.php:96
+#: ./templates/classic/admin/import.tpl.php:55
+#: ./templates/classic/admin/import.tpl.php:98
 #: ./templates/default/admin/import.html.twig:22
 #: ./templates/default/admin/import.html.twig:40
 msgid "Import your data"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:68
+#: ./templates/classic/admin/import.tpl.php:69
 #: ./templates/default/admin/import.html.twig:28
 msgid "Blogger"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:71
+#: ./templates/classic/admin/import.tpl.php:72
 #: ./templates/default/admin/import.html.twig:31
 msgid "Upload a Blogger XML file and turn it into Idno posts."
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:71
+#: ./templates/classic/admin/import.tpl.php:72
 msgid "How do I get my Blogger XML file?"
 msgstr ""
 
-#: ./templates/classic/admin/import.tpl.php:75
-msgid "To get your Blogger XML file"
-msgstr ""
-
-#: ./templates/classic/admin/import.tpl.php:78
-msgid "Log into Blogger, and click on your blog title"
-msgstr ""
-
-#: ./templates/classic/admin/import.tpl.php:79
-msgid "Click on Settings"
+#: ./templates/classic/admin/import.tpl.php:76
+msgid "To get your Blogger XML file:"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:80
-msgid "Click on Other"
+msgid "Log into Blogger, and click on your blog title"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:81
-msgid "Click on Export Posts at the top of your page"
+msgid "Click on Settings"
 msgstr ""
 
 #: ./templates/classic/admin/import.tpl.php:82
+msgid "Click on Other"
+msgstr ""
+
+#: ./templates/classic/admin/import.tpl.php:83
+msgid "Click on Export Posts at the top of your page"
+msgstr ""
+
+#: ./templates/classic/admin/import.tpl.php:84
 msgid "Click on Export Blog"
 msgstr ""
 
@@ -2458,19 +2456,23 @@ msgid "Disabled"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:61
-msgid "Idno Version"
+msgid "Idno Version:"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:74
-msgid "Idno Build"
+msgid "Idno Build:"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:87
-msgid "PHP Version"
+msgid "PHP Version:"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:103
-msgid "Extensions"
+msgid "Extensions:"
+msgstr ""
+
+#: ./templates/classic/admin/plugins/plugin.tpl.php:122
+msgid "Plugins:"
 msgstr ""
 
 #: ./templates/classic/admin/plugins/plugin.tpl.php:159
@@ -2501,7 +2503,15 @@ msgid "(Selected)"
 msgstr ""
 
 #: ./templates/classic/admin/themes/theme.tpl.php:48
-msgid "by"
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: ./templates/classic/admin/themes/theme.tpl.php:48
+#: ./templates/default/admin/plugins/plugin.html.twig:18
+#: ./templates/default/admin/themes/theme.html.twig:26
+#, php-format
+msgid "by %s"
 msgstr ""
 
 #: ./templates/classic/admin/users.tpl.php:9
@@ -2615,15 +2625,17 @@ msgstr ""
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr ""
 
-#: ./templates/classic/content/end.tpl.php:26
-msgid "published this"
+#. %1$s is a link with the name of the person who published the post, %2$s a link showing the date: "Ben published this on 5 January 2026"
+#: ./templates/classic/content/end.tpl.php:28
+#, php-format
+msgid "%1$s published this on %2$s"
 msgstr ""
 
-#: ./templates/classic/content/end.tpl.php:55
+#: ./templates/classic/content/end.tpl.php:59
 msgid "Star this!"
 msgstr ""
 
-#: ./templates/classic/content/end.tpl.php:88
+#: ./templates/classic/content/end.tpl.php:92
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -2696,36 +2708,84 @@ msgstr ""
 msgid "Leave Comment"
 msgstr ""
 
-#: ./templates/classic/entity/annotations/likes.tpl.php:28
-msgid "liked this post"
+#: ./templates/classic/entity/annotations/likes.tpl.php:27
+#: ./templates/default/entity/annotations/likes.html.twig:11
+#, php-format
+msgid "%s liked this post"
+msgstr ""
+
+#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
+#: ./templates/classic/entity/annotations/likes.tpl.php:31
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:31
+#: ./templates/classic/entity/annotations/shares.tpl.php:28
+#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/shares.html.twig:17
+#, php-format
+msgid "%1$s on %2$s"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/mentions.tpl.php:22
-msgid "Mentioned in"
+#: ./templates/default/entity/annotations/mentions.html.twig:10
+msgid "Mentioned in:"
 msgstr ""
 
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:41
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
-msgid "Attending"
-msgstr ""
-
-#: ./templates/classic/entity/annotations/rsvps.tpl.php:44
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
-msgid "Maybe attending"
+#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#. %1$s is a link with the name of the person who replied, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
+#: ./templates/classic/entity/annotations/mentions.tpl.php:33
+#: ./templates/classic/entity/annotations/replies.tpl.php:28
+#: ./templates/default/entity/annotations/mentions.html.twig:17
+#, php-format
+msgid "%1$s, %2$s on %3$s"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
-msgid "Not attending"
+msgid "Attending"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
 #: ./templates/default/entity/annotations/rsvps.html.twig:21
+msgid "Maybe attending"
+msgstr ""
+
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:53
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
+msgid "Not attending"
+msgstr ""
+
+#: ./templates/classic/entity/annotations/rsvps.tpl.php:56
+#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr ""
 
-#: ./templates/classic/entity/annotations/shares.tpl.php:25
-msgid "reshared this post"
+#: ./templates/classic/entity/annotations/shares.tpl.php:24
+#: ./templates/default/entity/annotations/shares.html.twig:11
+#, php-format
+msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
+msgstr ""
+
+#: ./templates/classic/entity/shell.tpl.php:55
+#, php-format
+msgid "a post on %s"
+msgstr ""
+
+#: ./templates/classic/entity/shell.tpl.php:60
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s and %2$s"
+msgstr ""
+
+#: ./templates/classic/entity/shell.tpl.php:60
+#: ./templates/default/entity/shell.html.twig:33
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:34
+#, php-format
+msgid "Replied to %s"
 msgstr ""
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:27
@@ -2841,10 +2901,16 @@ msgid "Descending"
 msgstr ""
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
+#: ./templates/default/admin/legacytables/body.html.twig:77
+msgid "Previous"
+msgstr ""
+
+#: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
 msgid "Prev"
 msgstr ""
 
+#: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:80
 #: ./templates/default/forms/usersearch.html.twig:28
@@ -2857,6 +2923,7 @@ msgid "We couldn't find anything that matches your search."
 msgstr ""
 
 #: ./templates/classic/shell/pagination.tpl.php:34
+#: ./templates/classic/shell/pagination.tpl.php:34
 #: ./templates/default/admin/users.html.twig:28
 #: ./templates/default/drafts.html.twig:34
 #: ./templates/default/shell/pagination.html.twig:9
@@ -2864,6 +2931,7 @@ msgstr ""
 msgid "Newer"
 msgstr ""
 
+#: ./templates/classic/shell/pagination.tpl.php:35
 #: ./templates/classic/shell/pagination.tpl.php:35
 #: ./templates/default/admin/users.html.twig:29
 #: ./templates/default/drafts.html.twig:39
@@ -3068,8 +3136,8 @@ msgstr ""
 msgid "Profile URL"
 msgstr ""
 
-#: ./templates/default/account/settings/tools.html.twig:26
-msgid "Click to show"
+#: ./templates/default/account/settings/tools.html.twig:24
+msgid "Your API key"
 msgstr ""
 
 #: ./templates/default/admin-shell.html.twig:9
@@ -3404,11 +3472,6 @@ msgstr ""
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
 msgstr ""
 
-#: ./templates/default/admin/export.html.twig:65
-#, php-format
-msgid "Generated %s"
-msgstr ""
-
 #: ./templates/default/admin/home.html.twig:1
 msgid "Site Settings"
 msgstr ""
@@ -3513,10 +3576,6 @@ msgstr ""
 msgid "Showing %d to %d of %d."
 msgstr ""
 
-#: ./templates/default/admin/legacytables/body.html.twig:77
-msgid "Previous"
-msgstr ""
-
 #: ./templates/default/admin/legacytables/body.html.twig:89
 msgid "Tables created by an old Idno process"
 msgstr ""
@@ -3527,12 +3586,6 @@ msgstr ""
 
 #: ./templates/default/admin/menu.html.twig:5
 msgid "Dashboard"
-msgstr ""
-
-#: ./templates/default/admin/plugins/plugin.html.twig:18
-#: ./templates/default/admin/themes/theme.html.twig:26
-#, php-format
-msgid "by %s"
 msgstr ""
 
 #: ./templates/default/admin/plugins/plugin.html.twig:32
@@ -3811,37 +3864,9 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: ./templates/default/entity/annotations/likes.html.twig:11
-#, php-format
-msgid "%s liked this post"
-msgstr ""
-
-#. %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"
-#: ./templates/default/entity/annotations/likes.html.twig:17
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
-#: ./templates/default/entity/annotations/shares.html.twig:17
-#, php-format
-msgid "%1$s on %2$s"
-msgstr ""
-
-#: ./templates/default/entity/annotations/mentions.html.twig:10
-msgid "Mentioned in:"
-msgstr ""
-
-#. %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
-#: ./templates/default/entity/annotations/mentions.html.twig:17
-#, php-format
-msgid "%1$s, %2$s on %3$s"
-msgstr ""
-
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
 msgid "via %s"
-msgstr ""
-
-#: ./templates/default/entity/annotations/shares.html.twig:11
-#, php-format
-msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr ""
 
 #: ./templates/default/entity/edit/delete.html.twig:10
@@ -3881,21 +3906,6 @@ msgstr ""
 
 #: ./templates/default/entity/shell.html.twig:9
 msgid "only visible to you"
-msgstr ""
-
-#: ./templates/default/entity/shell.html.twig:33
-#, php-format
-msgid "%1$s and %2$s"
-msgstr ""
-
-#: ./templates/default/entity/shell.html.twig:33
-#, php-format
-msgid "%1$s, %2$s"
-msgstr ""
-
-#: ./templates/default/entity/shell.html.twig:34
-#, php-format
-msgid "Replied to %s"
 msgstr ""
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:18

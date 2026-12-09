@@ -26,7 +26,7 @@ if ($user instanceof \Idno\Entities\User) {
         <p class="user-tbl">
             <small><strong><?php echo \Idno\Core\Idno::site()->language()->_('Joined'); ?></strong><br>
             <time datetime="<?php echo date('r', $user->created) ?>"
-                  class="dt-published"><?php echo date('r', $user->created) ?></time>
+                  class="dt-published"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($user->created, 'M j, Y')) ?></time>
             </small>
         </p>
         </div>
@@ -39,7 +39,7 @@ if ($user instanceof \Idno\Entities\User) {
             if (!empty($feed) && is_array($feed)) {
                 ?>
                 <time datetime="<?php echo date('r', $feed[0]->updated) ?>"
-                      class="dt-published"><?php echo date('r', $feed[0]->updated) ?></time>
+                      class="dt-published"><?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($feed[0]->updated, 'M j, Y')) ?></time>
             <?php } else {
                 ?>
                 <?php echo \Idno\Core\Idno::site()->language()->_('Never'); ?>

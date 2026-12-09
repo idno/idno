@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -67,7 +67,9 @@ msgid "Are you sure you want to permanently delete this entry?"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage.tpl.php:47
-msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to"
+#: ./templates/default/entity/StaticPage.html.twig:26
+#, php-format
+msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
@@ -232,11 +234,6 @@ msgstr ""
 #: ./templates/classic/staticpages/admin.tpl.php:222
 #: ./templates/default/staticpages/admin.html.twig:125
 msgid "Are you sure you want to permanently delete this category?"
-msgstr ""
-
-#: ./templates/default/entity/StaticPage.html.twig:26
-#, php-format
-msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
 msgstr ""
 
 #: ./templates/default/entity/StaticPage/edit.html.twig:28

@@ -9,15 +9,16 @@
             <?php echo \Idno\Core\Idno::site()->language()->_('Webhooks let you syndicate content to external applications very simply. The content of your post is sent to an external URL. Services like Slack, Wufoo, and Mailchimp all use Webhooks.'); ?>
         </p>
         <p class="explanation">
-            <?php echo \Idno\Core\Idno::site()->language()->_('To learn more about Webhooks and what they can be used for, read the');?> <a href="https://webhooks.pbworks.com/w/page/13385124/FrontPage"><?php echo \Idno\Core\Idno::site()->language()->_('PBWiki Webhooks page'); ?></a>.</p>
+            <?php echo \Idno\Core\Idno::site()->language()->_('To learn more about Webhooks and what they can be used for, read the <a href="%s">PBWiki Webhooks page</a>.', ['https://webhooks.pbworks.com/w/page/13385124/FrontPage']); ?></p>
         <p>
-            <?php echo \Idno\Core\Idno::site()->language()->_('When content is syndicated via Webhooks, the external URL is sent the following data'); ?>:
+            <?php echo \Idno\Core\Idno::site()->language()->_('When content is syndicated via Webhooks, the external URL is sent the following data:'); ?>
+
         </p>
         <ul>
-            <li><strong><em>text</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the text of the update'); ?></li>
-            <li><strong><em>username</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the username of the account-holder'); ?></li>
-            <li><strong><em>icon_url</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_("the URL of the user's icon"); ?></li>
-            <li><strong><em>content_type</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the type of content being sent'); ?></li>
+            <li><?php echo \Idno\Core\Idno::site()->language()->_('%1$s: %2$s', ['<strong><em>text</em></strong>', \Idno\Core\Idno::site()->language()->_('the text of the update')]); ?></li>
+            <li><?php echo \Idno\Core\Idno::site()->language()->_('%1$s: %2$s', ['<strong><em>username</em></strong>', \Idno\Core\Idno::site()->language()->_('the username of the account-holder')]); ?></li>
+            <li><?php echo \Idno\Core\Idno::site()->language()->_('%1$s: %2$s', ['<strong><em>icon_url</em></strong>', \Idno\Core\Idno::site()->language()->_("the URL of the user's icon")]); ?></li>
+            <li><?php echo \Idno\Core\Idno::site()->language()->_('%1$s: %2$s', ['<strong><em>content_type</em></strong>', \Idno\Core\Idno::site()->language()->_('the type of content being sent')]); ?></li>
         </ul>
 
     </div>

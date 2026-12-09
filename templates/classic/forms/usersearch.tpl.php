@@ -115,8 +115,8 @@ if (!empty($vars['class'])) {
 
     <div class="pager">
         <ul>
-            <li class="newer pagination-disabled"><a href="#" title="Previous" rel="prev"><span>&laquo; <?php echo \Idno\Core\Idno::site()->language()->_('Prev'); ?></span></a></li>
-            <li class="older pagination-disabled"><a href="#" title="Next" rel="next"><span><?php echo \Idno\Core\Idno::site()->language()->_('Next'); ?> &raquo;</span></a></li>
+            <li class="newer pagination-disabled"><a href="#" title="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Previous')); ?>" rel="prev"><span>&laquo; <?php echo \Idno\Core\Idno::site()->language()->_('Prev'); ?></span></a></li>
+            <li class="older pagination-disabled"><a href="#" title="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Next')); ?>" rel="next"><span><?php echo \Idno\Core\Idno::site()->language()->_('Next'); ?> &raquo;</span></a></li>
         </ul>
     </div>
 </div>
