@@ -5,14 +5,14 @@ post (verb),To put something on the site.,kuposti,publicar,publier,veröffentlic
 publish,The button that makes a post visible to its readers (as opposed to saving it as a draft).,chapisha,publicar,publier,Veröffentlichen,Publiceren,投稿する（ボタン）；文中や「公開済み」は「公開」,"게시 (버튼); 문장 속과 ""게시됨""은 ""게시""; 대상 범위의 ""공개""와 다름",Terbitkan,发布（按钮）；与对象范围的“公开”不同
 draft,A post that is saved but not published; only its author sees it.,rasimu,borrador,brouillon,Entwurf (Entwürfe),concept (concepten),下書き,"임시 저장 글 (상태·목록); 버튼 ""임시 저장""",draf,草稿；按钮是“存为草稿”
 status update,"A short post, like a message on a social network (the Status plugin).",posti fupi,actualización de estado,statut,Statusmeldung (Statusmeldungen),statusupdate (statusupdates),ステータス,짧은 글 (설명: 짧은 소식),kemas kini status,动态
-long-form post / entry,A post with a title and a long body (the Text plugin).,posti ndefu,publicación larga,article,Artikel,artikel (artikelen),記事,긴 글 (Text 플러그인: 게시물),siaran panjang / entri,文章；长文
+long-form post / entry,A post with a title and a long body (the Text plugin).,posti ndefu,publicación larga,article,Artikel,artikel (artikelen),記事,긴 글 (Text 플러그인: 게시물),"siaran panjang / entri; subtitle = subtajuk (bukan sari kata, yang bermaksud sari kata filem)",文章；长文
 photo / picture / image,The Photo plugin's posts and any picture.,picha,foto / imagen,photo / image,Foto / Bild,foto / afbeelding,写真 / 画像,사진 / 이미지,foto / gambar,照片（Photo 插件）；图片（泛指）
 audio / video,The Media plugin's posts.,sauti / video,audio / video,audio / vidéo,Audio / Video,audio / video,音声 / 動画,오디오 / 동영상,audio / video,音频 / 视频
-bookmark,The Like plugin's post type: a link to another page saved with a note.,alamisho,marcador,signet,Lesezeichen,bladwijzer (bladwijzers),ブックマーク,북마크,penanda buku,书签
+bookmark,The Like plugin's post type: a link to another page saved with a note.,alamisho,marcador,signet,Lesezeichen,bladwijzer (bladwijzers),ブックマーク,북마크,penanda buku (penyemak asal: penanda halaman atau tandabuku sebagai pilihan lain),书签
 like / liked,Showing that you appreciate someone's post.,kupenda / amependa,me gusta / dar me gusta,J’aime / aimer,„Gefällt mir“ (Verb: mit „Gefällt mir“ markieren),“Vind ik leuk” (werkwoord: leuk vinden),いいね,좋아요,suka / disukai,点赞 / 已点赞；赞
 star,How Idno's look shows a like that a post received.,nyota,estrella,étoile,Stern (Sterne),ster (sterren),スター,별표,suka (bintang dalam rupa Idno ialah ikon suka),赞；点赞（按钮），%d 个赞（计数）
 reshare / repost,Sharing someone else's post again.,kushiriki tena,volver a compartir,republier,erneut teilen,opnieuw delen,リポスト,리포스트,kongsi semula,转发
-share,Posting about something you found (the share page and the bookmarklet).,shiriki,compartir,partager,teilen,delen,共有,공유,kongsi,分享
+share,Posting about something you found (the share page and the bookmarklet).,shiriki,compartir,partager,teilen,delen,共有,공유,"kongsi (kata kerja). Sebelum kata nama guna bersama atau perkongsian: peti masuk bersama, gambar perkongsian",分享
 reply,"A post that answers another post, on this site or another.",jibu (majibu),respuesta (responder),réponse (répondre),Antwort (antworten),antwoord (antwoorden; beantwoorden),返信,답글,balasan,回复
 comment,A reply shown under a post; the button that sends one.,maoni (toa maoni),comentario (comentar),commentaire (commenter),Kommentar (kommentieren),reactie (reacties; reageren),コメント,댓글 (버튼: 댓글 등록),komen,评论
 mention,Another site linking to a post (shown under it).,kutajwa,mención (menciones),mention (mentions),Erwähnung (Erwähnungen),vermelding (vermeldingen),言及（言及元）,언급 (언급된 곳),sebutan,提及

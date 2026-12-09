@@ -25,7 +25,7 @@ msgstr "Baris gilir tak segerak diperlukan"
 #: ./templates/classic/activitypub/admin.tpl.php:11
 #: ./templates/default/activitypub/admin.html.twig:19
 msgid "ActivityPub needs the asynchronous event queue to deliver posts and accept follows from other platforms."
-msgstr "ActivityPub memerlukan baris gilir peristiwa tak segerak untuk menghantar siaran dan menerima ikutan daripada platform lain."
+msgstr "ActivityPub memerlukan baris gilir peristiwa tak segerak untuk menghantar siaran dan menerima pengikut daripada platform lain."
 
 #: ./templates/classic/activitypub/admin.tpl.php:12
 #: ./templates/default/activitypub/admin.html.twig:19
@@ -104,7 +104,7 @@ msgstr "WebFinger:"
 #: ./templates/classic/activitypub/admin.tpl.php:63
 #: ./templates/default/activitypub/admin.html.twig:79
 msgid "Shared Inbox:"
-msgstr "Peti masuk kongsi:"
+msgstr "Peti masuk bersama:"
 
 #: ./templates/classic/activitypub/admin.tpl.php:67
 #: ./templates/default/activitypub/admin.html.twig:83

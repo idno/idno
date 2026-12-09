@@ -11,7 +11,7 @@ RSVP:
 Audio
 Video
 HTML
-Webhook
+Webhooks
 %1$s: %2$s
 Token:
 IndiePub

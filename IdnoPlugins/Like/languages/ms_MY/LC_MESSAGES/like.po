@@ -42,7 +42,7 @@ msgstr "Anda perlu menyatakan tajuk."
 
 #: ./Like.php:211
 msgid "You can't bookmark an empty URL."
-msgstr "Anda tidak boleh menanda buku URL yang kosong."
+msgstr "Anda tidak boleh menyimpan penanda buku tanpa URL."
 
 #: ./Like.php:215
 msgid "That doesn't look like a valid URL."
@@ -114,5 +114,5 @@ msgstr "Dikongsi semula"
 
 #: ./templates/markdown/entity/Like.tpl.php:15
 msgid "Bookmarked"
-msgstr "Ditanda buku"
+msgstr "Ditanda"
 

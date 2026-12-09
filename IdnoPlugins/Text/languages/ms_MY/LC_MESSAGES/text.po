@@ -65,12 +65,12 @@ msgstr "Berikan tajuk"
 #: ./templates/classic/entity/Entry/edit.tpl.php:71
 #: ./templates/default/entity/Entry/edit.html.twig:24
 msgid "Subtitle"
-msgstr "Sari kata"
+msgstr "Subtajuk"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
 msgid "Optional sub title for this post"
-msgstr "Sari kata pilihan untuk siaran ini"
+msgstr "Subtajuk pilihan untuk siaran ini"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:118

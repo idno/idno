@@ -18,7 +18,7 @@ msgstr ""
 #: ./templates/default/webhooks/admin/home.html.twig:1
 #: ./templates/default/webhooks/admin/menu.html.twig:4
 msgid "Webhooks"
-msgstr "Webhook"
+msgstr "Webhooks"
 
 #: ./Http/AdminController.php:62
 #, php-format
@@ -38,7 +38,7 @@ msgstr "Untuk mengetahui lebih lanjut tentang webhook dan kegunaannya, baca <a h
 #: ./templates/classic/webhooks/admin/home.tpl.php:14
 #: ./templates/default/webhooks/admin/home.html.twig:8
 msgid "When content is syndicated via Webhooks, the external URL is sent the following data:"
-msgstr "Apabila kandungan disebarkan melalui webhook, URL luar dihantar data berikut:"
+msgstr "Apabila kandungan disebarkan melalui webhook, data berikut dihantar ke URL luar:"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:18
 #: ./templates/classic/webhooks/admin/home.tpl.php:19

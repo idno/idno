@@ -132,7 +132,7 @@ msgstr "URL pengalihan"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
 msgid "Website to forward users to"
-msgstr "Laman web untuk menghalakan pengguna ke"
+msgstr "Laman web destinasi pengalihan"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
@@ -142,7 +142,7 @@ msgstr "Selalunya, anda patut membiarkannya kosong. Masukkan URL di sini jika an
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
 #: ./templates/default/entity/StaticPage/edit.html.twig:70
 msgid "Show the page title as a heading?"
-msgstr "Tunjukkan tajuk halaman sebagai pengepala?"
+msgstr "Paparkan tajuk halaman sebagai tajuk utama?"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:158
 #: ./templates/default/entity/StaticPage/edit.html.twig:89

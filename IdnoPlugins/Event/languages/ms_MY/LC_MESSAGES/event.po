@@ -188,7 +188,7 @@ msgstr "RSVP baharu"
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
-msgstr "Apa URL acara yang anda beri maklum balas?"
+msgstr "Apakah URL acara yang anda balas?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:34
 #: ./templates/default/entity/RSVP/edit.html.twig:20

@@ -128,11 +128,11 @@ msgstr "Mencari lokasi anda..."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:12
 msgid "Your browser didn't share your location. You can type the place instead."
-msgstr "Pelayar anda tidak berkongsi lokasi anda. Anda boleh menaip tempat itu sebagai ganti."
+msgstr "Pelayar anda tidak berkongsi lokasi anda. Sebaliknya, anda boleh menaip nama tempat itu."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:13
 msgid "This site does not look places up. You can type the place instead."
-msgstr "Tapak ini tidak mencari tempat. Anda boleh menaip tempat itu sebagai ganti."
+msgstr "Tapak ini tidak menyediakan carian tempat. Sebaliknya, anda boleh menaip nama tempat itu."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:14
 msgid "Type a place or an address first."
@@ -144,7 +144,7 @@ msgstr "Cuba lagi sebentar lagi."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:16
 msgid "The place couldn't be found. You can type it instead."
-msgstr "Tempat itu tidak ditemui. Anda boleh menaipnya sebagai ganti."
+msgstr "Tempat itu tidak ditemui. Sebaliknya, anda boleh menaipnya."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:47
 msgid "Latitude"
