@@ -26,7 +26,7 @@ use Twig\TwigFunction;
  *    prepends, the extensions and the added content), and nothing else. Not escaped again, for the same reason.
  *  - `t(text, subs)`: the site's translation of `text`. Its result is an ordinary string: Twig escapes it as it does any other.
  *    `t_plural(singular, plural, count, subs)`: the form of a counted phrase for `count` in the page's language (`subs` is the count alone when empty;
- *    an ordinary string, escaped like `t()`'s; a float, a numeric string or nothing is a count by `(int)` of the number, 0 otherwise).
+ *    an ordinary string, escaped like `t()`'s; a float, a numeric string or nothing is a count by the whole part of the number, 0 otherwise, the largest integer for one too large).
  *    `t_html(text, subs)`: the same for a string that holds markup (the translated text is trusted: it is Idno's own or a
  *    translator's); each string in `subs` is escaped, a `Twig\Markup` one (a `{% set %}` capture, or what a safe function returned) is kept; `|raw` does NOT make a string `Markup`.
  *  - The functions that need the site (the site's address and title, settings, the viewer, the page, forms, lookups) are
@@ -759,7 +759,21 @@ final class IdnoTwigExtension extends AbstractExtension
      */
     public function translatePlural(string $singular, string $plural, int|float|string|null $count, array $subs = []): string
     {
-        return $this->translation->plural($singular, $plural, is_numeric($count) && is_finite((float) $count) ? (int) $count : 0, $subs);
+        return $this->translation->plural($singular, $plural, self::countOf($count), $subs);
+    }
+
+    /**
+     * A count from a template: 0 for what is no number, the largest integer (so the "other" form) for a number that is
+     * not finite or does not fit an integer, else its whole part.
+     */
+    private static function countOf(int|float|string|null $count): int
+    {
+        if (!is_numeric($count)) {
+            return 0;
+        }
+        $number = (float) $count;
+
+        return is_finite($number) && abs($number) < 9.2e18 ? (int) $number : PHP_INT_MAX;
     }
 
     /**

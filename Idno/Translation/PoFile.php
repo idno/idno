@@ -9,14 +9,14 @@ namespace Idno\Translation;
  * the translation tools use, so they cannot disagree about what a file says.
  *
  * What it reads: `msgctxt`, `msgid`, `msgid_plural`, `msgstr` and `msgstr[n]` (any number of digits) with continued
- * lines, escapes decoded with `stripcslashes()` as gettext writes them, and the comments of each entry (translator `# `,
+ * lines, the escapes gettext writes decoded (`\n`, `\t`, `\r`, `\"`, `\\`; any other backslash sequence stays literal), a leading UTF-8 byte order mark ignored, and the comments of each entry (translator `# `,
  * extracted `#.`, references `#:`, flags `#,`). An obsolete entry (`#~`) is not an entry. The entry with an empty `msgid`
  * is the header. Reading never throws: a line it does not understand is skipped.
  */
 final class PoFile
 {
-    /** A form number beyond this is not read (a hostile file asking for a list of a million forms). */
-    private const MAX_FORM = 255;
+    /** The largest form number an entry may have: more than any language in `PluralRules` has forms. An entry that names a larger one is ignored. */
+    private const MAX_FORM = 5;
 
     /**
      * @param array<string, string> $headers
@@ -33,6 +33,9 @@ final class PoFile
 
     public static function parse(string $text): self
     {
+        if (str_starts_with($text, "\xEF\xBB\xBF")) {
+            $text = substr($text, 3);
+        }
         $entries = [];
         $headers = [];
         $headerComments = [];
@@ -40,7 +43,7 @@ final class PoFile
         $entry = self::blank();
         $field = null;
         $flush = static function () use (&$entry, &$field, &$entries, &$headers, &$headerComments, &$headerSeen): void {
-            if ($entry['id'] !== null) {
+            if ($entry['id'] !== null && !$entry['bad']) {
                 $forms = [];
                 if ($entry['strings'] !== []) {
                     for ($i = 0; $i <= max(array_keys($entry['strings'])); ++$i) {
@@ -109,6 +112,8 @@ final class PoFile
             $keyword = $match[1];
             $index = isset($match[2]) && $match[2] !== '' ? (int) $match[2] : 0;
             if ($keyword === 'msgstr' && $index > self::MAX_FORM) {
+                // A form no language has: the whole entry is ignored, as any malformed entry is
+                $entry['bad'] = true;
                 $field = null;
                 continue;
             }
@@ -127,11 +132,11 @@ final class PoFile
     }
 
     /**
-     * @return array{context: ?string, id: ?string, plural: ?string, strings: array<int, string>, flags: list<string>, references: list<string>, extracted: list<string>, translator: list<string>, hasString: bool}
+     * @return array{context: ?string, id: ?string, plural: ?string, strings: array<int, string>, flags: list<string>, references: list<string>, extracted: list<string>, translator: list<string>, hasString: bool, bad: bool}
      */
     private static function blank(): array
     {
-        return ['context' => null, 'id' => null, 'plural' => null, 'strings' => [], 'flags' => [], 'references' => [], 'extracted' => [], 'translator' => [], 'hasString' => false];
+        return ['context' => null, 'id' => null, 'plural' => null, 'strings' => [], 'flags' => [], 'references' => [], 'extracted' => [], 'translator' => [], 'hasString' => false, 'bad' => false];
     }
 
     /**
@@ -163,7 +168,15 @@ final class PoFile
             return null;
         }
 
-        return stripcslashes(substr($line, 1, -1));
+        // Only the escapes gettext writes; any other backslash sequence stays as it is (`\0` must not make a NUL byte)
+        return preg_replace_callback('/\\\\(.)/s', static fn (array $m): string => match ($m[1]) {
+            'n' => "\n",
+            't' => "\t",
+            'r' => "\r",
+            '"' => '"',
+            '\\' => '\\',
+            default => $m[0],
+        }, substr($line, 1, -1)) ?? '';
     }
 
     /**

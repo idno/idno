@@ -185,6 +185,8 @@ final class IdnoTwigExtensionTest extends TestCase
         $this->assertSame('0 stars', $this->render("{{ t_plural('%d star', '%d stars', null) }}"));
         $this->assertSame('0 stars', $this->render("{{ t_plural('%d star', '%d stars', 'many') }}"));
         $this->assertSame('-1 star', $this->render("{{ t_plural('%d star', '%d stars', -1) }}"));
+        $this->assertSame('plural', $this->render("{{ t_plural('single', 'plural', 1.0e30) }}"), 'a count too large for an integer is a plural, not an undefined cast');
+        $this->assertSame('plural', $this->render("{{ t_plural('single', 'plural', 1.0e400) }}"), 'and so is infinity');
     }
 
     public function testParseFiltersEscapeRawTextFirst(): void

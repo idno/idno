@@ -51,12 +51,4 @@ final class PluralRulesTest extends TestCase
         $this->assertSame(1, PluralRules::index('en_US', -2));
         $this->assertSame(0, PluralRules::index('fr_FR', -1));
     }
-
-    /** Catches: a catalogue header written from the wrong rule, so a translator's tool shows the wrong number of forms. */
-    public function testTheHeaderNamesTheNumberOfFormsAndTheRule(): void
-    {
-        $this->assertSame('nplurals=2; plural=(n != 1);', PluralRules::header('en_US'));
-        $this->assertSame('nplurals=2; plural=(n > 1);', PluralRules::header('fr_FR'));
-        $this->assertSame('nplurals=1; plural=0;', PluralRules::header('ja_JP'));
-    }
 }

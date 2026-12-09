@@ -189,7 +189,7 @@ namespace Idno\Core {
                 return;
             }
             $warned[$source] = true;
-            $name = preg_replace('/[\x00-\x1f\x7f]/', ' ', substr($source, 0, 60));
+            $name = preg_replace('/[\x00-\x1f\x7f]/', ' ', mb_strcut($source, 0, 60, 'UTF-8'));
             $this->logger()->warning('A translation does not fit its placeholders and the English text is shown: ' . $name);
         }
 

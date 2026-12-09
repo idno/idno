@@ -28,15 +28,15 @@ final class PoFileTest extends TestCase
     {
         $text = self::HEADER . "msgid \"%d file\"\nmsgid_plural \"%d files\"\nmsgstr[0] \"\"\n\"%d fichier\"\nmsgstr[1] \"\"\n\"%d \"\n\"fichiers\"\n\n"
             . "msgid \"many\"\nmsgid_plural \"manys\"\n";
-        for ($i = 0; $i < 12; ++$i) {
+        for ($i = 0; $i < 6; ++$i) {
             $text .= 'msgstr[' . $i . "] \"f" . $i . "\"\n";
         }
         $file = PoFile::parse($text);
 
         $this->assertSame('%d files', $file->entries[0]->msgidPlural);
         $this->assertSame(['%d fichier', '%d fichiers'], $file->entries[0]->translations);
-        $this->assertSame('f11', $file->entries[1]->translations[11]);
-        $this->assertCount(12, $file->entries[1]->translations);
+        $this->assertSame('f5', $file->entries[1]->translations[5]);
+        $this->assertCount(6, $file->entries[1]->translations);
     }
 
     /** Catches: a quote, a tab or a backslash in a translation printed with its backslash. */
@@ -69,5 +69,43 @@ final class PoFileTest extends TestCase
         $this->assertSame(['Shown on the button'], $entry->extractedComments);
         $this->assertSame(['translator says'], $entry->translatorComments);
         $this->assertSame(['Header note'], $file->headerComments);
+    }
+
+    /** Catches: a catalogue saved by a Windows editor (byte order mark, CRLF) losing its header and its first string. */
+    public function testAByteOrderMarkAndWindowsLineEndingsDoNotLoseTheHeaderOrTheFirstEntry(): void
+    {
+        $file = PoFile::parse("\xEF\xBB\xBF" . str_replace("\n", "\r\n", self::HEADER . "msgid \"First\"\nmsgstr \"Premier\"\n"));
+
+        $this->assertSame('nplurals=2; plural=(n > 1);', $file->headers['Plural-Forms']);
+        $this->assertSame('First', $file->entries[0]->msgid);
+        $this->assertSame(['Premier'], $file->entries[0]->translations);
+    }
+
+    /** Catches: a NUL byte (or a character from an escape gettext never writes) reaching pages and logs from a translation. */
+    public function testOnlyTheEscapesGettextWritesAreDecoded(): void
+    {
+        $file = PoFile::parse(self::HEADER . "msgid \"a\"\nmsgstr \"x\\0y\\x41\\q\\r\"\n");
+
+        $this->assertSame("x\\0y\\x41\\q\r", $file->entries[0]->translations[0]);
+        $this->assertStringNotContainsString("\0", $file->entries[0]->translations[0]);
+    }
+
+    /** Catches: one catalogue with absurd plural form numbers (`msgstr[255]`) exhausting memory and taking every page down; the entry is lost, nothing else, quickly. */
+    public function testAnOutOfRangePluralFormLosesThatEntryAndNothingElse(): void
+    {
+        $text = self::HEADER . "msgid \"Good\"\nmsgstr \"Bon\"\n\n";
+        for ($i = 0; $i < 20000; ++$i) {
+            $text .= "msgid \"bad" . $i . "\"\nmsgid_plural \"bads\"\nmsgstr[0] \"x\"\nmsgstr[255] \"y\"\n\n";
+        }
+        $text .= "msgid \"One\"\nmsgid_plural \"Many\"\nmsgstr[0] \"Un\"\nmsgstr[1] \"Des\"\n";
+        $before = memory_get_peak_usage();
+        $start = microtime(true);
+
+        $file = PoFile::parse($text);
+
+        $this->assertLessThan(2.0, microtime(true) - $start);
+        $this->assertSame(['Good', 'One'], array_map(static fn ($e) => $e->msgid, $file->entries));
+        $this->assertSame(['Un', 'Des'], $file->entries[1]->translations);
+        $this->assertLessThan(64 * 1024 * 1024, memory_get_peak_usage() - $before);
     }
 }

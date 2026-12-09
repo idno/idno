@@ -134,9 +134,20 @@ namespace Tests\Core {
             $this->assertSame('2 étoiles', $french->plural('%d star', '%d stars', 2));
             $this->assertSame('Marie a 2 étoiles', $french->plural('%2$s has %1$d star', '%2$s has %1$d stars', 2, [2, 'Marie']), 'given values replace the count');
 
-            $japanese = new \Idno\Core\Language('ja_JP');
-            $japanese->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
-            $this->assertSame('5 stars', $japanese->plural('%d star', '%d stars', 5), 'a language the catalogue does not serve follows the English rule');
+            $unserved = new \Idno\Core\Language('de_DE');
+            $unserved->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+            $this->assertSame('5 stars', $unserved->plural('%d star', '%d stars', 5), 'a language the catalogue does not serve follows the English rule');
+        }
+
+        /** Catches: a site in a one-form language (Japanese, Korean, ...) showing the English plural or a blank for a count other than one. */
+        public function testACatalogueOfALanguageWithOneFormIsUsedForEveryCount()
+        {
+            $lang = new \Idno\Core\Language('ja_JP');
+            $lang->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+
+            foreach ([0, 1, 5] as $count) {
+                $this->assertSame($count . ' onlyform', $lang->plural('%d star', '%d stars', $count));
+            }
         }
 
         /** Catches: a counted string with no translation showing "1 stars" or failing, in any language. */
@@ -213,7 +224,7 @@ namespace Tests\Core {
             $lang->register(new \Idno\Core\GetTextTranslation('idno', __DIR__ . '/fixtures/languages'));
             $lang->register(new EnglishTest('en_GB'));
 
-            $this->assertSame(['fr_FR'], $lang->knownLocales());
+            $this->assertSame(['fr_FR', 'ja_JP'], $lang->knownLocales());
         }
 
         public function testDetectBrowserLanguage()
