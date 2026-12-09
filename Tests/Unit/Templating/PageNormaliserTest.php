@@ -240,6 +240,15 @@ final class PageNormaliserTest extends TestCase
         $this->assertSame($near, $this->normalise($near), 'a time written in a sentence, or another label, is the content');
     }
 
+    /** Catches: every recording and golden of the site settings page changing each time a translator's review of a language is recorded. */
+    public function testTheNoteOnUnreviewedLanguagesIsReducedToAPlaceholderInHtmlAndInJson(): void
+    {
+        $this->assertSame('<p id="language-review">{the languages not yet reviewed}</p>', $this->normalise('<p class="idno-form-help" id="language-review">Machine translation: Kiswahili, Español.</p>'));
+        $this->assertSame('{"body":"<p id="language-review">{the languages not yet reviewed}</p>"}', $this->normalise('{"body":"<p class=\\"idno-form-help\\" id=\\"language-review\\">Kiswahili<\\/p>"}'));
+        $other = '<p class="idno-form-help" id="language-dates">Dates are shown in English.</p>';
+        $this->assertSame($other, $this->normalise($other), 'another note is the content');
+    }
+
     public function testNothingElseIsReplaced(): void
     {
         $page = '<div id="entry-1" data-uuid="00000000-0000-4000-8000-000000000011" class="h-entry"><time class="dt-published" datetime="2026-03-01T12:00:00+00:00">1772366400</time>'

@@ -7,16 +7,21 @@ namespace Tests\Unit\Queue;
 use Idno\Queue\SiteLanguageContext;
 
 /**
- * A SiteLanguageContext that runs the work as it is and records that it did.
+ * A SiteLanguageContext that runs the work as it is and writes where it started and ended to the log it is given, to show the order of the handler's work.
  */
 class RecordingSiteLanguageContext implements SiteLanguageContext
 {
-    public int $runs = 0;
+    public function __construct(private readonly ?\ArrayObject $log = null)
+    {
+    }
 
     public function run(\Closure $work): mixed
     {
-        ++$this->runs;
-
-        return $work();
+        $this->log?->append('language');
+        try {
+            return $work();
+        } finally {
+            $this->log?->append('language done');
+        }
     }
 }

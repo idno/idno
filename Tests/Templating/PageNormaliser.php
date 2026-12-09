@@ -100,6 +100,10 @@ final class PageNormaliser
         // the page is drawn, so it moves when daylight saving time starts or ends.
         $body = preg_replace('/\(GMT(?:[+-]\d\d:\d\d)?\)(?= [A-Z][A-Za-z_]*, )/', '(GMT{offset})', $body) ?? $body;
 
+        // The note under the site language field that names the languages whose translation nobody has checked: it follows the review mark of each
+        // shipped catalogue, so it changes when a translator's review is recorded (`SiteLanguageTest` holds what it says). Also in a JSON string.
+        $body = preg_replace('~<p\b[^>]*\bid=(\\\\?")language-review\1[^>]*>.*?<\\\\?/p>~s', '<p id="language-review">{the languages not yet reviewed}</p>', $body) ?? $body;
+
         if (!$html) {
             return $body;
         }

@@ -27,7 +27,9 @@ final class LegacySiteLanguageContext implements SiteLanguageContext
         if (!$this->settings->isOverridden('language')) {
             $stored = Idno::site()->db()->getAnyRecord('config');
             $language = is_array($stored) ? ($stored['language'] ?? null) : null;
-            $this->settings->set('language', $language);
+            if ($language !== $this->settings->get('language')) {
+                $this->settings->set('language', $language);
+            }
         }
 
         return Idno::site()->language()->inLocale(is_string($language) ? $language : '', $work);

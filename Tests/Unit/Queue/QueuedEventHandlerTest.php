@@ -26,11 +26,11 @@ final class QueuedEventHandlerTest extends TestCase
     public function testItLogsTheUserOnAndOffAroundTheEvent(): void
     {
         $log = new \ArrayObject();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext($log));
 
         $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/1'));
 
-        $this->assertSame(['on https://example.com/user/1', 'trigger syndicate', 'off'], $log->getArrayCopy());
+        $this->assertSame(['on https://example.com/user/1', 'language', 'trigger syndicate', 'language done', 'off'], $log->getArrayCopy(), 'the event is handled in the site\'s language, inside the user\'s turn');
     }
 
     public function testAnEventWithNoUserRunsAsNobody(): void

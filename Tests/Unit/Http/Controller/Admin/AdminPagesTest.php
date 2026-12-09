@@ -60,7 +60,8 @@ final class AdminPagesTest extends TestCase
         return new ReleaseCheck(static fn () => $client, static fn () => $pool, static fn () => new NullLogger());
     }
 
-    private function pages(): AdminPages
+    /** @param array<string, mixed> $stored what the site's settings hold */
+    private function pages(array $stored = []): AdminPages
     {
         $this->drawer = DiscoveryDoubles::drawer();
         $this->site = new FakeAdministration();
@@ -82,16 +83,25 @@ final class AdminPagesTest extends TestCase
             {
                 return $text;
             }
-        }, $this->messages, new FixedAddresses(), self::release(), self::settings(), new \Idno\Translation\SiteLanguages(dirname(__DIR__, 5)));
+        }, $this->messages, new FixedAddresses(), self::release(), self::settings($stored), new \Idno\Translation\SiteLanguages(dirname(__DIR__, 5)));
     }
 
-    /** The site settings with nothing stored and nothing set by the configuration file. */
-    private static function settings(): \Idno\Config\SiteSettings
+    /**
+     * The site settings holding what is given (nothing by default), with nothing set by the configuration file.
+     *
+     * @param array<string, mixed> $stored
+     */
+    private static function settings(array $stored = []): \Idno\Config\SiteSettings
     {
-        return new class implements \Idno\Config\SiteSettings {
+        return new class ($stored) implements \Idno\Config\SiteSettings {
+            /** @param array<string, mixed> $stored */
+            public function __construct(private readonly array $stored)
+            {
+            }
+
             public function get(string $key, mixed $default = null): mixed
             {
-                return $default;
+                return $this->stored[$key] ?? $default;
             }
 
             public function set(string $key, mixed $value): void
@@ -348,6 +358,56 @@ final class AdminPagesTest extends TestCase
         $this->assertTrue($this->site->saved['single_user']);
         $this->assertFalse($this->site->saved['open_registration'], 'only `true` ticks a box');
         $this->assertFalse($this->site->saved['show_privacy']);
+    }
+
+    /** @return array<string, array{mixed, ?string}> what the form sends for the language, what is stored then (null: no language is stored) */
+    public static function languages(): array
+    {
+        return [
+            'a language of the list' => ['sw_KE', 'sw_KE'],
+            'each visitor\'s own' => ['', ''],
+            'no field at all' => [null, null],
+            'a language nobody offers' => ['xx_YY', null],
+            'the wrong letter case' => ['SW_KE', null],
+            'a trailing space' => ['sw_KE ', null],
+            'a path' => ['../x', null],
+            'a null byte' => ["sw_KE\0", null],
+            'a list' => [['sw_KE'], null],
+        ];
+    }
+
+    /**
+     * Catches: a language that nobody ships (or one made up to build a path) being stored from a hand-made request; a refused language leaves the stored
+     * one, says so and still saves the rest of the form.
+     *
+     * @dataProvider languages
+     */
+    public function testOnlyALanguageTheFormOffersIsStored(mixed $sent, ?string $stored): void
+    {
+        $pages = $this->pages(['language' => 'de_DE']);
+
+        $pages->saveHome(self::posted('/admin/', ['title' => 'Still Saved'] + ($sent === null ? [] : ['language' => $sent])));
+
+        $this->assertSame('Still Saved', $this->site->saved['title']);
+        if ($stored === null) {
+            $this->assertArrayNotHasKey('language', $this->site->saved);
+        } else {
+            $this->assertSame($stored, $this->site->saved['language']);
+        }
+        $this->assertSame($sent !== null && $stored === null, $this->messages->messages !== [], 'the administrator is told when a language is refused');
+    }
+
+    /** Catches: a site set to a language the form does not offer (en_GB) being switched to another by the form, or losing its language on the next save. */
+    public function testTheLanguageTheSiteIsAlreadySetToIsKeptEvenWhenTheFormDoesNotOfferIt(): void
+    {
+        $pages = $this->pages(['language' => 'en_GB']);
+
+        $pages->saveHome(self::posted('/admin/', ['title' => 'T', 'language' => 'en_GB']));
+        $this->assertSame('en_GB', $this->site->saved['language']);
+
+        $pages = $this->pages(['language' => 'en_GB']);
+        $pages->saveHome(self::posted('/admin/', ['title' => 'T', 'language' => 'pt_BR']));
+        $this->assertArrayNotHasKey('language', $this->site->saved, 'a second language the form does not offer is refused');
     }
 
     /** @return array<string, array{string, string}> what is typed, what is stored ('' for nothing stored, null for refused) */

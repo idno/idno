@@ -12,6 +12,7 @@ use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Portability\SettingsRedactor;
 use Idno\Templating\TemplateTranslation;
+use Idno\Translation\LocaleNegotiator;
 use Idno\Translation\LocaleTag;
 use Idno\Translation\SiteLanguage;
 use Idno\Translation\SiteLanguages;
@@ -81,8 +82,9 @@ final class AdminPages
         $value = $this->settings->get('language');
         $chosen = is_string($value) ? $value : '';
         if ($chosen !== '' && !in_array($chosen, array_column($choices, 'locale'), true)) {
-            if ($this->settings->isOverridden('language')) {
-                // a language the configuration sets that the project does not ship (a plugin's catalogue): shown as it is set
+            // a language the project does not ship that the site is set to (a plugin's catalogue, or a regional form such as en_GB): shown as it is
+            // set, so that saving the form keeps it
+            if (LocaleNegotiator::normalise($chosen, '') !== '') {
                 $choices[] = ['locale' => $chosen, 'name' => $chosen, 'tag' => LocaleTag::bcp47($chosen)];
             } else {
                 $chosen = '';
@@ -140,7 +142,12 @@ final class AdminPages
             }
         }
         if (!$this->settings->isOverridden('language')) {
-            if ($form->languageIsNotText || ($form->language !== null && $form->language !== '' && !in_array($form->language, array_map(static fn (SiteLanguage $language): string => $language->locale, $this->languages->offered()), true))) {
+            $current = $this->settings->get('language');
+            $accepted = array_map(static fn (SiteLanguage $language): string => $language->locale, $this->languages->offered());
+            if (is_string($current) && $current !== '' && LocaleNegotiator::normalise($current, '') !== '') {
+                $accepted[] = $current; // the language the site is set to now is kept, whether or not the form offers it; no other is accepted
+            }
+            if ($form->languageIsNotText || ($form->language !== null && $form->language !== '' && !in_array($form->language, $accepted, true))) {
                 $this->messages->addError($this->translation->translate('Choose a language from the list.'));
             } elseif ($form->language !== null) {
                 $settings['language'] = $form->language;

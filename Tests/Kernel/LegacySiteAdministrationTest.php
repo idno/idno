@@ -14,7 +14,7 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
 {
     private const SEED = <<<'PHP'
     $site = \Idno\Core\Idno::site();
-    $admin = new \Idno\Legacy\LegacySiteAdministration();
+    $admin = new \Idno\Legacy\LegacySiteAdministration(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class));
     PHP;
 
     /** Catches: the version check's request keeping the administrator's PHP session open (and its lock) while it waits for the project. */

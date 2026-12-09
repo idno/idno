@@ -58,6 +58,11 @@ final class SiteLanguageTest extends PrivateSiteTestCase
             $this->assertStringContainsString('<html lang="sw-KE"', $page->body, $asked);
             $this->assertStringContainsString($this->translation('sw_KE', self::HEADING), $page->body, $asked);
         }
+
+        // feed readers are told the site's language too, not English
+        $feed = $this->site()->request('GET', 'feed.xml', ['Accept-Language' => 'en']);
+        $this->assertSame(200, $feed->status, $this->serverLog());
+        $this->assertStringContainsString('<language>sw-KE</language>', $feed->body);
     }
 
     /**
@@ -120,7 +125,7 @@ final class SiteLanguageTest extends PrivateSiteTestCase
         $this->storeSettings(['language' => 'de_DE']);
         $form = $this->site()->request('GET', 'admin/', ['Cookie' => $cookie]);
 
-        foreach (['xx_YY', '../../etc', 'sw_KE ', ['sw_KE']] as $bad) {
+        foreach (['xx_YY', ['sw_KE']] as $bad) { // the other values are in AdminPagesTest
             $post = $this->site()->request('POST', 'admin/', ['Cookie' => $cookie], $this->formToken($form->body, 'admin/') + ['title' => 'Saved Anyway', 'language' => $bad]);
 
             $this->assertSame(302, $post->status, $this->serverLog());
@@ -130,6 +135,27 @@ final class SiteLanguageTest extends PrivateSiteTestCase
             $this->assertStringContainsString('value="Saved Anyway"', $next->body, 'the other fields are saved');
             $this->storeSettings(['title' => 'Before']);
         }
+    }
+
+    /**
+     * Catches: a site whose stored language is one the form does not offer (set by hand in config.ini once, then stored) silently going back to "each
+     * visitor's own language" the next time the administrator saves anything.
+     */
+    public function testSavingTheTitleKeepsAStoredLanguageTheFormDoesNotOffer(): void
+    {
+        $cookie = $this->registerUser('alice');
+        $this->storeSettings(['language' => 'en_GB']);
+        $form = $this->site()->request('GET', 'admin/', ['Cookie' => $cookie]);
+        $this->assertMatchesRegularExpression('/<option[^>]*value="en_GB"[^>]*selected/', $form->body, 'the stored language is shown as chosen');
+
+        $post = $this->site()->request('POST', 'admin/', ['Cookie' => $cookie], $this->formToken($form->body, 'admin/') + ['title' => 'New Title', 'language' => 'en_GB']);
+
+        $this->assertSame(302, $post->status, $this->serverLog());
+        $this->assertSame('en_GB', $this->storedLanguage(), 'saving the title keeps the language');
+
+        $other = $this->site()->request('POST', 'admin/', ['Cookie' => $cookie], $this->formToken($form->body, 'admin/') + ['title' => 'New Title', 'language' => 'pt_BR']);
+        $this->assertSame(302, $other->status, $this->serverLog());
+        $this->assertSame('en_GB', $this->storedLanguage(), 'only the language already stored is accepted, no other that the form does not offer');
     }
 
     /**
@@ -151,21 +177,7 @@ final class SiteLanguageTest extends PrivateSiteTestCase
         $post = $server->request('POST', 'admin/', ['Cookie' => $cookie], $this->formToken($form->body, 'admin/') + ['title' => 'Still Saved', 'language' => 'de_DE']);
 
         $this->assertSame(302, $post->status, $this->extraServerLog($url));
-        $this->assertNotSame('de_DE', $this->storedLanguage(), 'what the form sent for a language the configuration decides is not stored');
+        $this->assertNull($this->storedLanguage(), 'neither what the form sent nor the language the configuration sets is copied into the stored settings');
         $this->assertStringContainsString('value="Still Saved"', $server->request('GET', 'admin/', ['Cookie' => $cookie])->body, 'the rest of the form is saved');
-    }
-
-    /**
-     * Catches: feed readers told the site is in English when it is in Swahili.
-     */
-    public function testAnRssFeedNamesTheSiteLanguage(): void
-    {
-        $this->registerUser('alice');
-        $this->storeSettings(['language' => 'sw_KE']);
-
-        $feed = $this->site()->request('GET', 'feed.xml', ['Accept-Language' => 'en']);
-
-        $this->assertSame(200, $feed->status, $this->serverLog());
-        $this->assertStringContainsString('<language>sw-KE</language>', $feed->body);
     }
 }

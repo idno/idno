@@ -6,6 +6,7 @@ namespace Idno\Legacy;
 
 use Idno\Common\ContentType;
 use Idno\Common\Page;
+use Idno\Config\SiteSettings;
 use Idno\Core\Idno;
 use Idno\Core\Statistics;
 use Idno\Core\Version;
@@ -17,6 +18,10 @@ use Idno\Http\Controller\Admin\SiteAdministration;
  */
 final class LegacySiteAdministration implements SiteAdministration
 {
+    public function __construct(private readonly SiteSettings $settings)
+    {
+    }
+
     public function firstComposeUrl(): string
     {
         foreach (ContentType::getRegistered() as $type) {
@@ -168,7 +173,24 @@ final class LegacySiteAdministration implements SiteAdministration
         }
         Idno::site()->events()->triggerEvent('admin/home/save');
 
-        return (bool) $config->save();
+        // the whole configuration in memory is what `save()` stores, and a language that config.ini or the environment sets is in it: the stored
+        // settings keep what an administrator chose (or nothing), so that taking the line out of config.ini gives the site back to its readers
+        $pinned = $this->settings->isOverridden('language');
+        if ($pinned) {
+            $inMemory = $config->config['language'] ?? null;
+            $stored = Idno::site()->db()->getAnyRecord('config');
+            if (is_array($stored) && array_key_exists('language', $stored)) {
+                $config->config['language'] = $stored['language'];
+            } else {
+                unset($config->config['language']);
+            }
+        }
+        $saved = (bool) $config->save();
+        if ($pinned && isset($inMemory)) {
+            $config->config['language'] = $inMemory;
+        }
+
+        return $saved;
     }
 
     public function version(): string
