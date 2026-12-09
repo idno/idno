@@ -20,7 +20,7 @@ final class LocalDates
     public const SKELETONS = [
         'M j, Y' => 'yMMMd',
         'M j, Y g:ia' => 'yMMMdjmm',
-        'd F Y' => 'yMMMMdd',
+        'd F Y' => 'yMMMMd',
         'j F Y' => 'yMMMMd',
         'j M Y' => 'yMMMd',
         'j M Y, H:i' => 'yMMMdHHmm',
@@ -59,7 +59,7 @@ final class LocalDates
             $key = $locale . '|' . $skeleton;
             $this->patterns[$key] ??= ($this->generators[$locale] ??= new \IntlDatePatternGenerator($locale))->getBestPattern($skeleton);
             // The zone is given explicitly: the formatter would otherwise use the server's, and a post of 23:30 on the 1st would be the 2nd.
-            $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $date->getTimezone(), \IntlDateFormatter::GREGORIAN, $this->patterns[$key]);
+            $formatter = new \IntlDateFormatter($locale . '@numbers=latn', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $date->getTimezone(), \IntlDateFormatter::GREGORIAN, $this->patterns[$key]);
             $written = $formatter->format($date);
         } catch (\Throwable) {
             return $date->format($phpFormat);

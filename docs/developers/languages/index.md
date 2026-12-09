@@ -153,7 +153,6 @@ A page shows its dates in the language of the page when the server has PHP's `in
 
 The format has to be one of the ones Idno knows (`Idno\Translation\LocalDates::SKELETONS`); a format that is not listed is written as PHP writes it. Numbers are not changed.
 
-
 ## Using a translation
 
 Once a string has been registered, it is possible to echo the string, and have it translated:

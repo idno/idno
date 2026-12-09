@@ -61,7 +61,7 @@
             {% if export_file_id %}
                 <p>
                     <a class="idno-btn idno-btn-primary" href="{{ site_url() }}file/{{ export_file_id|form_urlencode }}/{{ (export_filename ?? 'archive.zip')|form_urlencode }}">{{ t('Download your data') }}</a><br>
-                    <small>{{ t('Generated') }} <time class="dt-published" datetime="{{ export_last_requested|to_int|date('c') }}">{{ export_last_requested|to_int|date('c') }}</time></small>
+                    <small>{{ t('Generated') }} <time class="dt-published" datetime="{{ export_last_requested|to_int|date('c') }}">{{ export_last_requested|to_int|local_date('M j, Y g:ia') }}</time></small>
                 </p>
                 <p>
                     {{ t('You can also make a new copy of your data archive. It replaces this one.') }}

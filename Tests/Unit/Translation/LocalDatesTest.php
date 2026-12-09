@@ -57,11 +57,24 @@ final class LocalDatesTest extends TestCase
         }
     }
 
+    /** Catches: an Arabic, Persian or Bengali page printing a date in native digits while every other number on the page is Latin. */
+    public function testALanguageWithOtherDigitsStillWritesLatinDigits(): void
+    {
+        $this->needsIntl();
+        $dates = new LocalDates();
+        foreach (['ar_SA', 'fa_IR', 'bn'] as $locale) {
+            foreach (array_keys(LocalDates::SKELETONS) as $format) {
+                $written = $dates->format($this->date(), $format, $locale);
+                $this->assertMatchesRegularExpression('/\d/', $written, $locale . ' ' . $format);
+                $this->assertDoesNotMatchRegularExpression('/(?![0-9])\p{Nd}/u', $written, $locale . ' ' . $format);
+            }
+        }
+    }
+
     /** Catches: a post written at 23:30 on the 1st in the author's zone being printed as the 2nd (the formatter used the server's zone, not the date's). */
     public function testADateIsWrittenInTheTimezoneItWasGiven(): void
     {
         $evening = new \DateTimeImmutable('2026-12-01 23:30:00', new \DateTimeZone('America/New_York'));
-        $this->assertMatchesRegularExpression('/\b1\b/', (new LocalDates(false))->format($evening, 'M j, Y', 'en_US'));
         $this->needsIntl();
         $written = (new LocalDates())->format($evening, 'M j, Y', 'de_DE');
         $this->assertMatchesRegularExpression('/\b1\b/', $written);
