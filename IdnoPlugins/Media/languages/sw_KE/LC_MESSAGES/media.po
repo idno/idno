@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: media\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"Language: sw_KE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+#: ./ContentType.php:9
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Audio"
+msgstr "Sauti"
+
+#: ./ContentType.php:16
+#: ./templates/classic/entity/Media/edit.tpl.php:27
+#: ./templates/default/entity/Media/edit.html.twig:14
+msgid "Upload audio"
+msgstr "Pakia sauti"
+
+#: ./ContentType.php:19
+msgid "Edit audio details"
+msgstr "Hariri maelezo ya sauti"
+
+#: ./Media.php:12
+msgid "Untitled"
+msgstr "Bila kichwa"
+
+#: ./Media.php:139
+msgid "Media wasn't attached."
+msgstr "Faili la sauti au video halikuambatishwa."
+
+#: ./Media.php:145
+#, php-format
+msgid "This doesn't seem to be a media file .. %s"
+msgstr "Hili halionekani kuwa faili la sauti au video .. %s"
+
+#: ./Media.php:151
+msgid "We couldn't access your media. Please try again."
+msgstr "Hatukuweza kufikia faili lako la sauti au video. Tafadhali jaribu tena."
+
+#: ./Media.php:165
+msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
+msgstr "Posti ya sauti au video inahitaji faili, na hakuna lililofika, kwa hiyo hakuna kilichohifadhiwa. Chagua faili kisha ujaribu tena."
+
+#: ./templates/classic/entity/Media.tpl.php:42
+#: ./templates/default/entity/Media.html.twig:15
+msgid "Sorry, your browser does not support the video tag."
+msgstr "Samahani, kivinjari chako hakiwezi kucheza video hii."
+
+#: ./templates/classic/entity/Media/edit.tpl.php:13
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "New Audio"
+msgstr "Sauti mpya"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:15
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Edit Audio"
+msgstr "Hariri sauti"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:29
+#: ./templates/default/entity/Media/edit.html.twig:14
+msgid "Choose different audio"
+msgstr "Chagua sauti nyingine"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:43
+#: ./templates/default/entity/Media/edit.html.twig:27
+msgid "Title"
+msgstr "Kichwa"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:47
+#: ./templates/default/entity/Media/edit.html.twig:31
+msgid "Give it a title"
+msgstr "Ipe kichwa"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:59
+#: ./templates/default/entity/Media/edit.html.twig:43
+msgid "Describe your audio"
+msgstr "Eleza kuhusu sauti yako"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:60
+#: ./templates/default/entity/Media/edit.html.twig:44
+msgid "Description"
+msgstr "Maelezo"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:71
+#: ./templates/default/entity/Media/edit.html.twig:59
+msgid "Cancel"
+msgstr "Ghairi"
+
+#: ./templates/classic/entity/Media/edit.tpl.php:72
+#: ./templates/default/entity/Media/edit.html.twig:56
+msgid "Publish"
+msgstr "Chapisha"
+
+#: ./templates/default/entity/Media.html.twig:21
+msgid "Sorry, your browser does not support the audio tag."
+msgstr "Samahani, kivinjari chako hakiwezi kucheza sauti hii."
+
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Video"
+msgstr "Video"
+

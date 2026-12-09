@@ -21,3 +21,10 @@ Markdown
 URL
 OK
 RSVP
+PHP %s
+NodeInfo
+IndiePub
+Blogger
+Chrome
+Firefox
+Internet Explorer

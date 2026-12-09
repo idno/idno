@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: sw_KE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Photo"
+msgstr "Picha"
+
+#: ./ContentType.php:9
+msgid "Photos"
+msgstr "Picha"
+
+#: ./ContentType.php:16
+msgid "Upload a picture"
+msgstr "Pakia picha"
+
+#: ./ContentType.php:19
+msgid "Edit picture details"
+msgstr "Hariri maelezo ya picha"
+
+#: ./ContentType.php:24
+msgid "Image post"
+msgstr "Posti ya picha"
+
+#: ./Photo.php:15
+msgid "Untitled"
+msgstr "Bila kichwa"
+
+#: ./Photo.php:161
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "\"%s\" si picha ambayo tovuti hii inaweza kuonyesha, kwa hiyo hakuna kilichohifadhiwa. Picha inaweza kuwa %s."
+
+#: ./Photo.php:167
+msgid "Image seems to contain malicious code and cannot be uploaded."
+msgstr "Picha hii inaonekana kuwa na msimbo hatari, kwa hiyo haiwezi kupakiwa."
+
+#: ./Photo.php:177
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "Posti ya picha inahitaji picha, na hakuna iliyofika, kwa hiyo hakuna kilichohifadhiwa. Chagua picha kisha ujaribu tena."
+
+#: ./Photo.php:238
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "Tovuti hii haikuweza kuhifadhi \"%s\", kwa hiyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#: ./templates/default/entity/Photo.html.twig:24
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "%d zaidi..."
+msgstr[1] "%d zaidi..."
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New Photo"
+msgstr "Picha mpya"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit Photo"
+msgstr "Hariri picha"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:29
+msgid "Title"
+msgstr "Kichwa"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Give it a title"
+msgstr "Ipe kichwa"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:45
+msgid "Describe your photo"
+msgstr "Eleza kuhusu picha yako"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "Description"
+msgstr "Maelezo"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:68
+msgid "Cancel"
+msgstr "Ghairi"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:62
+msgid "Publish"
+msgstr "Chapisha"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "Rasimu"
+
+#: ./templates/default/entity/Photo/edit.html.twig:22
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "Posti ya picha inahitaji picha. Chagua picha kabla ya kuchapisha."
+
+#: ./templates/default/entity/Photo/edit.html.twig:65
+msgid "Save as Draft"
+msgstr "Hifadhi kama rasimu"
+

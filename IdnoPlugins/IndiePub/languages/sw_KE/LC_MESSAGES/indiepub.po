@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: indiepub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: sw_KE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:49
+msgid "IndiePub Accounts"
+msgstr "Akaunti za IndiePub"
+
+#: ./Http/AccountController.php:65
+msgid "Client ID can't be blank."
+msgstr "Client ID haiwezi kuwa tupu."
+
+#: ./Http/AccountController.php:68
+msgid "Redirect URI can't be blank."
+msgstr "Redirect URI haiwezi kuwa tupu."
+
+#: ./Http/AccountController.php:94
+msgid "Nothing to revoke."
+msgstr "Hakuna cha kubatilisha."
+
+#: ./Http/AccountController.php:96
+msgid "No IndiePub account with that token."
+msgstr "Hakuna akaunti ya IndiePub yenye tokeni hiyo."
+
+#: ./Http/ApproveController.php:60
+msgid "You can only approve a sign-in as yourself."
+msgstr "Unaweza kuidhinisha kuingia kwa jina lako tu."
+
+#: ./Http/AuthController.php:74
+#, php-format
+msgid "\"%s\" does not match the logged in user \"%s\"."
+msgstr "\"%s\" hailingani na mtumiaji aliyeingia, \"%s\"."
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authenticate"
+msgstr "Thibitisha utambulisho"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authorize"
+msgstr "Idhinisha"
+
+#: ./Service/Clients.php:29
+msgid "client_id must be an http or https address."
+msgstr "client_id lazima iwe anwani ya http au https."
+
+#: ./Service/Clients.php:32
+msgid "redirect_uri must be an http or https address."
+msgstr "redirect_uri lazima iwe anwani ya http au https."
+
+#: ./Service/Clients.php:35
+msgid "redirect_uri must be on the same domain as client_id."
+msgstr "redirect_uri lazima iwe kwenye domain moja na client_id."
+
+#: ./Service/Codes.php:146
+msgid "code_challenge_method must be S256."
+msgstr "code_challenge_method lazima iwe S256."
+
+#: ./Service/Codes.php:149
+msgid "code_challenge is not a valid S256 challenge."
+msgstr "code_challenge si challenge sahihi ya S256."
+
+#: ./templates/classic/account/indiepub.tpl.php:12
+#: ./templates/default/account/indiepub.html.twig:1
+msgid "Micropub Accounts"
+msgstr "Akaunti za Micropub"
+
+#: ./templates/classic/account/indiepub.tpl.php:20
+#: ./templates/default/account/indiepub.html.twig:8
+msgid "There are currently no micropub accounts associated with this site."
+msgstr "Kwa sasa hakuna akaunti za Micropub zilizounganishwa na tovuti hii."
+
+#: ./templates/classic/account/indiepub.tpl.php:28
+#: ./templates/classic/account/indiepub.tpl.php:65
+#: ./templates/default/account/indiepub.html.twig:50
+msgid "Client ID"
+msgstr "Kitambulisho (Client ID)"
+
+#: ./templates/classic/account/indiepub.tpl.php:32
+#: ./templates/default/account/indiepub.html.twig:17
+msgid "Authorized"
+msgstr "Imeidhinishwa"
+
+#: ./templates/classic/account/indiepub.tpl.php:33
+#: ./templates/default/account/indiepub.html.twig:19
+msgid "with the scope"
+msgstr "kwa ruhusa"
+
+#: ./templates/classic/account/indiepub.tpl.php:36
+#: ./templates/classic/account/indiepub.tpl.php:71
+#: ./templates/default/account/indiepub.html.twig:23
+#: ./templates/default/account/indiepub.html.twig:54
+msgid "Redirect URI"
+msgstr "Anwani ya kurudi (Redirect URI)"
+
+#: ./templates/classic/account/indiepub.tpl.php:39
+msgid "Token"
+msgstr "Tokeni"
+
+#: ./templates/classic/account/indiepub.tpl.php:43
+#: ./templates/default/account/indiepub.html.twig:29
+msgid "Revoke Access"
+msgstr "Batilisha ruhusa"
+
+#: ./templates/classic/account/indiepub.tpl.php:53
+#: ./templates/classic/account/indiepub.tpl.php:57
+#: ./templates/default/account/indiepub.html.twig:40
+#: ./templates/default/account/indiepub.html.twig:45
+msgid "Add Micropub Account"
+msgstr "Ongeza akaunti ya Micropub"
+
+#: ./templates/classic/account/indiepub.tpl.php:60
+#: ./templates/default/account/indiepub.html.twig:46
+msgid "To manually add a micropub client account and generate an API token, enter the details below."
+msgstr "Kuongeza mwenyewe akaunti ya programu ya Micropub na kutengeneza tokeni ya API, andika maelezo hapa chini."
+
+#: ./templates/classic/account/indiepub.tpl.php:75
+#: ./templates/default/account/indiepub.html.twig:58
+msgid "Save"
+msgstr "Hifadhi"
+
+#: ./templates/classic/account/menu/items/indiepub.tpl.php:6
+#: ./templates/default/account/menu/items/indiepub.html.twig:4
+msgid "IndiePub"
+msgstr "IndiePub"
+
+#: ./templates/default/account/indiepub.html.twig:3
+msgid "Manage third-party apps authorized to post to your site via Micropub."
+msgstr "Simamia programu za nje zilizoidhinishwa kuposti kwenye tovuti yako kupitia Micropub."
+
+#: ./templates/default/account/indiepub.html.twig:28
+msgid "Are you sure you want to revoke this token?"
+msgstr "Una uhakika unataka kubatilisha tokeni hii?"
+
+#: ./templates/default/indiepub/auth.html.twig:11
+#, php-format
+msgid "You are logged in as %s."
+msgstr "Umeingia kama %s."
+
+#: ./templates/default/indiepub/auth.html.twig:15
+#, php-format
+msgid "Authenticate to %s?"
+msgstr "Thibitisha utambulisho wako kwa %s?"
+
+#: ./templates/default/indiepub/auth.html.twig:18
+#, php-format
+msgid "Authorize %s to access this site with the following permission?"
+msgid_plural "Authorize %s to access this site with the following permissions?"
+msgstr[0] "Idhinisha %s kufikia tovuti hii kwa ruhusa ifuatayo?"
+msgstr[1] "Idhinisha %s kufikia tovuti hii kwa ruhusa zifuatazo?"
+
+#: ./templates/default/indiepub/auth.html.twig:28
+msgid "Cancel"
+msgstr "Ghairi"
+

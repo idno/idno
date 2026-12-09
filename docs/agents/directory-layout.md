@@ -179,6 +179,9 @@ data/                          Where an SQLite site's database file lives (data/
                                deny-all .htaccess and readme.txt are tracked; never served (see Code Style)
 languages/                     The core's translation template (`source/idno.pot`) and catalogues (`<locale>/LC_MESSAGES/idno.po`); `checks/` holds the
                                allow-lists of the catalogue checks (`same-as-english.txt`, `same-as-english.<locale>.txt`: one string for each line).
+                               `glossary.csv` is the translators' glossary: one row for each recurring term, with a note and a column for each
+                               language (the word that language uses for it). Each language of `SiteLanguages::LOCALES` has a `<locale>/` here
+                               (`sw_KE/` is Kiswahili) and in each translated bundled plugin's `languages/`.
                                A bundled plugin keeps its own `languages/` the same way. Denied over HTTP by its `.htaccess` (see "Translation" in docs/agents/templates.md)
 templates/                     Templates (Twig for web pages and mail, `.tpl.php` for the other types), one directory per template type: `default` is Idno 2026, the built-in
                                look (also the fallback of every type); `classic` the entity templates of the look it replaced, which

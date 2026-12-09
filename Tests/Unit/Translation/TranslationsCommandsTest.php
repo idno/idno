@@ -7,6 +7,7 @@ namespace Tests\Unit\Translation;
 use Idno\Console\TranslationsCheckCommand;
 use Idno\Console\TranslationsMarkReviewedCommand;
 use Idno\Translation\PoFile;
+use Idno\Translation\SiteLanguages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -27,6 +28,15 @@ final class TranslationsCommandsTest extends TestCase
         file_put_contents($this->root . '/languages/de_DE/LC_MESSAGES/idno.po', $catalogue);
         file_put_contents($this->root . '/IdnoPlugins/Foo/languages/foo.pot', $template);
         file_put_contents($this->root . '/IdnoPlugins/Foo/languages/de_DE/LC_MESSAGES/foo.po', $catalogue);
+        // The check requires every site language to have its catalogues, so the project has them for each.
+        foreach (array_keys(SiteLanguages::LOCALES) as $locale) {
+            foreach (['/languages/' . $locale . '/LC_MESSAGES/idno.po', '/IdnoPlugins/Foo/languages/' . $locale . '/LC_MESSAGES/foo.po'] as $file) {
+                if (!is_dir(dirname($this->root . $file))) {
+                    mkdir(dirname($this->root . $file), 0777, true);
+                }
+                file_put_contents($this->root . $file, str_replace('Language: de_DE', 'Language: ' . $locale, $catalogue));
+            }
+        }
     }
 
     protected function tearDown(): void
@@ -82,8 +92,8 @@ final class TranslationsCommandsTest extends TestCase
         $this->assertSame(1, $tester->execute(['locale' => 'de_DE']));
         $this->assertStringContainsString('foo.po', $tester->getDisplay());
         $this->assertStringNotContainsString('languages/de_DE/LC_MESSAGES/idno.po', $tester->getDisplay(), 'only the catalogue with the problem');
-        $this->assertSame(1, $tester->execute(['locale' => 'sw_KE']), 'a named language with no catalogue (a mistyped one) must not pass');
-        $this->assertStringContainsString('sw_KE', $tester->getDisplay());
+        $this->assertSame(1, $tester->execute(['locale' => 'xh_ZA']), 'a named language with no catalogue (a mistyped one) must not pass');
+        $this->assertStringContainsString('xh_ZA', $tester->getDisplay());
         $this->assertSame(1, $tester->execute(['locale' => 'not a locale']));
     }
 }
