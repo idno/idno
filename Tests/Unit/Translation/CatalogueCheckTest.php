@@ -44,7 +44,7 @@ final class CatalogueCheckTest extends TestCase
         return (new CatalogueCheck())->check($template, PoFile::parse(self::header($locale) . $source . "\n" . $lines), 'idno.po', $locale, true, []);
     }
 
-    /** Catches: a translation that dropped `%s` (a 500 or a message without the name it is about). */
+    /** Catches: a translation that dropped `%s` (English text and a logged misfit, or a message without the name it is about). */
     public function testAMissingPlaceholderIsAProblem(): void
     {
         $this->assertSame([], $this->problems('msgid "Hello %s"', 'msgstr "Bonjour %s"'));

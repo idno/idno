@@ -299,6 +299,16 @@ class PotGeneratorTest extends TestCase
         $this->assertSame('Line one' . "\n" . 'Line two', PoFile::parse($pot)->entries[0]->msgid);
     }
 
+    // Catches: a fragment of a concatenation ('Hello ') reaching translators as a string the page never asks for, and a call nobody can see being skipped
+    public function testAConcatenationIsNotExtractedAndTheCallIsReported()
+    {
+        $this->generator->extractFromSource("<?php\n\$a = \$l->_('Hello ' . \$name);\n\$b = \$l->_('con' . 'cat');\n\$c = \$l->translate(\$variable);\n\$d = \$l->_('Fine');\n\$e = \$l->_('Fine too', [1]);", 'a.php');
+        $this->generator->extractFromTwigSource("{{ t('Twig ' ~ name) }}{{ t(label) }}{{ t('Twig fine') }}", 'b.twig');
+
+        $this->assertSame(['Fine', 'Fine too', 'Twig fine'], array_keys($this->generator->getStrings()));
+        $this->assertSame(['a.php:2', 'a.php:3', 'a.php:4', 'b.twig:1', 'b.twig:1'], array_map(static fn ($c) => $c['file'] . ':' . $c['line'], $this->generator->getSkipped()));
+    }
+
     // Catches: a counted string translators never see (a plural call extracted as nothing, or as its singular alone), so every language shows English counts
     public function testAPluralCallIsExtractedWithItsPluralForm()
     {

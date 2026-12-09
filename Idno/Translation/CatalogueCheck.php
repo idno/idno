@@ -141,7 +141,7 @@ final class CatalogueCheck
                 $problems[] = 'form ' . ($index + 1) . ' has a bar (|)';
             }
             $candidates = [$pluralSpecs];
-            if (self::servesOnlyTheCountOne($locale, $index)) {
+            if (PluralRules::formIsOnlyForTheCountOne($locale, $index)) {
                 foreach ($pluralSpecs as $at => $spec) {
                     if (in_array($spec['conversion'], self::NUMBERS, true)) {
                         $candidates[] = array_values(array_diff_key($pluralSpecs, [$at => true]));
@@ -366,24 +366,6 @@ final class CatalogueCheck
         $text = preg_replace([self::TAG, self::ENTITY], '', $text) ?? $text;
 
         return preg_match('/\p{L}/u', $text) !== 0;
-    }
-
-    /**
-     * Whether the language's form at `$index` is used for the count one and for no other (English "one star"): it may leave the count out
-     * ("one star"). A form that also serves zero or two and more (French form 0, a language with one form) must carry the number.
-     */
-    private static function servesOnlyTheCountOne(string $locale, int $index): bool
-    {
-        if (PluralRules::index($locale, 1) !== $index) {
-            return false;
-        }
-        foreach ([0, 2, 3, 5, 11, 21, 100] as $count) {
-            if (PluralRules::index($locale, $count) === $index) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static function isTranslated(PoEntry $entry): bool

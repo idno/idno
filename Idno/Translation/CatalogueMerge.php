@@ -16,6 +16,28 @@ final class CatalogueMerge
 
     public const REVIEW_REVIEWED = 'reviewed';
 
+    /**
+     * The strings of the catalogue that carry a translation the merge would drop, because the template no longer has them (the English
+     * changed or went away).
+     *
+     * @return list<string> their msgids
+     */
+    public function dropped(PoFile $template, ?PoFile $existing): array
+    {
+        $wanted = [];
+        foreach ($template->entries as $entry) {
+            $wanted[$entry->msgid . "\0" . ($entry->msgidPlural ?? '')] = true;
+        }
+        $dropped = [];
+        foreach ($existing?->entries ?? [] as $entry) {
+            if ($entry->msgid !== '' && array_filter($entry->translations, static fn (string $text): bool => $text !== '') !== [] && !isset($wanted[$entry->msgid . "\0" . ($entry->msgidPlural ?? '')])) {
+                $dropped[] = $entry->msgid;
+            }
+        }
+
+        return $dropped;
+    }
+
     public function merge(PoFile $template, ?PoFile $existing, string $locale): PoFile
     {
         $known = [];

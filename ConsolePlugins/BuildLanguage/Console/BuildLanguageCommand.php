@@ -99,6 +99,7 @@ final class BuildLanguageCommand extends Command
 
         $count = count($generator->getStrings());
         $output->writeln("Core: extracted {$count} strings -> languages/source/idno.pot");
+        $this->reportSkipped($generator, $output);
         $this->mergeCatalogues($basePath, 'idno', $output);
     }
 
@@ -141,6 +142,7 @@ final class BuildLanguageCommand extends Command
             ? substr($pluginDir, strlen($basePath) + 1)
             : $pluginDir;
         $output->writeln("{$name}: extracted {$count} strings -> {$relative}/languages/{$domain}.pot");
+        $this->reportSkipped($generator, $output);
         $this->mergeCatalogues($basePath, $domain, $output);
     }
 
@@ -243,10 +245,25 @@ final class BuildLanguageCommand extends Command
             if (!is_dir(dirname($file))) {
                 mkdir(dirname($file), 0755, true);
             }
+            $lost = $merge->dropped($template, $existing);
+            if ($lost !== []) {
+                $output->writeln("  {$domainName} {$locale}: dropped " . count($lost) . ' translated string' . (count($lost) === 1 ? '' : 's') . ' the code no longer has (carry a translation over by hand if the English only changed a little):');
+                foreach ($lost as $msgid) {
+                    $output->writeln('    ' . json_encode($msgid, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+                }
+            }
             $written += $this->writeIfChanged($file, $merge->merge($template, $existing, $locale)->render()) ? 1 : 0;
         }
         if ($written > 0) {
             $output->writeln("  {$domainName}: updated {$written} catalogue" . ($written === 1 ? '' : 's'));
+        }
+    }
+
+    /** Says which calls could not be extracted because their argument is not one string literal, so an author can see them. */
+    private function reportSkipped(PotGenerator $generator, OutputInterface $output): void
+    {
+        foreach ($generator->getSkipped() as $call) {
+            $output->writeln("  not extracted (the argument is not one string literal): {$call['file']}:{$call['line']}");
         }
     }
 

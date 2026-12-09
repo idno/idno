@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Translation;
 
+use Idno\Exceptions\TechnicalException;
+
 /**
  * The catalogues that ship with Idno: the core and each bundled plugin (the plugins the repository's `.gitignore` excepts, one
  * `!IdnoPlugins/<Name>` line each), less the ones that are not translated. Console plugins, themes and third-party plugins get no locale files from Idno.
@@ -26,6 +28,9 @@ final class ShippedCatalogues
             if (preg_match('~^!IdnoPlugins/([A-Za-z0-9_]+)/?\s*$~', $line, $match) === 1 && !in_array($match[1], self::NOT_TRANSLATED, true) && is_dir($root . '/IdnoPlugins/' . $match[1])) {
                 $names[$match[1]] = true;
             }
+        }
+        if ($names === []) {
+            throw new TechnicalException('The list of bundled plugins is read from the `!IdnoPlugins/<Name>` lines of ' . $root . '/.gitignore, and there are none: the catalogue tools need the repository\'s own .gitignore.');
         }
         $names = array_keys($names);
         sort($names, SORT_STRING);
@@ -81,6 +86,9 @@ final class ShippedCatalogues
 
         $check = new CatalogueCheck();
         $problems = [];
+        if ($locale !== null && !array_filter($domains, static fn (CatalogueDomain $domain): bool => is_file($domain->catalogue($locale)))) {
+            return [$locale . ': there is no catalogue for this language (is the locale\'s folder named as the locale, such as fr_FR?)'];
+        }
         foreach ($locales as $one) {
             $allowed = self::sameAsEnglish($projectDir, $one);
             $core = null;

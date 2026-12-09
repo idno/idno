@@ -70,7 +70,7 @@ final class TranslationsCommandsTest extends TestCase
         $this->assertSame(1, $tester->execute(['locale' => '../etc']), 'not a locale');
     }
 
-    /** Catches: continuous integration passing with a catalogue that would break a page, and a problem that is not printed (so nobody can find it). */
+    /** Catches: continuous integration passing with a catalogue that would break a page, a mistyped locale passing because nothing was checked, and a problem that is not printed. */
     public function testTheCheckExitsOneAndNamesEachProblem(): void
     {
         $tester = new CommandTester(new TranslationsCheckCommand($this->root));
@@ -82,7 +82,8 @@ final class TranslationsCommandsTest extends TestCase
         $this->assertSame(1, $tester->execute(['locale' => 'de_DE']));
         $this->assertStringContainsString('foo.po', $tester->getDisplay());
         $this->assertStringNotContainsString('languages/de_DE/LC_MESSAGES/idno.po', $tester->getDisplay(), 'only the catalogue with the problem');
-        $this->assertSame(0, $tester->execute(['locale' => 'sw_KE']), 'a language nobody wrote has nothing to check');
+        $this->assertSame(1, $tester->execute(['locale' => 'sw_KE']), 'a named language with no catalogue (a mistyped one) must not pass');
+        $this->assertStringContainsString('sw_KE', $tester->getDisplay());
         $this->assertSame(1, $tester->execute(['locale' => 'not a locale']));
     }
 }

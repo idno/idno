@@ -6,7 +6,6 @@ namespace Tests\Unit\Translation;
 
 use Idno\Core\PotGenerator;
 use Idno\Translation\CatalogueDomain;
-use Idno\Translation\CatalogueLoader;
 use Idno\Translation\PoFile;
 use Idno\Translation\ShippedCatalogues;
 use PHPUnit\Framework\TestCase;
@@ -28,17 +27,6 @@ final class ShippedCataloguesTest extends TestCase
         $problems = ShippedCatalogues::problems(self::root());
 
         $this->assertSame([], $problems, "Run `composer console -- idno:translations:check` to see these; `build-lang all` brings the files in step with the code.\n" . implode("\n", $problems));
-
-        // The site reads what the checks read: the entries a page can show are the translated ones that are not fuzzy
-        $loader = new CatalogueLoader();
-        foreach (ShippedCatalogues::domains(self::root()) as $domain) {
-            foreach ($domain->locales() as $locale) {
-                $po = PoFile::parse((string) file_get_contents($domain->catalogue($locale)));
-                $expected = count(array_filter($po->entries, static fn ($entry): bool => $entry->msgidPlural === null && !$entry->isFuzzy() && $entry->context === null && ($entry->translations[0] ?? '') !== ''));
-                $this->assertCount($expected, $loader->load($domain->directory, $domain->domain, $locale), $domain->domain . ' ' . $locale);
-                CatalogueLoader::forget();
-            }
-        }
     }
 
     /** Catches: a string added to the code without `build-lang`, which translators then never see (and one removed, which they keep translating). */

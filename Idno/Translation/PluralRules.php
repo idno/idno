@@ -52,6 +52,25 @@ final class PluralRules
     }
 
     /**
+     * Whether the form at `$index` is the one for the count 1 and for no other count (the English "one star"): a translation of such a form
+     * may leave the count out ("one star"). A form that also serves 0 or the larger counts (French form 0, the only form of Japanese) must carry the number.
+     * Not the same as `servesOnlyOne()`, which is about languages that have a single form.
+     */
+    public static function formIsOnlyForTheCountOne(string $locale, int $index): bool
+    {
+        if (self::index($locale, 1) !== $index) {
+            return false;
+        }
+        foreach ([0, 2, 3, 5, 11, 21, 100] as $count) {
+            if (self::index($locale, $count) === $index) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * The `Plural-Forms` header a catalogue of the language carries.
      */
     public static function header(string $locale): string

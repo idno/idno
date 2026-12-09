@@ -36,6 +36,12 @@ class PotGenerator
     private array $details = [];
 
     /**
+     * Calls whose first argument is not one string literal (a variable, a concatenation): nothing can be extracted from them.
+     * @var list<array{file: string, line: int}>
+     */
+    private array $skipped = [];
+
+    /**
      * Method names to extract translations from.
      * @var string[]
      */
@@ -125,8 +131,11 @@ class PotGenerator
 
                         $stringToken = $tokens[$stringIdx];
 
-                        // Check if the first argument is a constant string
-                        if (is_array($stringToken) && $stringToken[0] === T_CONSTANT_ENCAPSED_STRING) {
+                        // The first argument is one constant string: the literal is the whole argument, not the start of a concatenation
+                        $afterString = is_array($stringToken) && $stringToken[0] === T_CONSTANT_ENCAPSED_STRING ? $this->skipWhitespace($tokens, $stringIdx + 1, $count) : null;
+                        if ($afterString === null || !in_array($tokens[$afterString], [',', ')'], true)) {
+                            $this->skipped[] = ['file' => $fileReference, 'line' => $nextToken[2]];
+                        } else {
                             $rawString = $stringToken[1];
                             $line = $stringToken[2];
                             $decoded = $this->decodePhpString($rawString);
@@ -135,6 +144,7 @@ class PotGenerator
                                 $plural = $this->pluralArgument($tokens, $stringIdx, $count);
                                 if ($plural === null) {
                                     $decoded = null;
+                                    $this->skipped[] = ['file' => $fileReference, 'line' => $nextToken[2]];
                                 }
                             }
 
@@ -238,19 +248,21 @@ class PotGenerator
             if ($i > 0 && $is($tokens[$i - 1], ['.', '|'])) {
                 continue;
             }
-            if (!$is($tokens[$i + 1], '(') || !$tokens[$i + 2]->test(\Twig\Token::STRING_TYPE)) {
+            if (!$is($tokens[$i + 1], '(')) {
+                continue;
+            }
+            if (!$tokens[$i + 2]->test(\Twig\Token::STRING_TYPE) || !$is($tokens[$i + 3], [',', ')'])) {
+                $this->skipped[] = ['file' => $fileReference, 'line' => $name->getLine()];
                 continue;
             }
             $plural = null;
             if ($name->getValue() === 't_plural') {
                 // Both forms are string literals: `t_plural('%d star', '%d stars', count)`
                 if (!$is($tokens[$i + 3], ',') || !isset($tokens[$i + 5]) || !$tokens[$i + 4]->test(\Twig\Token::STRING_TYPE) || !$is($tokens[$i + 5], [',', ')'])) {
+                    $this->skipped[] = ['file' => $fileReference, 'line' => $name->getLine()];
                     continue;
                 }
                 $plural = (string) $tokens[$i + 4]->getValue();
-            } elseif (!$is($tokens[$i + 3], [',', ')'])) {
-                // The literal is the whole first argument
-                continue;
             }
             $line = $tokens[$i + 2]->getLine();
             $this->addString((string) $tokens[$i + 2]->getValue(), $fileReference, $line, $plural, $this->twigNotesFor($notes, $name->getLine()));
@@ -442,10 +454,21 @@ class PotGenerator
     }
 
     /**
+     * The calls that could not be extracted because their first argument is not one string literal.
+     *
+     * @return list<array{file: string, line: int}>
+     */
+    public function getSkipped(): array
+    {
+        return $this->skipped;
+    }
+
+    /**
      * Reset extracted strings.
      */
     public function reset(): void
     {
+        $this->skipped = [];
         $this->strings = [];
         $this->details = [];
     }

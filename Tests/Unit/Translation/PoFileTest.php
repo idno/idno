@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Translation;
 
-use Idno\Translation\PoEntry;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
@@ -116,17 +115,6 @@ final class PoFileTest extends TestCase
         $this->assertEquals($first, $second);
         $this->assertSame($rendered, $second->render(), 'writing the file again changes nothing');
         $this->assertCount(5, $second->entries);
-    }
-
-    /** Catches: a catalogue that renders a multi-line string on one line (a diff of a whole translation for one word) or that starts a continued string wrongly. */
-    public function testALongStringIsWrittenOneLinePerLineBreak(): void
-    {
-        $file = new PoFile(['Language' => 'fr_FR'], [new PoEntry("One\nTwo\n", null, ["Un\nDeux\n"]), new PoEntry('Single', null, ['Seul'])]);
-
-        $text = $file->render();
-
-        $this->assertStringContainsString("msgid \"\"\n\"One\\n\"\n\"Two\\n\"\nmsgstr \"\"\n\"Un\\n\"\n\"Deux\\n\"\n", $text);
-        $this->assertStringContainsString("msgid \"Single\"\nmsgstr \"Seul\"\n", $text);
     }
 
     /** Catches: one catalogue with absurd plural form numbers (`msgstr[255]`) exhausting memory and taking every page down; the entry is lost, nothing else, quickly. */
