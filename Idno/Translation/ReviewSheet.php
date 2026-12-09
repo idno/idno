@@ -170,7 +170,7 @@ final class ReviewSheet
 
         $expected = SiteLanguages::LOCALES[$locale] ?? $locale;
         foreach ($headerCells as $cell) {
-            if (preg_match('/^(.*\S)\s+now$/iu', trim($cell), $match) === 1 && mb_strtolower(trim($match[1])) !== mb_strtolower($expected)) {
+            if (preg_match('/^(.*\S)\s+now$/iu', trim($cell), $match) === 1 && !in_array(mb_strtolower(trim($match[1])), [mb_strtolower($expected), mb_strtolower($locale)], true)) {
                 throw new \InvalidArgumentException('This sheet is for ' . self::clean(trim($match[1])) . ', and you are reading it into ' . self::clean($expected) . ' (' . $locale . '). Nothing was changed: check that the sheet and the language are the same.');
             }
         }

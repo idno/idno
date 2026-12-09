@@ -10,8 +10,8 @@ A computer with a spreadsheet program: LibreOffice Calc, Excel, or Google Sheets
 
 The sheet is a `.csv` file (a plain table of text). Open it, change only the **Your correction** column, and save it as CSV again.
 
-* **LibreOffice Calc:** open the file; when the import window appears, choose **Unicode (UTF-8)** and the separator **Comma**. To save, use *File*, *Save As*, file type **Text CSV**, and keep the format when asked.
-* **Excel:** do not double-click the file. Use *Data*, *From Text/CSV*, choose **UTF-8** and **Comma**, then *Load*. To save, use *File*, *Save As*, **CSV UTF-8 (Comma delimited)**.
+* **LibreOffice Calc:** open the file; when the import window appears, choose **Unicode (UTF-8)** and the separator **Comma**, and leave *Detect special numbers* unticked. To save, use *File*, *Save As*, file type **Text CSV**, and keep the format when asked.
+* **Excel:** do not double-click the file. Use *Data*, *From Text/CSV*, choose **UTF-8** and **Comma**, set *Data Type Detection* to **Do not detect data types**, then *Load*. (Otherwise Excel would turn a cell like 3/4 into a date, and that row could not be read back.) To save, use *File*, *Save As*, **CSV UTF-8 (Comma delimited)**.
 * **Google Sheets:** in a browser, use *File*, *Import*, *Upload*, pick the file, choose *Replace spreadsheet*, and untick *Convert text to numbers, dates, and formulas*. To save, use *File*, *Download*, **Comma-separated values (.csv)**.
 
 If every row ends up in one long column, or letters look broken, close the file without saving and open it again with the choices above. A program that uses a semicolon instead of a comma is fine.
@@ -70,6 +70,6 @@ php bin/console idno:translations:sheet-import sw_KE sw_KE-returned.csv
 
 * The export refuses to replace a file that is already there (it may hold someone's work); add `--force` to replace it. A language with no catalogue yet exports with an empty "now" column.
 * The import takes a correction only for a sentence Idno has, whose English is unchanged, and only if it passes the same checks as every translation (`idno:translations:check`). It never adds or changes an English sentence. It refuses a sheet that was made for another language, and a correction with a control character in it. A row it does not take is listed with its row number in the sheet and the reason, and the command then exits with 1; the rows that passed are already written, so run it again after the fixes.
-* A row where the correction equals the "now" column approves a machine translation: the sentence is no longer marked as a guess, and the site starts using it.
+* A row whose correction equals the "now" column, for a sentence that was marked as a guess, approves that translation: it is no longer marked as a guess, and the site starts using it. For any other row it changes nothing.
 * A sheet bigger than 8 MB, a workbook (`.xlsx`, `.ods`), a file that is not UTF-8 text, or one without the **Row**, **English** and **Your correction** columns is refused with a message.
 * Reading a sheet in never says the language has been read by a native speaker. When the reviewers are done, run `idno:translations:check sw_KE`, then `idno:translations:mark-reviewed sw_KE`.
