@@ -1,0 +1,241 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: event\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Event"
+msgstr "Acara"
+
+#: ./ContentType.php:9
+msgid "Events"
+msgstr "Acara"
+
+#: ./ContentType.php:17
+msgid "Write an event"
+msgstr "Tulis acara"
+
+#: ./ContentType.php:20
+msgid "Edit event"
+msgstr "Sunting acara"
+
+#: ./ContentType.php:25
+msgid "Date & location"
+msgstr "Tarikh & lokasi"
+
+#: ./Event.php:11
+msgid "Untitled"
+msgstr "Tanpa tajuk"
+
+#: ./Event.php:100
+msgid "You can't save an event with no description."
+msgstr "Anda tidak boleh menyimpan acara tanpa penerangan."
+
+#: ./RSVP.php:124
+msgid "Your RSVP was successfully saved."
+msgstr "RSVP anda berjaya disimpan."
+
+#: ./RSVP.php:128
+msgid "You can't save an RSVP with no status."
+msgstr "Anda tidak boleh menyimpan RSVP tanpa status."
+
+#: ./RSVPContentType.php:8
+msgid "RSVP"
+msgstr "RSVP"
+
+#: ./RSVPContentType.php:19
+msgid "Write an RSVP"
+msgstr "Tulis RSVP"
+
+#: ./RSVPContentType.php:22
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "Edit RSVP"
+msgstr "Sunting RSVP"
+
+#: ./templates/classic/entity/Event.tpl.php:21
+#: ./templates/default/entity/Event.html.twig:16
+msgid "Location:"
+msgstr "Lokasi:"
+
+#: ./templates/classic/entity/Event.tpl.php:44
+#: ./templates/default/entity/Event.html.twig:30
+msgid "Ends:"
+msgstr "Tamat:"
+
+#: ./templates/classic/entity/Event.tpl.php:54
+#: ./templates/default/entity/Event.html.twig:37
+msgid "Time Zone:"
+msgstr "Zon waktu:"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New Event"
+msgstr "Acara baharu"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Edit Event"
+msgstr "Sunting acara"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:21
+#: ./templates/default/entity/Event/edit.html.twig:12
+msgid "Event name"
+msgstr "Nama acara"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:25
+#: ./templates/default/entity/Event/edit.html.twig:16
+msgid "Give it a name"
+msgstr "Berikan nama"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "Lokasi"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:38
+#: ./templates/default/entity/Event/edit.html.twig:30
+msgid "Where will it take place?"
+msgstr "Di mana ia akan diadakan?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:45
+#: ./templates/default/entity/Event/edit.html.twig:38
+msgid "Start day and time"
+msgstr "Hari dan masa mula"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:49
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "Type in the start day and time"
+msgstr "Taip hari dan masa mula"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:55
+#: ./templates/default/entity/Event/edit.html.twig:50
+msgid "End day and time"
+msgstr "Hari dan masa tamat"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:59
+#: ./templates/default/entity/Event/edit.html.twig:54
+msgid "Type in the end day and time"
+msgstr "Taip hari dan masa tamat"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:66
+#: ./templates/default/entity/Event/edit.html.twig:62
+msgid "Time zone"
+msgstr "Zon waktu"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:82
+#: ./templates/default/entity/Event/edit.html.twig:78
+msgid "Brief summary"
+msgstr "Ringkasan"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:86
+#: ./templates/default/entity/Event/edit.html.twig:82
+msgid "What's this about?"
+msgstr "Tentang apa ini?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:94
+#: ./templates/default/entity/Event/edit.html.twig:90
+msgid "Description"
+msgstr "Penerangan"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:110
+#: ./templates/classic/entity/RSVP/edit.tpl.php:77
+#: ./templates/default/entity/Event/edit.html.twig:115
+#: ./templates/default/entity/RSVP/edit.html.twig:61
+msgid "Cancel"
+msgstr "Batal"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:111
+#: ./templates/classic/entity/RSVP/edit.tpl.php:78
+#: ./templates/default/entity/RSVP/edit.html.twig:62
+msgid "Save"
+msgstr "Simpan"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "Ya:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "Tidak:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "Mungkin:"
+
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "RSVP:"
+msgstr "RSVP:"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "RSVP baharu"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:22
+#: ./templates/default/entity/RSVP/edit.html.twig:15
+msgid "What's the URL of the event you're responding to?"
+msgstr "Apa URL acara yang anda beri maklum balas?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:34
+#: ./templates/default/entity/RSVP/edit.html.twig:20
+msgid "The website address of the event"
+msgstr "Alamat laman web acara"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:40
+#: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/RSVP/edit.html.twig:26
+#: ./templates/default/entity/RSVP/edit.html.twig:31
+msgid "Are you going?"
+msgstr "Adakah anda akan pergi?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:49
+#: ./templates/default/entity/RSVP/edit.html.twig:35
+msgid "Yes: I am attending this event"
+msgstr "Ya: Saya akan hadir ke acara ini"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:50
+#: ./templates/default/entity/RSVP/edit.html.twig:36
+msgid "No: I am not attending this event"
+msgstr "Tidak: Saya tidak akan hadir ke acara ini"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:51
+#: ./templates/default/entity/RSVP/edit.html.twig:37
+msgid "Maybe: I might attend this event"
+msgstr "Mungkin: Saya mungkin hadir ke acara ini"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:59
+#: ./templates/default/entity/RSVP/edit.html.twig:45
+msgid "Any comments?"
+msgstr "Ada komen?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:63
+#: ./templates/default/entity/RSVP/edit.html.twig:49
+msgid "Say something here..."
+msgstr "Tulis sesuatu di sini..."
+
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Draft"
+msgstr "Draf"
+
+#: ./templates/default/entity/Event/edit.html.twig:109
+msgid "Publish"
+msgstr "Terbitkan"
+
+#: ./templates/default/entity/Event/edit.html.twig:112
+msgid "Save as Draft"
+msgstr "Simpan sebagai draf"
+

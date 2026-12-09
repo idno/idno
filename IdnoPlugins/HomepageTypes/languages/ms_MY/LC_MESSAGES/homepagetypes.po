@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: homepagetypes\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-28 00:00+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:56
+#: ./templates/classic/homepagetypes/admin/menu.tpl.php:1
+#: ./templates/default/homepagetypes/admin.html.twig:1
+#: ./templates/default/homepagetypes/admin/menu.html.twig:4
+msgid "Homepage content"
+msgstr "Kandungan laman utama"
+
+#: ./Http/AdminController.php:69
+msgid "The default homepage content types were saved."
+msgstr "Jenis kandungan laman utama lalai telah disimpan."
+
+#: ./templates/default/homepagetypes/admin.html.twig:3
+msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
+msgstr "Di sini anda boleh memilih kandungan yang dilihat pelawat pada laman utama tapak anda. Secara lalai, semua kandungan yang diterbitkan muncul pada laman utama. Jika anda mahu menyembunyikan sesetengah jenis kandungan daripada laman utama, anda boleh mematikannya di bawah."
+
+#: ./templates/default/homepagetypes/admin.html.twig:8
+msgid "Content types"
+msgstr "Jenis kandungan"
+
+#: ./templates/default/homepagetypes/admin.html.twig:9
+msgid "Turn off content types to hide them from the homepage of your site."
+msgstr "Matikan jenis kandungan untuk menyembunyikannya daripada laman utama tapak anda."
+
+#: ./templates/default/homepagetypes/admin.html.twig:23
+msgid "Save"
+msgstr "Simpan"
+

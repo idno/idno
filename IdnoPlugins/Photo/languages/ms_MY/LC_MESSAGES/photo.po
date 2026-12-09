@@ -1,0 +1,115 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+msgid "Photo"
+msgstr "Foto"
+
+#: ./ContentType.php:9
+msgid "Photos"
+msgstr "Foto"
+
+#: ./ContentType.php:16
+msgid "Upload a picture"
+msgstr "Muat naik gambar"
+
+#: ./ContentType.php:19
+msgid "Edit picture details"
+msgstr "Sunting butiran gambar"
+
+#: ./ContentType.php:24
+msgid "Image post"
+msgstr "Siaran gambar"
+
+#: ./Photo.php:15
+msgid "Untitled"
+msgstr "Tanpa tajuk"
+
+#: ./Photo.php:161
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "“%s” bukan gambar yang boleh dipaparkan oleh tapak ini, jadi tiada apa-apa disimpan. Foto boleh berformat %s."
+
+#: ./Photo.php:167
+msgid "Image seems to contain malicious code and cannot be uploaded."
+msgstr "Gambar nampaknya mengandungi kod berniat jahat dan tidak boleh dimuat naik."
+
+#: ./Photo.php:177
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "Siaran foto memerlukan foto, dan tiada yang diterima, jadi tiada apa-apa disimpan. Pilih foto dan cuba lagi."
+
+#: ./Photo.php:238
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "Tapak ini tidak dapat menyimpan “%s”, jadi tiada apa-apa disimpan. Sila cuba lagi."
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#: ./templates/default/entity/Photo.html.twig:24
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "%d lagi..."
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New Photo"
+msgstr "Foto baharu"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit Photo"
+msgstr "Sunting foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:29
+msgid "Title"
+msgstr "Tajuk"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Give it a title"
+msgstr "Berikan tajuk"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:45
+msgid "Describe your photo"
+msgstr "Huraikan foto anda"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "Description"
+msgstr "Penerangan"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:68
+msgid "Cancel"
+msgstr "Batal"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:62
+msgid "Publish"
+msgstr "Terbitkan"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "Draf"
+
+#: ./templates/default/entity/Photo/edit.html.twig:22
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "Siaran foto memerlukan foto. Pilih satu sebelum anda menerbitkan."
+
+#: ./templates/default/entity/Photo/edit.html.twig:65
+msgid "Save as Draft"
+msgstr "Simpan sebagai draf"
+

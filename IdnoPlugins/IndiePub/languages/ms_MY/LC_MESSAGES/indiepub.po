@@ -1,0 +1,170 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: indiepub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:49
+msgid "IndiePub Accounts"
+msgstr "Akaun IndiePub"
+
+#: ./Http/AccountController.php:65
+msgid "Client ID can't be blank."
+msgstr "ID klien tidak boleh kosong."
+
+#: ./Http/AccountController.php:68
+msgid "Redirect URI can't be blank."
+msgstr "URI ubah hala tidak boleh kosong."
+
+#: ./Http/AccountController.php:94
+msgid "Nothing to revoke."
+msgstr "Tiada apa-apa untuk ditarik balik."
+
+#: ./Http/AccountController.php:96
+msgid "No IndiePub account with that token."
+msgstr "Tiada akaun IndiePub dengan token itu."
+
+#: ./Http/ApproveController.php:60
+msgid "You can only approve a sign-in as yourself."
+msgstr "Anda hanya boleh meluluskan log masuk sebagai diri anda sendiri."
+
+#: ./Http/AuthController.php:74
+#, php-format
+msgid "\"%s\" does not match the logged in user \"%s\"."
+msgstr "“%s” tidak sepadan dengan pengguna yang log masuk “%s”."
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authenticate"
+msgstr "Sahkan"
+
+#: ./Http/AuthController.php:95
+#: ./templates/default/indiepub/auth.html.twig:5
+#: ./templates/default/indiepub/auth.html.twig:25
+msgid "Authorize"
+msgstr "Benarkan"
+
+#: ./Service/Clients.php:29
+msgid "client_id must be an http or https address."
+msgstr "client_id mestilah alamat http atau https."
+
+#: ./Service/Clients.php:32
+msgid "redirect_uri must be an http or https address."
+msgstr "redirect_uri mestilah alamat http atau https."
+
+#: ./Service/Clients.php:35
+msgid "redirect_uri must be on the same domain as client_id."
+msgstr "redirect_uri mestilah berada pada domain yang sama dengan client_id."
+
+#: ./Service/Codes.php:146
+msgid "code_challenge_method must be S256."
+msgstr "code_challenge_method mestilah S256."
+
+#: ./Service/Codes.php:149
+msgid "code_challenge is not a valid S256 challenge."
+msgstr "code_challenge bukan cabaran S256 yang sah."
+
+#: ./templates/classic/account/indiepub.tpl.php:12
+#: ./templates/default/account/indiepub.html.twig:1
+msgid "Micropub Accounts"
+msgstr "Akaun Micropub"
+
+#: ./templates/classic/account/indiepub.tpl.php:20
+#: ./templates/default/account/indiepub.html.twig:8
+msgid "There are currently no micropub accounts associated with this site."
+msgstr "Pada masa ini tiada akaun Micropub dikaitkan dengan tapak ini."
+
+#: ./templates/classic/account/indiepub.tpl.php:28
+msgid "Client ID:"
+msgstr "ID klien:"
+
+#. %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update."
+#: ./templates/classic/account/indiepub.tpl.php:33
+#: ./templates/default/account/indiepub.html.twig:19
+#, php-format
+msgid "Authorized on %1$s with the scope %2$s."
+msgstr "Dibenarkan pada %1$s dengan skop %2$s."
+
+#: ./templates/classic/account/indiepub.tpl.php:36
+#: ./templates/default/account/indiepub.html.twig:22
+msgid "Redirect URI:"
+msgstr "URI ubah hala:"
+
+#: ./templates/classic/account/indiepub.tpl.php:39
+msgid "Token:"
+msgstr "Token:"
+
+#: ./templates/classic/account/indiepub.tpl.php:43
+#: ./templates/default/account/indiepub.html.twig:28
+msgid "Revoke Access"
+msgstr "Tarik balik akses"
+
+#: ./templates/classic/account/indiepub.tpl.php:53
+#: ./templates/classic/account/indiepub.tpl.php:57
+#: ./templates/default/account/indiepub.html.twig:39
+#: ./templates/default/account/indiepub.html.twig:44
+msgid "Add Micropub Account"
+msgstr "Tambah akaun Micropub"
+
+#: ./templates/classic/account/indiepub.tpl.php:60
+#: ./templates/default/account/indiepub.html.twig:45
+msgid "To manually add a micropub client account and generate an API token, enter the details below."
+msgstr "Untuk menambah akaun klien Micropub secara manual dan menjana token API, masukkan butiran di bawah."
+
+#: ./templates/classic/account/indiepub.tpl.php:65
+#: ./templates/default/account/indiepub.html.twig:49
+msgid "Client ID"
+msgstr "ID klien"
+
+#: ./templates/classic/account/indiepub.tpl.php:71
+#: ./templates/default/account/indiepub.html.twig:53
+msgid "Redirect URI"
+msgstr "URI ubah hala"
+
+#: ./templates/classic/account/indiepub.tpl.php:75
+#: ./templates/default/account/indiepub.html.twig:57
+msgid "Save"
+msgstr "Simpan"
+
+#: ./templates/classic/account/menu/items/indiepub.tpl.php:6
+#: ./templates/default/account/menu/items/indiepub.html.twig:4
+msgid "IndiePub"
+msgstr "IndiePub"
+
+#: ./templates/default/account/indiepub.html.twig:3
+msgid "Manage third-party apps authorized to post to your site via Micropub."
+msgstr "Urus aplikasi pihak ketiga yang dibenarkan menyiarkan ke tapak anda melalui Micropub."
+
+#: ./templates/default/account/indiepub.html.twig:27
+msgid "Are you sure you want to revoke this token?"
+msgstr "Adakah anda pasti mahu menarik balik token ini?"
+
+#: ./templates/default/indiepub/auth.html.twig:11
+#, php-format
+msgid "You are logged in as %s."
+msgstr "Anda log masuk sebagai %s."
+
+#: ./templates/default/indiepub/auth.html.twig:15
+#, php-format
+msgid "Authenticate to %s?"
+msgstr "Sahkan kepada %s?"
+
+#: ./templates/default/indiepub/auth.html.twig:18
+#, php-format
+msgid "Authorize %s to access this site with the following permission?"
+msgid_plural "Authorize %s to access this site with the following permissions?"
+msgstr[0] "Benarkan %s mengakses tapak ini dengan kebenaran berikut?"
+
+#: ./templates/default/indiepub/auth.html.twig:28
+msgid "Cancel"
+msgstr "Batal"
+

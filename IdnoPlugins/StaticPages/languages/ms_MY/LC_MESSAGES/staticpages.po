@@ -1,0 +1,275 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: staticpages\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AdminController.php:55
+#: ./templates/classic/staticpages/admin.tpl.php:27
+#: ./templates/classic/staticpages/admin/menu.tpl.php:1
+#: ./templates/default/staticpages/admin.html.twig:4
+#: ./templates/default/staticpages/admin.html.twig:92
+#: ./templates/default/staticpages/admin/menu.html.twig:4
+msgid "Pages"
+msgstr "Halaman"
+
+#: ./Http/PageController.php:104
+#, php-format
+msgid "We couldn't delete %s."
+msgstr "Kami tidak dapat memadam %s."
+
+#: ./Http/PageController.php:195
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/staticpages/admin.html.twig:49
+msgid "Edit page"
+msgstr "Sunting halaman"
+
+#: ./StaticPage.php:19
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:13
+#: ./templates/default/entity/StaticPage/edit.html.twig:3
+msgid "Untitled"
+msgstr "Tanpa tajuk"
+
+#: ./StaticPage.php:144
+msgid "Your selected category wasn't found in the list."
+msgstr "Kategori yang anda pilih tidak ditemui dalam senarai."
+
+#: ./templates/classic/entity/StaticPage.tpl.php:10
+#: ./templates/default/entity/StaticPage.html.twig:6
+msgid "Manage pages"
+msgstr "Urus halaman"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:19
+#: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/classic/staticpages/admin.tpl.php:209
+#: ./templates/default/entity/StaticPage.html.twig:9
+msgid "Edit"
+msgstr "Sunting"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Delete"
+msgstr "Padam"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:22
+#: ./templates/default/entity/StaticPage.html.twig:12
+msgid "Are you sure you want to permanently delete this entry?"
+msgstr "Adakah anda pasti mahu memadam entri ini secara kekal?"
+
+#: ./templates/classic/entity/StaticPage.tpl.php:47
+#: ./templates/default/entity/StaticPage.html.twig:26
+#, php-format
+msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
+msgstr "Anda melihat halaman ini kerana anda pentadbir tapak. Pengguna lain akan dihalakan ke %s."
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:30
+#: ./templates/default/entity/StaticPage/edit.html.twig:12
+msgid "New Page"
+msgstr "Halaman baharu"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
+msgid "Edit Page"
+msgstr "Sunting halaman"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:44
+#: ./templates/classic/staticpages/admin.tpl.php:55
+#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/staticpages/admin.html.twig:21
+msgid "Title"
+msgstr "Tajuk"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:45
+#: ./templates/default/entity/StaticPage/edit.html.twig:19
+msgid "Give it a title"
+msgstr "Berikan tajuk"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:57
+#: ./templates/default/entity/StaticPage/edit.html.twig:30
+msgid "Share something brilliant..."
+msgstr "Kongsikan sesuatu yang menarik..."
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:58
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "Body"
+msgstr "Kandungan"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:65
+#: ./templates/default/entity/StaticPage/edit.html.twig:38
+msgid "Parent category"
+msgstr "Kategori induk"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:70
+#: ./templates/default/entity/StaticPage/edit.html.twig:40
+msgid "No Category"
+msgstr "Tiada kategori"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:95
+#: ./templates/default/entity/StaticPage/edit.html.twig:51
+msgid "Show advanced options"
+msgstr "Tunjukkan pilihan lanjutan"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:109
+#: ./templates/default/entity/StaticPage/edit.html.twig:56
+msgid "Hide advanced options"
+msgstr "Sembunyikan pilihan lanjutan"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:115
+#: ./templates/default/entity/StaticPage/edit.html.twig:62
+msgid "Forward URL"
+msgstr "URL pengalihan"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:117
+#: ./templates/default/entity/StaticPage/edit.html.twig:64
+msgid "Website to forward users to"
+msgstr "Laman web untuk menghalakan pengguna ke"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:119
+#: ./templates/default/entity/StaticPage/edit.html.twig:66
+msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
+msgstr "Selalunya, anda patut membiarkannya kosong. Masukkan URL di sini jika anda mahu pengguna dihalakan ke halaman luar dan bukannya memaparkan kandungan halaman."
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:123
+#: ./templates/default/entity/StaticPage/edit.html.twig:70
+msgid "Show the page title as a heading?"
+msgstr "Tunjukkan tajuk halaman sebagai pengepala?"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:158
+#: ./templates/default/entity/StaticPage/edit.html.twig:89
+#: ./templates/default/staticpages/admin.html.twig:113
+msgid "Cancel"
+msgstr "Batal"
+
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:159
+#: ./templates/default/entity/StaticPage/edit.html.twig:90
+msgid "Publish"
+msgstr "Terbitkan"
+
+#: ./templates/classic/staticpages/admin.tpl.php:31
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+msgstr "Halaman ialah cara yang baik untuk menambah kandungan pada tapak anda yang mahu anda asingkan daripada aliran siaran dan kemas kini biasa. Contoh biasa halaman termasuk halaman perihal, halaman hubungi, atau resume."
+
+#: ./templates/classic/staticpages/admin.tpl.php:41
+#: ./templates/default/staticpages/admin.html.twig:6
+msgid "Add new page"
+msgstr "Tambah halaman baharu"
+
+#: ./templates/classic/staticpages/admin.tpl.php:56
+#: ./templates/default/staticpages/admin.html.twig:22
+msgid "Category"
+msgstr "Kategori"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Remove as homepage"
+msgstr "Buang sebagai laman utama"
+
+#: ./templates/classic/staticpages/admin.tpl.php:89
+#: ./templates/default/staticpages/admin.html.twig:43
+msgid "Are you sure you want to remove this page from your homepage?"
+msgstr "Adakah anda pasti mahu membuang halaman ini daripada laman utama anda?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Make homepage"
+msgstr "Jadikan laman utama"
+
+#: ./templates/classic/staticpages/admin.tpl.php:93
+#: ./templates/default/staticpages/admin.html.twig:46
+msgid "Are you sure you want to make this page your homepage?"
+msgstr "Adakah anda pasti mahu menjadikan halaman ini laman utama anda?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Delete page"
+msgstr "Padam halaman"
+
+#: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/staticpages/admin.html.twig:53
+msgid "Are you sure you want to permanently delete this page?"
+msgstr "Adakah anda pasti mahu memadam halaman ini secara kekal?"
+
+#: ./templates/classic/staticpages/admin.tpl.php:131
+#: ./templates/default/staticpages/admin.html.twig:69
+msgid "Categories"
+msgstr "Kategori"
+
+#: ./templates/classic/staticpages/admin.tpl.php:135
+msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+msgstr "Jika anda bercadang menambah banyak halaman, anda mungkin mahu mengumpulkannya di bawah kategori. Namun, anda tidak perlu meletakkan halaman dalam kategori."
+
+#: ./templates/classic/staticpages/admin.tpl.php:143
+msgid "Add new category"
+msgstr "Tambah kategori baharu"
+
+#: ./templates/classic/staticpages/admin.tpl.php:153
+#: ./templates/default/staticpages/admin.html.twig:80
+msgid "Name of category to add"
+msgstr "Nama kategori yang hendak ditambah"
+
+#: ./templates/classic/staticpages/admin.tpl.php:154
+#: ./templates/default/staticpages/admin.html.twig:81
+msgid "Add"
+msgstr "Tambah"
+
+#: ./templates/classic/staticpages/admin.tpl.php:168
+#: ./templates/default/staticpages/admin.html.twig:91
+msgid "Category Name"
+msgstr "Nama kategori"
+
+#: ./templates/classic/staticpages/admin.tpl.php:169
+msgid "Count"
+msgstr "Bilangan"
+
+#: ./templates/classic/staticpages/admin.tpl.php:222
+#: ./templates/default/staticpages/admin.html.twig:125
+msgid "Are you sure you want to permanently delete this category?"
+msgstr "Adakah anda pasti mahu memadam kategori ini secara kekal?"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:28
+msgid "HTML"
+msgstr "HTML"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:73
+msgid "Yes"
+msgstr "Ya"
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:77
+msgid "No"
+msgstr "Tidak"
+
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
+msgstr "Halaman ialah cara yang baik untuk menambah kandungan pada tapak anda yang mahu anda asingkan daripada aliran siaran dan kemas kini biasa. Contoh biasa halaman termasuk halaman perihal, halaman hubungi, atau resume."
+
+#: ./templates/default/staticpages/admin.html.twig:16
+msgid "All Pages"
+msgstr "Semua halaman"
+
+#: ./templates/default/staticpages/admin.html.twig:23
+#: ./templates/default/staticpages/admin.html.twig:93
+msgid "Actions"
+msgstr "Tindakan"
+
+#: ./templates/default/staticpages/admin.html.twig:71
+msgid "Add category"
+msgstr "Tambah kategori"
+
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
+msgstr "Jika anda bercadang menambah banyak halaman, anda mungkin mahu mengumpulkannya di bawah kategori. Namun, anda tidak perlu meletakkan halaman dalam kategori."
+
+#: ./templates/default/staticpages/admin.html.twig:112
+msgid "Save"
+msgstr "Simpan"
+
