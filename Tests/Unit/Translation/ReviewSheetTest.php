@@ -397,7 +397,7 @@ final class ReviewSheetTest extends TestCase
             $this->sheet()->import($this->domains(), 'sw_KE', $csv);
             $this->fail('a sheet of one language was read into another');
         } catch (\InvalidArgumentException $e) {
-            $this->assertStringContainsString('de_DE', $e->getMessage());
+            $this->assertStringContainsString('Deutsch', $e->getMessage(), 'the message names the sheet\'s language');
             $this->assertStringContainsString('sw_KE', $e->getMessage());
         }
 
@@ -405,7 +405,7 @@ final class ReviewSheetTest extends TestCase
 
         // A sheet whose header carries the language's code is read for that language (the name may have been added since it was made)
         $rows = $this->rows($csv);
-        $rows[0][array_search('de_DE now', $rows[0], true)] = 'DE_de now';
+        $rows[0][array_search('Deutsch now', $rows[0], true)] = 'DE_de now';
         $this->assertSame(['applied' => 1, 'refused' => []], $this->sheet()->import($this->domains(), 'de_DE', SheetCsv::write($rows)), 'a sheet of the right language is read');
     }
 

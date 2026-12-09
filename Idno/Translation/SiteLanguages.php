@@ -14,6 +14,7 @@ final class SiteLanguages
         'sw_KE' => 'Kiswahili',
         'es_ES' => 'Español',
         'fr_FR' => 'Français',
+        'de_DE' => 'Deutsch',
     ];
 
     public function __construct(private readonly string $projectDir)

@@ -1,0 +1,21 @@
+# Words Deutsch writes as English does. One exact English string to a line.
+Domain
+Browser
+Bookmarklet
+Name
+Tools & Apps
+Link
+Audio
+Video
+Webhooks
+Status
+Shared Inbox
+Token
+Administration
+Plugins
+Export
+Import
+Port
+Version: %s+%s
+Server
+Dashboard

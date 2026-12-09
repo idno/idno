@@ -1,0 +1,130 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: activitypub\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./templates/classic/activitypub/admin.tpl.php:5
+#: ./templates/default/activitypub/admin.html.twig:1
+msgid "ActivityPub Federation"
+msgstr "ActivityPub-Föderation"
+
+#: ./templates/classic/activitypub/admin.tpl.php:9
+#: ./templates/default/activitypub/admin.html.twig:17
+msgid "Asynchronous queue required"
+msgstr "Asynchrone Warteschlange erforderlich"
+
+#: ./templates/classic/activitypub/admin.tpl.php:11
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "ActivityPub needs the asynchronous event queue to deliver posts and accept follows from other platforms."
+msgstr "ActivityPub braucht die asynchrone Ereigniswarteschlange, um Beiträge zuzustellen und Folgeanfragen anderer Plattformen anzunehmen."
+
+#: ./templates/classic/activitypub/admin.tpl.php:12
+#: ./templates/default/activitypub/admin.html.twig:19
+msgid "Please see the <a href=\"https://github.com/idno/idno#setting-up-the-async-pipeline\">setup instructions</a> in the README to enable it."
+msgstr "Zum Aktivieren findest du die <a href=\"https://github.com/idno/idno#setting-up-the-async-pipeline\">Einrichtungsanleitung</a> in der README."
+
+#: ./templates/classic/activitypub/admin.tpl.php:18
+#: ./templates/default/activitypub/admin.html.twig:3
+msgid "ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse."
+msgstr "Über die ActivityPub-Föderation können Mitglieder dieser Website von Mastodon und anderen kompatiblen Plattformen aus verfolgt werden. Wenn Mitglieder Inhalte veröffentlichen, werden sie automatisch an die Personen zugestellt, die ihnen im Fediverse folgen."
+
+#: ./templates/classic/activitypub/admin.tpl.php:22
+#: ./templates/default/activitypub/admin.html.twig:25
+msgid "Status"
+msgstr "Status"
+
+#: ./templates/classic/activitypub/admin.tpl.php:24
+msgid "Total users"
+msgstr "Mitglieder insgesamt"
+
+#: ./templates/classic/activitypub/admin.tpl.php:26
+msgid "Total ActivityPub followers"
+msgstr "ActivityPub-Follower insgesamt"
+
+#: ./templates/classic/activitypub/admin.tpl.php:31
+#: ./templates/default/activitypub/admin.html.twig:40
+msgid "Users"
+msgstr "Mitglieder"
+
+#: ./templates/classic/activitypub/admin.tpl.php:35
+#: ./templates/default/activitypub/admin.html.twig:44
+msgid "User"
+msgstr "Mitglied"
+
+#: ./templates/classic/activitypub/admin.tpl.php:36
+#: ./templates/default/activitypub/admin.html.twig:45
+msgid "Handle"
+msgstr "Fediverse-Adresse"
+
+#: ./templates/classic/activitypub/admin.tpl.php:37
+#: ./templates/default/activitypub/admin.html.twig:33
+#: ./templates/default/activitypub/admin.html.twig:46
+msgid "AP Followers"
+msgstr "AP-Follower"
+
+#: ./templates/classic/activitypub/admin.tpl.php:38
+#: ./templates/default/activitypub/admin.html.twig:47
+msgid "Keys"
+msgstr "Schlüssel"
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:58
+msgid "Generated"
+msgstr "Erzeugt"
+
+#: ./templates/classic/activitypub/admin.tpl.php:47
+#: ./templates/default/activitypub/admin.html.twig:60
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: ./templates/classic/activitypub/admin.tpl.php:54
+#: ./templates/default/activitypub/admin.html.twig:71
+msgid "Configuration"
+msgstr "Konfiguration"
+
+#: ./templates/classic/activitypub/admin.tpl.php:56
+#: ./templates/default/activitypub/admin.html.twig:72
+msgid "ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin."
+msgstr "ActivityPub ist aktiviert. Um es zu deaktivieren, gehe zur Seite „Plugins“ und deaktiviere das ActivityPub-Plugin."
+
+#: ./templates/classic/activitypub/admin.tpl.php:59
+#: ./templates/default/activitypub/admin.html.twig:75
+msgid "WebFinger"
+msgstr "WebFinger"
+
+#: ./templates/classic/activitypub/admin.tpl.php:63
+#: ./templates/default/activitypub/admin.html.twig:79
+msgid "Shared Inbox"
+msgstr "Shared Inbox"
+
+#: ./templates/classic/activitypub/admin.tpl.php:67
+#: ./templates/default/activitypub/admin.html.twig:83
+msgid "NodeInfo"
+msgstr "NodeInfo"
+
+#: ./templates/classic/activitypub/admin/menu.tpl.php:1
+#: ./templates/default/activitypub/admin/menu.html.twig:4
+msgid "ActivityPub"
+msgstr "ActivityPub"
+
+#: ./templates/default/activitypub/admin.html.twig:8
+msgid "This site is private, so federation is off"
+msgstr "Diese Website ist privat, daher ist die Föderation ausgeschaltet"
+
+#: ./templates/default/activitypub/admin.html.twig:10
+msgid "Nothing posted here is sent to other servers, members cannot be found or followed from them, and no new follower is accepted. Followers from before the site was made private are kept, and are sent new posts again if the site is made public."
+msgstr "Nichts, was hier veröffentlicht wird, wird an andere Server gesendet, Mitglieder können von dort nicht gefunden oder verfolgt werden, und neue Follower werden nicht angenommen. Follower aus der Zeit vor der Privatstellung der Website bleiben erhalten und erhalten neue Beiträge wieder, wenn die Website öffentlich gemacht wird."
+
+#: ./templates/default/activitypub/admin.html.twig:29
+msgid "Total Users"
+msgstr "Mitglieder insgesamt"
+

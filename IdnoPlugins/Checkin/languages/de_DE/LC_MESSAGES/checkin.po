@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: checkin\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Checkin.php:39
+#, php-format
+msgid "Checked into %s"
+msgstr "Eingecheckt bei %s"
+
+#: ./Checkin.php:40
+msgid "somewhere near..."
+msgstr "irgendwo in der Nähe von..."
+
+#: ./Checkin.php:282
+msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
+msgstr "Die Position braucht einen Breitengrad zwischen -90 und 90 und einen Längengrad zwischen -180 und 180, als Dezimalzahlen. Du kannst auch beide leer lassen und den Ort angeben."
+
+#: ./Checkin.php:305
+msgid "You can't save an empty checkin."
+msgstr "Du kannst keinen leeren Check-in speichern."
+
+#: ./ContentType.php:8
+#: ./templates/classic/entity/Checkin/edit.tpl.php:34
+#: ./templates/default/entity/Checkin/edit.html.twig:21
+#: ./templates/markdown/entity/Checkin.tpl.php:18
+msgid "Location"
+msgstr "Standort"
+
+#: ./ContentType.php:9
+msgid "Locations"
+msgstr "Standorte"
+
+#: ./ContentType.php:19
+#: ./templates/classic/entity/Checkin/edit.tpl.php:39
+#: ./templates/default/entity/Checkin/edit.html.twig:26
+msgid "Where are you?"
+msgstr "Wo bist du?"
+
+#: ./ContentType.php:22
+msgid "Edit checkin"
+msgstr "Check-in bearbeiten"
+
+#: ./ContentType.php:27
+msgid "Share location"
+msgstr "Standort teilen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:10
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "New Location"
+msgstr "Neuer Standort"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:12
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Edit Location"
+msgstr "Standort bearbeiten"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:18
+msgid "Hang tight ... searching for your location."
+msgstr "Einen Moment ... dein Standort wird gesucht."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:53
+#: ./templates/default/entity/Checkin/edit.html.twig:34
+msgid "Address"
+msgstr "Adresse"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:54
+#: ./templates/default/entity/Checkin/edit.html.twig:42
+msgid "You can edit the address if it's wrong."
+msgstr "Du kannst die Adresse ändern, wenn sie falsch ist."
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:77
+#: ./templates/default/entity/Checkin/edit.html.twig:75
+msgid "Description"
+msgstr "Beschreibung"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:83
+#: ./templates/default/entity/Checkin/edit.html.twig:83
+msgid "Protect my location for 24 hours"
+msgstr "Meinen Standort 24 Stunden lang schützen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:85
+#: ./templates/default/entity/Checkin/edit.html.twig:82
+msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgstr "Wenn aktiviert, wird dein genauer Standort für nicht angemeldete Personen erst nach 24 Stunden angezeigt"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:98
+#: ./templates/default/entity/Checkin/edit.html.twig:103
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:102
+#: ./templates/default/entity/Checkin/edit.html.twig:97
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: ./templates/classic/entity/Checkin/edit.tpl.php:104
+msgid "Save"
+msgstr "Speichern"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:5
+msgid "Draft"
+msgstr "Entwurf"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:10
+msgid "Looking for the place..."
+msgstr "Ort wird gesucht..."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:11
+msgid "Finding your location..."
+msgstr "Dein Standort wird ermittelt..."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:12
+msgid "Your browser didn't share your location. You can type the place instead."
+msgstr "Dein Browser hat deinen Standort nicht weitergegeben. Du kannst stattdessen den Ort eingeben."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:13
+msgid "This site does not look places up. You can type the place instead."
+msgstr "Diese Website sucht keine Orte heraus. Du kannst den Ort stattdessen eingeben."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:14
+msgid "Type a place or an address first."
+msgstr "Gib zuerst einen Ort oder eine Adresse ein."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:15
+msgid "Try again in a moment."
+msgstr "Versuche es gleich noch einmal."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:16
+msgid "The place couldn't be found. You can type it instead."
+msgstr "Der Ort wurde nicht gefunden. Du kannst ihn stattdessen eingeben."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:47
+msgid "Latitude"
+msgstr "Breitengrad"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:51
+msgid "Longitude"
+msgstr "Längengrad"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:57
+msgid "Find my location"
+msgstr "Meinen Standort finden"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:58
+msgid "Find this place"
+msgstr "Diesen Ort finden"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:60
+msgid "The position is optional: leave latitude and longitude empty to check in to a place with no position."
+msgstr "Die Position ist optional: Lass Breiten- und Längengrad leer, um an einem Ort ohne Position einzuchecken."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:61
+msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
+msgstr "„Diesen Ort finden“ sucht bei jedem Klick einmal nach der Adresse (oder dem Ort), die du eingegeben hast."
+
+#: ./templates/default/entity/Checkin/edit.html.twig:64
+msgid "contributors"
+msgstr "Mitwirkende"
+
+#: ./templates/default/entity/Checkin/edit.html.twig:100
+msgid "Save as Draft"
+msgstr "Als Entwurf speichern"
+
