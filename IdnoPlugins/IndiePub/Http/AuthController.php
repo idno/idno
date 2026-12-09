@@ -48,7 +48,9 @@ final class AuthController
         $clientId = $page->input('client_id');
         $redirectUri = $page->input('redirect_uri');
         $state = $page->input('state');
+        // A list (`scope[]=`) is no scope: the page asks for a sign-in only
         $scope = $page->input('scope');
+        $scope = is_string($scope) ? $scope : null;
         $challenge = $page->input('code_challenge');
         $method = $page->input('code_challenge_method');
 

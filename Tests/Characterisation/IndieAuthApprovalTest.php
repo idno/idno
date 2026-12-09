@@ -187,4 +187,18 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         $this->assertSame(400, $this->approve($this->request($own), ['code_challenge' => [str_repeat('a', 43)], 'code_challenge_method' => ['S256']])->status, 'code_challenge');
         $this->assertSame(0, $this->codesOf('ada'), 'no code is stored');
     }
+
+    /**
+     * Catches: an app sending `scope[]=x` turning the authorization page into a server error (the page counted the permissions of a list).
+     */
+    public function testAScopeThatIsAListDrawsThePageInsteadOfFailing(): void
+    {
+        $fields = $this->request($this->profileOf('ada'));
+        unset($fields['scope']);
+
+        $answer = $this->site()->request('GET', 'indieauth/auth?' . http_build_query($fields) . '&scope%5B%5D=create', ['Cookie' => $this->cookie]);
+
+        $this->assertSame(200, $answer->status);
+        $this->assertStringContainsString('indieauth/approve', $answer->body, 'the approval form is drawn');
+    }
 }
