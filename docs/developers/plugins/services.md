@@ -134,7 +134,7 @@ A service in `Service/` that extends Twig's `AbstractExtension` is added to Twig
         }
     }
 
-Twig has one set of functions for the whole site, so your plugin's functions are there whether or not the plugin is enabled. A function should do nothing and reveal nothing by itself: work out its answer only when a template calls it, and call it only from your plugin's own templates.
+Twig has one set of functions for the whole site, so your plugin's functions are there whether or not the plugin is enabled. A function should do nothing and reveal nothing by itself: work out its answer only when a template calls it, and call it only from your plugin's own templates. The extension itself is built whenever Twig starts, enabled or not, so keep its constructor light. Give your functions and filters names of your own (a prefix of your plugin's name works well): one that shares a name with a function or filter of the site's can replace it for every page.
 
 ## What a plugin's services cannot do
 

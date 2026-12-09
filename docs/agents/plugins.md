@@ -33,7 +33,7 @@ or whose services cannot be wired is left out (named in the parameter `idno.brok
 "Plugin services" (docs/agents/kernel-and-services.md), which also gives the order plugins are found in (the checkout, then
 `external_plugin_path`, then `directloadplugins`). Those classes are loaded whether or not the plugin is enabled, and only routes,
 listeners, commands and webmention receivers ask whether it is on, so a plugin whose service decorates another (`#[AsDecorator]`) or
-carries any other tag but a Twig extension's is left out as broken, with a reason naming the decorated service or the tag
+carries a tag other than a controller's, a listener's, a command's, a webmention receiver's or a Twig extension's (tags that do nothing by themselves are let through) is left out as broken, with a reason naming the decorated service or the tag
 (`Idno\Kernel\Compiler\PluginContributionsPass`; the table of tags is in "Plugin services"). A plugin's Twig functions exist while the
 plugin is off, so they must do nothing by themselves (the Styles plugin's `stylesheet_version()` only reads the stored stylesheet).
 
