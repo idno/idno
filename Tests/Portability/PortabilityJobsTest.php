@@ -201,7 +201,11 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->assertSame([1], $this->notifier->unrendered);
         $drawn = clone Idno::site()->template();
         $drawn->setTemplateType('email-text');
-        $this->assertStringContainsString('1 entries could not be rendered and are included as data only', (string) $drawn->__(['unrendered' => 1])->draw('admin/export'));
+        // the sentence is counted ("1 entry ... is", "3 entries ... are"): the mail says it as the site's language says it for that count
+        foreach ([1, 3] as $count) {
+            $sentence = Idno::site()->language()->plural('%d entry could not be rendered and is included as data only.', '%d entries could not be rendered and are included as data only.', $count);
+            $this->assertStringContainsString($sentence, (string) $drawn->__(['unrendered' => $count])->draw('admin/export'));
+        }
         $this->assertStringNotContainsString('could not be rendered', (string) $drawn->__(['unrendered' => 0])->draw('admin/export'));
     }
 

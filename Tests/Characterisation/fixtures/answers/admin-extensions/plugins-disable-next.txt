@@ -327,8 +327,7 @@ Zz extension plugin
 <span class="idno-plugin-version">1.0</span>
 </div>
 <div class="idno-plugin-author">
-by
-                                    Test
+by Test
 </div>
 <div class="idno-plugin-description">
 A plugin the tests switch on and off.

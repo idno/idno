@@ -82,6 +82,8 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const RESERVED_WHY = 'the page JSON prints the number of kept-back usernames, which is now their number and not the number of every entity of the site';
 
+    private const API_KEY_LABEL_WHY = 'the label of the API key is one translatable string with its colon (`Your API key:`), with no space after the colon';
+
     private const LINK_WHY = 'each action link submits its form with `document.getElementById(...)` and submits it when it is there (the legacy template called jQuery, which the look does not load, so the link did nothing)';
 
     private const SEARCH_JSON_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`, or, for a request that names a type, the type of the shell); ' . self::LINK_WHY;
@@ -109,7 +111,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'host /search/users/ as visitor' => [self::HOST_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'keys' => '(none)', 'vary' => '-', 'other' => 'link,x-clacks-overhead']],
         'xhr /search/users/ as {member,member-signed,admin-signed,visitor}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'xhr /search/users/ as admin' => [self::XHR_WHY . '; ' . self::LINK_WHY, ['main' => 'body:2989f54b9fd9326e', 'cache-control' => 'no-store, no-cache, must-revalidate', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
-        'jsonp /account/settings/tools/ as {admin,member}' => [self::LINK_WHY, ['main' => '82ba1b0beb0d9f95']],
+        'jsonp /account/settings/tools/ as {admin,member}' => [self::LINK_WHY . '; ' . self::API_KEY_LABEL_WHY, ['main' => '31e936ea46911381']],
         'jsonp /admin/themes/ as admin' => [self::LINK_WHY, ['main' => '9aebca4d59a43916']],
         'json /admin/plugins/ as admin' => ['the plugins page also lists the plugins the site left out because they could not be loaded, with the reason (`plugins_broken`, empty here), and the plugins on the stored list (`plugins_on_list`), so that one that broke can still be switched off; the page also prints each loaded plugin\'s `Main` public properties, and StaticPages\' `Main` lost an unused public property', ['main' => 'body:568e31d4eef998b4', 'keys' => 'messages,plugin,plugins_always_on,plugins_barred,plugins_broken,plugins_loaded,plugins_on_list,plugins_stored,plugins_visible,title']],
         'xhr /search/users/ as visitor@private' => [self::SEARCH_DOOR_WHY, ['type' => 'application/json', 'shell' => 'json', 'title' => '-', 'main' => 'body:5023c0104074710c', 'keys' => 'messages,title', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
