@@ -55,6 +55,7 @@ Open up your .POT file with a suitable tool, e.g. [poedit](https://poedit.net/),
 
 A `.mo` file is optional: Idno reads the `.po` file, and uses the `.mo` only where there is no `.po` for that locale. The visitor's locale is matched against your catalogue in this order: the exact
 locale (`fr_CA`), the language (`fr`), then the first directory named `fr_*` in sorted order. So a visitor whose browser asks for `fr`, `fr-fr` or `fr-CA` gets your `fr_FR` catalogue when that is the only French one you ship.
+The exception is Traditional Chinese (`zh_TW`, `zh_HK`, `zh_MO`, `zh_Hant`, `zh_Hant_*`): it is matched only by its own directory, so a reader asking for it is shown English, not your Simplified `zh_CN` catalogue. `zh`, `zh_SG`, `zh_Hans` and `zh_Hans_*` do find `zh_CN`.
 The region is normalised (`fr-fr` is `fr_FR`, `zh-hant` is `zh_Hant`). A string with no translation, or an empty one, is shown as it is in the source (English).
 A `.po` entry with a plural (`msgid_plural`) is read with all its forms; see [Counted strings](#counted-strings) below. A translation that is empty, marked fuzzy or has a context (`msgctxt`) is not used: Idno has no lookup by context. A file that cannot be read is ignored, with one warning in the log.
 

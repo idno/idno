@@ -15,7 +15,8 @@ use Symfony\Component\Translation\Loader\MoFileLoader;
  *
  * Which locale directory is read, in order: the exact locale (`fr_CA`), the bare language (`fr`), then the
  * first directory of that catalogue named `<language>_*` in sorted order (`fr_FR`), so a visitor asking for
- * `fr` or `fr_CA` gets `fr_FR` when that is all there is. (gettext itself would not.) The directory names
+ * `fr` or `fr_CA` gets `fr_FR` when that is all there is. (gettext itself would not.) A reader of Traditional Chinese
+ * (`zh_TW`, `zh_HK`, `zh_MO`, `zh_Hant`, `zh_Hant_*`) is the exception: only the exact locale serves them, so they never get `zh_CN`. The directory names
  * come from the catalogue's own directory and each must be a locale identifier; the listing is made once
  * per catalogue directory and language (not per domain) for the process.
  *
@@ -300,7 +301,8 @@ final class CatalogueLoader
 
     /**
      * The file for the locale: the exact locale, then its language, then the first `<language>_*` directory
-     * of the catalogue (sorted) that has the domain; in each, a `.po` before a `.mo`.
+     * of the catalogue (sorted) that has the domain; in each, a `.po` before a `.mo`. A locale that asks for Traditional Chinese
+     * (`LocaleNegotiator::isTraditionalChinese()`) is found only by its exact name, never by its language or another region.
      */
     private function locate(string $directory, string $domain, string $locale): ?string
     {
@@ -309,6 +311,10 @@ final class CatalogueLoader
         }
         $base = rtrim($directory, '/');
         $language = explode('_', $locale, 2)[0];
+        if (LocaleNegotiator::isTraditionalChinese($locale)) {
+            // Only a catalogue made for the locale itself: the Simplified one is not a stand-in for it.
+            return $this->inLocaleDirectory($base, $domain, [$locale]);
+        }
         $candidates = array_values(array_unique([$locale, $language]));
         $found = $this->inLocaleDirectory($base, $domain, $candidates);
         if ($found !== null) {

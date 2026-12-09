@@ -109,4 +109,29 @@ final class LocaleNegotiator
 
         return preg_match(self::PATTERN, $value) === 1 ? $value : $default;
     }
+
+    /**
+     * Whether a locale asks for Traditional Chinese, which the Simplified catalogue must not stand in for. The script decides first
+     * (`Hant` is Traditional, `Hans` is not, whatever the region: `zh_Hans_HK` is Simplified); with no script, the regions `TW`, `HK`
+     * and `MO` are Traditional and any other (`CN`, `SG`, `MY`) or none is not.
+     */
+    public static function isTraditionalChinese(string $locale): bool
+    {
+        $parts = explode('_', str_replace('-', '_', $locale));
+        if (strtolower($parts[0]) !== 'zh') {
+            return false;
+        }
+        foreach (array_slice($parts, 1) as $part) {
+            if (preg_match('/^[A-Za-z]{4}\z/', $part) === 1) {
+                return strtolower($part) === 'hant';
+            }
+        }
+        foreach (array_slice($parts, 1) as $part) {
+            if (in_array(strtoupper($part), ['TW', 'HK', 'MO'], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

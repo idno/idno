@@ -584,7 +584,8 @@ needs a locale sets it itself.
   a plural entry only when every form is non-empty. Which locale directory: the exact locale
   (`fr_CA`), then the bare language (`fr`), then the FIRST directory of that catalogue named `<language>_*` in sorted order
   that has the domain (`fr_FR`), so a visitor asking for `fr` or `fr_CA` gets `fr_FR` when that is all there is (a deliberate
-  improvement over gettext). Those directory names come from the catalogue's own directory, each is checked against
+  improvement over gettext). The one exception is Traditional Chinese (`LocaleNegotiator::isTraditionalChinese()`, the one rule every lookup goes through,
+  the site's translations and the installer alike): the script decides first (`Hant` is Traditional, `Hans` is not whatever the region, so `zh_Hans_HK` is Simplified), then with no script `TW`, `HK` and `MO` are; such a locale is found only by its exact directory, never by `zh` or `zh_*`, so the reader sees English rather than `zh_CN`. Those directory names come from the catalogue's own directory, each is checked against
   `LocaleNegotiator::PATTERN` before use, and the listing is made once per (directory, language) for the process;
   `has()` and `load()` use the same lookup. A missing directory or file is `[]`. A file that cannot be read (bad magic, over 16 MiB, ...) never throws: `[]`
   and ONE warning that names the file as `<locale>/LC_MESSAGES/<file>` (never the server's path). The locale and the domain
