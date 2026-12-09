@@ -165,8 +165,8 @@ final class ServerChecks
                 ? Message::of('%s, and the web server is not allowed to write to it.', $why)
                 : Message::of('%s, and the web server is not allowed to write to it (it does not exist).', $why),
             $exists
-                ? Message::of('In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:', $name)
-                : Message::of('In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:', $name),
+                ? Message::of('In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:', $name)
+                : Message::of('In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:', $name),
             'mkdir -p ' . $name . ' && chown -R www-data ' . $name
         );
     }

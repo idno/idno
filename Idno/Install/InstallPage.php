@@ -222,7 +222,7 @@ JS;
             $t,
             $t->translate('Idno cannot read its settings'),
             '<h1>' . self::text($t->translate('Idno cannot read its settings')) . '</h1><p>' . self::text($t->translate('This site has a configuration file, but the web server is not allowed to read it, or it is empty.')) . '</p>'
-            . '<p>' . self::text($t->translate('In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:')) . '</p>'
+            . '<p>' . self::text($t->translate('In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:')) . '</p>'
             . '<pre>chown www-data configuration/config.ini</pre>',
             $nonce
         );

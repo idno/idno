@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:03+0000\n"
+"POT-Creation-Date: 2026-12-09 23:51+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -596,40 +596,40 @@ msgstr "관리"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:135
+#: ./Idno/Http/Controller/Admin/AdminPages.php:141
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "WebSub 허브는 http:// 또는 https://로 시작하는 웹 주소여야 해요. 저장하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:147
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "페이지당 항목 수는 1에서 100 사이의 숫자여야 해요. 저장하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:151
+#: ./Idno/Http/Controller/Admin/AdminPages.php:157
 msgid "Choose a language from the list."
 msgstr "목록에서 언어를 선택하세요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:166
+#: ./Idno/Http/Controller/Admin/AdminPages.php:172
 msgid "Your settings could not be saved."
 msgstr "설정을 저장하지 못했어요."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:176
+#: ./Idno/Http/Controller/Admin/AdminPages.php:182
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Idno 정보"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:199
+#: ./Idno/Http/Controller/Admin/AdminPages.php:205
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "사이트가 준비됐어요"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:225
+#: ./Idno/Http/Controller/Admin/AdminPages.php:231
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "통계"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:247
+#: ./Idno/Http/Controller/Admin/AdminPages.php:253
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
@@ -1413,7 +1413,7 @@ msgid "This site has a configuration file, but the web server is not allowed to 
 msgstr "이 사이트에는 설정 파일이 있지만 웹 서버가 읽을 수 없거나 파일이 비어 있어요."
 
 #: ./Idno/Install/InstallPage.php:225
-msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 configuration 폴더의 config.ini 파일 권한을 열고 소유자와 그룹이 읽을 수 있게 하세요(보통 640 또는 644로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/InstallPage.php:252
@@ -1541,12 +1541,12 @@ msgstr "%s. 그런데 이 폴더가 없어서 웹 서버가 쓸 수 없어요."
 
 #: ./Idno/Install/ServerChecks.php:168
 #, php-format
-msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 %s 폴더의 권한을 열고 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/ServerChecks.php:169
 #, php-format
-msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 %s 폴더를 만들고, 권한을 열어 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/SetupGateListener.php:161

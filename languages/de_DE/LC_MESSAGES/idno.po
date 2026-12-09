@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:03+0000\n"
+"POT-Creation-Date: 2026-12-09 23:51+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -598,40 +598,40 @@ msgstr "Administration"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:135
+#: ./Idno/Http/Controller/Admin/AdminPages.php:141
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "Der WebSub-Hub wurde nicht gespeichert: Er muss eine Webadresse sein, die mit http:// oder https:// beginnt."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:147
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "„Einträge pro Seite“ wurde nicht gespeichert: Es muss eine Zahl von 1 bis 100 sein."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:151
+#: ./Idno/Http/Controller/Admin/AdminPages.php:157
 msgid "Choose a language from the list."
 msgstr "Wähle eine Sprache aus der Liste."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:166
+#: ./Idno/Http/Controller/Admin/AdminPages.php:172
 msgid "Your settings could not be saved."
 msgstr "Deine Einstellungen konnten nicht gespeichert werden."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:176
+#: ./Idno/Http/Controller/Admin/AdminPages.php:182
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Über Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:199
+#: ./Idno/Http/Controller/Admin/AdminPages.php:205
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "Deine Website ist bereit"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:225
+#: ./Idno/Http/Controller/Admin/AdminPages.php:231
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "Statistik"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:247
+#: ./Idno/Http/Controller/Admin/AdminPages.php:253
 #: ./templates/classic/admin/menu.tpl.php:13
 #: ./templates/default/admin/diagnostics.html.twig:3
 #: ./templates/default/admin/menu.html.twig:57
@@ -1420,7 +1420,7 @@ msgid "This site has a configuration file, but the web server is not allowed to 
 msgstr "Diese Website hat eine Konfigurationsdatei, aber der Webserver darf sie nicht lesen, oder sie ist leer."
 
 #: ./Idno/Install/InstallPage.php:225
-msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Öffne im Dateimanager deines Hostings die Berechtigungen der Datei config.ini im Ordner configuration und erlaube Besitzer und Gruppe das Lesen (oft als 640 oder 644 angezeigt). Oder tippe in einem Terminal im Ordner von Idno Folgendes ein und ersetze dabei www-data durch den Benutzer, unter dem dein Webserver läuft:"
 
 #: ./Idno/Install/InstallPage.php:252
@@ -1549,12 +1549,12 @@ msgstr "%s, aber der Webserver darf dort nicht schreiben (der Ordner existiert n
 
 #: ./Idno/Install/ServerChecks.php:168
 #, php-format
-msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Öffne im Dateimanager deines Hostings die Berechtigungen des Ordners %s und erlaube Besitzer und Gruppe das Schreiben (oft als 775 angezeigt). Oder tippe in einem Terminal im Ordner von Idno Folgendes ein und ersetze dabei www-data durch den Benutzer, unter dem dein Webserver läuft:"
 
 #: ./Idno/Install/ServerChecks.php:169
 #, php-format
-msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
+msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Lege im Dateimanager deines Hostings den Ordner %s an, öffne seine Berechtigungen und erlaube Besitzer und Gruppe das Schreiben (oft als 775 angezeigt). Oder tippe in einem Terminal im Ordner von Idno Folgendes ein und ersetze dabei www-data durch den Benutzer, unter dem dein Webserver läuft:"
 
 #: ./Idno/Install/SetupGateListener.php:161
