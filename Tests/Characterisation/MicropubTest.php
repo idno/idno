@@ -12,9 +12,12 @@ namespace Tests\Characterisation {
 
         private const UNAUTHORIZED = "{\n    \"error\": \"unauthorized\",\n    \"error_description\": \"A valid access token is required\",\n    \"messages\": []\n}";
 
-        private function auth(): array
+        /**
+         * The Authorization header of a token approved for the scope a client doing the test's actions asks for.
+         */
+        private function auth(string $scope = 'create'): array
         {
-            return ['Authorization' => 'Bearer ' . $this->issueMicropubToken($this->user())];
+            return ['Authorization' => 'Bearer ' . $this->issueMicropubToken($this->user(), $scope)];
         }
 
         private function marker(string $prefix): string
@@ -121,7 +124,7 @@ namespace Tests\Characterisation {
             // (a post is deleted by its identifier, which is not the address of its page)
             $uuid = \IdnoPlugins\Status\Status::getOne(['body' => $marker])->getUUID();
 
-            $r = $this->site()->request('POST', 'micropub/endpoint', $this->auth() + ['Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $uuid]));
+            $r = $this->site()->request('POST', 'micropub/endpoint', $this->auth('create delete') + ['Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $uuid]));
 
             $this->assertSame(204, $r->status, $r->body);
             $this->assertNotSame(200, $this->site()->request('GET', $this->path($url))->status, 'the post is gone');
@@ -134,7 +137,7 @@ namespace Tests\Characterisation {
             $r      = $this->site()->request(
                 'POST',
                 'micropub/endpoint',
-                $this->auth() + ['Content-Type' => 'application/json'],
+                $this->auth('create update') + ['Content-Type' => 'application/json'],
                 json_encode(['action' => 'update', 'url' => $this->site()->baseUrl() . 'view/none', 'type' => ['h-entry'], 'properties' => ['content' => [$marker]]])
             );
 
