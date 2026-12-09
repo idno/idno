@@ -24,6 +24,17 @@ final class IdnoTwigExtensionTest extends TestCase
             {
             }
 
+            /** The English rule, the count alone when no values are given. */
+            public function plural(string $singular, string $plural, int $count, array $subs = []): string
+            {
+                return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+            }
+
+            public function locale(): string
+            {
+                return 'en_US';
+            }
+
             public function translate(string $text, array $subs = []): string
             {
                 return $this->brackets ? '[' . vsprintf($text, $subs) . ']' : vsprintf($text, $subs);
@@ -96,7 +107,7 @@ final class IdnoTwigExtensionTest extends TestCase
         $extension = $this->extension();
         $functions = array_map(static fn ($f): string => $f->getName(), $extension->getFunctions());
         $filters = array_map(static fn ($f): string => $f->getName(), $extension->getFilters());
-        foreach (['idno_include', 'slot', 't', 't_html', 'site_url', 'static_url', 'site_title', 'site_icons', 'setting', 'map_tile_url', 'can_write', 'can_add_users', 'can_make_site_private', 'legacy_tables_in_menu', 'system_info', 'extension_loaded', 'version_compare', 'content_types', 'content_type_for_post_type', 'current_user', 'is_logged_in', 'is_admin', 'current_url', 'current_path', 'referrer', 'input', 'path_matches', 'is_permalink', 'is_stream_page', 'is_xhr', 'page_assets', 'page_owner', 'page_entity', 'http_status', 'login_url_for', 'url_with_var', 'url_without_var', 'current_url_without_var', 'form_token', 'action_link', 'form_data', 'shell_variables', 'pagination', 'syndication_services', 'syndication_selected', 'share_types', 'expand_urls', 'local_entity', 'local_file', 'access_groups_of', 'latest_post_of', 'entity_value', 'body_classes', 'current_url_parts', 'is_secure', 'page_icon', 'leaked_user', 'twitter_account_of', 'is_user', 'is_entity', 'random_id', 'default_avatar', 'visitor_message', 'profile_link', 'embeds', 'syndication_has', 'syndication_accounts', 'js_string', 'next_input_id', 'upload_limits', 'security_token', 'timezone_options', 'timezone_info', 'email_is_blocked'] as $name) {
+        foreach (['idno_include', 'slot', 't', 't_html', 't_plural', 'site_url', 'static_url', 'site_title', 'site_icons', 'setting', 'map_tile_url', 'can_write', 'can_add_users', 'can_make_site_private', 'legacy_tables_in_menu', 'system_info', 'extension_loaded', 'version_compare', 'content_types', 'content_type_for_post_type', 'current_user', 'is_logged_in', 'is_admin', 'current_url', 'current_path', 'referrer', 'input', 'path_matches', 'is_permalink', 'is_stream_page', 'is_xhr', 'page_assets', 'page_owner', 'page_entity', 'http_status', 'login_url_for', 'url_with_var', 'url_without_var', 'current_url_without_var', 'form_token', 'action_link', 'form_data', 'shell_variables', 'pagination', 'syndication_services', 'syndication_selected', 'share_types', 'expand_urls', 'local_entity', 'local_file', 'access_groups_of', 'latest_post_of', 'entity_value', 'body_classes', 'current_url_parts', 'is_secure', 'page_icon', 'leaked_user', 'twitter_account_of', 'is_user', 'is_entity', 'random_id', 'default_avatar', 'visitor_message', 'profile_link', 'embeds', 'syndication_has', 'syndication_accounts', 'js_string', 'next_input_id', 'upload_limits', 'security_token', 'timezone_options', 'timezone_info', 'email_is_blocked'] as $name) {
             $this->assertContains($name, $functions);
         }
         foreach (['sanitize_html', 'autop', 'parse_urls', 'parse_hashtags', 'parse_users', 'http_url', 'display_url', 'fix_url', 'proxied_image', 'sample_text', 'identity_url', 'to_int', 'to_timestamp', 'ucfirst', 'decode_entities', 'link_url', 'email_address', 'form_urlencode', 'tag_texts'] as $name) {
@@ -156,6 +167,24 @@ final class IdnoTwigExtensionTest extends TestCase
     {
         $this->assertSame('&lt;b&gt;hi&lt;/b&gt;', $this->render("{{ t('<b>hi</b>') }}"));
         $this->assertSame('<b>hi</b>', $this->render("{{ t_html('<b>hi</b>') }}"));
+    }
+
+    /** Catches: markup in a counted string (a translator's or a plugin's) drawn as HTML where t() would have escaped it. */
+    public function testTPluralIsEscapedLikeT(): void
+    {
+        $this->assertSame('1 &lt;b&gt;star&lt;/b&gt;', $this->render("{{ t_plural('%d <b>star</b>', '%d <b>stars</b>', 1) }}"));
+        $this->assertSame('2 &lt;b&gt;stars&lt;/b&gt;', $this->render("{{ t_plural('%d <b>star</b>', '%d <b>stars</b>', 2) }}"));
+        $this->assertSame('&lt;i&gt; has 2 stars', $this->render("{{ t_plural('%2\$s has %1\$d star', '%2\$s has %1\$d stars', 2, [2, '<i>']) }}"), 'given values replace the count');
+    }
+
+    /** Catches: a page that stops with a type error because a template passed a float, a numeric string or nothing as a count. */
+    public function testTPluralTakesACountOfAnyKindAThemeHolds(): void
+    {
+        $this->assertSame('1 star', $this->render("{{ t_plural('%d star', '%d stars', '1') }}"));
+        $this->assertSame('3 stars', $this->render("{{ t_plural('%d star', '%d stars', 3.0) }}"));
+        $this->assertSame('0 stars', $this->render("{{ t_plural('%d star', '%d stars', null) }}"));
+        $this->assertSame('0 stars', $this->render("{{ t_plural('%d star', '%d stars', 'many') }}"));
+        $this->assertSame('-1 star', $this->render("{{ t_plural('%d star', '%d stars', -1) }}"));
     }
 
     public function testParseFiltersEscapeRawTextFirst(): void

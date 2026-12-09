@@ -24,4 +24,14 @@ final class LegacyTemplateTranslationTest extends TestCase
         $this->assertSame('Hello <b>', $translation->translate('Hello %s', ['<b>']), 'a string with no translation is itself, substituted, and not escaped here');
         $this->assertSame(1, $fetched);
     }
+
+    /** Catches: the templates' plural and locale answering differently from the language service a PHP caller uses. */
+    public function testItAsksTheSitesLanguageForPluralsAndTheServedLocale(): void
+    {
+        $translation = new LegacyTemplateTranslation(static fn () => Idno::site()->language());
+
+        $this->assertSame(Idno::site()->language()->plural('%d star', '%d stars', 1), $translation->plural('%d star', '%d stars', 1));
+        $this->assertSame(Idno::site()->language()->plural('%d star', '%d stars', 3, [3]), $translation->plural('%d star', '%d stars', 3));
+        $this->assertSame(Idno::site()->language()->servedLocale(), $translation->locale());
+    }
 }

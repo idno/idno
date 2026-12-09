@@ -192,7 +192,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     a COPY of the template object (`withVars()`) holding the including template's variables, less Twig's globals (`app`, ...: only a value identical to the global) and bookkeeping (`_idno_type`, `_idno_context`, `_parent`, `_seq`, `_key`, `_iterated`, `loop`; any other `_foo` variable is kept), and
     the given ones over them; `slot(name)` is `drawSlot()`; both are `is_safe: html` and need `_idno_context`; `t(text, subs)` is
     `TemplateTranslation::translate()` (`Idno\Legacy\LegacyTemplateTranslation` over `Language::_()`, fetched when a string is first translated, so
-    the environment can be built without the legacy application) and is escaped as any string.
+    the environment can be built without the legacy application) and is escaped as any string; `t_plural(singular, plural, count, subs = [])` is
+    `TemplateTranslation::plural()` over `Language::plural()`, an ordinary string escaped like `t()`'s, and its `count` may be an int, a float, a numeric string or null (`(int)` of a finite number, 0 otherwise; the rule uses the absolute value).
   - The helper surface of Twig templates (named functions and filters, no `site`/`idno` object and no lookup of a service or class by name;
     `IdnoTwigExtension`, with the interface `Idno\Templating\TemplateHelpers`, one method for each name that needs the site, implemented by
     `Idno\Legacy\LegacyTemplateHelpers` over `Idno::site()`; the adapter holds nothing and reads the application only when a method is called, so
@@ -571,26 +572,34 @@ PHP's alias of `gettext()`, as well; `Idno\Core\Language::_()` is a method and i
 depended on the process locale: the one `strftime()` (IndiePub's account template) formats digits only. Code that
 needs a locale sets it itself.
 
-- `Idno\Translation\CatalogueLoader::load($directory, $domain, $locale)` (built with new; `Idno/Translation/` is NOT in
+- `Idno\Translation\CatalogueLoader` (built with new; `Idno/Translation/` is NOT in
   `CodeFingerprint::SERVICE_DIRECTORIES` and `config/` references nothing in it: it is a helper of the legacy
   `Language`, so it is not a service; it depends on neither `Idno\Legacy` nor `Idno::site()`) reads
-  `<directory>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`, into source string => translation, through
-  `symfony/translation`'s `PoFileLoader` and `MoFileLoader` (no extension, no parser of our own). Which locale directory: the exact locale
+  `<directory>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`. `load($directory, $domain, $locale)` gives the singular entries (source string => translation),
+  `loadPlurals()` the plural ones (`singular . "\0" . plural` => one string for each form) and `locales($directory, $domain)` the sorted locale directories that hold the domain. A `.po` is read by
+  `Idno\Translation\PoFile::parse()` (our own parser, so the run-time reader and the translation tools cannot disagree: `PoFile` holds the headers, the header comments and the entries as `PoEntry`, with context, flags, references and comments;
+  `msgid`, `msgid_plural`, `msgctxt` and `msgstr[n]` (any number of digits) over continued lines, escapes decoded with `stripcslashes()`, `#~` entries are not entries, a line it does not understand is skipped and it never throws); a `.mo` by
+  `symfony/translation`'s `MoFileLoader`, which gives singular entries only (a plural row of a `.mo` is left out: it cannot be told from a string with a bar in it once Symfony has joined it). What is kept from a `.po`: entries that are not fuzzy, not obsolete, have no `msgctxt` (Idno has no context lookup, so a context entry is never used) and whose translation is not empty;
+  a plural entry only when every form is non-empty. Which locale directory: the exact locale
   (`fr_CA`), then the bare language (`fr`), then the FIRST directory of that catalogue named `<language>_*` in sorted order
   that has the domain (`fr_FR`), so a visitor asking for `fr` or `fr_CA` gets `fr_FR` when that is all there is (a deliberate
   improvement over gettext). Those directory names come from the catalogue's own directory, each is checked against
   `LocaleNegotiator::PATTERN` before use, and the listing is made once per (directory, language) for the process;
-  `has()` and `load()` use the same lookup. A missing directory or file is `[]`; an empty translation, a fuzzy entry and the
-  header are left out. Plural entries are NOT supported (nothing in Idno has a plural lookup): Symfony's loaders store the forms of a
-  plural entry joined with `|` under `singular|plural`, and nothing splits them, so a plural entry is shown with its forms joined
-  by a bar if it is ever looked up by that key. A `.po` file that holds a `msgid_plural` line (a cheap match on the text) gets ONE warning
-  per file per process saying so; a `.mo` is not scanned; a bar in an ordinary string is untouched. A file that cannot be read (bad magic, over 16 MiB, ...) never throws: `[]`
+  `has()` and `load()` use the same lookup. A missing directory or file is `[]`. A file that cannot be read (bad magic, over 16 MiB, ...) never throws: `[]`
   and ONE warning that names the file as `<locale>/LC_MESSAGES/<file>` (never the server's path). The locale and the domain
   (`[A-Za-z0-9_-]{1,64}`) are validated (patterns end in `\z`, which `$` does not: `$` matches before a trailing newline)
   BEFORE a path is built from them. A catalogue is read the first time it is looked
-  up and kept for the process (a static array keyed by the file, its size and its modification time;
-  `CatalogueLoader::forget()` for tests); `has()` only looks for the file. Parsing 2,000 strings takes about 2 ms, so there is no disk cache; do not add one without a
+  up and kept for the process, both maps together (a static array keyed by the file, its size and its modification time;
+  `CatalogueLoader::forget()` for tests); `has()` only looks for the file. Parsing a catalogue of 764 filled entries (the core template) takes under a millisecond, so there is no disk cache; do not add one without a
   measurement.
+- Plurals. `Idno\Translation\PluralRules` (pure) is a FIXED table, never the `Plural-Forms` expression of a file (that would be code read from a file): `index($locale, $count)` is the form for a count, using the absolute value (`-1` reads like `1`);
+  `count($locale)` the number of forms (`nplurals`); `header($locale)` the `Plural-Forms` header; `servesOnlyOne($locale, $index)` is true for the one form of a language that has one. The rules: one form for `ja`, `ko`, `zh`, `ms`;
+  `n > 1` for `fr` (0 and 1 take the first form); `n != 1` for `en`, `es`, `de`, `nl`, `sw` and every language not in the table. A PHP caller asks `Idno::site()->language()->plural('%d star', '%d stars', $n, $subs = [])` (the substitutions are `[$count]`
+  when empty), new code `TemplateTranslation::plural()` and a template `t_plural()`; `TemplateTranslation::locale()` is the locale whose core catalogue serves the page (`Language::servedLocale()`: the current locale when a `GetTextTranslation` of domain `idno` provides it, else `en_US`).
+  Lookup: the first registered translation whose `getPluralForms($singular, $plural)` returns forms and has a non-empty one at the index the rule gives; else the English rule (singular for a count of 1 or -1), which fires `language/translation/missing-string` under `lang_debug`.
+  `Idno\Core\Translation::getPluralForms()` (null) and `locales()` (empty) are not abstract, so third-party and `ArrayKeyTranslation` subclasses keep working and read by the English rule; `GetTextTranslation` overrides both and has `domain()`. `Language::knownLocales()` is the union of every registered translation's `locales()`.
+  A translation whose placeholders do not fit the values (`vsprintf()` throws `\ValueError` or `\ArgumentCountError`) is replaced by its English source in `_()` and `plural()` alike, with ONE warning for each string for the process that names the first 60 characters of the source with control characters replaced, and never a value.
+  There is no `ngettext` anywhere (`NoGettextTest`).
 - `Idno\Translation\LocaleNegotiator` (pure): `fromAcceptLanguage($header, $default = 'en_US')` reads the first twenty
   entries of the header (the header is ignored when over 1000 bytes) in the order of their weight (`q`, 1 when none; equal weights in the order written), skips an entry the
   browser refuses (`q=0`), the wildcard `*` and a value that is no locale, and takes the first that is a locale (`*,pt-BR;q=0.5` is `pt_BR`, `fr;q=0,de` is `de`; none is the default); each entry is
@@ -607,15 +616,14 @@ needs a locale sets it itself.
   `getTranslation()`, `register()`, `getLanguage()` and `detectBrowserLanguage()` keep their signatures; lookup is the same: registration order, the first translation
   whose string is non-empty and differs from the key, else the key. `register()` keeps a translation only if `canProvide()` is true for the locale.
 - `Idno\Core\GetTextTranslation($domain = 'idno', $path = '')` keeps its name for third-party plugins: `canProvide($locale)` is
-  true when `CatalogueLoader::has()` finds a catalogue for the locale (an `en_US` request reads a file only where
-  one exists for it, as `IdnoPlugins/Status/languages/en_US/` does), and the catalogue is read at the first `getString()`, once per process. The core registration (`Idno::init()`) is domain `idno`, path
+  true when `CatalogueLoader::has()` finds a catalogue for the locale (so an `en_US` request reads no file), and the catalogue is read at the first `getString()` or `getPluralForms()`, once per process. The core registration (`Idno::init()`) is domain `idno`, path
   `<root>/languages/`, matching `build-lang core`, which writes `languages/source/idno.pot` (`build-lang` and `PotGenerator` are
   unchanged). Plugins register `new GetTextTranslation('<plugin>', __DIR__ . '/languages/')`. `ArrayKeyTranslation` subclasses work as before.
 - `Idno\Storage\QuoteNormaliser::normalise()` (static, pure, in `$excludes`) is what `Language::uncurlQuotes()` used to
   hold, byte for byte (the search text of every record goes through it); the record store factory and the MongoDB
   import call it directly.
-- `symfony/translation` is a dependency for its loaders only. FrameworkBundle would enable its own translator once the
+- `symfony/translation` is a dependency for its `.mo` loader only (a `.po` is read by `PoFile`). FrameworkBundle would enable its own translator once the
   package is there, so `config/packages/framework.php` switches `translator` off (`Idno\Core\Language` is the site's translator), pinned by `Tests/Kernel/TranslatorDisabledTest`.
-- Tests: `Tests/Unit/Translation/` (`LocaleNegotiatorTest`, `CatalogueLoaderTest` with the fixtures in `fixtures/`, `NoGettextTest`),
+- Tests: `Tests/Unit/Translation/` (`LocaleNegotiatorTest`, `CatalogueLoaderTest` with the fixtures in `fixtures/`, `PluralRulesTest`, `PoFileTest`, `NoGettextTest`),
   `Tests/Unit/Storage/QuoteNormaliserTest`, `Tests/Kernel/LanguageAdapterTest`, `Tests/Kernel/TranslatorDisabledTest`,
-  `Tests/Characterisation/TranslationTest` (`Accept-Language` `fr-FR`, `fr`, `fr-fr` and `fr-CA` draw IdnoPlugins/Event's French string) and `Tests/Core/LanguageTest`. A string of core, which ships no catalogue but the English one, is shown translated by `Tests\Fixtures\TestCatalogue` (`IDNO_TEST_TRANSLATIONS`: `AnnotationAnswersTest::testTheListsTitleIsTranslated`).
+  `Tests/Characterisation/TranslationTest` (`Accept-Language` `fr-FR`, `fr`, `fr-fr` and `fr-CA` draw IdnoPlugins/Event's French string) and `Tests/Core/LanguageTest` (its fixture catalogues are under `Tests/Core/fixtures/languages/`). A string of core, which ships no catalogue but the English one, is shown translated by `Tests\Fixtures\TestCatalogue` (`IDNO_TEST_TRANSLATIONS`: `AnnotationAnswersTest::testTheListsTitleIsTranslated`).

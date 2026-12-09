@@ -34,6 +34,17 @@ final class SessionPagesTest extends TestCase
         $attempts = new LoginAttempts(static fn (): LoginThrottle => $throttle, static fn (): NullLogger => new NullLogger());
 
         return new SessionPages(DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()), $site, new RecordingMessages(), new FixedAddresses(), $attempts, new Passwords(4), new class implements \Idno\Templating\TemplateTranslation {
+            /** The English rule, the count alone when no values are given. */
+            public function plural(string $singular, string $plural, int $count, array $subs = []): string
+            {
+                return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+            }
+
+            public function locale(): string
+            {
+                return 'en_US';
+            }
+
             public function translate(string $text, array $subs = []): string
             {
                 return $text;

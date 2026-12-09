@@ -192,10 +192,19 @@ A controller action does not call `header()`, `echo` or `exit`. It returns a `Re
 | `Idno::site()->session()->currentUser()` | `Members::current()` or the `Security` service. See [Services](services.md#the-signed-in-member) |
 | `Idno::site()->session()->addMessage()` and `addErrorMessage()` | `Idno\Http\Page\SessionMessages::add()` and `addError()` |
 | `Idno::site()->config()->getDisplayURL()` | `Idno\Http\Page\SiteAddresses::displayUrl()` |
-| `Idno::site()->language()->_()` | `Idno\Templating\TemplateTranslation::translate()` |
+| `Idno::site()->language()->_()` | `Idno\Templating\TemplateTranslation::translate()` (a counted string: `plural()`) |
 | `Idno::site()->logging()` and `error_log()` | An injected `Psr\Log\LoggerInterface` |
 
 `forwardAfterDelete()` has no counterpart for your own pages: a content type that uses `addContentDeleteRoute()` gets the site's own delete page, which goes back to where the member came from.
+
+## Translations and counted strings
+
+Idno can now choose the right plural form for a count: `Idno::site()->language()->plural('%d star', '%d stars', $n)`, `TemplateTranslation::plural()` and `{{ t_plural('%d star', '%d stars', n) }}` in a template. See [Languages](../languages/index.md#counted-strings).
+
+* If you subclass `Idno\Core\Translation` (or `ArrayKeyTranslation`) nothing is required: `getPluralForms(string $singular, string $plural): ?array` returns `null` and `locales(): array` returns `[]` unless you override them, and a counted string then follows the English rule. Override `getPluralForms()` to return the forms of a counted string, in the order of the language's rule, and `locales()` to list the locales you have strings for.
+* If you implement `Idno\Templating\TemplateTranslation` (a test double, for example) it has two more methods: `plural(string $singular, string $plural, int $count, array $subs = []): string` and `locale(): string`, the locale whose core catalogue serves the page (`en_US` when none does).
+* A `.mo` file gives plain strings only: a plural row in one is left out. Ship the `.po` file, which Idno reads first.
+* A `.po` entry marked fuzzy or with a `msgctxt` is not used.
 
 ## What changed in the plugins that ship with Idno
 

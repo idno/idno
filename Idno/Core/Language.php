@@ -5,6 +5,7 @@ namespace Idno\Core {
     use Idno\Common\Component;
     use Idno\Storage\QuoteNormaliser;
     use Idno\Translation\LocaleNegotiator;
+    use Idno\Translation\PluralRules;
 
     class Language extends Component
     {
@@ -79,7 +80,127 @@ namespace Idno\Core {
          */
         public function _($string, array $subs = [])
         {
-            return vsprintf($this->get($string), $subs);
+            $translated = $this->get($string);
+            if ($translated === $string) {
+                return vsprintf($translated, $subs);
+            }
+            try {
+                return vsprintf($translated, $subs);
+            } catch (\ValueError | \ArgumentCountError $e) {
+                // A translation whose placeholders do not fit the values: the source string is shown instead.
+                $this->misfit((string) $string);
+
+                return vsprintf($string, $subs);
+            }
+        }
+
+        /**
+         * Return the form of a counted phrase for a count: `plural('%d star', '%d stars', 3)`. The form comes from the
+         * first registered translation that has forms for the pair, chosen by the rule of the current language
+         * (`PluralRules`); with none, the English rule. `$subs` is the count alone when empty.
+         *
+         * @param  string $singular The English singular, with the count's placeholder
+         * @param  string $plural   The English plural
+         * @param  int    $count
+         * @param  array  $subs     Values for the placeholders, as sprintf takes them
+         * @return string
+         */
+        public function plural($singular, $plural, $count, array $subs = [])
+        {
+            $count = (int) $count;
+            $subs  = $subs === [] ? [$count] : $subs;
+            $form  = null;
+            foreach ($this->translations as $translation) {
+                $forms = $translation->getPluralForms((string) $singular, (string) $plural);
+                if ($forms !== null) {
+                    $candidate = $forms[PluralRules::index($this->language, $count)] ?? '';
+                    if ($candidate !== '') {
+                        $form = $candidate;
+                        break;
+                    }
+                }
+            }
+            $english = $count === 1 || $count === -1 ? $singular : $plural;
+            if ($form === null) {
+                if (!empty(\Idno\Core\Idno::site()->config()->lang_debug)) {
+                    \Idno\Core\Idno::site()->events()->triggerEvent(
+                        'language/translation/missing-string', [
+                        'string' => $singular,
+                        'language' => $this->language
+                        ]
+                    );
+                }
+
+                return vsprintf($english, $subs);
+            }
+            try {
+                return vsprintf($form, $subs);
+            } catch (\ValueError | \ArgumentCountError $e) {
+                $this->misfit($singular . ' | ' . $plural);
+
+                return vsprintf($english, $subs);
+            }
+        }
+
+        /**
+         * The locale whose core catalogue serves the current language: the current locale when the core catalogue
+         * (domain `idno`) provides it, else en_US.
+         *
+         * @return string
+         */
+        public function servedLocale()
+        {
+            foreach ($this->translations as $translation) {
+                if ($translation instanceof GetTextTranslation && $translation->domain() === 'idno') {
+                    return $this->language;
+                }
+            }
+
+            return 'en_US';
+        }
+
+        /**
+         * Every locale any registered translation has strings for.
+         *
+         * @return string[]
+         */
+        public function knownLocales()
+        {
+            $locales = [];
+            foreach ($this->registered as $translation) {
+                foreach ($translation->locales() as $locale) {
+                    $locales[$locale] = true;
+                }
+            }
+            $locales = array_keys($locales);
+            sort($locales, SORT_STRING);
+
+            return $locales;
+        }
+
+        /**
+         * One warning for each translated string that does not fit the values it is given, for the life of the process.
+         * Names the start of the source string with control characters replaced; no value and nothing of the request.
+         */
+        private function misfit(string $source): void
+        {
+            static $warned = [];
+            if (isset($warned[$source])) {
+                return;
+            }
+            $warned[$source] = true;
+            $name = preg_replace('/[\x00-\x1f\x7f]/', ' ', substr($source, 0, 60));
+            $this->logger()->warning('A translation does not fit its placeholders and the English text is shown: ' . $name);
+        }
+
+        /**
+         * The logger a warning goes to.
+         *
+         * @return \Psr\Log\LoggerInterface
+         */
+        protected function logger()
+        {
+            return \Idno\Core\Idno::site()->logging() ?? new \Psr\Log\NullLogger();
         }
 
         /**

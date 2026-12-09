@@ -123,6 +123,99 @@ namespace Tests\Core {
             $this->assertStringContainsString("'", $result2);
         }
 
+        /** Catches: "0 étoiles" (or a page in a language with one form showing the English plural): the form comes from the language's rule and the catalogue's forms. */
+        public function testAPluralStringPicksTheFormForTheCount()
+        {
+            $french = new \Idno\Core\Language('fr_FR');
+            $french->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+
+            $this->assertSame('0 étoile', $french->plural('%d star', '%d stars', 0));
+            $this->assertSame('1 étoile', $french->plural('%d star', '%d stars', 1));
+            $this->assertSame('2 étoiles', $french->plural('%d star', '%d stars', 2));
+            $this->assertSame('Marie a 2 étoiles', $french->plural('%2$s has %1$d star', '%2$s has %1$d stars', 2, [2, 'Marie']), 'given values replace the count');
+
+            $japanese = new \Idno\Core\Language('ja_JP');
+            $japanese->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+            $this->assertSame('5 stars', $japanese->plural('%d star', '%d stars', 5), 'a language the catalogue does not serve follows the English rule');
+        }
+
+        /** Catches: a counted string with no translation showing "1 stars" or failing, in any language. */
+        public function testAPluralStringWithoutATranslationFollowsTheEnglishRule()
+        {
+            $lang = new \Idno\Core\Language('fr_FR');
+            $lang->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+
+            $this->assertSame('1 comment', $lang->plural('%d comment', '%d comments', 1));
+            $this->assertSame('0 comments', $lang->plural('%d comment', '%d comments', 0));
+            $this->assertSame('5 comments', $lang->plural('%d comment', '%d comments', 5));
+            $this->assertSame('-1 comment', $lang->plural('%d comment', '%d comments', -1), 'a negative count is chosen by its size');
+        }
+
+        /** Catches: a page answering 500 because a catalogue has one `%s` too many; and a log that names the values shown. */
+        public function testATranslationWhosePlaceholdersDoNotFitFallsBackToTheSource()
+        {
+            $logger = new class () extends \Psr\Log\AbstractLogger {
+                public array $lines = [];
+
+                public function log($level, string|\Stringable $message, array $context = []): void
+                {
+                    $this->lines[] = [$level, (string) $message];
+                }
+            };
+            $lang = new class ('fr_FR', $logger) extends \Idno\Core\Language {
+                public function __construct($language, private readonly \Psr\Log\LoggerInterface $recorder)
+                {
+                    parent::__construct($language);
+                }
+
+                protected function logger(): \Psr\Log\LoggerInterface
+                {
+                    return $this->recorder;
+                }
+            };
+            $lang->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+
+            $this->assertSame('Misfit SECRET', $lang->_('Misfit %s', ['SECRET']));
+            $this->assertSame('Misfit SECRET', $lang->_('Misfit %s', ['SECRET']));
+            $this->assertSame('1 misfit SECRET', $lang->plural('%d misfit %s', '%d misfits %s', 1, [1, 'SECRET']));
+            $this->assertSame('3 misfits SECRET', $lang->plural('%d misfit %s', '%d misfits %s', 3, [3, 'SECRET']));
+
+            $this->assertCount(2, $logger->lines, 'one warning for each string, however often it is asked for');
+            foreach ($logger->lines as [$level, $message]) {
+                $this->assertSame('warning', $level);
+                $this->assertStringNotContainsString('SECRET', $message);
+            }
+        }
+
+        /** Catches: a page in English announcing itself as French (`<html lang>`) because a plugin, not the core catalogue, has French strings. */
+        public function testTheServedLocaleIsTheCurrentOneOnlyWhenTheCoreCatalogueProvidesIt()
+        {
+            $directory = __DIR__ . '/fixtures/languages';
+
+            $plugin = new \Idno\Core\Language('fr_FR');
+            $plugin->register(new \Idno\Core\GetTextTranslation('langtest', $directory));
+            $this->assertSame('en_US', $plugin->servedLocale());
+
+            $core = new \Idno\Core\Language('fr_FR');
+            $core->register(new \Idno\Core\GetTextTranslation('idno', $directory));
+            $this->assertSame('fr_FR', $core->servedLocale());
+
+            $other = new \Idno\Core\Language('de_DE');
+            $other->register(new \Idno\Core\GetTextTranslation('idno', $directory));
+            $this->assertSame('en_US', $other->servedLocale());
+        }
+
+        /** Catches: a language offered to a site owner that no catalogue has, or one a plugin ships left out (the union of every registered translation's locales). */
+        public function testKnownLocalesAreTheUnionOfEveryRegisteredTranslation()
+        {
+            $lang = new \Idno\Core\Language('de_DE');
+            $lang->register(new \Idno\Core\GetTextTranslation('langtest', __DIR__ . '/fixtures/languages'));
+            $lang->register(new \Idno\Core\GetTextTranslation('idno', __DIR__ . '/fixtures/languages'));
+            $lang->register(new EnglishTest('en_GB'));
+
+            $this->assertSame(['fr_FR'], $lang->knownLocales());
+        }
+
         public function testDetectBrowserLanguage()
         {
             // Test with no browser language set

@@ -7,12 +7,11 @@ namespace Idno\Translation;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Translation\Loader\MoFileLoader;
-use Symfony\Component\Translation\Loader\PoFileLoader;
 
 /**
  * Reads a message catalogue (a gettext `.po` file, else its compiled `.mo`) in the layout the gettext
  * tools use, `<directory>/<locale>/LC_MESSAGES/<domain>.po`, into an array of source string to translation.
- * No extension is needed: the files are read by symfony/translation's `PoFileLoader` and `MoFileLoader`.
+ * No extension is needed: a `.po` is read by `PoFile`, a `.mo` by symfony/translation's `MoFileLoader`.
  *
  * Which locale directory is read, in order: the exact locale (`fr_CA`), the bare language (`fr`), then the
  * first directory of that catalogue named `<language>_*` in sorted order (`fr_FR`), so a visitor asking for
@@ -20,10 +19,10 @@ use Symfony\Component\Translation\Loader\PoFileLoader;
  * come from the catalogue's own directory and each must be a locale identifier; the listing is made once
  * per catalogue directory and language (not per domain) for the process.
  *
- * Plural entries are NOT supported (Idno has no plural lookup). Symfony's loaders store a plural entry's forms
- * joined with `|` under `singular|plural`, and nothing here splits them: a `.po` file that holds a `msgid_plural`
- * line gets ONE warning per file per process saying so (found with a cheap match on the text, not a parse; a `.mo`
- * is not scanned). A bar in an ordinary string is untouched.
+ * Two maps come out of a file: `load()` holds the singular entries (source => translation) and `loadPlurals()` the
+ * plural ones (`singular . "\0" . plural` => one string for each form). An entry is read only when it is not fuzzy, not
+ * obsolete and has no context (Idno has no context lookup), and its translation is not empty (a plural entry: every form).
+ * A `.mo` gives singular entries only: a plural row of a compiled catalogue is left out.
  *
  * A catalogue is read the first time it is asked for and kept for the life of the process (keyed by the
  * file, its size and its modification time). A file is trusted input from a plugin's own directory, but a
@@ -32,7 +31,7 @@ use Symfony\Component\Translation\Loader\PoFileLoader;
  */
 final class CatalogueLoader
 {
-    /** @var array<string, array<string, string>> */
+    /** @var array<string, array{array<string, string>, array<string, list<string>>}> the singular and the plural entries of each file */
     private static array $loaded = [];
 
     /** @var array<string, list<string>> the locale directories `<language>_*` of a catalogue, sorted */
@@ -67,9 +66,47 @@ final class CatalogueLoader
      */
     public function load(string $directory, string $domain, string $locale): array
     {
+        return $this->catalogue($directory, $domain, $locale)[0];
+    }
+
+    /**
+     * @return array<string, list<string>> `singular . "\0" . plural` => the forms, in the order of the language's rule
+     */
+    public function loadPlurals(string $directory, string $domain, string $locale): array
+    {
+        return $this->catalogue($directory, $domain, $locale)[1];
+    }
+
+    /**
+     * The locale directories of the catalogue that hold the domain, sorted.
+     *
+     * @return list<string>
+     */
+    public function locales(string $directory, string $domain): array
+    {
+        if (preg_match('/^[A-Za-z0-9_-]{1,64}\z/', $domain) !== 1 || $directory === '') {
+            return [];
+        }
+        $base = rtrim($directory, '/');
+        $locales = [];
+        foreach (@scandir($base) ?: [] as $name) {
+            if (strlen($name) <= 35 && preg_match(LocaleNegotiator::PATTERN, $name) === 1 && $this->inLocaleDirectory($base, $domain, [$name]) !== null) {
+                $locales[] = $name;
+            }
+        }
+        sort($locales, SORT_STRING);
+
+        return $locales;
+    }
+
+    /**
+     * @return array{array<string, string>, array<string, list<string>>}
+     */
+    private function catalogue(string $directory, string $domain, string $locale): array
+    {
         $file = $this->locate($directory, $domain, $locale);
         if ($file === null) {
-            return [];
+            return [[], []];
         }
         $stat = @stat($file);
         $key = $file . '|' . ($stat['size'] ?? 0) . '|' . ($stat['mtime'] ?? 0);
@@ -81,7 +118,7 @@ final class CatalogueLoader
     }
 
     /**
-     * @return array<string, string>
+     * @return array{array<string, string>, array<string, list<string>>}
      */
     private function read(string $file, string $domain): array
     {
@@ -90,19 +127,20 @@ final class CatalogueLoader
             if ($size === false || $size > self::MAX_BYTES) {
                 throw new \UnexpectedValueException('not a catalogue');
             }
-            $isPo = str_ends_with($file, '.po');
-            if ($isPo && preg_match('/^msgid_plural\s/m', (string) file_get_contents($file)) === 1) {
-                $this->logger->warning('The translation file ' . $this->describe($file) . ' has plural entries, which are not supported: they are shown with their forms joined by a bar');
+            if (str_ends_with($file, '.po')) {
+                return self::fromPo(PoFile::parse((string) file_get_contents($file)));
             }
-            if (!$isPo && !self::moHeaderIsSane($file, $size)) {
+            if (!self::moHeaderIsSane($file, $size)) {
                 throw new \UnexpectedValueException('bad header');
             }
-            $loader = $isPo ? new PoFileLoader() : new MoFileLoader();
-            $messages = $loader->load($file, 'en', $domain)->all($domain);
+            $messages = (new MoFileLoader())->load($file, 'en', $domain)->all($domain);
+            foreach (self::moPluralKeys($file) as $plural) {
+                unset($messages[$plural]);
+            }
         } catch (\Throwable $e) {
             $this->logger->warning('Could not read the translation file ' . $this->describe($file) . ': ' . get_class($e));
 
-            return [];
+            return [[], []];
         }
         $strings = [];
         foreach ($messages as $source => $translation) {
@@ -111,7 +149,60 @@ final class CatalogueLoader
             }
         }
 
-        return $strings;
+        return [$strings, []];
+    }
+
+    /**
+     * @return array{array<string, string>, array<string, list<string>>}
+     */
+    private static function fromPo(PoFile $po): array
+    {
+        $strings = [];
+        $plurals = [];
+        foreach ($po->entries as $entry) {
+            if ($entry->isFuzzy() || $entry->context !== null || $entry->msgid === '') {
+                continue;
+            }
+            if ($entry->msgidPlural === null) {
+                if (($entry->translations[0] ?? '') !== '') {
+                    $strings[$entry->msgid] = $entry->translations[0];
+                }
+            } elseif ($entry->translations !== [] && !in_array('', $entry->translations, true)) {
+                $plurals[$entry->msgid . "\0" . $entry->msgidPlural] = $entry->translations;
+            }
+        }
+
+        return [$strings, $plurals];
+    }
+
+    /**
+     * The keys Symfony's `.mo` loader gives a plural row (`singular|plural`), found by the NUL between the two source
+     * strings. Reads the id table of a file whose header was checked.
+     *
+     * @return list<string>
+     */
+    private static function moPluralKeys(string $file): array
+    {
+        $bytes = (string) file_get_contents($file);
+        $magic = unpack('V', substr($bytes, 0, 4))[1] ?? 0;
+        $format = $magic === 0x950412de ? 'V' : 'N';
+        $head = array_values(unpack($format . '5', substr($bytes, 0, 20)) ?: []);
+        $count = (int) ($head[2] ?? 0);
+        $table = (int) ($head[3] ?? 0);
+        $keys = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $entry = substr($bytes, $table + $i * 8, 8);
+            if (strlen($entry) < 8) {
+                break;
+            }
+            [$length, $offset] = array_values(unpack($format . '2', $entry) ?: [0, 0]) + [0, 0];
+            $id = substr($bytes, (int) $offset, (int) $length);
+            if (str_contains($id, "\0")) {
+                $keys[] = implode('|', explode("\0", $id, 2));
+            }
+        }
+
+        return $keys;
     }
 
     /**

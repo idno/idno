@@ -24,4 +24,14 @@ final class LegacyTemplateTranslation implements TemplateTranslation
     {
         return (string) ($this->language)()->_($text, $subs);
     }
+
+    public function plural(string $singular, string $plural, int $count, array $subs = []): string
+    {
+        return (string) ($this->language)()->plural($singular, $plural, $count, $subs);
+    }
+
+    public function locale(): string
+    {
+        return (string) ($this->language)()->servedLocale();
+    }
 }

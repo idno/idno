@@ -45,6 +45,29 @@ namespace Idno\Core {
          */
         abstract public function getString($key);
 
+        /**
+         * The forms of a counted string (one for each form of the language, in the order of its rule), or null when this
+         * translation has none: a translation that does not override this is asked for no plural and the English rule applies.
+         *
+         * @param  string $singular
+         * @param  string $plural
+         * @return string[]|null
+         */
+        public function getPluralForms(string $singular, string $plural): ?array
+        {
+            return null;
+        }
+
+        /**
+         * The locales this translation has strings for. Empty when it cannot tell.
+         *
+         * @return string[]
+         */
+        public function locales(): array
+        {
+            return [];
+        }
+
     }
 
 }

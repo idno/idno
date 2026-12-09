@@ -17,6 +17,7 @@ namespace Idno\Core {
         private $path;
         private $locale  = null;
         private $strings = null;
+        private $plurals = null;
 
         /**
          * Create a catalogue translation.
@@ -62,6 +63,7 @@ namespace Idno\Core {
             if ($this->locale !== $language) {
                 $this->locale  = $language;
                 $this->strings = null;
+                $this->plurals = null;
             }
 
             return true;
@@ -69,12 +71,44 @@ namespace Idno\Core {
 
         public function getString($key)
         {
-            if ($this->strings === null) {
-                $logger        = \Idno\Core\Idno::site()->logging();
-                $this->strings = $this->locale === null ? [] : (new CatalogueLoader($logger ?? new \Psr\Log\NullLogger()))->load($this->path, $this->domain, $this->locale);
-            }
+            $this->read();
 
             return $this->strings[$key] ?? $key;
+        }
+
+        public function getPluralForms(string $singular, string $plural): ?array
+        {
+            $this->read();
+
+            return $this->plurals[$singular . "\0" . $plural] ?? null;
+        }
+
+        /**
+         * The locale directories this catalogue holds (`fr_FR`, `sw_KE`, ...).
+         *
+         * @return string[]
+         */
+        public function locales(): array
+        {
+            return (new CatalogueLoader())->locales($this->path, $this->domain);
+        }
+
+        /**
+         * The domain of this catalogue: 'idno' for core.
+         */
+        public function domain()
+        {
+            return $this->domain;
+        }
+
+        private function read()
+        {
+            if ($this->strings === null) {
+                $logger        = \Idno\Core\Idno::site()->logging();
+                $loader        = new CatalogueLoader($logger ?? new \Psr\Log\NullLogger());
+                $this->strings = $this->locale === null ? [] : $loader->load($this->path, $this->domain, $this->locale);
+                $this->plurals = $this->locale === null ? [] : $loader->loadPlurals($this->path, $this->domain, $this->locale);
+            }
         }
 
     }

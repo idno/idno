@@ -25,6 +25,8 @@ use Twig\TwigFunction;
  *  - `slot(name)`: draws what plugins and themes registered for `name` with `extendTemplate()` and its relatives (the
  *    prepends, the extensions and the added content), and nothing else. Not escaped again, for the same reason.
  *  - `t(text, subs)`: the site's translation of `text`. Its result is an ordinary string: Twig escapes it as it does any other.
+ *    `t_plural(singular, plural, count, subs)`: the form of a counted phrase for `count` in the page's language (`subs` is the count alone when empty;
+ *    an ordinary string, escaped like `t()`'s; a float, a numeric string or nothing is a count by `(int)` of the number, 0 otherwise).
  *    `t_html(text, subs)`: the same for a string that holds markup (the translated text is trusted: it is Idno's own or a
  *    translator's); each string in `subs` is escaped, a `Twig\Markup` one (a `{% set %}` capture, or what a safe function returned) is kept; `|raw` does NOT make a string `Markup`.
  *  - The functions that need the site (the site's address and title, settings, the viewer, the page, forms, lookups) are
@@ -67,6 +69,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('idno_include', $this->includeTemplate(...), ['needs_context' => true, 'needs_environment' => true, 'is_safe' => ['html']]),
             new TwigFunction('slot', $this->slot(...), ['needs_context' => true, 'is_safe' => ['html']]),
             new TwigFunction('t', $this->translate(...)),
+            new TwigFunction('t_plural', $this->translatePlural(...)),
             new TwigFunction('t_html', $this->translateHtml(...), $html),
             new TwigFunction('t_format', $this->translateFormat(...)),
 
@@ -747,6 +750,16 @@ final class IdnoTwigExtension extends AbstractExtension
     public function translate(string $text, array $subs = []): string
     {
         return $this->translation->translate($text, $subs);
+    }
+
+    /**
+     * The form of a counted phrase for a count, in the page's language.
+     *
+     * @param array<int, mixed> $subs
+     */
+    public function translatePlural(string $singular, string $plural, int|float|string|null $count, array $subs = []): string
+    {
+        return $this->translation->plural($singular, $plural, is_numeric($count) && is_finite((float) $count) ? (int) $count : 0, $subs);
     }
 
     /**

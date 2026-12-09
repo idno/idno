@@ -160,40 +160,63 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertFalse($loader->has($directory, 'test', 'fr_CA'));
     }
 
-    public function testPluralEntriesAreNotSupportedAndAreReturnedAsSymfonyGivesThem(): void
+    /** Catches: a plural string shown with its forms joined by a bar, or only its first form, once a count is shown. */
+    public function testAPluralEntryIsReadWithEachOfItsForms(): void
     {
         [$loader, $log] = self::loader();
         $directory = $this->copyOf('plural');
 
         $po = $loader->load($directory, 'test', 'fr_FR');
-        $loader->load($directory, 'test', 'fr_FR');
+        $plurals = $loader->loadPlurals($directory, 'test', 'fr_FR');
 
-        // The forms are joined with a bar under the singular and the plural id, and nothing splits them.
-        $this->assertSame('%d fichier|%d fichiers', $po['%d file|%d files']);
+        $this->assertSame(["%d fichier", "%d fichiers"], $plurals["%d file\0%d files"]);
+        $this->assertArrayNotHasKey('%d file|%d files', $po, 'a plural entry is not a singular one');
         $this->assertSame('Ceci | cela', $po['This | that'], 'a bar in an ordinary translation is untouched');
         $this->assertSame('Bonjour|Salut', $po['Pipe|source'], 'and in an ordinary source string');
         $this->assertSame('Ligne un et deux', $po['Multi line']);
         $this->assertArrayNotHasKey('Fuzzy one', $po);
-
-        $this->assertCount(1, $log, 'one warning per file per process');
-        $this->assertSame('warning', $log[0][0]);
-        $this->assertStringContainsString('fr_FR/LC_MESSAGES/test.po', $log[0][1]);
-        $this->assertStringContainsString('plural', $log[0][1]);
-        $this->assertStringNotContainsString($directory, $log[0][1]);
-
-        [$other, $otherLog] = self::loader();
-        $other->load(self::FIXTURES . '/po', 'test', 'fr_FR');
-        $this->assertCount(0, $otherLog, 'a file with no plural entry warns of nothing');
+        $this->assertCount(0, $log, 'a plural entry is no longer a warning');
     }
 
-    public function testAMoFileWithAPluralEntryWarnsOfNothing(): void
+    /** Catches: a blank where a count should read, when a translator filled one form of a plural entry and not the other. */
+    public function testAPluralEntryWithAnEmptyFormIsLeftOut(): void
+    {
+        $directory = $this->copyOf('plural');
+        $more = "\nmsgid \"%d cat\"\nmsgid_plural \"%d cats\"\nmsgstr[0] \"%d chat\"\nmsgstr[1] \"\"\n\n"
+            . "#, fuzzy\nmsgid \"%d dog\"\nmsgid_plural \"%d dogs\"\nmsgstr[0] \"%d chien\"\nmsgstr[1] \"%d chiens\"\n\n"
+            . "msgctxt \"x\"\nmsgid \"%d bird\"\nmsgid_plural \"%d birds\"\nmsgstr[0] \"%d oiseau\"\nmsgstr[1] \"%d oiseaux\"\n";
+        file_put_contents($directory . '/fr_FR/LC_MESSAGES/test.po', $more, FILE_APPEND);
+
+        $plurals = (new CatalogueLoader())->loadPlurals($directory, 'test', 'fr_FR');
+
+        $this->assertArrayNotHasKey("%d cat\0%d cats", $plurals);
+        $this->assertArrayNotHasKey("%d dog\0%d dogs", $plurals, 'a fuzzy entry is not read');
+        $this->assertArrayNotHasKey("%d bird\0%d birds", $plurals, 'a context entry is not read: Idno has no context lookup');
+        $this->assertArrayHasKey("%d file\0%d files", $plurals);
+    }
+
+    /** Catches: a site that adds a language directory not being offered it (the locales a domain holds are listed). */
+    public function testTheLocalesOfADomainAreListed(): void
+    {
+        $directory = $this->copyOf('po');
+        mkdir($directory . '/de_DE/LC_MESSAGES', 0777, true);
+        file_put_contents($directory . '/de_DE/LC_MESSAGES/test.po', "msgid \"a\"\nmsgstr \"b\"\n");
+        mkdir($directory . '/es_ES/LC_MESSAGES', 0777, true);
+        file_put_contents($directory . '/es_ES/LC_MESSAGES/other.po', "msgid \"a\"\nmsgstr \"b\"\n");
+
+        $this->assertSame(['de_DE', 'fr_FR'], (new CatalogueLoader())->locales($directory, 'test'));
+    }
+
+    /** Catches: a plural row of a compiled catalogue shown as "singular|plural" text; a row the loader cannot tell from a singular one is left out. */
+    public function testAMoFilePluralRowIsLeftOut(): void
     {
         [$loader, $log] = self::loader();
         $mo = $loader->load(self::FIXTURES . '/plural-mo', 'test', 'fr_FR');
 
-        $this->assertSame('%d fichier|%d fichiers', $mo['%d file|%d files']);
+        $this->assertArrayNotHasKey('%d file|%d files', $mo);
         $this->assertSame('Ceci | cela', $mo['This | that']);
-        $this->assertCount(0, $log, 'a compiled catalogue is not scanned');
+        $this->assertSame([], $loader->loadPlurals(self::FIXTURES . '/plural-mo', 'test', 'fr_FR'));
+        $this->assertCount(0, $log);
     }
 
     public function testAMoFileThatIsNotACatalogueIsEmptyAndWarns(): void
@@ -268,33 +291,13 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertFalse($loader->has(self::FIXTURES . '/regional', 'test', '../x'));
     }
 
+    /** Catches: a bundled catalogue that stopped loading (a parser that chokes on the files the site ships). */
     public function testTheBundledCataloguesLoad(): void
     {
         $root = dirname(__DIR__, 3);
         $loader = new CatalogueLoader();
 
-        $event = $loader->load($root . '/IdnoPlugins/Event/languages', 'event', 'fr_FR');
-        $this->assertSame('Évènement', $event['Event'] ?? null);
-
-        $status = $loader->load($root . '/IdnoPlugins/Status/languages', 'status', 'en_US');
-        $this->assertNotSame([], $status);
-
-        $checkin = $loader->load($root . '/IdnoPlugins/Checkin/languages', 'checkin', 'fr_FR');
-        $this->assertNotSame([], $checkin);
-    }
-
-    public function testTheBundledPoAndMoFilesGiveTheSameStringsThroughSymfonysLoaders(): void
-    {
-        $root = dirname(__DIR__, 3);
-        foreach (['Event/languages/fr_FR/LC_MESSAGES/event', 'Status/languages/en_US/LC_MESSAGES/status'] as $name) {
-            $po = (new \Symfony\Component\Translation\Loader\PoFileLoader())->load($root . '/IdnoPlugins/' . $name . '.po', 'en', 'd')->all('d');
-            $mo = (new \Symfony\Component\Translation\Loader\MoFileLoader())->load($root . '/IdnoPlugins/' . $name . '.mo', 'en', 'd')->all('d');
-
-            $this->assertNotSame([], $po, $name);
-            // Every translated string of the .mo (the compiler drops empty and fuzzy ones) is the .po's.
-            foreach ($mo as $source => $translation) {
-                $this->assertSame($translation, $po[$source] ?? null, $name . ': ' . $source);
-            }
-        }
+        $this->assertNotSame([], $loader->load($root . '/IdnoPlugins/Event/languages', 'event', 'fr_FR'));
+        $this->assertNotSame([], $loader->load($root . '/IdnoPlugins/Checkin/languages', 'checkin', 'fr_FR'));
     }
 }

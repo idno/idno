@@ -55,6 +55,17 @@ final class FilePagesTest extends TestCase
         $this->files = new FileStoreDouble();
         $this->drawer = new FileDrawerDouble();
         $translation = new class implements TemplateTranslation {
+            /** The English rule, the count alone when no values are given. */
+            public function plural(string $singular, string $plural, int $count, array $subs = []): string
+            {
+                return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+            }
+
+            public function locale(): string
+            {
+                return 'en_US';
+            }
+
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
