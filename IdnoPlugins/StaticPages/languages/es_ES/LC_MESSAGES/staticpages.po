@@ -69,7 +69,7 @@ msgstr "¿Quieres eliminar esta página de forma permanente?"
 #: ./templates/classic/entity/StaticPage.tpl.php:47
 #: ./templates/default/entity/StaticPage.html.twig:26
 msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to"
-msgstr "Ves esta página porque eres quien administra el sitio. Las demás personas serán redirigidas a"
+msgstr "Ves esta página porque administras el sitio. Las demás personas serán redirigidas a"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
@@ -106,7 +106,7 @@ msgstr "Cuerpo"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:65
 #: ./templates/default/entity/StaticPage/edit.html.twig:38
 msgid "Parent category"
-msgstr "Categoría principal"
+msgstr "Categoría superior"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
 #: ./templates/default/entity/StaticPage/edit.html.twig:40
@@ -131,7 +131,7 @@ msgstr "URL de redirección"
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
 msgid "Website to forward users to"
-msgstr "Sitio web al que redirigir a los visitantes"
+msgstr "Sitio web al que redirigir las visitas"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
@@ -181,7 +181,7 @@ msgstr "¿Quieres quitar esta página de tu página de inicio?"
 #: ./templates/classic/staticpages/admin.tpl.php:93
 #: ./templates/default/staticpages/admin.html.twig:46
 msgid "Make homepage"
-msgstr "Hacer página de inicio"
+msgstr "Usar como página de inicio"
 
 #: ./templates/classic/staticpages/admin.tpl.php:93
 #: ./templates/default/staticpages/admin.html.twig:46

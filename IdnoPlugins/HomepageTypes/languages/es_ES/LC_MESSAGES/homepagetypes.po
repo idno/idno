@@ -25,7 +25,7 @@ msgstr "Se guardaron los tipos de contenido predeterminados de la página de ini
 
 #: ./templates/default/homepagetypes/admin.html.twig:3
 msgid "Here you can choose what content visitors see on your site homepage. By default, all published content appears on the main page. If you want to hide some content types from the main page, you can turn them off below."
-msgstr "Aquí puedes elegir qué contenido ven los visitantes en la página de inicio de tu sitio. De forma predeterminada, todo el contenido publicado aparece en la página principal. Si quieres ocultar algunos tipos de contenido de la página principal, puedes desactivarlos abajo."
+msgstr "Aquí puedes elegir qué contenido se ve en la página de inicio de tu sitio. De forma predeterminada, todo el contenido publicado aparece en la página principal. Si quieres ocultar algunos tipos de contenido de la página principal, puedes desactivarlos abajo."
 
 #: ./templates/default/homepagetypes/admin.html.twig:8
 msgid "Content types"

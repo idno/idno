@@ -39,7 +39,7 @@ msgstr "No se adjuntó el contenido multimedia."
 #: ./Media.php:145
 #, php-format
 msgid "This doesn't seem to be a media file .. %s"
-msgstr "Esto no parece un archivo multimedia .. %s"
+msgstr "Esto no parece un archivo multimedia: %s"
 
 #: ./Media.php:151
 msgid "We couldn't access your media. Please try again."

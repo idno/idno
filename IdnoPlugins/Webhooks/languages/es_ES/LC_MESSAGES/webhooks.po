@@ -56,7 +56,7 @@ msgstr "el nombre de usuario del titular de la cuenta"
 #: ./templates/classic/webhooks/admin/home.tpl.php:19
 #: ./templates/default/webhooks/admin/home.html.twig:12
 msgid "the URL of the user's icon"
-msgstr "la URL del icono del usuario"
+msgstr "la URL del icono de la cuenta"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:20
 #: ./templates/default/webhooks/admin/home.html.twig:13

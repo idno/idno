@@ -19,7 +19,7 @@ msgstr "Check-in en %s"
 
 #: ./Checkin.php:40
 msgid "somewhere near..."
-msgstr "algún lugar cercano"
+msgstr "algún lugar cerca de..."
 
 #: ./Checkin.php:282
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
@@ -161,7 +161,7 @@ msgstr "La posición es opcional: deja la latitud y la longitud vacías para hac
 
 #: ./templates/default/entity/Checkin/edit.html.twig:61
 msgid "\"Find this place\" looks up the address (or the place) you typed, once each time you press it."
-msgstr "\"Encontrar este lugar\" busca la dirección (o el lugar) que escribiste, una vez cada vez que lo pulsas."
+msgstr "\"Encontrar este lugar\" busca una sola vez la dirección (o el lugar) que escribiste cada vez que lo pulsas."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:64
 msgid "contributors"

@@ -39,7 +39,7 @@ msgstr "Solo puedes aprobar un inicio de sesión con tu propia cuenta."
 #: ./Http/AuthController.php:74
 #, php-format
 msgid "\"%s\" does not match the logged in user \"%s\"."
-msgstr "\"%s\" no coincide con el usuario que ha iniciado sesión \"%s\"."
+msgstr "\"%s\" no coincide con la cuenta con la sesión iniciada, \"%s\"."
 
 #: ./Http/AuthController.php:95
 #: ./templates/default/indiepub/auth.html.twig:5

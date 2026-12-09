@@ -35,7 +35,7 @@ msgstr "Consulta las <a href=\"https://github.com/idno/idno#setting-up-the-async
 #: ./templates/classic/activitypub/admin.tpl.php:18
 #: ./templates/default/activitypub/admin.html.twig:3
 msgid "ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse."
-msgstr "Con la federación de ActivityPub, las cuentas de este sitio pueden ser seguidas desde Mastodon y otras plataformas compatibles. Cuando publican contenido, se entrega automáticamente a quienes las siguen en el Fediverse."
+msgstr "Con la federación de ActivityPub, las cuentas de este sitio pueden ser seguidas desde Mastodon y otras plataformas compatibles. Cuando publican contenido, se entrega automáticamente a quienes las siguen en el fediverso."
 
 #: ./templates/classic/activitypub/admin.tpl.php:22
 #: ./templates/default/activitypub/admin.html.twig:25
@@ -53,12 +53,12 @@ msgstr "Total de seguidores de ActivityPub"
 #: ./templates/classic/activitypub/admin.tpl.php:31
 #: ./templates/default/activitypub/admin.html.twig:40
 msgid "Users"
-msgstr "Usuarios"
+msgstr "Cuentas"
 
 #: ./templates/classic/activitypub/admin.tpl.php:35
 #: ./templates/default/activitypub/admin.html.twig:44
 msgid "User"
-msgstr "Usuario"
+msgstr "Cuenta"
 
 #: ./templates/classic/activitypub/admin.tpl.php:36
 #: ./templates/default/activitypub/admin.html.twig:45
@@ -79,12 +79,12 @@ msgstr "Claves"
 #: ./templates/classic/activitypub/admin.tpl.php:47
 #: ./templates/default/activitypub/admin.html.twig:58
 msgid "Generated"
-msgstr "Generado"
+msgstr "Generadas"
 
 #: ./templates/classic/activitypub/admin.tpl.php:47
 #: ./templates/default/activitypub/admin.html.twig:60
 msgid "Pending"
-msgstr "Pendiente"
+msgstr "Pendientes"
 
 #: ./templates/classic/activitypub/admin.tpl.php:54
 #: ./templates/default/activitypub/admin.html.twig:71

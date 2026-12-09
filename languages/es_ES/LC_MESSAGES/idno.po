@@ -80,7 +80,7 @@ msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
 "Update now: https://github.com/idno/idno\n"
 msgstr ""
-"ADVERTENCIA: Tu versión de Idno está por detrás de la última versión de GitHub (%s - %s). Si tienes problemas, quizá quieras actualizar a la última versión.\n"
+"ADVERTENCIA: Tu versión de Idno es anterior a la última de GitHub (%s - %s). Si tienes problemas, quizá quieras actualizar a la última versión.\n"
 "Actualizar ahora: https://github.com/idno/idno\n"
 
 #: ./Idno/Core/Actions.php:27
@@ -143,7 +143,7 @@ msgstr "El servidor de correo rechazó la conexión (%s). Revisa el nombre del h
 #: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
-msgstr "El servidor de correo no respondió (%s). Revisa el nombre del host y el puerto, y que el ajuste de seguridad coincida con el puerto: 587 va con STARTTLS y 465 con TLS. Algunos proveedores de alojamiento también bloquean los puertos de correo saliente."
+msgstr "El servidor de correo no respondió (%s). Revisa el nombre del host y el puerto, y que la opción de seguridad coincida con el puerto: 587 va con STARTTLS y 465 con TLS. Algunos proveedores de alojamiento también bloquean los puertos de correo saliente."
 
 #: ./Idno/Core/Email.php:551
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
@@ -199,11 +199,11 @@ msgstr "No se proporcionó una URL para generar el token."
 
 #: ./Idno/Core/Service.php:98
 msgid "Response from service endpoint was not json"
-msgstr "La respuesta del endpoint del servicio no era JSON"
+msgstr "La respuesta del punto de conexión del servicio no era JSON"
 
 #: ./Idno/Core/Service.php:112
 msgid "No result from endpoint."
-msgstr "El endpoint no devolvió ningún resultado."
+msgstr "El punto de conexión no devolvió ningún resultado."
 
 #: ./Idno/Core/Session.php:708
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
@@ -249,12 +249,12 @@ msgstr "%1$s y %2$s"
 #: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%s ahead"
-msgstr "%s por delante"
+msgstr "%s más"
 
 #: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%s behind"
-msgstr "%s por detrás"
+msgstr "%s menos"
 
 #: ./Idno/Core/TokenProvider.php:34
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
@@ -296,7 +296,7 @@ msgstr "%s no terminó de subirse. No se guardó nada: inténtalo de nuevo."
 #: ./Idno/Core/Upload.php:197
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
-msgstr "Este sitio no pudo almacenar %s. No se guardó nada. El problema es del sitio, no de tu archivo: avisa a su administración."
+msgstr "Este sitio no pudo almacenar %s. No se guardó nada. El problema es del sitio, no de tu archivo: avisa a quien lo administra."
 
 #: ./Idno/Core/Upload.php:270
 #, php-format
@@ -356,7 +356,7 @@ msgstr "La cuenta de %s ya la está eliminando otra tarea."
 #: ./Idno/Entities/User.php:1487
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
-msgstr "La cuenta de %s está cerrada y se está eliminando, pero no se pudo eliminar algo que le pertenece (puede que un complemento se haya negado). La lista de usuarios indica qué queda. Vuelve a eliminarla para intentarlo de nuevo."
+msgstr "La cuenta de %s está cerrada y se está eliminando, pero no se pudo eliminar algo que le pertenece (puede que un complemento se haya negado). La lista de cuentas indica qué queda. Vuelve a eliminarla para intentarlo de nuevo."
 
 #: ./Idno/Entities/User.php:1757
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
@@ -452,15 +452,15 @@ msgstr "Configuración de seguimiento"
 #: ./Idno/Http/Controller/Account/FollowPages.php:52
 #, php-format
 msgid "Sorry, %s could not be retrieved!"
-msgstr "Lo sentimos, no se pudo obtener %s."
+msgstr "¡Lo sentimos, no se pudo obtener %s!"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:56
 msgid "Sorry, there was a problem parsing the page!"
-msgstr "Lo sentimos, hubo un problema al analizar la página."
+msgstr "¡Lo sentimos, hubo un problema al analizar la página!"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:63
 msgid "Page did not contain any <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a> markup... doing my best with what I have!"
-msgstr "La página no contenía marcado <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a>... ¡haciendo lo posible con lo que hay!"
+msgstr "La página no contenía marcado <a href=\"http://microformats.org/wiki/microformats-2\">Microformats</a>... ¡haré lo que pueda con lo que hay!"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:71
 msgid "Found users"
@@ -468,15 +468,15 @@ msgstr "Personas encontradas"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:79
 msgid "No UUID, please try that again!"
-msgstr "Falta el UUID, inténtalo de nuevo."
+msgstr "¡Falta el UUID, inténtalo de nuevo!"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:86
 msgid "There was a problem saving the new remote user."
-msgstr "Hubo un problema al guardar el nuevo usuario remoto."
+msgstr "Hubo un problema al guardar la nueva cuenta remota."
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:90
 msgid "Sorry, that user doesn't exist!"
-msgstr "Lo sentimos, ese usuario no existe."
+msgstr "¡Lo sentimos, esa cuenta no existe!"
 
 #: ./Idno/Http/Controller/Account/FollowPages.php:95
 #, php-format
@@ -491,7 +491,7 @@ msgstr "Ya sigues a %s"
 #: ./Idno/Http/Controller/Account/FollowPages.php:101
 #, php-format
 msgid "There was a problem saving that you are following %s."
-msgstr "Hubo un problema al guardar que sigues a %s."
+msgstr "Hubo un problema al empezar a seguir a %s."
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:59
 msgid "Password recovery email sent"
@@ -592,7 +592,7 @@ msgstr "El hub de WebSub debe ser una dirección web que empiece por http:// o h
 
 #: ./Idno/Http/Controller/Admin/AdminPages.php:92
 msgid "Items per page must be a number from 1 to 100, and was not saved."
-msgstr "Los elementos por página deben ser un número del 1 al 100, y no se guardó."
+msgstr "El número de elementos por página debe estar entre 1 y 100, así que no se guardó."
 
 #: ./Idno/Http/Controller/Admin/AdminPages.php:105
 msgid "Your settings could not be saved."
@@ -633,7 +633,7 @@ msgstr "Parece que tu sitio no se carga por HTTPS. Te recomendamos encarecidamen
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:62
 #, php-format
 msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
-msgstr "Estás ejecutando PHP versión %s, con la que Idno no puede funcionar. Puede que tengas que pedir a quien administra tu servidor que actualice PHP."
+msgstr "Estás usando la versión %s de PHP, con la que Idno no puede funcionar. Puede que tengas que pedir a quien administra tu servidor que actualice PHP."
 
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:75
 #, php-format
@@ -744,7 +744,7 @@ msgstr[1] "Se eliminaron %d tablas antiguas: %s."
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
 #, php-format
 msgid "Deleted before the error: %s."
-msgstr "Eliminado antes del error: %s."
+msgstr "Tablas eliminadas antes del error: %s."
 
 #: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
 #, php-format
@@ -1422,7 +1422,7 @@ msgstr "Correcto"
 
 #: ./Idno/Install/InstallPage.php:260
 msgid "Worth knowing"
-msgstr "Conviene saber"
+msgstr "Para tener en cuenta"
 
 #: ./Idno/Install/InstallPage.php:281
 msgid "One thing needs another look:"
@@ -1543,7 +1543,7 @@ msgstr "En el administrador de archivos de tu alojamiento, crea la carpeta %s, a
 
 #: ./Idno/Install/SetupGateListener.php:161
 msgid "That form was opened too long ago. Please fill it in again."
-msgstr "Ese formulario se abrió hace demasiado tiempo. Rellénalo de nuevo."
+msgstr "Ese formulario se abrió hace demasiado tiempo. Vuelve a completarlo."
 
 #: ./Idno/Install/SetupGateListener.php:178
 msgid "The account could not be created. Please try again."
@@ -1604,7 +1604,7 @@ msgstr "%s Idno ha escrito un código en el archivo %s de la carpeta de Idno. L�
 #: ./Idno/Install/WebInstaller.php:321
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
-msgstr "Ese no es el código de %s, o ha caducado (entonces se ha escrito uno nuevo allí). Vuelve a leer el archivo."
+msgstr "Ese no es el código de %s, o ha caducado (en ese caso ya hay uno nuevo en el archivo). Vuelve a leer el archivo."
 
 #: ./Idno/Legacy/FlysystemFileSystem.php:156
 msgid "Something went wrong saving your file."
@@ -1612,7 +1612,7 @@ msgstr "Algo salió mal al guardar tu archivo."
 
 #: ./Idno/Legacy/FlysystemFileSystem.php:158
 msgid "Check that your upload directory is writeable by the web server and try again."
-msgstr "Comprueba que el servidor web puede escribir en tu directorio de subidas e inténtalo de nuevo."
+msgstr "Comprueba que el servidor web puede escribir en tu carpeta de subidas e inténtalo de nuevo."
 
 #: ./Idno/Legacy/LegacyAnnotations.php:57
 #, php-format
@@ -1954,7 +1954,7 @@ msgstr "Revocar"
 #: ./templates/classic/account/settings/tools.tpl.php:76
 #: ./templates/default/account/settings/tools.html.twig:29
 msgid "Revoking this key will mean you must update any applications that use this key!"
-msgstr "Si revocas esta clave, tendrás que actualizar las aplicaciones que la usen."
+msgstr "¡Si revocas esta clave, tendrás que actualizar las aplicaciones que la usen!"
 
 #: ./templates/classic/admin/email.tpl.php:5
 msgid "Email settings"
@@ -1971,11 +1971,11 @@ msgstr "Después de cambiar la configuración del correo, reinicia el proceso de
 
 #: ./templates/classic/admin/email.tpl.php:23
 msgid "Fill in the site email address if you would like your site to send email."
-msgstr "Rellena la dirección de correo del sitio si quieres que tu sitio envíe correo."
+msgstr "Completa la dirección de correo electrónico del sitio si quieres que tu sitio envíe correo."
 
 #: ./templates/classic/admin/email.tpl.php:29
 msgid "Site email address"
-msgstr "Dirección de correo del sitio"
+msgstr "Dirección de correo electrónico del sitio"
 
 #: ./templates/classic/admin/email.tpl.php:36
 msgid "This is the address that every email will be sent from."
@@ -1983,7 +1983,7 @@ msgstr "Es la dirección desde la que se enviará todo el correo."
 
 #: ./templates/classic/admin/email.tpl.php:43
 msgid "You can often leave the following settings blank. However, you may wish to set them if you're using a third-party service to send email."
-msgstr "A menudo puedes dejar en blanco los ajustes siguientes. Sin embargo, quizá quieras definirlos si usas un servicio de terceros para enviar correo."
+msgstr "A menudo puedes dejar en blanco las opciones siguientes. Sin embargo, quizá quieras definirlos si usas un servicio de terceros para enviar correo."
 
 #: ./templates/classic/admin/email.tpl.php:51
 msgid "SMTP host"
@@ -2112,7 +2112,7 @@ msgstr "Guárdalo con tanto cuidado como una copia de seguridad de la base de da
 #: ./templates/classic/admin/export.tpl.php:92
 #: ./templates/default/admin/export.html.twig:50
 msgid "The archive contains every account's password hash and the private keys that sign each user's posts to the fediverse: whoever has the archive can sign as any user. It also holds every private post. Only administrators can download it, and it is removed from the site when you make a new one and after a week. The settings in it (config.json) are left out by the name of the setting: review config.json before you share the archive."
-msgstr "El archivo contiene el hash de la contraseña de cada cuenta y las claves privadas con las que se firman las publicaciones de cada usuario en el Fediverse: quien tenga el archivo puede firmar como cualquier usuario. También contiene todas las publicaciones privadas. Solo las personas administradoras pueden descargarlo, y se elimina del sitio cuando haces uno nuevo y al cabo de una semana. La configuración que contiene (config.json) omite ciertos ajustes según su nombre: revisa config.json antes de compartir el archivo."
+msgstr "El archivo contiene el hash de la contraseña de cada cuenta y las claves privadas con las que se firman las publicaciones de cada cuenta en el fediverso: quien tenga el archivo puede firmar en nombre de cualquier cuenta. También contiene todas las publicaciones privadas. Solo las personas administradoras pueden descargarlo, y se elimina del sitio cuando haces uno nuevo y al cabo de una semana. La configuración que contiene (config.json) omite ciertos ajustes según su nombre: revisa config.json antes de compartir el archivo."
 
 #: ./templates/classic/admin/export.tpl.php:96
 #: ./templates/default/admin/export.html.twig:54
@@ -2219,7 +2219,7 @@ msgstr "Permitir el registro"
 
 #: ./templates/classic/admin/home.tpl.php:121
 msgid "Allow registration if you want others to sign up for your site."
-msgstr "Permite el registro si quieres que otras personas se den de alta en tu sitio."
+msgstr "Permite el registro si quieres que otras personas se registren en tu sitio."
 
 #: ./templates/classic/admin/home.tpl.php:134
 #: ./templates/default/admin/home.html.twig:67
@@ -2237,7 +2237,7 @@ msgstr "Privacidad por publicación"
 
 #: ./templates/classic/admin/home.tpl.php:172
 msgid "Show per-post privacy settings."
-msgstr "Mostrar los ajustes de privacidad de cada publicación."
+msgstr "Mostrar las opciones de privacidad de cada publicación."
 
 #: ./templates/classic/admin/home.tpl.php:188
 #: ./templates/default/admin/home.html.twig:86
@@ -2299,7 +2299,7 @@ msgstr "Importar contenido"
 #: ./templates/classic/admin/import.tpl.php:12
 #: ./templates/default/admin/import.html.twig:3
 msgid "Import your content from other sites into Idno. All imported content will be treated as a post, with a title and body content. Posts that are private or drafts at their source stay private or drafts here, and nothing you import is announced to your followers."
-msgstr "Importa a Idno tu contenido de otros sitios. Todo el contenido importado se tratará como una publicación, con título y cuerpo. Las publicaciones que sean privadas o borradores en su origen seguirán siéndolo aquí, y nada de lo que importes se anunciará a tus seguidores."
+msgstr "Importa a Idno tu contenido de otros sitios. Todo el contenido importado se tratará como una publicación, con título y cuerpo. Las publicaciones que sean privadas o borradores en su origen seguirán siéndolo aquí, y nada de lo que importes se anunciará a quienes te siguen."
 
 #: ./templates/classic/admin/import.tpl.php:15
 #: ./templates/default/admin/import.html.twig:6
@@ -2517,7 +2517,7 @@ msgstr "Consulta las cuentas registradas en tu sitio e invita a otras personas a
 #: ./templates/classic/admin/users.tpl.php:17
 #: ./templates/default/admin/users.html.twig:7
 msgid "Manage site users"
-msgstr "Gestionar los usuarios del sitio"
+msgstr "Gestionar las cuentas del sitio"
 
 #: ./templates/classic/admin/users.tpl.php:20
 #: ./templates/default/admin/users.html.twig:9
@@ -2629,7 +2629,7 @@ msgstr "Un perfil te ayuda a describirte ante otras personas del sitio y de la w
 
 #: ./templates/classic/entity/User.tpl.php:63
 msgid "Click here to fill in your profile information."
-msgstr "Haz clic aquí para rellenar la información de tu perfil."
+msgstr "Haz clic aquí para completar la información de tu perfil."
 
 #: ./templates/classic/entity/User/edit.tpl.php:3
 #: ./templates/default/entity/User/edit.html.twig:7
@@ -2638,7 +2638,7 @@ msgstr "Editar tu perfil"
 
 #: ./templates/classic/entity/User/edit.tpl.php:6
 msgid "Your profile is how other users see you across the site. It's up to you how much or how little information you choose to provide."
-msgstr "Tu perfil es cómo te ven las demás personas en todo el sitio. Tú decides cuánta información das, mucha o poca."
+msgstr "Tu perfil es lo que ven de ti las demás personas en el sitio. Tú decides cuánta información das, mucha o poca."
 
 #: ./templates/classic/entity/User/edit.tpl.php:23
 msgid "Select a user picture"
@@ -2683,7 +2683,7 @@ msgstr "Guardar cambios"
 #: ./templates/classic/entity/annotations/comment/main.tpl.php:17
 #: ./templates/default/entity/annotations/comment/main.html.twig:10
 msgid "Add a comment ..."
-msgstr "Añade un comentario ..."
+msgstr "Añade un comentario..."
 
 #: ./templates/classic/entity/annotations/comment/main.tpl.php:22
 msgid "Leave Comment"
@@ -2692,7 +2692,7 @@ msgstr "Enviar comentario"
 #: ./templates/classic/entity/annotations/likes.tpl.php:28
 #: ./templates/default/entity/annotations/likes.html.twig:13
 msgid "liked this post"
-msgstr "le gustó esta publicación"
+msgstr "dio me gusta a esta publicación"
 
 #: ./templates/classic/entity/annotations/mentions.tpl.php:22
 #: ./templates/default/entity/annotations/mentions.html.twig:10
@@ -2727,7 +2727,7 @@ msgstr "volvió a compartir esta publicación"
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:27
 #: ./templates/default/forms/components/usersearch/user.html.twig:14
 msgid "Joined"
-msgstr "Se unió"
+msgstr "Miembro desde"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:35
 msgid "Last update posted"
@@ -2762,7 +2762,7 @@ msgstr "Miembro estándar"
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
-msgstr "Hacer administrador"
+msgstr "Dar permisos de administración"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
@@ -2918,7 +2918,7 @@ msgstr "Enviar correo para restablecer la contraseña"
 #: ./templates/default/account/password.html.twig:23
 #: ./templates/default/account/password/sent.html.twig:8
 msgid "Back to sign in"
-msgstr "Volver a iniciar sesión"
+msgstr "Volver al inicio de sesión"
 
 #: ./templates/default/account/password/nomail.html.twig:4
 msgid "This site isn't set up to send email yet, so a reset email may not reach you. If it doesn't arrive, ask an administrator of the site for help."
@@ -2954,7 +2954,7 @@ msgstr "Revisa tu bandeja de entrada"
 
 #: ./templates/default/account/password/sent.html.twig:5
 msgid "If there is an account with that email address, we have sent it a link to choose a new password. The link works for three hours."
-msgstr "Si existe una cuenta con esa dirección de correo electrónico, le hemos enviado un enlace para elegir una contraseña nueva. El enlace funciona durante tres horas."
+msgstr "Si existe una cuenta con esa dirección de correo electrónico, hemos enviado a esa dirección un enlace para elegir una contraseña nueva. El enlace funciona durante tres horas."
 
 #: ./templates/default/account/register.html.twig:6
 #, php-format
@@ -3177,7 +3177,7 @@ msgstr "Hasta que escribas abajo un servidor de correo y una dirección de remit
 #: ./templates/default/admin/email.html.twig:39
 #, php-format
 msgid "These settings are set in the site's configuration file (config.ini) or environment, which wins over what is saved here: %s. Change them there."
-msgstr "Estos ajustes se definen en el archivo de configuración del sitio (config.ini) o en el entorno, que prevalece sobre lo que se guarda aquí: %s. Cámbialos allí."
+msgstr "Estas opciones se definen en el archivo de configuración del sitio (config.ini) o en el entorno, que prevalece sobre lo que se guarda aquí: %s. Cámbialas allí."
 
 #: ./templates/default/admin/email.html.twig:45
 msgid "Who the mail is from"
@@ -3262,7 +3262,7 @@ msgstr "Guardada. Escribe una nueva para sustituirla"
 
 #: ./templates/default/admin/email.html.twig:79
 msgid "Saved"
-msgstr "Guardado"
+msgstr "Guardada"
 
 #: ./templates/default/admin/email.html.twig:80
 msgid "A password is saved and is not shown here. Leave this empty to keep it, or type a new one to replace it."
@@ -3389,7 +3389,7 @@ msgstr "Puerto y seguridad"
 #: ./templates/default/admin/email/services.html.twig:43
 #, php-format
 msgid "Fill in the values for %s"
-msgstr "Rellena los valores de %s"
+msgstr "Completa los valores de %s"
 
 #: ./templates/default/admin/email/services.html.twig:47
 msgid "So that your mail is not treated as spam"
@@ -3552,7 +3552,7 @@ msgstr "Pertenecían a cuentas que se eliminaron. Nadie puede registrarlos, para
 
 #: ./templates/default/admin/users.html.twig:20
 msgid "deleted"
-msgstr "eliminada el"
+msgstr "cuenta eliminada el"
 
 #: ./templates/default/admin/users.html.twig:21
 msgid "Release"
@@ -3685,11 +3685,11 @@ msgstr "Miembros: pueden publicar, comentar y leer el sitio"
 
 #: ./templates/default/admin/users/invite.html.twig:28
 msgid "Administrators: they can also change settings, manage members and invite others"
-msgstr "Administradores: además pueden cambiar la configuración, gestionar a los miembros e invitar a otras personas"
+msgstr "Con permisos de administración: además pueden cambiar la configuración, gestionar a los miembros e invitar a otras personas"
 
 #: ./templates/default/admin/users/invite.html.twig:32
 msgid "I understand that administrators have full control of this site (needed to invite administrators)"
-msgstr "Entiendo que los administradores tienen control total de este sitio (necesario para invitar administradores)"
+msgstr "Entiendo que quien tiene permisos de administración tiene control total de este sitio (necesario para invitar con permisos de administración)"
 
 #: ./templates/default/admin/users/invite.html.twig:37
 msgid "Send invitations"
@@ -3738,7 +3738,7 @@ msgstr "Las tareas en segundo plano están activadas. Mantén en ejecución este
 
 #: ./templates/default/admin/welcome.html.twig:24
 msgid "Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:"
-msgstr "Solo hace falta para conectar este sitio con Mastodon y el resto del Fediverse. Añade esta línea al archivo configuration/config.ini:"
+msgstr "Solo hace falta para conectar este sitio con Mastodon y el resto del fediverso. Añade esta línea al archivo configuration/config.ini:"
 
 #: ./templates/default/admin/welcome.html.twig:26
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
@@ -3778,7 +3778,7 @@ msgstr "Todavía no te has descrito."
 
 #: ./templates/default/entity/User.html.twig:29
 msgid "Fill in your profile."
-msgstr "Rellena tu perfil."
+msgstr "Completa tu perfil."
 
 #: ./templates/default/entity/User/edit.html.twig:13
 msgid "Profile photo"
@@ -3862,7 +3862,7 @@ msgstr "Última publicación"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Being deleted"
-msgstr "Eliminándose"
+msgstr "Se está eliminando"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:32
 msgid "Not everything could be deleted. What remains:"
@@ -3890,7 +3890,7 @@ msgstr "¿Quieres continuar? Se seguirá eliminando esta cuenta y todo su conten
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:44
 msgid "Remove admin"
-msgstr "Quitar administrador"
+msgstr "Quitar permisos de administración"
 
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Unblock"
@@ -4225,7 +4225,7 @@ msgstr "Todo lo que hay en %s se ha reunido en un solo archivo. Inicia sesión c
 #: ./templates/email/admin/export.html.twig:11
 #, php-format
 msgid "%s entries could not be rendered and are included as data only."
-msgstr "Elementos que no se pudieron representar y se incluyen solo como datos: %s."
+msgstr "Elementos que no se pudieron convertir y se incluyen solo como datos: %s."
 
 #: ./templates/email-text/admin/export.txt.twig:8
 #: ./templates/email/admin/export.html.twig:13
@@ -4240,7 +4240,7 @@ msgstr "El archivo es una copia completa del sitio, así que guárdalo en un lug
 #: ./templates/email-text/admin/export_failure.txt.twig:3
 #: ./templates/email/admin/export_failure.html.twig:8
 msgid "Your export did not finish"
-msgstr "Tu exportación no se terminó"
+msgstr "Tu exportación no se completó"
 
 #: ./templates/email-text/admin/export_failure.txt.twig:4
 #: ./templates/email/admin/export_failure.html.twig:9
@@ -4293,7 +4293,7 @@ msgstr "Visitar tu sitio"
 #: ./templates/email-text/admin/import_failure.txt.twig:3
 #: ./templates/email/admin/import_failure.html.twig:8
 msgid "Your import did not finish"
-msgstr "Tu importación no se terminó"
+msgstr "Tu importación no se completó"
 
 #: ./templates/email-text/admin/import_failure.txt.twig:5
 #: ./templates/email/admin/import_failure.html.twig:10
@@ -4312,7 +4312,7 @@ msgstr "Esta importación se inició antes y no terminó, así que no se ejecut�
 #: ./templates/email/admin/import_failure.html.twig:14
 #, php-format
 msgid "Some or all of the file you uploaded to %s could not be imported."
-msgstr "No se pudo importar parte del archivo que subiste a %s, o todo él."
+msgstr "No se pudo importar una parte o la totalidad del archivo que subiste a %s."
 
 #: ./templates/email-text/admin/import_failure.txt.twig:10
 #: ./templates/email/admin/import_failure.html.twig:15
@@ -4435,7 +4435,7 @@ msgstr "Has recibido este correo porque pediste una exportación de %s."
 #: ./templates/email/admin/export_failure.html.twig:4
 #, php-format
 msgid "Your export of %s did not finish"
-msgstr "Tu exportación de %s no se terminó"
+msgstr "Tu exportación de %s no se completó"
 
 #: ./templates/email/admin/export_failure.html.twig:5
 msgid "The archive could not be made."
@@ -4459,11 +4459,11 @@ msgstr "Has recibido este correo porque iniciaste una importación en %s."
 #: ./templates/email/admin/import_failure.html.twig:4
 #, php-format
 msgid "Your import into %s did not finish"
-msgstr "Tu importación en %s no se terminó"
+msgstr "Tu importación en %s no se completó"
 
 #: ./templates/email/admin/import_failure.html.twig:5
 msgid "Some or all of the file could not be imported."
-msgstr "No se pudo importar parte del archivo, o todo él."
+msgstr "No se pudo importar una parte o la totalidad del archivo."
 
 #: ./templates/email/admin/oops.html.twig:6
 #, php-format
@@ -4473,7 +4473,7 @@ msgstr "Error en %s"
 #: ./templates/email/admin/oops.html.twig:8
 #, php-format
 msgid "You got this email because this address is set to be told about errors on %s (the oops_notify setting)."
-msgstr "Has recibido este correo porque esta dirección está configurada para recibir avisos de errores en %s (el ajuste oops_notify)."
+msgstr "Has recibido este correo porque esta dirección está configurada para recibir avisos de errores en %s (la opción oops_notify)."
 
 #: ./templates/email/parts/button.html.twig:26
 msgid "Or copy this address into your browser:"
@@ -4485,5 +4485,5 @@ msgstr "En respuesta a"
 
 #: ./templates/markdown/shell.tpl.php:125
 msgid "This page is a settings page and has no Markdown form. Open it in a browser."
-msgstr "Esta página es una página de configuración y no tiene formato Markdown. Ábrela en un navegador."
+msgstr "Esta página es una página de configuración y no tiene versión en Markdown. Ábrela en un navegador."
 
