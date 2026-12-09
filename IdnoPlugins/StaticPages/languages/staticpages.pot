@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 03:17+0000\n"
+"POT-Creation-Date: 2026-12-09 07:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -227,6 +227,14 @@ msgstr ""
 
 #: ./templates/default/entity/StaticPage/edit.html.twig:28
 msgid "HTML"
+msgstr ""
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:73
+msgid "Yes"
+msgstr ""
+
+#: ./templates/default/entity/StaticPage/edit.html.twig:77
+msgid "No"
 msgstr ""
 
 #: ./templates/default/staticpages/admin.html.twig:10

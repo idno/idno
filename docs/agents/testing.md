@@ -333,7 +333,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   differences of the Twig look from the look it replaced, and the hostile values every template must escape, are pinned by assertions of
   their own, mostly `Tests/Templating/TemplateEscapingTest`, `FormControlsTest`, `UserSearchActionLinksTest`,
   `Tests/Kernel/BuiltInLookTest` and `Tests/Characterisation/MailFlowsTest`.
-  `raw-allowlist.php` lists every `|raw` of a core or bundled Twig file with its reason (`RawUsageTest`: also `autoescape false`, `filter raw`, `apply raw`, `|raw()` and `source()`).
+  `raw-allowlist.php` lists every `|raw` of a core or bundled Twig file with its reason (`RawUsageTest`: also `autoescape false`, `filter raw`, `apply raw`, `|raw()` and `source()`). `untranslated-text-allowlist.php` lists the words of a built-in or mail template that are shown as written (names of products, formats, protocols and fields), each with its reason (`UntranslatedTemplateTextTest`).
   `Tests/Templating/PagePerformanceTest` (skipped unless `IDNO_TEST_PERFORMANCE` is `record` or `compare`) is a tool for a change that may
   make pages slower, not a gate: it serves the fixture site from a server of the test (`PrivateSiteTestCase::startExtraServer()`: test
   environment, debug off, opcache on, checked through `/_test/server`; an outbound request fails at once), warms each page (`/` and a

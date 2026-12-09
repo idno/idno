@@ -15,7 +15,7 @@
                 <br>
                 <span class="idno-entry-meta">
                     <a href="{{ permalink }}" rel="nofollow">{{ annotation.time|date('M j, Y') }}</a>
-                    on <a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>
+                    {{ t_html('on <a href="%s" rel="nofollow">%s</a>', [permalink, permalink|url_host]) }}
                 </span>
             </div>
             {% if object.canEditAnnotation(locallink) %}{{ idno_include('content/annotation/edit', {annotation_permalink: locallink}) }}{% endif %}

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:46+0000\n"
+"POT-Creation-Date: 2026-12-09 08:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2083,6 +2083,7 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
+#: ./templates/default/account-shell.html.twig:9
 #: ./templates/default/account-shell.html.twig:20
 msgid "Account"
 msgstr ""
@@ -2286,6 +2287,11 @@ msgstr ""
 
 #: ./templates/default/account/settings/following/mf2user.html.twig:76
 msgid "Profile URL"
+msgstr ""
+
+#: ./templates/default/admin-shell.html.twig:9
+#: ./templates/default/shell/nav.html.twig:52
+msgid "Admin"
 msgstr ""
 
 #: ./templates/default/admin/about.html.twig:14
@@ -2751,6 +2757,11 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+#: ./templates/default/admin/themes/theme.html.twig:42
+#, php-format
+msgid "%s preview"
+msgstr ""
+
 #: ./templates/default/admin/users.html.twig:16
 msgid "Usernames kept back"
 msgstr ""
@@ -3009,6 +3020,19 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
+#: ./templates/default/entity/annotations/likes.html.twig:18
+#: ./templates/default/entity/annotations/mentions.html.twig:19
+#: ./templates/default/entity/annotations/rsvps.html.twig:13
+#: ./templates/default/entity/annotations/shares.html.twig:20
+#, php-format
+msgid "on <a href=\"%s\" rel=\"nofollow\">%s</a>"
+msgstr ""
+
+#: ./templates/default/entity/annotations/replies.html.twig:32
+#, php-format
+msgid "via %s"
+msgstr ""
+
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
 msgstr ""
@@ -3092,6 +3116,73 @@ msgstr ""
 msgid "Unblock"
 msgstr ""
 
+#: ./templates/default/forms/input/richtext.html.twig:3
+msgid "Enter URL"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:3
+msgid "Enter image URL"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:3
+msgid "Write something..."
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:5
+msgid "Bold"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:8
+msgid "Italic"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:11
+msgid "Strikethrough"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:14
+msgid "Inline code"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:21
+msgid "Paragraph"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:22
+#: ./templates/default/forms/input/richtext.html.twig:23
+#: ./templates/default/forms/input/richtext.html.twig:24
+#, php-format
+msgid "Heading %s"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:27
+msgid "Link"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:30
+msgid "Image"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:34
+msgid "Blockquote"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:37
+msgid "Bullet list"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:40
+msgid "Numbered list"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:44
+msgid "Code block"
+msgstr ""
+
+#: ./templates/default/forms/input/richtext.html.twig:47
+msgid "Horizontal rule"
+msgstr ""
+
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
 msgid "%s or %s"
@@ -3149,6 +3240,10 @@ msgstr ""
 msgid "Maybe you'll find something interesting if you head back to the <a href=\"%s\">%s homepage</a>."
 msgstr ""
 
+#: ./templates/default/pages/404.html.twig:12
+msgid "Robot with a missing sign"
+msgstr ""
+
 #: ./templates/default/pages/410.html.twig:6
 msgid "Sorry, this content isn't here anymore."
 msgstr ""
@@ -3162,6 +3257,10 @@ msgstr ""
 msgid "Maybe you'd like to head back to the <a href=\"%s\">%s homepage</a> instead."
 msgstr ""
 
+#: ./templates/default/pages/410.html.twig:14
+msgid "Robot with a gone sign"
+msgstr ""
+
 #: ./templates/default/pages/500.html.twig:15
 #, php-format
 msgid "<a href=\"#\" onclick=\"window.history.back();\">Click here to try again</a> or <a href=\"%s\">click here to go back to the homepage</a>."
@@ -3171,9 +3270,22 @@ msgstr ""
 msgid "Click here to see the technical details."
 msgstr ""
 
+#: ./templates/default/pages/webmention.html.twig:2
+#, php-format
+msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
+msgstr ""
+
 #: ./templates/default/shell/compose.html.twig:9
 #: ./templates/default/shell/nav.html.twig:74
 msgid "New Post"
+msgstr ""
+
+#: ./templates/default/shell/messages/message.html.twig:5
+msgid "Dismiss"
+msgstr ""
+
+#: ./templates/default/shell/nav.html.twig:2
+msgid "Main navigation"
 msgstr ""
 
 #: ./templates/default/shell/nav.html.twig:12
@@ -3191,10 +3303,6 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: ./templates/default/shell/nav.html.twig:52
-msgid "Admin"
-msgstr ""
-
 #: ./templates/default/shell/nav.html.twig:58
 msgid "Log out"
 msgstr ""
@@ -3205,6 +3313,12 @@ msgstr ""
 
 #: ./templates/default/shell/search.html.twig:20
 msgid "Search posts..."
+msgstr ""
+
+#: ./templates/default/shell/syndication.html.twig:7
+#: ./templates/default/shell/syndication.html.twig:10
+#, php-format
+msgid "%s: all content"
 msgstr ""
 
 #: ./templates/email-text/account/invite.txt.twig:8

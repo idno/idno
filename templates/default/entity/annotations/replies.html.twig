@@ -25,11 +25,11 @@
                 {{ annotation.content|striptags|parse_urls('rel="nofollow"')|autop }}
             </div>
             {% endif %}
-            {% if permalink is not empty and not is_local %}
-            <div class="idno-annotation-source">
-                via <a href="{{ permalink }}" class="u-url" rel="nofollow">
+            {% if permalink is not empty and not is_local %}{% set source %}<a href="{{ permalink }}" class="u-url" rel="nofollow">
                     {{ permalink|url_host }}
-                </a>
+                </a>{% endset %}
+            <div class="idno-annotation-source">
+                {{ t_html('via %s', [source]) }}
             </div>
             {% endif %}
         </div>

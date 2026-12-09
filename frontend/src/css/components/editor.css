@@ -73,6 +73,12 @@
     box-shadow: var(--shadow-sm);
   }
 
+  .idno-editor-heading-select {
+    width: auto;
+    padding: 0 0.5rem;
+    font-size: var(--font-size-sm);
+  }
+
   .idno-editor-toolbar-btn svg {
     width: 1rem;
     height: 1rem;

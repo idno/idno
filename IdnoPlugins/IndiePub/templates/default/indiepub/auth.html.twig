@@ -2,7 +2,7 @@
     <div class="span6 offset3 well text-center">
 
         <h2 class="text-center">
-            {{ scope ? 'Authorize' : 'Authenticate' }}
+            {{ scope ? t('Authorize') : t('Authenticate') }}
         </h2>
 
         <form action="{{ site_url() }}indieauth/approve" method="post">

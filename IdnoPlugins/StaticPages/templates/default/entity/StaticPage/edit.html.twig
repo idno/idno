@@ -70,11 +70,11 @@
                         <strong>{{ t('Show the page title as a heading?') }}</strong><br>
                         <label class="radio-inline">
                             <input type="radio" name="hide_title" id="title-heading-yes" value="0" {% if not hide_title_value %}checked{% endif %}>
-                            Yes
+                            {{ t('Yes') }}
                         </label>
                         <label class="radio-inline">
                             <input type="radio" name="hide_title" id="title-heading-no" value="1" {% if hide_title_value %}checked{% endif %}>
-                            No
+                            {{ t('No') }}
                         </label>
                     </p>
 

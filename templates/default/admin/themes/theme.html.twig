@@ -39,7 +39,7 @@
     </div>
     {% if src %}
         <div style="margin-top: 0.75rem; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border-subtle);">
-            <img src="{{ src }}" alt="{{ desc['name'] }} preview" style="width: 100%; display: block;">
+            <img src="{{ src }}" alt="{{ t('%s preview', [desc['name']]) }}" style="width: 100%; display: block;">
         </div>
     {% endif %}
 </div>

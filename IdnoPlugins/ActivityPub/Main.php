@@ -21,7 +21,7 @@ class Main extends Plugin
 
     function registerTranslations()
     {
-        // Future: register translation files
+        \Idno\Core\Idno::site()->language()->register(new \Idno\Core\GetTextTranslation('activitypub', __DIR__ . '/languages/'));
     }
 
     function registerPages()

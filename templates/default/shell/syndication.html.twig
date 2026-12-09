@@ -4,10 +4,10 @@
 <link rel="feed" type="application/rss+xml" title="{{ title }}"
       href="{{ url_with_var('_t', 'rss') }}"/>
 <link rel="alternate feed" type="application/rss+xml"
-      title="{{ site_title() }}: all content"
+      title="{{ t('%s: all content', [site_title()]) }}"
       href="{{ site_url() }}content/all?_t=rss"/>
 <link rel="alternate" type="application/json"
-      title="{{ site_title() }}: all content"
+      title="{{ t('%s: all content', [site_title()]) }}"
       href="{{ site_url() }}content/all?_t=rss" />
 <link rel="feed" type="text/html" title="{{ site_title() }}"
       href="{{ site_url() }}content/all"/>

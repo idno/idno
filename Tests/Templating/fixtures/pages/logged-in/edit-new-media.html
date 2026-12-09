@@ -250,7 +250,8 @@ type="text" name="title" id="title"     class="idno-input idno-input"
 placeholder="Give it a title"     value=""
     />
 </div>
-<div class="idno-editor" x-data="tiptapEditor('editor-{1}')">
+<div class="idno-editor" x-data="tiptapEditor('editor-{1}')"
+     data-link-prompt="Enter URL" data-image-prompt="Enter image URL" data-placeholder="Write something...">
 <div class="idno-editor-toolbar">
 <button type="button" class="idno-editor-toolbar-btn" title="Bold" x-on:click="editor.chain().focus().toggleBold().run()" :class="{ 'active': editor?.isActive('bold') }">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>
@@ -266,7 +267,7 @@ placeholder="Give it a title"     value=""
 </button>
 <div class="idno-editor-toolbar-divider"></div>
 <!-- Paragraph style dropdown -->
-<select class="idno-editor-toolbar-btn" style="width:auto;padding:0 0.5rem;font-size:var(--font-size-sm)"
+<select class="idno-editor-toolbar-btn idno-editor-heading-select"
                 x-on:change="setHeading($event.target.value)" x-ref="headingSelect">
 <option value="paragraph">Paragraph</option>
 <option value="1">Heading 1</option>
@@ -299,7 +300,7 @@ placeholder="Give it a title"     value=""
 </button>
 </div>
 <div class="idno-editor-content" id="editor-{1}-editor"></div>
-<textarea name="body" id="editor-{1}" style="display:none" ></textarea>
+<textarea name="body" id="editor-{1}" hidden ></textarea>
 </div>
 <input
 type="hidden" name="forward-to" id="forward-to_1"     class="idno-input input-hidden"

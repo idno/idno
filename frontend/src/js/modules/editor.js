@@ -22,8 +22,10 @@ Alpine.data('tiptapEditor', (uniqueId) => {
             const container = document.getElementById(`${uniqueId}-editor`);
             const textarea = document.getElementById(uniqueId);
 
+            // The words of the editor come from the page, in the page's language (the template's data-* attributes)
             editor = createEditor(container, {
                 content: textarea.value,
+                placeholder: this.$root.dataset.placeholder || undefined,
                 onChange: (html) => {
                     textarea.value = html;
                 },
@@ -38,7 +40,7 @@ Alpine.data('tiptapEditor', (uniqueId) => {
             if (this.editor.isActive('link')) {
                 this.editor.chain().focus().unsetLink().run();
             } else {
-                const url = prompt('Enter URL');
+                const url = prompt(this.$root.dataset.linkPrompt || 'Enter URL');
                 if (url) {
                     this.editor.chain().focus().setLink({ href: url }).run();
                 }
@@ -46,7 +48,7 @@ Alpine.data('tiptapEditor', (uniqueId) => {
         },
 
         addImage() {
-            const url = prompt('Enter image URL');
+            const url = prompt(this.$root.dataset.imagePrompt || 'Enter image URL');
             if (url) {
                 this.editor.chain().focus().setImage({ src: url }).run();
             }
