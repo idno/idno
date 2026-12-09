@@ -14,8 +14,8 @@
             <?php echo \Idno\Core\Idno::site()->language()->_('When content is syndicated via Webhooks, the external URL is sent the following data'); ?>:
         </p>
         <ul>
-            <li><strong><em><?php echo \Idno\Core\Idno::site()->language()->_('text'); ?></em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the text of the update'); ?></li>
-            <li><strong><em><?php echo \Idno\Core\Idno::site()->language()->_('username'); ?></em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the username of the account-holder'); ?></li>
+            <li><strong><em>text</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the text of the update'); ?></li>
+            <li><strong><em>username</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the username of the account-holder'); ?></li>
             <li><strong><em>icon_url</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_("the URL of the user's icon"); ?></li>
             <li><strong><em>content_type</em></strong>: <?php echo \Idno\Core\Idno::site()->language()->_('the type of content being sent'); ?></li>
         </ul>

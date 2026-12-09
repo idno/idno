@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webhooks\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:06+0000\n"
+"POT-Creation-Date: 2026-12-09 14:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -44,16 +44,8 @@ msgid "When content is syndicated via Webhooks, the external URL is sent the fol
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:17
-msgid "text"
-msgstr ""
-
-#: ./templates/classic/webhooks/admin/home.tpl.php:17
 #: ./templates/default/webhooks/admin/home.html.twig:10
 msgid "the text of the update"
-msgstr ""
-
-#: ./templates/classic/webhooks/admin/home.tpl.php:18
-msgid "username"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:18
