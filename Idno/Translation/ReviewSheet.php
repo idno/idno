@@ -475,8 +475,8 @@ final class ReviewSheet
     /** The correction with the white space at its ends made the English's: a person cannot see a trailing space, and the checks insist on it. */
     private function fitEdges(string $correction, string $english): string
     {
-        preg_match('/^[ \t\r\n\f\v]*/', $english, $start);
-        preg_match('/[ \t\r\n\f\v]*$/', $english, $end);
+        preg_match('/^[ \t\r\n\f\x0B]*/', $english, $start);
+        preg_match('/[ \t\r\n\f\x0B]*$/', $english, $end);
 
         return $start[0] . preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $correction) . $end[0];
     }

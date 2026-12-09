@@ -351,8 +351,8 @@ final class CatalogueCheck
     /** @return array{string, string} the white space a text starts and ends with */
     private static function edges(string $text): array
     {
-        preg_match('/^[ \t\r\n\f\v]*/', $text, $start);
-        preg_match('/[ \t\r\n\f\v]*$/', $text, $end);
+        preg_match('/^[ \t\r\n\f\x0B]*/', $text, $start);
+        preg_match('/[ \t\r\n\f\x0B]*$/', $text, $end);
 
         return [$start[0], $end[0]];
     }

@@ -187,4 +187,11 @@ final class CatalogueCheckTest extends TestCase
         $this->assertNotSame([], $this->problems('msgid "Save "', 'msgstr "Enregistrer"'));
         $this->assertNotSame([], $this->problems('msgid "Save"', 'msgstr " Enregistrer"'));
     }
+
+    /** Catches: a Japanese, Korean or Chinese translation refused for "white space at its end" because the last byte of a character such as 者 (E8 80 85) is the byte of a vertical-tab-like control. */
+    public function testATranslationEndingInACharacterWhoseLastByteIs0x85IsNotRefused(): void
+    {
+        $this->assertSame([], $this->problems('msgid "Administrator"', 'msgstr "管理者"'));
+        $this->assertSame([], $this->problems('msgid "Administrator "', 'msgstr "管理者 "'));
+    }
 }
