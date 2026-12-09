@@ -249,7 +249,7 @@ final class BuildLanguageCommand extends Command
             if ($lost !== []) {
                 $output->writeln("  {$domainName} {$locale}: dropped " . count($lost) . ' translated string' . (count($lost) === 1 ? '' : 's') . ' the code no longer has (carry a translation over by hand if the English only changed a little):');
                 foreach ($lost as $msgid) {
-                    $output->writeln('    ' . json_encode($msgid, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+                    $output->writeln('    ' . json_encode($msgid, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), OutputInterface::OUTPUT_PLAIN);
                 }
             }
             $written += $this->writeIfChanged($file, $merge->merge($template, $existing, $locale)->render()) ? 1 : 0;
