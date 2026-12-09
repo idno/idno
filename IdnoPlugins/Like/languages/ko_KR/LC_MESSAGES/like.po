@@ -94,7 +94,7 @@ msgstr "저장"
 
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Like/edit.html.twig:65
 msgid "Publish"
@@ -102,7 +102,7 @@ msgstr "게시"
 
 #: ./templates/default/entity/Like/edit.html.twig:68
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 
 #: ./templates/markdown/entity/Like.tpl.php:11
 msgid "Liked"

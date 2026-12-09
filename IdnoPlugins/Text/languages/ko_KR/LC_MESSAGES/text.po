@@ -22,7 +22,7 @@ msgstr "게시물"
 
 #: ./ContentType.php:17
 msgid "Write an entry"
-msgstr "글 쓰기"
+msgstr "글쓰기"
 
 #: ./ContentType.php:20
 msgid "Edit entry"
@@ -40,7 +40,7 @@ msgstr "내용이 없는 글은 저장할 수 없어요."
 #, php-format
 msgid "%d min read"
 msgid_plural "%d min read"
-msgstr[0] "%d분 읽기"
+msgstr[0] "읽는 데 %d분"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
@@ -70,7 +70,7 @@ msgstr "부제목"
 #: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
 msgid "Optional sub title for this post"
-msgstr "이 게시물의 부제목 (선택 사항)"
+msgstr "이 게시물의 부제목(선택 사항)"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:118
@@ -102,9 +102,9 @@ msgstr "게시"
 
 #: ./templates/default/entity/Entry/edit.html.twig:13
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Entry/edit.html.twig:79
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 

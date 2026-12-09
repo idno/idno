@@ -103,7 +103,7 @@ msgstr "게시"
 
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Photo/edit.html.twig:22
 msgid "A photo post needs a photo. Choose one before you publish."
@@ -111,5 +111,5 @@ msgstr "사진 게시물에는 사진이 필요해요. 게시하기 전에 사�
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 

@@ -220,7 +220,7 @@ msgstr "%s 테마는 더 이상 지원되지 않아요. 이제 사이트에서 I
 
 #: ./Idno/Core/Themes.php:167
 msgid "Idno 2026 (built in)"
-msgstr "Idno 2026 (내장)"
+msgstr "Idno 2026(내장)"
 
 #: ./Idno/Core/Themes.php:172
 msgid "The look Idno comes with. An installed theme overrides its templates."
@@ -331,22 +331,22 @@ msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 �
 #: ./Idno/Entities/User.php:1452
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
-msgstr "%s 계정을 닫지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
+msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
 #: ./Idno/Entities/User.php:1458
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
-msgstr "%s 계정은 닫혔지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
+msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
 #: ./Idno/Entities/User.php:1460
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
-msgstr "%s 계정은 닫혔고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
+msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
 #: ./Idno/Entities/User.php:1483
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
-msgstr "%s 계정은 닫혔고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
+msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
 #: ./Idno/Entities/User.php:1485
 #, php-format
@@ -356,7 +356,7 @@ msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 #: ./Idno/Entities/User.php:1487
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
-msgstr "%s 계정은 닫혔고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
+msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
 #: ./Idno/Entities/User.php:1757
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
@@ -495,7 +495,7 @@ msgstr "팔로우 정보를 저장하는 중에 문제가 생겼어요: %s"
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:59
 msgid "Password recovery email sent"
-msgstr "비밀번호 복구 이메일을 보냈어요"
+msgstr "비밀번호 재설정 이메일을 보냈어요"
 
 #: ./Idno/Http/Controller/Account/PasswordResetPages.php:62
 msgid "Recover password"
@@ -763,7 +763,7 @@ msgstr "이메일"
 
 #: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
 msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
-msgstr "메일 서버 이름만 입력하세요. 예: smtp.example.com (\"https://\"나 포트는 붙이지 마세요)."
+msgstr "메일 서버 이름만 입력하세요. 예: smtp.example.com(\"https://\"나 포트는 붙이지 마세요)."
 
 #: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
 msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
@@ -854,17 +854,17 @@ msgstr "이메일 주소를 찾지 못했어요."
 #, php-format
 msgid "The email address was blocked."
 msgid_plural "%d emails were blocked."
-msgstr[0] "이메일 %d개를 차단했어요."
+msgstr[0] "이메일 주소 %d개를 차단했어요."
 
 #: ./Idno/Http/Controller/Admin/UserPages.php:203
 #, php-format
 msgid "The email address was unblocked."
 msgid_plural "%d emails were unblocked."
-msgstr[0] "이메일 %d개의 차단을 해제했어요."
+msgstr[0] "이메일 주소 %d개의 차단을 해제했어요."
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:86
 msgid "Your draft has been saved."
-msgstr "초안을 저장했어요."
+msgstr "임시 저장했어요."
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:160
 msgid "We couldn't find the post."
@@ -882,7 +882,7 @@ msgstr "공유"
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
 #: ./templates/default/shell/nav.html.twig:36
 msgid "Drafts"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
 #: ./templates/classic/content/end.tpl.php:64
@@ -1115,7 +1115,7 @@ msgstr "데이터베이스 파일을 만들 수 없어요: %s. 권한을 확인�
 #: ./Idno/Install/DatabaseChoice.php:304
 #, php-format
 msgid "%s could not be opened as an SQLite database: %s"
-msgstr "SQLite 데이터베이스로 열 수 없어요: %s (%s)"
+msgstr "SQLite 데이터베이스로 열 수 없어요: %s(%s)"
 
 #: ./Idno/Install/DatabaseChoice.php:305
 #, php-format
@@ -1136,7 +1136,7 @@ msgstr "configuration 폴더의 다른 파일"
 
 #: ./Idno/Install/InstallForm.php:57
 msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
-msgstr "도메인만 입력하세요. 예: notes.example.com (https://, 슬래시, 그 뒤의 어떤 것도 붙이지 마세요)"
+msgstr "도메인만 입력하세요. 예: notes.example.com(https://, 슬래시, 그 뒤의 어떤 것도 붙이지 마세요)"
 
 #: ./Idno/Install/InstallPage.php:34
 #: ./Idno/Install/InstallPage.php:259
@@ -1237,7 +1237,7 @@ msgstr "게시한 모든 내용은 데이터베이스에 보관돼요. 업로드
 
 #: ./Idno/Install/InstallPage.php:131
 msgid "A file on this server (SQLite)"
-msgstr "이 서버의 파일 (SQLite)"
+msgstr "이 서버의 파일(SQLite)"
 
 #: ./Idno/Install/InstallPage.php:131
 msgid "The simple choice: nothing else to set up. Right for a personal site or a small group."
@@ -1386,7 +1386,7 @@ msgstr "아직 준비되지 않았어요. 나중에 다시 방문하세요."
 
 #: ./Idno/Install/InstallPage.php:209
 msgid "If you are the person setting it up: go back to the browser you started in and open this address again. If that is not possible, run this on the server, in the folder Idno is in, and open the link it prints:"
-msgstr "설정하는 사람이라면 처음 시작한 브라우저로 돌아가 이 주소를 다시 여세요. 그럴 수 없다면 서버에서 Idno 폴더에서 다음 명령을 실행하고, 출력되는 링크를 여세요:"
+msgstr "설정하는 사람이라면 처음 시작한 브라우저로 돌아가 이 주소를 다시 여세요. 그럴 수 없다면 서버의 Idno 폴더에서 다음 명령을 실행하고, 출력되는 링크를 여세요:"
 
 #: ./Idno/Install/InstallPage.php:223
 #: ./Idno/Install/InstallPage.php:224
@@ -1399,7 +1399,7 @@ msgstr "이 사이트에는 설정 파일이 있지만 웹 서버가 읽을 수 
 
 #: ./Idno/Install/InstallPage.php:225
 msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
-msgstr "호스팅 파일 관리자에서 configuration 폴더의 config.ini 파일 권한을 열고 소유자와 그룹이 읽을 수 있게 하세요(보통 640 또는 644로 표시돼요). 또는 Idno 폴더의 터미널에서, www-data 대신 웹 서버를 실행하는 사용자로 다음을 실행하세요:"
+msgstr "호스팅 파일 관리자에서 configuration 폴더의 config.ini 파일 권한을 열고 소유자와 그룹이 읽을 수 있게 하세요(보통 640 또는 644로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/InstallPage.php:252
 msgid "Set up Idno"
@@ -1446,7 +1446,7 @@ msgstr "PHP 확장 모듈"
 
 #: ./Idno/Install/ServerChecks.php:56
 msgid "pdo_sqlite (or pdo_mysql)"
-msgstr "pdo_sqlite (또는 pdo_mysql)"
+msgstr "pdo_sqlite(또는 pdo_mysql)"
 
 #: ./Idno/Install/ServerChecks.php:62
 #, php-format
@@ -1474,7 +1474,7 @@ msgstr "%s 폴더에 쓸 수 있어요"
 
 #: ./Idno/Install/ServerChecks.php:85
 msgid "Idno keeps its database in this folder when the database is a file on this server (you can still use a MySQL or MariaDB database)"
-msgstr "데이터베이스를 이 서버의 파일로 쓸 때 이 폴더에 데이터베이스를 보관해요 (MySQL이나 MariaDB 데이터베이스도 쓸 수 있어요)"
+msgstr "데이터베이스를 이 서버의 파일로 쓸 때 이 폴더에 데이터베이스를 보관해요(MySQL이나 MariaDB 데이터베이스도 쓸 수 있어요)"
 
 #: ./Idno/Install/ServerChecks.php:86
 msgid "Idno keeps its database in this folder when the database is a file on this server"
@@ -1522,17 +1522,17 @@ msgstr "%s. 그런데 웹 서버에 이 폴더의 쓰기 권한이 없어요."
 #: ./Idno/Install/ServerChecks.php:166
 #, php-format
 msgid "%s, and the web server is not allowed to write to it (it does not exist)."
-msgstr "%s. 그런데 웹 서버에 이 폴더의 쓰기 권한이 없어요 (폴더가 없어요)."
+msgstr "%s. 그런데 이 폴더가 없어서 웹 서버가 쓸 수 없어요."
 
 #: ./Idno/Install/ServerChecks.php:168
 #, php-format
 msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
-msgstr "호스팅 파일 관리자에서 %s 폴더의 권한을 열고 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더의 터미널에서, www-data 대신 웹 서버를 실행하는 사용자로 다음을 실행하세요:"
+msgstr "호스팅 파일 관리자에서 %s 폴더의 권한을 열고 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/ServerChecks.php:169
 #, php-format
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, with the user your web server runs as in place of www-data:"
-msgstr "호스팅 파일 관리자에서 %s 폴더를 만들고, 권한을 열어 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더의 터미널에서, www-data 대신 웹 서버를 실행하는 사용자로 다음을 실행하세요:"
+msgstr "호스팅 파일 관리자에서 %s 폴더를 만들고, 권한을 열어 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
 #: ./Idno/Install/SetupGateListener.php:161
 msgid "That form was opened too long ago. Please fill it in again."
@@ -1938,12 +1938,12 @@ msgstr "눌러서 표시"
 #: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:30
 msgid "Revoke"
-msgstr "해지"
+msgstr "폐기"
 
 #: ./templates/classic/account/settings/tools.tpl.php:75
 #: ./templates/default/account/settings/tools.html.twig:29
 msgid "Revoking this key will mean you must update any applications that use this key!"
-msgstr "이 키를 해지하면 이 키를 쓰는 모든 애플리케이션을 업데이트해야 해요!"
+msgstr "이 키를 폐기하면 이 키를 쓰는 모든 앱을 업데이트해야 해요!"
 
 #: ./templates/classic/admin/email.tpl.php:5
 msgid "Email settings"
@@ -2062,7 +2062,7 @@ msgstr "일부 플랫폼은 콘텐츠를 모두 공개로 표시해야 한다고
 #: ./templates/default/admin/export.html.twig:14
 #: ./templates/default/admin/export.html.twig:34
 msgid "As an administrator, including private posts includes every member's private posts and drafts too. Private posts and drafts are marked as such in the file."
-msgstr "관리자가 비공개 게시물을 포함하면 모든 회원의 비공개 게시물과 초안도 함께 포함돼요. 파일에서 비공개 게시물과 초안에는 그 표시가 붙어 있어요."
+msgstr "관리자가 비공개 게시물을 포함하면 모든 회원의 비공개 게시물과 임시 저장 글도 함께 포함돼요. 파일에서 비공개 게시물과 임시 저장 글에는 그 표시가 붙어 있어요."
 
 #: ./templates/classic/admin/export.tpl.php:39
 #: ./templates/default/admin/export.html.twig:17
@@ -2134,7 +2134,7 @@ msgstr "데이터 아카이브의 새 사본을 만들 수도 있어요. 새 사
 #: ./templates/classic/admin/export.tpl.php:115
 #: ./templates/default/admin/export.html.twig:74
 msgid "Re-archive your data"
-msgstr "내 데이터 다시 아카이브"
+msgstr "아카이브 다시 만들기"
 
 #: ./templates/classic/admin/export.tpl.php:115
 #: ./templates/default/admin/export.html.twig:74
@@ -2291,7 +2291,7 @@ msgstr "콘텐츠 가져오기"
 #: ./templates/classic/admin/import.tpl.php:12
 #: ./templates/default/admin/import.html.twig:3
 msgid "Import your content from other sites into Idno. All imported content will be treated as a post, with a title and body content. Posts that are private or drafts at their source stay private or drafts here, and nothing you import is announced to your followers."
-msgstr "다른 사이트의 콘텐츠를 Idno로 가져와요. 가져온 콘텐츠는 모두 제목과 본문이 있는 게시물로 처리돼요. 원래 비공개이거나 초안이었던 게시물은 여기서도 비공개나 초안으로 남고, 가져온 내용은 팔로워에게 알리지 않아요."
+msgstr "다른 사이트의 콘텐츠를 Idno로 가져와요. 가져온 콘텐츠는 모두 제목과 본문이 있는 게시물로 처리돼요. 원래 비공개이거나 임시 저장 글이었던 게시물은 여기서도 비공개나 임시 저장 글로 남고, 가져온 내용은 팔로워에게 알리지 않아요."
 
 #: ./templates/classic/admin/import.tpl.php:15
 #: ./templates/default/admin/import.html.twig:6
@@ -3142,7 +3142,7 @@ msgstr "별명"
 
 #: ./templates/default/account/settings/following/mf2user.html.twig:61
 msgid "Handle (for your reference)"
-msgstr "핸들 (참고용)"
+msgstr "핸들(참고용)"
 
 #: ./templates/default/account/settings/following/mf2user.html.twig:76
 msgid "Profile URL"
@@ -3165,7 +3165,7 @@ msgstr "Idno"
 #: ./templates/default/admin/about.html.twig:16
 #, php-format
 msgid "%s is a social publishing platform for groups and individuals."
-msgstr "%s: 그룹과 개인을 위한 소셜 퍼블리싱 플랫폼이에요."
+msgstr "%s는 그룹과 개인을 위한 소셜 퍼블리싱 플랫폼이에요."
 
 #: ./templates/default/admin/about.html.twig:18
 msgid "Open source project details"
@@ -3185,7 +3185,7 @@ msgstr "Idno의 새 버전이 있어요: %s"
 
 #: ./templates/default/admin/about.html.twig:31
 msgid "You are running the newest version of Idno."
-msgstr "가장 최신 버전의 Idno를 사용하고 있어요."
+msgstr "최신 버전의 Idno를 사용하고 있어요."
 
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
@@ -3227,7 +3227,7 @@ msgstr "필요한 PHP 확장 모듈"
 
 #: ./templates/default/admin/diagnostics.html.twig:35
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
-msgstr "데이터베이스 저장, 웹멘션 같은 기능에 필요한, PHP의 동작을 확장하는 모듈이에요. 확장 모듈 이름을 클릭하면 설치 방법을 포함한 자세한 설명을 볼 수 있어요."
+msgstr "PHP의 기능을 확장하는 모듈로, 데이터베이스 저장이나 Webmention 같은 기능에 필요해요. 확장 모듈 이름을 클릭하면 설치 방법을 포함한 자세한 설명을 볼 수 있어요."
 
 #: ./templates/default/admin/diagnostics.html.twig:36
 msgid "missing"
@@ -3310,15 +3310,15 @@ msgstr "보안"
 
 #: ./templates/default/admin/email.html.twig:61
 msgid "STARTTLS (usual, port 587)"
-msgstr "STARTTLS (일반적, 포트 587)"
+msgstr "STARTTLS(일반적, 포트 587)"
 
 #: ./templates/default/admin/email.html.twig:61
 msgid "TLS (port 465)"
-msgstr "TLS (포트 465)"
+msgstr "TLS(포트 465)"
 
 #: ./templates/default/admin/email.html.twig:61
 msgid "None (port 25)"
-msgstr "없음 (포트 25)"
+msgstr "없음(포트 25)"
 
 #: ./templates/default/admin/email.html.twig:65
 msgid "How the connection is encrypted. Mail services expect STARTTLS on port 587."
@@ -3343,7 +3343,7 @@ msgstr "메일 서비스가 SMTP용으로 알려 준 사용자 이름이에요. 
 
 #: ./templates/default/admin/email.html.twig:76
 msgid "Saved. Type a new one to replace it"
-msgstr "저장됨. 새로 입력하면 바꿔요"
+msgstr "저장됨. 바꾸려면 새로 입력하세요"
 
 #: ./templates/default/admin/email.html.twig:79
 msgid "Saved"
@@ -3484,7 +3484,7 @@ msgstr "메일이 스팸으로 분류되지 않게 하려면"
 #: ./templates/default/admin/email/services.html.twig:49
 #, php-format
 msgid "The From address must be on a domain the service is allowed to send for. Each service asks you to prove the domain is yours by adding a few DNS records where your domain is managed: usually DKIM and SPF records that the service gives you. Add a DMARC record as well (a TXT record named <code>%s</code>; <code>%s</code> is enough to start). Mail from an address on a domain you have not set up this way, or from a free address such as Gmail, is likely to be refused or to go to spam."
-msgstr "보낸 사람 주소는 서비스가 대신 보낼 수 있도록 허용된 도메인의 주소여야 해요. 서비스마다 도메인을 관리하는 곳에 DNS 레코드를 몇 개 추가해서 내 도메인임을 증명하라고 요청해요. 보통 서비스가 알려 주는 DKIM과 SPF 레코드예요. DMARC 레코드도 추가하세요(이름이 <code>%s</code>인 TXT 레코드이며, 처음에는 <code>%s</code>로 충분해요). 이렇게 설정하지 않은 도메인의 주소나 Gmail 같은 무료 주소에서 보낸 메일은 거부되거나 스팸으로 분류될 가능성이 높아요."
+msgstr "보낸 사람 주소는 서비스가 대신 보낼 수 있도록 허용된 도메인의 주소여야 해요. 서비스마다 도메인을 관리하는 곳에 DNS 레코드를 몇 개 추가해서 내 도메인임을 증명하라고 요청해요. 보통 서비스가 알려 주는 DKIM과 SPF 레코드예요. DMARC 레코드도 추가하세요(이름이 <code>%s</code>인 TXT 레코드이며, 처음에는 <code>%s</code> 값이면 충분해요). 이렇게 설정하지 않은 도메인의 주소나 Gmail 같은 무료 주소에서 보낸 메일은 거부되거나 스팸으로 분류될 가능성이 높아요."
 
 #: ./templates/default/admin/home.html.twig:1
 msgid "Site Settings"
@@ -3587,7 +3587,7 @@ msgstr "이유"
 #: ./templates/default/admin/legacytables/body.html.twig:75
 #, php-format
 msgid "Showing %d to %d of %d."
-msgstr "%d-%d 표시 (전체 %d개)"
+msgstr "%d-%d 표시(전체 %d개)"
 
 #: ./templates/default/admin/legacytables/body.html.twig:89
 msgid "Tables created by an old Idno process"
@@ -3817,7 +3817,7 @@ msgstr "이 사이트를 Mastodon 및 나머지 Fediverse와 연결할 때만 �
 
 #: ./templates/default/admin/welcome.html.twig:26
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
-msgstr "그리고 Idno가 있는 폴더에서 서버에 다음 명령을 계속 실행해 두세요(호스팅 업체에서는 워커나 데몬이라고 부를 수 있어요):"
+msgstr "그리고 서버의 Idno 폴더에서 다음 명령을 계속 실행해 두세요(호스팅 업체에서는 워커나 데몬이라고 부를 수 있어요):"
 
 #: ./templates/default/admin/welcome.html.twig:31
 msgid "Go to your site"
@@ -3833,11 +3833,11 @@ msgstr "함께 게시된 곳:"
 
 #: ./templates/default/drafts.html.twig:1
 msgid "Your Drafts"
-msgstr "내 초안"
+msgstr "내 임시 저장 글"
 
 #: ./templates/default/drafts.html.twig:5
 msgid "No drafts yet."
-msgstr "아직 초안이 없어요."
+msgstr "아직 임시 저장 글이 없어요."
 
 #: ./templates/default/drafts.html.twig:14
 msgid "Untitled"
@@ -3882,7 +3882,7 @@ msgstr "출처: %s"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
-msgstr "이 초안을 삭제할까요? 되돌릴 수 없어요."
+msgstr "이 임시 저장 글을 삭제할까요? 되돌릴 수 없어요."
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this post? This can't be undone."
@@ -3891,7 +3891,7 @@ msgstr "이 게시물을 삭제할까요? 되돌릴 수 없어요."
 #: ./templates/default/entity/edit/delete.html.twig:12
 #, php-format
 msgid "Delete the draft \"%s\"? This can't be undone."
-msgstr "\"%s\" 초안을 삭제할까요? 되돌릴 수 없어요."
+msgstr "\"%s\" 임시 저장 글을 삭제할까요? 되돌릴 수 없어요."
 
 #: ./templates/default/entity/edit/delete.html.twig:12
 #, php-format
@@ -3901,7 +3901,7 @@ msgstr "\"%s\" 게시물을 삭제할까요? 되돌릴 수 없어요."
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
 msgid "Delete draft"
-msgstr "초안 삭제"
+msgstr "임시 저장 글 삭제"
 
 #: ./templates/default/entity/share.html.twig:3
 msgid "That address is too long to share."
@@ -3913,7 +3913,7 @@ msgstr "지금은 이 콘텐츠를 공유할 수 없어요."
 
 #: ./templates/default/entity/shell.html.twig:8
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/shell.html.twig:9
 msgid "only visible to you"
@@ -4367,7 +4367,7 @@ msgstr[0] "오류가 반복되어 가져오기가 중단됐어요. 중단되기 
 #: ./templates/email-text/admin/import_failure.txt.twig:7
 #: ./templates/email/admin/import_failure.html.twig:12
 msgid "This import was started before and did not finish, so it was not run again: running it again would import its posts twice. Some posts may already have been imported. Check your posts first; if posts are missing, upload the file again."
-msgstr "이 가져오기는 이전에 시작되었지만 끝나지 않았어요. 다시 실행하면 게시물이 두 번 가져와지므로 다시 실행하지 않았어요. 일부 게시물은 이미 가져왔을 수 있어요. 먼저 게시물을 확인하고, 빠진 게시물이 있다면 파일을 다시 업로드하세요."
+msgstr "이 가져오기는 이전에 시작되었지만 끝나지 않았어요. 다시 실행하면 게시물을 두 번 가져오게 되므로 다시 실행하지 않았어요. 일부 게시물은 이미 가져왔을 수 있어요. 먼저 게시물을 확인하고, 빠진 게시물이 있다면 파일을 다시 업로드하세요."
 
 #: ./templates/email-text/admin/import_failure.txt.twig:9
 #: ./templates/email/admin/import_failure.html.twig:14

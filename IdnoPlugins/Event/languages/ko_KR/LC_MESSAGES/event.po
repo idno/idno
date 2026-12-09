@@ -42,25 +42,25 @@ msgstr "설명이 없는 이벤트는 저장할 수 없어요."
 
 #: ./RSVP.php:124
 msgid "Your RSVP was successfully saved."
-msgstr "참석 회신을 저장했어요."
+msgstr "참석 여부를 저장했어요."
 
 #: ./RSVP.php:128
 msgid "You can't save an RSVP with no status."
-msgstr "참석 여부를 선택하지 않으면 참석 회신을 저장할 수 없어요."
+msgstr "참석 여부를 선택하지 않으면 저장할 수 없어요."
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
-msgstr "참석 회신"
+msgstr "참석 여부"
 
 #: ./RSVPContentType.php:19
 msgid "Write an RSVP"
-msgstr "참석 회신 쓰기"
+msgstr "참석 여부 작성"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"
-msgstr "참석 회신 수정"
+msgstr "참석 여부 수정"
 
 #: ./templates/classic/entity/Event.tpl.php:21
 #: ./templates/default/entity/Event.html.twig:16
@@ -178,12 +178,12 @@ msgstr "미정:"
 #: ./templates/classic/entity/RSVP.tpl.php:11
 #: ./templates/default/entity/RSVP.html.twig:1
 msgid "RSVP:"
-msgstr "참석 회신:"
+msgstr "참석 여부:"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
-msgstr "새 참석 회신"
+msgstr "새 참석 여부"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
@@ -229,7 +229,7 @@ msgstr "여기에 입력하세요…"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"
@@ -237,5 +237,5 @@ msgstr "게시"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 

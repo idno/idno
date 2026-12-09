@@ -82,9 +82,9 @@ msgstr "게시"
 
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Status/edit.html.twig:64
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 

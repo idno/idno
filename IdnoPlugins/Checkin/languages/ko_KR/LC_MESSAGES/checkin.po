@@ -34,11 +34,11 @@ msgstr "내용이 없는 체크인은 저장할 수 없어요."
 #: ./templates/default/entity/Checkin/edit.html.twig:21
 #: ./templates/markdown/entity/Checkin.tpl.php:18
 msgid "Location"
-msgstr "위치"
+msgstr "체크인"
 
 #: ./ContentType.php:9
 msgid "Locations"
-msgstr "위치"
+msgstr "체크인"
 
 #: ./ContentType.php:19
 #: ./templates/classic/entity/Checkin/edit.tpl.php:39
@@ -57,12 +57,12 @@ msgstr "위치 공유"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "New Location"
-msgstr "새 위치"
+msgstr "새 체크인"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Edit Location"
-msgstr "위치 수정"
+msgstr "체크인 수정"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
 msgid "Hang tight ... searching for your location."
@@ -116,7 +116,7 @@ msgstr "© %s 기여자"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Draft"
-msgstr "초안"
+msgstr "임시 저장 글"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:10
 msgid "Looking for the place..."
@@ -172,5 +172,5 @@ msgstr "\"이 장소 찾기\"를 누를 때마다 입력한 주소(또는 장소
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
 msgid "Save as Draft"
-msgstr "초안으로 저장"
+msgstr "임시 저장"
 
