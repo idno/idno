@@ -83,12 +83,12 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
-     * Catches: a list or a sentence put together in a template with an English word between its parts (`{{ last ? \' and \' : \', \' }}`, `a ~ \' on \' ~ b`),
+     * Catches: a list or a sentence put together in a template with an English word between its parts (`{{ last ? \' and \' : \', \' }}`, `a ~ \' on \' ~ b`, a comma `a ~ \', \' ~ b`),
      * which no translator can reorder or replace: the joiner has to be a string of its own (`t(\'%1$s and %2$s\')`).
      */
     public function testNoTemplateJoinsWordsWithAnEnglishJoiner(): void
     {
-        $this->assertSame([' and ', 'on '], self::joinersIn('{{ x ? \', \' : \' and \' }}{% set y = a ~ \'on \' ~ b %}{{ t(\'and\') }}{{ \'android\' }}{{ \'and\' }}'), 'a joiner with a space at one side, and not a word that merely starts with one or a lone word');
+        $this->assertSame([', ', ' and ', 'on ', '、 '], self::joinersIn('{{ x ? \', \' : \' and \' }}{% set y = a ~ \'on \' ~ b %}{{ t(\'and\') }}{{ \'android\' }}{{ \'and\' }}{{ list|join(\', \') }}{{ a ~ \'、 \' ~ b }}{{ \',\' }}'), 'a joiner with a space at one side (words, or a comma), and not a word that merely starts with one, a lone word or a comma alone');
 
         $root = dirname(__DIR__, 2);
         $found = [];
@@ -109,9 +109,13 @@ final class UntranslatedTemplateTextTest extends TestCase
         $lexer ??= new Lexer(new Environment(new ArrayLoader()));
         $stream = $lexer->tokenize(new Source($source, $name));
         $joiners = [];
+        $before = [null, null];
         while (!$stream->isEOF()) {
             $token = $stream->getCurrent();
-            if ($token->test(Token::STRING_TYPE) && preg_match('~^\s*(?:and|or|on|by|of|to|in|at|for|with|from)\s*$~i', $token->getValue()) === 1 && $token->getValue() !== trim($token->getValue())) {
+            // `|join(', ')` writes a list of technical names (settings, file kinds): only a comma put BETWEEN two values with `~` is a sentence
+            $inJoin = $before[0] !== null && $before[0]->test(Token::NAME_TYPE, 'join') && $before[1] !== null && ($before[1]->test(Token::PUNCTUATION_TYPE, '(') || $before[1]->test(Token::OPERATOR_TYPE, '('));
+            $before = [$before[1], $token];
+            if (!$inJoin && $token->test(Token::STRING_TYPE) && preg_match('~^\s*(?:and|or|on|by|of|to|in|at|for|with|from|[,、，])\s*$~iu', $token->getValue()) === 1 && $token->getValue() !== trim($token->getValue())) {
                 $joiners[] = $token->getValue();
             }
             $stream->next();

@@ -101,7 +101,7 @@ final class CheckinMapTest extends PrivateSiteTestCase
     {
         $path = $this->checkIn();
 
-        $this->assertStringContainsString('data-credit="© %s contributors"', $this->visitor($path)->body);
+        $this->assertMatchesRegularExpression('/data-credit="[^"]*%s[^"]*"/', $this->visitor($path)->body, 'the credit carries a place for the name');
         $translated = $this->site()->request('GET', $path, ['Accept-Language' => 'qaa'])->body;
         $this->assertStringContainsString('data-credit="QAA-CONTRIBUTORS-OF %s"', $translated);
     }

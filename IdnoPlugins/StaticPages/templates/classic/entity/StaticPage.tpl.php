@@ -36,7 +36,7 @@
 
     if (empty($vars['object']->hide_title)) {
         ?>
-            <h1 class="p-name"><?php echo $vars['object']->getTitle() ?></h1>
+            <h1 class="p-name"><?php echo htmlspecialchars((string) $vars['object']->getTitle()) ?></h1>
             <?php
     }
 
@@ -44,7 +44,7 @@
 
         ?>
             <h2>
-            <?php echo \Idno\Core\Idno::site()->language()->_('You are seeing this page because you are a site administrator. Other users will be forwarded to %s.', ['<a href="' . $vars['object']->forward_url . '">' . $vars['object']->forward_url . '</a>']); ?>
+            <?php echo \Idno\Core\Idno::site()->language()->_('You are seeing this page because you are a site administrator. Other users will be forwarded to %s.', ['<a href="' . htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($vars['object']->forward_url)) . '">' . htmlspecialchars((string) $vars['object']->forward_url) . '</a>']); ?>
             </h2>
             <?php
 

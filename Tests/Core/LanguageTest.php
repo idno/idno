@@ -226,7 +226,16 @@ namespace Tests\Core {
 
             $english = new \Idno\Core\Language('en_US');
             $this->assertSame('05 January 2026', $english->localDate($when, 'd F Y'));
-            $this->assertSame('Jan 5, 2026', $english->localDate($when->getTimestamp(), 'M j, Y'), 'a timestamp is read in the server\'s time zone, as date() reads it');
+            $zone = date_default_timezone_get();
+            date_default_timezone_set('Pacific/Auckland');
+            try {
+                $late = new \DateTimeImmutable('2026-01-05 23:30:00', new \DateTimeZone('UTC'));
+                $this->assertSame('Jan 6, 2026', $english->localDate($late->getTimestamp(), 'M j, Y'), 'a timestamp is read in the server\'s time zone, as date() reads it');
+            } finally {
+                date_default_timezone_set($zone);
+            }
+            $this->assertSame('', $english->localDate(false, 'M j, Y'), 'a failed strtotime() prints nothing, not today\'s date');
+            $this->assertSame('', $english->localDate('not a date', 'M j, Y'));
 
             $french = new \Idno\Core\Language('fr_FR');
             $french->register(new \Idno\Core\GetTextTranslation('idno', __DIR__ . '/fixtures/languages'));

@@ -840,7 +840,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     {
         $code = $this->siteDrawPrelude() . <<<'PHP'
         $base = $status->getURL() . '/annotations/';
-        $make = static fn (string $name, int $time, array $extra = []): array => [
+        $make = static fn (string $name, int $time, array $extra = []): array => $extra + [
             'permalink' => 'https://example.org/' . $name,
             'owner_name' => ucfirst($name),
             'owner_url' => 'https://example.org/' . $name . '/me',
@@ -848,7 +848,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'content' => 'Words by ' . $name . ' at https://example.org/words and <b>markup</b> & more',
             'time' => $time,
             'title' => '',
-        ] + $extra;
+        ];
         $list = [
             $base . 'aaa111' => $make('late', 1773000500),
             $base . 'bbb222' => $make('early', 1773000100, ['permalink' => $base . 'bbb222']),
@@ -859,6 +859,8 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         foreach (['likes', 'shares', 'mentions', 'replies'] as $name) {
             $out[$name] = $draw('entity/annotations/' . $name, ['annotations' => $list, 'object' => $status]);
             $out[$name . ' of none'] = $draw('entity/annotations/' . $name, ['annotations' => [], 'object' => $status]);
+            // The classic look (which feeds draw, through the rss type) prints the same sentences with PHP: each remote value is escaped once there too
+            $out[$name . ' in the classic look'] = $draw('entity/annotations/' . $name, ['annotations' => $list, 'object' => $status], 'rss');
         }
         $out['like'] = $draw('entity/annotations/like', ['annotations' => $list, 'object' => $status]);
         $out['reply'] = $draw('entity/annotations/reply', ['annotations' => $list, 'object' => $status]);

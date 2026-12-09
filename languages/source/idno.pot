@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-09 19:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1967,6 +1967,7 @@ msgid "Fill in the site email address if you would like your site to send email.
 msgstr ""
 
 #: ./templates/classic/admin/email.tpl.php:29
+#: ./templates/classic/admin/email.tpl.php:32
 msgid "Site email address"
 msgstr ""
 
@@ -2552,6 +2553,26 @@ msgstr ""
 msgid "Sent"
 msgstr ""
 
+#: ./templates/classic/admin/users.tpl.php:99
+msgid "Resend"
+msgstr ""
+
+#: ./templates/classic/admin/users.tpl.php:99
+msgid "Are you sure? The user will receive a second email."
+msgstr ""
+
+#: ./templates/classic/admin/users.tpl.php:104
+#: ./templates/classic/entity/User/edit.tpl.php:81
+#: ./templates/classic/entity/User/edit.tpl.php:97
+#: ./templates/classic/entity/User/edit.tpl.php:130
+#: ./templates/default/entity/User/edit.html.twig:52
+msgid "Remove"
+msgstr ""
+
+#: ./templates/classic/admin/users.tpl.php:104
+msgid "Are you sure? The user won't be able to register."
+msgstr ""
+
 #: ./templates/classic/admin/users.tpl.php:130
 #: ./templates/classic/admin/users.tpl.php:139
 #: ./templates/default/admin/users.html.twig:50
@@ -2676,13 +2697,6 @@ msgstr ""
 #: ./templates/classic/entity/User/edit.tpl.php:60
 #: ./templates/default/entity/User/edit.html.twig:44
 msgid "Other places on the web where people can find you."
-msgstr ""
-
-#: ./templates/classic/entity/User/edit.tpl.php:81
-#: ./templates/classic/entity/User/edit.tpl.php:97
-#: ./templates/classic/entity/User/edit.tpl.php:130
-#: ./templates/default/entity/User/edit.html.twig:52
-msgid "Remove"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:105

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-09 19:39+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1969,6 +1969,7 @@ msgid "Fill in the site email address if you would like your site to send email.
 msgstr "Trage die E-Mail-Adresse der Website ein, wenn deine Website E-Mails senden soll."
 
 #: ./templates/classic/admin/email.tpl.php:29
+#: ./templates/classic/admin/email.tpl.php:32
 msgid "Site email address"
 msgstr "E-Mail-Adresse der Website"
 
@@ -2554,6 +2555,26 @@ msgstr "Einladungen"
 msgid "Sent"
 msgstr "Gesendet am"
 
+#: ./templates/classic/admin/users.tpl.php:99
+msgid "Resend"
+msgstr "Erneut senden"
+
+#: ./templates/classic/admin/users.tpl.php:99
+msgid "Are you sure? The user will receive a second email."
+msgstr "Bist du sicher? Das Mitglied erhält eine zweite E-Mail."
+
+#: ./templates/classic/admin/users.tpl.php:104
+#: ./templates/classic/entity/User/edit.tpl.php:81
+#: ./templates/classic/entity/User/edit.tpl.php:97
+#: ./templates/classic/entity/User/edit.tpl.php:130
+#: ./templates/default/entity/User/edit.html.twig:52
+msgid "Remove"
+msgstr "Entfernen"
+
+#: ./templates/classic/admin/users.tpl.php:104
+msgid "Are you sure? The user won't be able to register."
+msgstr "Bist du sicher? Das Mitglied kann sich nicht registrieren."
+
 #: ./templates/classic/admin/users.tpl.php:130
 #: ./templates/classic/admin/users.tpl.php:139
 #: ./templates/default/admin/users.html.twig:50
@@ -2679,13 +2700,6 @@ msgstr "Deine Websites"
 #: ./templates/default/entity/User/edit.html.twig:44
 msgid "Other places on the web where people can find you."
 msgstr "Weitere Orte im Web, an denen man dich findet."
-
-#: ./templates/classic/entity/User/edit.tpl.php:81
-#: ./templates/classic/entity/User/edit.tpl.php:97
-#: ./templates/classic/entity/User/edit.tpl.php:130
-#: ./templates/default/entity/User/edit.html.twig:52
-msgid "Remove"
-msgstr "Entfernen"
 
 #: ./templates/classic/entity/User/edit.tpl.php:105
 msgid "Add more"

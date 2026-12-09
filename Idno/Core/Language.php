@@ -147,7 +147,7 @@ namespace Idno\Core {
          * (`Idno\Translation\LocalDates`; English, and a format that has no skeleton there, are exactly what `date()` writes). A
          * `datetime` attribute, a feed or anything a program reads is still `date('c', ...)`.
          *
-         * @param  \DateTimeInterface|int|string|null $when   A timestamp (as `date()` takes it, in the server's time zone), a date, or null for now
+         * @param  \DateTimeInterface|int|string|null $when   A timestamp (as `date()` takes it, in the server's time zone), a date, or null for now; anything else (`false` from a failed `strtotime()`, text that is no number) prints nothing
          * @param  string                             $format A PHP date format that is a key of `LocalDates::SKELETONS`
          * @return string
          */
@@ -155,8 +155,10 @@ namespace Idno\Core {
         {
             if ($when instanceof \DateTimeInterface) {
                 $date = $when;
+            } elseif ($when === null || is_int($when) || (is_string($when) && is_numeric($when))) {
+                $date = (new \DateTimeImmutable('@' . ($when === null ? time() : (int) $when)))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
             } else {
-                $date = (new \DateTimeImmutable('@' . (is_numeric($when) ? (int) $when : time())))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+                return '';
             }
             static $dates = null;
             $dates ??= new \Idno\Translation\LocalDates();

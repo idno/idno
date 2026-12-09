@@ -29,7 +29,7 @@
                     <p class="control-label" for="name"><strong><?php echo \Idno\Core\Idno::site()->language()->_('Site email address'); ?></strong></p>
                 </div>
                 <div class="col-md-4">
-                    <input type="text" id="from_email" placeholder="Site email address" class="form-control" name="from_email"
+                    <input type="text" id="from_email" placeholder="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->language()->_('Site email address')); ?>" class="form-control" name="from_email"
                            value="<?php echo htmlspecialchars(\Idno\Core\Idno::site()->config()->from_email) ?>">
                 </div>
                 <div class="col-md-6">
