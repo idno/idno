@@ -239,7 +239,7 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertArrayHasKey("%d file\0%d files", $plurals);
     }
 
-    /** Catches: a reader in Taiwan, Hong Kong or Macau, or one who asked for the Traditional script, shown a Simplified catalogue they did not ask for. */
+    /** Catches: a reader in Taiwan, Hong Kong or Macau, or one who asked for the Traditional script, shown a Simplified catalogue they did not ask for; and a site's own Traditional catalogue refused. */
     public function testATraditionalChineseReaderIsNotGivenSimplified(): void
     {
         $directory = sys_get_temp_dir() . '/idno-catalogue-' . bin2hex(random_bytes(6));
@@ -255,6 +255,12 @@ final class CatalogueLoaderTest extends TestCase
         foreach (['zh', 'zh_CN', 'zh_SG', 'zh_MY', 'zh_Hans', 'zh_Hans_HK', 'zh_Hans_TW'] as $simplified) {
             $this->assertSame('你好！', $loader->load($directory, 'test', $simplified)['Hello!'], $simplified . ' finds zh_CN');
         }
+
+        mkdir($directory . '/zh_TW/LC_MESSAGES', 0777, true);
+        file_put_contents($directory . '/zh_TW/LC_MESSAGES/test.po', "msgid \"Hello!\"\nmsgstr \"你好！（繁）\"\n");
+        $this->assertSame('你好！（繁）', $loader->load($directory, 'test', 'zh_TW')['Hello!'], 'a Traditional catalogue the site has is found');
+        $this->assertSame('你好！', $loader->load($directory, 'test', 'zh')['Hello!'], 'zh still finds zh_CN');
+        $this->assertSame('你好！', $loader->load($directory, 'test', 'zh_CN')['Hello!'], 'zh_CN still finds zh_CN');
     }
 
     /** Catches: a site that adds a language directory not being offered it (the locales a domain holds are listed). */

@@ -469,7 +469,7 @@ final class ReviewSheet
         $text = str_replace(["\r\n", "\r"], "\n", SheetCsv::unprotect($cell));
         $text = preg_replace_callback('/<\/?[A-Za-z][^<>]*>/', static fn (array $tag): string => strtr($tag[0], ["\u{201C}" => '"', "\u{201D}" => '"', "\u{201E}" => '"', "\u{2018}" => "'", "\u{2019}" => "'", "\u{201A}" => "'"]), $text) ?? $text;
 
-        return trim($text, " \t\n\r\0\x0B\u{00A0}") === '' ? '' : $text;
+        return preg_match('/^[\s\x{00A0}\x{200B}\x{FEFF}\0]*$/u', $text) === 1 ? '' : $text;
     }
 
     /** The correction with the white space at its ends made the English's: a person cannot see a trailing space, and the checks insist on it. */

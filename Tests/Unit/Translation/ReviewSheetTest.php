@@ -278,7 +278,7 @@ final class ReviewSheetTest extends TestCase
     {
         $csv = $this->sheet()->export($this->domains(), 'de_DE');
         $before = [file_get_contents($this->root . '/' . self::CORE), file_get_contents($this->root . '/' . self::PLUGIN)];
-        $blank = $this->corrected($csv, ['Cancel' => '   ', 'Yes' => '']);
+        $blank = $this->corrected($csv, ['Cancel' => "  \u{00A0} ", 'Yes' => '']);
 
         $this->assertSame(['applied' => 0, 'refused' => []], $this->sheet()->import($this->domains(), 'de_DE', $csv));
         $this->assertSame(['applied' => 0, 'refused' => []], $this->sheet()->import($this->domains(), 'de_DE', $blank));

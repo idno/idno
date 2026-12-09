@@ -188,10 +188,22 @@ final class CatalogueCheckTest extends TestCase
         $this->assertNotSame([], $this->problems('msgid "Save"', 'msgstr " Enregistrer"'));
     }
 
-    /** Catches: a Japanese, Korean or Chinese translation refused for "white space at its end" because the last byte of a character such as 者 (E8 80 85) is the byte of a vertical-tab-like control. */
+    /** Catches: a Japanese, Korean, Chinese or Nordic translation refused for "white space at its end" because the last byte of a character such as 者 or Å (0x85) is the byte PCRE's \v counts as a line end. */
     public function testATranslationEndingInACharacterWhoseLastByteIs0x85IsNotRefused(): void
     {
         $this->assertSame([], $this->problems('msgid "Administrator"', 'msgstr "管理者"'));
         $this->assertSame([], $this->problems('msgid "Administrator "', 'msgstr "管理者 "'));
+        $this->assertSame([], $this->problems('msgid "Island"', 'msgstr "Å"'));
+    }
+
+    /** Catches: a space nobody can see (ideographic, no-break, zero-width) at the edge of a translation that the English does not have, slipping through in any script. */
+    public function testWhiteSpaceAtTheEdgeInAnyScriptIsSeen(): void
+    {
+        foreach (["\u{3000}", "\u{00A0}", "\u{0085}", "\u{200B}", "\u{FEFF}"] as $space) {
+            $this->assertNotSame([], $this->problems('msgid "Save"', 'msgstr "保存' . $space . '"'), 'at the end');
+            $this->assertNotSame([], $this->problems('msgid "Save"', 'msgstr "' . $space . '保存"'), 'at the start');
+        }
+        $this->assertSame([], $this->problems("msgid \"Save\u{00A0}\"", "msgstr \"Enregistrer\u{00A0}\""), 'a source with the space asks for it');
+        $this->assertSame([], $this->problems('msgid "Save"', "msgstr \"Enregistrer\u{00A0}!\""), 'inside is fine');
     }
 }

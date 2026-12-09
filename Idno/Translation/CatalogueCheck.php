@@ -351,6 +351,12 @@ final class CatalogueCheck
     /** @return array{string, string} the white space a text starts and ends with */
     private static function edges(string $text): array
     {
+        // Every white space a person cannot see, in any script: the ideographic space, the no-break spaces, the zero-width ones.
+        // A text that is not valid UTF-8 is skipped before this is asked; the byte patterns are the fallback.
+        $invisible = ' \t\r\n\f\x0B\x{00A0}\x{0085}\x{2000}-\x{200B}\x{2028}\x{2029}\x{202F}\x{3000}\x{FEFF}';
+        if (preg_match('/^[' . $invisible . ']*/u', $text, $start) === 1 && preg_match('/[' . $invisible . ']*$/u', $text, $end) === 1) {
+            return [$start[0], $end[0]];
+        }
         preg_match('/^[ \t\r\n\f\x0B]*/', $text, $start);
         preg_match('/[ \t\r\n\f\x0B]*$/', $text, $end);
 
