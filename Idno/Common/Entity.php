@@ -1617,9 +1617,10 @@ namespace Idno\Common {
         /**
          * Sets the access of this object from what a request sent, which is one of the signed-in member's own choices: `PUBLIC`, `SITE`, the member's own
          * record id (private to them), the record id of an access group the member may publish to (its owner, or a member of its `write` or `admin` list), or
-         * the access this object already has (an edit sends it back; the editor may be someone allowed to edit another member's post). Nothing sent is
-         * public, as it always was. Anything else (another member's group, an address, any other record's id, a list, a made-up value) is private to the
-         * member. A value is never turned into a record from an address.
+         * the access this object already has (an edit sends it back; the editor may be someone allowed to edit another member's post). When nothing is sent
+         * (the field is missing or empty), an existing object keeps the access it has and a new one is public, as it always was. Anything else (another member's
+         * group, an address, any other record's id, a value that is not text, a made-up value) is private: to the owner of an existing object, to the member
+         * posting a new one. A value is never turned into a record from an address.
          *
          * Code that is not answering a request (a plugin, an import, the upgrade) calls setAccess().
          *

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Idno\Core;
 
 /**
- * What the site keeps about accounts that are being deleted or are gone, in its stored settings (so that reading it costs no statement once written: the
+ * What the site keeps about accounts that are being deleted or are gone, in its stored settings (so that reading it costs no statement: the
  * settings are loaded with every request):
  *
  *  - `closed_accounts`: the uuids of the accounts that are closed (User::close()) and not yet deleted. EntityRepository leaves the records these own out of every
@@ -33,8 +33,9 @@ final class AccountRegistry
 
     /**
      * The record ids of the accounts in the stored set. The set is written with an id beside every uuid (`closed_account_ids`); one an older site wrote
-     * holds the uuids alone, until it is next written. So that a record whose owner is held as an id is never missed for that, the first read that finds an id
-     * missing writes the set (pruneDead()); only when that cannot be written is each id looked up, from its uuid, once for the process.
+     * holds the uuids alone, until it is next written. So that a record whose owner is held as an id is never missed for that, an account whose id is not
+     * written is looked up here, from its uuid, once for the process: a read never writes the settings. markClosed(), unmarkClosed() and pruneDead() write the
+     * ids of every entry beside the uuids (pruneDead() is what an upgrade calls to write them for the accounts closed before).
      *
      * @return list<string>
      */
@@ -46,22 +47,6 @@ final class AccountRegistry
         $uuids = self::closed();
         if (count($ids) >= count($uuids)) {
             return $ids;
-        }
-        // The first read that finds the gap writes the set (the ids beside the uuids, and without the uuids that have no record), so that no later request looks anything up.
-        if (!self::$healing) {
-            self::$healing = true;
-            try {
-                self::pruneDead();
-                $ids   = self::listOf(Idno::site()->config()->closed_account_ids);
-                $uuids = self::closed();
-            } catch (\Throwable $e) {
-                Idno::site()->logging()->warning('The stored set of closed accounts could not be completed: ' . get_class($e));
-            } finally {
-                self::$healing = false;
-            }
-            if (count($ids) >= count($uuids)) {
-                return $ids;
-            }
         }
         $key = implode("\n", $uuids) . "\n\n" . implode("\n", $ids);
         if (!isset(self::$resolved[$key])) {
@@ -78,8 +63,6 @@ final class AccountRegistry
 
     /** @var array<string, list<string>> the ids found for the last set read without them, when the set could not be written */
     private static array $resolved = [];
-
-    private static bool $healing = false;
 
     /**
      * What a record the account owns can name as its owner: the uuid and the record id of each closed account.
