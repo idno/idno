@@ -269,7 +269,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     `fixtures/fallback-trace.php`; `NonHtmlReachTest::testAPageBodyANonHtmlTypeCanReachIsAClassicFileOrAListedTwigFile` lists the other
     page bodies a non-HTML request can reach from a Twig file (which publish nothing on the page: a Twig body draws on a copy), and fails for a new one, which needs a `classic` copy if JSON needs what the old template left on the page; `non-html/json-profile-ada.txt` pins the profile page's JSON), and a user's profile page's Open Graph and Dublin Core describe the profile, not the last note of its feed
     (`entity/feed` drew each note with `object` left on the template, which the permalink page's head used). Helpers added for them:
-    `is_entity`, `random_id` (`md5(mt_rand())`, for the ids the normaliser numbers), `default_avatar(uuid)`, `visitor_message(exception)`
+    `is_entity`, `random_id` (`md5(mt_rand())`, for the ids the normaliser numbers), `default_avatar(public_id)`, `public_id(entity)` (`Entity::publicId()`: the stored id the site publishes; `''` for a non-entity), `visitor_message(exception)`
     (`ExceptionMessage::forVisitor()`), `profile_link(address)` (`Idno\Templating\ProfileLink`: the icon, class and text of a profile address; the address
     is `fix_url`'s, which never leaves a script address), `embeds(text)` (`Idno\Templating\EmbedFinder`: what a text embeds; the `content/embed` template
     only draws what it finds), `syndication_has(service)`, `syndication_accounts(service)` (helpers: the viewer's services and their accounts) and the

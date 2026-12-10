@@ -127,7 +127,7 @@ final class DiscoveryController
         }
         $named = $this->resolver->resolve($target);
         $entity = $named !== null && $named->kind === ResolvedRecord::ENTITY ? Entity::getByID($named->id) : false;
-        if (!ActivityBuilder::isFederated($entity) || $entity->getUUID() !== $target) {
+        if (!ActivityBuilder::isFederated($entity) || $entity->publicId() !== $target) {
             return $notFound();
         }
 

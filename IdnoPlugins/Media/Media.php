@@ -215,7 +215,7 @@ namespace IdnoPlugins\Media {
                 "@context" => "http://schema.org/",
 
                 "name" => $this->getTitle(),
-                "@id" => $this->getUUID(),
+                "@id" => $this->publicId(),
                 "datePublished" => date('c', $this->getCreatedTime()),
                 "description" => $this->body,
 

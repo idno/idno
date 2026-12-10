@@ -133,7 +133,7 @@ class ActivityBuilder
         $owner = $entity->getOwner();
 
         $object = [
-            'id'           => $entity->getUUID(),
+            'id'           => $entity->publicId(),
             'type'         => $apType,
             'url'          => $entity->getURL(),
             'attributedTo' => $entity->getActivityPubActorID(),
@@ -287,7 +287,7 @@ class ActivityBuilder
         $object = self::buildObject($entity);
         $owner = $entity->getOwner();
 
-        return self::wrapActivity('Create', $owner, $object, $entity->getUUID() . '#create', $object['published']);
+        return self::wrapActivity('Create', $owner, $object, $entity->publicId() . '#create', $object['published']);
     }
 
     /**
@@ -305,7 +305,7 @@ class ActivityBuilder
         $object = self::buildObject($entity);
         $owner = $entity->getOwner();
 
-        return self::wrapActivity('Update', $owner, $object, $entity->getUUID() . '#update-' . time(), $object['updated'] ?? $object['published']);
+        return self::wrapActivity('Update', $owner, $object, $entity->publicId() . '#update-' . time(), $object['updated'] ?? $object['published']);
     }
 
     /**
@@ -321,12 +321,12 @@ class ActivityBuilder
         $owner = $entity->getOwner();
 
         $tombstone = [
-            'id'         => $entity->getUUID(),
+            'id'         => $entity->publicId(),
             'type'       => 'Tombstone',
             'formerType' => $apType,
         ];
 
-        $activity = self::wrapActivity('Delete', $owner, $tombstone, $entity->getUUID() . '#delete');
+        $activity = self::wrapActivity('Delete', $owner, $tombstone, $entity->publicId() . '#delete');
 
         // Deletions should be addressed to public + followers
         if ($owner) {
@@ -541,7 +541,7 @@ class ActivityBuilder
             'type'              => 'QuoteAuthorization',
             'attributedTo'      => $quoted->getActivityPubActorID(),
             'interactingObject' => $interactingObject,
-            'interactionTarget' => $quoted->getUUID(),
+            'interactionTarget' => $quoted->publicId(),
         ];
     }
 

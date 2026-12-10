@@ -88,7 +88,7 @@ if ($object instanceof \Idno\Common\Entity && !($object instanceof \Idno\Entitie
         'pubDate' => date(DATE_RSS, (int) $object->created),
         'description' => $description !== '' ? $description : null,
         'link' => (string) $object->getURL(),
-        'guid' => (string) $object->getUUID(),
+        'guid' => $object->publicId(),
         'category' => $categories,
     ]);
 

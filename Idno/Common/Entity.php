@@ -125,17 +125,32 @@ namespace Idno\Common {
 
         function getUUID()
         {
-            if (!empty($this->uuid)) {
-                return $this->uuid;
+            $publicId = $this->publicId();
+
+            return $publicId === '' ? false : $publicId;
+        }
+
+        /**
+         * The id this record publishes: the value stored with it when it was made, which ActivityPub, feeds and JSON pages
+         * hold for it and which never changes with the address the site is served at. A record that was not given one yet
+         * has the id it would be given (the site's address, `view/` and its `_id`); an empty string when it has no `_id`.
+         *
+         * Whatever the site sends out reads this, and nothing else does. It is not `getUUID()`: a class that overrides
+         * `getUUID()` (`RemoteUser`) is not consulted here.
+         *
+         * @return string
+         */
+        public function publicId(): string
+        {
+            $stored = $this->attributes['uuid'] ?? '';
+            if (is_string($stored) && $stored !== '') {
+                return $stored;
             }
-            //                if ($url = $this->getURL(true)) { // Using URLs here is a bad plan. UUIDs must always be unique, even across time...
-            //                    return $url;
-            //                }
             if (!empty($this->_id)) {
-                return \Idno\Core\Idno::site()->config()->url . 'view/' . $this->_id;
+                return \Idno\Identity\PublicIds::mint(\Idno\Core\Idno::site()->config()->url, (string) $this->_id);
             }
 
-            return false;
+            return '';
         }
 
         /**
@@ -2230,7 +2245,7 @@ namespace Idno\Common {
         {
             $object = array(
                 'id' => "" . $this->getID(),
-                'uuid' => $this->getUUID(),
+                'uuid' => $this->publicId() ?: false,
                 'content' => strip_tags($this->getDescription()),
                 'formattedContent'
                 => \Idno\Core\Idno::site()->template()->autop($this->getDescription()),
@@ -2312,7 +2327,7 @@ namespace Idno\Common {
             $rssItem = $page->createElement('item');
             $rssItem->appendChild($page->createElement('title', htmlspecialchars($title)));
             $rssItem->appendChild($page->createElement('link', $item->getSyndicationURL()));
-            $rssItem->appendChild($page->createElement('guid', $item->getUUID()));
+            $rssItem->appendChild($page->createElement('guid', $item->publicId()));
             $rssItem->appendChild($page->createElement('pubDate', date(DATE_RSS, $item->created)));
 
             // Needed for WP import into Idno. A draft, and a post that is not public, say so: whoever
@@ -2498,7 +2513,7 @@ namespace Idno\Common {
 
             $id = $this->getID();
             if (!$new && !empty($id)) {
-                $uuid = $this->getUUID();
+                $uuid = $this->publicId();
                 if (!empty($uuid)) {
                     return $uuid;
                 }

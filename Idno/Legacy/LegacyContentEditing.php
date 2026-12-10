@@ -137,7 +137,7 @@ final class LegacyContentEditing implements ContentEditing
 
     public function ownAddresses(Entity $post): array
     {
-        return [(string) $post->getURL(), (string) $post->getEditURL(), (string) $post->getDeleteURL(), (string) $post->getUUID()];
+        return [(string) $post->getURL(), (string) $post->getEditURL(), (string) $post->getDeleteURL(), $post->publicId()];
     }
 
     public function title(Entity $post): string

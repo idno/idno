@@ -59,7 +59,7 @@ if (!empty($vars['items'])) {
         $feedItem = array();
         $feedItem['title'] = strip_tags($title);
         $feedItem['url'] = $item->getSyndicationURL();
-        $feedItem['id'] = $item->getUUID();
+        $feedItem['id'] = $item->publicId();
         $feedItem['date_published'] = date('c', $item->created);
 
         $owner = $item->getOwner();
@@ -75,7 +75,7 @@ if (!empty($vars['items'])) {
 
         if ($item instanceof \IdnoPlugins\Like\Like) {
             $feedItem['external_url'] = $item->getBody();
-            $feedItem['url'] = $item->getUUID();
+            $feedItem['url'] = $item->publicId();
             unset($feedItem['content_text']);
         } else if ($item instanceof \IdnoPlugins\Status\Status && $item->inreplyto) {
             // A reply (a status update with an address it replies to): JSON Feed wants one address, as a string

@@ -44,6 +44,7 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   be rendered and are included as data only".
 - The archive is for administrators only, in ONE place: `Idno\Legacy\LegacyStoredFiles` (see Security (docs/agents/security.md)). The export page says so
   next to the button, and says it must be kept as a database backup.
+- A post's id in an export or a feed (the RSS `guid`, the JSON Feed `id`, a JSON `uuid`, the Markdown front matter `guid`) is `Entity::publicId()`: the stored value, byte for byte.
 - `FeedExporter::rss($hidePrivate, $userUuid, $wxr)` yields the document in chunks (the shell, then each item,
   then the rest; nothing on disk); `stream()` copies it to a `php://temp` stream (memory up to 1 MiB, then a
   file PHP removes itself) for the pages, which send `Content-Length`. `$hidePrivate` builds the criteria

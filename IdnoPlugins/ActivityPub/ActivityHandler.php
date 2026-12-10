@@ -439,10 +439,10 @@ class ActivityHandler
         }
 
         $user = $entity->getOwner();
-        $stampUrl = ActivityBuilder::buildQuoteStampUrl($entity->getUUID(), $quotingPostUri);
+        $stampUrl = ActivityBuilder::buildQuoteStampUrl($entity->publicId(), $quotingPostUri);
 
         $request = $activity;
-        $request['object'] = $entity->getUUID();
+        $request['object'] = $entity->publicId();
         $request['instrument'] = $quotingPostUri;
 
         return ['user' => $user, 'accept' => ActivityBuilder::buildQuoteAccept($request, $user, $stampUrl)];

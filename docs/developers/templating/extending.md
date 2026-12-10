@@ -26,6 +26,7 @@ Inside a Twig template, `{{ slot('name') }}` draws the registrations for `name` 
 | `<?= $t->__(['a' => 1])->draw('x') ?>` | `{{ idno_include('x', {a: 1}) }}` |
 | (a name registered for, drawn on its own) | `{{ slot('shell/footer') }}` |
 | `<?= $t->_('Text') ?>` | `{{ t('Text') }}` |
+| `<?= $object->publicId() ?>` | `{{ public_id(object) }}` |
 
 ## Themes
 

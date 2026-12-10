@@ -148,6 +148,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('twitter_account_of', self::twitterAccountOf(...)),
             new TwigFunction('is_user', self::isUser(...)),
             new TwigFunction('is_entity', self::isEntity(...)),
+            new TwigFunction('public_id', self::publicId(...)),
             new TwigFunction('random_id', self::randomId(...)),
             new TwigFunction('default_avatar', self::defaultAvatar(...)),
             new TwigFunction('visitor_message', $this->visitorMessage(...)),
@@ -660,7 +661,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The path (below the static address) of the picture a user without one is given: one of five, by the user's uuid.
+     * The path (below the static address) of the picture a user without one is given: one of five, by the user's public id.
      */
     public static function defaultAvatar(mixed $uuid): string
     {
@@ -683,6 +684,14 @@ final class IdnoTwigExtension extends AbstractExtension
     public static function base64Url(mixed $value): string
     {
         return \Idno\Core\Webservice::base64UrlEncode(self::text($value));
+    }
+
+    /**
+     * The id an entity publishes (`Entity::publicId()`): the one to print where other sites and readers will hold it, an empty string for anything but an entity.
+     */
+    public static function publicId(mixed $value): string
+    {
+        return $value instanceof \Idno\Common\Entity ? $value->publicId() : '';
     }
 
     /**

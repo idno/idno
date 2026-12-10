@@ -192,7 +192,8 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    builds the object from `Entity::publicLocation()`, what a visitor who is not signed in may be told, which is what any other server is, and sends a
    `location` only when that position is precise; the name of a `Note` of type Article or image is `getPublicTitle()` (see "Where a post is" (docs/agents/security.md) under Security;
    `IdnoPlugins/ActivityPub/Tests/CheckinLocationTest`).
-2. **A post fetched by another server**: a GET of a post's address (its permalink, `/YYYY/slug`, and `/view/<id>`, which is the post's uuid and so the `id` other servers
+   ActivityPub ids (an object's `id`, the `Create`, `Update` and `Delete` ids built from it, a quote's `interactionTarget` and the post id in a quote stamp's address) read `Entity::publicId()`, the id stored with the post when it was made, and never the address the site is served at now. `Entity::getUUID()` returns the same value; code that publishes uses `publicId()`.
+2. **A post fetched by another server**: a GET of a post's address (its permalink, `/YYYY/slug`, and `/view/<id>`, which is the post's stored public id and so the `id` other servers
    know it by) with an ActivityPub `Accept` is answered with the post: `ActivityBuilder::buildDocument()`, which is `buildObject()` (the object a `Create`, an `Update` and
    the outbox carry: one builder) under the context deliveries carry (`CONTEXT_WITH_QUOTES`), `Content-Type: application/activity+json`, `Access-Control-Allow-Origin: *`
    and `Vary: Accept`. The `activitypub` template type's shell is the plugin's (`IdnoPlugins/ActivityPub/templates/activitypub/shell.tpl.php`; core has none: a site without
