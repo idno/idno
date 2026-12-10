@@ -206,7 +206,7 @@ Idno can now choose the right plural form for a count: `Idno::site()->language()
 * A `.mo` file gives plain strings only: a plural row in one is left out. Ship the `.po` file, which Idno reads first.
 * A `.po` entry marked fuzzy or with a `msgctxt` is not used.
 
-* A plugin's catalogue for a language Idno does not ship is used when the site's language is set to that language, or when the browser lists no language Idno ships before it. A browser that lists `en` first, or a language Idno ships, gets that language, and the plugin's strings for a language after it are not used.
+* A plugin's catalogue for a language Idno does not ship is used when the site's language is set to that language, or when a visitor's browser lists neither English nor any language Idno ships (the first language in the list is then used). A list that holds English or a language Idno ships takes the first of those, and your plugin's strings for a language that comes after it are not used.
 
 ### Translating your plugin into the languages Idno ships
 
@@ -215,8 +215,8 @@ Idno ships in nine languages besides English (`sw_KE`, `es_ES`, `fr_FR`, `de_DE`
 * **A plugin that comes with Idno** (it has a `!IdnoPlugins/<Name>` line in `.gitignore`) gets a catalogue for each of the nine, marked as machine-translated, when you run `php bin/console build-lang plugin:Name`; they start empty, and `php bin/console idno:translations:check <locale> --complete` expects every string filled in. The catalogues are `IdnoPlugins/<Name>/languages/<locale>/LC_MESSAGES/<name>.po`, and the template is `<name>.pot` in the same `languages/` folder. Register the domain in `registerTranslations()` as before.
 * **A plugin you distribute yourself** gets the template from `build-lang plugin:Name`; the languages are the ones you add. Put a `.po` for each in `languages/<locale>/LC_MESSAGES/<domain>.po`.
 * **Write whole sentences.** One sentence is one string with a placeholder for each value (`%s liked this post`); a label with a colon carries its colon (`Location:`); a count is `plural()` or `{{ t_plural(...) }}`; a date a person reads is `{{ date|local_date('M j, Y') }}` in Twig and `Idno::site()->language()->localDate($when, 'M j, Y')` in a `.tpl.php` template. [Writing sentences translators can use](../languages/index.md#writing-sentences-translators-can-use) has the rules and the reasons.
-* **The page's language is the site's.** `Idno::site()->language()->getLanguage()` is the locale of the request, and `htmlTag()` is the tag the page shows in `<html lang>` (`en` when the core catalogue does not serve the locale, as for a language only your plugin translates). The template variable `lang` is that tag; the `lang` setting is no longer read.
-* **A catalogue you ship for core's own strings** (a language Idno does not ship) goes in a catalogue of the `idno` domain: see [A language that ships as a plugin](../languages/index.md#a-language-that-ships-as-a-plugin).
+* **The page's language.** `Idno::site()->language()->getLanguage()` is the locale of the request, and `htmlTag()` is the tag the page shows in `<html lang>` (`en` when the core catalogue does not serve the locale, as for a language only your plugin translates). The template variable `lang` is that tag; the `lang` setting is no longer read.
+* **A catalogue you ship for core's own strings** (a language Idno does not ship) goes in a catalogue of the `idno` domain: see [A language pack](../languages/index.md#a-language-pack-a-language-idno-does-not-ship).
 * **Category addresses.** A content type's address and its `idno-<slug>` class come from the English `$category_title` or `$title`, so write them as plain English string literals; the translated name is only what is displayed.
 
 ### A content type's address no longer follows the translation
