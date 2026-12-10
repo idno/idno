@@ -17,10 +17,9 @@ msgstr ""
 msgid "Event"
 msgstr "Évènement"
 
-# diacritics will break /content/ link msgstr "Événements"
 #: ./ContentType.php:9
 msgid "Events"
-msgstr "Evenements"
+msgstr "Évènements"
 
 #: ./ContentType.php:17
 msgid "Write an event"
@@ -72,7 +71,7 @@ msgstr "Lieu :"
 #: ./templates/classic/entity/Event.tpl.php:44
 #: ./templates/default/entity/Event.html.twig:30
 msgid "Ends:"
-msgstr "Se termine :"
+msgstr "Fin :"
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
@@ -87,7 +86,7 @@ msgstr "Nouvel évènement"
 #: ./templates/classic/entity/Event/edit.tpl.php:12
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit Event"
-msgstr "Éditer évènement"
+msgstr "Modifier l’évènement"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -97,7 +96,7 @@ msgstr "Nom de l’évènement"
 #: ./templates/classic/entity/Event/edit.tpl.php:25
 #: ./templates/default/entity/Event/edit.html.twig:16
 msgid "Give it a name"
-msgstr "Nommer-le"
+msgstr "Donnez-lui un nom"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:35
 #: ./templates/default/entity/Event/edit.html.twig:26
@@ -112,7 +111,7 @@ msgstr "Où aura-t-il lieu ?"
 #: ./templates/classic/entity/Event/edit.tpl.php:45
 #: ./templates/default/entity/Event/edit.html.twig:38
 msgid "Start day and time"
-msgstr "Jour et heure de début"
+msgstr "Date et heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
@@ -127,7 +126,7 @@ msgstr "Date et heure de fin"
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
 msgid "Type in the end day and time"
-msgstr "Entre la date et l’heure de fin"
+msgstr "Saisissez la date et l’heure de fin"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
 #: ./templates/default/entity/Event/edit.html.twig:62
@@ -142,7 +141,7 @@ msgstr "Résumé"
 #: ./templates/classic/entity/Event/edit.tpl.php:86
 #: ./templates/default/entity/Event/edit.html.twig:82
 msgid "What's this about?"
-msgstr "Il s’agit de quoi?"
+msgstr "De quoi s’agit-il ?"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:94
 #: ./templates/default/entity/Event/edit.html.twig:90
@@ -190,7 +189,7 @@ msgstr "Nouveau RSVP"
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
-msgstr "Quel est l’URL de l’évènement auquel vous répondez?"
+msgstr "Quelle est l’URL de l’évènement auquel vous répondez ?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:34
 #: ./templates/default/entity/RSVP/edit.html.twig:20
@@ -207,17 +206,17 @@ msgstr "Y allez-vous ?"
 #: ./templates/classic/entity/RSVP/edit.tpl.php:49
 #: ./templates/default/entity/RSVP/edit.html.twig:35
 msgid "Yes: I am attending this event"
-msgstr "Oui : Je participe à cet évènement"
+msgstr "Oui : je participe à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:50
 #: ./templates/default/entity/RSVP/edit.html.twig:36
 msgid "No: I am not attending this event"
-msgstr "Non: je ne participerai pas à cet évènement"
+msgstr "Non : je ne participerai pas à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:51
 #: ./templates/default/entity/RSVP/edit.html.twig:37
 msgid "Maybe: I might attend this event"
-msgstr "Peut-être: je vais peut-être participer à cet évènement"
+msgstr "Peut-être : je participerai peut-être à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:59
 #: ./templates/default/entity/RSVP/edit.html.twig:45

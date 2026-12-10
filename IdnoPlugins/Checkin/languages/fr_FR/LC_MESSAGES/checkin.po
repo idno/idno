@@ -9,7 +9,7 @@ msgstr ""
 #: ./Checkin.php:39
 #, php-format
 msgid "Checked into %s"
-msgstr "Enregistré à %s"
+msgstr "Check-in : %s"
 
 #: ./Checkin.php:40
 msgid "somewhere near..."
@@ -21,28 +21,28 @@ msgstr "La position doit comporter une latitude comprise entre -90 et 90 et une 
 
 #: ./Checkin.php:305
 msgid "You can't save an empty checkin."
-msgstr "Vous ne pouvez pas enregistrer un checkin vide."
+msgstr "Vous ne pouvez pas enregistrer un check-in vide."
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
 #: ./templates/default/entity/Checkin/edit.html.twig:21
 #: ./templates/markdown/entity/Checkin.tpl.php:18
 msgid "Location"
-msgstr "Emplacement"
+msgstr "Lieu"
 
 #: ./ContentType.php:9
 msgid "Locations"
-msgstr "Emplacements"
+msgstr "Lieux"
 
 #: ./ContentType.php:19
 #: ./templates/classic/entity/Checkin/edit.tpl.php:39
 #: ./templates/default/entity/Checkin/edit.html.twig:26
 msgid "Where are you?"
-msgstr "Où es-tu?"
+msgstr "Où êtes-vous ?"
 
 #: ./ContentType.php:22
 msgid "Edit checkin"
-msgstr "Modifier le checkin"
+msgstr "Modifier le check-in"
 
 #: ./ContentType.php:27
 msgid "Share location"
@@ -51,16 +51,16 @@ msgstr "Partager ma position"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "New Location"
-msgstr "Nouvel emplacement"
+msgstr "Nouveau lieu"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
 msgid "Edit Location"
-msgstr "Modifier l’emplacement"
+msgstr "Modifier le lieu"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
 msgid "Hang tight ... searching for your location."
-msgstr "Un moment s’il vous plaît ... recherche de votre emplacement."
+msgstr "Un instant… recherche de votre position."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
 #: ./templates/default/entity/Checkin/edit.html.twig:34
@@ -70,7 +70,7 @@ msgstr "Adresse"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:54
 #: ./templates/default/entity/Checkin/edit.html.twig:42
 msgid "You can edit the address if it's wrong."
-msgstr "Vous pouvez modifier l’adresse si elle est éronnée."
+msgstr "Vous pouvez modifier l’adresse si elle est erronée."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:77
 #: ./templates/default/entity/Checkin/edit.html.twig:77
@@ -80,7 +80,7 @@ msgstr "Description"
 #: ./templates/classic/entity/Checkin/edit.tpl.php:83
 #: ./templates/default/entity/Checkin/edit.html.twig:85
 msgid "Protect my location for 24 hours"
-msgstr "Protégez mon emplacement pendant 24 heures"
+msgstr "Protéger ma position pendant 24 heures"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
