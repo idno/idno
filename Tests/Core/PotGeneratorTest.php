@@ -388,7 +388,7 @@ class PotGeneratorTest extends TestCase
     // Catches: a note written for one sentence showing on the next one (a plural's %d described as "the name of a member"), in a template and in PHP
     public function testATranslatorsNoteCoversOnlyTheCallItSitsAbove()
     {
-        $this->generator->extractFromTwigSource("{# translators: %s is a name #}\n{{ t('%s joined') }}\n{{ t_plural('%d member', '%d members', 3) }} {{ t('Other') }}", 'c.twig');
+        $this->generator->extractFromTwigSource("{# translators: %s is a name #}\n{{ t('%s joined') }} {{ t('Other') }}\n{{ t_plural('%d member', '%d members', 3) }}", 'c.twig');
         $this->generator->extractFromSource("<?php\n// translators: %s is a name\n\$a = \$language->_('%s left'); \$b = \$language->_('Gone');", 'c.php');
 
         $entries = [];
