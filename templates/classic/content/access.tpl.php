@@ -34,7 +34,7 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                         <li><a href="#" data-acl="PUBLIC" class="acl-ctrl-option"><i class="fa fa-globe"> </i> <?php echo \Idno\Core\Idno::site()->language()->_('Public')?></a>
                         </li>
                         <li><a href="#" data-acl="SITE" class="acl-ctrl-option"><i class="fa fa-group"> </i> <?php echo \Idno\Core\Idno::site()->language()->_('Members only')?></a></li>
-                        <li><a href="#" data-acl="<?php $me = \Idno\Core\Idno::site()->session()->currentUser(); echo $me ? $me->getUUID() : '' ?>"
+                        <li><a href="#" data-acl="<?php $me = \Idno\Core\Idno::site()->session()->currentUser(); echo $me ? $me->getID() : '' ?>"
                                class="acl-ctrl-option"><i class="fa fa-lock"></i> <?php echo \Idno\Core\Idno::site()->language()->_('Private')?></a></li>
                     <?php
                         // Accepts the record's public id until stored references are ids.
@@ -47,7 +47,7 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                                 $icon = 'fa fa-users';
                             }
                             ?>
-                                    <li><a href="#" data-acl="<?php echo $acl->getUUID(); ?>" class="acl-ctrl-option"><i
+                                    <li><a href="#" data-acl="<?php echo $acl->getID(); ?>" class="acl-ctrl-option"><i
                                                 class="<?php echo $icon; ?>"> </i> <?php echo $acl->access_group_type == 'FOLLOWING' && $acl->title == 'People I follow...' ? \Idno\Core\Idno::site()->language()->esc_('People I follow...') : htmlspecialchars((string) $acl->title); ?></a></li>
                                 <?php
                         }

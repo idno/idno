@@ -110,7 +110,7 @@ namespace IdnoPlugins\Event {
             $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
             // The address of the event is printed as a link: only an http or https one is kept
             $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto'));
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
             if (!empty($rsvp)) {
                 $rsvp = strtolower($rsvp);
                 if ($rsvp != 'yes' && $rsvp != 'maybe') {

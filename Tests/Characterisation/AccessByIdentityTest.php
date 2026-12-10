@@ -259,4 +259,64 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         PHP, true);
         $this->assertSame([true, 0], $left, 'the account is gone and so is the post it owned by record id');
     }
+
+    /** @return string the record id of a group the owner made, with the member in it */
+    private function groupOf(string $owner, string $member, string $title): string
+    {
+        return (string) $this->runInSite(<<<PHP
+        \$owner = \Idno\Entities\User::getByHandle({$this->literal($owner)});
+        \Idno\Core\Idno::site()->session()->logUserOn(\$owner);
+        \$group = new \Idno\Entities\AccessGroup();
+        \$group->title = {$this->literal($title)};
+        \$group->setOwner(\$owner);
+        \$group->save(true);
+        \$group->addMember(\Idno\Entities\User::getByHandle({$this->literal($member)})->getUUID());
+        \$group->save(true);
+        return \$group->getID();
+        PHP);
+    }
+
+    /** @return string what is stored as the access of the post with the words */
+    private function storedAccessOf(string $words): string
+    {
+        return (string) $this->runInSite(<<<PHP
+        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
+        \$post = \IdnoPlugins\Status\Status::getOne(['body' => {$this->literal($words)}]);
+        return \$post ? \$post->access : null;
+        PHP);
+    }
+
+    /** Catches: a member offered, or able to post into, a group they cannot publish to: what the form sends is one of their own choices, and anything else is private to them. */
+    public function testAccessFormOffersTheMembersOwnGroupsById(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $this->addUser('cal');
+        $adas = $this->groupOf('ada', 'cal', 'Adas friends');
+        $beas = $this->groupOf('bea', 'cal', 'Beas friends');
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $c = $this->loginCookie('cal', self::PASSWORD);
+        $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $b])->body;
+        $this->assertStringContainsString($beas, $form, 'the form offers the member\'s own group by its id');
+        $this->assertStringNotContainsString($adas, $form, 'and not another member\'s');
+
+        $beaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'bea\')->getID();');
+        $adaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'ada\')->getID();');
+        $adasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($adas) . ')->getUUID();');
+        $beasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($beas) . ')->getUUID();');
+
+        $this->publishStatus($b, 'sharedwithbeasgroup', [], $beas);
+        $this->assertSame($beas, $this->storedAccessOf('sharedwithbeasgroup'), 'a group the member owns is kept');
+        $this->assertStringContainsString('sharedwithbeasgroup', $this->site()->request('GET', 'content/all', ['Cookie' => $c])->body, 'its members see the post');
+
+        $this->publishStatus($b, 'privatebyownid', [], $beaId);
+        $this->assertSame($beaId, $this->storedAccessOf('privatebyownid'), 'the member\'s own id is private to them');
+
+        foreach (['another member\'s group' => $adas, 'another member\'s group by its address' => $adasPublic, 'the member\'s own group by its address' => $beasPublic, 'another member' => $adaId, 'something made up' => 'nobody-knows'] as $what => $value) {
+            $words = 'outsidemarker' . md5($what);
+            $this->publishStatus($b, $words, [], $value);
+            $this->assertSame($beaId, $this->storedAccessOf($words), $what . ' is stored as private to the member');
+            $this->assertStringNotContainsString($words, $this->site()->request('GET', 'content/all', ['Cookie' => $c])->body, $what . ': the group\'s members do not see it');
+        }
+    }
 }

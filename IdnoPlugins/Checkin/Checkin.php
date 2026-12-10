@@ -271,7 +271,7 @@ namespace IdnoPlugins\Checkin {
             $this->placename = $placename;
             $this->body      = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
             $this->address   = $user_address;
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
             $this->tags = $tags;
             $this->anonymity = ($anonymity == 'Yes' ? 'Yes' : false);
 

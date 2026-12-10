@@ -129,7 +129,7 @@ namespace IdnoPlugins\StaticPages {
             $this->category    = $category;
             $this->forward_url = $forward_url;
             $this->hide_title  = $hide_title;
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
 
             if ($staticpages = \Idno\Core\Idno::site()->plugins()->get('StaticPages')) {
                 /* @var IdnoPlugins\StaticPages\Main $staticpages */

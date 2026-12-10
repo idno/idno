@@ -128,7 +128,7 @@ namespace IdnoPlugins\Like {
             // What the member typed is in the post even when it cannot be saved (not an address), so the form drawn again shows it
             $this->description = $description;
             $this->tags = $tags;
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
             if (!empty($title)) {
                 $this->pageTitle = $title;
             }
@@ -179,7 +179,7 @@ namespace IdnoPlugins\Like {
                         \Idno\Core\Idno::site()->logging()->debug("Object context for {$this->body} found as {$this->object_context_uuid}");
                     }
 
-                    $this->setAccess($access);
+                    $this->setAccessFromRequest($access);
 
                     $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 

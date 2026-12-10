@@ -1535,6 +1535,75 @@ namespace Idno\Common {
         }
 
         /**
+         * Sets the access of this object from what a request sent, which is one of the signed-in member's own choices: `PUBLIC`, `SITE`, the member's own
+         * record id (private to them), the record id of an access group the member may publish to (its owner, or a member of its `write` or `admin` list), or
+         * the access this object already has (an edit sends it back; the editor may be someone allowed to edit another member's post). Nothing sent is
+         * public, as it always was. Anything else (another member's group, an address, any other record's id, a list, a made-up value) is private to the
+         * member. A value is never turned into a record from an address.
+         *
+         * Code that is not answering a request (a plugin, an import, the upgrade) calls setAccess().
+         *
+         * @param mixed $requested
+         * @return true
+         */
+        function setAccessFromRequest($requested)
+        {
+            return $this->setAccess($this->accessFromRequest($requested));
+        }
+
+        /**
+         * The access value setAccessFromRequest() stores for what a request sent.
+         *
+         * @param mixed $requested
+         * @return string
+         */
+        protected function accessFromRequest($requested)
+        {
+            if ($requested === null || $requested === '') {
+                return 'PUBLIC';
+            }
+            $current = $this->attributes['access'] ?? null;
+            if (!is_string($requested) || $requested === '' || strlen($requested) > 255) {
+                return $this->onlyMe();
+            }
+            if ($requested === 'PUBLIC' || $requested === 'SITE') {
+                return $requested;
+            }
+            if (!empty($this->_id) && is_string($current) && $current !== '' && $requested === $current) {
+                return $requested;
+            }
+            $me = \Idno\Core\Idno::site()->session()->currentUser();
+            if (!($me instanceof \Idno\Entities\User) || !is_string($me->getID()) || $me->getID() === '') {
+                return $this->onlyMe();
+            }
+            if ($requested === $me->getID()) {
+                return $requested;
+            }
+            $group = \Idno\Entities\AccessGroup::getByID($requested);
+            if ($group instanceof \Idno\Entities\AccessGroup && is_string($group->getID()) && $group->getID() !== '' && ($group->canPublish($me->getID()) || $group->isMember($me->getID(), 'admin'))) {
+                return $group->getID();
+            }
+
+            return $this->onlyMe();
+        }
+
+        /**
+         * The access that shows this object to its owner alone: the signed-in member's record id, else the owner's it already has.
+         *
+         * @return string
+         */
+        private function onlyMe()
+        {
+            $me = \Idno\Core\Idno::site()->session()->currentUser();
+            if ($me instanceof \Idno\Entities\User && is_string($me->getID()) && $me->getID() !== '') {
+                return $me->getID();
+            }
+            $owner = $this->getOwnerID();
+
+            return is_string($owner) && $owner !== '' ? $owner : 'PUBLIC';
+        }
+
+        /**
          * Retrieves a version of this entity's title suitable for using in URLs
          * @return string
          */

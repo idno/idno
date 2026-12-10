@@ -90,7 +90,7 @@ namespace IdnoPlugins\Status {
 
             // What the member chose and typed is in the post even when it cannot be saved (no words), so the form drawn again shows it
             $this->tags = $tags;
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
             if (!empty($inreplyto)) {
                 $this->inreplyto = $inreplyto;
             }

@@ -71,7 +71,7 @@ namespace IdnoPlugins\Event {
             $this->endtime = \Idno\Core\Idno::site()->currentPage()->getTextInput('endtime');
             $this->timezone = \Idno\Core\Idno::site()->currentPage()->getTextInput('timezone');
             $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
-            $this->setAccess($access);
+            $this->setAccessFromRequest($access);
 
             if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
