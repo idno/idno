@@ -77,9 +77,9 @@ final class SitePageFixtureController
             // what the webmention endpoint does for a target: the legacy router builds the page registered for an address (here the shell of a page that takes
             // no form token) without serving it; who the request is must not change
             Idno::site()->routes()->getRoute('/_test/fixture-shell-tokenless/');
-            $uuid = Idno::site()->session()->currentUserUUID();
+            $uuid = Idno::site()->session()->currentUserId();
 
-            return new JsonResponse(['user' => $uuid === false ? null : $uuid, 'api' => Idno::site()->session()->isAPIRequest()]);
+            return new JsonResponse(['user' => $uuid, 'api' => Idno::site()->session()->isAPIRequest()]);
         }
 
         return $this->describe($request);

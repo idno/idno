@@ -70,7 +70,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
 
         $this->assertSame(['ROLE_USER', 'ROLE_ADMIN'], $me['roles']);
         $this->assertFalse($me['stateless']);
-        $this->assertSame(['uuid' => null, 'roles' => [], 'handle' => null, 'stateless' => false], $this->whoAmI());
+        $this->assertSame(['id' => null, 'roles' => [], 'handle' => null, 'stateless' => false], $this->whoAmI());
     }
 
     public function testASignedRequestThatCarriesABrowsersSessionActsAsTheSignedUserAndLeavesThatSessionIntact(): void
@@ -97,7 +97,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         $name = (string) \Idno\Core\Idno::site()->config()->sessionname;
         preg_match_all('/' . preg_quote($name, '/') . '=([^;,\s]+)/', (string) $response->header('Set-Cookie'), $m);
         foreach ($m[1] as $value) {
-            $this->assertNull($this->whoAmI(['Cookie' => $name . '=' . $value])['uuid'], 'a session cookie the request set is nobody');
+            $this->assertNull($this->whoAmI(['Cookie' => $name . '=' . $value])['id'], 'a session cookie the request set is nobody');
         }
     }
 
@@ -118,7 +118,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         $headers = self::signedHeadersFor('ada', $key, '/_test/whoami');
         $headers['X-IDNO-SIGNATURE'] = base64_encode('wrong');
 
-        $this->assertNull($this->whoAmI($headers)['uuid']);
+        $this->assertNull($this->whoAmI($headers)['id']);
         $this->assertFalse($this->whoAmI($headers)['stateless']);
     }
 
@@ -126,7 +126,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
     {
         $this->registerUser('root');
 
-        $this->assertNull($this->whoAmI(['Authorization' => 'Bearer not-a-token'])['uuid']);
+        $this->assertNull($this->whoAmI(['Authorization' => 'Bearer not-a-token'])['id']);
         $this->assertSame(401, $this->site()->request('POST', 'micropub/endpoint', ['Authorization' => 'Bearer not-a-token'], ['h' => 'entry', 'content' => 'x'])->status);
     }
 
@@ -142,7 +142,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         $this->assertNotNull($this->runInSite('$s = \IdnoPlugins\Status\Status::getOne([\'body\' => ' . $this->literal($marker) . ']); return $s ? $s->getUUID() : null;'));
 
         // Nowhere else does the header mean anything to Symfony Security or to the legacy session.
-        $this->assertNull($this->whoAmI(['Authorization' => 'Bearer ' . $key])['uuid']);
+        $this->assertNull($this->whoAmI(['Authorization' => 'Bearer ' . $key])['id']);
         $this->assertSame(403, $this->site()->request('GET', 'admin/', ['Authorization' => 'Bearer ' . $key])->status);
         $this->assertSame('root', $this->whoAmI(['Cookie' => $cookie, 'Authorization' => 'Bearer ' . $key])['handle'], 'a header on a page that does not take it changes nobody');
     }
@@ -167,7 +167,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         $basic = 'Basic ' . base64_encode('ada:correct-horse-battery-9');
 
         $this->assertSame('root', $this->whoAmI(['Cookie' => $cookie, 'Authorization' => $basic])['handle']);
-        $this->assertNull($this->whoAmI(['Authorization' => $basic])['uuid'], 'and authenticates nobody');
+        $this->assertNull($this->whoAmI(['Authorization' => $basic])['id'], 'and authenticates nobody');
     }
 
     /**
@@ -193,7 +193,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         $withSession = $this->whoAmI(['X-Test-Plugin-Auth' => $mode . ':ada', 'Cookie' => $adminCookie]);
         $this->assertSame('ada', $withSession['handle'], 'the hook\'s user wins over the carried session');
         $this->assertSame('root', $this->whoAmI(['Cookie' => $adminCookie])['handle'], 'and the carried session is intact');
-        $this->assertNull($this->whoAmI()['uuid'], 'nobody else is ada');
+        $this->assertNull($this->whoAmI()['id'], 'nobody else is ada');
     }
 
     public function testARequestFlaggedAsApiActsAsNobodyWhateverCookieItCarries(): void
@@ -202,7 +202,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
 
         $flagged = $this->whoAmI(['X-Test-Plugin-Auth' => 'flag:', 'Cookie' => $adminCookie]);
 
-        $this->assertNull($flagged['uuid'], 'a request that skips the form token is never the cookie\'s user');
+        $this->assertNull($flagged['id'], 'a request that skips the form token is never the cookie\'s user');
         $this->assertSame([], $flagged['roles']);
         $this->assertSame('root', $this->whoAmI(['Cookie' => $adminCookie])['handle'], 'the cookie\'s session is intact');
     }
@@ -223,7 +223,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         // Logging a user on regenerates the session's id before the plugin flags the request, so the carried session
         // goes on under the id the response sets: it holds its own user, not ada.
         $this->assertSame('root', $this->whoAmI(['Cookie' => self::sessionCookieOrNull($response) ?? $adminCookie])['handle'], 'the session still holds its own user, not ada');
-        $this->assertNull($this->whoAmI()['uuid'], 'and nobody is ada');
+        $this->assertNull($this->whoAmI()['id'], 'and nobody is ada');
     }
 
     public function testAHookAnswerThatIsNoUserLeavesTheSessionsUserAndTheRequestNotStateless(): void

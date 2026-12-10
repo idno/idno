@@ -52,11 +52,11 @@ final class TokenAgreementTest extends PrivateSiteTestCase
         $adminPage = $this->site()->request('GET', 'admin/', $headers('/admin/'));
 
         if ($caller === 'anonymous') {
-            $this->assertNull($whoami['uuid']);
+            $this->assertNull($whoami['id']);
             $this->assertSame(404, $current->status);
         } else {
             $legacy = $current->json()['user']['id'] ?? null;
-            $this->assertSame($legacy, $whoami['uuid'], $caller . ': Symfony Security names the user /currentUser does');
+            $this->assertSame($legacy, $whoami['id'], $caller . ': Symfony Security names the user /currentUser does');
         }
         $this->assertSame(in_array('ROLE_ADMIN', $whoami['roles'], true), $adminPage->status === 200, $caller . ': the administrator role is what opens the administration');
         $this->assertSame(str_contains($caller, 'signed'), $whoami['stateless'], $caller);
@@ -69,7 +69,7 @@ final class TokenAgreementTest extends PrivateSiteTestCase
 
         $form = $this->site()->request('GET', 'session/login');
         $cookie = self::sessionCookie($form);
-        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['uuid'], 'before the login');
+        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['id'], 'before the login');
 
         $login = $this->site()->request('POST', 'session/login', ['Cookie' => $cookie], self::formToken($form->body, 'session/login') + ['email' => 'ada', 'password' => 'correct-horse-battery-9']);
         $cookie = self::sessionCookieOrNull($login) ?? $cookie;
@@ -77,7 +77,7 @@ final class TokenAgreementTest extends PrivateSiteTestCase
 
         $page = $this->site()->request('GET', '', ['Cookie' => $cookie]);
         $this->site()->request('POST', 'session/logout', ['Cookie' => $cookie, 'Referer' => $this->baseUrl()], self::formToken($page->body, 'session/logout'));
-        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['uuid'], 'after the logout');
+        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['id'], 'after the logout');
     }
 
     public function testTheQueueWorkersRunAsAndInProcessLogUserOnAgreeAndLeaveNobodyBehind(): void

@@ -33,7 +33,7 @@ final class WebSubRecorder
                     'subscriber' => is_array($data) ? $handle($data['subscriber'] ?? null) : null,
                     'subscription' => is_array($data) ? $handle($data['subscription'] ?? null) : null,
                     'data' => is_array($data) ? ($data['data'] ?? null) : null,
-                    'user' => Idno::site()->session()->currentUserUUID() ?: null,
+                    'user' => Idno::site()->session()->currentUserId(),
                 ]);
                 file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX);
             }, 1000);

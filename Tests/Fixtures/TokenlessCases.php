@@ -49,8 +49,8 @@ final class TokenlessCases
             case 'redirect':
                 return $renderer->redirect($page, 'https://example.invalid/after');
         }
-        $uuid = $session->currentUserUUID();
-        $answer = ['user' => $uuid === false ? null : $uuid, 'api' => $session->isAPIRequest(), 'method' => $page->request()->getMethod(), 'form_token' => $token];
+        $uuid = $session->currentUserId();
+        $answer = ['user' => $uuid, 'api' => $session->isAPIRequest(), 'method' => $page->request()->getMethod(), 'form_token' => $token];
         if ($granted !== null) {
             $answer['granted'] = $granted;
         }

@@ -180,7 +180,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
 
         $this->swapUser($this->admin());
         $this->assertTrue(Idno::site()->session()->isAdmin());
-        $this->assertNotEquals($draft->getOwnerID(), Idno::site()->session()->currentUserId());
+        $this->assertFalse($this->admin()->refersTo($draft->getOwnerID()), 'The admin is not the draft\'s owner.');
 
         $this->assertTrue($draft->canRead(), 'A draft should be readable by an admin.');
         $this->assertFindable($draft, 'an admin');

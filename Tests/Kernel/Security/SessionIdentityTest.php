@@ -33,7 +33,7 @@ final class SessionIdentityTest extends PrivateSiteTestCase
         ];
         foreach ($visitors as $case => $cookie) {
             $this->assertSame(403, $this->settingsAs($cookie)->status, $case . ': a visitor');
-            $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['uuid'], $case . ': Security names nobody');
+            $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['id'], $case . ': Security names nobody');
         }
     }
 
@@ -66,7 +66,7 @@ final class SessionIdentityTest extends PrivateSiteTestCase
         $cookie = $this->sessionHolding('user_id', $postId, 'root');
 
         $this->assertSame(403, $this->settingsAs($cookie)->status);
-        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['uuid']);
+        $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['id']);
     }
 
     private function settingsAs(string $cookie): \Tests\Characterisation\SiteResponse

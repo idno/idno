@@ -1158,8 +1158,8 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * A session row in `idno_sessions`, in the format the old backend's handler wrote to its
-     * `session` table (Idno\Data\MySQL::handleSession(), since removed: the same handler and options),
+     * A session row in `idno_sessions`, in the serialisation the old backend's handler used for its
+     * `session` table (Idno\Data\MySQL::handleSession(), since removed: the same handler and options; the key it held is `user_id` now),
      * is read by the adapter's handler when the site serves the next request with that cookie, and
      * written back in the same format. (Rows of the old `session` table are not read: users log in
      * again after the upgrade.)
@@ -1298,7 +1298,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
             if (ConnectionParameters::driverFamily(Idno::container()->get(\Idno\Config\BootConfig::class)->all()) === 'mysql') {
                 $statement = Idno::site()->db()->getClient()->prepare('select session_value from idno_sessions where session_id = ?');
                 $statement->execute([$cookies[$name]]);
-                $this->assertStringContainsString('user_uuid|s:' . strlen($user->getUUID()) . ':"' . $user->getUUID() . '"', (string) $statement->fetchColumn());
+                $row = (string) $statement->fetchColumn();
+                $this->assertStringContainsString('user_id|s:' . strlen((string) $user->getID()) . ':"' . $user->getID() . '"', $row);
+                $this->assertStringNotContainsString('user_uuid', $row, 'the old key is not written');
             }
         } finally {
             foreach (array_filter($sessions) as $sessionId) {

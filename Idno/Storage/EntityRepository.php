@@ -291,6 +291,9 @@ final class EntityRepository
         return !$this->ownerIs($entity, $user);
     }
 
+    /** @var array<string, array{0: mixed, 1: mixed}|null> the record id and public id of each viewer asked about */
+    private array $viewerIds = [];
+
     /**
      * Whether the owner an entity stores names the user the access context says is asking, in the other shape (the user's record id where the owner is
      * its public id, or the reverse): found through the record of the user, and asked only for an entity that is not published.
@@ -302,12 +305,15 @@ final class EntityRepository
         if (!is_string($owner) || $owner === '') {
             return false;
         }
-        $record = str_contains($user, '/') ? $this->store->findByUuid('entities', $user) : ($this->store->findById('entities', $user) ?? $this->store->findByUuid('entities', $user));
-        if ($record === null) {
+        // (once for each viewer: a list of drafts asks this for every one of them)
+        if (!array_key_exists($user, $this->viewerIds)) {
+            $record = str_contains($user, '/') ? $this->store->findByUuid('entities', $user) : ($this->store->findById('entities', $user) ?? $this->store->findByUuid('entities', $user));
+            $this->viewerIds[$user] = $record === null ? null : [$record['_id'] ?? null, $record['uuid'] ?? null];
+        }
+        if ($this->viewerIds[$user] === null) {
             return false;
         }
-        $id = $record['_id'] ?? null;
-        $public = $record['uuid'] ?? null;
+        [$id, $public] = $this->viewerIds[$user];
 
         return (is_string($id) && $id !== '' && $owner === $id) || (is_string($public) && $public !== '' && strcasecmp($owner, $public) === 0);
     }

@@ -62,7 +62,7 @@ if ($user instanceof \Idno\Entities\User) {
                     ?>
                 <strong><?php echo \Idno\Core\Idno::site()->language()->_('Administrator'); ?></strong><br>
                     <?php
-                    if ($user->getID() != \Idno\Core\Idno::site()->session()->currentUserId()) {
+                    if ((string) $user->getID() !== (string) \Idno\Core\Idno::site()->session()->currentUserId()) {
                         echo \Idno\Core\Idno::site()->actions()->createLink(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/users', \Idno\Core\Idno::site()->language()->_('Remove rights'), array('user' => $user->getID(), 'action' => 'remove_rights'), array('class' => ''));
                     } else {
                         echo \Idno\Core\Idno::site()->language()->_('Yes');
@@ -82,7 +82,7 @@ if ($user instanceof \Idno\Entities\User) {
         <p class="user-tbl">
             <small>
             <?php
-            if ($user->getID() != \Idno\Core\Idno::site()->session()->currentUserId()) {
+            if ((string) $user->getID() !== (string) \Idno\Core\Idno::site()->session()->currentUserId()) {
                 if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email)) {
                     echo \Idno\Core\Idno::site()->actions()->createLink(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/users', '<i class="fa fa-check-circle-o"></i> ' . \Idno\Core\Idno::site()->language()->_('Clear'), array('blocked_emails' => $user->email, 'action' => 'unblock_emails'), array('class' => '', 'confirm' => true, 'confirm-text' => \Idno\Core\Idno::site()->language()->_('Are you sure? The user will be able to log in and post again.'))) . '<br>';
                 } else {

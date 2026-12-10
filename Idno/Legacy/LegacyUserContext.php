@@ -39,7 +39,7 @@ final class LegacyUserContext implements UserContext
                     return null;
                 }
                 if (!$user instanceof User || !$this->session->logUserOn($user)) {
-                    throw new \RuntimeException('Invalid user (' . $id . ') given for runAsContext, aborting');
+                    throw new \RuntimeException('Invalid user (' . substr((string) preg_replace('/[\x00-\x1f\x7f]/', '?', $id), 0, 100) . ') given for runAsContext, aborting');
                 }
             } else {
                 $this->ensureNobodyLoggedOn();

@@ -48,7 +48,7 @@ final class PageEventRecorder
                     'xhr' => is_object($page) ? ($page->xhr ?? null) : null,
                     'permalink' => is_object($page) && method_exists($page, 'isPermalink') ? $page->isPermalink() : null,
                     'owner' => is_object($owner) && method_exists($owner, 'getHandle') ? $owner->getHandle() : null,
-                    'user' => Idno::site()->session()->currentUserUUID() ?: null,
+                    'user' => Idno::site()->session()->currentUserId(),
                 ]);
                 file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX);
                 if ($name === 'page/head') {

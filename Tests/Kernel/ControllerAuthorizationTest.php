@@ -124,6 +124,6 @@ final class ControllerAuthorizationTest extends CharacterisationTestCase
         $this->assertSame("Forbidden\n", $denied->getContent());
         $this->assertSame(200, $public->getStatusCode(), 'a public controller answers with the firewall in place and no legacy application');
         $this->assertSame('pong', $public->getContent());
-        $this->assertNull(json_decode((string) $whoami->getContent(), true)['uuid'], 'nobody is making a request the legacy application never authenticated');
+        $this->assertNull(json_decode((string) $whoami->getContent(), true)['id'], 'nobody is making a request the legacy application never authenticated');
     }
 }

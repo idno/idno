@@ -892,6 +892,9 @@ namespace Idno\Core {
                 // nobody in, and neither does an id that names no record, or a record that is not a member.
                 $held = is_string($_SESSION['user_id']) ? User::getByID($_SESSION['user_id']) : false;
                 $this->user = $held instanceof User ? $held : false;
+                if (!$this->user) {
+                    unset($_SESSION['user_id']); // (so that later requests do not look it up again)
+                }
                 if ($this->user) {
                     User::rememberById($this->user);
                     if (\Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email) || $this->user->isClosed()) {

@@ -1577,8 +1577,7 @@ namespace Idno\Entities {
                     // dropped by the next write of the set)
                     if ($handle !== '') {
                         try {
-                            \Idno\Core\AccountRegistry::reserveHandle($handle, $uuid); // (first: a process that stops between the two leaves the handle kept back)
-                            \Idno\Entities\ReservedHandle::rememberAccountId($handle, $uuid, $id);
+                            \Idno\Core\AccountRegistry::reserveHandle($handle, $uuid, $id); // (first: a process that stops before this leaves the handle kept back)
                         } catch (\Throwable $e) {
                             \Idno\Core\Idno::site()->logging()->warning('The handle of a deleted account could not be reserved: ' . get_class($e));
                         }

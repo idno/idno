@@ -38,7 +38,12 @@ final class UserAdminByIdTest extends PrivateSiteTestCase
         $cookie = $this->registerUser('root');
         $this->addUser('bea', 'correct-horse-battery-9', null, true);
         $rootId = $this->runInSite('return \Idno\Entities\User::getByHandle("root")->getID();');
+        $beaId = $this->runInSite('return \Idno\Entities\User::getByHandle("bea")->getID();');
         $this->assertIsString($rootId);
+
+        // the control: the same form, naming another member, does take that member's rights away, so a refusal below is the site's and not a form that failed
+        $this->post($cookie, ['user' => $beaId, 'action' => 'remove_rights']);
+        $this->assertFalse($this->isAdministrator('bea'), 'the form works');
 
         $this->post($cookie, ['user' => $rootId, 'action' => 'remove_rights']);
         $this->post($cookie, ['user' => $rootId, 'action' => 'delete']);

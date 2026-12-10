@@ -33,7 +33,7 @@ final class WhoAmIController
         $user = $this->security->getUser();
 
         return $this->json([
-            'uuid' => $user?->getUserIdentifier(),
+            'id' => $user?->getUserIdentifier(),
             'roles' => $user?->getRoles() ?? [],
             'handle' => $user instanceof SessionUser ? $user->getHandle() : null,
             'stateless' => StatelessAuthentication::isStateless($request),

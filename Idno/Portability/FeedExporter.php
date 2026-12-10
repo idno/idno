@@ -54,6 +54,9 @@ final class FeedExporter
         if ($userId !== null && $userId !== '') {
             // Accepts the record's public id until stored references are ids (the member is named by record id; the feed is addressed from their public id).
             $user = $this->entities->findOneByUuid($userId, true);
+            if (!$user instanceof \Idno\Entities\User) {
+                $user = null;
+            }
             if ($user !== null) {
                 $title = (string) $user->getTitle();
                 $description = (string) $user->getDescription();

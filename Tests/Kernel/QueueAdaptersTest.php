@@ -130,6 +130,7 @@ final class QueueAdaptersTest extends TestCase
         $user->setPassword('a-password-of-sufficient-length');
         $user->save(true);
         $uuid = $user->getUUID();
+        $id = (string) $user->getID();
         $ran = [];
         try {
             $user->close();
@@ -138,9 +139,20 @@ final class QueueAdaptersTest extends TestCase
 
                 return 'ran';
             }));
+            $this->assertNull($this->context()->runAs($id, static function () use (&$ran): string {
+                $ran[] = 'closed by id';
+
+                return 'ran';
+            }));
             $user->delete();
             $this->assertNull($this->context()->runAs($uuid, static function () use (&$ran): string {
                 $ran[] = 'deleted';
+
+                return 'ran';
+            }));
+            // an event queued by record id for an account deleted since: the id is kept with the reserved handle
+            $this->assertNull($this->context()->runAs($id, static function () use (&$ran): string {
+                $ran[] = 'deleted by id';
 
                 return 'ran';
             }));
