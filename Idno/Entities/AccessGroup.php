@@ -43,9 +43,12 @@ namespace Idno\Entities {
         function canRead($user_id = '')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+                if (!($current = \Idno\Core\Idno::site()->session()->currentUser())) {
+                    return $this->access == 'PUBLIC';
+                }
+                $user_id = $current->uuid;
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
                 return true;
             }
             if ($this->isMember($user_id)) {
@@ -68,13 +71,78 @@ namespace Idno\Entities {
         function isMember($user_id = '', $access = 'read')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+                if (!($current = \Idno\Core\Idno::site()->session()->currentUser())) {
+                    return false;
+                }
+                $user_id = $current->uuid;
             }
-            if (!empty($this->$access) && is_array($this->$access) && (array_search($user_id, $this->$access) !== false)) {
-                return true;
+            if (!empty($this->$access) && is_array($this->$access)) {
+                if (array_search($user_id, $this->$access) !== false) {
+                    return true;
+                }
+                // Accepts the record's public id until stored references are ids.
+                if ($member = $this->recordOf($user_id)) {
+                    foreach ($this->$access as $entry) {
+                        if ($member->refersTo($entry)) {
+                            return true;
+                        }
+                    }
+                }
             }
 
             return false;
+        }
+
+        /**
+         * The user a value names (the one logged on, or the record the value is the id or public id of), or false.
+         *
+         * @param  mixed $value
+         * @return User|false
+         */
+        private function recordOf($value)
+        {
+            // Accepts the record's public id until stored references are ids.
+            if (!is_string($value) || $value === '') {
+                return false;
+            }
+            $current = \Idno\Core\Idno::site()->session()->currentUser();
+            if ($current && $current->refersTo($value)) {
+                return $current;
+            }
+
+            $found = User::getByUUID($value);
+
+            return $found instanceof User ? $found : false;
+        }
+
+        /**
+         * The stored record of the user a value names, whoever may read it; null when it names none.
+         *
+         * @param  string $value
+         * @return array<string, mixed>|null
+         */
+        private function memberRecord($value)
+        {
+            $records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+
+            return $records->findByUuid('entities', $value) ?? (strpos($value, '/') === false ? $records->findById('entities', $value) : null);
+        }
+
+        /**
+         * Whether the value names the owner of this group.
+         *
+         * @param  mixed $value
+         * @return bool
+         */
+        private function namesOwner($value): bool
+        {
+            // Accepts the record's public id until stored references are ids.
+            $owner = $this->getOwnerID();
+            if (!is_string($owner) || $owner === '' || ($member = $this->recordOf($value)) === false) {
+                return false;
+            }
+
+            return $member->refersTo($owner);
         }
 
         /**
@@ -87,9 +155,12 @@ namespace Idno\Entities {
         function canPublish($user_id = '')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+                if (!($current = \Idno\Core\Idno::site()->session()->currentUser())) {
+                    return false;
+                }
+                $user_id = $current->uuid;
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
                 return true;
             }
             if ($this->isMember($user_id, 'write')) {
@@ -128,9 +199,12 @@ namespace Idno\Entities {
         function canEdit($user_id = '')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUser()->uuid;
+                if (!($current = \Idno\Core\Idno::site()->session()->currentUser())) {
+                    return false;
+                }
+                $user_id = $current->uuid;
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
                 return true;
             }
             if ($this->isMember($user_id, 'admin')) {
@@ -148,15 +222,28 @@ namespace Idno\Entities {
          */
         function removeMember($user_id, $access = 'read')
         {
-            $key = array_search($user_id, $this->$access);
-
-            if (!empty($this->$access) && is_array($this->$access) && $key !== false) {
-                array_splice($this->$access, $key, 1);
-
-                return true;
+            if (empty($this->$access) || !is_array($this->$access)) {
+                return false;
             }
+            $key = array_search($user_id, $this->$access);
+            // Accepts the record's public id until stored references are ids.
+            // (the member's record is read from the store, not loaded as the caller: one the caller may not read, a closed account, still has both its values removed)
+            $record = is_string($user_id) && $user_id !== '' ? $this->memberRecord($user_id) : null;
+            $id = is_array($record) && is_string($record['_id'] ?? null) ? $record['_id'] : '';
+            $public = is_array($record) && is_string($record['uuid'] ?? null) ? $record['uuid'] : '';
+            $kept = [];
+            foreach ($this->$access as $position => $entry) {
+                if ($position === $key || (is_string($entry) && $entry !== '' && (($id !== '' && $entry === $id) || ($public !== '' && strcasecmp($entry, $public) === 0)))) {
+                    continue;
+                }
+                $kept[] = $entry;
+            }
+            if (count($kept) === count($this->$access)) {
+                return false;
+            }
+            $this->$access = $kept;
 
-            return false;
+            return true;
         }
 
         /**

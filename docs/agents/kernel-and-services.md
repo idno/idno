@@ -443,7 +443,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   - `count()` applies the access condition but NOT the publish-status rule (drafts are counted), does
     NOT honour ignore-access, and counts records whose class does not exist (as `countObjects()`); it
     does honour `readGroups`;
-  - `findOneByUuid()` is `getObject()`: the entity's own `canRead()` decides (it reads the legacy
+  - `findOneByUuid($uuid, $orId = false)` is `getObject()` (which asks it to take a record id too, for a value with no slash that names no uuid): the entity's own `canRead()` decides (it reads the legacy
     session, not the AccessContext, and ignores ignore-access); null where `getObject()` gives false;
   - `save()` / `delete()` only write to the store (`saveObject()` / `deleteRecord()`): events,
     permission checks and side effects stay in `Entity::save()` / `Entity::delete()`.

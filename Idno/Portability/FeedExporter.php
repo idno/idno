@@ -50,6 +50,7 @@ final class FeedExporter
         $title = $this->site->title();
         $description = $this->site->description();
         $baseUrl = $this->site->displayUrl();
+        $user = null;
         if ($userUuid !== null && $userUuid !== '') {
             $user = $this->entities->findOneByUuid($userUuid);
             if ($user !== null) {
@@ -73,7 +74,8 @@ final class FeedExporter
         $this->site->prepareToDraw();
         $criteria = [];
         if ($userUuid !== null && $userUuid !== '') {
-            $criteria['owner'] = $userUuid;
+            // Accepts the record's public id until stored references are ids.
+            $criteria['owner'] = $user !== null ? ['$in' => $user->referenceValues() ?: [$userUuid]] : $userUuid;
         }
         if ($hidePrivate) {
             // Public and published; a post with no status counts as published.

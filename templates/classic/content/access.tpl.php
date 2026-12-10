@@ -37,7 +37,9 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                         <li><a href="#" data-acl="<?php echo \Idno\Core\Idno::site()->session()->currentUserUUID() ?>"
                                class="acl-ctrl-option"><i class="fa fa-lock"></i> <?php echo \Idno\Core\Idno::site()->language()->_('Private')?></a></li>
                     <?php
-                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => \Idno\Core\Idno::site()->session()->currentUserUUID()));
+                        // Accepts the record's public id until stored references are ids.
+                        $me = \Idno\Core\Idno::site()->session()->currentUser();
+                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => $me ? ['$in' => $me->referenceValues()] : \Idno\Core\Idno::site()->session()->currentUserUUID()));
                     if (!empty($acls)) {
                         foreach ($acls as $acl) {
 

@@ -504,14 +504,16 @@ final class LegacyTemplateHelpers implements TemplateHelpers
 
     public function accessGroupsOf(string $ownerUuid): array
     {
-        $groups = AccessGroup::get(['owner' => $ownerUuid]);
+        // Accepts the record's public id until stored references are ids.
+        $groups = AccessGroup::get(['owner' => ['$in' => Entity::referenceValuesOf($ownerUuid) ?: [$ownerUuid]]]);
 
         return is_array($groups) ? array_values($groups) : [];
     }
 
     public function latestPostOf(object $user): ?object
     {
-        $posts = Entity::getFromX(null, ['owner' => $user->getUUID()], [], 1, 0);
+        // Accepts the record's public id until stored references are ids.
+        $posts = Entity::getFromX(null, ['owner' => ['$in' => $user->referenceValues()]], [], 1, 0);
 
         return is_array($posts) && $posts !== [] ? reset($posts) : null;
     }

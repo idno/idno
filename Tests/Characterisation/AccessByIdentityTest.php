@@ -92,4 +92,171 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
             $this->assertSame($post['path'], parse_url((string) $refused->header('Location'), PHP_URL_PATH), $who . ' is sent to the post');
         }
     }
+
+    /**
+     * A post written the way the site will write one later: its owner and access held as record ids (written onto the entity directly: nothing
+     * writes them yet), in a group of the owner's with another member in it whose lists hold ids too. A file stored for it, and an optional state
+     * ('draft' or a closed owner).
+     *
+     * @return array{path: string, id: string, file: string, owner: string, access: string}
+     */
+    private function postByIds(string $owner, string $member, string $body, string $state = ''): array
+    {
+        return $this->runInSite(<<<PHP
+        \$owner = \Idno\Entities\User::getByHandle({$this->literal($owner)});
+        \$member = \Idno\Entities\User::getByHandle({$this->literal($member)});
+        \Idno\Core\Idno::site()->session()->logUserOn(\$owner);
+        \$group = new \Idno\Entities\AccessGroup();
+        \$group->title = 'Friends';
+        \$group->setOwner(\$owner);
+        \$group->save(true);
+        \$group->owner = \$owner->getID();
+        \$group->read = [\$owner->getID(), \$member->getID()];
+        \$group->write = [\$owner->getID(), \$member->getID()];
+        \$group->admin = [\$owner->getID()];
+        \$group->save(true);
+        \$post = new \IdnoPlugins\Status\Status();
+        \$post->body = {$this->literal($body)};
+        \$post->setOwner(\$owner);
+        \$post->setAccess(\$group->getUUID());
+        \$post->owner = \$owner->getID();
+        \$post->access = \$group->getID();
+        if ({$this->literal($state)} === 'draft') {
+            \$post->publish_status = 'draft';
+        }
+        \$post->save(true);
+        \$site = \Idno\Core\Idno::site();
+        \$site->config()->host = (string) parse_url(\$site->config()->getURL(), PHP_URL_HOST);
+        \$file = '00000000000040008000000000000f77';
+        \$stream = fopen('php://memory', 'w+');
+        fwrite(\$stream, 'attachedbytes');
+        rewind(\$stream);
+        \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FileStore::class)->storeAs(\$file, \$stream, ['filename' => 'a.txt', 'mime_type' => 'text/plain', 'attached_entity' => \$post->getID()]);
+        if ({$this->literal($state)} === 'closed') {
+            \$owner->close();
+        }
+        return ['path' => (string) parse_url(\$post->getURL(), PHP_URL_PATH), 'id' => \$post->getID(), 'file' => \$file, 'owner' => \$post->owner, 'access' => \$post->access];
+        PHP);
+    }
+
+    /** Catches: a reader that understands only one shape, so posts saved later lose their owner or readers. */
+    public function testAPostOwnedAndSharedByIdIsReadAndEditedAsOneOwnedByUuid(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $this->addUser('cal');
+        $a = $this->loginCookie('ada', self::PASSWORD);
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $c = $this->loginCookie('cal', self::PASSWORD);
+        $post = $this->postByIds('ada', 'bea', 'idmarkerwords for the friends');
+        $this->assertStringNotContainsString('/', $post['owner'] . $post['access'], 'the post holds record ids, not addresses');
+
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $a])->status, 'the owner reads it');
+        $this->assertSame(200, $this->site()->request('GET', 'edit/' . $post['id'], ['Cookie' => $a])->status, 'the owner opens the edit page');
+        $read = $this->site()->request('GET', $post['path'], ['Cookie' => $b]);
+        $this->assertSame(200, $read->status, 'a member of the group reads it');
+        $this->assertStringContainsString('idmarkerwords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body, 'and sees it in the stream');
+        $this->assertSame(200, $this->site()->request('GET', 'edit/' . $post['id'], ['Cookie' => $b])->status, 'a member of the group\'s write list opens the edit page');
+        $this->assertSame(302, $this->site()->request('GET', 'edit/' . $post['id'], ['Cookie' => $c])->status, 'another member is sent away from it');
+
+        $missing = $this->site()->request('GET', 'view/00000000-0000-4000-8000-000000000000')->status;
+        foreach (['another member' => ['Cookie' => $c], 'a visitor' => []] as $who => $headers) {
+            $this->assertSame($missing, $this->site()->request('GET', $post['path'], $headers)->status, $who . ' finds nothing at its address');
+            $this->assertStringNotContainsString('idmarkerwords', $this->site()->request('GET', 'content/all', $headers)->body, $who . ' does not see it in the stream');
+        }
+    }
+
+    /** Catches: a member's profile, and drafts page, losing the posts whose owner is held as a record id. */
+    public function testAMembersProfileAndDraftsListPostsOwnedByRecordId(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $a = $this->loginCookie('ada', self::PASSWORD);
+        $this->postByIds('ada', 'bea', 'draftmarkerwords', 'draft');
+        $drafts = $this->site()->request('GET', 'drafts/', ['Cookie' => $a]);
+        $this->assertStringContainsString('draftmarkerwords', $drafts->body, 'the owner finds their draft');
+        $this->assertStringNotContainsString('draftmarkerwords', $this->site()->request('GET', 'drafts/', ['Cookie' => $this->loginCookie('bea', self::PASSWORD)])->body, 'and another member does not');
+
+        $this->runInSite(<<<'PHP'
+        $post = new \IdnoPlugins\Status\Status();
+        $post->body = 'profilemarkerwords';
+        $post->setAccess('PUBLIC');
+        $post->owner = \Idno\Entities\User::getByHandle('ada')->getID();
+        $post->save(true);
+        PHP);
+        $this->assertStringContainsString('profilemarkerwords', $this->site()->request('GET', 'profile/ada')->body, 'a visitor finds the post on the member\'s profile');
+    }
+
+    /** Catches: the posts of an account being deleted, held by record id, staying readable and listed. */
+    public function testAClosedAccountsPostOwnedByRecordIdIsHiddenFromEveryoneButAnAdministrator(): void
+    {
+        $this->addUser('root', self::PASSWORD, null, true);
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $post = $this->postByIds('ada', 'bea', 'closedmarkerwords', 'closed');
+
+        $missing = $this->site()->request('GET', 'view/00000000-0000-4000-8000-000000000000')->status;
+        $this->assertSame($missing, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'a member of its group finds nothing at its address');
+        $this->assertStringNotContainsString('closedmarkerwords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body);
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('root', self::PASSWORD)])->status, 'an administrator still reads it');
+    }
+
+    /** Catches: the file of a group's post, whose parent is held by record id, served to everyone as if nothing were attached. */
+    public function testAFileOfAGroupPostHeldByRecordIdIsServedToTheGroupAndNotToOthers(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $this->addUser('cal');
+        $post = $this->postByIds('ada', 'bea', 'filemarkerwords');
+        $path = 'file/' . $post['file'] . '/a.txt';
+
+        $this->assertSame(200, $this->site()->request('GET', $path, ['Cookie' => $this->loginCookie('bea', self::PASSWORD)])->status, 'a member of the group is served it');
+        $missing = $this->site()->request('GET', 'file/' . str_repeat('0', 32) . '/a.txt')->status;
+        $this->assertSame($missing, $this->site()->request('GET', $path, ['Cookie' => $this->loginCookie('cal', self::PASSWORD)])->status, 'another member finds nothing');
+        $this->assertSame($missing, $this->site()->request('GET', $path)->status, 'and a visitor gets the same answer, not an error');
+    }
+
+    /** Catches: someone removed from a group (or unfollowed) who keeps reading its posts because the list held them under the other shape. */
+    public function testAMemberRemovedFromAGroupHeldByIdLosesAccess(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $post = $this->postByIds('ada', 'bea', 'removedmarkerwords');
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'a member reads it');
+
+        $this->runInSite(<<<'PHP'
+        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
+        $group = \Idno\Entities\AccessGroup::getOne(['title' => 'Friends']);
+        $bea = \Idno\Entities\User::getByHandle('bea');
+        $group->removeMember($bea->getUUID());
+        $group->removeMember($bea->getUUID(), 'write');
+        $group->save(true);
+        return true;
+        PHP);
+        $missing = $this->site()->request('GET', 'view/00000000-0000-4000-8000-000000000000')->status;
+        $this->assertSame($missing, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'removed, they find nothing at its address');
+        $this->assertStringNotContainsString('removedmarkerwords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body);
+    }
+
+    /** Catches: a removed member's posts, owned by id, surviving the removal and becoming readable again. */
+    public function testRemovingAnAccountDeletesItsPostsHeldByRecordId(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $post = $this->postByIds('ada', 'bea', 'removalmarkerwords');
+        $left = $this->runInSite(<<<'PHP'
+        $site = \Idno\Core\Idno::site();
+        $site->db()->setIgnoreAccess(true);
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        $ada->close();
+        $ada->removeAccount(100, 30.0);
+        return [
+            \Idno\Entities\User::getByHandle('ada') === false,
+            \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->count('entities', \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => \IdnoPlugins\Status\Status::class])),
+        ];
+        PHP, true);
+        $this->assertSame([true, 0], $left, 'the account is gone and so is the post it owned by record id');
+    }
 }

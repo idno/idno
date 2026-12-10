@@ -18,7 +18,8 @@ final class LegacyMemberLists implements MemberLists
     public function drafts(int $count, int $offset): array
     {
         $owner = Idno::site()->session()->currentUser()->getUUID();
-        $criteria = ['publish_status' => 'draft', 'owner' => $owner];
+        // Accepts the record's public id until stored references are ids.
+        $criteria = ['publish_status' => 'draft', 'owner' => ['$in' => Idno::site()->session()->currentUser()->referenceValues() ?: [$owner]]];
         $items = Entity::getFromAll($criteria, [], $count, $offset);
         $total = Entity::countFromAll($criteria);
 

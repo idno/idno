@@ -522,7 +522,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
             return false;
         }
         try {
-            return $this->repository()->findOneByUuid((string)$uuid) ?? false;
+            // Accepts the record's public id until stored references are ids.
+            return $this->repository()->findOneByUuid((string)$uuid, is_string($uuid) && $uuid !== '') ?? false;
         } catch (DbalException | \PDOException $e) {
             $this->logError($e);
         }

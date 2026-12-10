@@ -51,10 +51,11 @@ class Backfill extends Page
         }
 
         // Fetch this user's published, public content entities
+        // Accepts the record's public id until stored references are ids.
         $entities = Entity::get(
             [
                 'publish_status' => 'published',
-                'owner'          => $user->getUUID(),
+                'owner'          => ['$in' => $user->referenceValues()],
             ],
             [],
             PHP_INT_MAX,

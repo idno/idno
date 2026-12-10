@@ -154,6 +154,66 @@ namespace Idno\Common {
         }
 
         /**
+         * Whether a stored reference (an owner, a member of an access group, an access value) names this record: its record id, exactly as written, or its
+         * public id, with ASCII letters compared without regard to case, as the stored column compares them. Anything that is not text, and the empty
+         * string, names nothing. The id of another record names this one only if it is this record's own id: a public id that merely contains it does not.
+         *
+         * @param mixed $value
+         * @return bool
+         */
+        function refersTo($value): bool
+        {
+            // Accepts the record's public id until stored references are ids.
+            if (!is_string($value) || $value === '') {
+                return false;
+            }
+            $id = $this->getID();
+            if (is_string($id) && $id !== '' && $value === $id) {
+                return true;
+            }
+            $public = $this->publicId();
+
+            return $public !== '' && strcasecmp($value, $public) === 0;
+        }
+
+        /**
+         * The values a stored reference to this record can hold: its record id and its public id (the one when it has only one). What a query asks for
+         * where it means "whatever refers to this record", as `['owner' => ['$in' => $user->referenceValues()]]`.
+         *
+         * @return array<int, string>
+         */
+        function referenceValues(): array
+        {
+            // Accepts the record's public id until stored references are ids.
+            $values = [];
+            foreach ([$this->getID(), $this->publicId()] as $value) {
+                if (is_string($value) && $value !== '' && !in_array($value, $values, true)) {
+                    $values[] = $value;
+                }
+            }
+
+            return $values;
+        }
+
+        /**
+         * The values that name the record a stored reference names (see referenceValues()), looked up as getByUUID() does; the value itself when it names
+         * no record the current user may read.
+         *
+         * @param mixed $value
+         * @return array<int, string>
+         */
+        static function referenceValuesOf($value): array
+        {
+            // Accepts the record's public id until stored references are ids.
+            if (!is_string($value) || $value === '') {
+                return [];
+            }
+            $record = self::getByUUID($value);
+
+            return $record instanceof Entity && $record->referenceValues() !== [] ? $record->referenceValues() : [$value];
+        }
+
+        /**
          * Count the number of objects of this class that we're allowed to see
          *
          * @param array $search List of filter terms (default: none)
@@ -351,7 +411,15 @@ namespace Idno\Common {
             }
             if (!empty(self::$entity_cache[$uuid]) && $cached) return self::$entity_cache[$uuid];
             $return = static::getOneFromAll(array('uuid' => $uuid));
-            if ($return instanceof Entity) self::$entity_cache[$uuid] = $return;
+            if ($return instanceof Entity) {
+                self::$entity_cache[$uuid] = $return;
+            } else if (strpos($uuid, '/') === false) {
+                // Accepts the record's public id until stored references are ids.
+                // (Not cached: invalidateCache() is given the public id.)
+                $found = static::getByID($uuid);
+                // (a record id names a record of the class asked for: a member's id is not looked up as a post's)
+                $return = $found instanceof static ? $found : false;
+            }
             return $return;
         }
 
@@ -787,10 +855,14 @@ namespace Idno\Common {
             if ($this->getOwnerID() == $user_id) return false;
 
             if ($user_id == $current_user_id) {
+                // Accepts the record's public id until stored references are ids.
+                if (($me = $session->currentUser()) && $me->refersTo($this->getOwnerID())) return false;
                 return !$session->isAdmin();
             }
-            if (($user = User::getByUUID($user_id)) && $user->isAdmin()) {
-                return false;
+            if ($user = User::getByUUID($user_id)) {
+                // Accepts the record's public id until stored references are ids.
+                if ($user->refersTo($this->getOwnerID())) return false;
+                if ($user->isAdmin()) return false;
             }
 
             return true;
@@ -810,6 +882,8 @@ namespace Idno\Common {
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
             if ($this->getOwnerID() == $user_id) return true;
+            // Accepts the record's public id until stored references are ids.
+            if (($user = User::getByUUID($user_id)) && $user->refersTo($this->getOwnerID())) return true;
 
             if ($access instanceof \Idno\Entities\AccessGroup) {
 
@@ -1962,6 +2036,8 @@ namespace Idno\Common {
             }
 
             if ($this->getOwnerID() == $user_id) return true;
+            // Accepts the record's public id until stored references are ids.
+            if ($user->refersTo($this->getOwnerID())) return true;
 
             // Check against access groups
             if ($this->getPublishStatus() == 'published') {
@@ -2016,6 +2092,10 @@ namespace Idno\Common {
             if ($this->getOwnerID() == $user_id) return true;
 
             if ($user = User::getByUUID($user_id)) {
+                // Accepts the record's public id until stored references are ids.
+                if ($user->refersTo($this->getOwnerID())) {
+                    return true;
+                }
                 if ($user->isAdmin()) {
                     return true;
                 }

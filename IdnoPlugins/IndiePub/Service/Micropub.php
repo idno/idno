@@ -511,7 +511,9 @@ final class Micropub
 
         $owner = $entity->getOwnerID();
         // (an account is no post: it has no owner, which is no accident to rely on, so it is refused by what it is; and the member must be allowed to edit it)
-        if ($entity instanceof User || $owner !== $this->session->currentUserUUID() || !$entity->canEdit()) {
+        // Accepts the record's public id until stored references are ids.
+        $member = $this->session->currentUser();
+        if ($entity instanceof User || !($member && $member->refersTo($owner)) || !$entity->canEdit()) {
             $this->failed($page, $entity);
             throw new MicropubError(403, 'forbidden', 'Only the owner of a post can delete it');
         }

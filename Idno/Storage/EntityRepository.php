@@ -48,8 +48,8 @@ use Psr\Log\NullLogger;
  * status rule (a draft the user cannot see is counted), and it counts records whose class does not
  * exist. It does honour the query's readGroups, which countObjects() cannot be given.
  *
- * findOneByUuid() is getObject(): any record with that uuid in `entities`, hydrated, and returned only
- * when the entity's own canRead() allows it (whatever ignoreAccess() says). canRead() is legacy code
+ * findOneByUuid() is getObject(): any record with that uuid in `entities` (or, when asked, with that record id, a value with no slash that
+ * names no uuid), hydrated, and returned only when the entity's own canRead() allows it (whatever ignoreAccess() says). canRead() is legacy code
  * and reads the legacy session itself, not the AccessContext.
  *
  * find(), findOneByUuid() and hydrate() build legacy entities, whose constructors need the legacy
@@ -105,9 +105,13 @@ final class EntityRepository
      * application: it hydrates a legacy entity, and the entity's canRead() reads the legacy session
      * (not the AccessContext).
      */
-    public function findOneByUuid(string $uuid): ?Entity
+    public function findOneByUuid(string $uuid, bool $orId = false): ?Entity
     {
         $record = $this->store->findByUuid('entities', $uuid);
+        // Accepts the record's public id until stored references are ids.
+        if (empty($record) && $orId && $uuid !== '' && !str_contains($uuid, '/')) {
+            $record = $this->store->findById('entities', $uuid);
+        }
         if (empty($record)) {
             return null;
         }
@@ -280,10 +284,31 @@ final class EntityRepository
         if (empty($user)) {
             return true;
         }
-        if ($entity->getOwnerID() == $user) {
+        if ($entity->getOwnerID() == $user || $this->access->isAdmin()) {
             return false;
         }
 
-        return !$this->access->isAdmin();
+        return !$this->ownerIs($entity, $user);
+    }
+
+    /**
+     * Whether the owner an entity stores names the user the access context says is asking, in the other shape (the user's record id where the owner is
+     * its public id, or the reverse): found through the record of the user, and asked only for an entity that is not published.
+     */
+    private function ownerIs(Entity $entity, string $user): bool
+    {
+        // Accepts the record's public id until stored references are ids.
+        $owner = $entity->getOwnerID();
+        if (!is_string($owner) || $owner === '') {
+            return false;
+        }
+        $record = $this->store->findByUuid('entities', $user) ?? (str_contains($user, '/') ? null : $this->store->findById('entities', $user));
+        if ($record === null) {
+            return false;
+        }
+        $id = $record['_id'] ?? null;
+        $public = $record['uuid'] ?? null;
+
+        return (is_string($id) && $id !== '' && $owner === $id) || (is_string($public) && $public !== '' && strcasecmp($owner, $public) === 0);
     }
 }

@@ -142,6 +142,46 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         $this->assertFalse($this->statusExists($marker));
     }
 
+    /** Catches: a member unable to delete their own post through Micropub once owners are ids, or able to delete someone else's. */
+    public function testMicropubDeletesItsOwnPostHeldByRecordIdAndRefusesAnothers(): void
+    {
+        $other = new User();
+        $other->handle = 'micropubother' . substr(md5(rand() . microtime(true)), 0, 8);
+        $other->email = $other->handle . '@example.com';
+        $other->setPassword(bin2hex(random_bytes(12)));
+        $other->save(true);
+        try {
+            static::$tokens['other'] = Idno::container()->get(Tokens::class)->issue($other, new Grant((string) $other->getUUID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', 'delete'));
+            // (a member of the post's group with write access passes canEdit() though they are not the owner, so only the owner check refuses them)
+            $old = $this->swapUser(static::$member);
+            $group = new \Idno\Entities\AccessGroup();
+            $group->setOwner(static::$member);
+            $group->save(true);
+            $group->read = [static::$member->getID(), $other->getID()];
+            $group->write = [static::$member->getID(), $other->getID()];
+            $group->save(true);
+            $this->swapUser($old);
+            $status = $this->createStatus();
+            $status->access = $group->getID();
+            $status->owner = static::$member->getID();
+            $this->assertNotEmpty($status->save(true));
+            $this->toDelete[] = $group;
+
+            $refused = $this->micropub('other', ['action' => 'delete', 'url' => $status->getUUID()]);
+            $this->assertEquals(403, $refused['status'], 'a member of the group with write access who is not the owner is refused');
+            $old = $this->swapUser(static::$member);
+            $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()), 'and the post stays');
+            $this->swapUser($old);
+
+            $this->assertEquals(204, $this->micropub('delete', ['action' => 'delete', 'url' => $status->getUUID()])['status'], 'the owner deletes it');
+            $old = $this->swapUser(static::$member);
+            $this->assertEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
+            $this->swapUser($old);
+        } finally {
+            $other->delete();
+        }
+    }
+
     // The endpoint has no update or undelete: a token without the scope is told it lacks the scope, and one with it is told the action is not there, as before.
     public function testUpdateAndUndeleteAskForTheirScopeFirst(): void
     {

@@ -31,9 +31,34 @@ final class AccountRegistry
         return is_array($closed) ? array_values(array_filter($closed, 'is_string')) : [];
     }
 
+    /**
+     * The record ids of the accounts in the stored set, written beside their uuids (`closed_account_ids`).
+     *
+     * @return list<string>
+     */
+    public static function closedIds(): array
+    {
+        // Accepts the record's public id until stored references are ids.
+        $ids = Idno::site()->config()->closed_account_ids;
+
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+    }
+
+    /**
+     * What a record the account owns can name as its owner: the uuid and the record id of each closed account.
+     *
+     * @return list<string>
+     */
+    public static function closedOwners(): array
+    {
+        // Accepts the record's public id until stored references are ids.
+        return array_values(array_unique([...self::closed(), ...self::closedIds()]));
+    }
+
     public static function isClosed(mixed $uuid): bool
     {
-        return is_string($uuid) && $uuid !== '' && in_array($uuid, self::closed(), true);
+        // Accepts the record's public id until stored references are ids.
+        return is_string($uuid) && $uuid !== '' && (in_array($uuid, self::closed(), true) || in_array($uuid, self::closedIds(), true));
     }
 
     /// The most accounts that can be closed at once: each adds a value to the exclusion every visitor's listing carries, and a statement can hold only so many
@@ -63,19 +88,44 @@ final class AccountRegistry
     public static function pruneDead(): void
     {
         self::change(static function (Config $config): void {
-            $config->closed_accounts = self::alive(self::listOf($config->closed_accounts));
+            self::assign($config, self::listOf($config->closed_accounts));
         });
     }
 
     /**
      * @param  list<string> $uuids
-     * @return list<string> those that have a record (read from the store, whoever is asking: at most MAX_CLOSED lookups, made only when the set is written)
+     * @return array{0: list<string>, 1: list<string>} the uuids that have a record, and the record ids of those
      */
-    private static function alive(array $uuids): array
+    private static function keep(array $uuids): array
     {
         $store = Idno::container()->get(\Idno\Storage\RecordStore::class);
+        $kept = [];
+        $ids = [];
+        foreach ($uuids as $uuid) {
+            $record = $store->findByUuid('entities', $uuid);
+            if ($record === null) {
+                continue;
+            }
+            $kept[] = $uuid;
+            if (isset($record['_id']) && is_string($record['_id']) && $record['_id'] !== '') {
+                $ids[] = $record['_id'];
+            }
+        }
 
-        return array_values(array_filter($uuids, static fn (string $uuid): bool => $store->findByUuid('entities', $uuid) !== null));
+        return [$kept, array_values(array_unique($ids))];
+    }
+
+    /**
+     * Writes the set: the uuids that have a record, and their record ids beside them.
+     *
+     * @param list<string> $uuids
+     */
+    private static function assign(Config $config, array $uuids): void
+    {
+        [$kept, $ids] = self::keep($uuids);
+        $config->closed_accounts = $kept;
+        // Accepts the record's public id until stored references are ids.
+        $config->closed_account_ids = $ids;
     }
 
     /**
@@ -89,14 +139,14 @@ final class AccountRegistry
             if (!in_array($uuid, $closed, true)) {
                 $closed[] = $uuid;
             }
-            $config->closed_accounts = self::alive($closed);
+            self::assign($config, $closed);
         });
     }
 
     public static function unmarkClosed(string $uuid): void
     {
         self::change(static function (Config $config) use ($uuid): void {
-            $config->closed_accounts = self::alive(array_values(array_diff(self::listOf($config->closed_accounts), [$uuid])));
+            self::assign($config, array_values(array_diff(self::listOf($config->closed_accounts), [$uuid])));
         });
     }
 

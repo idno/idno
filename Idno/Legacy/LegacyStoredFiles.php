@@ -61,6 +61,10 @@ final class LegacyStoredFiles implements StoredFiles
             $ignoreAccess = $db->setIgnoreAccess(true);
             try {
                 $parentEntity = \Idno\Common\Entity::getOneFromAll(['uuid' => $object->file['attached_entity']]);
+                // Accepts the record's public id until stored references are ids.
+                if (!$parentEntity && is_string($object->file['attached_entity']) && !str_contains($object->file['attached_entity'], '/')) {
+                    $parentEntity = \Idno\Common\Entity::getByID($object->file['attached_entity']);
+                }
             } finally {
                 $db->setIgnoreAccess($ignoreAccess);
             }

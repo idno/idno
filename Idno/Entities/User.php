@@ -619,7 +619,8 @@ namespace Idno\Entities {
                 $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
             }
 
-            if ($user_id == $this->getUUID()) {
+            // Accepts the record's public id until stored references are ids.
+            if ($user_id == $this->getUUID() || $this->refersTo($user_id)) {
                 return true;
             }
 
@@ -863,7 +864,8 @@ namespace Idno\Entities {
         function countPosts()
         {
             $types = \Idno\Common\ContentType::getRegisteredClasses();
-            return \Idno\Common\Entity::countFromX($types, array('owner' => $this->getUUID()));
+            // Accepts the record's public id until stored references are ids.
+            return \Idno\Common\Entity::countFromX($types, array('owner' => ['$in' => $this->referenceValues()]));
         }
 
         /**
@@ -882,9 +884,10 @@ namespace Idno\Entities {
                     $this->following         = $users;
 
                     // Create/modify ACL for following user
+                    // Accepts the record's public id until stored references are ids.
                     $acl = \Idno\Entities\AccessGroup::getOne(
                         array(
-                        'owner'             => $this->getUUID(),
+                        'owner'             => ['$in' => $this->referenceValues()],
                         'access_group_type' => 'FOLLOWING'
                         )
                     );
@@ -950,9 +953,10 @@ namespace Idno\Entities {
                 unset($users[$user->getUUID()]);
                 $this->following = $users;
 
+                // Accepts the record's public id until stored references are ids.
                 $acl = \Idno\Entities\AccessGroup::getOne(
                     array(
-                    'owner'             => $this->getUUID(),
+                    'owner'             => ['$in' => $this->referenceValues()],
                     'access_group_type' => 'FOLLOWING'
                     )
                 );
@@ -1025,7 +1029,8 @@ namespace Idno\Entities {
         function getXAccessGroups($permission)
         {
             $return = array('PUBLIC', 'SITE', $this->getUUID());
-            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => $this->getUUID()), null, PHP_INT_MAX, 0)) {
+            // Accepts the record's public id until stored references are ids.
+            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => ['$in' => $this->referenceValues()]), null, PHP_INT_MAX, 0)) {
                 $return = array_merge($return, $groups);
             }
 
@@ -1065,17 +1070,23 @@ namespace Idno\Entities {
         function getXAccessGroupIDs($permission)
         {
             $return = array('PUBLIC', 'SITE', $this->getUUID());
+            // Accepts the record's public id until stored references are ids.
+            $return = array_merge($return, array_diff($this->referenceValues(), $return));
             if ($groups = \Idno\Core\Idno::site()->db()->getRecords(
                 array('uuid' => true),
                 array(
                     'entity_subtype'         => 'Idno\\Entities\\AccessGroup',
-                    $permission => $this->getUUID()),
+                    $permission => ['$in' => $this->referenceValues()]),
                 PHP_INT_MAX,
                 0
             )
             ) {
                 foreach ($groups as $group) {
                     $return[] = $group['uuid'];
+                    // Accepts the record's public id until stored references are ids.
+                    if (!empty($group['_id']) && is_string($group['_id'])) {
+                        $return[] = $group['_id'];
+                    }
                 }
             }
 
@@ -1633,7 +1644,8 @@ namespace Idno\Entities {
             $uuid     = (string) $this->getUUID();
             $db       = \Idno\Core\Idno::site()->db();
             $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['owner' => $uuid]);
+            // Accepts the record's public id until stored references are ids.
+            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['owner' => ['$in' => $this->referenceValues() ?: [$uuid]]]);
             $before   = $db->getIgnoreAccess();
             $abort    = ignore_user_abort(true); // the entity the request is in the middle of is finished, with its files
             $db->setIgnoreAccess(true);

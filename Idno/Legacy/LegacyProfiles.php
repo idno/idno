@@ -62,7 +62,8 @@ final class LegacyProfiles implements Profiles
 
     public function stream(User $user, array $types, int $offset): array
     {
-        $criteria = ['owner' => $user->getUUID(), 'publish_status' => 'published'];
+        // Accepts the record's public id until stored references are ids.
+        $criteria = ['owner' => ['$in' => $user->referenceValues()], 'publish_status' => 'published'];
         $count = Entity::countFromX($types, $criteria);
         $items = Entity::getFromX($types, $criteria, [], Idno::site()->config()->getItemsPerPage(), $offset);
 
