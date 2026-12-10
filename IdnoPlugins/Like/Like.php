@@ -114,7 +114,7 @@ namespace IdnoPlugins\Like {
             $description = \Idno\Core\Idno::site()->currentPage()->getTextInput('description');
             $tags = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
-            $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getTextInput('bookmark-of');
             $likeof = \Idno\Core\Idno::site()->currentPage()->getTextInput('like-of');
             $repostof = \Idno\Core\Idno::site()->currentPage()->getTextInput('repost-of');

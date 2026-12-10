@@ -312,6 +312,10 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->publishStatus($b, 'privatebyownid', [], $beaId);
         $this->assertSame($beaId, $this->storedAccessOf('privatebyownid'), 'the member\'s own id is private to them');
 
+        $calId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'cal\')->getID();');
+        $this->publishStatus($c, 'readerintogroupmarker', [], $adas);
+        $this->assertSame($calId, $this->storedAccessOf('readerintogroupmarker'), 'a member who may only read a group cannot post into it: private to them');
+
         foreach (['another member\'s group' => $adas, 'another member\'s group by its address' => $adasPublic, 'the member\'s own group by its address' => $beasPublic, 'another member' => $adaId, 'something made up' => 'nobody-knows'] as $what => $value) {
             $words = 'outsidemarker' . md5($what);
             $this->publishStatus($b, $words, [], $value);
@@ -349,6 +353,18 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         PHP);
     }
 
+    /** Edits a status through its form with the access field given ($access: a string or array as sent, null to leave the field out), as the member signed in with the cookie. */
+    private function editStatusSending(string $cookie, string $id, string $words, string|array|null $access): void
+    {
+        $form = $this->site()->request('GET', 'status/edit/' . $id, ['Cookie' => $cookie]);
+        $this->assertSame(200, $form->status);
+        $this->assertSame(1, preg_match('#<form action="([^"]*)" method="post"#', $form->body, $action));
+        $path = (string) parse_url(html_entity_decode($action[1]), PHP_URL_PATH);
+        $fields = ['body' => $words] + ($access === null ? [] : ['access' => $access]);
+        $response = $this->site()->request('POST', $path, ['Cookie' => $cookie], $this->formToken($form->body, $path) + $fields);
+        $this->assertSame(302, $response->status, substr($response->body, 0, 500));
+    }
+
     /** Edits a status through its form, sending the access the form holds, as the member signed in with the cookie. */
     private function editStatus(string $cookie, string $id, string $words): void
     {
@@ -359,6 +375,52 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->assertSame(1, preg_match('#name="access"[^>]*value="([^"]*)"#', $form->body, $access));
         $response = $this->site()->request('POST', $path, ['Cookie' => $cookie], $this->formToken($form->body, $path) + ['body' => $words, 'access' => html_entity_decode($access[1])]);
         $this->assertSame(302, $response->status, substr($response->body, 0, 500));
+    }
+
+    /** Catches: a private post becoming public when a form or client omits the access field. */
+    public function testEditingAPrivatePostWithoutAnAccessValueKeepsItPrivate(): void
+    {
+        $this->addUser('ada');
+        $a = $this->loginCookie('ada', self::PASSWORD);
+        $adaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
+        $this->publishStatus($a, 'quietmarker', [], $adaId);
+        $id = $this->storedRecordOf('quietmarker')['_id'];
+
+        $this->editStatusSending($a, $id, 'quietmarker one', null);
+        $this->assertSame($adaId, $this->storedAccessOf('quietmarker one'), 'an edit that sends no access keeps the post private');
+        $this->editStatusSending($a, $id, 'quietmarker two', '');
+        $this->assertSame($adaId, $this->storedAccessOf('quietmarker two'), 'and so does an empty one');
+        $this->editStatusSending($a, $id, 'quietmarker three', ['x']);
+        $this->assertSame($adaId, $this->storedAccessOf('quietmarker three'), 'a list is not one of the member\'s choices: private to them');
+        $this->assertStringNotContainsString('quietmarker', $this->site()->request('GET', 'content/all')->body, 'a visitor finds none of them');
+
+        $this->publishStatus($a, 'newlistmarker', [], 'PUBLIC');
+        $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $a]);
+        $this->site()->request('POST', 'status/edit/', ['Cookie' => $a], $this->formToken($form->body, 'status/edit/') + ['body' => 'newlistmarker two', 'access' => ['x']]);
+        $this->assertSame($adaId, $this->storedAccessOf('newlistmarker two'), 'a new post that sends a list is private to the member');
+        $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $a]);
+        $this->site()->request('POST', 'status/edit/', ['Cookie' => $a], $this->formToken($form->body, 'status/edit/') + ['body' => 'newnonemarker']);
+        $this->assertSame('PUBLIC', $this->storedAccessOf('newnonemarker'), 'a new post that sends no access is as public as it was');
+    }
+
+    /** Catches: an administrator's edit taking a post away from its owner. */
+    public function testAnUnknownAccessValueOnAnotherMembersPostLeavesItToItsOwner(): void
+    {
+        $this->addUser('root', self::PASSWORD, null, true);
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $adaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
+        $post = $this->oldPrivatePostOf('ada', 'adasownmarker');
+        $this->assertMatchesRegularExpression('#&quot;label&quot;:&quot;Private&quot;#', $this->site()->request('GET', 'status/edit/' . $post['id'], ['Cookie' => $this->loginCookie('root', self::PASSWORD)])->body, 'the administrator\'s form says the post is private');
+        $this->editStatusSending($this->loginCookie('root', self::PASSWORD), $post['id'], 'adasownmarker edited', 'nobody-knows');
+
+        $record = $this->storedRecordOf('adasownmarker edited');
+        $this->assertSame($adaId, $record['access'], 'the post stays private to its owner, not to the editor');
+        $a = $this->loginCookie('ada', self::PASSWORD);
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $a])->status, 'the owner reads it');
+        $this->assertStringContainsString('adasownmarker edited', $this->site()->request('GET', 'content/all', ['Cookie' => $a])->body, 'and finds it in the lists');
+        $this->assertStringNotContainsString('adasownmarker', $this->site()->request('GET', 'content/all', ['Cookie' => $this->loginCookie('bea', self::PASSWORD)])->body, 'another member does not');
+        $this->assertStringNotContainsString('adasownmarker', $this->site()->request('GET', 'content/all')->body, 'nor does a visitor');
     }
 
     /** Catches: a post saved through the editor losing its group or owner when references become ids. */

@@ -533,5 +533,6 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->assertStringNotContainsString('oldshapemarker', $this->site()->request('GET', '/content/all?x=closed')->body, 'a visitor does not find it in the stream');
         $this->assertStringNotContainsString('oldshapemarker', $this->site()->request('GET', '/?_t=json&x=closed')->body, 'nor in the home page\'s data');
         $this->assertStringContainsString('oldshapemarker', $this->site()->request('GET', '/content/all', ['Cookie' => $this->admin])->body, 'an administrator still does');
+        $this->assertSame(1, (int) $this->runInSite('$c = \Idno\Core\Idno::site()->config(); $c->load(); return count((array) $c->closed_account_ids);'), 'the first request that found the ids missing wrote them, so no later one looks them up');
     }
 }

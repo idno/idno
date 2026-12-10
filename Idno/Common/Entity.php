@@ -1639,10 +1639,15 @@ namespace Idno\Common {
          */
         protected function accessFromRequest($requested)
         {
+            $current = $this->attributes['access'] ?? null;
             if ($requested === null || $requested === '') {
+                // Nothing sent: an edit keeps what the post has, a new post is as public as it always was.
+                if (!empty($this->_id)) {
+                    return is_string($current) && $current !== '' ? $current : $this->onlyMe();
+                }
+
                 return 'PUBLIC';
             }
-            $current = $this->attributes['access'] ?? null;
             if (!is_string($requested) || $requested === '' || strlen($requested) > 255) {
                 return $this->onlyMe();
             }
@@ -1674,13 +1679,23 @@ namespace Idno\Common {
          */
         private function onlyMe()
         {
+            // A post that has an owner stays the owner's, whoever edits it; a new post is private to the member posting it.
+            if (!empty($this->_id) || !empty($this->attributes['owner'])) {
+                $owner = $this->getOwnerID();
+                if (is_string($owner) && $owner !== '') {
+                    $user = \Idno\Entities\User::getByUUID($owner);
+                    $id   = $user instanceof \Idno\Entities\User ? $user->getID() : null;
+
+                    return is_string($id) && $id !== '' ? $id : $owner;
+                }
+            }
             $me = \Idno\Core\Idno::site()->session()->currentUser();
             if ($me instanceof \Idno\Entities\User && is_string($me->getID()) && $me->getID() !== '') {
                 return $me->getID();
             }
-            $owner = $this->getOwnerID();
 
-            return is_string($owner) && $owner !== '' ? $owner : 'PUBLIC';
+            // Nobody to keep it for: a value no reader's list holds, never PUBLIC.
+            return 'PRIVATE';
         }
 
         /**

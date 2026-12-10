@@ -27,7 +27,29 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
             <div id="access-control-<?php echo $id_code; ?>" class="acl">
                 <div class="btn-group">
                     <a class="btn btn-info access dropdown-toggle" data-toggle="dropdown" href="#" id="access-button-<?php echo $id_code; ?>">
-                        <span id="acl-text"><i class="fa fa-globe"> </i> Public</span>
+                        <?php
+                            // What the post has now, as the control says it: someone else's post (an administrator's edit) holds an access that is not among the editor's options.
+                            $label = \Idno\Core\Idno::site()->language()->_('Public');
+                            $icon  = 'fa fa-globe';
+                        if ($access === 'SITE') {
+                            $label = \Idno\Core\Idno::site()->language()->_('Members only');
+                            $icon  = 'fa fa-group';
+                        } elseif ($access !== 'PUBLIC') {
+                            $owner = !empty($vars['object']) && method_exists($vars['object'], 'getOwner') ? $vars['object']->getOwner() : null;
+                            $me    = \Idno\Core\Idno::site()->session()->currentUser();
+                            if (($owner instanceof \Idno\Entities\User && $owner->refersTo($access)) || ($me instanceof \Idno\Entities\User && $me->refersTo($access))) {
+                                $label = \Idno\Core\Idno::site()->language()->_('Private');
+                                $icon  = 'fa fa-lock';
+                            } else {
+                                $group = \Idno\Entities\AccessGroup::getByID($access) ?: \Idno\Entities\AccessGroup::getByUUID($access);
+                                if ($group instanceof \Idno\Entities\AccessGroup) {
+                                    $label = (string) $group->title;
+                                    $icon  = $group->access_group_type == 'FOLLOWING' ? 'fa fa-users' : 'fa fa-cog';
+                                }
+                            }
+                        }
+                        ?>
+                        <span id="acl-text"><i class="<?php echo $icon; ?>"> </i> <?php echo htmlspecialchars((string) $label); ?></span>
                         <span class="caret"></span>
                     </a>
                     <ul class="dropdown-menu">

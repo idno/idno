@@ -80,7 +80,7 @@ namespace IdnoPlugins\Status {
                 ? array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], $inreplyto), fn ($v) => $v !== ''))
                 : \Idno\Core\UrlValidator::httpUrl($inreplyto);
             $tags      = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access    = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $access    = \Idno\Core\Idno::site()->currentPage()->getInput('access');
 
             if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {

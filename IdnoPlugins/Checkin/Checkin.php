@@ -255,7 +255,7 @@ namespace IdnoPlugins\Checkin {
             $user_address = \Idno\Core\Idno::site()->currentPage()->getTextInput('user_address');
             $placename    = \Idno\Core\Idno::site()->currentPage()->getTextInput('placename');
             $tags         = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access       = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $access       = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $anonymity       = \Idno\Core\Idno::site()->currentPage()->getTextInput('anonymity');
 
             if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {

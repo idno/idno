@@ -132,7 +132,7 @@ namespace IdnoPlugins\Photo {
             $this->title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
             $this->body  = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getTextInput('body'));
             $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $access = \Idno\Core\Idno::site()->currentPage()->getTextInput('access');
+            $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $this->setAccessFromRequest($access);
 
             if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
