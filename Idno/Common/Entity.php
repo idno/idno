@@ -409,18 +409,38 @@ namespace Idno\Common {
             if (!is_string($uuid) || $uuid === '') {
                 return false;
             }
-            if (!empty(self::$entity_cache[$uuid]) && $cached) return self::$entity_cache[$uuid];
+            // A value with no slash is a record id (a public id is an address); a record found by its id is remembered under it, for the lookups that name a member by id
+            $isId = strpos($uuid, '/') === false;
+            if (!empty(self::$entity_cache[$uuid]) && $cached && (!$isId || self::$entity_cache[$uuid] instanceof static)) return self::$entity_cache[$uuid];
+            if ($isId) {
+                // Accepts the record's public id until stored references are ids.
+                $found = static::getByID($uuid);
+                // (a record id names a record of the class asked for: a member's id is not looked up as a post's)
+                if ($found instanceof static) {
+                    self::$entity_cache[$uuid] = $found;
+
+                    return $found;
+                }
+            }
             $return = static::getOneFromAll(array('uuid' => $uuid));
             if ($return instanceof Entity) {
                 self::$entity_cache[$uuid] = $return;
-            } else if (strpos($uuid, '/') === false) {
-                // Accepts the record's public id until stored references are ids.
-                // (Not cached: invalidateCache() is given the public id.)
-                $found = static::getByID($uuid);
-                // (a record id names a record of the class asked for: a member's id is not looked up as a post's)
-                $return = $found instanceof static ? $found : false;
             }
             return $return;
+        }
+
+        /**
+         * Remembers a record that was just loaded by its id (the session's member), so that the lookups of the rest of the request that name it by
+         * id (getByUUID() given a record id) find it without asking the store again.
+         *
+         * @param Entity $entity
+         */
+        static function rememberById(Entity $entity): void
+        {
+            $id = $entity->getID();
+            if (is_string($id) && $id !== '') {
+                self::$entity_cache[$id] = $entity;
+            }
         }
 
         /**
@@ -474,7 +494,7 @@ namespace Idno\Common {
          */
         static function invalidateCache($uuid)
         {
-            if (isset(self::$entity_cache[$uuid])) unset(self::$entity_cache[$uuid]);
+            if (is_string($uuid) && isset(self::$entity_cache[$uuid])) unset(self::$entity_cache[$uuid]);
         }
 
         /**
@@ -846,7 +866,7 @@ namespace Idno\Common {
             if (empty($status) || $status == 'published') return false;
 
             $session = \Idno\Core\Idno::site()->session();
-            $current_user_id = $session ? $session->currentUserUUID() : false;
+            $current_user_id = $session ? $session->currentUserId() : false;
             if (empty($user_id)) {
                 $user_id = $current_user_id;
             }
@@ -875,7 +895,7 @@ namespace Idno\Common {
         public function inACL($user_id = '')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
             $access = $this->getAccess();
 
@@ -982,6 +1002,7 @@ namespace Idno\Common {
                 }
 
                 self::invalidateCache($this->uuid);
+                self::invalidateCache($this->_id);
                 return $this->_id;
             } else {
                 return false;
@@ -2022,10 +2043,10 @@ namespace Idno\Common {
             if (!\Idno\Core\Idno::site()->canWrite($user_id)) return false;
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user_id = \Idno\Core\Idno::site()->session()->currentUserUUID()) {
+            if ($user_id = \Idno\Core\Idno::site()->session()->currentUserId()) {
                 $user = \Idno\Core\Idno::site()->session()->currentUser();
             } else {
                 $user = User::getByUUID($user_id);
@@ -2072,7 +2093,7 @@ namespace Idno\Common {
         function canRead($user_id = '')
         {
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
             // Unpublished entities are for their owner and admins only, whatever their access setting

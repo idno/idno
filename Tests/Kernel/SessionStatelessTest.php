@@ -44,7 +44,7 @@ final class SessionStatelessTest extends TestCase
         $this->session = Idno::site()->session();
         $this->session->resetStatelessAuthentication();
         $this->sessionBefore = $_SESSION ?? [];
-        unset($_SESSION['user_uuid'], $_SESSION['is_api_request']);
+        unset($_SESSION['user_id'], $_SESSION['is_api_request']);
     }
 
     protected function tearDown(): void
@@ -59,8 +59,8 @@ final class SessionStatelessTest extends TestCase
 
         $this->assertTrue($this->session->isAPIRequest());
         $this->assertTrue($this->session->isLoggedIn());
-        $this->assertSame(self::$user->getUUID(), $this->session->currentUserUUID());
-        $this->assertArrayNotHasKey('user_uuid', $_SESSION, 'the session is not written');
+        $this->assertSame(self::$user->getID(), $this->session->currentUserId());
+        $this->assertArrayNotHasKey('user_id', $_SESSION, 'the session is not written');
         $this->assertArrayNotHasKey('is_api_request', $_SESSION);
     }
 
@@ -70,20 +70,20 @@ final class SessionStatelessTest extends TestCase
 
         $this->session->refreshSessionUser(self::$user);
 
-        $this->assertSame(self::$user->getUUID(), $this->session->currentUserUUID());
-        $this->assertArrayNotHasKey('user_uuid', $_SESSION);
+        $this->assertSame(self::$user->getID(), $this->session->currentUserId());
+        $this->assertArrayNotHasKey('user_id', $_SESSION);
     }
 
     public function testLoggingOffAStatelessRequestClearsTheMemoryAndLeavesTheSessionAlone(): void
     {
-        $_SESSION['user_uuid'] = 'the-browsers-user';
+        $_SESSION['user_id'] = 'the-browsers-user';
         $_SESSION['kept'] = 'yes';
         $this->session->authenticateStatelessly(self::$user);
 
         $this->session->logUserOff();
 
         $this->assertFalse($this->session->isLoggedIn());
-        $this->assertSame('the-browsers-user', $_SESSION['user_uuid'], 'the browser\'s session is untouched');
+        $this->assertSame('the-browsers-user', $_SESSION['user_id'], 'the browser\'s session is untouched');
         $this->assertSame('yes', $_SESSION['kept']);
     }
 

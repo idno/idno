@@ -31,17 +31,17 @@ interface Members
      */
     public function listing(int $limit, int $offset, int $reservedOffset): array;
 
-    /** Gives the member administration rights. The member's name, or null when no member has the uuid. */
-    public function grantAdmin(string $uuid): ?string;
+    /** Gives the member administration rights. The member's name, or null when no member has the record id (a public id names nobody). */
+    public function grantAdmin(string $id): ?string;
 
     /**
      * Takes the member's administration rights away, unless that is refused (the administrator's own, the last administrator's: the refusal's message is
      * left for the next page). The member's name, or null when there is no such member or it was refused.
      */
-    public function revokeAdmin(string $uuid, string $byUuid): ?string;
+    public function revokeAdmin(string $id, string $byId): ?string;
 
     /** Deletes the member's account, under the same refusals. The member's name, or null when there is no such member, it was refused or it was not deleted. */
-    public function delete(string $uuid, string $byUuid): ?string;
+    public function delete(string $id, string $byId): ?string;
 
     /** Lets the username of a deleted account be registered again. Whether it was kept back and is now released. */
     public function releaseHandle(string $handle): bool;

@@ -44,7 +44,10 @@ interface SiteFacts
      */
     public function contentTypeClasses(): array;
 
-    public function isAdministrator(string $userUuid): bool;
+    /**
+     * Whether the member is an administrator: named by the record id (a job queued before members were named by id holds the public id, which names them too).
+     */
+    public function isAdministrator(string $userId): bool;
 
     /** Gets the site ready to draw entities outside a request for them (permalinks, not the current page's context). */
     public function prepareToDraw(): void;

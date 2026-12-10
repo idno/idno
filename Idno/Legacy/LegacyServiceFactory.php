@@ -248,7 +248,7 @@ final class LegacyServiceFactory
             $this->messageBus,
             static fn (): ?string => Idno::site()->config()->event_queue ?? null,
             static function (): ?string {
-                $uuid = Idno::site()->session()->currentUserUUID();
+                $uuid = Idno::site()->session()->currentUserId();
 
                 return $uuid ?: null;
             },

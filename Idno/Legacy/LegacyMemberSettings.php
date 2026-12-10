@@ -26,7 +26,7 @@ final class LegacyMemberSettings implements MemberSettings
 
     public function accountId(User $member): string
     {
-        return (string) $member->getUUID();
+        return (string) $member->getID();
     }
 
     public function emailOf(User $member): string

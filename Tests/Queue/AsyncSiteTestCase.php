@@ -63,6 +63,14 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
     }
 
     /**
+     * The record id of the user with the handle, which is what a queued event runs as.
+     */
+    protected function idOf(string $handle): string
+    {
+        return (string) $this->runInSite('return \\Idno\\Entities\\User::getByHandle(' . $this->literal($handle) . ')->getID();');
+    }
+
+    /**
      * Stores an ActivityPub follower record of a local user (what a signed Follow to the inbox
      * would, which the test does not send: the inbox fetches the remote actor), with the inbox URL
      * the deliveries go to; returns the user's UUID.

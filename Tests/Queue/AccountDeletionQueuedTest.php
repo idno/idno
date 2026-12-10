@@ -45,7 +45,7 @@ final class AccountDeletionQueuedTest extends AsyncSiteTestCase
         }
         $actor = $this->baseUrl() . 'actor/mia';
 
-        $answer = $this->site()->request('POST', 'admin/users', ['Cookie' => $admin], ['__bTk' => $token, 'action' => 'delete', 'user' => $this->uuidOf('mia')]);
+        $answer = $this->site()->request('POST', 'admin/users', ['Cookie' => $admin], ['__bTk' => $token, 'action' => 'delete', 'user' => $this->idOf('mia')]);
 
         $this->assertSame(302, $answer->status);
         $this->assertTrue($this->runInSite('return \Idno\Entities\User::getByHandle("mia")->isClosed();'), 'the account is closed in the request, before any worker runs');
@@ -81,10 +81,5 @@ final class AccountDeletionQueuedTest extends AsyncSiteTestCase
         $this->assertSame(0, $this->runInSite('return \Idno\Common\Entity::countFromX(\IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::class, []);'), 'the follower records went with the account');
         $this->assertFalse($this->runInSite('return (bool) \Idno\Entities\User::getByHandle("mia");'), 'the account is gone');
         $this->assertSame(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::countFromX(\IdnoPlugins\Status\Status::class, []);'), 'and so are its posts');
-    }
-
-    private function uuidOf(string $handle): string
-    {
-        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getUUID();');
     }
 }

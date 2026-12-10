@@ -193,7 +193,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   each time a search condition is built, as the legacy backend did (`JsonRecordStore` takes each as
   a bool or a closure); on a MongoDB or `other` site it throws a `\LogicException` without touching
   the connection or the catalog),
-  `Idno\Storage\AccessContext` (`Idno\Legacy\LegacyAccessContext`: the legacy session's user,
+  `Idno\Storage\AccessContext` (`Idno\Legacy\LegacyAccessContext`: the legacy session's user (`currentUserId()`, the record id),
   admin status and read groups, and the `db()` service's ignore-access flag, read at each call;
   with no session object it is anonymous with read groups `['PUBLIC']`) and
   `Idno\Storage\EntityRepository` (autowired from those two and the logger). Like the logger, they

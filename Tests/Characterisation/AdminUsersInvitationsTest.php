@@ -149,7 +149,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
     public function testAnActionGivenThePostOfSomethingThatIsNotAUserChangesNothingAndIsNoServerError(): void
     {
         $this->prepare();
-        $post = (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $s = new \IdnoPlugins\Status\Status(); $s->body = "a post"; $s->setAccess("PUBLIC"); $s->save(true); return $s->getUUID();');
+        $post = (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $s = new \IdnoPlugins\Status\Status(); $s->body = "a post"; $s->setAccess("PUBLIC"); $s->save(true); return $s->getID();');
         foreach (['add_rights', 'remove_rights', 'delete'] as $action) {
             $answer = $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => $action, 'user' => $post]);
             $this->assertLessThan(500, $answer->status, $action . ' with a post\'s address');
@@ -164,9 +164,10 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
     public function testNobodyCanRemoveTheLastAdministratorOrTheirOwnRights(): void
     {
         $this->prepare();
-        $bea = $this->addUser('bea', self::PASSWORD, null, true);
-        $bob = $this->addUser('bob');
-        $ada = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getUUID();');
+        $this->addUser('bea', self::PASSWORD, null, true);
+        $this->addUser('bob');
+        $id = fn (string $handle): string => (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
+        [$ada, $bea, $bob] = [$id('ada'), $id('bea'), $id('bob')];
         $admin = fn (string $handle): bool => (bool) $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return $u ? !empty($u->admin) : null;');
 
         $this->post(['action' => 'remove_rights', 'user' => $ada]);
@@ -185,7 +186,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
         $this->assertFalse($admin('bea'), 'one administrator demotes another');
         $this->assertSame(
             [false, false, true],
-            $this->runInSite('$ada = \Idno\Entities\User::getByHandle("ada"); $bea = \Idno\Entities\User::getByHandle("bea"); return [$ada->whyNotRemovableBy($ada->getUUID()) === "", $ada->whyNotRemovableBy($bea->getUUID()) === "", $bea->whyNotRemovableBy($ada->getUUID()) === ""];'),
+            $this->runInSite('$ada = \Idno\Entities\User::getByHandle("ada"); $bea = \Idno\Entities\User::getByHandle("bea"); return [$ada->whyNotRemovableBy($ada->getID()) === "", $ada->whyNotRemovableBy($bea->getID()) === "", $bea->whyNotRemovableBy($ada->getID()) === ""];'),
             'the last administrator cannot be demoted or deleted by themself or by anyone else; a member can be'
         );
     }

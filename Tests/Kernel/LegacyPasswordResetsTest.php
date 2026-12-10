@@ -141,7 +141,7 @@ final class LegacyPasswordResetsTest extends PrivateSiteTestCase
             'old' => $after->checkPassword('correct-horse-battery-9'),
             'code' => (bool) $after->getPasswordRecoveryCode(),
             'generation changed' => $before !== $after->password_generation,
-            'id' => $resets->accountId($after) === (string) $after->getUUID(),
+            'id' => $resets->accountId($after) === (string) $after->getID(),
             'strong' => [$resets->passwordIsStrong('abc1234'), $resets->passwordIsStrong('abc123'), $resets->passwordIsStrong('')],
         ];
         PHP);

@@ -123,11 +123,32 @@ namespace Idno\Entities {
         }
 
         /**
-         * Whether an account of this uuid was deleted and its handle is still reserved (the one lookup that is not by handle).
+         * Whether an account with this record id (or, for work queued before accounts were named by id, this public id) was deleted and its handle is
+         * still reserved (the one lookup that is not by handle).
          */
         static function hasDeletedAccount($uuid)
         {
-            return is_string($uuid) && $uuid !== '' && (bool) static::unrestricted(static fn () => static::getOne(['account_uuid' => $uuid]));
+            if (!is_string($uuid) || $uuid === '') {
+                return false;
+            }
+
+            // Accepts the record's public id until stored references are ids.
+            return (bool) static::unrestricted(static fn () => static::getOne(['account_uuid' => $uuid]) ?: static::getOne(['account_id' => $uuid]));
+        }
+
+        /**
+         * Puts the record id of the account beside the public id the reservation holds (the account's record is gone, so this is the only place the id
+         * outlives it): work queued as the account is then dropped by the id it was queued with. Nothing changes for a handle reserved by another account.
+         *
+         * @param string $handle The handle as the account had it
+         */
+        static function rememberAccountId($handle, $uuid, $id)
+        {
+            $reserved = static::forKey(\Idno\Core\AccountRegistry::normaliseHandle((string) $handle));
+            if ($reserved instanceof self && (string) $reserved->account_uuid === (string) $uuid && (string) $id !== '') {
+                $reserved->account_id = (string) $id;
+                $reserved->save(true);
+            }
         }
     }
 

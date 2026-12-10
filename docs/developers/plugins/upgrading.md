@@ -702,6 +702,10 @@ A mail is two short Twig files, `templates/email/<name>.html.twig` and `template
 
 A content type that announces a post to the pages its text links to calls `\Idno\Core\Webmention::queueMentions($post->getURL(), $text)` after it saves, where `$text` is the post's text with its addresses made into links (`\Idno\Core\Idno::site()->template()->parseURLs(...)`). It queues the event `webmention/sendall`, so with the asynchronous queue the save returns without waiting for the other sites, and with the default queue the event runs at once. Calling `Webmention::pingMentions()` directly still works, but sends inside the request. Before announcing a change other than a save (a delete), ask `$post->announcesMentions()`: true only for a public post that is published, never for a draft.
 
+## Naming the signed-in member
+
+`Idno::site()->session()->currentUserId()` is the signed-in member's record id, or null. `currentUserUUID()` is deprecated: it now returns the same id (not the public id it used to), and logs one deprecation line a process. Where you need the id the site publishes (an `owner` or `access` value you write, an ActivityPub actor), call `currentUser()->publicId()`. Where you compare a stored value with the member, use `$member->refersTo($value)`, which accepts either. `Security::getUser()->getUserIdentifier()` is the id as well, and `User::getByID($id)` finds the member (check that the result is a `User`). A queue run-as value and an IndiePub grant's `userId` are ids; a plugin that queues an event as a member passes `$member->getID()`, and an event queued with the public id still runs.
+
 ## Finding a record by its address
 
 `Entity::getByURL($address)` finds the record an address of this site names: a post's permalink or `/view/` address, a short link, a member's profile, or the id a post was published with. Addresses the site used to have count too, once they are listed in the `previous_addresses` setting. An address of another site never matches, even when it contains this site's address.

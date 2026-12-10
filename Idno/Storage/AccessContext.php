@@ -14,9 +14,9 @@ namespace Idno\Storage;
 interface AccessContext
 {
     /**
-     * The uuid of the logged-on user; null for an anonymous visitor (or when there is no session).
+     * The record id of the logged-on user; null for an anonymous visitor (or when there is no session).
      */
-    public function currentUserUuid(): ?string;
+    public function currentUserId(): ?string;
 
     /**
      * Whether the current user is a site admin (false for an anonymous visitor, and for a request

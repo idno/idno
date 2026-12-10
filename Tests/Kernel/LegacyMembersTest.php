@@ -124,8 +124,9 @@ final class LegacyMembersTest extends PrivateSiteTestCase
     public function testRightsAreGivenAndTakenAwayAndRefusedForOneselfAndTheLastAdministrator(): void
     {
         $this->prepare();
-        $ada = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getUUID();');
-        $bea = $this->addUser('bea');
+        $ada = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
+        $this->addUser('bea');
+        $bea = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("bea")->getID();');
         $out = $this->act(<<<'PHP'
         $post = new \IdnoPlugins\Status\Status();
         $post->body = 'a post';
@@ -133,12 +134,12 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         $post->save(true);
         $r = [];
         $r['grant'] = [$members->grantAdmin(%BEA%), $admin('bea')];
-        $r['grant-none'] = [$members->grantAdmin('nobody'), $members->grantAdmin($post->getUUID()), $members->grantAdmin('')];
+        $r['grant-none'] = [$members->grantAdmin('nobody'), $members->grantAdmin($post->getID()), $members->grantAdmin('')];
         $r['revoke-self'] = [$members->revokeAdmin(%ADA%, %ADA%), $admin('ada')];
         $r['revoke'] = [$members->revokeAdmin(%BEA%, %ADA%), $admin('bea')];
-        $r['revoke-none'] = [$members->revokeAdmin('nobody', %ADA%), $members->revokeAdmin($post->getUUID(), %ADA%)];
+        $r['revoke-none'] = [$members->revokeAdmin('nobody', %ADA%), $members->revokeAdmin($post->getID(), %ADA%)];
         $r['delete-self'] = [$members->delete(%ADA%, %ADA%), (bool) \Idno\Entities\User::getByHandle('ada')];
-        $r['delete-none'] = [$members->delete('nobody', %ADA%), $members->delete($post->getUUID(), %ADA%), (bool) \Idno\Common\Entity::getByUUID($post->getUUID())];
+        $r['delete-none'] = [$members->delete('nobody', %ADA%), $members->delete($post->getID(), %ADA%), (bool) \Idno\Common\Entity::getByUUID($post->getID())];
         // the one administrator is not taken down by a member who is not counted among them
         $r['last'] = [$members->revokeAdmin(%ADA%, %BEA%), $admin('ada')];
         $r['delete-last'] = [$members->delete(%ADA%, %BEA%), (bool) \Idno\Entities\User::getByHandle('ada')];

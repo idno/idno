@@ -7,7 +7,7 @@ namespace Idno\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * The member who is making a request, as Symfony Security sees them: built from the User entity the legacy session
+ * The member who is making a request, as Symfony Security sees them (named by the record id: `getUserIdentifier()`): built from the User entity the legacy session
  * already loaded (nothing is looked up), so it holds no more than the firewall needs. Every member has ROLE_USER;
  * ROLE_ADMIN only an administrator authenticated by the browser session (never one authenticated statelessly: a
  * signed API request, a bearer token, a plugin's hook: User::isAdmin() is false for those too).
@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 final class SessionUser implements UserInterface
 {
     public function __construct(
-        private readonly string $uuid,
+        private readonly string $id,
         private readonly string $handle,
         private readonly bool $admin,
         private readonly bool $stateless = false,
@@ -25,7 +25,7 @@ final class SessionUser implements UserInterface
 
     public function getUserIdentifier(): string
     {
-        return $this->uuid;
+        return $this->id;
     }
 
     public function getHandle(): string

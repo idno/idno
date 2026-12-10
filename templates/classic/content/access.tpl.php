@@ -34,12 +34,11 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                         <li><a href="#" data-acl="PUBLIC" class="acl-ctrl-option"><i class="fa fa-globe"> </i> <?php echo \Idno\Core\Idno::site()->language()->_('Public')?></a>
                         </li>
                         <li><a href="#" data-acl="SITE" class="acl-ctrl-option"><i class="fa fa-group"> </i> <?php echo \Idno\Core\Idno::site()->language()->_('Members only')?></a></li>
-                        <li><a href="#" data-acl="<?php echo \Idno\Core\Idno::site()->session()->currentUserUUID() ?>"
+                        <li><a href="#" data-acl="<?php $me = \Idno\Core\Idno::site()->session()->currentUser(); echo $me ? $me->getUUID() : '' ?>"
                                class="acl-ctrl-option"><i class="fa fa-lock"></i> <?php echo \Idno\Core\Idno::site()->language()->_('Private')?></a></li>
                     <?php
                         // Accepts the record's public id until stored references are ids.
-                        $me = \Idno\Core\Idno::site()->session()->currentUser();
-                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => $me ? ['$in' => $me->referenceValues()] : \Idno\Core\Idno::site()->session()->currentUserUUID()));
+                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => $me ? ['$in' => $me->referenceValues()] : false));
                     if (!empty($acls)) {
                         foreach ($acls as $acl) {
 

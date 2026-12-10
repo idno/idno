@@ -50,9 +50,20 @@ final class LegacyMembers implements Members
         ];
     }
 
-    public function grantAdmin(string $uuid): ?string
+    /**
+     * The member a request names, by the record id and by nothing else: a public id (an address) finds nobody, so a form can never name a member
+     * by a value that is not theirs alone. Only a member is found: the id of a post or a file names none.
+     */
+    private function member(string $id): ?User
     {
-        if (($user = User::getByUUID($uuid)) instanceof User) {
+        $found = $id === '' ? false : User::getByID($id);
+
+        return $found instanceof User ? $found : null;
+    }
+
+    public function grantAdmin(string $id): ?string
+    {
+        if (($user = $this->member($id)) instanceof User) {
             $user->setAdmin(true);
             $user->save();
 
@@ -62,9 +73,9 @@ final class LegacyMembers implements Members
         return null;
     }
 
-    public function revokeAdmin(string $uuid, string $byUuid): ?string
+    public function revokeAdmin(string $id, string $byId): ?string
     {
-        if (($user = User::getByUUID($uuid)) instanceof User && $this->mayDemoteOrDelete($user, $byUuid)) {
+        if (($user = $this->member($id)) instanceof User && $this->mayDemoteOrDelete($user, $byId)) {
             $user->setAdmin(false);
             $user->save();
 
@@ -74,9 +85,9 @@ final class LegacyMembers implements Members
         return null;
     }
 
-    public function delete(string $uuid, string $byUuid): ?string
+    public function delete(string $id, string $byId): ?string
     {
-        if (($user = User::getByUUID($uuid)) instanceof User && $this->mayDemoteOrDelete($user, $byUuid)) {
+        if (($user = $this->member($id)) instanceof User && $this->mayDemoteOrDelete($user, $byId)) {
             if ($user->delete()) {
                 return (string) $user->getTitle();
             }
@@ -89,9 +100,9 @@ final class LegacyMembers implements Members
      * Whether the administrator who asks may take this member's rights away or delete the account: not their own, and not those of the last administrator.
      * The page does not offer either for oneself, but a request can still ask. Says why when the answer is no.
      */
-    private function mayDemoteOrDelete(User $user, string $byUuid): bool
+    private function mayDemoteOrDelete(User $user, string $byId): bool
     {
-        $why = $user->whyNotRemovableBy($byUuid);
+        $why = $user->whyNotRemovableBy($byId);
         if ($why === '') {
             return true;
         }
@@ -225,7 +236,7 @@ final class LegacyMembers implements Members
             $invitation->renew();
             $invitation->setRole($role);
             $invitation->inviter_name  = $inviter->getTitle();
-            $invitation->invited_by    = $inviter->getUUID();
+            $invitation->invited_by    = $inviter->getUUID(); // (the member's public id, as the invitation has always held it)
             $invitation->inviter_email = (string) $inviter->email;
             $invitation->save();
             if ($invitation->send()) {

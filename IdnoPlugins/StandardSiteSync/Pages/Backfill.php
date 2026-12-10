@@ -94,7 +94,7 @@ class Backfill extends Page
             if ($useAsync) {
                 $queue->enqueue('default', 'standardsitesync/backfill', [
                     'entity_id' => $entity->getID(),
-                ], $user->getUUID());
+                ], $user->getID());
             } else {
                 // Synchronous fallback: sync directly
                 try {

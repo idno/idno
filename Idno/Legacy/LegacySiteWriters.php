@@ -12,8 +12,8 @@ use Idno\Security\SiteWriters;
  */
 final class LegacySiteWriters implements SiteWriters
 {
-    public function canWrite(string $uuid): bool
+    public function canWrite(string $id): bool
     {
-        return (bool) Idno::site()->canWrite($uuid);
+        return (bool) Idno::site()->canWrite($id);
     }
 }

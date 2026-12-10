@@ -55,7 +55,7 @@ final class WordPressImporter
     /**
      * @return array{posts: int, comments: int, media: int, skipped: int}
      */
-    public function import(string $path, string $ownerUuid): array
+    public function import(string $path, string $ownerId): array
     {
         if (!$this->writer->available()) {
             $this->logger->error('The import needs the Text content type, which is not enabled.');
@@ -78,12 +78,12 @@ final class WordPressImporter
 
         $this->media = $this->source->inDirectory(dirname($path));
 
-        return $this->mode->during(function () use ($xml, $namespace, $ownerUuid): array {
+        return $this->mode->during(function () use ($xml, $namespace, $ownerId): array {
             $posts = $comments = $media = $skipped = $failures = 0;
             $stopped = false;
             foreach ($xml->channel->item as $item) {
                 try {
-                    $outcome = $this->importItem($item, $namespace, $ownerUuid);
+                    $outcome = $this->importItem($item, $namespace, $ownerId);
                     $failures = 0;
                 } catch (\Throwable $e) {
                     // One item must not end the import, nor leave the ones before it unaccounted for; but items that
@@ -117,7 +117,7 @@ final class WordPressImporter
     /**
      * @return array{posts: int, comments: int, media: int}|null null for an item that is not imported
      */
-    private function importItem(\SimpleXMLElement $item, string $namespace, string $ownerUuid): ?array
+    private function importItem(\SimpleXMLElement $item, string $namespace, string $ownerId): ?array
     {
         $wp = $item->children($namespace);
         $type = trim((string) $wp->post_type);
@@ -189,7 +189,7 @@ final class WordPressImporter
             $private,
             $fileIds
         );
-        $uuid = $this->writer->write($post, $ownerUuid);
+        $uuid = $this->writer->write($post, $ownerId);
         if ($uuid === null) {
             $this->logger->warning('A post could not be saved.');
 

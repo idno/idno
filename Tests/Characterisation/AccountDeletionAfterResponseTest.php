@@ -22,7 +22,8 @@ final class AccountDeletionAfterResponseTest extends PrivateSiteTestCase
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
         $admin = $this->loginCookie('ada', 'correct-horse-battery-9');
         $token = (string) $this->site()->request('GET', '/service/security/csrftoken/', ['Cookie' => $admin, 'X-Requested-With' => 'XMLHttpRequest'])->json()['token'];
-        $uuid = $this->addUser('mia');
+        $this->addUser('mia');
+        $uuid = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("mia")->getID();');
         $this->runInSite(<<<'PHP'
         \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
         foreach (range(1, 6) as $n) {

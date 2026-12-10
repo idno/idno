@@ -45,18 +45,19 @@ final class FeedExporter
      *
      * @throws \RuntimeException when the site's RSS template has no place for the items
      */
-    public function rss(bool $hidePrivate, ?string $userUuid, bool $wxr): \Generator
+    public function rss(bool $hidePrivate, ?string $userId, bool $wxr): \Generator
     {
         $title = $this->site->title();
         $description = $this->site->description();
         $baseUrl = $this->site->displayUrl();
         $user = null;
-        if ($userUuid !== null && $userUuid !== '') {
-            $user = $this->entities->findOneByUuid($userUuid);
+        if ($userId !== null && $userId !== '') {
+            // Accepts the record's public id until stored references are ids (the member is named by record id; the feed is addressed from their public id).
+            $user = $this->entities->findOneByUuid($userId, true);
             if ($user !== null) {
                 $title = (string) $user->getTitle();
                 $description = (string) $user->getDescription();
-                $baseUrl = $userUuid;
+                $baseUrl = $user->publicId();
             }
         }
 
@@ -73,9 +74,9 @@ final class FeedExporter
 
         $this->site->prepareToDraw();
         $criteria = [];
-        if ($userUuid !== null && $userUuid !== '') {
+        if ($userId !== null && $userId !== '') {
             // Accepts the record's public id until stored references are ids.
-            $criteria['owner'] = $user !== null ? ['$in' => $user->referenceValues() ?: [$userUuid]] : $userUuid;
+            $criteria['owner'] = $user !== null ? ['$in' => $user->referenceValues() ?: [$userId]] : $userId;
         }
         if ($hidePrivate) {
             // Public and published; a post with no status counts as published.
@@ -114,14 +115,14 @@ final class FeedExporter
      *
      * @return resource|false false, and one line in the log, when the document could not be made
      */
-    public function stream(bool $hidePrivate, ?string $userUuid, bool $wxr)
+    public function stream(bool $hidePrivate, ?string $userId, bool $wxr)
     {
         $stream = fopen('php://temp/maxmemory:' . self::MEMORY_BYTES, 'w+b');
         if ($stream === false) {
             return false;
         }
         try {
-            foreach ($this->rss($hidePrivate, $userUuid, $wxr) as $chunk) {
+            foreach ($this->rss($hidePrivate, $userId, $wxr) as $chunk) {
                 if (fwrite($stream, $chunk) === false) {
                     throw new \RuntimeException('The document could not be written.');
                 }

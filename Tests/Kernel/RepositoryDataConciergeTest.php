@@ -1170,7 +1170,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         $user = $this->user();
         $this->assertSame(403, $this->get('account/settings/')['status'], 'anonymous visitors have no account settings');
 
-        $sessionId = $this->legacySession($user->getUUID());
+        $sessionId = $this->legacySession($user->getID());
         try {
             $response = $this->get('account/settings/', [Idno::site()->config()->sessionname => $sessionId]);
             $this->assertSame(200, $response['status'], 'the session the old backend wrote logs the user on');
@@ -1180,7 +1180,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
             $statement = Idno::site()->db()->getClient()->prepare('select session_value from idno_sessions where session_id = ?');
             $statement->execute([$sessionId]);
             $written = (string) $statement->fetchColumn();
-            $this->assertStringStartsWith('user_uuid|s:' . strlen($user->getUUID()) . ':"' . $user->getUUID() . '";password_fingerprint|s:64:"', $written);
+            $this->assertStringStartsWith('user_id|s:' . strlen($user->getID()) . ':"' . $user->getID() . '";password_fingerprint|s:64:"', $written);
             $this->assertStringContainsString('";secure|b:0;', $written);
         } finally {
             $this->deleteSession($sessionId);
@@ -1199,7 +1199,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     public function testASessionsStorageSettingNamingTheOldBackendKeepsDatabaseSessions(): void
     {
         $mysql = ConnectionParameters::driverFamily(Idno::container()->get(\Idno\Config\BootConfig::class)->all()) === 'mysql';
-        $uuid = $this->user()->getUUID();
+        $memberId = $this->user()->getID();
         // An SQLite site's sessions are files whatever these settings say: its db() installs no handler.
         $database = $mysql ? ['save_handler' => 'user', 'shared_lock' => true] : ['save_handler' => 'files', 'shared_lock' => null];
         $files = ['save_handler' => 'files', 'shared_lock' => null];
@@ -1216,7 +1216,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
             'sessions_database off, a class that is no session storage' => [['IDNO_SESSIONS_DATABASE' => '0', 'IDNO_SESSIONS_STORAGE' => 'stdClass'], $files],
         ];
         foreach ($cases as $case => [$env, $expected]) {
-            $sessionId = $this->legacySession($uuid);
+            $sessionId = $this->legacySession($memberId);
             $sessions = [$sessionId];
             try {
                 $result = $this->bootWithSessionSettings($env, $sessionId);
@@ -1225,7 +1225,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
                 $this->assertSame($expected['shared_lock'], $result['shared_lock'], $case . ': the advisory lock is the shared connection\'s');
                 if ($expected['save_handler'] === 'user') {
                     $this->assertSame($sessionId, $result['session_id'], $case);
-                    $this->assertSame($uuid, $result['read'], $case . ': the row in the old backend\'s format is read');
+                    $this->assertSame($memberId, $result['read'], $case . ': the row in the old backend\'s format is read');
                     $this->assertTrue($result['row'], $case . ': the session is written to the `idno_sessions` table');
                 } else {
                     $this->assertNull($result['read'], $case);
@@ -1548,7 +1548,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     public function testAFailingReadGroupLookupPropagates(): void
     {
         $access = new class () implements AccessContext {
-            public function currentUserUuid(): ?string
+            public function currentUserId(): ?string
             {
                 return null;
             }
@@ -1850,20 +1850,20 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * Writes a session for the user to `idno_sessions` as the old backend's handler wrote it to its
      * `session` table, and returns its id. The row is the one Idno\Data\MySQL::handleSession() (a
      * PdoSessionHandler with advisory locks, the handler the adapter installs) wrote for a
-     * session holding only `user_uuid`, observed on the commit before its removal: a 32-character
-     * hexadecimal id, the PHP-serialised session (`user_uuid|s:<length>:"<uuid>";`), the time of the
+     * session holding only the member (`user_id` now), observed on the commit before its removal: a 32-character
+     * hexadecimal id, the PHP-serialised session (`user_id|s:<length>:"<id>";`), the time of the
      * write in `session_time` and that time plus the session lifetime (604800 seconds on the rig) in
      * `session_lifetime`.
      */
-    private function legacySession(string $userUuid): string
+    private function legacySession(string $userId): string
     {
         $sessionId = bin2hex(random_bytes(16));
         $time = time();
         $statement = Idno::site()->db()->getClient()->prepare('insert into idno_sessions (session_id, session_value, session_lifetime, session_time) values (?, ?, ?, ?)');
         // The password fingerprint of the user's marker: a session of a user who has a marker and carries no fingerprint is
         // one a release before fingerprints made, and is ended (see Session::checkPasswordFingerprint()).
-        $fingerprint = hash('sha256', (string) \Idno\Entities\User::getByUUID($userUuid)->password_generation);
-        $statement->execute([$sessionId, 'user_uuid|s:' . strlen($userUuid) . ':"' . $userUuid . '";password_fingerprint|s:64:"' . $fingerprint . '";', $time + 604800, $time]);
+        $fingerprint = hash('sha256', (string) \Idno\Entities\User::getByID($userId)->password_generation);
+        $statement->execute([$sessionId, 'user_id|s:' . strlen($userId) . ':"' . $userId . '";password_fingerprint|s:64:"' . $fingerprint . '";', $time + 604800, $time]);
 
         return $sessionId;
     }

@@ -174,7 +174,7 @@ namespace Idno\Core {
             }
             try {
                 file_put_contents($path, $xml);
-                $user = Idno::site()->session()->currentUserUUID();
+                $user = Idno::site()->session()->currentUserId();
                 if (empty($user)) {
                     return false;
                 }

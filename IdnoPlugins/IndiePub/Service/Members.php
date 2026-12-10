@@ -22,11 +22,11 @@ final class Members
      */
     public function current(): ?User
     {
-        $uuid = (string) $this->security->getUser()?->getUserIdentifier();
-        if ($uuid === '') {
+        $id = (string) $this->security->getUser()?->getUserIdentifier();
+        if ($id === '') {
             return null;
         }
-        $member = User::getByUUID($uuid);
+        $member = User::getByID($id);
 
         return $member instanceof User ? $member : null;
     }

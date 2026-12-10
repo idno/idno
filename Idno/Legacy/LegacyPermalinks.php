@@ -131,7 +131,7 @@ final class LegacyPermalinks implements Permalinks
         if (!$entity instanceof User) {
             return false;
         }
-        $why = $entity->whyNotRemovableBy(Idno::site()->session()->currentUserUUID());
+        $why = $entity->whyNotRemovableBy(Idno::site()->session()->currentUserId());
         if ($why === '') {
             return false;
         }

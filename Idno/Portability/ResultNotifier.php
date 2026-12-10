@@ -16,10 +16,10 @@ interface ResultNotifier
      * @param bool $startedBefore the upload had been started by an earlier job and was not run again
      * @param bool $stopped       the import was stopped after repeated errors ($imported posts were made before that)
      */
-    public function importFinished(string $userUuid, bool $succeeded, int $imported = 0, int $skipped = 0, bool $startedBefore = false, bool $stopped = false): void;
+    public function importFinished(string $userId, bool $succeeded, int $imported = 0, int $skipped = 0, bool $startedBefore = false, bool $stopped = false): void;
 
     /**
      * @param int $unrendered entries that could not be rendered and are in the archive as data only
      */
-    public function exportFinished(string $userUuid, bool $succeeded, int $unrendered = 0): void;
+    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0): void;
 }

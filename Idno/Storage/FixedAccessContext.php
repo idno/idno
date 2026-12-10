@@ -16,7 +16,7 @@ final class FixedAccessContext implements AccessContext
      * @param list<string> $readAccessGroupIds
      */
     public function __construct(
-        private readonly ?string $currentUserUuid = null,
+        private readonly ?string $currentUserId = null,
         private readonly bool $isAdmin = false,
         private readonly array $readAccessGroupIds = ['PUBLIC'],
         private readonly bool $ignoreAccess = false,
@@ -26,9 +26,9 @@ final class FixedAccessContext implements AccessContext
     {
     }
 
-    public function currentUserUuid(): ?string
+    public function currentUserId(): ?string
     {
-        return $this->currentUserUuid;
+        return $this->currentUserId;
     }
 
     public function isAdmin(): bool

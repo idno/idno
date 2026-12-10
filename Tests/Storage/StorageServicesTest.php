@@ -159,20 +159,20 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         $context = new LegacyAccessContext();
 
         $this->swapUser(false);
-        $this->assertNull($context->currentUserUuid());
+        $this->assertNull($context->currentUserId());
         $this->assertFalse($context->isAdmin());
         $this->assertSame(['PUBLIC'], $context->readAccessGroupIds());
 
         $user = $this->user();
         $this->swapUser($user);
-        $this->assertSame($user->getUUID(), $context->currentUserUuid());
+        $this->assertSame($user->getID(), $context->currentUserId());
         $this->assertFalse($context->isAdmin());
         $this->assertSame(Idno::site()->session()->getReadAccessGroupIDs(), $context->readAccessGroupIds());
         $this->assertSame(['PUBLIC', 'SITE', $user->getUUID()], array_slice($context->readAccessGroupIds(), 0, 3));
 
         $admin = $this->admin();
         $this->swapUser($admin);
-        $this->assertSame($admin->getUUID(), $context->currentUserUuid());
+        $this->assertSame($admin->getID(), $context->currentUserId());
         $this->assertTrue($context->isAdmin());
 
         $this->assertFalse($context->ignoreAccess());
@@ -189,7 +189,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         $session = $property->getValue(Idno::site());
         $property->setValue(Idno::site(), null);
         try {
-            $values = [$context->currentUserUuid(), $context->isAdmin(), $context->readAccessGroupIds()];
+            $values = [$context->currentUserId(), $context->isAdmin(), $context->readAccessGroupIds()];
         } finally {
             $property->setValue(Idno::site(), $session);
         }

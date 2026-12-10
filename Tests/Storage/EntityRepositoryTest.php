@@ -87,13 +87,15 @@ final class EntityRepositoryTest extends EntityQueryContract
             }
             $this->assertNotFalse($store->save('entities', $record));
         }
+        // the viewer's own record, which the repository reads to tell a stored owner (the member's public id) from the viewer (known by record id)
+        $this->assertNotFalse($store->save('entities', $this->user()->saveToArray()));
         $repository = new EntityRepository($store, new LegacyAccessContext());
 
         $viewers = ['anonymous' => fn () => $this->asAnonymous(), 'other' => fn () => $this->asOther(), 'owner' => fn () => $this->asOwner(), 'admin' => fn () => $this->asAdmin()];
         $seen = [];
         foreach ($viewers as $viewer => $become) {
             $become();
-            $all = $store->find('entities', Criteria::all(), 10, 0);
+            $all = array_values(array_filter($store->find('entities', Criteria::all(), 10, 0), static fn (array $record): bool => ($record['entity_subtype'] ?? '') === Status::class));
             $this->assertCount(5, $all);
             $expected = [];
             foreach ($all as $record) {
@@ -103,7 +105,7 @@ final class EntityRepositoryTest extends EntityQueryContract
                     $expected[] = $record['_id'];
                 }
             }
-            $found = array_map(static fn (Entity $entity): string => (string) $entity->_id, $repository->find(new EntityQuery()));
+            $found = array_map(static fn (Entity $entity): string => (string) $entity->_id, array_values(array_filter($repository->find(new EntityQuery()), static fn (Entity $entity): bool => $entity instanceof Status)));
             $this->assertSame($expected, $found, $viewer);
             $seen[$viewer] = $found;
         }

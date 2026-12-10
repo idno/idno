@@ -269,7 +269,7 @@ class ActivityHandler
                 'user_uuid' => $user->getUUID(),
                 'activity'  => $acceptActivity,
                 'inbox'     => $targetInbox,
-            ], $user->getUUID());
+            ], $user->getID());
         }
     }
 
@@ -404,7 +404,7 @@ class ActivityHandler
                 'user_uuid' => $user->getUUID(),
                 'activity'  => $accepted['accept'],
                 'inbox'     => $inbox,
-            ], $user->getUUID());
+            ], $user->getID());
         }
 
         return ['status' => 202, 'body' => ''];

@@ -21,12 +21,12 @@ use Idno\Storage\AccessContext;
  */
 final class LegacyAccessContext implements AccessContext
 {
-    public function currentUserUuid(): ?string
+    public function currentUserId(): ?string
     {
         $session = $this->site()->session();
-        $uuid = $session ? $session->currentUserUUID() : false;
+        $id = $session ? $session->currentUserId() : null;
 
-        return empty($uuid) ? null : (string) $uuid;
+        return empty($id) ? null : (string) $id;
     }
 
     public function isAdmin(): bool

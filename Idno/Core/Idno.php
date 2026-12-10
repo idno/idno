@@ -489,7 +489,7 @@ namespace Idno\Core {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
             if ($user = \Idno\Entities\User::getByUUID($user_id)) {
@@ -529,7 +529,7 @@ namespace Idno\Core {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
             if ($user = \Idno\Entities\User::getByUUID($user_id)) {

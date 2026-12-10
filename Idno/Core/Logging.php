@@ -359,9 +359,9 @@ namespace Idno\Core {
                                 'referrer' => '',
                             ];
 
-                            $uuid = \Idno\Core\Idno::site()->session()->currentUserUUID();
-                            if (!empty($uuid)) {
-                                $vars['user'] = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                            $id = \Idno\Core\Idno::site()->session()->currentUserId();
+                            if (!empty($id)) {
+                                $vars['user'] = $id;
                             }
 
                             if (!empty($_SERVER['HTTP_USER_AGENT'])) {

@@ -110,7 +110,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   must have an https `url` configured, or what its worker signs and sends names http.
 
 - `Idno\Queue\QueuedEvent`: the message, a value object: `queue` (the queue it was sent to), `event`
-  (the event's name), `data` (an array) and `runAs` (the uuid of the user it runs as, null for nobody).
+  (the event's name), `data` (an array) and `runAs` (the record id of the user it runs as, null for nobody; an event queued before ids carries the public id, and `LegacyUserContext::runAs()` accepts either, the way `User::getByUUID()` does).
   Messenger's default PHP serializer is kept ON PURPOSE: `data` may hold entity objects, as the data of
   an event always could (`serialize()`); `Tests/Queue/TransportTest::testAMessageKeepsItsDataIncludingAnEntity`
   pins it with a real entity. Do not switch it to JSON.
@@ -121,7 +121,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   and LETS EVERY THROWABLE OUT (`\Error` too) so that Messenger moves the message to the failure
   transport; nobody is left logged on either way. It depends on three interfaces of `Idno\Queue\`, not on
   the legacy application: `EventTrigger` (trigger a named event with its data), `UserContext`
-  (`runAs($uuid, $work)`, `ensureNobodyLoggedOn()`) and `SiteLanguageContext` (`run($work)`); `Idno\Legacy\LegacyEventTrigger`,
+  (`runAs($id, $work)`, `ensureNobodyLoggedOn()`) and `SiteLanguageContext` (`run($work)`); `Idno\Legacy\LegacyEventTrigger`,
   `Idno\Legacy\LegacyUserContext` and `Idno\Legacy\LegacySiteLanguageContext` implement them over the legacy event dispatcher, session and language service
   (aliased in `config/services.php`; they need the legacy application, so they are built only when a
   message is dispatched or consumed). The unit test uses doubles (`Tests/Unit/Queue/`). The event is replayed

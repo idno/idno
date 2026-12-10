@@ -96,7 +96,7 @@ final class SessionPages
         // Who is it for? The throttle counts for the ACCOUNT the name resolves to (the database compares names by its own collation, so spellings that differ
         // in case, accents or the like are one account), else for the name folded.
         $user = $this->signIn->accountFor($login);
-        $key = $user !== null ? LoginThrottle::keyForAccount((string) $user->getUUID()) : LoginThrottle::keyForUnknownName($login);
+        $key = $user !== null ? LoginThrottle::keyForAccount((string) $user->getID()) : LoginThrottle::keyForUnknownName($login);
 
         // An attempt is reserved BEFORE the password is looked at (so that parallel requests cannot each get a guess); too many in this window and it is
         // refused without checking, even a right password.

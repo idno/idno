@@ -30,9 +30,9 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         return (bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');');
     }
 
-    private function uuidOf(string $handle): string
+    private function idOf(string $handle): string
     {
-        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getUUID();');
+        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
     }
 
     /**
@@ -45,7 +45,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
 
     private function deleteThrough(string $handle): void
     {
-        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $this->uuidOf($handle)]);
+        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $this->idOf($handle)]);
     }
 
     /**

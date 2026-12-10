@@ -57,7 +57,7 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
             $this->assertSame('default', $event['queue']);
             // (The previous queue's record also held `complete`, `error`, `queuedTs` and `completedTs`:
             // a message has none of them. A message is in the queue until it is handled.)
-            $this->assertSame($userUuid, $event['runAsContext'], 'queued as the user who published');
+            $this->assertSame($this->idOf('alice'), $event['runAsContext'], 'queued as the user who published');
         }
         $names = array_keys($byName);
         sort($names);
@@ -233,7 +233,7 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
             $contexts[$event['event']][] = $event['runAsContext'];
         }
         $this->assertNotNull($ownId, 'the owner\'s publish queued a link preview fetch');
-        $this->assertSame([$userUuid, null], $this->sortedContexts($contexts['linkpreview/fetch']), 'one queued as the owner, one with no user');
+        $this->assertSame([$this->idOf('alice'), null], $this->sortedContexts($contexts['linkpreview/fetch']), 'one queued as the owner, one with no user');
 
         $worker = $this->runWorkerOnce();
         $this->assertSame(0, $worker['exit'], $worker['output']);
@@ -278,11 +278,11 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
         }
         ksort($stored);
         $this->assertSame([
-            'activitypub/deliver' => $userUuid,
+            'activitypub/deliver' => $this->idOf('alice'),
             'idno/queue/probe' => null,
-            'idno/queue/probe-named' => $userUuid,
-            'webmention/sendall' => $userUuid,
-            'websub/ping' => $userUuid,
+            'idno/queue/probe-named' => $userUuid, // stored as it was named: the worker accepts the public id of an event queued before ids
+            'webmention/sendall' => $this->idOf('alice'),
+            'websub/ping' => $this->idOf('alice'),
         ], $stored);
     }
 

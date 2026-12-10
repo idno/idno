@@ -32,11 +32,6 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         return (bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');');
     }
 
-    private function uuidOf(string $handle): string
-    {
-        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getUUID();');
-    }
-
     private function idOf(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
@@ -107,7 +102,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $out['publicurl'] = \IdnoPlugins\Status\Status::getByID($out['public'])->getURL();
         // an app's token and a redeemed sign-in code: records of the plugin that the member owns
         $container = \Idno\Core\Idno::container();
-        $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getUUID(), 'x', 'https://c.example/', 'https://c.example/cb', 'create'));
+        $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'x', 'https://c.example/', 'https://c.example/cb', 'create'));
         $codes = $container->get(\IdnoPlugins\IndiePub\Service\Codes::class);
         $codes->redeem($codes->issue($mia, 'https://c.example/', 'https://c.example/cb', 'create', 's', null, null), 'https://c.example/', 'https://c.example/cb');
         $out['miauuid'] = $mia->getUUID();
@@ -121,7 +116,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $path = static fn (string $url): string => (string) parse_url($url, PHP_URL_PATH);
         $this->assertSame(200, $this->site()->request('GET', $path($made['publicurl']))->status, 'a control: the public post is there');
 
-        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $this->uuidOf('mia')]);
+        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $this->idOf('mia')]);
 
         $this->assertFalse($this->exists('mia'), 'the account is gone');
         $left = $this->runInSite(
@@ -242,7 +237,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia->apikey = 'a-key-after-closing';
         $mia->save(true);
 
-        return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getUUID(), 'x', 'c', '', 'create'));
+        return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'x', 'c', '', 'create'));
         PHP, true);
         $this->assertIsString($result);
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');

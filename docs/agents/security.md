@@ -7,7 +7,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 Symfony Security (`symfony/security-bundle`, `config/packages/security.php`) knows who is making each request; it
 authenticates nobody and never touches the session. The legacy application authenticates (`Idno\Core\Session`, while the
 kernel boots, before `kernel.request`) and the legacy session stays the source of truth: PHP's session is started by the legacy
-boot, `$_SESSION['user_uuid']` and `$_SESSION['secure']` (which keeps an anonymous session non-empty for the database session
+boot, `$_SESSION['user_id']` (the member's record id; a session that holds only the old `user_uuid` key, or a `user_id` that names no member, a closed account or a record that is not a `User`, is a visitor, and the session never falls back to a lookup by public id) and `$_SESSION['secure']` (which keeps an anonymous session non-empty for the database session
 handler) are written as before, `framework.session` is OFF (legacy pages run after `kernel.response`, in `LegacyResponse`'s
 callback, and often `exit`: Symfony's session listener would close the session and swallow the cookie) and Symfony never writes it. Signing in and out, the form token and the session's cookie are the site's own (`SessionPages` over `Idno\Core\Session` and `NativeSession`, below), so the firewall stays STATELESS: it has no login
 authenticator, no `Session` on the request and no remember-me, and only reports who the legacy session says is making the request.
@@ -36,17 +36,17 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
 - **Stateless authentication.** "API request" is a property of the REQUEST, held by the `Session` object (one process is one request
   on the web): `Session::isAPIRequest()` is true when a stateless credential (a signed API request, a bearer token, a plugin's
   hook) authenticated this request. `$_SESSION['is_api_request']` is never written or read. A stateless authentication holds its user
-  IN MEMORY and writes nothing to the session. STRUCTURALLY, on an API request `currentUser()` (and so `isLoggedIn()`, `currentUserUUID()`
+  IN MEMORY and writes nothing to the session. STRUCTURALLY, on an API request `currentUser()` (and so `isLoggedIn()`, `currentUserId()`
   and the `CurrentUserSource`) is the stateless user or NOBODY, never the browser session's user: the request skips the form token, so
   it must never be the cookie's user, whatever happens to the stateless user (`authenticateStatelessly()` of a member who cannot be
   logged on, such as one whose address is blocked, leaves the request anonymous and still stateless, and so does `logUserOff()`) and
   whatever cookie it carries. A `user/auth/request` answer that is not a `User` authenticates nobody and the session's user stays;
   the Micropub endpoint also answers 401 unless one of its three credentials was presented and a user is logged on. A plugin that logs a user on
   (or refreshes the session's user) and only then calls `setIsAPIRequest(true)` is put right: the user moves to the stateless slot and
-  `$_SESSION['user_uuid']` and the session's password fingerprint are put back to what the browser had (recorded at the start and at the end of `tryAuthUser()`); the
+  `$_SESSION['user_id']` and the session's password fingerprint are put back to what the browser had (recorded at the start and at the end of `tryAuthUser()`); the
   session id `logUserOn()` regenerated stays regenerated. A signed request that carries another member's browser cookie acts as the signed member for that request and leaves the
   browser's session intact (`SessionDataAcrossLoginTest`); `SessionUser::getRoles()` also withholds `ROLE_ADMIN` from a stateless member. `refreshSessionUser()` (the `saved` listener, token issue) refreshes the user in memory on a
-  stateless request and never writes `$_SESSION['user_uuid']`; `logUserOff()` on one clears the memory and leaves the session and
+  stateless request and never writes `$_SESSION['user_id']`; `logUserOff()` on one clears the memory and leaves the session and
   cookie alone; `logUserOn()` (browser login, registration, the worker) is as before for an ordinary request and, on a stateless
   one, holds the user in memory and does not regenerate the session id. `Session::authenticateStatelessly(User $user)` (public: holds
   the user, sets the flag, triggers `user/auth/success` with `is api` true) is how `IdnoPlugins\IndiePub\Service\Micropub::authenticate()`
@@ -68,7 +68,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   page shows none of the browser's waiting messages and no token of its session (`SessionTokenStorage` then keeps the token in the process). It is the switch the page's own credential check builds on:
   `authenticateStatelessly()` after it holds the authenticated user in memory.
 - **The write permission.** `#[IsGranted(SitePermission::WRITE)]` (`Idno\Security\SitePermission::WRITE`, `IDNO_WRITE`) is what the legacy `createGatekeeper()` was: somebody is signed in AND the site lets them write. `Idno\Security\CanWriteVoter` (a `Voter`, autoconfigured, supports that attribute alone;
-  the role voters abstain on it, so with Symfony's affirmative strategy a visitor is denied) grants it when the token's user is a `SessionUser` and `SiteWriters::canWrite($user->getUserIdentifier())` is true; `Idno\Legacy\LegacySiteWriters` answers with `Idno::site()->canWrite($uuid)`, which asks the event `canWrite/site` (a plugin can veto a member) and
+  the role voters abstain on it, so with Symfony's affirmative strategy a visitor is denied) grants it when the token's user is a `SessionUser` and `SiteWriters::canWrite($user->getUserIdentifier())` (the identifier is the member's record id: `SessionUser`, `AccessContext::currentUserId()`; `Session::currentUserUUID()` is a deprecated alias that returns the id) is true; `Idno\Legacy\LegacySiteWriters` answers with `Idno::site()->canWrite($uuid)`, which asks the event `canWrite/site` (a plugin can veto a member) and
   otherwise refuses a remote user and a member whose `read_only` is set. The adapter is taken as a service closure, so a visitor is refused without building the legacy application. A stateless (signed API) member is a `SessionUser` like any other and is granted when the site says so: the account pages refuse an API request before any permission is asked (`LegacyPageLifecycle::refusesApiRequest()`), so the voter does not repeat that rule.
   The refusal on a site page is the page's own 403 (`PageExceptionListener`). The lookup costs no database statement on an account page: the site's `canWrite()` reads the member through `Entity::getByUUID()`, whose entity cache the session filled when it loaded the user. Pinned by `Tests/Unit/Security/CanWriteVoterTest` and, over HTTP on `SitePageFixtureController::write()`, `Tests/Characterisation/WritePermissionTest`.
 - **Denied requests.** On a site page every refusal is the page's own 403 (`PageExceptionListener`, before the firewall: "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)).
@@ -547,7 +547,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
   `CacheStorage` over the site's ONE cache pool (`Psr\Cache\CacheItemPoolInterface`; see "The cache" (docs/agents/cache.md)): 5 attempts (`LIMIT`) per 300
   seconds (`WINDOW_SECONDS`) for each ACCOUNT. `SessionPages::signIn()` resolves the name typed FIRST (handle, then email: the
   database's own comparison, which on MySQL and MariaDB ignores case and accents, so `bén` and `BEN` are one handle) and counts
-  under `LoginThrottle::keyForAccount($uuid)`: the handle and the email address of one account share a count, however they are
+  under `LoginThrottle::keyForAccount($id)` (the member's record id; the key changed when sessions began to hold ids, so counts from before lapse): the handle and the email address of one account share a count, however they are
   spelled. A name no account has is counted under `keyForUnknownName($name)`: trimmed, NFKC-normalised (when `Normalizer` exists)
   and lower-cased with `mb_strtolower`. Keys are SHA-256 hashes (a name is never a cache key or file name). Accepted: because the count
   is for the account, someone can learn that a name exists by trying spellings (handles are public on profiles anyway). It is NOT per

@@ -100,7 +100,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertMatchesRegularExpression('/^' . preg_quote($this->user()->getID(), '/') . '\.[0-9a-f]{64}$/', $first, 'a code names the member it was issued to, then 256 random bits');
             $this->assertNotEquals($first, $second);
 
-            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), '', self::CLIENT, self::REDIRECT, 'create'));
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getID(), '', self::CLIENT, self::REDIRECT, 'create'));
             $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
         }
 
@@ -111,7 +111,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             $grant = $this->redeem($code);
 
             $this->assertInstanceOf(Grant::class, $grant);
-            $this->assertEquals($this->user()->getUUID(), $grant->userUuid);
+            $this->assertEquals($this->user()->getID(), $grant->userId);
             $this->assertEquals($this->user()->getIndieAuthURL(), $grant->me, 'A code stands for the member who holds it, not for an address stored with it.');
             $this->assertEquals('create', $grant->scope);
             $this->assertEquals(self::CLIENT, $grant->clientId);
@@ -233,7 +233,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         public function testIssuedTokenIdentifiesItsUser()
         {
-            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), 'https://user.example/', self::CLIENT, self::REDIRECT, 'create'));
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getID(), 'https://user.example/', self::CLIENT, self::REDIRECT, 'create'));
 
             $owner = $this->tokens()->ownerOf($token);
 
@@ -245,7 +245,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         public function testUnknownEmptyAndMalformedTokensFindNobody()
         {
-            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getUUID(), '', '', self::CLIENT, 'create'));
+            $token = $this->tokens()->issue($this->user(), new Grant($this->user()->getID(), '', '', self::CLIENT, 'create'));
 
             $this->assertNull($this->tokens()->ownerOf('nosuchtoken'));
             $this->assertNull($this->tokens()->ownerOf(substr($token, 0, 32)));

@@ -175,7 +175,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
     {
         $id = $this->runInSite('
             $user = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');
-            $_SESSION["user_uuid"] = $user->getUUID();
+            $_SESSION["user_id"] = $user->getID();
             unset($_SESSION["password_fingerprint"]);
             $id = session_id();
             session_write_close();

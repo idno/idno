@@ -97,7 +97,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
     {
         $this->swapUser(false);
         $this->assertFalse(Idno::site()->session()->isLoggedIn(), 'Nobody should be logged in.');
-        $this->assertFalse(Idno::site()->session()->currentUserUUID(), 'There should be no current user.');
+        $this->assertNull(Idno::site()->session()->currentUserId(), 'There should be no current user.');
     }
 
     /**
@@ -153,7 +153,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         $draft = $this->createEntity('PUBLIC', 'draft');
 
         $this->swapUser(self::$otherUser);
-        $this->assertEquals(self::$otherUser->getUUID(), Idno::site()->session()->currentUserUUID());
+        $this->assertEquals(self::$otherUser->getID(), Idno::site()->session()->currentUserId());
         $this->assertFalse(Idno::site()->session()->isAdmin(), 'The other member should not be an admin.');
 
         $this->assertFalse($draft->canRead(), 'A public draft should not be readable by another member.');
@@ -165,7 +165,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
     {
         $draft = $this->createEntity('PUBLIC', 'draft');
 
-        $this->assertEquals($this->user()->getUUID(), Idno::site()->session()->currentUserUUID());
+        $this->assertEquals($this->user()->getID(), Idno::site()->session()->currentUserId());
         $this->assertTrue($draft->canRead(), 'A draft should be readable by its owner.');
         $this->assertFindable($draft, 'its owner');
 
@@ -180,7 +180,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
 
         $this->swapUser($this->admin());
         $this->assertTrue(Idno::site()->session()->isAdmin());
-        $this->assertNotEquals($draft->getOwnerID(), Idno::site()->session()->currentUserUUID());
+        $this->assertNotEquals($draft->getOwnerID(), Idno::site()->session()->currentUserId());
 
         $this->assertTrue($draft->canRead(), 'A draft should be readable by an admin.');
         $this->assertFindable($draft, 'an admin');

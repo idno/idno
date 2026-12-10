@@ -32,8 +32,9 @@ final class AccountDeletionWorkerChainTest extends AsyncSiteTestCase
         }
         return $mia->getUUID();
         PHP);
+        $id = $this->idOf('mia');
         $this->assertSame(0, $this->runWorkerOnce()['exit']);
-        $this->site()->request('POST', 'admin/users', ['Cookie' => $admin], ['__bTk' => $token, 'action' => 'delete', 'user' => $uuid]);
+        $this->site()->request('POST', 'admin/users', ['Cookie' => $admin], ['__bTk' => $token, 'action' => 'delete', 'user' => $id]);
 
         $worker = $this->runWorkerOnce();
 

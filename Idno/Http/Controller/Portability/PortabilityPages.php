@@ -153,8 +153,8 @@ final class PortabilityPages
 
         $everything = $page->text('allposts');
         $hidePrivate = $everything === '' || $everything === '0';
-        $uuid = $ofTheRequester ? $this->requester() : null;
-        $stream = ($this->feeds)()->stream($hidePrivate, $uuid, $wxr);
+        $member = $ofTheRequester ? $this->requester() : null;
+        $stream = ($this->feeds)()->stream($hidePrivate, $member, $wxr);
 
         if (!is_resource($stream)) {
             $this->messages->add(match (true) {
@@ -256,16 +256,16 @@ final class PortabilityPages
     }
 
     /**
-     * The uuid of the member whose request this is. The controller's gate makes a request with nobody unreachable; the check keeps a future mistake in the gate
+     * The record id of the member whose request this is. The controller's gate makes a request with nobody unreachable; the check keeps a future mistake in the gate
      * from exporting "everyone" or queuing a job for nobody.
      */
     private function requester(): string
     {
-        $uuid = (string) $this->security->getUser()?->getUserIdentifier();
-        if ($uuid === '') {
+        $id = (string) $this->security->getUser()?->getUserIdentifier();
+        if ($id === '') {
             throw new \LogicException('An export or an import is only made for a signed-in member.');
         }
 
-        return $uuid;
+        return $id;
     }
 }

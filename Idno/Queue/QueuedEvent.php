@@ -6,7 +6,7 @@ namespace Idno\Queue;
 
 /**
  * An event queued to be triggered later, in a worker: the queue it was sent to, the event's name,
- * its data and the uuid of the user it runs as (null for nobody).
+ * its data and the record id of the user it runs as (null for nobody).
  *
  * The message is serialised with PHP's serializer (Messenger's default), because the data may hold
  * entity objects, as the data of an event always could.

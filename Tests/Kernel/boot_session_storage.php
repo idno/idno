@@ -14,7 +14,7 @@ if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
  * and prints what handles the session it started: PHP's save handler (`user` or `files`), whether the
  * session's advisory lock is held by the db() service's own connection (MySQL; null when no lock is
  * held, as with file sessions, and on other databases), the
- * `user_uuid` the session held when it was read, and, after it writes `probe` and closes the session,
+ * `user_id` the session held when it was read, and, after it writes `probe` and closes the session,
  * whether its row is in the `idno_sessions` table (a file session is destroyed before it exits).
  *
  * Usage: IDNO_SESSIONS_STORAGE=<class> php boot_session_storage.php <cookie name> [<session id>]
@@ -37,7 +37,7 @@ if ($pdo instanceof \PDO && $pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'mysq
     $lockHolder = $holder->fetchColumn();
     $sharedLock = $lockHolder === null ? null : (string) $lockHolder === (string) $pdo->query('select connection_id()')->fetchColumn();
 }
-$read = $_SESSION['user_uuid'] ?? null;
+$read = $_SESSION['user_id'] ?? null;
 
 $_SESSION['probe'] = 'written';
 session_write_close();

@@ -20,17 +20,18 @@ final class LegacyUserContext implements UserContext
     {
     }
 
-    public function runAs(?string $uuid, callable $work): mixed
+    public function runAs(?string $id, callable $work): mixed
     {
         // What an earlier message authenticated statelessly must not shadow the user this one runs as.
         $this->session->resetStatelessAuthentication();
         try {
-            if ($uuid !== null && $uuid !== '') {
+            if ($id !== null && $id !== '') {
                 // Read fresh, never from the entity cache: a worker lives long, and a user deleted since an
                 // earlier event cached them must not pass. A user the session will not log on (a blocked
                 // address) is no user either: the event must not run as nobody instead.
-                $user = User::getByUUID($uuid, false);
-                if (($user instanceof User && $user->isClosed()) || (!$user instanceof User && \Idno\Core\AccountRegistry::isDeletedAccount($uuid))) {
+                // Accepts the record's public id until stored references are ids (an event queued before members were named by id carries the public id).
+                $user = User::getByUUID($id, false);
+                if (($user instanceof User && $user->isClosed()) || (!$user instanceof User && \Idno\Core\AccountRegistry::isDeletedAccount($id))) {
                     // Queued as an account that has since been closed or deleted: nothing is done as it (nothing is announced for a closed actor), and the
                     // event is dropped, not failed: one line says so
                     \Idno\Core\Idno::site()->logging()->warning('An event queued as an account that was closed or deleted was dropped.');
@@ -38,7 +39,7 @@ final class LegacyUserContext implements UserContext
                     return null;
                 }
                 if (!$user instanceof User || !$this->session->logUserOn($user)) {
-                    throw new \RuntimeException('Invalid user (' . $uuid . ') given for runAsContext, aborting');
+                    throw new \RuntimeException('Invalid user (' . $id . ') given for runAsContext, aborting');
                 }
             } else {
                 $this->ensureNobodyLoggedOn();

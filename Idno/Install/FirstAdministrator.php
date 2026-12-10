@@ -27,7 +27,7 @@ interface FirstAdministrator
 
     /**
      * Creates the administrator, and gives the site its name (`$siteTitle`, or one made from the
-     * administrator's name), its sender address and closed registration. Returns the account's uuid.
+     * administrator's name), its sender address and closed registration. Returns the account's record id.
      *
      * @throws \RuntimeException when the site has an administrator already, the details have
      *                           problems() or the account cannot be saved
@@ -37,5 +37,5 @@ interface FirstAdministrator
     /**
      * Signs the browser of the current request in as this account.
      */
-    public function signIn(string $uuid): void;
+    public function signIn(string $id): void;
 }

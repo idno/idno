@@ -252,9 +252,9 @@ final class BrokenPluginTest extends PrivateSiteTestCase
                 {
                 }
 
-                public function currentUserUuid(): ?string
+                public function currentUserId(): ?string
                 {
-                    return $this->inner->currentUserUuid();
+                    return $this->inner->currentUserId();
                 }
 
                 public function isAdmin(): bool

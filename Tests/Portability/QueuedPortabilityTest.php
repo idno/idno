@@ -78,7 +78,7 @@ final class QueuedPortabilityTest extends AsyncSiteTestCase
 
     public function testWithAnAsynchronousQueueThePageEnqueuesAndTheWorkerDoesTheWork(): void
     {
-        $alice = $this->runInSite('return \Idno\Entities\User::getByHandle("alice")->getUUID();');
+        $alice = $this->idOf('alice');
 
         $response = $this->postImport('WordPress', ['export.xml', $this->fixture('wordpress-export.xml')]);
 

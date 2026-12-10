@@ -61,7 +61,7 @@ final class LegacyPasswordResets implements PasswordResets
 
     public function accountId(User $account): string
     {
-        return (string) $account->getUUID();
+        return (string) $account->getID();
     }
 
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool

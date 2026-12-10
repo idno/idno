@@ -280,7 +280,7 @@ final class EntityRepository
         if (empty($status) || $status == 'published') {
             return false;
         }
-        $user = $this->access->currentUserUuid();
+        $user = $this->access->currentUserId();
         if (empty($user)) {
             return true;
         }
@@ -302,7 +302,7 @@ final class EntityRepository
         if (!is_string($owner) || $owner === '') {
             return false;
         }
-        $record = $this->store->findByUuid('entities', $user) ?? (str_contains($user, '/') ? null : $this->store->findById('entities', $user));
+        $record = str_contains($user, '/') ? $this->store->findByUuid('entities', $user) : ($this->store->findById('entities', $user) ?? $this->store->findByUuid('entities', $user));
         if ($record === null) {
             return false;
         }

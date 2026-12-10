@@ -28,6 +28,6 @@ final class LegacyGeocoding implements Geocoding
 
     public function member(): string
     {
-        return (string) Idno::site()->session()->currentUserUUID();
+        return (string) Idno::site()->session()->currentUserId();
     }
 }

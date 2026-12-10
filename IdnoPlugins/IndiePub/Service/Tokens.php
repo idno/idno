@@ -18,7 +18,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
  *
  * A token is 256 random bits as 64 hexadecimal characters (versions before 1.0 issued 32), kept in the member's own list (`indieauth_tokens`) with the
  * app, the return address and the scope. That list is the truth. An index (`Entities\IssuedToken`, one entry per token: the SHA-256 of the token and the
- * member's uuid) says whose list to read, so that no request reads every member; a token is believed only when the list of the member its entry names
+ * member's record id) says whose list to read, so that no request reads every member; a token is believed only when the list of the member its entry names
  * holds it (compared in constant time), and an entry that list does not confirm, or whose member is gone or closed, is deleted when it is found.
  *
  * Tokens issued before the index existed are in no entry: the first token nobody's entry names makes one pass over the members, which indexes every token
@@ -146,7 +146,7 @@ final class Tokens
         $member->indieauth_tokens = $tokens;
         $member->save(true);
         foreach ($this->entriesOf($token) as $entry) {
-            if (($entry['user_uuid'] ?? null) === $member->getUUID()) {
+            if ($member->refersTo(self::memberOf($entry))) {
                 $this->forget($entry);
             }
         }
@@ -163,7 +163,7 @@ final class Tokens
         $id = $this->records->save('entities', [
             'entity_subtype' => IssuedToken::class,
             'key_hash' => hash('sha256', $token),
-            'user_uuid' => $uuid,
+            'user_id' => (string) $member->getID(),
             'client_id' => $clientId,
             'scope' => $scope,
             'owner' => $uuid,
@@ -191,13 +191,16 @@ final class Tokens
      */
     private function confirm(array $entry, string $token): TokenOwner|false|null
     {
-        $uuid = $entry['user_uuid'] ?? null;
-        if (!is_string($uuid) || $uuid === '') {
+        $named = self::memberOf($entry);
+        if (!is_string($named) || $named === '') {
             return false;
         }
-        $member = User::getByUUID($uuid, false);
+        // Accepts the record's public id until stored references are ids (an entry made before the index named the member by public id).
+        $member = User::getByUUID($named, false);
         if (!$member instanceof User) {
-            return $this->records->findByUuid('entities', $uuid) === null || User::uuidIsClosed($uuid) ? false : null;
+            $record = str_contains($named, '/') ? $this->records->findByUuid('entities', $named) : ($this->records->findById('entities', $named) ?? $this->records->findByUuid('entities', $named));
+
+            return $record === null || User::uuidIsClosed($named) ? false : null;
         }
         if ($member->isClosed()) {
             return false;
@@ -222,7 +225,18 @@ final class Tokens
      */
     private function sameMember(array $entry, TokenOwner $owner): bool
     {
-        return ($entry['user_uuid'] ?? null) === $owner->user->getUUID();
+        return $owner->user->refersTo(self::memberOf($entry));
+    }
+
+    /**
+     * The member an entry names: by record id (`user_id`), or, for an entry written before members were named by id, by public id (`user_uuid`).
+     *
+     * @param array<string, mixed> $entry
+     */
+    private static function memberOf(array $entry): mixed
+    {
+        // Accepts the record's public id until stored references are ids.
+        return $entry['user_id'] ?? $entry['user_uuid'] ?? null;
     }
 
     /**

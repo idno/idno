@@ -616,7 +616,7 @@ namespace Idno\Entities {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
             // Accepts the record's public id until stored references are ids.
@@ -1430,7 +1430,7 @@ namespace Idno\Entities {
         {
             if ($this->isClosed()) {
                 if (empty($user_id)) {
-                    $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                    $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
                 }
                 $viewer = $user_id ? static::getByUUID($user_id) : false;
 
@@ -1554,6 +1554,7 @@ namespace Idno\Entities {
                 return 'busy'; // another job took the claim in the same moment
             }
             $uuid    = (string) $this->getUUID();
+            $id      = (string) $this->getID();
             $handle  = (string) $this->handle;
             $removed = false;
             try {
@@ -1577,6 +1578,7 @@ namespace Idno\Entities {
                     if ($handle !== '') {
                         try {
                             \Idno\Core\AccountRegistry::reserveHandle($handle, $uuid); // (first: a process that stops between the two leaves the handle kept back)
+                            \Idno\Entities\ReservedHandle::rememberAccountId($handle, $uuid, $id);
                         } catch (\Throwable $e) {
                             \Idno\Core\Idno::site()->logging()->warning('The handle of a deleted account could not be reserved: ' . get_class($e));
                         }
@@ -1781,12 +1783,13 @@ namespace Idno\Entities {
          * Why an administrator may not delete this account or take its rights away: 'self' (their own), 'last' (the last administrator), or ''
          * when they may.
          *
-         * @param  string $by_uuid The UUID of the administrator who asks
+         * @param  string $by_id The record id of the administrator who asks (their public id names them too)
          * @return string
          */
-        function whyNotRemovableBy($by_uuid)
+        function whyNotRemovableBy($by_id)
         {
-            if ((string) $by_uuid === (string) $this->getUUID()) {
+            // Accepts the record's public id until stored references are ids.
+            if ($this->refersTo($by_id)) {
                 return 'self';
             }
             // (an account that is closed was let through when it was closed: carrying on with its deletion is always allowed)

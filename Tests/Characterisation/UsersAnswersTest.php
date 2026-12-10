@@ -104,9 +104,9 @@ final class UsersAnswersTest extends PermalinkSiteCase
         );
     }
 
-    private function uuidOf(string $handle): string
+    private function idOf(string $handle): string
     {
-        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getUUID();');
+        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
     }
 
     private function isAdministrator(string $handle): bool
@@ -261,6 +261,11 @@ JS;
         $this->assertSame('nosniff', $answer->header('X-Content-Type-Options'), $case);
 
         $body = str_replace($token, '{form-token}', $answer->body);
+        // the action links name the member by record id now; the recording holds the public id the legacy page named them by
+        [$id, $public] = $this->runInSite('$u = \Idno\Entities\User::getByHandle("bob"); return [$u->getID(), $u->getUUID()];');
+        $inRecording = substr((string) json_encode(substr((string) json_encode($public), 1, -1)), 1, -1);
+        $body = str_replace('&quot;user&quot;:&quot;' . $id . '&quot;', '&quot;user&quot;:&quot;' . $inRecording . '&quot;', $body, $named);
+        $this->assertSame(str_contains($body, 'textarea name=\\"json\\"') ? 1 : 0, min(1, $named), $case . ': the forms of the links name the member by id');
         $numbers = [];
         $body = preg_replace_callback('/\bf[0-9a-f]{13}[0-9a-f]?\b/', static function (array $m) use (&$numbers): string {
             return '{form-id:' . ($numbers[$m[0]] ??= count($numbers) + 1) . '}';
@@ -323,9 +328,9 @@ JS;
         $this->assertSame([400, 'Invalid sort order sideways'], [$order->status, $order->json()['message'] ?? null]);
         $this->assertSame(400, $this->site()->request('GET', '/search/users/?sort[]=created', $this->asViewer('admin'))->status, 'a sort sent as a list is no sort');
 
-        $bob = $this->uuidOf('bob');
-        $carol = $this->uuidOf('carol');
-        $ada = $this->uuidOf('ada');
+        $bob = $this->idOf('bob');
+        $carol = $this->idOf('carol');
+        $ada = $this->idOf('ada');
 
         // rights given and taken away
         $this->act('add-rights', 'add-rights-next', ['action' => 'add_rights', 'user' => $bob]);

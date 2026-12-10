@@ -78,12 +78,13 @@ final class LegacySiteFacts implements SiteFacts
         return array_values(array_map('strval', \Idno\Common\ContentType::getRegisteredClasses()));
     }
 
-    public function isAdministrator(string $userUuid): bool
+    public function isAdministrator(string $userId): bool
     {
-        if ($userUuid === '') {
+        if ($userId === '') {
             return false;
         }
-        $user = User::getByUUID($userUuid, false);
+        // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
+        $user = User::getByUUID($userId, false);
 
         return $user instanceof User && $user->isAdmin();
     }

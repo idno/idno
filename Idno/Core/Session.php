@@ -36,6 +36,8 @@ namespace Idno\Core {
 
         private $deprecationLogged = false;
 
+        private $uuidDeprecationLogged = false;
+
         /**
          * Whether this request started the session it runs in (it carried no session cookie, or one for a session that does
          * not exist): only such a session is destroyed when an API request ends. The anonymous session of a browser that
@@ -198,13 +200,13 @@ namespace Idno\Core {
                         return;
                     }
 
-                    if ($object->getUUID() != $current->getUUID()) {
+                    if ((string) $object->getID() !== (string) $current->getID()) {
                         return;
                     }
 
                     // The browser session's user is checked against the session; a stateless user has no session entry.
-                    if (!$this->apiRequest && !empty($_SESSION['user_uuid'])) {
-                        if ($object->getUUID() != $_SESSION['user_uuid']) {
+                    if (!$this->apiRequest && !empty($_SESSION['user_id'])) {
+                        if ((string) $object->getID() !== (string) $_SESSION['user_id']) {
                             return;
                         }
                     }
@@ -215,7 +217,7 @@ namespace Idno\Core {
                     // (any other session of the user carries the old one, and ends at its next request).
                     // Only when THIS object changed it: a save of a stale object (a profile form) writes the stored marker, and
                     // a session that did not change the password must not take the new fingerprint with it.
-                    if (!$this->apiRequest && !empty($_SESSION['user_uuid']) && $object->hasUnsavedPasswordChange()) {
+                    if (!$this->apiRequest && !empty($_SESSION['user_id']) && $object->hasUnsavedPasswordChange()) {
                         $_SESSION[self::PASSWORD_FINGERPRINT] = $this->passwordFingerprint($object);
                     }
 
@@ -304,19 +306,39 @@ namespace Idno\Core {
         }
 
         /**
-         * Get the UUID of the currently logged-in user, or false if
-         * we're logged out
+         * The record id of the currently logged-in user, or null when nobody is: the value the session, the sign-in throttle and queued
+         * work name a member by.
          *
-         * @return mixed
+         * @return string|null
+         */
+        function currentUserId(): ?string
+        {
+            $user = $this->currentUser();
+            if ($user instanceof \Idno\Entities\User) {
+                $id = $user->getID();
+
+                return is_string($id) && $id !== '' ? $id : null;
+            }
+
+            return null;
+        }
+
+        /**
+         * The record id of the currently logged-in user, or false if we're logged out.
+         *
+         * @deprecated This returned the member's public id (the address the member is published at); it returns the record id now, as
+         *             currentUserId() does. A member's public id is `currentUser()->publicId()`.
+         * @return string|false
          */
 
         function currentUserUUID()
         {
-            if ($this->isLoggedOn()) {
-                return $this->currentUser()->getUUID();
+            if (!$this->uuidDeprecationLogged) {
+                $this->uuidDeprecationLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Session::currentUserUUID() is deprecated and returns the member\'s record id; use Session::currentUserId(), or currentUser()->publicId() for the address the member is published at.');
             }
 
-            return false;
+            return $this->currentUserId() ?? false;
         }
 
         /**
@@ -579,7 +601,7 @@ namespace Idno\Core {
                 return true;
             }
 
-            unset($_SESSION['user_uuid']);
+            unset($_SESSION['user_id']);
             unset($this->user);
 
             // Unset all session variables, as per PHP docs.
@@ -646,7 +668,7 @@ namespace Idno\Core {
         function tryAuthUser()
         {
             $this->authFinished = false;
-            $this->sessionUserAtAuth = $_SESSION['user_uuid'] ?? null;
+            $this->sessionUserAtAuth = $_SESSION['user_id'] ?? null;
             $this->fingerprintAtAuth = $_SESSION[self::PASSWORD_FINGERPRINT] ?? null;
             // attempt to delegate auth to a plugin. A plugin authenticates a request by returning the User (the request is then
             // authenticated statelessly), or by calling authenticateStatelessly() itself.
@@ -726,7 +748,7 @@ namespace Idno\Core {
                 ), $return
             );
 
-            $this->sessionUserAtAuth = $_SESSION['user_uuid'] ?? null;
+            $this->sessionUserAtAuth = $_SESSION['user_id'] ?? null;
             $this->authFinished = true;
             $this->endSessionStartedHere();
 
@@ -801,7 +823,10 @@ namespace Idno\Core {
          */
         function refreshSessionUser(\Idno\Entities\User $user)
         {
-            if ($user = User::getByUUID($user->getUUID(), false)) {
+            // (looked up by the record id: a stored public id is never the key of who is signed in)
+            $user = $user->getID() ? User::getByID((string) $user->getID()) : false;
+            if ($user instanceof User) {
+                User::rememberById($user);
 
                 if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email) || $user->isClosed()) {
                     // (an address that has been blocked, or an account that is being deleted: neither is let in by any road, a login, a signature, a token, a queued event)
@@ -819,10 +844,10 @@ namespace Idno\Core {
 
                 // A user put into the session by this call (a plugin's login) carries their fingerprint with them: the
                 // session would otherwise be ended at its next request.
-                if (($_SESSION['user_uuid'] ?? null) !== $user->getUUID()) {
+                if (($_SESSION['user_id'] ?? null) !== $user->getID()) {
                     $_SESSION[self::PASSWORD_FINGERPRINT] = $this->passwordFingerprint($user);
                 }
-                $_SESSION['user_uuid'] = $user->getUUID();
+                $_SESSION['user_id'] = $user->getID();
                 $this->user            = $user;
 
                 return $user;
@@ -862,8 +887,13 @@ namespace Idno\Core {
          */
         function refreshCurrentSessionuser()
         {
-            if (!$this->currentUser() && !empty($_SESSION['user_uuid'])) {
-                if ($this->user = User::getByUUID($_SESSION['user_uuid'])) {
+            if (!$this->currentUser() && !empty($_SESSION['user_id'])) {
+                // The session names the member by the record id and by nothing else: a session that holds only the old `user_uuid` key signs
+                // nobody in, and neither does an id that names no record, or a record that is not a member.
+                $held = is_string($_SESSION['user_id']) ? User::getByID($_SESSION['user_id']) : false;
+                $this->user = $held instanceof User ? $held : false;
+                if ($this->user) {
+                    User::rememberById($this->user);
                     if (\Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email) || $this->user->isClosed()) {
                         $this->logUserOff();
                         $this->startNewSession(); // a session of the visitor's own, with a form token that later requests accept
@@ -876,8 +906,8 @@ namespace Idno\Core {
                     }
                 }
             } else if ($this->isLoggedIn()) {
-                $user_uuid = $this->currentUserUUID();
-                if ($user = User::getByUUID($user_uuid)) {
+                $user = User::getByID((string) $this->currentUserId());
+                if ($user instanceof User) {
                     $this->refreshSessionUser($user);
                 } else {
                     $this->logUserOff();
@@ -907,16 +937,16 @@ namespace Idno\Core {
             // authenticate the request: hold them in memory and put the session's user back as the browser had it, so that
             // no login is planted in the session and the request is that user or nobody.
             if ($this->apiRequest && empty($this->statelessUser)) {
-                $held = $_SESSION['user_uuid'] ?? null;
+                $held = $_SESSION['user_id'] ?? null;
                 if (!empty($held) && $held !== $this->sessionUserAtAuth) {
-                    $user = !empty($this->user) && $this->user->getUUID() === $held ? $this->user : User::getByUUID($held);
+                    $user = !empty($this->user) && $this->user->getID() === $held ? $this->user : (is_string($held) ? User::getByID($held) : false);
                     if ($user instanceof User) {
                         $this->statelessUser = $user;
                     }
                     if ($this->sessionUserAtAuth === null) {
-                        unset($_SESSION['user_uuid']);
+                        unset($_SESSION['user_id']);
                     } else {
-                        $_SESSION['user_uuid'] = $this->sessionUserAtAuth;
+                        $_SESSION['user_id'] = $this->sessionUserAtAuth;
                     }
                     // The fingerprint belongs to the user the session holds, not to the one the plugin logged on.
                     if ($this->fingerprintAtAuth === null) {

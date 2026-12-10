@@ -122,7 +122,7 @@ final class Codes
         }
 
         return new Grant(
-            (string) $member->getUUID(),
+            (string) $member->getID(),
             // the identity a code stands for is its holder's, not a value stored with it
             (string) $member->getIndieAuthURL(),
             (string) $clientId,

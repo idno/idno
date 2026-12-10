@@ -41,7 +41,7 @@ final class LegacyMemberSettingsTest extends PrivateSiteTestCase
         return [
             'handle' => $settings->handleOf($member),
             'email' => $settings->emailOf($member),
-            'id' => $settings->accountId($member) === (string) $bob->getUUID() && $settings->accountId($member) !== '',
+            'id' => $settings->accountId($member) === (string) $bob->getID() && $settings->accountId($member) !== '',
         ];
         PHP);
 

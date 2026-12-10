@@ -86,9 +86,9 @@ final class QueueAdaptersTest extends TestCase
     {
         Idno::site()->session()->logUserOff();
 
-        $seen = $this->context()->runAs(self::$user->getUUID(), static fn () => Idno::site()->session()->currentUserUUID());
+        $seen = $this->context()->runAs(self::$user->getID(), static fn () => Idno::site()->session()->currentUserId());
 
-        $this->assertSame(self::$user->getUUID(), $seen);
+        $this->assertSame(self::$user->getID(), $seen);
         $this->assertFalse(Idno::site()->session()->currentUser());
     }
 
@@ -282,7 +282,7 @@ final class QueueAdaptersTest extends TestCase
         $name = 'queue/test/' . bin2hex(random_bytes(4));
         $seen = [];
         Idno::site()->events()->addListener($name, static function (Event $event) use (&$seen): void {
-            $seen[] = Idno::site()->session()->currentUserUUID();
+            $seen[] = Idno::site()->session()->currentUserId();
             $event->setResponse('done');
         });
         $handler = Idno::container()->get('idno.test.queue_handler');
@@ -290,7 +290,7 @@ final class QueueAdaptersTest extends TestCase
         $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], self::$user->getUUID())));
         $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], null)));
 
-        $this->assertSame([self::$user->getUUID(), false], $seen);
+        $this->assertSame([self::$user->getID(), null], $seen, 'an event queued with the public id, as before ids, runs as the same member');
         $this->assertFalse(Idno::site()->session()->currentUser());
     }
 }

@@ -406,7 +406,8 @@ final class Micropub
         $page->setInput('like-of', $request->likeOf);
         $page->setInput('repost-of', $request->repostOf);
         $page->setInput('rsvp', $request->rsvp);
-        $page->setInput('access', $request->visibility === 'private' ? (string) $this->session->currentUserUUID() : 'PUBLIC');
+        // (a private post is kept for its member, named by the public id as every access value still is)
+        $page->setInput('access', $request->visibility === 'private' ? (string) ($this->session->currentUser() ? $this->session->currentUser()->getUUID() : '') : 'PUBLIC');
         $page->setInput('tags', $categories);
         if ($type === 'checkin') {
             $page->setInput('lat', $latitude);

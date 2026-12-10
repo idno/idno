@@ -34,12 +34,12 @@ final class LegacyCurrentUserSource implements CurrentUserSource
         if (!$user instanceof User) {
             return null;
         }
-        $uuid = (string) $user->getUUID();
-        if ($uuid === '') {
+        $id = (string) $user->getID();
+        if ($id === '') {
             return null;
         }
 
         // isAdmin() is false for a stateless request: only the browser session makes an administrator.
-        return new SessionUser($uuid, (string) $user->getHandle(), (bool) $user->isAdmin(), (bool) $session->isAPIRequest());
+        return new SessionUser($id, (string) $user->getHandle(), (bool) $user->isAdmin(), (bool) $session->isAPIRequest());
     }
 }

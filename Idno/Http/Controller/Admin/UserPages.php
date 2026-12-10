@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  * and what an administrator does there. The one implementation `UsersController` calls; each asks for an administrator, and a POST for the form token,
  * before it runs, so nothing here checks who is asking.
  *
- * A POST does one thing, named by `action` (an action nobody knows changes nothing), and sends the administrator back to the page, where the message it
+ * A POST does one thing, named by `action` (and, for a member, by the `user` field: the member's record id, never an address) (an action nobody knows changes nothing), and sends the administrator back to the page, where the message it
  * left is shown. Every field is read as text: a field sent as an array is an empty one. The refusals that keep the site from being left without an
  * administrator (nobody takes away or deletes their own account, nobody the last administrator's) are the site's, asked in `Members`; giving rights needs
  * nothing more than the form token. A message is markup, so whatever a person supplied (a name, a username, an address) is escaped where it is added.
@@ -135,25 +135,25 @@ final class UserPages
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/users');
     }
 
-    private function addRights(string $uuid): void
+    private function addRights(string $id): void
     {
-        $name = $this->members->grantAdmin($uuid);
+        $name = $this->members->grantAdmin($id);
         if ($name !== null) {
             $this->messages->add($this->escaped('%s was given administration rights.', [$name]));
         }
     }
 
-    private function removeRights(string $uuid): void
+    private function removeRights(string $id): void
     {
-        $name = $this->members->revokeAdmin($uuid, $this->actingMember());
+        $name = $this->members->revokeAdmin($id, $this->actingMember());
         if ($name !== null) {
             $this->messages->add($this->escaped('%s was stripped of their administration rights.', [$name]));
         }
     }
 
-    private function deleteMember(string $uuid): void
+    private function deleteMember(string $id): void
     {
-        $name = $this->members->delete($uuid, $this->actingMember());
+        $name = $this->members->delete($id, $this->actingMember());
         if ($name !== null) {
             $this->messages->add($this->escaped('%s was removed from your site.', [$name]));
         }

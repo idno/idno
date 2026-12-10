@@ -19,7 +19,7 @@ namespace Idno\Pages\Session {
          */
         public static function throttleKeyFor(\Idno\Entities\User $user)
         {
-            return \Idno\Security\LoginThrottle::keyForAccount((string)$user->getUUID());
+            return \Idno\Security\LoginThrottle::keyForAccount((string)$user->getID());
         }
 
         /**

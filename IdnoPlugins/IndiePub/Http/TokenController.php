@@ -63,7 +63,7 @@ final class TokenController
         if ($grant instanceof Grant && trim($grant->scope) === '') {
             $grant = 'this code was issued without a scope, so no access token can be issued for it';
         }
-        $member = $grant instanceof Grant ? User::getByUUID($grant->userUuid, false) : null;
+        $member = $grant instanceof Grant ? User::getByID($grant->userId) : null;
         if (!$grant instanceof Grant || !$member instanceof User) {
             return $this->answer($page, 400, $grant instanceof Grant ? Codes::UNRECOGNISED : $grant);
         }

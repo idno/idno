@@ -66,7 +66,7 @@ final class BloggerImporter
     /**
      * @return array{posts: int, comments: int, media: int, skipped: int}
      */
-    public function import(string $path, string $ownerUuid): array
+    public function import(string $path, string $ownerId): array
     {
         if (!$this->writer->available()) {
             $this->logger->error('The import needs the Text content type, which is not enabled.');
@@ -95,7 +95,7 @@ final class BloggerImporter
 
         $this->media = $this->source->inDirectory(dirname($path));
 
-        return $this->mode->during(function () use ($entries, $atom, $ownerUuid): array {
+        return $this->mode->during(function () use ($entries, $atom, $ownerId): array {
             $posts = $comments = $media = $skipped = $failures = 0;
             $stopped = false;
             /** @var array<string, string> $imported the UUIDs of the posts written, by the id the file gives them */
@@ -136,7 +136,7 @@ final class BloggerImporter
 
                         continue;
                     }
-                    $uuid = $this->writer->write($post, $ownerUuid);
+                    $uuid = $this->writer->write($post, $ownerId);
                     if ($uuid === null) {
                         $this->logger->warning('A post could not be saved.');
                         $skipped++;

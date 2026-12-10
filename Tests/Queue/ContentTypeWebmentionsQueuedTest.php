@@ -35,7 +35,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     public function testAPublicPostQueuesItsWebmentionsAndTheWorkerSendsThem(string $type): void
     {
         $cookie = $this->registerUser('alice');
-        $userUuid = $this->runInSite('return \Idno\Entities\User::getByHandle("alice")->getUUID();');
+        $userId = $this->idOf('alice');
         $name = $this->newSink('wm');
         $target = $this->baseUrl() . '_test/page/' . $name;
 
@@ -50,7 +50,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
         $this->assertStringContainsString($target, $events[0]['data']['text'], $type);
         $this->assertSame(['source', 'text'], array_keys($events[0]['data']), $type);
         $this->assertSame('default', $events[0]['queue']);
-        $this->assertSame($userUuid, $events[0]['runAsContext'], $type . ': run as the member who saved');
+        $this->assertSame($userId, $events[0]['runAsContext'], $type . ': run as the member who saved');
 
         $this->work();
 

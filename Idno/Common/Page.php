@@ -1054,7 +1054,7 @@ namespace Idno\Common {
             if ($object instanceof \Idno\Entities\User) {
                 $this->adminGatekeeper();
                 // never one's own account, never the last administrator's: a site always keeps somebody who can administer it
-                $why = $object->whyNotRemovableBy(\Idno\Core\Idno::site()->session()->currentUserUUID());
+                $why = $object->whyNotRemovableBy(\Idno\Core\Idno::site()->session()->currentUserId());
                 if ($why !== '') {
                     $object->explainWhyNotRemovable($why);
                     $this->forward(\Idno\Http\RedirectTarget::sanitize((string) ($_SERVER['HTTP_REFERER'] ?? ''), \Idno\Core\Idno::site()->config()->getDisplayURL(), \Idno\Core\Idno::site()->config()->getURL()));

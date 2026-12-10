@@ -55,7 +55,7 @@ final class TokenAgreementTest extends PrivateSiteTestCase
             $this->assertNull($whoami['uuid']);
             $this->assertSame(404, $current->status);
         } else {
-            $legacy = $current->json()['user']['uuid'] ?? $current->json()['user']['id'] ?? null;
+            $legacy = $current->json()['user']['id'] ?? null;
             $this->assertSame($legacy, $whoami['uuid'], $caller . ': Symfony Security names the user /currentUser does');
         }
         $this->assertSame(in_array('ROLE_ADMIN', $whoami['roles'], true), $adminPage->status === 200, $caller . ': the administrator role is what opens the administration');
@@ -83,8 +83,10 @@ final class TokenAgreementTest extends PrivateSiteTestCase
     public function testTheQueueWorkersRunAsAndInProcessLogUserOnAgreeAndLeaveNobodyBehind(): void
     {
         $this->registerUser('root');
-        $uuid = $this->addUser('ada');
-        $other = $this->addUser('grace');
+        $this->addUser('ada');
+        $this->addUser('grace');
+        $uuid = $this->runInSite('return \\Idno\\Entities\\User::getByHandle("ada")->getID();');
+        $other = $this->runInSite('return \\Idno\\Entities\\User::getByHandle("grace")->getID();');
 
         $result = $this->runInSite(
             '$site = \Idno\Core\Idno::site(); $session = $site->session();
@@ -94,16 +96,16 @@ final class TokenAgreementTest extends PrivateSiteTestCase
             $who = static fn () => $source->current($request)?->getUserIdentifier();
             $out = ["before" => $who()];
             // a listener of an earlier message authenticated somebody statelessly: the next message is not that user
-            $session->authenticateStatelessly(\Idno\Entities\User::getByUUID(' . $this->literal($other) . '));
+            $session->authenticateStatelessly(\Idno\Entities\User::getByID(' . $this->literal($other) . '));
             $out["stateless"] = $who();
             $out["inside"] = $context->runAs(' . $this->literal($uuid) . ', static fn () => [$who(), $session->currentUserUUID(), $session->isAPIRequest()]);
             $out["after"] = [$who(), $session->currentUser() === false, $session->isAPIRequest()];
             $out["nobody"] = $context->runAs(null, static fn () => [$who(), $session->isAPIRequest()]);
-            $session->authenticateStatelessly(\Idno\Entities\User::getByUUID(' . $this->literal($other) . '));
+            $session->authenticateStatelessly(\Idno\Entities\User::getByID(' . $this->literal($other) . '));
             $context->ensureNobodyLoggedOn();
             $out["ensured"] = [$who(), $session->isAPIRequest()];
             // an in-process login and logoff
-            $session->logUserOn(\Idno\Entities\User::getByUUID(' . $this->literal($uuid) . '));
+            $session->logUserOn(\Idno\Entities\User::getByID(' . $this->literal($uuid) . '));
             $out["logUserOn"] = [$who(), $session->currentUserUUID(), $source->current($request)?->getRoles()];
             $session->logUserOff();
             $out["logUserOff"] = $who();

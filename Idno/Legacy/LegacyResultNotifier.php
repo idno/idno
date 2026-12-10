@@ -18,19 +18,19 @@ final class LegacyResultNotifier implements ResultNotifier
     {
     }
 
-    public function importFinished(string $userUuid, bool $succeeded, int $imported = 0, int $skipped = 0, bool $startedBefore = false, bool $stopped = false): void
+    public function importFinished(string $userId, bool $succeeded, int $imported = 0, int $skipped = 0, bool $startedBefore = false, bool $stopped = false): void
     {
         $this->send(
-            $userUuid,
+            $userId,
             $succeeded ? 'admin/import' : 'admin/import_failure',
             ['imported' => $imported, 'skipped' => $skipped, 'startedBefore' => $startedBefore, 'stopped' => $stopped]
         );
     }
 
-    public function exportFinished(string $userUuid, bool $succeeded, int $unrendered = 0): void
+    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0): void
     {
         $this->send(
-            $userUuid,
+            $userId,
             $succeeded ? 'admin/export' : 'admin/export_failure',
             ['unrendered' => $unrendered]
         );
@@ -39,10 +39,11 @@ final class LegacyResultNotifier implements ResultNotifier
     /**
      * @param array<string, mixed> $vars
      */
-    private function send(string $userUuid, string $template, array $vars = []): void
+    private function send(string $userId, string $template, array $vars = []): void
     {
         try {
-            $user = User::getByUUID($userUuid, false);
+            // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
+            $user = User::getByUUID($userId, false);
             if (!$user instanceof User || empty($user->email)) {
                 $this->logger->warning('There is nobody to tell how the import or export ended.');
 

@@ -276,13 +276,13 @@ final class PortabilityJobs
     /**
      * Makes the archive for the administrator and mails them how it went.
      */
-    public function runExport(string $userUuid): bool
+    public function runExport(string $userId): bool
     {
         $succeeded = false;
         $report = new ExportReport();
         try {
             $this->sweep();
-            $id = $this->exporter->export($userUuid, $report);
+            $id = $this->exporter->export($userId, $report);
             $this->track($id, 'archive'); // so that a job killed before it records the archive does not leave it for ever
             try {
                 $previous = $this->state->finish($id, $this->exporter->archiveName(), ($this->clock)());
@@ -303,7 +303,7 @@ final class PortabilityJobs
                 $this->logger->error('The export\'s state could not be cleared: ' . $this->describe($again));
             }
         }
-        $this->notifier->exportFinished($userUuid, $succeeded, $report->unrendered);
+        $this->notifier->exportFinished($userId, $succeeded, $report->unrendered);
 
         return $succeeded;
     }
@@ -313,7 +313,7 @@ final class PortabilityJobs
      *
      * @param string $type one of IMPORT_TYPES
      */
-    public function runImport(string $userUuid, string $uploadId, string $type): bool
+    public function runImport(string $userId, string $uploadId, string $type): bool
     {
         // Only an upload this class staged is read, and only such an upload is removed: the event names a file
         // by its id, and must not be a way to read or delete any other file of the store.
@@ -326,7 +326,7 @@ final class PortabilityJobs
             $this->logger->error('The uploaded file could not be looked up: ' . $this->describe($e));
         }
 
-        if (!$this->site->isAdministrator($userUuid)) {
+        if (!$this->site->isAdministrator($userId)) {
             $this->logger->warning('An import was asked for by someone who is not an administrator, and was not run.');
             if ($staged) {
                 $this->deleteStored($uploadId);
@@ -358,8 +358,8 @@ final class PortabilityJobs
             }
             $work = $this->copyToWorkingFile($uploadId);
             $counts = match ($type) {
-                'wordpress' => $this->wordpress->import($work, $userUuid),
-                'blogger' => $this->blogger->import($work, $userUuid),
+                'wordpress' => $this->wordpress->import($work, $userId),
+                'blogger' => $this->blogger->import($work, $userId),
                 default => throw new \InvalidArgumentException('Unknown import type.'),
             };
             $stopped = !empty($counts['stopped']);
@@ -376,7 +376,7 @@ final class PortabilityJobs
                 $this->deleteStored($uploadId);
             }
         }
-        $this->notifier->importFinished($userUuid, $succeeded, $counts['posts'], $counts['skipped'], $startedBefore, $stopped);
+        $this->notifier->importFinished($userId, $succeeded, $counts['posts'], $counts['skipped'], $startedBefore, $stopped);
 
         return $succeeded;
     }

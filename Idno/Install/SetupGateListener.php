@@ -162,8 +162,8 @@ final class SetupGateListener
             } else {
                 // One submission at a time: a second one (a double click) waits here, then finds the
                 // marker gone and the account made, and is sent to sign in.
-                $uuid = null;
-                $ran = $this->setup->exclusively(function () use ($administrator, $details, &$errors, &$uuid): bool {
+                $id = null;
+                $ran = $this->setup->exclusively(function () use ($administrator, $details, &$errors, &$id): bool {
                     if ($administrator->administratorExists()) {
                         $this->setup->clear();
 
@@ -172,7 +172,7 @@ final class SetupGateListener
                     $errors = $administrator->problems($details);
                     if ($errors === []) {
                         try {
-                            $uuid = $administrator->create($details, $this->setup->title());
+                            $id = $administrator->create($details, $this->setup->title());
                             $this->setup->clear();
                         } catch (\RuntimeException) {
                             $errors['form'] = Message::of('The account could not be created. Please try again.');
@@ -181,11 +181,11 @@ final class SetupGateListener
 
                     return true;
                 });
-                if ($ran === null || ($errors === [] && $uuid === null)) {
+                if ($ran === null || ($errors === [] && $id === null)) {
                     return new RedirectResponse($base . '/session/login', Response::HTTP_SEE_OTHER);
                 }
-                if ($uuid !== null) {
-                    $administrator->signIn($uuid);
+                if ($id !== null) {
+                    $administrator->signIn($id);
                     $response = new RedirectResponse($base . self::WELCOME, Response::HTTP_SEE_OTHER);
                     $response->headers->clearCookie(SetupToken::COOKIE, '/', null, $secure, true, Cookie::SAMESITE_LAX);
                     $response->headers->clearCookie(WebInstaller::COOKIE, '/', null, $secure, true, Cookie::SAMESITE_STRICT);

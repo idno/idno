@@ -97,9 +97,9 @@ final class ArchiveExporter
      *
      * @throws \RuntimeException when the user is not an administrator or the archive cannot be made or stored
      */
-    public function export(string $requestedByUuid, ?ExportReport $report = null): string
+    public function export(string $requestedById, ?ExportReport $report = null): string
     {
-        if (!$this->site->isAdministrator($requestedByUuid)) {
+        if (!$this->site->isAdministrator($requestedById)) {
             throw new \RuntimeException('Only an administrator can export the site.');
         }
         $work = $this->makeDirectory($this->site->temporaryDirectory(), 'idno-export-');

@@ -11,7 +11,7 @@ use Symfony\Component\RateLimiter\Storage\CacheStorage;
 
 /**
  * Limits logins: LIMIT attempts per WINDOW_SECONDS for each KEY, counted by symfony/rate-limiter's fixed window on the
- * site's one cache pool. The login page makes the key: the uuid of the account when the name typed resolves to one
+ * site's one cache pool. The login page makes the key: the record id of the account when the name typed resolves to one
  * (keyForAccount(): the handle and the email address of one account share a count, however they are spelled), else
  * the name typed, folded (keyForUnknownName()). A key is a hash: a name is never a cache key or file name.
  *
@@ -54,11 +54,11 @@ final class LoginThrottle
     }
 
     /**
-     * The key of an account: its uuid.
+     * The key of an account: its record id.
      */
-    public static function keyForAccount(string $uuid): string
+    public static function keyForAccount(string $id): string
     {
-        return hash('sha256', 'account:' . $uuid);
+        return hash('sha256', 'account:' . $id);
     }
 
     /**

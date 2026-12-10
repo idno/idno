@@ -10,5 +10,5 @@ namespace Idno\Security;
  */
 interface SiteWriters
 {
-    public function canWrite(string $uuid): bool;
+    public function canWrite(string $id): bool;
 }

@@ -73,16 +73,16 @@ final class LegacyFirstAdministrator implements FirstAdministrator
         $config->save();
 
         $site->events()->triggerEvent('site/firstadmin', ['user' => $user]);
-        if (!$user->save(true) || empty($user->getUUID())) {
+        if (!$user->save(true) || empty($user->getID())) {
             throw new \RuntimeException('The account could not be saved.');
         }
 
-        return (string) $user->getUUID();
+        return (string) $user->getID();
     }
 
-    public function signIn(string $uuid): void
+    public function signIn(string $id): void
     {
-        $user = $this->ignoringAccess(static fn () => User::getByUUID($uuid));
+        $user = $this->ignoringAccess(static fn () => User::getByID($id));
         if ($user instanceof User) {
             self::site()->session()->logUserOn($user);
         }

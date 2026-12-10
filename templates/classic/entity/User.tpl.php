@@ -28,7 +28,7 @@ if (empty($vars['user']) && !empty($vars['object'])) {
 
                         <?php
 
-                        if ($vars['user']->canEdit() && $vars['user']->getUUID() == \Idno\Core\Idno::site()->session()->currentUserUUID()) {
+                        if ($vars['user']->canEdit() && $vars['user']->getID() == \Idno\Core\Idno::site()->session()->currentUserId()) {
                             // If you're wondering, this is wrapped in an h1 tag to keep it aligned with
                             // the user's name over in the next div. TODO: find a better way to do this
                             // that retains visual consistency.
@@ -56,7 +56,7 @@ if (empty($vars['user']) && !empty($vars['object'])) {
                                 $description = $vars['user']->getDescription();
                         if (!empty($description)) {
                             echo '<div class="highlightedText">' . $this->__(['value' => $description])->draw('forms/output/richtext') . '</div>';
-                        } else if ($vars['user']->getUUID() == \Idno\Core\Idno::site()->session()->currentUserUUID()) {
+                        } else if ($vars['user']->getID() == \Idno\Core\Idno::site()->session()->currentUserId()) {
                             ?>
                                     <p class="highlightedText">
                                 <?php echo \Idno\Core\Idno::site()->language()->_("A profile helps you describe yourself to other people on the site and on the web. You haven't described yourself yet."); ?>

@@ -115,7 +115,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
 
     private function issue(User $member, string $scope = 'create'): string
     {
-        return $this->tokens()->issue($member, new Grant($member->getUUID(), (string) $member->getIndieAuthURL(), self::CLIENT, self::CLIENT . 'callback', $scope));
+        return $this->tokens()->issue($member, new Grant($member->getID(), (string) $member->getIndieAuthURL(), self::CLIENT, self::CLIENT . 'callback', $scope));
     }
 
     /** Catches: apps authorised before the upgrade being logged out (their tokens are in the members' lists and in no index). */
@@ -187,7 +187,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         $faysToken = $this->issue($fay);
         $evesToken = $this->issue($eve);
         foreach ($this->entries($faysToken) as $entry) {
-            $entry['user_uuid'] = $eve->getUUID();
+            $entry['user_id'] = $eve->getID();
             $entry['owner'] = $eve->getUUID();
             $this->assertNotFalse($this->records()->save('entities', $entry));
         }
@@ -200,6 +200,23 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         [$status, $data] = $this->verify($evesToken);
         $this->assertSame(200, $status);
         $this->assertSame($eve->getIndieAuthURL(), $data['me'], 'Eve\'s own token is hers');
+    }
+
+    /** Catches: a token issued before members were named by id (its index entry holds the public id in `user_uuid`) no longer signing its app in. */
+    public function testATokenIndexedBeforeIdsStillAuthenticatesItsMember(): void
+    {
+        $ida = $this->member('ida');
+        $token = $this->issue($ida);
+        foreach ($this->entries($token) as $entry) {
+            unset($entry['user_id']);
+            $entry['user_uuid'] = $ida->getUUID();
+            $this->assertNotFalse($this->records()->save('entities', $entry));
+        }
+
+        [$status, $data] = $this->verify($token);
+
+        $this->assertSame(200, $status);
+        $this->assertSame($ida->getIndieAuthURL(), $data['me']);
     }
 
     /** Catches: any request with an unknown token starting a scan of every member while another request is already making the pass. */

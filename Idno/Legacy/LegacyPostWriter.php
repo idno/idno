@@ -33,7 +33,7 @@ final class LegacyPostWriter implements PostWriter
         return (bool) $this->plugins->get('Text');
     }
 
-    public function write(ImportedPost $post, string $ownerUuid): ?string
+    public function write(ImportedPost $post, string $ownerId): ?string
     {
         // A note needs the Status plugin; without it the post is an article with no title.
         $note = $post->kind === ImportedPost::NOTE && $this->plugins->get('Status');
@@ -44,7 +44,8 @@ final class LegacyPostWriter implements PostWriter
         $entity->created = $post->created;
         $entity->body = $post->body;
 
-        $owner = User::getByUUID($ownerUuid, false);
+        // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
+        $owner = User::getByUUID($ownerId, false);
         if (!$owner instanceof User) {
             $this->logger->error('The user an import is for no longer exists.');
 
