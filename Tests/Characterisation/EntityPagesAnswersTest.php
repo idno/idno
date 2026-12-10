@@ -190,8 +190,8 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         . '<div class="h-entry"><a class="p-author h-card" href="https://example.org/erin">Erin</a><p class="e-content p-name">Erin writes a post worth answering.</p></div></body></html>');
         $this->site()->request('PUT', '/_test/remote/entity-pages-event-page', [], '<!doctype html><html><head><title>An event elsewhere</title></head><body>'
         . '<div class="h-event"><a class="p-name u-url" href="http://93.184.216.34/entity-pages-event-page">Meetup</a></div></body></html>');
-        $note = $this->uuidOf(self::NOTE);
-        $siteNote = $this->uuidOf(self::SITE_NOTE);
+        $note = self::NOTE;
+        $siteNote = self::SITE_NOTE;
         $photoAddress = $this->baseUrl() . ltrim((string) $paths['bob-photo'], '/');
         foreach (array_keys(self::CASES) as $case) {
             try {
@@ -379,14 +379,6 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
         $this->assertIsArray($keys);
 
         return $keys;
-    }
-
-    private function uuidOf(string $id): string
-    {
-        $uuid = $this->runInSite('$r = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById("entities", ' . $this->literal($id) . '); return $r["uuid"] ?? null;');
-        $this->assertIsString($uuid);
-
-        return $uuid;
     }
 
     /** Writes the note of Bob's that the scenario deletes, with fixed id, slug and times. */

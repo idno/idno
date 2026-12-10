@@ -7,7 +7,7 @@ namespace Tests\Kernel;
 use Tests\Support\PrivateSiteTestCase;
 
 /**
- * What a like or a reply on a post asks the site (`Idno\Legacy\LegacyAnnotations::byUuid()`, `annotate()` and `likeCount()`), each against the legacy
+ * What a like or a reply on a post asks the site (`Idno\Legacy\LegacyAnnotations::byId()`, `annotate()` and `likeCount()`), each against the legacy
  * expression it wraps, on a site of the test's own: Bob's public note, and Carol, a member who may not edit it.
  */
 final class LegacyAnnotationsTest extends PrivateSiteTestCase
@@ -48,15 +48,16 @@ final class LegacyAnnotationsTest extends PrivateSiteTestCase
     PHP;
 
     // Catches: a like or reply landing on a post found differently from the way the site finds posts (one a visitor may not read, a non-post)
-    public function testAPostIsFoundByItsUuidAsTheSiteFindsIt(): void
+    public function testAPostIsFoundByItsIdAsTheSiteFindsIt(): void
     {
         $answers = $this->runInSite(self::SEED . <<<'PHP'
         $site->session()->logUserOn($carol);
 
         return [
-            'public' => [$annotations->byUuid($note->getUUID())?->getUUID(), \Idno\Common\Entity::getByUUID($note->getUUID())->getUUID()],
-            'private' => [$annotations->byUuid($private->getUUID()), \Idno\Common\Entity::getByUUID($private->getUUID())],
-            'none' => [$annotations->byUuid('https://nowhere.example/view/none'), \Idno\Common\Entity::getByUUID('https://nowhere.example/view/none')],
+            'public' => [$annotations->byId($note->getID())?->getID(), \Idno\Common\Entity::getByID($note->getID())->getID()],
+            'private' => [$annotations->byId($private->getID()), \Idno\Common\Entity::getByID($private->getID())],
+            'none' => [$annotations->byId('https://nowhere.example/view/none'), \Idno\Common\Entity::getByID('https://nowhere.example/view/none')],
+            'address' => $annotations->byId($note->getUUID()) === null,
             'count' => [$annotations->likeCount($note), (int) $note->countAnnotations('like')],
             'display' => [$annotations->displayUrl($note), $note->getDisplayURL()],
         ];
@@ -65,6 +66,7 @@ final class LegacyAnnotationsTest extends PrivateSiteTestCase
         $this->assertSame($answers['public'][1], $answers['public'][0]);
         $this->assertSame([false, false], [$answers['private'][0] === null ? false : true, (bool) $answers['private'][1]], 'what the finder hides, the adapter does not find');
         $this->assertSame([false, false], [$answers['none'][0] === null ? false : true, (bool) $answers['none'][1]]);
+        $this->assertTrue($answers['address'], 'a post\'s public address, sent where its id belongs, names nothing');
         $this->assertSame([0, 0], $answers['count']);
         $this->assertSame($answers['display'][1], $answers['display'][0]);
     }

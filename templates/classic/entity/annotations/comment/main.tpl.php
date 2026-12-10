@@ -17,7 +17,7 @@ if (!empty($user) && !empty($object)) {
                 <textarea name="body" placeholder="<?php echo \Idno\Core\Idno::site()->language()->_('Add a comment ...'); ?>" class="form-control mentionable ctrl-enter-submit"></textarea>
                 <p style="text-align: right">
                 <?php echo \Idno\Core\Idno::site()->actions()->signForm('annotation/post') ?>
-                    <input type="hidden" name="object" value="<?php echo $object->getUUID()?>">
+                    <input type="hidden" name="object" value="<?php echo $object->getID()?>">
                     <input type="hidden" name="type" value="reply">
                     <input type="submit" class="btn btn-save" value="<?php echo \Idno\Core\Idno::site()->language()->_('Leave Comment'); ?>">
                 </p>

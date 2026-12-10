@@ -124,7 +124,7 @@ final class RoundTripTest extends AsyncSiteTestCase
         $photo = $this->browser->upload('photo/edit', 'photo/edit/', ['title' => 'Tide pool picture', 'body' => 'One pixel of a pool', 'created' => '2024-03-04 09:00:00', 'access' => 'PUBLIC'], ['field' => 'photo', 'name' => 'pool.png', 'type' => 'image/png', 'bytes' => $png], $alice);
         $this->assertSame(302, $photo->status, substr($photo->body, 0, 500) . $this->serverLog());
         $plain = array_values(array_filter($this->publicPosts(), static fn (array $p): bool => $p['title'] === 'Plain second'))[0];
-        $comment = $this->browser->submit($this->path($plain['url']), 'annotation/post', ['object' => $plain['uuid'], 'body' => 'A comment on the tide report, with <b>no</b> markup & an ampersand', 'type' => 'reply'], $alice);
+        $comment = $this->browser->submit($this->path($plain['url']), 'annotation/post', ['object' => $plain['id'], 'body' => 'A comment on the tide report, with <b>no</b> markup & an ampersand', 'type' => 'reply'], $alice);
         $this->assertSame(302, $comment->status, substr($comment->body, 0, 500));
 
         $before = $this->publicPosts();
@@ -194,7 +194,7 @@ final class RoundTripTest extends AsyncSiteTestCase
     /**
      * The site's public, published posts of every type, oldest first, as the round trip compares them.
      *
-     * @return list<array{title: string, body: string, created: int, owner: string, comments: list<array{content: string, author: string, time: int}>, tags: string, access: string, status: string, url: string, uuid: string, type: string}>
+     * @return list<array{title: string, body: string, created: int, owner: string, comments: list<array{content: string, author: string, time: int}>, tags: string, access: string, status: string, url: string, uuid: string, id: string, type: string}>
      */
     private function publicPosts(): array
     {
@@ -203,7 +203,7 @@ final class RoundTripTest extends AsyncSiteTestCase
             . '$rows = [];' . "\n"
             . 'foreach ([\IdnoPlugins\Text\Entry::class, \IdnoPlugins\Status\Status::class, \IdnoPlugins\Photo\Photo::class] as $class) { foreach ($class::get([], [], 100) as $e) {' . "\n"
             . '  if ((string) $e->access !== "PUBLIC" || ($e->getPublishStatus() ?: "published") !== "published") { continue; }' . "\n"
-            . '  $rows[] = ["title" => (string) $e->title, "body" => (string) $e->body, "created" => (int) $e->created, "owner" => (string) $e->getOwner()->handle, "comments" => array_map(static fn ($c) => ["content" => (string) $c["content"], "author" => (string) $c["owner_name"], "time" => (int) $c["time"]], array_values((array) ($e->getAnnotations("reply") ?: []))), "tags" => is_array($e->tags ?? null) ? implode(" ", $e->tags) : (string) ($e->tags ?? ""), "access" => (string) $e->access, "status" => "published", "url" => $e->getURL(), "uuid" => $e->getUUID(), "type" => ["article", "note", "photo"][array_search($class, [\IdnoPlugins\Text\Entry::class, \IdnoPlugins\Status\Status::class, \IdnoPlugins\Photo\Photo::class])]];' . "\n"
+            . '  $rows[] = ["title" => (string) $e->title, "body" => (string) $e->body, "created" => (int) $e->created, "owner" => (string) $e->getOwner()->handle, "comments" => array_map(static fn ($c) => ["content" => (string) $c["content"], "author" => (string) $c["owner_name"], "time" => (int) $c["time"]], array_values((array) ($e->getAnnotations("reply") ?: []))), "tags" => is_array($e->tags ?? null) ? implode(" ", $e->tags) : (string) ($e->tags ?? ""), "access" => (string) $e->access, "status" => "published", "url" => $e->getURL(), "uuid" => $e->getUUID(), "id" => $e->getID(), "type" => ["article", "note", "photo"][array_search($class, [\IdnoPlugins\Text\Entry::class, \IdnoPlugins\Status\Status::class, \IdnoPlugins\Photo\Photo::class])]];' . "\n"
             . '} }' . "\n"
             . 'usort($rows, static fn ($a, $b) => $a["created"] <=> $b["created"]); return $rows;'
         );

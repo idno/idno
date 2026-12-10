@@ -898,7 +898,7 @@ namespace Idno\Entities {
                         $acl->access_group_type = 'FOLLOWING';
                     }
 
-                    $acl->addMember($user->getUUID());
+                    $acl->addMember(!empty($user->getID()) ? $user->getID() : $user->getUUID());
                     $acl->save(true);
 
                     \Idno\Core\Idno::site()->events()->triggerEvent('follow', array('user' => $this, 'following' => $user));
@@ -962,7 +962,7 @@ namespace Idno\Entities {
                 );
 
                 if (!empty($acl)) {
-                    $acl->removeMember($user->getUUID());
+                    $acl->removeMember(!empty($user->getID()) ? $user->getID() : $user->getUUID());
                     $acl->save(true);
                 }
 
@@ -1028,7 +1028,7 @@ namespace Idno\Entities {
          */
         function getXAccessGroups($permission)
         {
-            $return = array('PUBLIC', 'SITE', $this->getUUID());
+            $return = array('PUBLIC', 'SITE', $this->getID());
             // Accepts the record's public id until stored references are ids.
             if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => ['$in' => $this->referenceValues()]), null, PHP_INT_MAX, 0)) {
                 $return = array_merge($return, $groups);
@@ -1069,7 +1069,7 @@ namespace Idno\Entities {
          */
         function getXAccessGroupIDs($permission)
         {
-            $return = array('PUBLIC', 'SITE', $this->getUUID());
+            $return = array('PUBLIC', 'SITE', $this->getID());
             // Accepts the record's public id until stored references are ids.
             $return = array_merge($return, array_diff($this->referenceValues(), $return));
             if ($groups = \Idno\Core\Idno::site()->db()->getRecords(

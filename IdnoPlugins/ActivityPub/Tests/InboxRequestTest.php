@@ -67,7 +67,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         protected function tearDown(): void
         {
             Idno::site()->db()->setIgnoreAccess(true);
-            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getUUID()], [], 100);
+            $statuses = \IdnoPlugins\Status\Status::get(['owner' => ['$in' => static::$member->referenceValues()]], [], 100);
             Idno::site()->db()->setIgnoreAccess(false);
 
             $old = $this->swapUser(static::$member);
@@ -215,7 +215,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
         private function statusExists($marker)
         {
             Idno::site()->db()->setIgnoreAccess(true);
-            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getUUID()], [], 100);
+            $statuses = \IdnoPlugins\Status\Status::get(['owner' => ['$in' => static::$member->referenceValues()]], [], 100);
             Idno::site()->db()->setIgnoreAccess(false);
 
             foreach ($statuses ?: [] as $status) {

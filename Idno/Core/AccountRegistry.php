@@ -32,7 +32,9 @@ final class AccountRegistry
     }
 
     /**
-     * The record ids of the accounts in the stored set, written beside their uuids (`closed_account_ids`).
+     * The record ids of the accounts in the stored set. The set is written with an id beside every uuid (`closed_account_ids`); one an older site wrote
+     * holds the uuids alone, until it is next written. So that a record whose owner is held as an id is never missed for that, an account whose id is not
+     * written is looked up here, from its uuid (nothing is written by a read).
      *
      * @return list<string>
      */
@@ -40,9 +42,26 @@ final class AccountRegistry
     {
         // Accepts the record's public id until stored references are ids.
         $ids = Idno::site()->config()->closed_account_ids;
+        $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+        $uuids = self::closed();
+        if (count($ids) >= count($uuids)) {
+            return $ids;
+        }
+        $key = implode("\n", $uuids) . "\n\n" . implode("\n", $ids);
+        if (!isset(self::$resolved[$key])) {
+            try {
+                [, $found] = self::keep($uuids);
+            } catch (\Throwable $e) {
+                $found = [];
+            }
+            self::$resolved = [$key => array_values(array_unique([...$ids, ...$found]))];
+        }
 
-        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+        return self::$resolved[$key];
     }
+
+    /** @var array<string, list<string>> the ids found for the last set read without them */
+    private static array $resolved = [];
 
     /**
      * What a record the account owns can name as its owner: the uuid and the record id of each closed account.
@@ -126,6 +145,7 @@ final class AccountRegistry
         $config->closed_accounts = $kept;
         // Accepts the record's public id until stored references are ids.
         $config->closed_account_ids = $ids;
+        self::$resolved = [];
     }
 
     /**

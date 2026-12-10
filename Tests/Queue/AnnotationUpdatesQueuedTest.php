@@ -73,7 +73,7 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
     {
         $cookie ??= $this->member;
 
-        return $this->site()->request('POST', 'annotation/post/', ['Cookie' => $cookie], ['__bTk' => $this->token($cookie), 'object' => $this->postUuid, 'type' => $type, 'body' => $body])->status;
+        return $this->site()->request('POST', 'annotation/post/', ['Cookie' => $cookie], ['__bTk' => $this->token($cookie), 'object' => (string) $this->runInSite('return \\IdnoPlugins\\Status\\Status::getByUUID(' . $this->literal($this->postUuid) . ')->getID();'), 'type' => $type, 'body' => $body])->status;
     }
 
     public function testAMembersLikeAndUnlikeSendNoUpdate(): void

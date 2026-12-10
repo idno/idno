@@ -53,7 +53,7 @@ final class LegacyPostWriter implements PostWriter
         }
         $entity->setOwner($owner);
         // Public and published unless the source said otherwise: never more public than its source.
-        $entity->setAccess($post->private ? $owner->getUUID() : 'PUBLIC');
+        $entity->setAccess($post->private ? $owner->getID() : 'PUBLIC');
         $entity->setPublishStatus($post->draft ? 'draft' : 'published');
         foreach ($post->fileIds as $id) {
             $file = File::getByID($id);

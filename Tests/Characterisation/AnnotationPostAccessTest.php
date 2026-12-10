@@ -28,9 +28,7 @@ final class AnnotationPostAccessTest extends PermalinkSiteCase
 
     private function annotate(string $id, string $viewer, string $type, array $headers = []): SiteResponse
     {
-        $uuid = (string) $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ')[\'uuid\'];');
-
-        return $this->site()->request('POST', 'annotation/post/', $this->asViewer($viewer, $headers), ['__bTk' => $this->tokenOf($viewer), 'object' => $uuid, 'type' => $type, 'body' => 'A reply']);
+        return $this->site()->request('POST', 'annotation/post/', $this->asViewer($viewer, $headers), ['__bTk' => $this->tokenOf($viewer), 'object' => $id, 'type' => $type, 'body' => 'A reply']);
     }
 
     private function annotationCount(string $id): int

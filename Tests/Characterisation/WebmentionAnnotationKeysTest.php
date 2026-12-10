@@ -37,8 +37,7 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     /** A member's own like or reply, made as the post page makes it (over HTTP, as Carol): its address is the key it is stored under. */
     private function carolWrites(string $note, string $type, string $text): void
     {
-        $uuid = $this->runInSite('return \Idno\Common\Entity::getByID(' . $this->literal(self::NOTE_ID) . ')->getUUID();');
-        $answer = $this->site()->request('POST', '/annotation/post/', $this->asViewer('member', ['Referer' => $this->baseUrl()]), ['__bTk' => $this->tokenOf('member'), 'object' => $uuid, 'type' => $type, 'body' => $text]);
+        $answer = $this->site()->request('POST', '/annotation/post/', $this->asViewer('member', ['Referer' => $this->baseUrl()]), ['__bTk' => $this->tokenOf('member'), 'object' => self::NOTE_ID, 'type' => $type, 'body' => $text]);
         $this->assertSame(302, $answer->status, 'Carol writes on the post');
     }
 

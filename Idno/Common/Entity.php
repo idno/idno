@@ -98,21 +98,58 @@ namespace Idno\Common {
         /**
          * Set the owner of this entity to a particular user
          *
-         * @param User $owner
+         * @param User|string $owner A user (stored as its record id) or a record id. The public id of a user is
+         *                           still accepted and stored as the user's record id (deprecated); anything else is stored as given.
          * @return true|false
          */
 
         function setOwner($owner)
         {
             if ($owner instanceof \Idno\Entities\User) {
-                $this->owner = $owner->getUUID();
+                $this->owner = $owner->getID();
 
                 return true;
             } else {
-                $this->owner = $owner;
+                $this->owner = self::recordIdOfPublicId($owner, [\Idno\Entities\User::class]) ?? $owner;
             }
 
             return false;
+        }
+
+        private static bool $publicIdDeprecationLogged = false;
+
+        /**
+         * The record id of the record of one of the classes that has the public id, for code that still names a record by it (setOwner(),
+         * setAccess(), AccessGroup::addMember()); null when the value is no public id or names no record of those classes: it is never guessed.
+         * Logs one deprecation line a process when it converts. It is for values code supplies, never a request's.
+         *
+         * @param mixed $value
+         * @param array<int, class-string> $classes
+         * @return string|null
+         */
+        static function recordIdOfPublicId($value, array $classes)
+        {
+            if (!is_string($value) || $value === '' || !str_contains($value, '/') || strlen($value) > 2048) {
+                return null;
+            }
+            $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findByUuid('entities', $value);
+            $class = is_array($record) ? ($record['entity_subtype'] ?? null) : null;
+            $id = is_array($record) ? ($record['_id'] ?? null) : null;
+            if (!is_string($class) || !is_string($id) || $id === '' || !class_exists($class)) {
+                return null;
+            }
+            foreach ($classes as $expected) {
+                if (is_a($class, $expected, true)) {
+                    if (!self::$publicIdDeprecationLogged) {
+                        self::$publicIdDeprecationLogged = true;
+                        \Idno\Core\Idno::site()->logging()->warning('Deprecated: a record\'s public id was given where its record id belongs (setOwner(), setAccess(), AccessGroup::addMember()); pass getID().');
+                    }
+
+                    return $id;
+                }
+            }
+
+            return null;
         }
 
         /**
@@ -942,6 +979,8 @@ namespace Idno\Common {
             // If you're not allowed to edit this entity, you shouldn't be able to save it
             if (!$overrideAccess && !$this->canEdit()) return false;
 
+            $this->storeReferencesAsIds();
+
             // Automatically add a slug (if one isn't set and this is a new entity)
 
             if (!$this->getSlug() && empty($this->_id)) {
@@ -1006,6 +1045,46 @@ namespace Idno\Common {
                 return $this->_id;
             } else {
                 return false;
+            }
+        }
+
+        /**
+         * What a record saved before references were record ids holds as its owner and access (the public id of a member or a group) is stored as the
+         * record id when it names that record, whoever saves it: it is the same record, so an administrator editing a member's post does not become its owner.
+         * A value that names no member or group, and the owner of a closed account, are left as they are.
+         */
+        private function storeReferencesAsIds()
+        {
+            if ($this instanceof User) {
+                return;
+            }
+            $owner = $this->attributes['owner'] ?? null;
+            if (is_string($owner) && str_contains($owner, '/') && !User::uuidIsClosed($owner)) {
+                $id = $this->recordIdQuietly($owner, [\Idno\Entities\User::class]);
+                if ($id !== null) {
+                    $this->attributes['owner'] = $id;
+                }
+            }
+            $access = $this->attributes['access'] ?? null;
+            if (is_string($access) && str_contains($access, '/')) {
+                $id = $this->recordIdQuietly($access, [\Idno\Entities\User::class, \Idno\Entities\AccessGroup::class]);
+                if ($id !== null) {
+                    $this->attributes['access'] = $id;
+                }
+            }
+        }
+
+        /**
+         * recordIdOfPublicId() for a value the record already holds: no deprecation line.
+         */
+        private function recordIdQuietly($value, array $classes)
+        {
+            $logged = self::$publicIdDeprecationLogged;
+            self::$publicIdDeprecationLogged = true;
+            try {
+                return self::recordIdOfPublicId($value, $classes);
+            } finally {
+                self::$publicIdDeprecationLogged = $logged;
             }
         }
 
@@ -1529,7 +1608,8 @@ namespace Idno\Common {
             if ($this instanceof User) {
                 $access = 'PUBLIC';
             }
-            $this->access = $access;
+            // A public id of a member or a group, given by code, is stored as the record id; nothing a request sent reaches here as one (see setAccessFromRequest())
+            $this->access = self::recordIdOfPublicId($access, [\Idno\Entities\User::class, \Idno\Entities\AccessGroup::class]) ?? $access;
 
             return true;
         }

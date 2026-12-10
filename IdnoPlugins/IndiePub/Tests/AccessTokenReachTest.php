@@ -308,7 +308,7 @@ namespace IdnoPlugins\IndiePub\Tests {
         private function statuses()
         {
             Idno::site()->db()->setIgnoreAccess(true);
-            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$admin->getUUID()], [], 100);
+            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$admin->getID()], [], 100);
             Idno::site()->db()->setIgnoreAccess(false);
 
             return $statuses ?: [];

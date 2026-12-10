@@ -225,7 +225,7 @@ final class ImportTest extends PortabilityTestCase
         $this->assertSame('draft', $draft->getPublishStatus());
         $this->assertTrue($draft->isHiddenByPublishStatus($this->user()->getUUID()), 'nobody but its owner (and the administrators) can read it');
         $this->assertStringContainsString('Half a thought about barnacles', $draft->body);
-        $this->assertSame($this->admin()->getUUID(), $draft->getOwnerID());
+        $this->assertSame($this->admin()->getID(), $draft->getOwnerID());
     }
 
     /**
@@ -255,7 +255,7 @@ final class ImportTest extends PortabilityTestCase
         $post = $this->articleTitled('Status ' . $status);
 
         $this->assertSame($draft ? 'draft' : 'published', $post->getPublishStatus());
-        $this->assertSame($private ? $this->admin()->getUUID() : 'PUBLIC', $post->access, $private ? 'private to the importing user' : 'public');
+        $this->assertSame($private ? $this->admin()->getID() : 'PUBLIC', $post->access, $private ? 'private to the importing user' : 'public');
     }
 
     public function testAWordPressItemInTheTrashOrOfAnotherTypeIsSkipped(): void
@@ -287,7 +287,7 @@ final class ImportTest extends PortabilityTestCase
 
         $this->assertSame('PUBLIC', $post->access);
         $this->assertSame('published', $post->getPublishStatus());
-        $this->assertSame($this->admin()->getUUID(), $post->getOwnerID(), 'the author named in the export (dc:creator) is not read: the importing user owns the post');
+        $this->assertSame($this->admin()->getID(), $post->getOwnerID(), 'the author named in the export (dc:creator) is not read: the importing user owns the post');
     }
 
     /**
@@ -674,7 +674,7 @@ final class ImportTest extends PortabilityTestCase
         $this->assertSame(['GET https://1.bp.blogspot.com/-QzF7xKj1b2A/ZIm5C0rY6TI/AAAAAAAAB0g/abc/s1600/heron.jpg'], $this->requests);
 
         foreach ($this->importedPosts() as $post) {
-            $this->assertSame($this->admin()->getUUID(), $post->getOwnerID());
+            $this->assertSame($this->admin()->getID(), $post->getOwnerID());
             if ($post->title !== self::DRAFT) {
                 $this->assertSame('PUBLIC', $post->access);
             }
@@ -831,7 +831,7 @@ final class ImportTest extends PortabilityTestCase
             }
         }
         $this->assertEqualsCanonicalizing(['private note', 'draft', 'public'], array_keys($found));
-        $this->assertSame($admin->getUUID(), $found['private note']->access, 'the private note stays private');
+        $this->assertSame($admin->getID(), $found['private note']->access, 'the private note stays private');
         $this->assertSame('draft', $found['draft']->getPublishStatus(), 'the draft stays a draft');
         $this->assertSame('PUBLIC', $found['public']->access);
         $this->assertSame('published', $found['public']->getPublishStatus());
@@ -1073,7 +1073,7 @@ final class ImportTest extends PortabilityTestCase
         $this->assertContains(self::TIDE_POOL, $this->titlesImported());
         $this->assertContains(self::HERONS, $this->titlesImported());
         foreach ($this->importedPosts() as $post) {
-            $this->assertSame($this->admin()->getUUID(), $post->getOwnerID());
+            $this->assertSame($this->admin()->getID(), $post->getOwnerID());
         }
     }
 

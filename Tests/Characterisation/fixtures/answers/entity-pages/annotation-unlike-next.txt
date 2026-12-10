@@ -102,7 +102,7 @@ Apr 2, 2026
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000041">
+<input type="hidden" name="object" value="00000000000040008000000000000041">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">

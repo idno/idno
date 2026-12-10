@@ -235,11 +235,13 @@ final class GhostExportCommand extends Command
 
     private function safeAuthorId(string $userId): ?int
     {
+        // (a member is one author whether a post names them by record id or by public id)
+        $user = User::getByUUID($userId);
+        if (!$user) {
+            return null;
+        }
+        $userId = (string) $user->getID();
         if (!isset($this->authorMap[$userId])) {
-            $user = User::getByUUID($userId);
-            if (!$user) {
-                return null;
-            }
             $id = count($this->authorMap);
             $this->users[] = [
                 'id' => $id,

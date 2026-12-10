@@ -22,14 +22,13 @@ final class AccountEmailInAnnotationTest extends RenderedSiteTestCase
     {
         $paths = $this->seedSite();
         $id = (string) $paths['ids']['status'];
-        $uuid = $this->runInSite('return \\Idno\\Common\\Entity::getByID(' . $this->literal($id) . ')->getUUID();');
         $cookie = $this->as('member');
         $token = trim($this->site()->request('GET', '/service/security/csrftoken/', $cookie + ['X-Requested-With' => 'XMLHttpRequest'])->body);
         $decoded = json_decode($token, true);
         if (is_array($decoded)) {
             $token = (string) ($decoded['token'] ?? $decoded['csrf'] ?? reset($decoded));
         }
-        $made = $this->site()->request('POST', '/annotation/post/', $cookie + ['Referer' => $this->baseUrl()], ['__bTk' => $token, 'object' => $uuid, 'type' => 'like', 'body' => '']);
+        $made = $this->site()->request('POST', '/annotation/post/', $cookie + ['Referer' => $this->baseUrl()], ['__bTk' => $token, 'object' => $id, 'type' => 'like', 'body' => '']);
         $this->assertSame(302, $made->status);
         $stored = json_encode($this->runInSite('return \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ')[\'annotations\'] ?? [];'));
         $this->assertStringContainsString('"like"', (string) $stored, 'Bob\'s like was stored');

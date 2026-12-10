@@ -182,7 +182,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
 
     private function countOwnedBy(string $handle): int
     {
-        return (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getUUID()]);');
+        return (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => [\'$in\' => \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->referenceValues()]]);');
     }
 
     /**
@@ -298,10 +298,10 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         foreach (range(1, 130) as $n) {
             $site->db()->saveRecord('entities', ['entity_subtype' => 'Idno\\Entities\\Reader\\FeedItem', 'owner' => $mia->getUUID(), 'access' => 'PUBLIC', 'created' => time() + 1000 + $n, 'title' => "gone class $n"]);
         }
-        $before = $site->db()->countRecords(['owner' => $mia->getUUID()]);
+        $before = $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]);
         $deleted = $mia->delete();
 
-        return [$before, $deleted, $site->db()->countRecords(['owner' => $mia->getUUID()]), (bool) \Idno\Entities\User::getByHandle('mia')];
+        return [$before, $deleted, $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia')];
         PHP);
         $this->assertSame([133, true, 0, false], $result);
     }
@@ -427,7 +427,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia->close();
         $steps = [];
         for ($i = 0; $i < 20 && ($steps[] = $mia->deleteContent(2, 0.0)) !== 'done'; $i++) {
-            $left[] = $site->db()->countRecords(['owner' => $mia->getUUID()]);
+            $left[] = $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]);
             $still = [$mia->isClosed(), (bool) \Idno\Entities\User::getByHandle('mia')];
         }
         $again = $mia->deleteContent(2, 600.0);
@@ -458,11 +458,11 @@ final class AccountDeletionTest extends PrivateSiteTestCase
             }
         });
         $first = $mia->delete();
-        $afterFirst = [$site->db()->countRecords(['owner' => $mia->getUUID()]), (bool) \Idno\Entities\User::getByHandle('mia'), $mia->isClosed()];
+        $afterFirst = [$site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia'), $mia->isClosed()];
         $refuse = false;
         $second = $mia->delete();
 
-        return [$first, $afterFirst, $second, $site->db()->countRecords(['owner' => $mia->getUUID()]), (bool) \Idno\Entities\User::getByHandle('mia')];
+        return [$first, $afterFirst, $second, $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia')];
         PHP);
         $this->assertSame([false, [1, true, true], true, 0, false], $result, 'the refused post stays and so does the account, closed; the others went; the second delete finishes');
     }

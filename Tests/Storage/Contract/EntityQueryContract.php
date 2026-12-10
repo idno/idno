@@ -392,7 +392,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         $this->asAnonymous();
         $groupIn = (string) self::$entities['s_group_in']->access;
         $this->assertSame($this->names('s_group_in'), $this->uuids($this->findEntities([], $this->mine(), 10, 0, [$groupIn])));
-        $this->assertSame($this->names('s_priv', 's_site'), $this->uuids($this->findEntities([], $this->mine(), 10, 0, ['SITE', $this->user()->getUUID()])));
+        $this->assertSame($this->names('s_priv', 's_site'), $this->uuids($this->findEntities([], $this->mine(), 10, 0, ['SITE', $this->user()->getID()])));
     }
 
     public function testExplicitReadGroupsAreIgnoredForAnAdmin(): void
@@ -443,7 +443,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         // `access` key in it replaces the read groups: an anonymous caller asking for the owner's
         // uuid gets the private entity.
         $this->asAnonymous();
-        $owner = $this->user()->getUUID();
+        $owner = $this->user()->getID();
         $this->assertSame($this->names('s_priv'), $this->uuids($this->findEntities([], $this->mine(['access' => $owner]))));
         $this->assertSame(1, $this->countEntities([], $this->mine(['access' => $owner])));
         $this->assertSame($this->names('s_site', 's_group_out'), $this->uuids($this->findEntities([], $this->mine(['access' => ['$in' => ['SITE', (string) self::$entities['s_group_out']->access]]]))));

@@ -29,11 +29,6 @@ final class UnlikeRuleTest extends PermalinkSiteCase
         return false;
     }
 
-    private function uuid(): string
-    {
-        return (string) $this->runInSite('return \Idno\Common\Entity::getByID(' . $this->literal(self::NOTE_ID) . ')->getUUID();');
-    }
-
     /** @return array<string, array<string, mixed>> the post's likes, by key */
     private function likes(): array
     {
@@ -53,7 +48,7 @@ final class UnlikeRuleTest extends PermalinkSiteCase
         $headers = $this->asViewer($viewer, $headers);
         $token = $viewer === 'visitor' ? str_repeat('0', 64) : $this->tokenOf($viewer);
 
-        return $this->site()->request('POST', 'annotation/post/', $headers, ['__bTk' => $token, 'object' => $this->uuid(), 'type' => 'like']);
+        return $this->site()->request('POST', 'annotation/post/', $headers, ['__bTk' => $token, 'object' => self::NOTE_ID, 'type' => 'like']);
     }
 
     private function profile(string $handle): string

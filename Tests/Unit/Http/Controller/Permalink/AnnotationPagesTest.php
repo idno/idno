@@ -541,7 +541,7 @@ final class AnnotationsDouble implements Annotations
 
     public int $likes = 0;
 
-    public function byUuid(string $uuid): ?Entity
+    public function byId(string $id): ?Entity
     {
         return $this->entity;
     }

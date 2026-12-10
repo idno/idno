@@ -22,8 +22,8 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
     {
         $this->seedPermalinkContent();
         $id = $this->runInSite('$bob = \Idno\Entities\User::getByHandle("bob"); $found = [];'
-            . ' foreach (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["owner" => $bob->getUUID()]), 1000, 0) as $r) {'
-        . ' if (($r["access"] ?? "") === $bob->getUUID() && str_ends_with((string) ($r["entity_subtype"] ?? ""), "Status")) { $found[] = $r["_id"]; } } return $found[0] ?? null;');
+            . ' foreach (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["owner" => [\'$in\' => $bob->referenceValues()]]), 1000, 0) as $r) {'
+        . ' if ($bob->refersTo((string) ($r["access"] ?? "")) && str_ends_with((string) ($r["entity_subtype"] ?? ""), "Status")) { $found[] = $r["_id"]; } } return $found[0] ?? null;');
         $this->assertIsString($id, 'the site has a note private to Bob');
         $before = $this->entitiesFingerprint();
 
@@ -43,8 +43,8 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
     private function privateNote(): string
     {
         $id = $this->runInSite('$bob = \Idno\Entities\User::getByHandle("bob"); $found = [];'
-            . ' foreach (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["owner" => $bob->getUUID()]), 1000, 0) as $r) {'
-        . ' if (($r["access"] ?? "") === $bob->getUUID() && str_ends_with((string) ($r["entity_subtype"] ?? ""), "Status")) { $found[] = $r["_id"]; } } return $found[0] ?? null;');
+            . ' foreach (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->find("entities", \Idno\Storage\Criteria::fromLegacyArray(["owner" => [\'$in\' => $bob->referenceValues()]]), 1000, 0) as $r) {'
+        . ' if ($bob->refersTo((string) ($r["access"] ?? "")) && str_ends_with((string) ($r["entity_subtype"] ?? ""), "Status")) { $found[] = $r["_id"]; } } return $found[0] ?? null;');
         $this->assertIsString($id, 'the site has a note private to Bob');
 
         return $id;

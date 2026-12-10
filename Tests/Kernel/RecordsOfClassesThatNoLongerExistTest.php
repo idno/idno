@@ -88,8 +88,8 @@ final class RecordsOfClassesThatNoLongerExistTest extends PrivateSiteTestCase
         $site->session()->logUserOn($bob);
 
         return [
-            'owned' => $classes(\Idno\Common\Entity::getFromAll(['owner' => $bob->getUUID()])),
-            'drafts' => $classes(\Idno\Common\Entity::getFromAll(['owner' => $bob->getUUID(), 'publish_status' => 'draft'])),
+            'owned' => $classes(\Idno\Common\Entity::getFromAll(['owner' => ['$in' => $bob->referenceValues()]])),
+            'drafts' => $classes(\Idno\Common\Entity::getFromAll(['owner' => ['$in' => $bob->referenceValues()], 'publish_status' => 'draft'])),
             'byUuid' => \Idno\Common\Entity::getByUUID('https://removed.example/view/00000000000040008000000000000a05'),
             'byId' => \Idno\Common\Entity::getByID('00000000000040008000000000000a04'),
             'readerCollection' => \Idno\Common\Entity::getFromAll(['entity_subtype' => 'Idno\\Entities\\Reader\\Feed'], [], 10, 0, 'reader'),

@@ -107,10 +107,12 @@ final class EntityRepository
      */
     public function findOneByUuid(string $uuid, bool $orId = false): ?Entity
     {
-        $record = $this->store->findByUuid('entities', $uuid);
-        // Accepts the record's public id until stored references are ids.
-        if (empty($record) && $orId && $uuid !== '' && !str_contains($uuid, '/')) {
-            $record = $this->store->findById('entities', $uuid);
+        // Accepts the record's public id until stored references are ids. A record id has no "/", a public id always has one:
+        // asking for the id first costs one statement for each, where uuid first costs two for every id.
+        if ($orId && $uuid !== '' && !str_contains($uuid, '/')) {
+            $record = $this->store->findById('entities', $uuid) ?: $this->store->findByUuid('entities', $uuid);
+        } else {
+            $record = $this->store->findByUuid('entities', $uuid);
         }
         if (empty($record)) {
             return null;

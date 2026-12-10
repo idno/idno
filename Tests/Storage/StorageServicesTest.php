@@ -168,7 +168,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         $this->assertSame($user->getID(), $context->currentUserId());
         $this->assertFalse($context->isAdmin());
         $this->assertSame(Idno::site()->session()->getReadAccessGroupIDs(), $context->readAccessGroupIds());
-        $this->assertSame(['PUBLIC', 'SITE', $user->getUUID()], array_slice($context->readAccessGroupIds(), 0, 3));
+        $this->assertSame(['PUBLIC', 'SITE', $user->getID()], array_slice($context->readAccessGroupIds(), 0, 3));
 
         $admin = $this->admin();
         $this->swapUser($admin);

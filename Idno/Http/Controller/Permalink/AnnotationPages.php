@@ -63,7 +63,7 @@ final class AnnotationPages
      */
     public function post(PageContext $page): Response
     {
-        $post = $this->annotations->byUuid($page->text('object'));
+        $post = $this->annotations->byId($page->text('object'));
         if ($post === null || !$this->annotations->canRead($post)) {
             return $this->renderer->gone($page);
         }

@@ -69,7 +69,7 @@ if (!empty($owner)) {
                     $heart_only,
                     [
                         'type' => 'like',
-                        'object' => $vars['object']->getUUID()
+                        'object' => $vars['object']->getID()
                     ],
                     [
                         'method' => 'POST',

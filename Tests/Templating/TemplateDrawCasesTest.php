@@ -421,7 +421,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $bob = \Idno\Entities\User::getByHandle('bob');
         $status = null;
         foreach (\IdnoPlugins\Status\Status::get([], [], 50) as $candidate) {
-            if ($candidate->getOwnerID() === $ada->getUUID() && $status === null) {
+            if ($ada->refersTo($candidate->getOwnerID()) && $status === null) {
                 $status = $candidate;
             }
         }
@@ -489,7 +489,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         \$bob = \\Idno\\Entities\\User::getByHandle('bob');
         \$status = null;
         foreach (\\IdnoPlugins\\Status\\Status::get([], [], 50) as \$candidate) {
-            if (\$status === null && \$candidate->getOwnerID() === \$ada->getUUID() && \$candidate->countAnnotations('reply') > 0) {
+            if (\$status === null && \$ada->refersTo(\$candidate->getOwnerID()) && \$candidate->countAnnotations('reply') > 0) {
                 \$status = \$candidate;
             }
         }
@@ -1331,7 +1331,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site = \Idno\Core\Idno::site();
         $ada = \Idno\Entities\User::getByHandle('ada');
         foreach (\IdnoPlugins\Status\Status::get([], [], 50) as $candidate) {
-            if ($candidate->getOwnerID() === $ada->getUUID() && $candidate->publish_status !== 'draft') {
+            if ($ada->refersTo($candidate->getOwnerID()) && $candidate->publish_status !== 'draft') {
                 $candidate->standardsitesync_uri = 'at://did:plc:example/site.standard.document/3k"x';
                 $candidate->save(true);
                 break;

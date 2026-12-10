@@ -735,3 +735,7 @@ Idno looks for a plugin in the checkout, then in `external_plugin_path`, then in
 ## Console commands
 
 Idno's container scans only the four bundled console plugins (`ConsolePlugins/BuildLanguage`, `Example`, `Export` and `GhostExport`, each with its command in `Console/`) as always-on commands. It does not scan a plugin of yours in `ConsolePlugins/`. A command of your own is an `#[AsCommand]` class in your plugin's own `Console/` folder, and Idno lists it only while the plugin is enabled. A class that extends `\Idno\Common\ConsolePlugin` is deprecated and still found; [Console commands](console.md) says where, and how to move one over.
+
+## Who owns a post, who may read it
+
+`owner` and `access` of a new or re-saved post hold the record id (`_id`) of the member or the group, and a group lists its members by id. Records saved before hold the public id until they are saved again, so do not compare them with `getUUID()`: call `$post->getOwner()` for the member, `$post->getOwnerID()` for the stored value and `$user->refersTo($value)` to ask whether a stored value names a member. To search by owner use `['owner' => ['$in' => $user->referenceValues()]]`. `setOwner()` and `setAccess()` still accept a public id and convert it (one deprecation line in the log); a form that offers access choices must send ids (`$member->getID()`, `$group->getID()`), and the code that reads them calls `setAccessFromRequest()`. A form that posts the post it acts on (a like, a comment) sends its `_id`.

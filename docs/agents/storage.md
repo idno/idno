@@ -435,3 +435,5 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
   everyone. Before declaring one, grep where the field is assigned (`->field =`, `['field']`,
   `'field' =>`) in `Idno/` and `IdnoPlugins/`, for EVERY class of the collection.
 - Plugin authors: `docs/developers/plugins/indexed-fields.md`.
+
+- A post's `owner` and `access`, and the members of an `AccessGroup`, are record ids (`_id`) for new and re-saved records; older records hold public ids until they are saved again. Readers accept both: `refersTo()`, `referenceValues()` (the owner criteria are `['$in' => $user->referenceValues()]`), `getByUUID()` and `getObject()` accept an id. `getOwnerID()` returns the stored value and `getOwner()` the same `User` either way. The sign-in and `access IN (...)` lists (`User::getXAccessGroupIDs()`) hold both shapes. The archive exporter writes the stored `access` as it is.

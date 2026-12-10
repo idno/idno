@@ -330,7 +330,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
     private function statuses(): array
     {
         Idno::site()->db()->setIgnoreAccess(true);
-        $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getUUID()], [], 100);
+        $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getID()], [], 100);
         Idno::site()->db()->setIgnoreAccess(false);
 
         return $statuses ?: [];

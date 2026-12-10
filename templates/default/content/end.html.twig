@@ -9,7 +9,7 @@
 
             <span class="idno-entry-footer-right">
                 <span class="idno-entry-action">
-                    {% if me %}{{ action_link(site_url() ~ 'annotation/post', star_icon, {'type': 'like', 'object': object.getUUID()}, {'method': 'POST', 'class': 'idno-action-toggle'}) }}{% else %}{{ star_icon }}{% endif %}
+                    {% if me %}{{ action_link(site_url() ~ 'annotation/post', star_icon, {'type': 'like', 'object': object.getID()}, {'method': 'POST', 'class': 'idno-action-toggle'}) }}{% else %}{{ star_icon }}{% endif %}
                     <a href="{{ object.getDisplayURL() }}#comments">{{ likes }}</a>
                 </span>
 

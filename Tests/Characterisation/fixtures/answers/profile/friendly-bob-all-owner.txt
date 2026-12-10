@@ -226,7 +226,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000043">
+<input type="hidden" name="object" value="00000000000040008000000000000043">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -300,7 +300,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000042">
+<input type="hidden" name="object" value="00000000000040008000000000000042">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -373,7 +373,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000041">
+<input type="hidden" name="object" value="00000000000040008000000000000041">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -446,7 +446,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000-0000-4000-8000-000000000018">
+<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000018">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -622,7 +622,7 @@ on
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/0000000000004000800000000000006b">
+<input type="hidden" name="object" value="0000000000004000800000000000006b">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -710,7 +710,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/0000000000004000800000000000006a">
+<input type="hidden" name="object" value="0000000000004000800000000000006a">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -787,7 +787,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000068">
+<input type="hidden" name="object" value="00000000000040008000000000000068">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -886,7 +886,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000067">
+<input type="hidden" name="object" value="00000000000040008000000000000067">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -972,7 +972,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000066">
+<input type="hidden" name="object" value="00000000000040008000000000000066">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -1050,7 +1050,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000065">
+<input type="hidden" name="object" value="00000000000040008000000000000065">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -1182,7 +1182,7 @@ Search
 <script src="{site}/js/idno-2026.min.js" defer></script>
 <div class="blank-footer">
 </div><form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000043&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000043&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1196,7 +1196,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/status/delete/00000000000040008000000000000043" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-4}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000042&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000042&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1210,7 +1210,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/status/delete/00000000000040008000000000000042" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-6}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000041&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000041&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1224,7 +1224,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/status/delete/00000000000040008000000000000041" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-8}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000-0000-4000-8000-000000000018&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000-0000-4000-8000-000000000018&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1238,7 +1238,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/status/delete/00000000-0000-4000-8000-000000000018" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-10}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/0000000000004000800000000000006b&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;0000000000004000800000000000006b&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1280,7 +1280,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/2025/bobs-note-that-people-reacted-to/annotation/delete?permalink={base64:{site}/2025/bobs-note-that-people-reacted-to/annotations/1993ee5cbe82b07a09d8b7320a2ab0b6}" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-16}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/0000000000004000800000000000006a&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;0000000000004000800000000000006a&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1294,7 +1294,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/photo/delete/0000000000004000800000000000006a" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-18}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000068&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000068&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1308,7 +1308,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/rsvp/delete/00000000000040008000000000000068" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-20}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000067&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000067&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1322,7 +1322,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/event/delete/00000000000040008000000000000067" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-22}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000066&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000066&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -1336,7 +1336,7 @@ Search
 <input type="hidden" name="__bTa" value="{site}/checkin/delete/00000000000040008000000000000066" />
 </form>
 <form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-24}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000065&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000065&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />

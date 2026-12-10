@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Legacy;
 
+use Idno\Common\ContentType;
 use Idno\Common\Entity;
 use Idno\Core\Idno;
 use Idno\Entities\User;
@@ -130,11 +131,12 @@ final class LegacyAnnotations implements Annotations
         return $key !== null && $entity->removeAnnotationByKey($key) && (bool) $entity->saveAnnotations(true);
     }
 
-    public function byUuid(string $uuid): ?Entity
+    public function byId(string $id): ?Entity
     {
-        $entity = Entity::getByUUID($uuid);
+        $entity = Entity::getByID($id);
 
-        return $entity instanceof Entity ? $entity : null;
+        // a like or a reply is made on a post: a member, a group and the site's other records take none
+        return $entity instanceof Entity && !$entity instanceof User && !$entity instanceof \Idno\Entities\AccessGroup && in_array(get_class($entity), ContentType::getRegisteredClasses(), true) ? $entity : null;
     }
 
     public function annotate(Entity $post, string $type, string $body): void

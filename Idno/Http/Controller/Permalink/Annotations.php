@@ -107,9 +107,9 @@ interface Annotations
     public function forgetTemplateVariables(array $names): void;
 
     /**
-     * The post a uuid names, for a like or a reply. Null for none.
+     * The post a record id names, for a like or a reply. Null for none (an id that names no post, an address).
      */
-    public function byUuid(string $uuid): ?Entity;
+    public function byId(string $id): ?Entity;
 
     /**
      * A like or a reply by the member who is signed in. A like that the member already made (a like of their own, made on this site: not one a webmention sent

@@ -717,9 +717,9 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $this->assertStringStartsWith('Your import into', $mail['subject']);
         $this->assertStringContainsString("\n" . $this->site()->baseUrl() . "\n", $mail['text'], 'the mail links to the site');
         $this->assertSame(['Scenario import: a draft', 'Scenario import: one post', 'Scenario import: private'], $scenario['imported']['titles']);
-        $this->assertSame($scenario['importerUuid'], $scenario['imported']['owner'], 'owned by the administrator who ran the import');
+        $this->assertSame($scenario['importerId'], $scenario['imported']['owner'], 'owned by the administrator who ran the import');
         $this->assertSame(['draft', 'published', 'published'], $scenario['imported']['statuses']);
-        $this->assertSame(['PUBLIC', 'PUBLIC', $scenario['importerUuid']], $scenario['imported']['access'], 'the private post stays private to the administrator');
+        $this->assertSame(['PUBLIC', 'PUBLIC', $scenario['importerId']], $scenario['imported']['access'], 'the private post stays private to the administrator');
     }
 
     public function testTheImportPageSaysTheImportHasStarted(): void
@@ -941,7 +941,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $session = Idno::site()->session();
         $session->logUserOff();
         $session->logUserOn($this->admin());
-        $entries = Entry::get(['owner' => $importer->getUUID()], [], 20);
+        $entries = Entry::get(['owner' => ['$in' => $importer->referenceValues()]], [], 20);
         usort($entries, static fn ($a, $b): int => strcmp((string) $a->title, (string) $b->title));
         foreach ($entries as $entry) {
             $imported = ['owner' => $entry->getOwnerID()];
@@ -952,7 +952,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         }
         $imported += ['titles' => $titles, 'statuses' => $statuses, 'access' => $access];
         $badImported = [];
-        foreach (Entry::get(['owner' => $bad->getUUID()], [], 20) as $entry) {
+        foreach (Entry::get(['owner' => ['$in' => $bad->referenceValues()]], [], 20) as $entry) {
             $badImported[] = $entry->title;
             $entry->delete();
         }
@@ -981,7 +981,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
             'delivered' => $delivered,
             'imported' => $imported,
             'badImported' => $badImported,
-            'importerUuid' => $importer->getUUID(),
+            'importerId' => $importer->getID(),
             'uploadsLeft' => array_values(array_diff($this->uploadsLeft(), $uploadsBefore)),
             'zipLeftBehind' => is_file(Idno::site()->config()->getTempDir() . str_replace('.', '_', (string) Idno::site()->config()->host) . '.zip'),
             'workingFilesLeft' => $this->workingFilesLeft(),

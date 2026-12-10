@@ -10,7 +10,7 @@
                       placeholder="{{ t('Add a comment ...') }}"
                       class="idno-textarea mentionable ctrl-enter-submit"></textarea>
             {{ form_token('annotation/post') }}
-            <input type="hidden" name="object" value="{{ object.getUUID() }}">
+            <input type="hidden" name="object" value="{{ object.getID() }}">
             <input type="hidden" name="type" value="reply">
             <div class="idno-comment-form-actions">
                 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">

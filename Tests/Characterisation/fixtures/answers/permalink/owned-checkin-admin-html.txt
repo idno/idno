@@ -234,7 +234,7 @@ Delete</a>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="{site}/view/00000000000040008000000000000066">
+<input type="hidden" name="object" value="00000000000040008000000000000066">
 <input type="hidden" name="type" value="reply">
 <div class="idno-comment-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
@@ -352,7 +352,7 @@ Search
 <script src="{site}/js/idno-2026.min.js" defer></script>
 <div class="blank-footer">
 </div><form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
-<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;{site}\/view\/00000000000040008000000000000066&quot;}</textarea>
+<textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000066&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
