@@ -246,14 +246,14 @@ msgstr[1] "dakika %d"
 msgid "%1$s %2$s"
 msgstr "%1$s na %2$s"
 
-#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:104
+#. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:105
 #, php-format
 msgid "%s ahead"
 msgstr "mbele kwa %s"
 
-#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:104
+#. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:109
 #, php-format
 msgid "%s behind"
 msgstr "nyuma kwa %s"
@@ -2367,7 +2367,6 @@ msgstr "Bofya ili kuhamisha posti"
 msgid "Click %s"
 msgstr "Bofya %s"
 
-#. %s is the name of a button on another website, in italics: "Click Download Export File"
 #: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
 msgstr "Download Export File"

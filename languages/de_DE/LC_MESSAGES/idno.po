@@ -246,14 +246,14 @@ msgstr[1] "%d Minuten"
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
-#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:104
+#. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:105
 #, php-format
 msgid "%s ahead"
 msgstr "%s später"
 
-#. how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:104
+#. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+#: ./Idno/Core/Time.php:109
 #, php-format
 msgid "%s behind"
 msgstr "%s früher"
@@ -2367,7 +2367,6 @@ msgstr "Klicke, um Beiträge zu exportieren"
 msgid "Click %s"
 msgstr "Klicke auf %s"
 
-#. %s is the name of a button on another website, in italics: "Click Download Export File"
 #: ./templates/classic/admin/import.tpl.php:44
 msgid "Download Export File"
 msgstr "Exportdatei herunterladen"

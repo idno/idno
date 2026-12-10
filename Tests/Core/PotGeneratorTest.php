@@ -385,6 +385,24 @@ class PotGeneratorTest extends TestCase
         $this->assertSame(['a.php:2'], array_map(static fn ($r) => $r, $entries[0]->references));
     }
 
+    // Catches: a note written for one sentence showing on the next one (a plural's %d described as "the name of a member"), in a template and in PHP
+    public function testATranslatorsNoteCoversOnlyTheCallItSitsAbove()
+    {
+        $this->generator->extractFromTwigSource("{# translators: %s is a name #}\n{{ t('%s joined') }}\n{{ t_plural('%d member', '%d members', 3) }} {{ t('Other') }}", 'c.twig');
+        $this->generator->extractFromSource("<?php\n// translators: %s is a name\n\$a = \$language->_('%s left'); \$b = \$language->_('Gone');", 'c.php');
+
+        $entries = [];
+        foreach (PoFile::parse($this->generator->generatePot('test'))->entries as $entry) {
+            $entries[$entry->msgid] = $entry;
+        }
+
+        $this->assertSame(['%s is a name'], $entries['%s joined']->extractedComments);
+        $this->assertSame([], $entries['%d member']->extractedComments);
+        $this->assertSame([], $entries['Other']->extractedComments);
+        $this->assertSame(['%s is a name'], $entries['%s left']->extractedComments);
+        $this->assertSame([], $entries['Gone']->extractedComments);
+    }
+
     // Catches: a translator guessing what `%s` stands for because the developer's note never reached the template
     public function testATranslatorsCommentReachesTheTemplate()
     {

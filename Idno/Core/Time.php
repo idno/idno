@@ -100,8 +100,13 @@ namespace Idno\Core {
             // translators: the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
             $time = ($hoursText !== '' && $minutesText !== '') ? $language->_('%1$s %2$s', [$hoursText, $minutesText]) : $hoursText . $minutesText;
 
-            // translators: how far a time zone is ahead of or behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-            return ($diff > 0) ? $language->_('%s ahead', [$time]) : $language->_('%s behind', [$time]);
+            if ($diff > 0) {
+                // translators: how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+                return $language->_('%s ahead', [$time]);
+            }
+
+            // translators: how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
+            return $language->_('%s behind', [$time]);
         }
 
     }

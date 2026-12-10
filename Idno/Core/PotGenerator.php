@@ -44,6 +44,9 @@ class PotGenerator
      */
     private array $skipped = [];
 
+    /** @var array<int, true> the translators' notes of the file being read that a call has already taken: a note covers one call */
+    private array $usedNotes = [];
+
     /**
      * Method names to extract translations from.
      * @var string[]
@@ -91,6 +94,7 @@ class PotGenerator
      */
     public function extractFromSource(string $source, string $fileReference = 'unknown'): void
     {
+        $this->usedNotes = [];
         try {
             $tokens = token_get_all($source);
         } catch (\ParseError $e) {
@@ -411,6 +415,7 @@ class PotGenerator
      */
     public function extractFromTwigSource(string $source, string $fileReference = 'unknown'): void
     {
+        $this->usedNotes = [];
         try {
             $stream = (new \Twig\Environment(new \Twig\Loader\ArrayLoader()))->tokenize(new \Twig\Source($source, $fileReference));
             $tokens = [];
@@ -535,15 +540,17 @@ class PotGenerator
     }
 
     /**
-     * The notes above the call on `$line` (the note ends on the line above it, or a block note before it on the same line).
+     * The note above the call on `$line` (the note ends on the line above it, or a block note before it on the same line). A note covers the first call that asks for it.
      *
      * @param list<array{end: int, index: int, lines: list<string>, block: bool}> $notes
      * @return list<string>
      */
     private function notesFor(array $notes, int $line, int $index): array
     {
-        foreach ($notes as $note) {
-            if ($note['index'] < $index && ($note['end'] === $line - 1 || ($note['block'] && $note['end'] === $line))) {
+        foreach ($notes as $position => $note) {
+            if (!isset($this->usedNotes[$position]) && $note['index'] < $index && ($note['end'] === $line - 1 || ($note['block'] && $note['end'] === $line))) {
+                $this->usedNotes[$position] = true;
+
                 return $note['lines'];
             }
         }
@@ -574,8 +581,10 @@ class PotGenerator
      */
     private function twigNotesFor(array $notes, int $line): array
     {
-        foreach ($notes as $note) {
-            if ($note['end'] === $line || $note['end'] === $line - 1) {
+        foreach ($notes as $position => $note) {
+            if (!isset($this->usedNotes[$position]) && ($note['end'] === $line || $note['end'] === $line - 1)) {
+                $this->usedNotes[$position] = true;
+
                 return $note['lines'];
             }
         }
