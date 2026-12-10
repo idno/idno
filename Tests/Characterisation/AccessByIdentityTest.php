@@ -55,8 +55,9 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $post = $this->postFor('ada', 'GROUP', 'groupmarkerwords for the friends', 'bea');
 
         $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $a])->status, 'the owner reads it');
-        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'a member of the group reads it');
-        $this->assertStringContainsString('groupmarkerwords', $this->site()->request('GET', $post['path'], ['Cookie' => $b])->body);
+        $read = $this->site()->request('GET', $post['path'], ['Cookie' => $b]);
+        $this->assertSame(200, $read->status, 'a member of the group reads it');
+        $this->assertStringContainsString('groupmarkerwords', $read->body);
         $this->assertStringContainsString('groupmarkerwords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body, 'and sees it in the stream');
 
         // what a post that is not there answers (the address does not tell which posts exist)
@@ -64,7 +65,9 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->assertNotSame(200, $missing);
         foreach (['another member' => ['Cookie' => $c], 'a visitor' => []] as $who => $headers) {
             $this->assertSame($missing, $this->site()->request('GET', $post['path'], $headers)->status, $who . ' finds nothing at its address');
-            $this->assertStringNotContainsString('groupmarkerwords', $this->site()->request('GET', 'content/all', $headers)->body, $who . ' does not see it in the stream');
+            $stream = $this->site()->request('GET', 'content/all', $headers);
+            $this->assertSame(200, $stream->status, $who . ' gets the stream');
+            $this->assertStringNotContainsString('groupmarkerwords', $stream->body, $who . ' does not see it in the stream');
         }
     }
 
@@ -75,15 +78,18 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->addUser('ada');
         $this->addUser('bea');
         $post = $this->postFor('ada', 'PUBLIC', 'a post of ada');
-        $edit = 'status/edit/' . $post['id'];
+        $edit = 'edit/' . $post['id'];
 
         foreach (['ada', 'root'] as $handle) {
             $page = $this->site()->request('GET', $edit, ['Cookie' => $this->loginCookie($handle, self::PASSWORD)]);
             $this->assertSame(200, $page->status, $handle . ' opens the edit page');
             $this->assertStringContainsString('a post of ada', $page->body, $handle . ' sees the post in the form');
         }
-        $refused = $this->site()->request('GET', $edit, ['Cookie' => $this->loginCookie('bea', self::PASSWORD)]);
-        $this->assertNotSame(200, $refused->status, 'another member is refused');
-        $this->assertStringNotContainsString('a post of ada', $refused->body, 'and is not shown the post in a form');
+        foreach (['another member' => ['Cookie' => $this->loginCookie('bea', self::PASSWORD)], 'a visitor' => []] as $who => $headers) {
+            $refused = $this->site()->request('GET', $edit, $headers);
+            $this->assertSame(302, $refused->status, $who . ' is sent away from the edit page');
+            $this->assertStringNotContainsString('a post of ada', $refused->body, $who . ' is not shown the post in a form');
+            $this->assertSame($post['path'], parse_url((string) $refused->header('Location'), PHP_URL_PATH), $who . ' is sent to the post');
+        }
     }
 }

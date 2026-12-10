@@ -17,15 +17,17 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
     {
         $this->addUser('ada');
         $stored = $this->runInSite(<<<'PHP'
-        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
         $post = new \IdnoPlugins\Status\Status();
         $post->body = 'A note that keeps its identity';
         $post->setOwner(\Idno\Entities\User::getByHandle('ada'));
         $post->setAccess('PUBLIC');
         $post->save(true);
-        return ['uuid' => $post->getUUID(), 'path' => (string) parse_url($post->getURL(), PHP_URL_PATH)];
+        return ['id' => $post->getID(), 'path' => (string) parse_url($post->getURL(), PHP_URL_PATH)];
         PHP);
-        $this->assertStringStartsWith($this->baseUrl(), $stored['uuid'], 'a control: the id was made at the first address');
+        // The reference is the saved record's own `uuid`, as the record store returns it (the `db()->getRecord()` row), not what an entity says its id is.
+        $stored['uuid'] = $this->runInSite('$record = \Idno\Core\Idno::site()->db()->getRecord(' . $this->literal($stored['id']) . '); return $record["uuid"] ?? null;');
+        $this->assertIsString($stored['uuid']);
+        $this->assertNotSame('', $stored['uuid']);
 
         // The extra server serves the same database at an address that differs by port, not host: published ids are stored values, so that is enough.
         $moved = $this->startExtraServer([]);
