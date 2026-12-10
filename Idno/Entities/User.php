@@ -99,14 +99,23 @@ namespace Idno\Entities {
             // The removal of a closed account's content and of the account, run by the worker (User::delete() with the asynchronous queue)
             \Idno\Core\Idno::site()->events()->addListener(
                 self::REMOVE_EVENT, function (\Idno\Core\Event $event) {
-                    $uuid = (string)($event->data()['uuid'] ?? '');
-                    $user = $uuid !== '' ? User::getByUUID($uuid, false) : false;
+                    $data = $event->data();
+                    // The account is named by its record id; an event queued before that names it by its public id, under `uuid`
+                    $id   = $data['account_id'] ?? null;
+                    $user = false;
+                    if (is_string($id) && $id !== '') {
+                        $found = User::getByID($id);
+                        $user  = $found instanceof User ? $found : false;
+                    } elseif (is_string($data['uuid'] ?? null) && $data['uuid'] !== '') {
+                        // Accepts the record's public id until stored references are ids.
+                        $user = User::getByUUID($data['uuid'], false);
+                    }
                     if (!$user instanceof User || !$user->isClosed()) {
                         return; // gone already, or never closed: a message for the account of nobody, or of an account that is in use, deletes nothing
                     }
                     $outcome = $user->removeAccount(self::CONTENT_BATCH, self::removalSeconds());
                     if ($outcome === 'time') {
-                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::REMOVE_EVENT, ['uuid' => $uuid], false);
+                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::REMOVE_EVENT, ['account_id' => (string) $user->getID()], false);
                     } else if ($outcome === 'refused') {
                         \Idno\Core\Idno::site()->logging()->warning('The removal of an account stopped: nothing more could be removed (a record was refused or could not be read; the log says which). Deleting the account again on the Users page carries on.');
                     }
@@ -878,10 +887,11 @@ namespace Idno\Entities {
         function addFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                $users = $this->getFollowingUUIDs();
-                if (!in_array($user->getUUID(), $users, true)) {
-                    $users[$user->getUUID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
-                    $this->following         = $users;
+                if (!$this->isFollowing($user)) {
+                    // A person is followed under their record id (a person who has none yet, under their public id); a list an earlier release wrote holds public ids
+                    $users                          = $this->getFollowingArray();
+                    $users[$this->followKeysOf($user)[0] ?? (string) $user->getUUID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
+                    $this->following                = $users;
 
                     // Create/modify ACL for following user
                     // Accepts the record's public id until stored references are ids.
@@ -911,21 +921,83 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get a list of user UUIDs that this user marks as following
+         * The keys a person can be followed under: their record id, and the public id a list an earlier release wrote holds.
          *
+         * @param  \Idno\Entities\User $user
+         * @return array<int, string>
+         */
+        private function followKeysOf($user)
+        {
+            $keys = [];
+            // Accepts the record's public id until stored references are ids.
+            foreach ([$user->getID(), $user->getUUID(), $user->publicId()] as $key) {
+                if (is_string($key) && $key !== '' && !in_array($key, $keys, true)) {
+                    $keys[] = $key;
+                }
+            }
+
+            return $keys;
+        }
+
+        /**
+         * Get a list of the record ids of the people this user marks as following (a person an earlier release recorded by public id is given by the id of their record;
+         * one whose record is gone is left out)
+         *
+         * @return array
+         */
+        function getFollowingIDs()
+        {
+            $ids = [];
+            foreach (array_keys($this->getFollowingArray()) as $key) {
+                $key = (string) $key;
+                if ($key === '') {
+                    continue;
+                }
+                if (str_contains($key, '/')) {
+                    // Accepts the record's public id until stored references are ids.
+                    $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findByUuid('entities', $key);
+                    $key    = is_array($record) && is_string($record['_id'] ?? null) ? $record['_id'] : '';
+                }
+                if ($key !== '' && !in_array($key, $ids, true)) {
+                    $ids[] = $key;
+                }
+            }
+
+            return $ids;
+        }
+
+        /// Whether the deprecation line of getFollowingUUIDs() was logged in this process
+        private static $followingDeprecationLogged = false;
+
+        /**
+         * Get a list of the public ids of the users that this user marks as following
+         *
+         * @deprecated Use getFollowingIDs(): the people followed are named by their record ids.
          * @return array|null
          */
         function getFollowingUUIDs()
         {
-            if (!empty($this->following)) {
-                return array_keys($this->following);
-            } else {
-                return array();
+            if (!self::$followingDeprecationLogged) {
+                self::$followingDeprecationLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: User::getFollowingUUIDs() is deprecated; use User::getFollowingIDs(), which gives record ids.');
             }
+            $uuids = [];
+            foreach (array_keys($this->getFollowingArray()) as $key) {
+                $key = (string) $key;
+                if ($key !== '' && !str_contains($key, '/')) {
+                    $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key);
+                    $key    = is_array($record) && is_string($record['uuid'] ?? null) ? $record['uuid'] : '';
+                }
+                if ($key !== '' && !in_array($key, $uuids, true)) {
+                    $uuids[] = $key;
+                }
+            }
+
+            return $uuids;
         }
 
         /**
-         * Returns a list of users that this user marks as following, where the UUID is the array key, and
+         * Returns a list of users that this user marks as following, where the record id (for a list an earlier release wrote, the public id) is the array key, and
          * the array is of the form ['name' => 'Name', 'url' => 'Profile URL', 'icon' => 'Icon URI']
          *
          * @return array|null
@@ -949,8 +1021,11 @@ namespace Idno\Entities {
         function removeFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                $users = $this->getFollowingUUIDs();
-                unset($users[$user->getUUID()]);
+                // (under either key: a list an earlier release wrote holds the public id)
+                $users = $this->getFollowingArray();
+                foreach ($this->followKeysOf($user) as $key) {
+                    unset($users[$key]);
+                }
                 $this->following = $users;
 
                 // Accepts the record's public id until stored references are ids.
@@ -1000,8 +1075,11 @@ namespace Idno\Entities {
         function isFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                if (in_array($user->getUUID(), $this->getFollowingUUIDs())) {
-                    return true;
+                $followed = $this->getFollowingArray();
+                foreach ($this->followKeysOf($user) as $key) {
+                    if (array_key_exists($key, $followed)) {
+                        return true;
+                    }
                 }
             }
 
@@ -1321,7 +1399,7 @@ namespace Idno\Entities {
         /// How many of an account's entities are looked up and deleted at a time
         const CONTENT_BATCH = 100;
 
-        /// The event the worker runs to remove a closed account: its data is the `uuid`
+        /// The event the worker runs to remove a closed account: its data is the `account_id` (an event queued before records were named by id holds the public id as `uuid`)
         const REMOVE_EVENT = 'account/remove';
 
         /// The collections whose records an account owns (the site's own `site` collection is the site's, not a member's)
@@ -1341,14 +1419,34 @@ namespace Idno\Entities {
         }
 
         /**
-         * Whether the account with this uuid is closed: the stored set of closed accounts (AccountRegistry), read with the settings, so it costs no statement and
+         * Whether the account with this record id is closed: the stored set of closed accounts (AccountRegistry), read with the settings, so it costs no statement and
          * does not depend on the cache.
          *
+         * @param  string $id
+         * @return bool
+         */
+        static function isClosedId($id)
+        {
+            return is_string($id) && \Idno\Core\AccountRegistry::isClosedId($id);
+        }
+
+        /// Whether the deprecation line of uuidIsClosed() was logged in this process
+        private static $closedDeprecationLogged = false;
+
+        /**
+         * Whether the account with this public id (or record id) is closed.
+         *
+         * @deprecated Use User::isClosedId() with the account's record id.
          * @param  mixed $uuid
          * @return bool
          */
         static function uuidIsClosed($uuid)
         {
+            if (!self::$closedDeprecationLogged) {
+                self::$closedDeprecationLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: User::uuidIsClosed() is deprecated; use User::isClosedId() with the account\'s record id.');
+            }
+
             return \Idno\Core\AccountRegistry::isClosed($uuid);
         }
 
@@ -1363,11 +1461,11 @@ namespace Idno\Entities {
          */
         function close()
         {
-            $uuid = (string) $this->getUUID();
+            $uuid = (string) $this->getID();
             if ($this->isClosed()) {
-                // (closed already: the set is asserted again, so that a settings save from a stale copy that took the uuid out does not leave the posts listed)
+                // (closed already: the set is asserted again, so that a settings save from a stale copy that took the account out does not leave the posts listed)
                 try {
-                    if (!\Idno\Core\AccountRegistry::isClosed($uuid)) {
+                    if (!\Idno\Core\AccountRegistry::isClosedId($uuid)) {
                         \Idno\Core\AccountRegistry::markClosed($uuid);
                     }
                 } catch (\Throwable $e) {
@@ -1444,7 +1542,7 @@ namespace Idno\Entities {
          * Delete this account, and everything it owns. Deleting an account is a job in two stages, and the account is closed (close()) before anything
          * is removed. Then the content goes entity by entity (deleteContent()), and the account record last, only when nothing it owns is left.
          *
-         * With the asynchronous queue the content is removed by a worker (the event `account/remove`, run as nobody, naming the account by its uuid; it
+         * With the asynchronous queue the content is removed by a worker (the event `account/remove`, run as nobody, naming the account by its id; it
          * queues itself again while it makes progress): the account is closed and false is returned. With the synchronous queue the job runs here for a
          * bounded time (the setting `account_removal_seconds`, else 60% of PHP's time limit, else half a minute), and what is left is done AFTER THE
          * RESPONSE, with no time limit (AfterResponse::later()); the Users page's "Continue deleting" is the fallback when that did not finish. From the command line
@@ -1470,7 +1568,7 @@ namespace Idno\Entities {
                 return false;
             }
             if ($site->queue()->isAsynchronous()) {
-                if ($site->queue()->enqueue('default', self::REMOVE_EVENT, ['uuid' => $this->getUUID()], false) === false) {
+                if ($site->queue()->enqueue('default', self::REMOVE_EVENT, ['account_id' => (string) $this->getID()], false) === false) {
                     $session->addErrorMessage($lang->esc_("%s is closed, but removing the account could not be started. Delete it again to carry on.", [$this->getTitle()]));
                 } else {
                     $session->addMessage($lang->esc_("%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left.", [$this->getTitle()]));
@@ -1489,9 +1587,9 @@ namespace Idno\Entities {
                 return true;
             }
             if ($outcome === 'time') {
-                $uuid = (string) $this->getUUID();
-                \Idno\Core\AfterResponse::later(static function () use ($uuid): void {
-                    $user = User::getByUUID($uuid, false);
+                $id = (string) $this->getID();
+                \Idno\Core\AfterResponse::later(static function () use ($id): void {
+                    $user = User::getByID($id);
                     while ($user instanceof User && $user->isClosed() && $user->removeAccount(self::CONTENT_BATCH, 25.0) === 'time') {
                         // each pass that says 'time' has removed something: this ends
                     }
@@ -1539,17 +1637,17 @@ namespace Idno\Entities {
         function removeAccount($batch = self::CONTENT_BATCH, $seconds = null)
         {
             $token = bin2hex(random_bytes(8));
-            if (!\Idno\Core\AccountRegistry::isClosed((string) $this->getUUID())) {
-                \Idno\Core\AccountRegistry::markClosed((string) $this->getUUID()); // (asserted again by every run: see close())
+            if (!\Idno\Core\AccountRegistry::isClosedId((string) $this->getID())) {
+                \Idno\Core\AccountRegistry::markClosed((string) $this->getID()); // (asserted again by every run: see close())
             }
-            $fresh = static::getByUUID((string) $this->getUUID(), false);
+            $fresh = static::getByID((string) $this->getID());
             if ($fresh instanceof User && (int) $fresh->account_removing_until > time() && (string) $fresh->account_removing_by !== '') {
                 return 'busy';
             }
             $this->account_removing_until = time() + 300;
             $this->account_removing_by    = $token;
             $this->save(true);
-            $check = static::getByUUID((string) $this->getUUID(), false);
+            $check = static::getByID((string) $this->getID());
             if (!$check instanceof User || (string) $check->account_removing_by !== $token) {
                 return 'busy'; // another job took the claim in the same moment
             }
@@ -1583,7 +1681,7 @@ namespace Idno\Entities {
                         }
                     }
                     try {
-                        \Idno\Core\AccountRegistry::unmarkClosed($uuid);
+                        \Idno\Core\AccountRegistry::unmarkClosed($id);
                     } catch (\Throwable $e) {
                         \Idno\Core\Idno::site()->logging()->warning('A deleted account could not be taken out of the stored set of closed accounts: ' . get_class($e));
                     }

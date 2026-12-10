@@ -739,3 +739,14 @@ Idno's container scans only the four bundled console plugins (`ConsolePlugins/Bu
 ## Who owns a post, who may read it
 
 `owner` and `access` of a new or re-saved post hold the record id (`_id`) of the member or the group, and a group lists its members by id. Records saved before hold the public id until they are saved again, so do not compare them with `getUUID()`: call `$post->getOwner()` for the member, `$post->getOwnerID()` for the stored value and `$user->refersTo($value)` to ask whether a stored value names a member. To search by owner use `['owner' => ['$in' => $user->referenceValues()]]`. `setOwner()` and `setAccess()` still accept a public id and convert it (one deprecation line in the log); a form that offers access choices must send ids (`$member->getID()`, `$group->getID()`), and the code that reads them calls `setAccessFromRequest()`. A form that posts the post it acts on (a like, a comment) sends its `_id`.
+
+## Who follows whom, closed accounts, followers and queued work
+
+Records now point at each other by record id, and the old public ids are still read where they are stored.
+
+- **Follow lists.** A member's `following` is keyed by the followed member's record id. `$member->getFollowingIDs()` lists the ids. `getFollowingUUIDs()` still works and gives public ids, but it is deprecated and logs one line a process. `isFollowing()` and `removeFollowing()` accept a list that still holds public ids.
+- **Closed accounts.** Ask `User::isClosedId($member->getID())`. `User::uuidIsClosed()` still answers, deprecated, one line a process.
+- **ActivityPub followers.** A follower record names the member in `user_id` (the record id), which is the indexed field now; records made earlier keep the public id in `user_uuid` and are still found. If your plugin reads `ActivityPubFollower` records, pass the `User` (or its id) to its finders, and declare an index on `user_id` rather than `user_uuid`.
+- **Queued events.** `activitypub/deliver` carries `user_id` and `account/remove` carries `account_id`, both record ids. Events queued earlier carry the public id (`user_uuid`, `uuid`) and are still run. If you queue an event about a member, put their `getID()` in it under a key that says it is an id.
+- **Stored files.** A file attached to a post records the post's record id as `attached_entity_id` beside `attached_entity` (the post's public id). A file whose post is gone is served only to administrators.
+- **Invitations, likes and reserved handles.** An invitation's `invited_by`, a like's `object_context_id` and a reserved handle's `account_id` are record ids; the first and last still read the older value.

@@ -175,8 +175,8 @@ namespace IdnoPlugins\Like {
 
                     // Attempt to find if this is a local object
                     if ($context = $this->findObjectByUrl($this->body)) {
-                        $this->object_context_uuid = $context->getUUID();
-                        \Idno\Core\Idno::site()->logging()->debug("Object context for {$this->body} found as {$this->object_context_uuid}");
+                        $this->object_context_id = $context->getID();
+                        \Idno\Core\Idno::site()->logging()->debug("Object context for {$this->body} found as {$this->object_context_id}");
                     }
 
                     $this->setAccessFromRequest($access);

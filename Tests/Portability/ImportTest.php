@@ -571,6 +571,7 @@ final class ImportTest extends PortabilityTestCase
         $file = \Idno\Entities\File::getByID($id);
 
         $this->assertSame($post->getUUID(), $file->file['attached_entity'], 'attached_entity names the post');
+        $this->assertSame($post->getID(), $file->file['attached_entity_id'], 'attached_entity_id names the post by its id');
         $this->assertSame([$id], $post->getAttachedFileIDs());
     }
 
@@ -858,7 +859,7 @@ final class ImportTest extends PortabilityTestCase
     {
         $name = 'portability-' . bin2hex(random_bytes(4));
         $follower = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();
-        $follower->user_uuid = $this->admin()->getUUID();
+        $follower->user_id = $this->admin()->getID();
         $follower->actor_uri = 'https://remote.example/users/bob';
         $follower->actor_inbox = Idno::site()->config()->getURL() . '_test/sink/' . $name;
         $this->assertNotFalse($follower->save(true));

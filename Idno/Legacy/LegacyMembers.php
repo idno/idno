@@ -236,7 +236,7 @@ final class LegacyMembers implements Members
             $invitation->renew();
             $invitation->setRole($role);
             $invitation->inviter_name  = $inviter->getTitle();
-            $invitation->invited_by    = $inviter->getUUID(); // (the member's public id, as the invitation has always held it)
+            $invitation->invited_by    = $inviter->getID(); // (the member's record id: an invitation made before holds the public id, which is still read)
             $invitation->inviter_email = (string) $inviter->email;
             $invitation->save();
             if ($invitation->send()) {

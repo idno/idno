@@ -133,7 +133,7 @@ namespace Idno\Entities {
             }
 
             // Accepts the record's public id until stored references are ids.
-            return (bool) static::unrestricted(static fn () => static::getOne(['account_uuid' => $uuid]) ?: static::getOne(['account_id' => $uuid]));
+            return (bool) static::unrestricted(static fn () => static::getOne(['account_id' => $uuid]) ?: static::getOne(['account_uuid' => $uuid]));
         }
     }
 

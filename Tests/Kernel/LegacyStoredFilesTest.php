@@ -50,6 +50,7 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
     $draft = $post('00000000000040008000000000000044', 'PUBLIC', 'draft');
     $gone = $post('00000000000040008000000000000045', 'PUBLIC', 'published');
     $goneUuid = $gone->getUUID();
+    $goneId = $gone->getID();
     $gone->delete();
 
     $bytes = 'ABCDEFGHIJ';
@@ -66,6 +67,9 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
         'attached-private' => ['00000000000040008000000000000f0a', ['mime_type' => 'image/png', 'attached_entity' => $private->getUUID()]],
         'attached-draft' => ['00000000000040008000000000000f0b', ['mime_type' => 'image/png', 'attached_entity' => $draft->getUUID()]],
         'touched' => ['00000000000040008000000000000f0d', ['mime_type' => 'image/png']],
+        'attached-id-public' => ['00000000000040008000000000000f0e', ['mime_type' => 'image/png', 'attached_entity_id' => $public->getID()]],
+        'attached-id-private' => ['00000000000040008000000000000f0f', ['mime_type' => 'image/png', 'attached_entity_id' => $private->getID()]],
+        'attached-id-gone' => ['00000000000040008000000000000f10', ['mime_type' => 'image/png', 'attached_entity_id' => $goneId]],
         'attached-gone' => ['00000000000040008000000000000f0c', ['mime_type' => 'image/png', 'attached_entity' => $goneUuid]],
     ];
     $ids = [];
@@ -202,8 +206,32 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
         }
     }
 
-    public function testAFileWhosePostIsGoneIsServedAsAPublicFile(): void
+    /** Catches: a reference that names no record making a private post's file public. */
+    public function testAFileWhosePostIsGoneIsMissingToVisitors(): void
     {
-        $this->assertSame('public', $this->answer('visitor', 'attached-gone')['caching']);
+        foreach (['attached-gone', 'attached-id-gone'] as $file) {
+            foreach (['visitor', 'member', 'owner'] as $viewer) {
+                $this->assertSame(['outcome' => 'missing'], $this->answer($viewer, $file), $viewer . ' ' . $file);
+            }
+            $admin = $this->answer('admin', $file);
+            $this->assertSame('served', $admin['outcome'], $file);
+            $this->assertSame('restricted', $admin['caching'], $file);
+        }
+    }
+
+    /** Catches: a file linked to its post by the post's id alone being served as a public file whatever the post's access. */
+    public function testAFileLinkedByTheIdOfItsPostFollowsThePostsAccess(): void
+    {
+        foreach (['visitor', 'member', 'owner', 'admin'] as $viewer) {
+            $a = $this->answer($viewer, 'attached-id-public');
+            $this->assertSame('served', $a['outcome'], $viewer);
+            $this->assertSame('public', $a['caching'], $viewer);
+        }
+        foreach (['visitor', 'member'] as $viewer) {
+            $this->assertSame(['outcome' => 'missing'], $this->answer($viewer, 'attached-id-private'), $viewer);
+        }
+        foreach (['owner', 'admin'] as $viewer) {
+            $this->assertSame('restricted', $this->answer($viewer, 'attached-id-private')['caching'], $viewer);
+        }
     }
 }

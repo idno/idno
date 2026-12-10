@@ -22,9 +22,11 @@ use Idno\Http\Controller\File\StoredFiles;
  *
  * On a private site (`walled_garden`) a visitor who is not signed in is given no file at all (the outcome of a missing file), before any rule below is asked.
  *
- * A file attached to an entity is for those who may read it (to anyone else it does not exist: the outcome is the one of a missing file): the entity is loaded whether or not the viewer can see it (a lookup that respected access would
+ * A file attached to an entity (`attached_entity_id`, the record's id; a file linked before records were named by id has `attached_entity`, its public id, alone) is for those
+ * who may read it (to anyone else it does not exist: the outcome is the one of a missing file): the entity is loaded whether or not the viewer can see it (a lookup that respected access would
  * not find it, and the check would be skipped), and its `canRead()` decides. A file attached to a post that is not public or not published is restricted:
- * no shared cache keeps it.
+ * no shared cache keeps it. A file that names a post that is no record is missing to everyone but an administrator, who is given it as a restricted file. A file that
+ * names no post is served as a file of no post is.
  */
 final class LegacyStoredFiles implements StoredFiles
 {
@@ -54,16 +56,23 @@ final class LegacyStoredFiles implements StoredFiles
         }
 
         $restricted = $adminOnly;
-        if (!empty($object->file['attached_entity'])) {
+        $attachedId = $object->file['attached_entity_id'] ?? null;
+        $attached = $object->file['attached_entity'] ?? null;
+        if (!empty($attachedId) || !empty($attached)) {
             // Load the entity whether or not the current user can see it: a lookup that
             // respects access would not find it, and the check below would be skipped
             $db = Idno::site()->db();
             $ignoreAccess = $db->setIgnoreAccess(true);
             try {
-                $parentEntity = \Idno\Common\Entity::getOneFromAll(['uuid' => $object->file['attached_entity']]);
-                // Accepts the record's public id until stored references are ids.
-                if (!$parentEntity && is_string($object->file['attached_entity']) && !str_contains($object->file['attached_entity'], '/')) {
-                    $parentEntity = \Idno\Common\Entity::getByID($object->file['attached_entity']);
+                if (!empty($attachedId)) {
+                    $parentEntity = is_string($attachedId) ? \Idno\Common\Entity::getByID($attachedId) : false;
+                } else {
+                    // A file linked before records were named by id names its post by public id.
+                    $parentEntity = is_string($attached) ? \Idno\Common\Entity::getOneFromAll(['uuid' => $attached]) : false;
+                    // Accepts the record's public id until stored references are ids.
+                    if (!$parentEntity && is_string($attached) && !str_contains($attached, '/')) {
+                        $parentEntity = \Idno\Common\Entity::getByID($attached);
+                    }
                 }
             } finally {
                 $db->setIgnoreAccess($ignoreAccess);
@@ -75,6 +84,13 @@ final class LegacyStoredFiles implements StoredFiles
                 }
                 $publishStatus = $parentEntity->getPublishStatus();
                 $restricted = $adminOnly || ($parentEntity->access !== 'PUBLIC') || (!empty($publishStatus) && $publishStatus != 'published');
+            } else {
+                // A file that names a post that is no record fails closed: whose it was, and whether that post was private, cannot be known, so only an
+                // administrator is given it
+                if (!Idno::site()->session()->isAdmin()) {
+                    return new FileLookup(FileOutcome::Missing);
+                }
+                $restricted = true;
             }
         }
 

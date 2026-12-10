@@ -1083,7 +1083,7 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * A plugin's declarations are reconciled after the copy, in the same run: the stored settings
      * (copied from 1.x) then say which plugins are enabled, and the plugin's indexes are built on the
-     * copied rows. ActivityPub (bundled) declares `actor_uri` and `user_uuid` on `entities`.
+     * copied rows. ActivityPub (bundled) declares `actor_uri` and `user_id` on `entities`.
      */
     public function testTheConsoleCreatesEnabledPluginsIndexesAfterTheCopy(): void
     {
@@ -1094,7 +1094,7 @@ final class UpgradeEndToEndTest extends TestCase
         $this->assertSame(0, $exit, "stdout: $stdout\nstderr: $stderr");
         $copied = strpos($stdout, 'The 1.x data is copied.');
         $this->assertNotFalse($copied, $stdout);
-        foreach (['Created the index entities.actor_uri.', 'Created the index entities.user_uuid.'] as $line) {
+        foreach (['Created the index entities.actor_uri.', 'Created the index entities.user_id.'] as $line) {
             $at = strpos($stdout, $line);
             $this->assertNotFalse($at, $line . "\n" . $stdout);
             $this->assertGreaterThan($copied, $at, $line . ' comes after the copy');

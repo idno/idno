@@ -249,7 +249,7 @@ class ActivityBuilder
             'following'                 => $actorId . '/following',
             'publicKey'                 => $user->getPublicKey(),
             'endpoints'                 => $user->getActivityPubEndpoints(),
-            'followersCount'            => \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::getFollowerCount($user->getUUID()),
+            'followersCount'            => \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::getFollowerCount($user),
             'followingCount'            => 0,
             // Accepts the record's public id until stored references are ids.
             'statusesCount'             => (int) Entity::countFromX(

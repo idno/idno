@@ -130,6 +130,34 @@ final class AccountDeletionTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: a removed member's older posts left behind and readable. A post saved before records were named by id holds the member's public id as its
+     * owner, a newer one the member's id; removing the member removes both.
+     */
+    public function testDeletingAMemberDeletesPostsWhetherTheirOwnerHoldsTheIdOrThePublicId(): void
+    {
+        $this->prepare();
+        $this->addUser('mia');
+        $made = $this->runInSite(self::SEED . <<<'PHP'
+        $mia = \Idno\Entities\User::getByHandle('mia');
+        $newer = $post('mia', 'Mia newer post');
+        $older = $post('mia', 'Mia older post');
+        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+        $record = $store->findById('entities', $older->getID());
+        $record['owner'] = $mia->getUUID();
+        $store->save('entities', $record);
+
+        return [$newer->getID(), $older->getID(), $store->findById('entities', $newer->getID())['owner'], $store->findById('entities', $older->getID())['owner'], $mia->getID(), $mia->getUUID()];
+        PHP);
+        $this->assertSame([$made[4], $made[5]], [$made[2], $made[3]], 'a control: one post names its owner by id, the other by public id');
+
+        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $made[4]]);
+
+        $this->assertFalse($this->exists('mia'), 'the account is gone');
+        $left = $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return [(bool) \Idno\Common\Entity::getByID(' . $this->literal($made[0]) . '), (bool) \Idno\Common\Entity::getByID(' . $this->literal($made[1]) . ')];');
+        $this->assertSame([false, false], $left, 'both posts are gone');
+    }
+
+    /**
      * Catches the stored file of a deleted member's post staying on the disk: the file attached to a post goes with the post (the delete runs in the
      * site's own process here: a file is stored under the host the storing request had, which a script and a request do not share).
      */

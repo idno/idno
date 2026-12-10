@@ -116,7 +116,7 @@ namespace Idno\Core {
 
                                 // The pending list is read by the one rule (an earlier release left lists of other shapes) and the entry is dated: it expires
                                 $pending = \Idno\Http\Controller\WebSub\PendingList::read($user->pubsub_pending);
-                                \Idno\Http\Controller\WebSub\PendingList::add($pending, 'subscribe', $following->getUUID(), time());
+                                \Idno\Http\Controller\WebSub\PendingList::add($pending, 'subscribe', (string) $following->getID(), time());
                                 $user->pubsub_pending = serialize($pending);
 
                                 $request = array(
@@ -157,7 +157,7 @@ namespace Idno\Core {
                                         // settings, or the followed site's, are the thing to put right. Nothing waits for a verification that cannot come.)
                                         unset($secrets[$following->getID()]);
                                         $user->pubsub_secrets = $secrets;
-                                        \Idno\Http\Controller\WebSub\PendingList::remove($pending, 'subscribe', array($following->getUUID()));
+                                        \Idno\Http\Controller\WebSub\PendingList::remove($pending, 'subscribe', array((string) $following->getID(), (string) $following->getUUID()));
                                         $user->pubsub_pending = serialize($pending);
                                         $user->save();
                                         Idno::site()->logging()->warning("WebSub subscription was not made: the hub answered with a redirect, which a subscription that carries a secret does not follow", ['response' => (int) $return['response']]);

@@ -210,7 +210,7 @@ class ActivityHandler
         // Check for existing follower record (idempotent).
         // Re-send the Accept in case the remote server never received it
         // (e.g. the original delivery failed or was lost).
-        $existing = ActivityPubFollower::getByActorAndUser($actorUri, $user->getUUID());
+        $existing = ActivityPubFollower::getByActorAndUser($actorUri, $user);
         if ($existing) {
             \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Duplicate Follow from ' . self::forLog($actorUri) . ' — re-sending Accept');
             self::sendAccept($activity, $user, $actorData['inbox']);
@@ -222,7 +222,7 @@ class ActivityHandler
         $follower->actor_uri = $actorUri;
         $follower->actor_inbox = $actorData['inbox'];
         $follower->actor_shared_inbox = $actorData['sharedInbox'];
-        $follower->user_uuid = $user->getUUID();
+        $follower->user_id = $user->getID();
         $follower->actor_handle = $actorData['handle'];
         $follower->actor_name = $actorData['name'];
         $follower->actor_icon = $actorData['icon'];
@@ -266,9 +266,9 @@ class ActivityHandler
             // Synchronous delivery failed — fall back to async queue.
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Synchronous Accept delivery failed, falling back to queue for ' . self::forLog($targetInbox));
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $acceptActivity,
-                'inbox'     => $targetInbox,
+                'user_id'  => $user->getID(),
+                'activity' => $acceptActivity,
+                'inbox'    => $targetInbox,
             ], $user->getID());
         }
     }
@@ -324,7 +324,7 @@ class ActivityHandler
         if (!empty($targetActorId)) {
             $user = self::resolveLocalUser($targetActorId);
             if ($user) {
-                $follower = ActivityPubFollower::getByActorAndUser($actorUri, $user->getUUID());
+                $follower = ActivityPubFollower::getByActorAndUser($actorUri, $user);
                 if ($follower) {
                     $follower->delete();
                     \Idno\Core\Idno::site()->logging()->info('ActivityPub: Unfollowed by ' . self::forLog($actorUri) . ' on user ' . $user->getHandle());
@@ -401,9 +401,9 @@ class ActivityHandler
         $inbox = $actorData['inbox'] ?? '';
         if (!empty($inbox) && is_string($inbox)) {
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $accepted['accept'],
-                'inbox'     => $inbox,
+                'user_id'  => $user->getID(),
+                'activity' => $accepted['accept'],
+                'inbox'    => $inbox,
             ], $user->getID());
         }
 

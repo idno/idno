@@ -8,9 +8,10 @@ namespace Idno\Core;
  * What the site keeps about accounts that are being deleted or are gone, in its stored settings (so that reading it costs no statement: the
  * settings are loaded with every request):
  *
- *  - `closed_accounts`: the uuids of the accounts that are closed (User::close()) and not yet deleted. EntityRepository leaves the records these own out of every
- *    listing and count for everyone but an administrator (AccessContext::closedOwners()), and Entity::canRead() asks it. The set is small, and an uuid is in it
- *    from the moment the account is closed until its record is deleted.
+ *  - `closed_account_ids` and `closed_accounts`: the record ids and the public ids of the accounts that are closed (User::close()) and not yet deleted. A closing
+ *    names the account by its id (markClosed()), and the set keeps the public id beside it while records saved before owners were ids may still name it by that.
+ *    EntityRepository leaves the records these own out of every listing and count for everyone but an administrator (AccessContext::closedOwners()), and
+ *    Entity::canRead() asks it. The set is small, and an account is in it from the moment it is closed until its record is deleted.
  *  - the handles of accounts that were deleted are RECORDS of their own (Idno\Entities\ReservedHandle), looked up only when an account is created or renamed and
  *    on the Users page, never loaded with every request. A reserved handle is "taken" for a registration, an administrator creating a user, the installer's administrator step and a change of handle, until an administrator releases it on the
  *    Users page. So a newcomer can neither inherit the old member's annotations (an annotation is tied to its author by the profile address, which is made
@@ -75,6 +76,17 @@ final class AccountRegistry
         return array_values(array_unique([...self::closed(), ...self::closedIds()]));
     }
 
+    /**
+     * Whether the account with this record id is closed.
+     */
+    public static function isClosedId(string $id): bool
+    {
+        return $id !== '' && in_array($id, self::closedIds(), true);
+    }
+
+    /**
+     * Whether a stored reference (a record id, or the public id an older record holds) names a closed account.
+     */
     public static function isClosed(mixed $uuid): bool
     {
         // Accepts the record's public id until stored references are ids.
@@ -150,11 +162,13 @@ final class AccountRegistry
     }
 
     /**
-     * Adds the uuid to the stored set, against a fresh read of the settings. Throws when the settings could not be saved: the set is the guarantee that a closed
-     * account's posts are in no listing, so a failure to write it is a failure, never ignored.
+     * Adds the account to the stored set, against a fresh read of the settings: the account is named by its record id (its public id is accepted too), and the
+     * set is written with both. Throws when the settings could not be saved: the set is the guarantee that a closed account's posts are in no listing, so a
+     * failure to write it is a failure, never ignored.
      */
-    public static function markClosed(string $uuid): void
+    public static function markClosed(string $account): void
     {
+        $uuid = self::publicIdOf($account);
         self::change(static function (Config $config) use ($uuid): void {
             $closed = self::listOf($config->closed_accounts);
             if (!in_array($uuid, $closed, true)) {
@@ -164,11 +178,30 @@ final class AccountRegistry
         });
     }
 
-    public static function unmarkClosed(string $uuid): void
+    /**
+     * Takes the account (named by its record id or its public id) out of the stored set. An id that names no record (the account is deleted) takes nothing out
+     * by itself: the write drops every entry that has no record.
+     */
+    public static function unmarkClosed(string $account): void
     {
+        $uuid = self::publicIdOf($account);
         self::change(static function (Config $config) use ($uuid): void {
             self::assign($config, array_values(array_diff(self::listOf($config->closed_accounts), [$uuid])));
         });
+    }
+
+    /**
+     * The public id of the account a record id (or a public id) names, as the stored set keeps it; a value that is not a record id of an account is returned as it is.
+     */
+    private static function publicIdOf(string $account): string
+    {
+        if ($account === '' || str_contains($account, '/')) {
+            return $account;
+        }
+        $record = Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $account);
+        $uuid = is_array($record) ? ($record['uuid'] ?? null) : null;
+
+        return is_string($uuid) && $uuid !== '' ? $uuid : $account;
     }
 
     /**

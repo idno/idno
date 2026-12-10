@@ -246,7 +246,7 @@ final class EntityAliasesTest extends TestCase
 
             return $fields;
         };
-        self::assertSame($sorted([...$entity, 'actor_uri', 'category', 'code', 'email', 'handle', 'key_hash', 'queue', 'source_url', 'user_uuid']), $catalog->indexedFields('entities'));
+        self::assertSame($sorted([...$entity, 'actor_uri', 'category', 'code', 'email', 'handle', 'key_hash', 'queue', 'source_url', 'user_id']), $catalog->indexedFields('entities'));
         // no class under Idno/ or IdnoPlugins/ is stored in `reader`, so only the schema's own index is there
         self::assertSame(['access'], $catalog->indexedFields('reader'));
         self::assertSame($sorted([...$entity, 'domain']), $catalog->indexedFields('site'));

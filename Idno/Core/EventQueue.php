@@ -50,55 +50,61 @@ abstract class EventQueue extends \Idno\Common\Component
     abstract function getResult($jobId);
 
     /**
-     * Convert a JSON object to a string, replacing any Entity with its UUID.
+     * Convert a JSON object to a string, replacing any Entity with a stand-in that names it by its record id.
      *
      * @param  array $args
      * @return string
      */
     function serialize($args)
     {
-        return json_encode($this->convertEntitiesToUUIDs($args), JSON_UNESCAPED_SLASHES);
+        return json_encode($this->convertEntitiesToIDs($args), JSON_UNESCAPED_SLASHES);
     }
 
     /**
-     * Convert a string back to a JSON object, restoring Entities from their UUIDs.
+     * Convert a string back to a JSON object, restoring Entities from their stand-ins.
      *
      * @param  string $str
      * @return array
      */
     function deserialize($str)
     {
-        return $this->convertUUIDsToEntities(json_decode($str, true));
+        return $this->convertIDsToEntities(json_decode($str, true));
     }
 
-    function convertEntitiesToUUIDs($args)
+    function convertEntitiesToIDs($args)
     {
         $result = [];
         foreach ($args as $key => $value) {
             if ($value instanceof Entity) {
                 $value = [
                     '_class' => $value->getClass(),
-                    'uuid'   => $value->getUUID(),
+                    'id'     => $value->getID(),
                 ];
             } else if (is_array($value)) {
-                $value = $this->convertEntitiesToUUIDs($value);
+                $value = $this->convertEntitiesToIDs($value);
             }
             $result[$key] = $value;
         }
         return $result;
     }
 
-    function convertUUIDsToEntities($args)
+    function convertIDsToEntities($args)
     {
         $result = [];
         foreach ($args as $key => $value) {
             if (is_array($value)) {
                 if (isset($value['_class'])) {
-                    $class  = $value['_class'];
-                    $entity = $class::getByUUID($value['uuid']);
-                    $value  = $entity;
+                    $class = $value['_class'];
+                    if (!is_string($class) || !is_a($class, Entity::class, true)) {
+                        $value = null;
+                    } else if (isset($value['id']) && is_string($value['id'])) {
+                        $value = $class::getByID($value['id']);
+                    } else {
+                        // A stand-in an earlier release made names the record by its public id
+                        $value = $class::getByUUID($value['uuid'] ?? '');
+                    }
                 } else {
-                    $value = $this->deserialize($value);
+                    $value = $this->convertIDsToEntities($value);
                 }
             }
             $result[$key] = $value;

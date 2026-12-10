@@ -14,7 +14,7 @@ Add an `IndexedField` attribute to your entity class, next to its `AsEntity` att
 
     #[\Idno\Storage\Attribute\AsEntity('activitypub_follower')]
     #[\Idno\Storage\Attribute\IndexedField('actor_uri')]
-    #[\Idno\Storage\Attribute\IndexedField('user_uuid')]
+    #[\Idno\Storage\Attribute\IndexedField('user_id')]
     class ActivityPubFollower extends \Idno\Common\Entity
     {
     }
@@ -57,7 +57,7 @@ Idno distinguishes two kinds of declaration.
   and makes every existing site create the index. The upgrade records the newest pending migration only
   once nothing is left to create.
 * **Plugin declarations**, including those of the plugins bundled with Idno (`StaticPages`:
-  `category`; `ActivityPub`: `actor_uri`, `user_uuid`; `IndiePub`: `key_hash`), are created:
+  `category`; `ActivityPub`: `actor_uri`, `user_id`; `IndiePub`: `key_hash`), are created:
   * when an administrator enables the plugin in the admin panel. If that fails, the administrator
     sees a message and the error is logged; the plugin is enabled anyway;
   * by `php bin/console idno:upgrade`, for every enabled plugin, as the last thing it does, once the

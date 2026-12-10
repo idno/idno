@@ -71,16 +71,38 @@ final class PrivateSiteTest extends AsyncSiteTestCase
         }
     }
 
-    /** The member's followers are told about the post on a public site, which is what the private site above must not do. */
+    /**
+     * The member's followers are told about the post on a public site, which is what the private site above must not do: a follower recorded by the member's
+     * id and one recorded by the public id an earlier release stored are both delivered to.
+     *
+     * Catches: followers recorded the old way, or the new way, no longer receiving the member's posts.
+     */
     public function testAPublicSiteQueuesTheDeliveryToAFollower(): void
     {
         $cookie = $this->registerUser('alice');
-        $sink = $this->newSink('inbox');
-        $this->addFollower('alice', $this->baseUrl() . '_test/sink/' . $sink);
+        $inboxes = [
+            $this->baseUrl() . '_test/sink/' . $this->newSink('inbox'),
+            $this->baseUrl() . '_test/sink/' . $this->newSink('old-inbox'),
+        ];
+        $this->addFollower('alice', $inboxes[0]);
+        $this->addFollower('alice', $inboxes[1], 'https://remote.example/users/carol', true);
 
         $this->publishStatus($cookie, 'A post of a public site');
 
         $this->assertContains('activitypub/deliver', $this->queuedNames());
+        $delivered = [];
+        foreach ($this->queuedEvents() as $event) {
+            if ($event['event'] === 'activitypub/deliver') {
+                $this->assertSame($this->idOf('alice'), $event['data']['user_id']);
+                $delivered[] = $event['data']['inbox'];
+            }
+        }
+        sort($delivered);
+        $expected = $inboxes;
+        sort($expected);
+        $this->assertSame($expected, $delivered, 'one delivery to each follower, however its record names the member');
         $this->assertSame(200, $this->site()->request('GET', 'actor/alice', ['Accept' => 'application/activity+json'])->status);
+        $followers = $this->site()->request('GET', 'actor/alice/followers', ['Accept' => 'application/activity+json'])->json();
+        $this->assertSame(2, $followers['totalItems'], 'both followers are counted');
     }
 }

@@ -73,14 +73,14 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
     /**
      * Stores an ActivityPub follower record of a local user (what a signed Follow to the inbox
      * would, which the test does not send: the inbox fetches the remote actor), with the inbox URL
-     * the deliveries go to; returns the user's UUID.
+     * the deliveries go to; returns the user's UUID. The record names the user by record id, or, with $byPublicId, as records made before that did.
      */
-    protected function addFollower(string $handle, string $inbox, string $actorUri = 'https://remote.example/users/bob'): string
+    protected function addFollower(string $handle, string $inbox, string $actorUri = 'https://remote.example/users/bob', bool $byPublicId = false): string
     {
         return $this->runInSite(
             '$user = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');' . "\n"
             . '$follower = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();' . "\n"
-            . '$follower->user_uuid = $user->getUUID();' . "\n"
+            . ($byPublicId ? '$follower->user_uuid = $user->getUUID();' : '$follower->user_id = $user->getID();') . "\n"
             . '$follower->actor_uri = ' . $this->literal($actorUri) . ';' . "\n"
             . '$follower->actor_inbox = ' . $this->literal($inbox) . ';' . "\n"
             . 'if (!$follower->save(true)) { throw new \RuntimeException("follower not saved"); }' . "\n"

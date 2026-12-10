@@ -1059,7 +1059,7 @@ namespace Idno\Common {
                 return;
             }
             $owner = $this->attributes['owner'] ?? null;
-            if (is_string($owner) && str_contains($owner, '/') && !User::uuidIsClosed($owner)) {
+            if (is_string($owner) && str_contains($owner, '/') && !\Idno\Core\AccountRegistry::isClosed($owner)) {
                 $id = $this->recordIdQuietly($owner, [\Idno\Entities\User::class]);
                 if ($id !== null) {
                     $this->attributes['owner'] = $id;
@@ -1375,16 +1375,17 @@ namespace Idno\Common {
         }
 
         /**
-         * Record this entity's UUID on each of its stored files, so that the
-         * file endpoint can enforce this entity's access permissions.
-         * Called from save(), once the entity has a UUID.
+         * Record this entity on each of its stored files (its public id as `attached_entity`, which files made before records were named by id hold alone,
+         * and its record id as `attached_entity_id`), so that the file endpoint can enforce this entity's access permissions.
+         * Called from save(), once the entity has an id.
          *
          * @return void
          */
         public function linkAttachedFiles()
         {
-            $uuid = $this->getUUID();
-            if (empty($uuid)) {
+            $uuid = $this->publicId();
+            $id   = $this->getID();
+            if ($uuid === '' || !is_string($id) || $id === '') {
                 return;
             }
             $ids = $this->getAttachedFileIDs();
@@ -1395,11 +1396,11 @@ namespace Idno\Common {
             if (empty($fs)) {
                 return;
             }
-            foreach ($ids as $id) {
+            foreach ($ids as $fileId) {
                 try {
-                    $fs->updateMetadata($id, ['attached_entity' => $uuid]);
+                    $fs->updateMetadata($fileId, ['attached_entity' => $uuid, 'attached_entity_id' => $id]);
                 } catch (\Throwable $e) {
-                    \Idno\Core\Idno::site()->logging()->warning('Could not link file ' . $id . ' to its entity: ' . $e->getMessage());
+                    \Idno\Core\Idno::site()->logging()->warning('Could not link file ' . $fileId . ' to its entity: ' . $e->getMessage());
                 }
             }
         }
@@ -2266,7 +2267,7 @@ namespace Idno\Common {
 
             // What an account that is being deleted owns is for administrators alone (see User::isClosed())
             // (not what the site keeps, a static page an administrator wrote: AccountContent)
-            if (!($this instanceof User) && !empty($this->owner) && User::uuidIsClosed($this->owner) && !\Idno\Core\AccountContent::keeps(['entity_subtype' => static::class])) {
+            if (!($this instanceof User) && !empty($this->owner) && \Idno\Core\AccountRegistry::isClosed($this->owner) && !\Idno\Core\AccountContent::keeps(['entity_subtype' => static::class])) {
                 $viewer = $user_id ? User::getByUUID($user_id) : false;
                 if (!($viewer instanceof User && $viewer->isAdmin())) return false;
             }

@@ -430,6 +430,7 @@ namespace Idno\Entities {
             if (!$this->isForAdministrator() || !is_string($this->invited_by) || $this->invited_by === '') {
                 return false;
             }
+            // Accepts the record's public id until stored references are ids (an invitation made before holds it).
             $inviter = User::getByUUID($this->invited_by);
 
             // (an administrator whose account is being deleted makes no administrators: it is closed)
@@ -505,7 +506,7 @@ namespace Idno\Entities {
                 $inviter = \Idno\Core\Idno::site()->session()->currentUser();
                 if ($inviter) {
                     $this->inviter_name = $inviter->getTitle();
-                    $this->invited_by   = $inviter->getUUID();
+                    $this->invited_by   = $inviter->getID();
                 }
                 if (!empty($from_email)) {
                     $this->inviter_email = $from_email;

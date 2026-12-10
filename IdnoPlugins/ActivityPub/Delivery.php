@@ -85,7 +85,7 @@ class Delivery
             return;
         }
 
-        $inboxes = ActivityPubFollower::getUniqueInboxesForUser($user->getUUID());
+        $inboxes = ActivityPubFollower::getUniqueInboxesForUser($user);
 
         if (empty($inboxes)) {
             \Idno\Core\Idno::site()->logging()->debug('ActivityPub: No follower inboxes for user ' . $user->getHandle());
@@ -96,9 +96,9 @@ class Delivery
 
         foreach ($inboxes as $inbox) {
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $activity,
-                'inbox'     => $inbox,
+                'user_id'  => $user->getID(),
+                'activity' => $activity,
+                'inbox'    => $inbox,
             ], $user->getID());
         }
     }
@@ -119,7 +119,7 @@ class Delivery
     {
         $queued  = 0;
         // A private site sends nothing, the Delete of an actor included; the follower records are still removed below
-        $inboxes = Main::federates() ? ActivityPubFollower::getUniqueInboxesForUser($user->getUUID()) : [];
+        $inboxes = Main::federates() ? ActivityPubFollower::getUniqueInboxesForUser($user) : [];
         $send    = [];
         if (!empty($inboxes) && !empty($user->privateKey)) {
             $actorId  = $user->getActivityPubActorID();
@@ -137,8 +137,7 @@ class Delivery
         }
         // The follower records are removed only once the deliveries are handed over (queued, or with the synchronous queue actually run): if a queue write
         // fails they are kept, and nothing sends the Delete again (with the synchronous queue "handed over" means attempted)
-        $userUuid = $user->getUUID();
-        $handOver = static function () use ($send, $userUuid, &$queued): void {
+        $handOver = static function () use ($send, $user, &$queued): void {
             $all = true;
             foreach ($send as $delivery) {
                 if (\Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver-signed', $delivery, false) !== false) {
@@ -148,7 +147,7 @@ class Delivery
                 }
             }
             if ($all) {
-                ActivityPubFollower::removeForUser($userUuid);
+                ActivityPubFollower::removeForUser($user);
             }
         };
         if (\Idno\Core\Idno::site()->queue()->isAsynchronous()) {

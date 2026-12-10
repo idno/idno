@@ -306,6 +306,19 @@ final class ArchiveExporter
     }
 
     /**
+     * What a post's `access` says in the archive's JSON: `PUBLIC`, `SITE`, or `PRIVATE` for a post limited to a member or group. The record id of a member or
+     * group means nothing to whoever reads the files elsewhere; the SQL dump holds the exact value. Nothing here makes a post more public than it is.
+     */
+    private function exportedAccess(mixed $access): string
+    {
+        if (!is_string($access) || $access === '' || $access === 'PUBLIC') {
+            return 'PUBLIC';
+        }
+
+        return $access === 'SITE' ? 'SITE' : 'PRIVATE';
+    }
+
+    /**
      * @param resource              $list
      * @param array<string, string> $copied the ids of the files copied so far, with the path of the copy
      */
@@ -337,7 +350,7 @@ final class ArchiveExporter
         }
         if (is_array($json)) {
             // So that whoever handles the files can tell what was private from what was public.
-            $json['access'] = $entity->access ?? 'PUBLIC';
+            $json['access'] = $this->exportedAccess($entity->access ?? 'PUBLIC');
             $json['publish_status'] = $entity->getPublishStatus() ?: 'published';
         }
         $text = json_encode($json, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);

@@ -41,7 +41,7 @@ final class AdminController
         $totalFollowers = 0;
         $stats = [];
         foreach ($members as $user) {
-            $count = ActivityPubFollower::getFollowerCount($user->getUUID());
+            $count = ActivityPubFollower::getFollowerCount($user);
             $totalFollowers += $count;
             $stats[] = [
                 'handle' => $user->getHandle(),

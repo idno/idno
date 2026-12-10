@@ -153,7 +153,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 | `Http/AdminController.php` | The administrator's page about federation (`/admin/activitypub/`) |
 | `Service/Federation.php` | Whether the site federates, and the answers of an address that does not (or is asked with a method it does not take) |
 | `Http/InboxController.php` | The two inboxes, a member's and the shared one: the empty collection (GET) and deliveries (POST, exempt from the form token) |
-| `Entities/ActivityPubFollower.php` | Follower record entity |
+| `Entities/ActivityPubFollower.php` | Follower record entity: stored with the member's record id as `user_id` (`#[IndexedField('user_id')]`); a record stored before holds the public id as `user_uuid`, and every finder (`getByActorAndUser()`, `getFollowersForUser()`, `getFollowerCount()`, `getUniqueInboxesForUser()`, `removeForUser()`, which take the `User` or an id) matches both until an upgrade converts them |
 
 ### Routes
 

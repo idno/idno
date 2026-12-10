@@ -296,7 +296,7 @@ final class ExportArchiveTest extends PortabilityTestCase
         $path = $this->export();
 
         $note = $this->jsonFile($path . '/json/' . $this->note->getID() . '.json');
-        $this->assertSame($this->admin()->getID(), $note['access']);
+        $this->assertSame('PRIVATE', $note['access']);
         $this->assertSame('published', $note['publish_status']);
         $this->assertSame('PUBLIC', $this->jsonFile($path . '/json/' . $this->article->getID() . '.json')['access']);
 
@@ -307,7 +307,7 @@ final class ExportArchiveTest extends PortabilityTestCase
                 $byUuid[$entity['uuid']] = $entity;
             }
         }
-        $this->assertSame($this->admin()->getID(), $byUuid[$this->note->getUUID()]['access'], 'entities.json too');
+        $this->assertSame('PRIVATE', $byUuid[$this->note->getUUID()]['access'], 'entities.json too');
         $this->assertSame('PUBLIC', $byUuid[$this->article->getUUID()]['access']);
     }
 

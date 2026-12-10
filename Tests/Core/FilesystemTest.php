@@ -83,6 +83,8 @@ namespace Tests\Core {
                 $filesystem->findOne($id)->file['attached_entity'],
                 'Saving an entity should record its UUID on its attached files.'
             );
+            // Catches: a file linked to its post by public id alone, which nothing that names records by id can follow.
+            $this->assertEquals($entity->getID(), $filesystem->findOne($id)->file['attached_entity_id'], 'and its id.');
 
             $entity->delete();
             \Idno\Core\Idno::site()->session()->logUserOff();

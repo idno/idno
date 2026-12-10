@@ -34,7 +34,7 @@ final class GhostExportCommand extends Command
 {
     private const POSTS_PER_FILE = 500;
 
-    /** @var array<string, int> member uuid => the id the export gives them */
+    /** @var array<string, int> member record id => the id the export gives them */
     private array $authorMap = [];
 
     /** @var list<array<string, mixed>> */

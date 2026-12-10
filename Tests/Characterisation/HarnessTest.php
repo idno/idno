@@ -73,7 +73,7 @@ namespace Tests\Characterisation {
             $follower = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();
             $this->registerFixture($follower);
             $follower->actor_uri = $actor;
-            $follower->user_uuid = $this->user()->getUUID();
+            $follower->user_id = $this->user()->getID();
             $follower->save(true);
 
             $this->assertTrue($this->followerExists($actor));

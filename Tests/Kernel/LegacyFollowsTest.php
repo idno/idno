@@ -110,9 +110,29 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
         $second = $follows->follow($ada, $bob);
         $stored = \Idno\Entities\User::getByHandle('ada');
 
-        return [$first->name, $second->name, $stored->getFollowingUUIDs() === [$bob->getUUID()]];
+        return [$first->name, $second->name, $stored->getFollowingIDs() === [$bob->getID()], array_keys($stored->getFollowingArray()) === [$bob->getID()]];
         PHP);
 
-        $this->assertSame(['Followed', 'AlreadyFollowing', true], $out);
+        $this->assertSame(['Followed', 'AlreadyFollowing', true, true], $out);
+    }
+
+    /**
+     * Catches: a person a list written before records were named by id follows still being followed after the member unfollows them, or being added
+     * a second time when the member follows them again.
+     */
+    public function testAListHoldingAPublicIdStillAnswersFollowedAndUnfollows(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $ada->following = [$bob->getUUID() => ['name' => 'Bob']];
+        $ada->save(true);
+        $answers = [$ada->isFollowing($bob), $follows->follow($ada, $bob)->name, array_keys($ada->getFollowingArray()) === [$bob->getUUID()], $ada->getFollowingIDs() === [$bob->getID()], $ada->getFollowingUUIDs() === [$bob->getUUID()]];
+        $ada->removeFollowing($bob);
+        $answers[] = $ada->isFollowing($bob);
+        $answers[] = $ada->getFollowingArray();
+
+        return $answers;
+        PHP);
+
+        $this->assertSame([true, 'AlreadyFollowing', true, true, true, false, []], $out);
     }
 }

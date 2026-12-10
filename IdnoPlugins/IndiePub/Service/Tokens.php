@@ -200,7 +200,7 @@ final class Tokens
         if (!$member instanceof User) {
             $record = str_contains($named, '/') ? $this->records->findByUuid('entities', $named) : ($this->records->findById('entities', $named) ?? $this->records->findByUuid('entities', $named));
 
-            return $record === null || User::uuidIsClosed($named) ? false : null;
+            return $record === null || \Idno\Core\AccountRegistry::isClosed($named) ? false : null;
         }
         if ($member->isClosed()) {
             return false;

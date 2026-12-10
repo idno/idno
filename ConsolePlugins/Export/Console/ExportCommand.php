@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'export')]
 final class ExportCommand extends Command
 {
-    /** @var array<string, int|null> member uuid => the id the export gives them */
+    /** @var array<string, int|null> member record id => the id the export gives them */
     private array $authorMap = [];
 
     /** @var list<array<string, mixed>> */
@@ -60,7 +60,7 @@ final class ExportCommand extends Command
                 'slug' => $post->getSlug(),
                 'html' => $autop->process($post->getDescription()),
                 'type' => $post->getClassName(),
-                'access' => $post->access,
+                'access' => $this->exportedAccess($post->access),
                 'meta_title' => $post->getTitle(),
                 'meta_description' => $post->getShortDescription(),
                 'created_at' => date('Y-m-d\TH:i:sP', $post->created),
@@ -81,6 +81,16 @@ final class ExportCommand extends Command
         $output->writeln((string) json_encode($export), OutputInterface::OUTPUT_RAW);
 
         return Command::SUCCESS;
+    }
+
+    /** The access a post has in the export: `PUBLIC`, `SITE`, or `PRIVATE` for a post limited to a member or group (their record id means nothing to whoever reads the export). */
+    private function exportedAccess(mixed $access): string
+    {
+        if (!is_string($access) || $access === '' || $access === 'PUBLIC') {
+            return 'PUBLIC';
+        }
+
+        return $access === 'SITE' ? 'SITE' : 'PRIVATE';
     }
 
     private function safeAuthorId(string $userId): ?int

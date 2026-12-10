@@ -122,8 +122,8 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->follow($user, $this->followed('ws-followed', 'https://hub.example/'));
 
         $pending = PendingList::read($user->pubsub_pending);
-        $this->assertContains('https://example.com/view/ws-followed', $pending->subscribe);
-        $this->assertArrayHasKey('subscribe:https://example.com/view/ws-followed', $pending->at);
+        $this->assertContains('ws-followed', $pending->subscribe);
+        $this->assertArrayHasKey('subscribe:ws-followed', $pending->at);
     }
 
     /** @dataProvider storedShapes */
@@ -158,7 +158,7 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->follow($user, $this->followed('ws-followed-e', 'https://hub.example/'));
 
         $stored = PendingList::read($user->pubsub_pending);
-        $this->assertSame(['https://example.com/view/other', 'https://example.com/view/ws-followed-e'], $stored->subscribe);
+        $this->assertSame(['https://example.com/view/other', 'ws-followed-e'], $stored->subscribe);
         $this->assertSame(['ws-followed-d'], $stored->unsubscribe);
     }
 

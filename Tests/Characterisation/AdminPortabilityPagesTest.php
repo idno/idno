@@ -861,7 +861,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         // while the import runs (the rig's queue is synchronous), so anything announced shows there.
         $sink = 'portability-' . bin2hex(random_bytes(4));
         $follower = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();
-        $follower->user_uuid = $importer->getUUID();
+        $follower->user_id = $importer->getID();
         $follower->actor_uri = 'https://remote.example/users/bob';
         $follower->actor_inbox = $this->site()->baseUrl() . '_test/sink/' . $sink;
         $this->assertNotFalse($follower->save(true));

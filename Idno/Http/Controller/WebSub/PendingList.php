@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Idno\Http\Controller\WebSub;
 
 /**
- * The subscriptions a member is waiting for a hub to verify, stored on the member (`pubsub_pending`): an object with the lists `subscribe` (the uuids of the
- * users they asked a hub to subscribe them to) and `unsubscribe` (their ids), and `at`, the time each entry was added, by `<mode>:<entry>`. An entry is
+ * The subscriptions a member is waiting for a hub to verify, stored on the member (`pubsub_pending`): an object with the lists `subscribe` (the ids of the
+ * users they asked a hub to subscribe them to; an entry an earlier release made holds the public id) and `unsubscribe` (their ids), and `at`, the time each entry was added, by `<mode>:<entry>`. An entry is
  * pending for `LEASE_SECONDS`: a hub that verifies later is refused, so an entry that nobody confirmed cannot be confirmed for ever. An entry with no time
  * (one an earlier release stored) is pending until it is verified or the member follows or unfollows again.
  *

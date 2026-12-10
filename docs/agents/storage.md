@@ -426,7 +426,7 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
   collection `reader` the entity-level declarations no longer reach it either.
 - Bundled plugin declarations (plugin declarations, created as above, not by the upgrade page):
   `StaticPages\StaticPage`: `category`; `ActivityPub\Entities\ActivityPubFollower`: `actor_uri`,
-  `user_uuid`; `IndiePub\Entities\IssuedToken`: `key_hash` (the SHA-256 of an access token; see "IndiePub" in
+  `user_id` (the member's record id; a follower stored before holds the public id in `user_uuid`, which the readers still match without an index); `IndiePub\Entities\IssuedToken`: `key_hash` (the SHA-256 of an access token; see "IndiePub" in
   docs/agents/plugins.md). None of the core or bundled declarations is unique (nothing enforces uniqueness today;
   a unique index would make saves fail on existing sites).
 - A warning for anyone declaring a field: a declaration applies to the whole collection table, not
@@ -437,3 +437,7 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
 - Plugin authors: `docs/developers/plugins/indexed-fields.md`.
 
 - A post's `owner` and `access`, and the members of an `AccessGroup`, are record ids (`_id`) for new and re-saved records; older records hold public ids until they are saved again. Readers accept both: `refersTo()`, `referenceValues()` (the owner criteria are `['$in' => $user->referenceValues()]`), `getByUUID()` and `getObject()` accept an id. `Entity::getOwnerID()` returns the stored value and `getOwner()` the same `User` either way; `User::getOwnerID()` returns the account's public id, so a caller compares it with `refersTo()`, never with `===`. The sign-in and `access IN (...)` lists (`User::getXAccessGroupIDs()`) hold both shapes. The archive exporter writes the stored `access` as it is.
+
+#### What a stored reference holds
+
+A reference to a record of this site is its record id (`_id`); a value other servers hold is the public id (`uuid`). Fields: `owner`, `access` (an id, or `PUBLIC`/`SITE`), a group's members, `following` (keys), `closed_account_ids` (beside `closed_accounts`, the public ids kept while records saved before may name an owner that way), `account_id` of a reserved handle, `invited_by`, `user_id` of an ActivityPub follower, `object_context_id` of a like, `attached_entity_id` of a file's metadata, the `subscribe` list of a WebSub pending list, `account_id`/`user_id` of queued events. Each reader still accepts the public id an older record holds (`// Accepts the record's public id until stored references are ids.`).

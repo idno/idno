@@ -38,7 +38,7 @@ final class AccountDeletionShellRouteTest extends PrivateSiteTestCase
             $post->save(true);
         }
         $follower = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();
-        $follower->user_uuid = $mia->getUUID();
+        $follower->user_id = $mia->getID();
         $follower->actor_uri = 'https://remote.example/users/bob';
         $follower->actor_inbox = $site->config()->getURL() . '_test/sink/%SINK%';
         $follower->save(true);

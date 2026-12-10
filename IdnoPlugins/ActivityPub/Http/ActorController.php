@@ -108,7 +108,7 @@ final class ActorController
 
         if ($number > 0) {
             $items = [];
-            foreach (ActivityPubFollower::getFollowersForUser($user->getUUID(), self::FOLLOWERS_PAGE, ($number - 1) * self::FOLLOWERS_PAGE) as $follower) {
+            foreach (ActivityPubFollower::getFollowersForUser($user, self::FOLLOWERS_PAGE, ($number - 1) * self::FOLLOWERS_PAGE) as $follower) {
                 $items[] = $follower->actor_uri;
             }
 
@@ -119,7 +119,7 @@ final class ActorController
             '@context' => 'https://www.w3.org/ns/activitystreams',
             'id' => $followersUrl,
             'type' => 'OrderedCollection',
-            'totalItems' => ActivityPubFollower::getFollowerCount($user->getUUID()),
+            'totalItems' => ActivityPubFollower::getFollowerCount($user),
             'first' => $followersUrl . '?page=1',
         ]);
     }

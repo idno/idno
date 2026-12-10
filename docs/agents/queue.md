@@ -110,7 +110,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   must have an https `url` configured, or what its worker signs and sends names http.
 
 - `Idno\Queue\QueuedEvent`: the message, a value object: `queue` (the queue it was sent to), `event`
-  (the event's name), `data` (an array) and `runAs` (the record id of the user it runs as, null for nobody; an event queued before ids carries the public id, and `LegacyUserContext::runAs()` accepts either, the way `User::getByUUID()` does).
+  (the event's name), `data` (an array) and `runAs` (the record id of the user it runs as, null for nobody; an event queued before ids carries the public id, and `LegacyUserContext::runAs()` accepts either, the way `User::getByUUID()` does). Payload keys that name a record are ids: `activitypub/deliver` carries `user_id` (an event queued before carries the public id as `user_uuid`) and `account/remove` carries `account_id` (before: `uuid`); the listeners read the new key, else the old one, so work queued before still runs. Portability's `user` holds an id, or a public id in an older event, and both are read. `EventQueue::convertEntitiesToIDs()` and `convertIDsToEntities()` (instance methods; a stand-in is `{_class, id}`, and one with `uuid` is still restored) have no caller: the queue keeps entity objects in its data.
   Messenger's default PHP serializer is kept ON PURPOSE: `data` may hold entity objects, as the data of
   an event always could (`serialize()`); `Tests/Queue/TransportTest::testAMessageKeepsItsDataIncludingAnEntity`
   pins it with a real entity. Do not switch it to JSON.

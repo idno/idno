@@ -223,14 +223,21 @@ class Main extends Plugin
 
             $data = $event->data();
 
-            if (empty($data['user_uuid']) || empty($data['activity']) || empty($data['inbox'])) {
+            // The member is named by record id; a delivery queued before that names them by public id, under `user_uuid`
+            $named = $data['user_id'] ?? $data['user_uuid'] ?? '';
+            if (!is_string($named) || $named === '' || empty($data['activity']) || empty($data['inbox'])) {
                 \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Incomplete delivery event data');
                 return;
             }
 
-            $user = User::getByUUID($data['user_uuid']);
-            if (!$user) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: User not found for delivery: ' . $data['user_uuid']);
+            if (!empty($data['user_id'])) {
+                $user = User::getByID($named);
+            } else {
+                // Accepts the record's public id until stored references are ids.
+                $user = User::getByUUID($named);
+            }
+            if (!$user instanceof User) {
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: User not found for delivery: ' . preg_replace('/[^A-Za-z0-9\\-_.:\/]/', '?', substr($named, 0, 200)));
                 return;
             }
 
