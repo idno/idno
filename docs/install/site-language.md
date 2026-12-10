@@ -39,7 +39,7 @@ The list in the settings shows each language by its own name, so that someone wh
 * The words the site writes when it sends something to other sites, such as the text of a check-in shared with other sites.
 * Dates that a person reads: the month names and their order follow the language. Dates use PHP's `intl` extension for this; see "Dates" below.
 
-If you leave the choice to each visitor, mail and what the site sends to other sites are written in English, because there is no one language to use. Choose a language to have them in it.
+If you leave the choice to each visitor, mail is written in English, because there is no one language to use. What the site sends to other sites depends on how the queue runs: with the background worker it is in English, but with the default immediate queue it is sent while the member's own request is being served, so it is in that member's language. If you want everything the site sends in one language, choose a site language.
 
 ## What it does not change
 

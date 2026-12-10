@@ -132,6 +132,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   (a check-in's text, a webmention's summary) is not in the language of whoever started the worker (`Tests/Queue/QueuedEventLanguageTest`). A worker lives long: `LegacySiteLanguageContext` reads the stored
   setting again for each event (and brings the setting in memory up to date, which is what `Email::inSiteLanguage()` reads), so a language an administrator saves applies to the next event without a restart;
   a language that `config.ini` or `IDNO_LANGUAGE` sets is the one in memory, which wins over what is stored.
+  Only the asynchronous queue does this: the synchronous queue triggers the event at once inside the request that caused it, so with no site language what it sends to other servers is in that request's language (the posting member's browser).
 - `Idno\Queue\WorkerHygiene` (a bus middleware, named in `config/packages/messenger.php`, and a
   subscriber of the worker's `WorkerRunningEvent`): for RECEIVED messages only (a `ReceivedStamp`; a
   message dispatched by a web request is untouched) it checks the site's DBAL connection before the
