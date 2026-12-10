@@ -537,6 +537,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The page of this site an address is, for a webmention aimed at it (found as a GET of it is routed); public: the endpoint asks for it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyWebmentionTargets::class)->public();
     $services->alias(\Idno\Http\Webmention\WebmentionTargets::class, \Idno\Legacy\LegacyWebmentionTargets::class)->public();
+    // How a GET of an address is routed, without a page built; the record resolver asks it (LegacyWebmentionTargets makes its own, from the same pieces)
+    $services->set(\Idno\Legacy\LegacyRouteLookup::class);
     // Which of the site's records an address names (its own addresses and the ones it had before), over the legacy application; public: the legacy entity finders ask for it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyRecordResolver::class)->public();
     $services->alias(\Idno\Identity\RecordResolver::class, \Idno\Legacy\LegacyRecordResolver::class)->public();

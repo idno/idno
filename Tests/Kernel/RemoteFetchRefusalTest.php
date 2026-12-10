@@ -99,6 +99,7 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
                 $container->get(\Idno\Core\EventDispatcher::class),
                 $container->get(\Idno\Core\Logging::class),
                 $this->remoteClient,
+                $container->get(\Idno\Identity\RecordResolver::class),
             );
             $result = $micropub->attachFromAddresses($page, 'photo', [$url]);
 
