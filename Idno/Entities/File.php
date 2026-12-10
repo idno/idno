@@ -375,12 +375,8 @@ namespace Idno\Entities {
             if (!is_string($url) || $url === '') {
                 return false;
             }
-            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
-            // a file is named by an address of this site (never by a published id), so another site's address costs no lookup
-            if (!$resolver->isLocalAddress($url)) {
-                return false;
-            }
-            $named = $resolver->resolve($url);
+            // a file is named by its own address (never by a published id), so an address that is no file's costs no lookup
+            $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($url, false);
 
             return $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::FILE ? self::getByID($named->id) : false;
         }

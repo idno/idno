@@ -2626,7 +2626,7 @@ namespace Idno\Common {
                         $mentions['title'] = '';
                     }
                     $before = is_array($this->annotations) ? $this->annotations : [];
-                    $hosts = new \Idno\Http\Webmention\TargetHosts((string)\Idno\Core\Idno::site()->config()->getURL());
+                    $hosts = new \Idno\Identity\TargetHosts((string)\Idno\Core\Idno::site()->config()->getURL());
                     // A member of this site cannot be shown as the author of a page of another site
                     // (every address is judged as it will be stored: cleaned once, here, the way addAnnotation() cleans it)
                     $cleanSource = self::cleanAnnotationAddress($source);

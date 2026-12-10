@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Legacy;
 
-use Idno\Entities\File;
+use Idno\Common\Entity;
 use Idno\Entities\User;
 use Idno\Identity\PublicIds;
 use Idno\Identity\RecordResolver;
@@ -29,12 +29,17 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Failing that, a value that is the public id a record was published with (`PublicIds`: the address the site had when the record was made).
  *
  * The record stores are asked directly, not the access-checked finders: the answer is the same whoever asks, and a caller loads the record by the id it is given,
- * through the finder that checks access.
+ * through the finder that checks access. The exception is a slug and a short code, which are unique only among what one member may see: those are asked of the
+ * access-checked finders (`Entity::getBySlug()`, `getByShortURL()`), so a draft that shares a slug with a public post does not hide it. A file is not read either:
+ * the route says it is `/file/<id>`, and the caller's load says whether there is one.
  */
 final class LegacyRecordResolver implements RecordResolver
 {
     /** The longest address looked up, in bytes. */
     private const LONGEST = 2048;
+
+    /** How many records of one slug or short code are looked at for one the asker may read. */
+    private const SEVERAL = 20;
 
     private const ACTOR_PAGE = 'IdnoPlugins\ActivityPub\Pages\Actor';
 
@@ -51,7 +56,7 @@ final class LegacyRecordResolver implements RecordResolver
         $this->publicIds = new PublicIds($records);
     }
 
-    public function resolve(string $address): ?ResolvedRecord
+    public function resolve(string $address, bool $publishedIds = true): ?ResolvedRecord
     {
         if (!self::isCandidate($address) || !$this->kernel->legacyBooted()) {
             return null;
@@ -62,6 +67,9 @@ final class LegacyRecordResolver implements RecordResolver
             return $record;
         }
 
+        if (!$publishedIds) {
+            return null;
+        }
         $ref = $this->publicIds->find($address, ['entities']);
 
         return $ref !== null ? new ResolvedRecord($ref->id, ResolvedRecord::ENTITY) : null;
@@ -96,10 +104,10 @@ final class LegacyRecordResolver implements RecordResolver
         }
 
         return match (true) {
-            $found->route === 'idno_permalink', $found->route === 'idno_permalink_other_layout' => $this->entity($this->entityById($key) ?? $this->entityBySlug($key)),
-            $found->route === 'idno_shortlink' => $this->entity($this->first(['shorturl' => $key])),
+            $found->route === 'idno_permalink', $found->route === 'idno_permalink_other_layout' => $this->ofEntity($this->entityById($key) ? $key : $this->entityBySlug($key)),
+            $found->route === 'idno_shortlink' => $this->ofEntity($this->entityByShortCode($key)),
             $found->route === 'idno_profile', $found->page === self::ACTOR_PAGE && $found->plugin === 'ActivityPub' => $this->entity($this->first(['handle' => $key, 'entity_subtype' => User::class])),
-            $found->route === 'idno_file' => $this->file($key),
+            $found->route === 'idno_file' => new ResolvedRecord($key, ResolvedRecord::FILE),
             default => null,
         };
     }
@@ -112,13 +120,6 @@ final class LegacyRecordResolver implements RecordResolver
         return $record !== null && is_string($record['_id'] ?? null) ? new ResolvedRecord($record['_id'], ResolvedRecord::ENTITY) : null;
     }
 
-    private function file(string $id): ?ResolvedRecord
-    {
-        $file = File::getByID($id);
-
-        return $file ? new ResolvedRecord($id, ResolvedRecord::FILE) : null;
-    }
-
     /**
      * @return array<string, mixed>|null
      */
@@ -128,18 +129,18 @@ final class LegacyRecordResolver implements RecordResolver
     }
 
     /**
-     * The record with the slug: as `Entity::getBySlug()` finds it, the slug as written and then as it is stored (percent-encoded), whoever may read it.
-     *
-     * @return array<string, mixed>|null
+     * The id of the record with the slug that the asker may read, as `Entity::getBySlug()` finds it (the slug as written, then as it is stored). Several records
+     * can have a slug when only some of them may be read, so the first few are looked at, not only the first.
      */
-    private function entityBySlug(string $slug): ?array
+    private function entityBySlug(string $slug): ?string
     {
         // no slug is anything but UTF-8, and a database may refuse to compare other bytes
         if (!mb_check_encoding($slug, 'UTF-8')) {
             return null;
         }
-        if (($record = $this->first(['slug' => $slug])) !== null) {
-            return $record;
+        $found = $this->readable(['slug' => $slug]);
+        if ($found !== null) {
+            return $found;
         }
         $decoded = rawurldecode($slug);
         if (!mb_check_encoding($decoded, 'UTF-8')) {
@@ -147,7 +148,36 @@ final class LegacyRecordResolver implements RecordResolver
         }
         $stored = rawurlencode($decoded);
 
-        return $stored === $slug ? null : $this->first(['slug' => $stored]);
+        return $stored === $slug ? null : $this->readable(['slug' => $stored]);
+    }
+
+    /**
+     * The id of the record with the short code that the asker may read.
+     */
+    private function entityByShortCode(string $code): ?string
+    {
+        return $this->readable(['shorturl' => $code]);
+    }
+
+    /**
+     * The id of the first record, of any type, that matches and the asker may read.
+     *
+     * @param array<string, string> $search
+     */
+    private function readable(array $search): ?string
+    {
+        foreach (Entity::getFromAll($search, [], self::SEVERAL) as $entity) {
+            if ($entity instanceof Entity && is_string($entity->getID()) && $entity->getID() !== '') {
+                return $entity->getID();
+            }
+        }
+
+        return null;
+    }
+
+    private function ofEntity(?string $id): ?ResolvedRecord
+    {
+        return $id !== null && $id !== '' ? new ResolvedRecord($id, ResolvedRecord::ENTITY) : null;
     }
 
     /**

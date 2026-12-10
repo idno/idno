@@ -704,7 +704,11 @@ A content type that announces a post to the pages its text links to calls `\Idno
 
 ## Finding a record by its address
 
-`Entity::getByURL($address)` now asks the site's one address resolver which record the address names (a post's permalink, its `/view/` address, a short link, a member's profile, a file, or the id the post was published with), on the site's address or any it had before (the boot setting `previous_addresses`). It no longer guesses a post from the last part of an address it cannot place: a plugin that relied on that should look the post up by its id, or by its own field in an `object/getbyurl` listener, which still runs when nothing matched. `Entity::isLocalUUID()` is deprecated and logs one line; call `Entity::isLocalAddress()`. An address of another site that contains this site's address is not ours. Micropub's `delete` takes the address `create` answered with.
+`Entity::getByURL($address)` finds the record an address of this site names: a post's permalink or `/view/` address, a short link, a member's profile, or the id a post was published with. Addresses the site used to have count too, once they are listed in the `previous_addresses` setting. An address of another site never matches, even when it contains this site's address.
+
+What changed: `getByURL()` no longer takes the last part of an address it does not recognise and tries it as a slug. If your plugin relied on that, call `Entity::getBySlug($slug)` with the slug itself, or `Entity::getByID($id)`. If your plugin keeps its own address field, an `object/getbyurl` listener still runs when nothing matched.
+
+To ask whether an address belongs to this site, call `Entity::isLocalAddress($address)`. `Entity::isLocalUUID()` still works but is deprecated and logs a warning once. Micropub's `delete` now accepts the address that `create` returned.
 
 ## Where a post is, and who may be told
 

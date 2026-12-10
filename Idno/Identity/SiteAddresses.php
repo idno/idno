@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Idno\Identity;
 
-use Idno\Http\Webmention\TargetHosts;
 
 /**
  * The addresses that are this site's: the one it is served at now, and those it was served at before (the boot setting `previous_addresses`, in

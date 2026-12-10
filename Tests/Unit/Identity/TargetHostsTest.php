@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Http\Webmention;
+namespace Tests\Unit\Identity;
 
-use Idno\Http\Webmention\TargetHosts;
+use Idno\Identity\TargetHosts;
 use PHPUnit\Framework\TestCase;
 
 /**

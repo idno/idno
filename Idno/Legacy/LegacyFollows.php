@@ -10,7 +10,6 @@ use Idno\Entities\RemoteUser;
 use Idno\Entities\User;
 use Idno\Http\Controller\Account\FollowOutcome;
 use Idno\Http\Controller\Account\Follows;
-use Idno\Http\Webmention\TargetHosts;
 
 /**
  * What the follow bookmarklet asks the site, over the legacy clients, finders and entities: what `Idno\Pages\Account\Settings\Following\Bookmarklet`
@@ -45,8 +44,8 @@ final class LegacyFollows implements Follows
 
     public function isOnThisSite(string $address): bool
     {
-        // the rule webmentions use for the site's own host: any letter case, a trailing dot, any scheme or port
-        return (new TargetHosts((string) Idno::site()->config()->url))->isOnSiteHost($address);
+        // the rule webmentions use for the site's own host, and for the hosts it was served at before: any letter case, a trailing dot, any scheme or port
+        return Idno::container()->get(LegacyIdentityAddresses::class)->current()->isOnSiteHost($address);
     }
 
     public function createRemote(string $address, string $name, string $nickname, string $email): ?User

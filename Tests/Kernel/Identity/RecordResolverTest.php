@@ -148,6 +148,11 @@ final class RecordResolverTest extends TestCase
             $this->assertNull($this->resolved($resolver, 'https://elsewhere.example/' . $path), 'elsewhere: ' . $path);
             $this->assertFalse($resolver->isLocalAddress('https://elsewhere.example/' . $path), 'elsewhere: ' . $path);
             $this->assertTrue($resolver->isLocalAddress($this->base() . $path), 'on the site: ' . $path);
+            // an address of another site that merely CONTAINS ours is not ours
+            foreach (['https://elsewhere.example/?next=' . $this->base() . $path, 'https://elsewhere.example/' . $this->base() . $path] as $containing) {
+                $this->assertNull($this->resolved($resolver, $containing), 'containing ours: ' . $containing);
+                $this->assertFalse($resolver->isLocalAddress($containing), 'containing ours: ' . $containing);
+            }
         }
         // the actor address is a member's only while ActivityPub is on
         $this->assertNull($this->resolved($this->resolver('', false), $this->base() . 'actor/' . $this->handle));
@@ -187,5 +192,42 @@ final class RecordResolverTest extends TestCase
         // a new record's published id is minted by the rule the record stores have always used: the address, view/, the id
         $stored = Idno::site()->db()->getRecord($this->post->getID())['uuid'] ?? null;
         $this->assertSame($stored, PublicIds::mint($this->base(), $this->post->getID()));
+    }
+
+    /** Catches: a hidden post sharing a slug with a public one making the public one unfindable by its address. */
+    public function testAPublicPostIsFoundBySlugWhenAHiddenOneHasTheSame(): void
+    {
+        $slug = 'shared-' . bin2hex(random_bytes(4));
+        $hidden = $this->note($this->member, 'A draft with the same slug ' . $slug);
+        $hidden->setPublishStatus('draft');
+        $hidden->slug = $slug;
+        $hidden->save(true);
+        $public = $this->note($this->member, 'The public post with the slug ' . $slug);
+        $public->slug = $slug;
+        $public->created = time() - 3600; // the hidden post is the newer, so a lookup of the slug meets it first
+        $public->save(true);
+
+        try {
+            $this->assertSame([$public->getID(), 'entity'], $this->resolved($this->resolver(), $this->base() . 'view/' . $slug));
+        } finally {
+            $hidden->delete();
+            $public->delete();
+        }
+    }
+
+    /** Catches: an address naming a post the asker may not read showing the post, or finding anything else, through the lookups callers use. */
+    public function testAnAddressNamingAPostTheAskerMayNotReadFindsNothing(): void
+    {
+        $draft = $this->note($this->member, 'A draft nobody else may read ' . $this->handle);
+        $draft->setPublishStatus('draft');
+        $draft->save(true);
+
+        try {
+            $this->assertNotNull($this->resolved($this->resolver(), $this->base() . 'view/' . $draft->getID()), 'the address names the record, whoever asks');
+            $this->assertFalse(\Idno\Common\Entity::getByURL($this->base() . 'view/' . $draft->getID(), false));
+            $this->assertNotFalse(\Idno\Common\Entity::getByURL($this->base() . 'view/' . $this->post?->getID(), false));
+        } finally {
+            $draft->delete();
+        }
     }
 }

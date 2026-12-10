@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Idno\Http\Webmention;
+namespace Idno\Identity;
 
 /**
  * Which addresses are this site's, for a webmention aimed at one: those on the host of the site's address, and on no other (or on the host of an address the
