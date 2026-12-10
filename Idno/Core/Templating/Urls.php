@@ -180,7 +180,7 @@ namespace Idno\Core\Templating {
         {
 
             // Local urls, just relay.
-            if (\Idno\Common\Entity::isLocalUUID($url)) {
+            if (\Idno\Common\Entity::isLocalAddress($url)) {
                 return $url;
             }
 

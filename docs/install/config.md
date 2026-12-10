@@ -288,6 +288,9 @@ means https (the web server's `HTTPS` variable, with any value but `off`, `0` or
 refused here, unlike in `http_allow_private`: name the proxies. An entry `REMOTE_ADDR` trusts whichever address made the
 request, which is everybody, so use it only when the server can be reached through the proxy alone.
 
+**previous_addresses**<br>
+The addresses this site was served at before, if it has moved: a comma-separated list (`IDNO_PREVIOUS_ADDRESSES=https://old.example/,https://example.net/blog/`, or a list in `config.ini`). A link to a post, a profile or a file on one of these still finds it here, whichever of `http` or `https` it uses, so older links, replies and mentions keep working. It does not make the web server answer for those names: point them at the site as well, or redirect them. Each entry is a full web address with `http` or `https`. An entry that is not one stops the site from starting, and says which setting to fix. Set it in `config.ini` or the environment only, never in the site's settings page.
+
 **webservice_max_download**<br>
 The most bytes of a response an outgoing request keeps, 10 MB (10485760) by default. A response that declares a
 larger length is refused, and one with no declared length is cut at this size. It is also the largest file the site

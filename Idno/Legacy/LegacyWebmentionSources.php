@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Idno\Legacy;
 
-use Idno\Common\Entity;
 use Idno\Core\UrlValidator;
 use Idno\Core\Webmention;
 use Idno\Core\Webservice;
@@ -27,6 +26,7 @@ final class LegacyWebmentionSources implements WebmentionSources
     public function __construct(
         #[AutowireServiceClosure(LoggerInterface::class)]
         private readonly \Closure $logger,
+        private readonly LegacyIdentityAddresses $addresses,
     )
     {
     }
@@ -48,7 +48,9 @@ final class LegacyWebmentionSources implements WebmentionSources
 
     public function isLocal(string $url): bool
     {
-        return Entity::isLocalUUID($url);
+        // on the host of one of the site's addresses, in any spelling, scheme or port: the rule webmentions use for the site's own host (a source on this
+        // host with another port is no other site's)
+        return $this->addresses->current()->isOnSiteHost($url);
     }
 
     public function log(string $level, string $message): void

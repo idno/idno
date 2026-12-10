@@ -294,6 +294,21 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
         }
 
+        /** Catches: Micropub clients unable to delete what they posted, because delete looked the Location up as a uuid. */
+        public function testDeletingByTheAddressCreateReturnedDeletesThePost()
+        {
+            $marker = $this->marker();
+            $created = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], ['Authorization: Bearer ' . static::$token], false);
+            $this->assertEquals(201, $created['status'], substr($created['body'], 0, 300));
+            $this->assertSame(1, preg_match('/^Location:\s*(\S+)/mi', $created['headers'], $location), 'create answers with the post\'s address');
+            $this->assertTrue($this->statusExists($marker));
+
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $location[1]], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertContains($result['status'], [200, 204], substr($result['body'], 0, 300));
+            $this->assertFalse($this->statusExists($marker), 'the post is gone');
+        }
+
         public function testBearerTokenDeleteOfAPostThatIsNotThereIsAMicropubError()
         {
             $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => 'https://nowhere.example/view/none'], ['Authorization: Bearer ' . static::$token], false);

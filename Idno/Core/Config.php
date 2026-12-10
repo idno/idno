@@ -145,6 +145,7 @@ namespace Idno\Core {
                 unset($config['external_plugin_path']);
                 unset($config['directloadplugins']);
                 unset($config['trusted_proxies']);
+                unset($config['previous_addresses']);
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
                 unset($config['bypass_fulltext_search']);
@@ -236,6 +237,7 @@ namespace Idno\Core {
             unset($array['external_plugin_path']);
             unset($array['prerequisiteplugins']);
             unset($array['trusted_proxies']);
+            unset($array['previous_addresses']);
             unset($array['disable_ssl_verify']);
             unset($array['directloadplugins']);
             unset($array['bypass_fulltext_search']);

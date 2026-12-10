@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Idno\Http\Webmention;
 
 /**
- * Which addresses are this site's, for a webmention aimed at one: those on the host of the site's address, and on no other. A value object built from the
- * site's address; not a service.
+ * Which addresses are this site's, for a webmention aimed at one: those on the host of the site's address, and on no other (or on the host of an address the
+ * site was served at before, when it names them). A value object built from the site's address; not a service.
  *
  * An address is the site's when:
  * - it holds no control character (a NUL, a tab, a line break) or space anywhere, no user information, and no `.` or `..` path segment;
@@ -15,26 +15,31 @@ namespace Idno\Http\Webmention;
  *   counterpart, not a subdomain, not a former domain;
  * - its port, explicit or its scheme's default, is the site's address's when that names a port that is not its scheme's default, else its scheme's default;
  * - for a site in a subdirectory (the site's address has a path), its path is under that directory.
- * A site whose address has no host has no address: nothing is the site's.
+ * A site whose address has no host has no address: nothing is the site's. With previous addresses, an address is the site's when it is on any of them by the
+ * same rules (the current address first).
  */
 final class TargetHosts
 {
     private const HOSTNAME = '/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/';
 
-    private ?string $siteHost = null;
+    /** @var list<array{host: string, port: int|null, directory: string}> the addresses the site is, the current one first */
+    private array $sites = [];
 
-    private ?int $sitePort = null;
-
-    private string $directory = '';
-
-    public function __construct(string $siteUrl)
+    /**
+     * @param list<string> $previous the addresses the site was served at before (absolute http or https addresses)
+     */
+    public function __construct(string $siteUrl, array $previous = [])
     {
-        $site = parse_url($siteUrl);
-        if (is_array($site) && !empty($site['host']) && in_array(strtolower($site['scheme'] ?? ''), ['http', 'https'], true)) {
-            $this->siteHost = self::normalise($site['host']);
-            $port = $site['port'] ?? null;
-            $this->sitePort = $port !== null && (int) $port !== self::defaultPort(strtolower($site['scheme'])) ? (int) $port : null;
-            $this->directory = rtrim($site['path'] ?? '', '/');
+        foreach ([$siteUrl, ...$previous] as $url) {
+            $site = parse_url($url);
+            if (is_array($site) && !empty($site['host']) && in_array(strtolower($site['scheme'] ?? ''), ['http', 'https'], true) && ($host = self::normalise($site['host'])) !== null) {
+                $port = $site['port'] ?? null;
+                $this->sites[] = [
+                    'host' => $host,
+                    'port' => $port !== null && (int) $port !== self::defaultPort(strtolower($site['scheme'])) ? (int) $port : null,
+                    'directory' => rtrim($site['path'] ?? '', '/'),
+                ];
+            }
         }
     }
 
@@ -45,16 +50,31 @@ final class TargetHosts
      */
     public function isOnSiteHost(string $address): bool
     {
-        if ($this->siteHost === null) {
+        if ($this->sites === []) {
             return false;
         }
         $parts = parse_url(trim($address));
         if (!is_array($parts) || empty($parts['host'])) {
             // (an address `parse_url()` cannot read is read by a browser as it likes: when it names the host anywhere, it is on it)
-            return is_array($parts) ? false : stripos($address, $this->siteHost) !== false;
+            if (is_array($parts)) {
+                return false;
+            }
+            foreach ($this->sites as $site) {
+                if (stripos($address, $site['host']) !== false) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        $host = self::normalise($parts['host']);
+        foreach ($this->sites as $site) {
+            if ($host === $site['host']) {
+                return true;
+            }
         }
 
-        return self::normalise($parts['host']) === $this->siteHost;
+        return false;
     }
 
     /**
@@ -66,7 +86,7 @@ final class TargetHosts
     public function locate(string $target): ?array
     {
         // (`parse_url()` turns a control character into an underscore: an address that holds one is not the address it would be read as)
-        if ($this->siteHost === null || preg_match('/[\x00-\x20\x7f]/', $target) === 1) {
+        if ($this->sites === [] || preg_match('/[\x00-\x20\x7f]/', $target) === 1) {
             return null;
         }
         $parts = parse_url($target);
@@ -75,16 +95,22 @@ final class TargetHosts
         }
         $scheme = strtolower($parts['scheme'] ?? '');
         $host = self::normalise($parts['host']);
-        if (!in_array($scheme, ['http', 'https'], true) || $host !== $this->siteHost) {
+        if (!in_array($scheme, ['http', 'https'], true)) {
             return null;
         }
         $port = isset($parts['port']) ? (int) $parts['port'] : null;
-        if (($port ?? self::defaultPort($scheme)) !== ($this->sitePort ?? self::defaultPort($scheme))) {
-            return null;
-        }
-
         $path = ($parts['path'] ?? '') === '' ? '/' : $parts['path'];
-        if ($this->directory !== '' && $path !== $this->directory && !str_starts_with($path, $this->directory . '/')) {
+        $directory = null;
+        foreach ($this->sites as $site) {
+            if ($host === $site['host']
+                && ($port ?? self::defaultPort($scheme)) === ($site['port'] ?? self::defaultPort($scheme))
+                && ($site['directory'] === '' || $path === $site['directory'] || str_starts_with($path, $site['directory'] . '/'))
+            ) {
+                $directory = $site['directory'];
+                break;
+            }
+        }
+        if ($directory === null) {
             return null;
         }
         foreach (explode('/', $path) as $segment) {
@@ -93,7 +119,7 @@ final class TargetHosts
             }
         }
 
-        return ['scheme' => $scheme, 'host' => $host, 'port' => $port, 'path' => $path, 'query' => isset($parts['query']) && $parts['query'] !== '' ? $parts['query'] : null, 'directory' => $this->directory];
+        return ['scheme' => $scheme, 'host' => $host, 'port' => $port, 'path' => $path, 'query' => isset($parts['query']) && $parts['query'] !== '' ? $parts['query'] : null, 'directory' => $directory];
     }
 
     private static function defaultPort(string $scheme): int

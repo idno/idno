@@ -95,7 +95,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // The installer's value objects, static helpers and the classes it builds with new; the paths, the web
         // installer, the setup token and the two listeners are services (the paths are wired below).
         'Install' => ['AdministratorDetails.php', 'CheckResult.php', 'ConfigFile.php', 'DatabaseChoice.php', 'DatabaseConnectionFailed.php', 'DatabaseFinding.php', 'EarlierSite.php', 'FirstAdministrator.php', 'InstallCode.php', 'InstallForm.php', 'InstallPage.php', 'InstallProblem.php', 'ServerChecks.php', 'SiteAddress.php', 'UploadFolder.php'],
-        'Legacy' => ['BarePage.php', 'ControllerRoute.php', 'ControllerPage.php', 'FatalErrorPage.php', 'FlysystemFile.php', 'FlysystemFileSystem.php', 'LateLogger.php', 'LegacyBootstrap.php', 'LegacyCurrentUserSource.php', 'LegacyForbiddenPage.php', 'LegacyResponse.php', 'LegacyServiceFactory.php', 'LegacySiteSettings.php', 'LegacySqlMaintenance.php', 'LegacyTemplateHelpers.php', 'LegacyTemplateTranslation.php', 'MessengerEventQueue.php', 'NotInstalledException.php', 'PageShell.php', 'Placeholder', 'RepositoryDataConcierge.php'],
+        'Legacy' => ['BarePage.php', 'ControllerRoute.php', 'ControllerPage.php', 'FatalErrorPage.php', 'FlysystemFile.php', 'FoundRoute.php', 'FlysystemFileSystem.php', 'LateLogger.php', 'LegacyBootstrap.php', 'LegacyCurrentUserSource.php', 'LegacyForbiddenPage.php', 'LegacyResponse.php', 'LegacyServiceFactory.php', 'LegacySiteSettings.php', 'LegacySqlMaintenance.php', 'LegacyTemplateHelpers.php', 'LegacyTemplateTranslation.php', 'MessengerEventQueue.php', 'NotInstalledException.php', 'PageShell.php', 'Placeholder', 'RepositoryDataConcierge.php'],
     ];
     foreach (CodeFingerprint::SERVICE_DIRECTORIES as $dir) {
         $path = $projectDir . '/Idno/' . $dir;
@@ -537,6 +537,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The page of this site an address is, for a webmention aimed at it (found as a GET of it is routed); public: the endpoint asks for it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyWebmentionTargets::class)->public();
     $services->alias(\Idno\Http\Webmention\WebmentionTargets::class, \Idno\Legacy\LegacyWebmentionTargets::class)->public();
+    // Which of the site's records an address names (its own addresses and the ones it had before), over the legacy application; public: the legacy entity finders ask for it with Idno::container()->get()
+    $services->set(\Idno\Legacy\LegacyRecordResolver::class)->public();
+    $services->alias(\Idno\Identity\RecordResolver::class, \Idno\Legacy\LegacyRecordResolver::class)->public();
+    $services->set(\Idno\Legacy\LegacyIdentityAddresses::class)->public();
     // What the WebSub callback asks the site, over the legacy application
     $services->set(\Idno\Legacy\LegacySubscriptions::class);
     $services->alias(\Idno\Http\Controller\WebSub\Subscriptions::class, \Idno\Legacy\LegacySubscriptions::class);

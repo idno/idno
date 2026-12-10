@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Legacy;
+
+use Idno\Core\PageHandler;
+use Idno\Http\Page\SitePage;
+use Idno\Kernel\PluginGate;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouterInterface;
+
+/**
+ * What serves a GET of an address of this site, found as the request is routed and with no page built: a page a controller serves (Symfony's router), else
+ * what the legacy route table serves (`PageHandler::routedFor()`, the legacy router's own lookup). The webmention targets and the record resolver both ask it,
+ * so the two cannot disagree about what an address is.
+ *
+ * 1. A GET `Request` for the address (see `requestFor()`) is matched by Symfony's router, the router's `RequestContext` set from it and put back as it was, whatever
+ *    happens. A route whose controller is a site page (`#[SitePage]`) that `LegacyRouteOverride::handsBack()` does not hand back is the page: its name, the route's
+ *    name and its path parameters. A route that is no site page's is no page of the site's: nothing. A plugin's route (`_idno_plugin`) whose plugin is not on
+ *    (`PluginGate`) is the legacy router's, as a GET of it is.
+ * 2. Otherwise the legacy route table: a class that names a routed action in its own `ACTION` (`#[RoutedByLegacyTable]`) is that action's page; any other class is
+ *    found as a legacy class, for the caller to decide whether it takes what it asks.
+ *
+ * It needs the legacy application booted (the dispatcher is a service closure); a caller checks first.
+ */
+final class LegacyRouteLookup
+{
+    /**
+     * @param \Closure(): LegacyDispatcher $dispatcher
+     */
+    public function __construct(
+        private readonly RouterInterface $router,
+        #[AutowireServiceClosure(LegacyDispatcher::class)]
+        private readonly \Closure $dispatcher,
+        private readonly PluginGate $plugins,
+    )
+    {
+    }
+
+    /**
+     * A GET request for an address that is the site's (`TargetHosts::locate()`'s parts of it); null for an address Symfony refuses to make a request of.
+     *
+     * @param array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string} $address
+     */
+    public function requestFor(array $address): ?Request
+    {
+        // The legacy table's keys carry the directory the process works out for itself (`IDNO_SUBDIRECTORY`, from the script's own directory): the site's
+        // directory on the web, and another one for a command line process, whose table is otherwise matched by no address.
+        $directory = defined('IDNO_SUBDIRECTORY') ? '/' . trim((string) IDNO_SUBDIRECTORY, '/') : $address['directory'];
+        $path = $directory . substr($address['path'], strlen($address['directory']));
+        $uri = $address['scheme'] . '://' . $address['host'] . ($address['port'] !== null ? ':' . $address['port'] : '') . $path . ($address['query'] !== null ? '?' . $address['query'] : '');
+        try {
+            return Request::create($uri, 'GET', [], [], [], [
+                'SCRIPT_NAME' => $directory . '/index.php',
+                'PHP_SELF' => $directory . '/index.php',
+                'SCRIPT_FILENAME' => '/srv' . $directory . '/index.php',
+            ]);
+        } catch (\InvalidArgumentException | BadRequestException) {
+            // (an address Symfony refuses to make a request of: one with a backslash in it, a malformed one)
+            return null;
+        }
+    }
+
+    /**
+     * What serves the request; null when nothing does.
+     */
+    public function find(Request $request): ?FoundRoute
+    {
+        $match = $this->match($request);
+        if ($match !== null && ($route = $match['_route'] ?? null) !== 'idno_legacy') {
+            // a route of Symfony's own that is no page of the site's (and no legacy page) is not one a GET of the address shows
+            $controller = $match['_controller'] ?? null;
+            $page = is_string($controller) || is_array($controller) ? SitePage::of($controller) : null;
+            if ($page === null || !is_string($route)) {
+                return null;
+            }
+            // a plugin that is not on has no page here: the address is the legacy router's (PluginRouteGate)
+            $plugin = $match['_idno_plugin'] ?? null;
+            if (is_string($plugin) && !$this->plugins->isEnabled($plugin)) {
+                return $this->fromTable($request);
+            }
+            if (LegacyRouteOverride::handsBack($page, ($this->dispatcher)()->routes(), $request)) {
+                return $this->fromTable($request);
+            }
+
+            return new FoundRoute($page->name, $route, $this->argumentsOf($route, $match), null, is_string($plugin) ? $plugin : null);
+        }
+
+        return $this->fromTable($request);
+    }
+
+    /**
+     * What the legacy route table serves the request with.
+     */
+    private function fromTable(Request $request): ?FoundRoute
+    {
+        $routed = PageHandler::routedFor(($this->dispatcher)()->routes(), 'GET', PageHandler::toroPath($request));
+        if ($routed === null) {
+            return null;
+        }
+        $class = $routed['class'];
+        $action = LegacyRoutedPages::actionOf($class);
+        $routedBy = $action !== null ? LegacyRoutedPages::routedBy($action) : null;
+        $page = $action !== null ? SitePage::of($action) : null;
+        if ($routedBy !== null && $page !== null && $page->allows('GET')) {
+            return new FoundRoute($page->name, $routedBy->route, $routed['arguments'], $class);
+        }
+
+        return new FoundRoute('', '', $routed['arguments'], $class);
+    }
+
+    /**
+     * The route's path parameters (but `lead` and `slash`), in the order of the path: the matcher's array puts the defaults first.
+     *
+     * @param array<string, mixed> $match
+     *
+     * @return list<string>
+     */
+    private function argumentsOf(string $route, array $match): array
+    {
+        $found = $this->router->getRouteCollection()->get($route);
+        $names = $found !== null ? $found->compile()->getPathVariables() : [];
+        $arguments = [];
+        foreach ($names as $name) {
+            if (!in_array($name, ['lead', 'slash'], true) && isset($match[$name])) {
+                $arguments[] = (string) $match[$name];
+            }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * What Symfony's router matches the request to, with the router's context set from the request for the match and put back as it was afterwards (also when
+     * matching throws); null when no route matches.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function match(Request $request): ?array
+    {
+        $context = $this->router->getContext();
+        $saved = clone $context;
+        try {
+            $context->fromRequest($request);
+
+            return $this->router->match($request->getPathInfo());
+        } catch (ResourceNotFoundException | MethodNotAllowedException) {
+            return null;
+        } catch (\UnexpectedValueException) {
+            // (a host Symfony refuses to read, which the site's own is not)
+            return null;
+        } finally {
+            self::restore($context, $saved);
+        }
+    }
+
+    private static function restore(RequestContext $context, RequestContext $saved): void
+    {
+        $context->setBaseUrl($saved->getBaseUrl());
+        $context->setPathInfo($saved->getPathInfo());
+        $context->setMethod($saved->getMethod());
+        $context->setHost($saved->getHost());
+        $context->setScheme($saved->getScheme());
+        $context->setHttpPort($saved->getHttpPort());
+        $context->setHttpsPort($saved->getHttpsPort());
+        $context->setQueryString($saved->getQueryString());
+        $context->setParameters($saved->getParameters());
+    }
+}

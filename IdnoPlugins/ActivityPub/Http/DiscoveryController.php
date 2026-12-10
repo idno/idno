@@ -11,6 +11,8 @@ use Idno\Entities\User;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
+use Idno\Identity\RecordResolver;
+use Idno\Identity\ResolvedRecord;
 use IdnoPlugins\ActivityPub\ActivityBuilder;
 use IdnoPlugins\ActivityPub\Service\Federation;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,6 +40,7 @@ final class DiscoveryController
         private readonly Federation $federation,
         private readonly SiteSettings $settings,
         private readonly SiteAddresses $addresses,
+        private readonly RecordResolver $resolver,
     )
     {
     }
@@ -122,7 +125,8 @@ final class DiscoveryController
         if (!hash_equals(ActivityBuilder::quoteStampSignature($target, $object), $sig)) {
             return $notFound();
         }
-        $entity = Entity::getByUUID($target);
+        $named = $this->resolver->resolve($target);
+        $entity = $named !== null && $named->kind === ResolvedRecord::ENTITY ? Entity::getByID($named->id) : false;
         if (!ActivityBuilder::isFederated($entity) || $entity->getUUID() !== $target) {
             return $notFound();
         }

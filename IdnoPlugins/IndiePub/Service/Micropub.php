@@ -18,6 +18,8 @@ use Idno\Http\Client\BoundedBody;
 use Idno\Http\Page\LogText;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\Upload;
+use Idno\Identity\RecordResolver;
+use Idno\Identity\ResolvedRecord;
 use Idno\Security\ApiSignatureVerifier;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
@@ -63,6 +65,7 @@ final class Micropub
         private readonly EventDispatcher $events,
         private readonly LoggerInterface $logger,
         private readonly HttpClientInterface $remoteClient,
+        private readonly RecordResolver $resolver,
     )
     {
     }
@@ -497,7 +500,9 @@ final class Micropub
             throw new MicropubError(400, 'invalid_request', 'URL is invalid');
         }
 
-        $entity = Entity::getByUUID($url);
+        // The address a client was given for the post (its Location, its permalink, its /view/ address or the id it was published with), on any address the site has had
+        $named = $this->resolver->resolve($url);
+        $entity = $named !== null && $named->kind === ResolvedRecord::ENTITY ? Entity::getByID($named->id) : false;
         // A post that is not there and one the token's member may not read are the same answer
         if (empty($entity) || !$entity->canRead()) {
             $this->failed($page);

@@ -54,7 +54,7 @@ Idno/
                                SiteFilesController, WebfingerController, MentionSearchController and FormTokenController, with
                                Discovery/ holding the services of the small public endpoints and the interfaces of what they ask the site; WebmentionController; Webmention/:
                                WebmentionEndpoint (the one implementation of the webmention endpoint), WebmentionSources (what it asks about a mention's source) and
-                               WebmentionTargets, the page an address is for a webmention, with its value objects (WebmentionTarget, ReceivedWebmention, TargetHosts) and ReceivesWebmentions, and WebSubController with
+                               WebmentionTargets, the page an address is for a webmention, with its value objects (WebmentionTarget, ReceivedWebmention, TargetHosts, which takes the site's previous addresses too) and ReceivesWebmentions, and WebSubController with
                                WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md))
   Console/                     Idno\Console\Application, the CLI application (see Entry points), and the
                                commands: UpgradeCommand, ImportMongoCommand, QueueWorkCommand, InstallCommand,
@@ -69,7 +69,7 @@ Idno/
                                is on) (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout, PermalinkOtherLayout, ContentEdit and ContentDelete),
                                LegacyPageLifecycle, LegacyPageDrawer, LegacyHeaderReconciler (with HeaderQueue and PhpHeaders:
                                the headers of a site page), the adapters of what the controllers' services ask the site
-                               (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources) and
+                               (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources, LegacyRecordResolver, LegacyRouteLookup with its value FoundRoute, LegacyIdentityAddresses) and
                                PageShell (the base of the deprecated shells)
   start.php                    Boots the legacy application for code that includes it (tests, scripts)
   Common/                      Legacy base classes (Entity, Page, Plugin, ContentType, Theme)
@@ -116,6 +116,8 @@ Idno/
                                between messages (EntityCache, StopWhenQueueIsEmpty, KeepFailedMessage) and the
                                check of the site's address (WorkerSiteUrl). See "The queue of
                                events"
+  Identity/                    Which of the site's records an address names: RecordResolver (the interface), ResolvedRecord, SiteAddresses (the site's addresses: the current one and `previous_addresses`),
+                               PublicIds (a record's published id, `mint()` and `find()`) and RecordRef; built by hand in config/services.php, not scanned (see "Record identity" (docs/agents/security.md))
   Cache/                       CachePoolFactory, the site's one cache pool (a static helper; see "The cache" (docs/agents/cache.md))
   Caching/                     PersistentCache, the old cache API (`Idno::site()->cache()`) over that pool,
                                for third-party plugins (legacy style)

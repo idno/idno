@@ -413,9 +413,14 @@ namespace Idno\Entities {
                     return $row;
                 }
             }
-            // Ok, now try and see if we can get the local profile
-            if (preg_match("~" . \Idno\Core\Idno::site()->config()->url . 'profile/([A-Za-z0-9]+)?~', $url, $matches)) {
-                return \Idno\Entities\User::getByHandle($matches[1]);
+            // Ok, now try and see if we can get the local profile: the member whose profile address (or actor address, or published id) it is
+            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
+            $named = $resolver->isLocalAddress($url) ? $resolver->resolve($url) : null; // another site's address costs no lookup
+            if ($named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY) {
+                $user = \Idno\Common\Entity::getByID($named->id);
+                if ($user instanceof \Idno\Entities\User && !($user instanceof \Idno\Entities\RemoteUser)) {
+                    return $user;
+                }
             }
 
             // Can't find

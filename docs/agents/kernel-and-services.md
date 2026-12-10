@@ -919,6 +919,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 
 ### Key design patterns
 
+- **Record identity**: `Idno\Identity` (`RecordResolver`, `SiteAddresses`, `PublicIds`) is hand-wired like `Idno\Translation`: it is not scanned, and takes no `Idno::site()`. `Idno\Legacy\LegacyRecordResolver` is the adapter (public service, aliased as `RecordResolver`; it reads the route table through `LegacyRouteLookup` and the records through `RecordStore`, and builds no page) and `LegacyIdentityAddresses` gives the current `SiteAddresses` from the boot configuration and the site's address. Legacy code asks `Entity::isLocalAddress()`, `getByURL()`, `getByShortURL()`, `File::getByURL()` or `User::getByProfileURL()`; none builds its own pattern from `config()->url`. See "Record identity" (docs/agents/security.md).
 - **Entity system**: All content inherits from `Idno\Common\Entity` (→ `BaseObject`). Building an entity (and every hydration builds one) runs
   `registerEventHooks()`, which registers the `object/getbyurl` lookup ONCE for each class on each event dispatcher (`Tests/Common/EntityListenersTest`):
   a listener for each object kept every entity a process loaded alive and was run for every address looked up (a queue worker, an export or an

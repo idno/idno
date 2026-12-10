@@ -6,6 +6,7 @@ namespace Idno;
 
 use Idno\Config\BootConfig;
 use Idno\Http\TrustedProxies;
+use Idno\Identity\SiteAddresses;
 use Idno\Kernel\CacheDirResolver;
 use Idno\Kernel\CodeFingerprint;
 use Idno\Kernel\Compiler\PluginCommandPass;
@@ -152,7 +153,10 @@ class Kernel extends BaseKernel
         PluginAutoloader::register($this->installedPlugins());
         parent::boot();
         // A bad setting stops the boot here, whichever entry point built the kernel.
-        TrustedProxies::apply($this->getContainer()->get(BootConfig::class)->all());
+        $boot = $this->getContainer()->get(BootConfig::class)->all();
+        TrustedProxies::apply($boot);
+        // (the same for the addresses the site had before: an entry that is no address is refused here, not found out when a link to it fails)
+        SiteAddresses::previousFromConfig($boot);
 
         if (!$this->bootLegacy) {
             return;

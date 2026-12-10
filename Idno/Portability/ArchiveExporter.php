@@ -62,7 +62,7 @@ final class ArchiveExporter
         'session_path', 'session_hash_function', 'sessions_database', 'sessions_storage',
         'cookie_jar', 'proxy_string', 'proxy_type', 'disable_ssl_verify', 'http_allow_private',
         'antiplugins', 'alwaysplugins', 'prerequisiteplugins', 'bypass_fulltext_search',
-        'external_plugin_path', 'directloadplugins', 'trusted_proxies',
+        'external_plugin_path', 'directloadplugins', 'trusted_proxies', 'previous_addresses',
     ];
 
     public function __construct(

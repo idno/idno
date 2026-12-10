@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Identity;
+
+use Idno\Http\Webmention\TargetHosts;
+
+/**
+ * The addresses that are this site's: the one it is served at now, and those it was served at before (the boot setting `previous_addresses`, in
+ * `config.ini` or `IDNO_PREVIOUS_ADDRESSES`: a list, or one comma-separated string). It is the one rule for "is this address ours?"; `RecordResolver` and the
+ * webmention targets ask it.
+ *
+ * An address is the site's when it is on one of them: either scheme, the host as written (any letter case, one trailing dot; `www.` is not folded away and a
+ * subdomain is another site), its port the address's port (the scheme's default when the address names none), and, for a site served from a directory, under
+ * that directory (`/blog/` holds `/blog/x`, not `/blogger/x`). An address with user information, a control character or a dot segment is no address of the site's
+ * (`TargetHosts`).
+ *
+ * A value object, not a service: it is built from the boot configuration and the site's current address.
+ */
+final class SiteAddresses
+{
+    /** The longest entry of the setting kept in an error message. */
+    private const SHOWN = 100;
+
+    private readonly TargetHosts $hosts;
+
+    private readonly TargetHosts $currentHosts;
+
+    private readonly string $current;
+
+    /** @var list<string> */
+    private readonly array $all;
+
+    /**
+     * @param string       $current  the address the site is served at now: absolute, http or https, with its path (empty when the site has none)
+     * @param list<string> $previous the addresses it was served at before, as `previousFromConfig()` gives them
+     */
+    public function __construct(string $current, array $previous)
+    {
+        $all = [];
+        foreach ([$current, ...$previous] as $address) {
+            $address = self::withTrailingSlash($address);
+            if (preg_match('#^https?://#i', $address) === 1 && !in_array($address, $all, true)) {
+                $all[] = $address;
+            }
+        }
+        $this->all = $all;
+        $this->current = $current;
+        $this->hosts = new TargetHosts($current, $previous);
+        $this->currentHosts = new TargetHosts($current);
+    }
+
+    /**
+     * @param array<string, mixed> $bootConfig the boot configuration (`BootConfig::all()`)
+     *
+     * @throws \LogicException for an entry of `previous_addresses` that is not an absolute http or https address
+     */
+    public static function fromBootConfig(array $bootConfig, string $currentUrl): self
+    {
+        return new self($currentUrl, self::previousFromConfig($bootConfig));
+    }
+
+    /**
+     * The entries of the setting `previous_addresses`: a list, or a comma-separated string, trimmed, empty entries dropped, each given a trailing slash. Each is an
+     * absolute http or https address with a host, and no user information, query, fragment, control character, space or dot segment.
+     *
+     * @param array<string, mixed> $bootConfig
+     *
+     * @return list<string>
+     *
+     * @throws \LogicException for an entry that is none of those: the boot stops, as it does for a `trusted_proxies` entry
+     */
+    public static function previousFromConfig(array $bootConfig): array
+    {
+        $value = $bootConfig['previous_addresses'] ?? null;
+        if (is_string($value)) {
+            $value = explode(',', $value);
+        }
+        if ($value === null || $value === []) {
+            return [];
+        }
+        if (!is_array($value)) {
+            throw new \LogicException(self::refusal(get_debug_type($value)));
+        }
+
+        $entries = [];
+        foreach ($value as $entry) {
+            if (!is_string($entry)) {
+                throw new \LogicException(self::refusal(get_debug_type($entry)));
+            }
+            $entry = trim($entry);
+            if ($entry === '') {
+                continue;
+            }
+            if (!self::isAddress($entry)) {
+                throw new \LogicException(self::refusal($entry));
+            }
+            $entries[] = self::withTrailingSlash($entry);
+        }
+
+        return array_values(array_unique($entries));
+    }
+
+    /**
+     * The path of the address under the site's address it is on, as the site's own router sees it: it starts with `/`, and is `/` for the site's address itself.
+     * Null when the address is on none of the site's addresses. The query and the fragment are not part of it.
+     */
+    public function pathOn(string $address): ?string
+    {
+        $located = $this->hosts->locate($address);
+        if ($located === null) {
+            return null;
+        }
+        $path = substr($located['path'], strlen($located['directory']));
+
+        return $path === '' ? '/' : $path;
+    }
+
+    /**
+     * The same address, as the parts a request for it is made of (`TargetHosts::locate()`), when it is on one of the site's addresses.
+     *
+     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null
+     */
+    public function locate(string $address): ?array
+    {
+        return $this->hosts->locate($address);
+    }
+
+    /**
+     * The same, for an address the site was served at before, as the address it has now: the current address's scheme, host, port and directory, and the path under
+     * the site. The site's own router knows only the directory it is served from now, so this is the address to route (`/blog/s/abc` of a site once served from
+     * `/blog/` is `/s/abc` of one served from `/`). An address on the current address is as `locate()` gives it.
+     *
+     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null
+     */
+    public function locateOnCurrent(string $address): ?array
+    {
+        $located = $this->hosts->locate($address);
+        if ($located === null || $this->currentHosts->locate($address) !== null) {
+            return $located;
+        }
+        $current = $this->currentHosts->locate($this->current);
+        if ($current === null) {
+            return $located;
+        }
+        $path = substr($located['path'], strlen($located['directory']));
+
+        return ['scheme' => $current['scheme'], 'host' => $current['host'], 'port' => $current['port'], 'path' => $current['directory'] . ($path === '' ? '/' : $path), 'query' => $located['query'], 'directory' => $current['directory']];
+    }
+
+    /**
+     * Whether the address is on the host of one of the site's addresses, in any spelling and whatever its scheme, port or path (`TargetHosts::isOnSiteHost()`).
+     */
+    public function isOnSiteHost(string $address): bool
+    {
+        return $this->hosts->isOnSiteHost($address);
+    }
+
+    /**
+     * The site's addresses, the current one first, each with its trailing slash.
+     *
+     * @return list<string>
+     */
+    public function all(): array
+    {
+        return $this->all;
+    }
+
+    private static function isAddress(string $entry): bool
+    {
+        $parts = parse_url($entry);
+        if (!is_array($parts) || isset($parts['query']) || isset($parts['fragment']) || str_contains($entry, '?') || str_contains($entry, '#')) {
+            return false;
+        }
+
+        // (a valid host, no user information, control character or dot segment: the rules every address of the site is held to)
+        return (new TargetHosts($entry))->locate($entry) !== null;
+    }
+
+    private static function withTrailingSlash(string $address): string
+    {
+        return $address === '' || str_ends_with($address, '/') ? $address : $address . '/';
+    }
+
+    private static function refusal(string $entry): string
+    {
+        $shown = substr((string) preg_replace('/[\x00-\x1f\x7f]/', '?', $entry), 0, self::SHOWN);
+
+        return 'The setting previous_addresses has an entry that is not an absolute http or https address: ' . $shown;
+    }
+}

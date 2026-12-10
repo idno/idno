@@ -39,7 +39,7 @@ namespace Idno\Core\Templating {
                             }
 
                             $result = "<a href=\"" . $url ."\"";
-                            if (!\Idno\Common\Entity::isLocalUUID($url)) {
+                            if (!\Idno\Common\Entity::isLocalAddress($url)) {
                                 $result .= " target=\"_blank\" ";
                             }
                             if ($code) {

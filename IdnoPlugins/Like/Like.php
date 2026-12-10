@@ -94,18 +94,8 @@ namespace IdnoPlugins\Like {
         protected function findObjectByUrl($url)
         {
 
-            if (\Idno\Common\Entity::isLocalUUID($url)) {
-                if ($object = \Idno\Common\Entity::getByUUID($url))
-                    return $object;
-
-                if ($object = \Idno\Common\Entity::getByShortURL($url))
-                    return $object;
-
-                // TODO: More complete get by url scheme
-
-            }
-
-            return false;
+            // (the permalink, the /view/ address, the short link or the published id of a post of this site)
+            return \Idno\Common\Entity::getByURL($url);
         }
 
         /**

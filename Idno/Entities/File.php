@@ -372,16 +372,17 @@ namespace Idno\Entities {
          */
         static function getByURL($url)
         {
-            if (substr_count($url, \Idno\Core\Idno::site()->config()->getDisplayURL() . 'file/')) {
-
-                if (preg_match('#' . \Idno\Core\Idno::site()->config()->getDisplayURL() . "file\/([a-zA-Z0-9]+)+#", $url, $matches)) {
-                    $url = $matches[1];
-                }
-
-                return self::getByID($url);
+            if (!is_string($url) || $url === '') {
+                return false;
             }
+            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
+            // a file is named by an address of this site (never by a published id), so another site's address costs no lookup
+            if (!$resolver->isLocalAddress($url)) {
+                return false;
+            }
+            $named = $resolver->resolve($url);
 
-            return false;
+            return $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::FILE ? self::getByID($named->id) : false;
         }
 
         /**

@@ -431,7 +431,9 @@ class ActivityHandler
             return null;
         }
 
-        $entity = \Idno\Common\Entity::getByUUID($quotedPostId);
+        // the post's id as the site published it, or any address the site gives it
+        $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($quotedPostId);
+        $entity = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? \Idno\Common\Entity::getByID($named->id) : false;
         if (!ActivityBuilder::isFederated($entity)) {
             return null;
         }
@@ -460,21 +462,23 @@ class ActivityHandler
 
     /**
      * Resolve a local user from an ActivityPub actor ID. A member's actor is always
-     * {site}actor/{handle} (User::getActivityPubActorID()), so any other address names no member.
+     * {site}actor/{handle} (User::getActivityPubActorID()), at the site's address or one it had before, so any other address names no member.
      *
      * @param string $actorId ActivityPub actor ID (e.g., https://example.com/actor/username)
      * @return User|false
      */
     private static function resolveLocalUser(string $actorId)
     {
-        $actorPrefix = \Idno\Core\Idno::site()->config()->getDisplayURL() . 'actor/';
-        if (strpos($actorId, $actorPrefix) !== 0) {
+        $container = \Idno\Core\Idno::container();
+        // An actor address of this site, on any address it has had: no other address names a member here (a profile address, a post's, another site's)
+        $path = $container->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current()->pathOn($actorId);
+        if ($path === null || preg_match('#^/actor/[^/]+/?$#', $path) !== 1) {
             return false;
         }
 
-        $handle = rtrim(substr($actorId, strlen($actorPrefix)), '/');
-        $user = $handle === '' ? false : User::getByHandle($handle);
+        $named = $container->get(\Idno\Identity\RecordResolver::class)->resolve($actorId);
+        $user = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? \Idno\Common\Entity::getByID($named->id) : false;
 
-        return $user && !$user->isClosed() ? $user : false; // an account that is being deleted takes no follow
+        return $user instanceof User && !$user->isClosed() ? $user : false; // an account that is being deleted takes no follow
     }
 }

@@ -53,6 +53,11 @@ WITH the setting it is `Request::isSecure()` (the server's `HTTPS`, or `X-Forwar
 WITHOUT it (every existing site) the rule is what it always was: `HTTPS` `1` or `on`, port 443, or `X-Forwarded-Proto: https` from ANYONE, so a site behind a proxy that has never heard of the setting keeps its secure
 cookie. The installer's `WebInstaller::secure()` and the API login failure's `X-Forwarded-For` line are not part of this. Pinned by `Tests/Unit/Http/TrustedProxiesTest` and `Tests/Characterisation/TrustedProxiesSiteTest`.
 
+`previous_addresses` (boot only, never stored or exported: `Idno\Core\Config` drops it from the stored settings in both places it drops `trusted_proxies`, and `ArchiveExporter::SERVER_SETTINGS` names it; `IDNO_PREVIOUS_ADDRESSES` is one comma-separated string, `config.ini` a list)
+names the addresses the site was served at before. `Idno\Identity\SiteAddresses::previousFromConfig()` parses it (trimmed, empty entries dropped, a trailing slash added; an entry that is not an absolute http or https address with a host, or has
+user information, a query, a fragment, a space, a control character or a dot segment, throws a `\LogicException` naming the setting, the entry cleaned and cut to 100 bytes), and `Kernel::boot()` calls it next to `TrustedProxies::apply()`, so a bad entry stops every
+entry point. An address on one of them is the site's for `RecordResolver` and for webmention targets (see "Record identity" (docs/agents/security.md)); nothing published changes, and the site does not answer for the address at the web server. Pinned by `Tests/Unit/Identity/SiteAddressesTest`.
+
 `path` and `host` can never be set; `uploadpath` always ends in a single `/`. The
 former per-host `configuration/{host}.ini` file is no longer read (silently: the upgrade
 notes in `docs/install/upgrade.md` tell sites to move its settings into `config.ini`), and

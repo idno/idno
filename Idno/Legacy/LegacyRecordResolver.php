@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Legacy;
+
+use Idno\Entities\File;
+use Idno\Entities\User;
+use Idno\Identity\PublicIds;
+use Idno\Identity\RecordResolver;
+use Idno\Identity\ResolvedRecord;
+use Idno\Kernel;
+use Idno\Storage\Criteria;
+use Idno\Storage\RecordStore;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+/**
+ * `RecordResolver` over the legacy application. An address is one of the site's when `Idno\Identity\SiteAddresses` says so; the page it is served by is found by
+ * `LegacyRouteLookup` (the lookup the webmention targets use: a page object is never built, so nothing is made the current page and no handler is installed), and
+ * the route says where the record is kept:
+ *
+ * - a post's permalink and `/view/<id>` (`idno_permalink`), and the address of the layouts a site no longer has (`idno_permalink_other_layout`): the record whose
+ *   `_id` is the last part, else whose `slug` is;
+ * - a short link `/s/<code>` (`idno_shortlink`): the record whose `shorturl` is the code;
+ * - a member's profile `/profile/<handle>` (`idno_profile`), and their ActivityPub actor `/actor/<handle>` (only while the plugin is on): the member (a `User`, not a
+ *   remote one) whose `handle` it is;
+ * - a stored file `/file/<id>` (`idno_file`): the file.
+ *
+ * Failing that, a value that is the public id a record was published with (`PublicIds`: the address the site had when the record was made).
+ *
+ * The record stores are asked directly, not the access-checked finders: the answer is the same whoever asks, and a caller loads the record by the id it is given,
+ * through the finder that checks access.
+ */
+final class LegacyRecordResolver implements RecordResolver
+{
+    /** The longest address looked up, in bytes. */
+    private const LONGEST = 2048;
+
+    private const ACTOR_PAGE = 'IdnoPlugins\ActivityPub\Pages\Actor';
+
+    private readonly PublicIds $publicIds;
+
+    public function __construct(
+        private readonly LegacyIdentityAddresses $addresses,
+        private readonly LegacyRouteLookup $routes,
+        private readonly RecordStore $records,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
+    )
+    {
+        $this->publicIds = new PublicIds($records);
+    }
+
+    public function resolve(string $address): ?ResolvedRecord
+    {
+        if (!self::isCandidate($address) || !$this->kernel->legacyBooted()) {
+            return null;
+        }
+        $located = $this->addresses->current()->locateOnCurrent($address);
+        $record = $located !== null ? $this->byRoute($located) : null;
+        if ($record !== null) {
+            return $record;
+        }
+
+        $ref = $this->publicIds->find($address, ['entities']);
+
+        return $ref !== null ? new ResolvedRecord($ref->id, ResolvedRecord::ENTITY) : null;
+    }
+
+    public function isLocalAddress(string $address): bool
+    {
+        return self::isCandidate($address) && $this->addresses->current()->locate($address) !== null;
+    }
+
+    /**
+     * An http or https address of a sensible length: the rest is no address of anyone's, and costs no lookup.
+     */
+    private static function isCandidate(string $address): bool
+    {
+        return $address !== '' && strlen($address) <= self::LONGEST && preg_match('#^https?://#i', $address) === 1;
+    }
+
+    /**
+     * @param array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string} $located
+     */
+    private function byRoute(array $located): ?ResolvedRecord
+    {
+        $request = $this->routes->requestFor($located);
+        $found = $request !== null ? $this->routes->find($request) : null;
+        if ($found === null || $found->isLegacyClass()) {
+            return null;
+        }
+        $key = $found->arguments[0] ?? '';
+        if ($key === '' || $key === '0') {
+            return null;
+        }
+
+        return match (true) {
+            $found->route === 'idno_permalink', $found->route === 'idno_permalink_other_layout' => $this->entity($this->entityById($key) ?? $this->entityBySlug($key)),
+            $found->route === 'idno_shortlink' => $this->entity($this->first(['shorturl' => $key])),
+            $found->route === 'idno_profile', $found->page === self::ACTOR_PAGE && $found->plugin === 'ActivityPub' => $this->entity($this->first(['handle' => $key, 'entity_subtype' => User::class])),
+            $found->route === 'idno_file' => $this->file($key),
+            default => null,
+        };
+    }
+
+    /**
+     * @param array<string, mixed>|null $record
+     */
+    private function entity(?array $record): ?ResolvedRecord
+    {
+        return $record !== null && is_string($record['_id'] ?? null) ? new ResolvedRecord($record['_id'], ResolvedRecord::ENTITY) : null;
+    }
+
+    private function file(string $id): ?ResolvedRecord
+    {
+        $file = File::getByID($id);
+
+        return $file ? new ResolvedRecord($id, ResolvedRecord::FILE) : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function entityById(string $id): ?array
+    {
+        return $this->records->findById('entities', $id);
+    }
+
+    /**
+     * The record with the slug: as `Entity::getBySlug()` finds it, the slug as written and then as it is stored (percent-encoded), whoever may read it.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function entityBySlug(string $slug): ?array
+    {
+        // no slug is anything but UTF-8, and a database may refuse to compare other bytes
+        if (!mb_check_encoding($slug, 'UTF-8')) {
+            return null;
+        }
+        if (($record = $this->first(['slug' => $slug])) !== null) {
+            return $record;
+        }
+        $decoded = rawurldecode($slug);
+        if (!mb_check_encoding($decoded, 'UTF-8')) {
+            return null;
+        }
+        $stored = rawurlencode($decoded);
+
+        return $stored === $slug ? null : $this->first(['slug' => $stored]);
+    }
+
+    /**
+     * @param array<string, string> $search
+     *
+     * @return array<string, mixed>|null
+     */
+    private function first(array $search): ?array
+    {
+        return $this->records->find('entities', Criteria::fromLegacyArray($search), 1, 0)[0] ?? null;
+    }
+}

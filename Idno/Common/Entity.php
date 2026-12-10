@@ -70,7 +70,7 @@ namespace Idno\Common {
             $known[static::class] = true;
             $registered[$events] = $known;
 
-            // Attempt to find content by URL
+            // Attempt to find content by the address it was given (a `url` or `canonical` field); the address the site gives a post is found by the record resolver
             $events->addListener('object/getbyurl', static function (\Idno\Core\Event $event) {
 
                 $url = $event->data()['url'];
@@ -87,17 +87,6 @@ namespace Idno\Common {
 
                     if (!$found) {
                         if ($result = static::getOneFromAll(array('canonical' => $url))) {
-                            $event->setResponse($result);
-                            $found = true;
-                        }
-                    }
-
-                    if (!$found) {
-
-                        $bits = explode('/', $url);
-                        $slug = end($bits);
-
-                        if ($result = static::getBySlug($slug)) {
                             $event->setResponse($result);
                             $found = true;
                         }
@@ -352,8 +341,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Attempt to retrieve an entity by it's url (not the same as UUID).
-         * This function will try and get an entity by a URL, calling out to an event (object/getbyurl) to allow for extension.
+         * Attempt to retrieve an entity by its address (not the same as UUID).
+         * An address of this site (see isLocalAddress()) is given to the record resolver, which says which record it names (a permalink, `/view/<id>`, a short
+         * link, a member's profile or actor address, whatever address the site had when the record was published); the record is then loaded by its id, so a
+         * record the current user may not read is not found. The event `object/getbyurl` is then triggered, with the record found as its response, to allow
+         * for extension: the core's listener looks for a record whose `url` or `canonical` field is the address.
          * Important, this is not always going to be 100%, since urls are not guaranteed unique for all time in the database, although they almost
          * always are, they don't have the same guarantees as UUIDs or IDs.
          * @param type $url
@@ -366,13 +358,17 @@ namespace Idno\Common {
             }
             if (isset(self::$entity_cache[$url]) && $cached) return self::$entity_cache[$url];
 
-            if (!self::isLocalUUID($url)) {
+            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
+            if (!$resolver->isLocalAddress($url)) {
                 return false;
             }
 
+            $named = $resolver->resolve($url);
+            $entity = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? self::getByID($named->id) : false;
+
             $return = \Idno\Core\Idno::site()->events()->triggerEvent('object/getbyurl', [
                 'url' => $url
-            ], false);
+            ], $entity ?: false);
 
             if (!empty($return)) {
                 self::$entity_cache[$url] = $return;
@@ -399,28 +395,34 @@ namespace Idno\Common {
         }
 
         /**
-         * Determines whether the given UUID refers to a local object (in which case it returns true)
-         * or a remote object (in which case it turns false)
+         * Determines whether the given address is one of this site's: on its address, or one it was served at before (the setting `previous_addresses`), in
+         * either scheme and under the path the site is served from. It says nothing about whether the site has anything there.
+         * @param $address
+         * @return bool
+         */
+        static function isLocalAddress($address)
+        {
+            if (empty($address) || !is_string($address)) {
+                return false;
+            }
+
+            return \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->isLocalAddress($address);
+        }
+
+        /**
+         * @deprecated Use Entity::isLocalAddress(), which takes an address and compares it with all the site's addresses.
          * @param $uuid
          * @return bool
          */
         static function isLocalUUID($uuid)
         {
-            // If $uuid is not valid, return false
-            if (empty($uuid) || !is_string($uuid)) {
-                return false;
+            static $logged = false;
+            if (!$logged) {
+                $logged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Entity::isLocalUUID() is deprecated; use Entity::isLocalAddress().');
             }
 
-            // Parse the UUID
-            if (($uuid_parse = parse_url($uuid)) && ($url_parse = parse_url(\Idno\Core\Idno::site()->config()->url))) {
-                if (!empty($uuid_parse['host'])) {
-                    if ($uuid_parse['host'] == $url_parse['host']) {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
+            return self::isLocalAddress($uuid);
         }
 
         /**
@@ -1837,7 +1839,11 @@ namespace Idno\Common {
             if (!is_string($url)) {
                 return false;
             }
-            $url = str_replace(\Idno\Core\Idno::site()->config()->url . 's/', '', $url);
+            // The short link's address, on any of the site's addresses, is the code under /s/; any other address is no code
+            if (preg_match('#^https?://#i', $url) === 1) {
+                $path = \Idno\Core\Idno::container()->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current()->pathOn($url);
+                $url = $path !== null && preg_match('#^/s/([^/]+)/?$#', $path, $matches) === 1 ? $matches[1] : '';
+            }
             if (empty($url)) {
                 return false;
             }
@@ -3388,7 +3394,7 @@ namespace Idno\Common {
         static function rationalizeAnnotationSubArray($annotations_sub_array)
         {
             foreach ($annotations_sub_array as $annotations_sub_array_key => $annotation) {
-                if (self::isLocalUUID($annotation['owner_url'])) {
+                if (self::isLocalAddress($annotation['owner_url'])) {
                     if ($owner = self::getByUUID($annotation['owner_url'])) {
                         $annotations_sub_array[$annotations_sub_array_key]['owner_name'] = $owner->getTitle();
                         $annotations_sub_array[$annotations_sub_array_key]['owner_image'] = $owner->getIcon();
