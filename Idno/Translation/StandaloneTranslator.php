@@ -70,7 +70,7 @@ final class StandaloneTranslator implements TemplateTranslation
     {
         $subs = $subs === [] ? [$count] : $subs;
         $english = $count === 1 || $count === -1 ? $singular : $plural;
-        $form = $this->served ? ($this->plurals()[$singular . "\0" . $plural][PluralRules::index($this->locale, $count)] ?? '') : '';
+        $form = $this->served() ? ($this->plurals()[$singular . "\0" . $plural][PluralRules::index($this->locale, $count)] ?? '') : '';
         if ($form === '') {
             return vsprintf($english, $subs);
         }

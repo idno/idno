@@ -65,7 +65,20 @@ final class PasswordResetMailPageTest extends SmtpSiteTestCase
 
         $mail = ReceivedMessage::parse($this->smtp->messages()[0]);
         $this->assertStringContainsString('Réinitialisez votre mot de passe', (string) $mail->part('text/plain'));
-        $this->assertStringContainsString('lang="qaa', (string) $mail->part('text/html'));
+    }
+
+    // Catches: mail labelled as a language it is not written in. A site set (in config.ini) to a language the core catalogue does not ship sends English mail, and says `en-US`.
+    public function testAResetMailIsLabelledWithTheLanguageItIsWrittenInNotTheOneTheSiteIsSetTo(): void
+    {
+        $this->registerUser('alice');
+        $this->storeSettings(['smtp_host' => '127.0.0.1', 'from_email' => 'site@example.com', 'language' => 'pt_BR']);
+        $form = $this->site()->request('GET', 'account/password/');
+
+        $this->site()->request('POST', 'account/password/', ['Cookie' => $this->sessionCookie($form)], $this->formToken($form->body, 'account/password') + ['email' => 'alice@example.com']);
+
+        $html = (string) ReceivedMessage::parse($this->smtp->messages()[0])->part('text/html');
+        $this->assertStringContainsString('lang="en-US"', $html);
+        $this->assertStringNotContainsString('pt-BR', $html);
     }
 
     // A stranger who asks for someone's reset with Accept-Language: ar must not make that person's mail right-to-left: the layout is the site's.

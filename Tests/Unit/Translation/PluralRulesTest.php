@@ -27,8 +27,6 @@ final class PluralRulesTest extends TestCase
                 $this->assertSame(0, PluralRules::index($locale, $count), $locale . ' ' . $count);
             }
             $this->assertSame(1, PluralRules::count($locale), $locale);
-            $this->assertTrue(PluralRules::servesOnlyOne($locale, 0));
-            $this->assertFalse(PluralRules::servesOnlyOne($locale, 1));
         }
     }
 
@@ -40,7 +38,6 @@ final class PluralRulesTest extends TestCase
             $this->assertSame(1, PluralRules::index($locale, 0), $locale);
             $this->assertSame(1, PluralRules::index($locale, 2), $locale);
             $this->assertSame(2, PluralRules::count($locale), $locale);
-            $this->assertFalse(PluralRules::servesOnlyOne($locale, 0));
         }
     }
 

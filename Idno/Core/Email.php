@@ -417,8 +417,9 @@ namespace Idno\Core {
             return static::inSiteLanguage(function () use ($body, $shellVars) {
                 $t = clone \Idno\Core\Idno::site()->template();
                 $t->setTemplateType('email');
-                // The language of the mail: the site's (see inSiteLanguage()), which is the one the words of the mail were written in
-                $code = preg_replace('/[^A-Za-z0-9-]/', '', str_replace('_', '-', (string)\Idno\Core\Idno::site()->language()->getLanguage()));
+                // The language of the mail: the one its words were written in (see inSiteLanguage()), which is the catalogue that served them,
+                // not the language asked for: a language with no catalogue is English mail, and says so
+                $code = preg_replace('/[^A-Za-z0-9-]/', '', \Idno\Translation\LocaleTag::bcp47((string)\Idno\Core\Idno::site()->language()->servedLocale()));
                 $code = $code ?: 'en';
                 $vars = $shellVars + [
                     'title'     => '',
