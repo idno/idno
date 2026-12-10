@@ -144,6 +144,9 @@ console plugins (`ConsolePlugins/<Name>/Console/`) are always-on commands.
 - Plugins use braced namespace blocks: `namespace IdnoPlugins\Foo { class Main extends \Idno\Common\Plugin { } }`
 - Legacy core uses indented namespace blocks (historical style); edits to legacy files keep
   that file's style and stay minimal
+- Text a person reads goes through translation (`t()`, `t_html()`, `t_plural()` in Twig; `Language::_()` and `plural()` in PHP): a sentence is one string, a count is a plural. A new
+  string is filled in all nine languages before the change ships: `composer console -- build-lang all`, then `composer console -- idno:translations:check --complete` passes
+  (`docs/agents/templates.md`, "Adding visible text").
 
 ### New code conventions
 

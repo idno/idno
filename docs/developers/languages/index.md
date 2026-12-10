@@ -6,7 +6,7 @@ This page is for people who add text to Idno or to a plugin, and for the people 
 
 A few words used below:
 
-* A **catalogue** is the file of translations of one language: `languages/fr_FR/LC_MESSAGES/idno.po` (a `.po` file, or a compiled `.mo`). A **template** (`.pot`) lists every English sentence a catalogue should translate.
+* A **catalogue** is the file of translations of one language: `languages/fr_FR/LC_MESSAGES/idno.po` (a `.po` file, or a compiled `.mo`). A **`.pot` template** lists every English sentence a catalogue should translate.
 * A **domain** is a set of catalogues. The core's is `idno`; a plugin's is its lower-case name (`status`).
 * A **sheet** is a spreadsheet (`.csv`) of the sentences of one language, for translating and reviewing without editing `.po` files.
 * **Bundled** plugins are the ones that come with Idno. Their catalogues for the nine languages are in the repository, and the commands below keep them up to date.
@@ -17,11 +17,11 @@ Run the commands from the Idno folder as `php bin/console <command>` (`php idno.
 
 Do these in order. A change that adds or edits a sentence is not finished until every language has it.
 
-1. **Write the sentence whole.** A sentence is one string, with a placeholder for each value and, when a translator might not know what a value is, a note directly above the call ([Writing sentences translators can use](#writing-sentences-translators-can-use)). In a plugin the template goes in `IdnoPlugins/<Name>/templates/default/` (Twig, `.html.twig`; see [Templating](../templating/index.md)).
-2. **Extract it.** `php bin/console build-lang plugin:Status` (or `core`, or `all`) reads the code and templates, writes the template (`.pot`) and adds each new sentence, empty, to the catalogue of each of the nine languages. A sentence that is gone from the code is removed from them, and what translators wrote stays.
+1. **Write the sentence whole.** A sentence is one string, with a placeholder for each value and, when a translator might not know what a value is, a note directly above the call ([Writing sentences translators can use](#writing-sentences-translators-can-use)). In a plugin the Twig template goes in `IdnoPlugins/<Name>/templates/default/` (Twig, `.html.twig`; see [Templating](../templating/index.md)).
+2. **Extract it.** `php bin/console build-lang plugin:Status` (or `core`, or `all`) reads the code and the Twig templates, writes the `.pot` template and brings the catalogue of each of the nine languages up to date ([Keeping the catalogues up to date](#keeping-the-catalogues-up-to-date) says how).
 3. **Translate it in each language.** Write each language's sheet (`php bin/console idno:translations:sheet-export fr_FR fr.csv`), fill in the rows whose current translation is empty, and read it back (`php bin/console idno:translations:sheet-import fr_FR fr.csv`). [Reviewing a translation](reviewing.md) has the details. You can also edit the `.po` files directly with Poedit or any gettext editor. A sentence left empty is shown in English until it is filled in.
 4. **Check all nine.** `php bin/console idno:translations:check --complete` with no language checks every shipped language and fails for any sentence that has no translation. This is what must pass before the change ships. Without `--complete` the check passes with sentences left empty: it only finds mistakes in what is written.
-5. **Commit the template and the catalogues** with the code.
+5. **Commit the `.pot` template and the catalogues** with the code.
 
 The sections that follow explain each step.
 
@@ -37,9 +37,9 @@ To substitute values into a string, pass them as an array: `_('Hello %s', [$name
 
 * One sentence, one string, with a placeholder for each thing that is filled in: `t('%s liked this post', [name])`, never `name` + `t('liked this post')`.
 * When a sentence holds two or more values, number them (`%1$s`, `%2$s`) so a translator can swap them: `t_html('%1$s published this on %2$s', [who, when])`.
-* Say what a value is in a note: `{# translators: %1$s is the member's name, %2$s the date #}` in a template, `// translators: ...` in PHP. **A note covers the one call directly below it.** Put it on the line above that call, and give each call its own note: a second call on the same line, or one inside the first, gets none. A call with no note above it has none.
+* Say what a value is in a note: `{# translators: %1$s is the member's name, %2$s the date #}` in a Twig template, `// translators: ...` in PHP. **A note covers the one call directly below it.** Put it on the line above that call, and give each call its own note: a second call on the same line, or one inside the first, gets none. A call with no note above it has none.
 * A link or other markup inside a sentence is part of the sentence. In a Twig template, build the link first (`{% set who %}<a href="...">{{ name }}</a>{% endset %}`) and give it to `t_html()`, which escapes what you put in and keeps the markup you captured. In a `.tpl.php` template, escape each value yourself (`htmlspecialchars()`), put the finished markup in the placeholder and print the result of `_()`.
-* A label that is followed by a colon carries its colon in the string: `t('Location:')`, not `t('Location')` followed by a `:` in the template. French writes `Lieu :` and Japanese `場所：`. For "label: value" with a label you do not control, use `t('%1$s: %2$s', [label, value])`.
+* A label that is followed by a colon carries its colon in the string: `t('Location:')`, not `t('Location')` followed by a `:` in the Twig template. French writes `Lieu :` and Japanese `場所：`. For "label: value" with a label you do not control, use `t('%1$s: %2$s', [label, value])`.
 * Never build a list or a date by hand. Do not join items with `', '` or `' and '` (give the translator `t('%1$s and %2$s')`) and do not print a date with `date()`; use `local_date` ([Dates](#dates)).
 * Plural words are counted strings, also when a count sits in a longer sentence.
 
@@ -68,7 +68,7 @@ If a translation has more placeholders than the values you give it, Idno shows y
 
 ### Dates
 
-A page shows its dates in the language of the page when the server has PHP's `intl` extension: the month names and the order of day, month and year follow the language, and times use that language's clock. Without `intl`, and for English, dates are written as they always were. Only the dates a person reads change; the `datetime` attributes, feeds, microformat values and everything another program reads stay the same in every language. In a template, print a date for reading with `local_date` (it takes the same arguments as `date`):
+A page shows its dates in the language of the page when the server has PHP's `intl` extension: the month names and the order of day, month and year follow the language, and times use that language's clock. Without `intl`, and for English, dates are written as they always were. Only the dates a person reads change; the `datetime` attributes, feeds, microformat values and everything another program reads stay the same in every language. In a Twig template, print a date for reading with `local_date` (it takes the same arguments as `date`):
 
 ```
 {{ entity_value(object, 'created')|local_date('M j, Y') }}
@@ -102,7 +102,7 @@ A sentence that is built where the reader's language is not known (a check, a fo
 
 ## Keeping the catalogues up to date
 
-For the core and the plugins that come with Idno, `build-lang` does more than write the `.pot` template: it also updates the catalogue of every language that has one (`languages/<locale>/LC_MESSAGES/idno.po`, or the plugin's own `languages/` folder). A new string arrives empty, a string the code no longer has is removed, and everything a translator wrote stays: the translation, their comments, and the review mark described below. A template whose strings have not changed is not rewritten, so running `build-lang all` changes only what needs changing. Put a comment starting with `translators:` above a call (`// translators: %s is a person's name` in PHP, `{# translators: ... #}` in a template) and translators see it with the string.
+For the core and the plugins that come with Idno, `build-lang` does more than write the `.pot` template: it also updates the catalogue of every language that has one (`languages/<locale>/LC_MESSAGES/idno.po`, or the plugin's own `languages/` folder). A new string arrives empty, a string the code no longer has is removed, and everything a translator wrote stays: the translation, their comments, and the review mark described below. A `.pot` template whose strings have not changed is not rewritten, so running `build-lang all` changes only what needs changing. Put a comment starting with `translators:` above a call (`// translators: %s is a person's name` in PHP, `{# translators: ... #}` in a template) and translators see it with the string.
 
 ```bash
 # Check every catalogue that ships with Idno, or one language
@@ -131,7 +131,7 @@ A spreadsheet is the way to translate and to review a language, for people who a
 
 * **The address of a content type.** A content type's displayed name is translated, but its address is built from the English name: `/content/photo/`, the `idno-photo` class on its entries, the WebSub topic addresses and the values of the home page settings are the same in every language. Matching an address accepts the English name first, then the name in the reader's language, then the name in any shipped language, so a link shared from a page in another language still works. Do not build an address from a translated name (`getCategoryTitle()` is for display; `getCategoryTitleSlug()` is for addresses).
 * **StandardSiteSync.** This bundled plugin has no catalogue and is left out of `build-lang`'s merging and of the checks (`ShippedCatalogues::NOT_TRANSLATED`): its menu item and pages stay English, and a string it shares with core, such as `Save`, takes core's translation.
-* **Console plugins and themes.** Idno writes no catalogues for them; `build-lang theme:Name` makes a template for a theme's own strings.
+* **Console plugins and themes.** Idno writes no catalogues for them; `build-lang theme:Name` makes a `.pot` template for a theme's own strings.
 * **Numbers.** They are written as PHP writes them. The nine languages all use the digits 0 to 9.
 
 ## Starting a new language
@@ -166,9 +166,9 @@ Then change the code in `SiteLanguages::LOCALES` and the glossary's column headi
 
 Everything in this part is for a plugin you distribute yourself, or for a language Idno does not ship. A plugin that comes with Idno needs none of it.
 
-### Creating the template
+### Creating the `.pot` template
 
-The first step, after you've used ```\Idno\Core\Idno::site()->language()->_()``` to write your strings, is to generate a POT template
+The first step, after you've used ```\Idno\Core\Idno::site()->language()->_()``` to write your strings, is to generate a `.pot` template
 translation file.
 
 From the Idno project root, run (`php idno.php` works as an alias for `php bin/console`):
@@ -195,7 +195,7 @@ The ```build-lang``` command uses PHP's built-in tokenizer to reliably find all 
     You can also run ```npm run grunt -- build-lang``` from the project root, which runs ```php idno.php build-lang all```. A plugin can include its own Gruntfile with a `build-lang` task, as `IdnoPlugins/Status/Gruntfile.js` does.
 
 !!! note "Note"
-    If you have added a new translation string to Idno's core code or templates, run ```php bin/console build-lang core``` to update the ```idno.pot``` file.
+    If you have added a new translation string to Idno's core code or Twig templates, run ```php bin/console build-lang core``` to update the ```idno.pot``` file.
 
 ### Creating your translation
 
@@ -252,7 +252,7 @@ function registerTranslations()
 }
 ```
 
-An administrator enables the plugin and sets `language = 'it_IT'` in `configuration/config.ini` (the site settings offer only the languages Idno ships, and show a language that is already set as an extra choice); every visitor then gets it. Without that setting, a browser's list decides: the first entry that is English or a language Idno ships wins, so `it-IT, fr;q=0.8` gets French and `it-IT, en;q=0.5` gets English; a list that holds neither (`it-IT` alone, or `it-IT, ar`) gets Italian. A page in it carries `lang="it-IT"`, and its dates are in Italian when the server has `intl`. Counted strings use the rule Idno has for the language (see "Starting a new language"): Italian's is the English one.
+An administrator enables the plugin and sets `language = 'it_IT'` in `configuration/config.ini` (the site settings offer only the languages Idno ships, and show a language that is already set as an extra choice); every visitor then gets it. Without that setting, a browser's list decides: the first entry that is English or a language Idno ships wins, so `it-IT, fr;q=0.8` gets French and `it-IT, en;q=0.5` gets English; a list that holds neither gets its first language, so `it-IT` alone or `it-IT, ar` gets Italian, and `ar, it-IT` gets Arabic, which nothing translates, so English. A page in it carries `lang="it-IT"`, and its dates are in Italian when the server has `intl`. Counted strings use the rule Idno has for the language (see "Starting a new language"): Italian's is the English one.
 
 ## Using a translation
 
