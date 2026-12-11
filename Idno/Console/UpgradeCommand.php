@@ -80,7 +80,7 @@ final class UpgradeCommand extends Command
     {
         $this->addOption('status', null, InputOption::VALUE_NONE, 'Only print the schema\'s status, the pending migrations and the copy\'s progress; change nothing');
         $this->addOption('drop-legacy', null, InputOption::VALUE_NONE, 'Delete the legacy_ tables a completed upgrade from Idno 1.x left (only with --yes; without it, list them); nothing else is done');
-        $this->addOption('without-files', null, InputOption::VALUE_NONE, 'Upgrade a 1.x site that has no uploaded files in its upload directory (lost, or kept elsewhere): the files the posts attach are not converted, and how many that is is recorded; idno:upgrade --convert-files converts them once they are there');
+        $this->addOption('without-files', null, InputOption::VALUE_NONE, 'Upgrade a 1.x site whose upload directory does not hold all its files (lost, or kept elsewhere): do not stop on it; the files that are there are marked, how many are not is recorded, and idno:upgrade --convert-files marks the rest once they are there');
         $this->addOption('convert-files', null, InputOption::VALUE_NONE, 'After the upgrade: mark each file the posts attach with its post (run it again once files that were missing are in the upload folder); nothing else is done');
         $this->addOption('yes', null, InputOption::VALUE_NONE, 'With --drop-legacy: really delete them (this cannot be undone)');
     }
@@ -198,7 +198,7 @@ final class UpgradeCommand extends Command
         if ($count === 0) {
             return;
         }
-        $output->writeln($count . ($count === 1 ? ' file' : ' files') . ' that posts attach ' . ($count === 1 ? 'was' : 'were') . ' not converted. The attachments of posts that are not public are not served until the files are in the upload folder and idno:upgrade --convert-files has run.', OutputInterface::OUTPUT_PLAIN);
+        $output->writeln($count . ($count === 1 ? ' file' : ' files') . ' that posts attach ' . ($count === 1 ? 'was' : 'were') . ' not in the upload folder and ' . ($count === 1 ? 'was' : 'were') . ' not converted. A file put in the folder later is served to anyone who has its address, as on 1.x, including the attachments of posts that are not public, until idno:upgrade --convert-files has run.', OutputInterface::OUTPUT_PLAIN);
     }
 
     private function convertFiles(OutputInterface $output, OutputInterface $errors): int

@@ -55,7 +55,7 @@ final class PublicMessage
      */
     public static function uploadsNotFound(): self
     {
-        return new self('The upgrade could not find the site\'s uploaded files: none of the files the posts attach is in the upload folder it looked in. Nothing in the files was changed. Set file_path_host in configuration/config.ini (or IDNO_FILE_PATH_HOST) to the name of the folder inside the upload directory that holds your files, check that uploadpath is the upload directory, and run the upgrade again. If this site has no files in its upload directory (they were lost, or are kept somewhere else), run idno:upgrade --without-files to go on without them: the attachments of posts that are not public are not served until the files are in the folder and idno:upgrade --convert-files has run.');
+        return new self('The upgrade could not find the site\'s uploaded files: none of the files the posts attach is in the upload folder it looked in. Nothing in the files was changed. Set file_path_host in configuration/config.ini (or IDNO_FILE_PATH_HOST) to the name of the folder inside the upload directory that holds your files, check that uploadpath is the upload directory, and run the upgrade again. If this site has no files in its upload directory (they were lost, or are kept somewhere else), run idno:upgrade --without-files: it goes on, marks every file that is in the folder and counts the ones that are not. A file that is not marked is served to anyone who has its address, as on 1.x, so a file put in the folder later is public until idno:upgrade --convert-files has run.');
     }
 
     public static function tooOld(): self

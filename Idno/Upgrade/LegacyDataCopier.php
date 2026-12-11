@@ -180,8 +180,9 @@ final class LegacyDataCopier
     }
 
     /**
-     * Goes on without the files the posts attach, on purpose (the administrator chose it: the site has no local files, or they are kept elsewhere):
-     * their metadata is not converted, and how many files that is is recorded (ReferenceConverter::UNCONVERTED). convertFiles() converts them later.
+     * Goes on whatever is found of the files the posts attach, on purpose (the administrator chose it: the site has no local files, or they are kept
+     * elsewhere): the upload folder is not required to hold them (no stop for a folder that holds none), the ones that ARE in the folder are marked as ever, and
+     * how many are not is recorded (ReferenceConverter::UNCONVERTED). convertFiles() marks the others once they are there.
      */
     public function withoutFiles(bool $without = true): void
     {
@@ -212,6 +213,7 @@ final class LegacyDataCopier
             return null;
         }
         try {
+            $this->converter->writeRecords(false);
             $tally = $this->converter->tally;
             $before = [$tally->filesMarked, $tally->filesMissing, $tally->filesClaimed];
             $state = ReferenceConverter::NONE_SEEN;
@@ -249,6 +251,7 @@ final class LegacyDataCopier
 
             throw $e;
         } finally {
+            $this->converter->writeRecords(true);
             if (!$heldBefore) {
                 try {
                     $this->lock->release();
@@ -1004,10 +1007,13 @@ final class LegacyDataCopier
             return null;
         }
         $ids = [];
-        foreach ($this->connection->fetchFirstColumn('select ' . $this->q('data') . ' from ' . $this->q('idno_entities') . ' where ' . $this->q('data') . ' like ? limit ' . self::SAMPLE, ['%"attachments"%']) as $json) {
-            $document = json_decode((string) $json, true);
-            foreach (is_array($document) ? AttachedFiles::idsOf($document) : [] as $id) {
-                $ids[$id] = $id;
+        // From both ends of the keyset (the records have no order that means anything, but a site's oldest files may be the ones that were pruned)
+        foreach (['asc', 'desc'] as $order) {
+            foreach ($this->connection->fetchFirstColumn('select ' . $this->q('data') . ' from ' . $this->q('idno_entities') . ' where ' . $this->q('data') . ' like ? order by ' . $this->q('uuid') . ' ' . $order . ' limit ' . intdiv(self::SAMPLE, 2), ['%"attachments"%']) as $json) {
+                $document = json_decode((string) $json, true);
+                foreach (is_array($document) ? AttachedFiles::idsOf($document) : [] as $id) {
+                    $ids[$id] = $id;
+                }
             }
         }
         if ($ids === [] || $this->converter->filesPresent(array_values($ids))) {
@@ -1072,7 +1078,7 @@ final class LegacyDataCopier
                 $after === null ? [] : [$after],
             );
             if ($candidates === []) {
-                if ($collection === 'entities' && $state === ReferenceConverter::NONE_FOUND) {
+                if ($collection === 'entities' && $state === ReferenceConverter::NONE_FOUND && !$this->withoutFiles) {
                     $this->update($collection, ['convert_cursor = ?' => self::CONVERT_FROM_START]);
                     $this->folderRefused = true;
                 } else {

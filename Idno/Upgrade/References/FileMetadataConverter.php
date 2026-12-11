@@ -25,6 +25,9 @@ final class FileMetadataConverter
     /** There is no such file in the folder. */
     public const MISSING = 'missing';
 
+    /** The file's own `attached_entity` names another post that exists: that post marks it when it is reached, and nothing is written now. */
+    public const ELSEWHERE = 'elsewhere';
+
     /** The file names another record already: nothing was written. */
     public const CLAIMED = 'claimed';
 
@@ -34,8 +37,11 @@ final class FileMetadataConverter
 
     /**
      * What happened to the file: one of the constants.
+     *
+     * @param string|null    $entityUuid the public id of the record that attaches it, and $exists whether a record has a public id: to leave a file to the post its own
+     *                                    `attached_entity` names
      */
-    public function outcome(string $fileId, string $entityId): string
+    public function outcome(string $fileId, string $entityId, ?string $entityUuid = null, ?\Closure $exists = null): string
     {
         $file = $this->files->find($fileId);
         if ($file === null) {
@@ -44,6 +50,12 @@ final class FileMetadataConverter
         $named = $file->metadata['attached_entity_id'] ?? null;
         if (is_string($named) && $named !== '') {
             return $named === $entityId ? self::UNCHANGED : self::CLAIMED;
+        }
+
+        // A file a development build marked names its post by public id: that post is the one it belongs to, when it exists
+        $own = $file->metadata['attached_entity'] ?? null;
+        if ($entityUuid !== null && $exists !== null && is_string($own) && $own !== '' && $own !== $entityUuid && $exists($own)) {
+            return self::ELSEWHERE;
         }
 
         return $this->files->updateMetadata($fileId, ['attached_entity_id' => $entityId]) ? self::WRITTEN : self::MISSING;

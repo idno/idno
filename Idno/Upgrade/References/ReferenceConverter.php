@@ -49,6 +49,8 @@ final class ReferenceConverter
 
     private bool $withoutFiles = false;
 
+    private bool $recordsWritten = true;
+
     public function __construct(
         private readonly Connection $db,
         private readonly UnresolvedReferences $unresolved,
@@ -59,12 +61,22 @@ final class ReferenceConverter
     }
 
     /**
-     * Whether the files the posts attach are left alone: the administrator chose to go on without them. Their number is added to the setting
-     * UNCONVERTED, in the same transaction as the records that attach them.
+     * Whether the conversion goes on whatever it finds of the files: the administrator chose to go on without the files that are not in the folder. Every file
+     * that IS there is marked as ever; the number of the ones that are not is added to the setting UNCONVERTED, in the same transaction as the records that
+     * attach them.
      */
     public function withoutFiles(bool $without): void
     {
         $this->withoutFiles = $without;
+    }
+
+    /**
+     * Whether the documents are written when a reference in them changed: false to convert the files alone (a record a member may be saving meanwhile is
+     * then not written).
+     */
+    public function writeRecords(bool $write): void
+    {
+        $this->recordsWritten = $write;
     }
 
     /**
@@ -154,6 +166,7 @@ final class ReferenceConverter
         foreach ($rows as $index => $row) {
             $document = json_decode((string) $row['data'], true);
             if (!is_array($document)) {
+                $this->list($collection, (string) $row['id'], '(document)', 'the stored document is not JSON');
                 continue;
             }
             $documents[$index] = $document;
@@ -164,7 +177,7 @@ final class ReferenceConverter
         $last = '';
         $examined = 0;
         $operations = 0;
-        $skipped = 0;
+        $missingBefore = $this->tally->filesMissing;
         $expected = [];
         foreach ($rows as $index => $row) {
             $last = (string) $row['uuid'];
@@ -177,7 +190,7 @@ final class ReferenceConverter
             foreach ($converted->unresolved as $reference) {
                 $this->list($collection, $id, $reference['field'], $reference['value']);
             }
-            if ($converted->changed) {
+            if ($converted->changed && $this->recordsWritten) {
                 $json = json_encode($converted->document);
                 if ($json === false) {
                     throw new \RuntimeException('The ' . $collection . ' record ' . $id . ' could not be written again as JSON: ' . json_last_error_msg() . '.');
@@ -191,21 +204,20 @@ final class ReferenceConverter
                 $expected[$id] = hash('sha256', $json);
                 ++$this->tally->rows;
             }
-            if ($collection === 'entities' && $this->withoutFiles) {
-                $skipped += count(AttachedFiles::idsOf($converted->document));
-            } elseif ($collection === 'entities' && $this->uploaded !== null) {
+            if ($collection === 'entities' && $this->uploaded !== null) {
                 $files = AttachedFiles::idsOf($converted->document);
                 if ($files !== []) {
-                    $state = $this->markFiles($id, $files, $state, $operations);
+                    $state = $this->markFiles($id, $files, (string) $row['uuid'], $state, $operations);
                 }
             }
             if ($operations >= self::FILE_OPERATIONS) {
                 break;
             }
         }
-        if ($skipped > 0) {
-            $this->tally->filesSkipped += $skipped;
-            $this->writeSetting(self::UNCONVERTED, $this->unconvertedFiles() + $skipped);
+        $missed = $this->tally->filesMissing - $missingBefore;
+        if ($this->withoutFiles && $missed > 0) {
+            $this->tally->filesSkipped += $missed;
+            $this->writeSetting(self::UNCONVERTED, $this->unconvertedFiles() + $missed);
         }
         $this->verify($table, $expected);
 
@@ -217,7 +229,7 @@ final class ReferenceConverter
      *
      * @param list<string> $fileIds
      */
-    private function markFiles(string $entityId, array $fileIds, string $state, int &$operations): string
+    private function markFiles(string $entityId, array $fileIds, string $entityUuid, string $state, int &$operations): string
     {
         if ($state === self::NONE_SEEN) {
             $state = self::NONE_FOUND;
@@ -225,13 +237,14 @@ final class ReferenceConverter
         $converter = $this->converter();
         foreach ($fileIds as $fileId) {
             ++$operations;
-            $outcome = $converter?->outcome($fileId, $entityId) ?? FileMetadataConverter::MISSING;
+            $outcome = $converter?->outcome($fileId, $entityId, $entityUuid, fn (string $uuid): bool => $this->db->fetchOne('select 1 from `idno_entities` where `uuid` = ?', [$uuid]) !== false) ?? FileMetadataConverter::MISSING;
             switch ($outcome) {
                 case FileMetadataConverter::WRITTEN:
                     ++$this->tally->filesMarked;
                     $state = $this->found($state);
                     break;
                 case FileMetadataConverter::UNCHANGED:
+                case FileMetadataConverter::ELSEWHERE:
                     $state = $this->found($state);
                     break;
                 case FileMetadataConverter::CLAIMED:

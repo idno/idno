@@ -336,7 +336,7 @@ failure: an exception's class and message; null for an impossible state), `compl
    values a statement, and PHP then accepts the row only when the bytes are equal: a value that differs
    in case, in scheme or in a trailing slash is not a match, and neither is one that names two records).
    The record must also be of the kind the field names (an owner is a member, an access is a member or a
-   group, a follower's member is a member, an attachment is a post). A value that matches no record, or one
+   group, a follower's member is a member; a like's target may be any record, and the post that attaches a file is not checked). A value that matches no record, or one
    of the wrong kind, is left exactly as it was and written to `idno_upgrade_unresolved` (`collection`,
    `record_id`, `field`, `value`: a row for each field and value of a record, once); nothing is deleted or
    guessed. `LegacyTables::unresolvedCount()` and `unresolved($limit)` give the count and the first rows,
@@ -352,17 +352,22 @@ failure: an exception's class and message; null for an impossible state), `compl
    `PublicMessage::uploadsNotFound()` (set `file_path_host` or `IDNO_FILE_PATH_HOST`, check `uploadpath`)
    and writes nothing to the files; the next step reads the pass again, which writes nothing more to the
    records it already converted. The same stop is made BEFORE the phase starts (`LegacyDataCopier::filesRefused()`):
-   a sample of `SAMPLE` (50) posts that attach files is read with one `like` over `idno_entities.data`, and when
-   none of their files is in the folder nothing is converted at all (the convert cursors stay unset). The way
-   through is deliberate: `idno:upgrade --without-files` (`LegacyDataCopier::withoutFiles()`) skips the file
-   work, converts every record, and adds the number of attached files it left to the setting
+   a sample of `SAMPLE` (50) posts that attach files (25 from each end of the `uuid` keyset, one `like` over
+   `idno_entities.data` each) is read, and when none of their files is in the folder nothing is converted at all
+   (the convert cursors stay unset). The way through is deliberate and means "do not refuse", not "do not
+   convert": `idno:upgrade --without-files` (`LegacyDataCopier::withoutFiles()`) skips both stops, marks every
+   file that IS in the folder as usual, and adds the number of files that are not to the setting
    `files_not_converted` (`ReferenceConverter::UNCONVERTED`) in the same transaction as the records, so the
-   count is exact however often the phase is interrupted. `idno:upgrade --convert-files`
-   (`LegacyDataCopier::convertFiles()`, only on a completed upgrade, under the upgrade lock) runs the
-   `entities` pass again for the files alone (records already converted are not written), marks the files now
-   found, and sets `files_not_converted` to the files still missing; it can be repeated, and answers with the
-   upload-folder stop when posts attach files and none is found. `idno:upgrade` and `--status` print the count
-   while it is not zero. The web upgrade page has no such choice: the folder is chosen by configuration. The first time a file is found in a folder the configuration did not
+   count is exact however often the phase is interrupted. A file that carries no mark (a released 1.x file has
+   none until it is converted) is served to anyone who has its address, so the texts say so: a file put in the
+   folder later is public until `idno:upgrade --convert-files` has run. That command
+   (`LegacyDataCopier::convertFiles()`, only on a completed upgrade, under the upgrade lock) runs the `entities`
+   pass again for the files alone (no record is written: `ReferenceConverter::writeRecords(false)`, so a save
+   made meanwhile is never overwritten), marks the files now found, and sets `files_not_converted` to the files
+   still missing; it can be repeated, and answers with the upload-folder stop when posts attach files and none
+   is found. A file whose own `attached_entity` names another post that exists is left to that post
+   (`FileMetadataConverter::ELSEWHERE`). `idno:upgrade` and `--status` print the count while it is not zero. The
+   web upgrade page has no such choice: the folder is chosen by configuration. The first time a file is found in a folder the configuration did not
    name, the folder is stored as the `file_path_host` setting. At most `FILE_OPERATIONS` (100) files are
    read or written in a batch, so a step stays inside the web request's time.
 
