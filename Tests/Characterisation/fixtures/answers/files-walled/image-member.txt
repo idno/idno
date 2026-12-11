@@ -1,9 +1,9 @@
 status 200
 accept-ranges: bytes
-cache-control: public
+cache-control: private, no-cache
 content-length: <the length of the body>
 content-type: image/png
-expires: <future: 30 days from the request>
+expires: <past>
 last-modified: <the time of the request>
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"
 link: <{site}/indieauth/token>; rel="token_endpoint"
@@ -12,7 +12,7 @@ link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
 link: <https://hub.example/>; rel="hub"
 link: <{site}/file/00000000000040008000000000000f01/x.bin>; rel="self"
-pragma: public
+pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
 x-content-type-options: nosniff
