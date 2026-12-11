@@ -108,7 +108,7 @@ final class TestEventHooks
         if (is_string($claim) && $claim !== '') {
             $dispatcher->addListener('plugins/loaded', static function () use ($claim): void {
                 $routes = Idno::site()->routes();
-                $coreHome = ['/?', '/content/([A-Za-z\-\/]+)+', '/feed\.xml', '/feed/?', '/rss\.xml', '/search/?', '/tag/([^\s]+)\/?'];
+                $coreHome = ['/?', '/content/([A-Za-z\x80-\xFF\-\/]+)+', '/feed\.xml', '/feed/?', '/rss\.xml', '/search/?', '/tag/([^\s]+)\/?'];
                 if (in_array($claim, ['1', 'identical', 'subclass'], true)) {
                     // a plugin's page for a path no controller serves: what a claimed path answers, in each spelling, is what this answers
                     $routes->addRoute('/_test/legacyonly/?', ClaimingPage::class);
