@@ -248,4 +248,15 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         $this->assertStringContainsString(self::EVENT, $events);
         $this->assertStringNotContainsString(self::NOTE, $events);
     }
+
+    /**
+     * Catches: an address that is not text at all (`/content/%FF%FE/`) being answered as a page of every type, and, for a JSON request, as an empty body.
+     */
+    public function testAnAddressOfBytesThatAreNotTextIsNoPage(): void
+    {
+        foreach (['/content/%FF%FE/', '/content/%FF%FE/?_t=json'] as $path) {
+            $answer = $this->site()->request('GET', $path);
+            $this->assertSame(404, $answer->status, $path);
+        }
+    }
 }

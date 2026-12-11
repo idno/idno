@@ -107,7 +107,7 @@ namespace Idno\Common {
          */
         private static function findByName($name)
         {
-            if (!is_string($name)) {
+            if (!is_string($name) || !mb_check_encoding($name, 'UTF-8')) {
                 return null;
             }
             $normalise = static fn ($value) => str_replace(' ', '', trim(mb_strtolower((string) $value, 'UTF-8')));

@@ -29,7 +29,7 @@ return [
         '/feed\\.xml',
         '/feed/?',
         '/rss\\.xml',
-        '/content/([A-Za-z\\x80-\\xFF\\-\\/]+)+',
+        '/content/([A-Za-z\\x80-\\xFF\\-\\/]+)',
         '/view/([A-Za-z0-9\\-]+)/?',
         '/s/([A-Za-z0-9\\-]+)/?',
         '{permalink}/?',

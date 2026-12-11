@@ -82,6 +82,11 @@ final class HomePages implements ReceivesWebmentions
      */
     public function content(PageContext $page, string $types): Response
     {
+        // An address of bytes that are not text (the route lets the bytes of UTF-8 through) names no type, and is no page
+        if (!mb_check_encoding($types, 'UTF-8')) {
+            return $this->renderer->notFound($page);
+        }
+
         return $this->serve($page, $types);
     }
 
