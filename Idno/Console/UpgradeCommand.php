@@ -80,6 +80,8 @@ final class UpgradeCommand extends Command
     {
         $this->addOption('status', null, InputOption::VALUE_NONE, 'Only print the schema\'s status, the pending migrations and the copy\'s progress; change nothing');
         $this->addOption('drop-legacy', null, InputOption::VALUE_NONE, 'Delete the legacy_ tables a completed upgrade from Idno 1.x left (only with --yes; without it, list them); nothing else is done');
+        $this->addOption('without-files', null, InputOption::VALUE_NONE, 'Upgrade a 1.x site that has no uploaded files in its upload directory (lost, or kept elsewhere): the files the posts attach are not converted, and how many that is is recorded; idno:upgrade --convert-files converts them once they are there');
+        $this->addOption('convert-files', null, InputOption::VALUE_NONE, 'After the upgrade: mark each file the posts attach with its post (run it again once files that were missing are in the upload folder); nothing else is done');
         $this->addOption('yes', null, InputOption::VALUE_NONE, 'With --drop-legacy: really delete them (this cannot be undone)');
     }
 
@@ -97,6 +99,21 @@ final class UpgradeCommand extends Command
 
             return Command::FAILURE;
         }
+        $alone = array_filter(['--status' => $input->getOption('status'), '--drop-legacy' => $input->getOption('drop-legacy'), '--convert-files' => $input->getOption('convert-files')]);
+        if ($input->getOption('without-files') && $alone !== []) {
+            $errors->writeln('--without-files is for the upgrade itself, not with ' . array_key_first($alone) . ': nothing was done.');
+
+            return Command::FAILURE;
+        }
+        if ($input->getOption('convert-files')) {
+            if (count($alone) > 1) {
+                $errors->writeln('Use --convert-files alone: nothing was done.');
+
+                return Command::FAILURE;
+            }
+
+            return $this->convertFiles($output, $errors);
+        }
         if ($input->getOption('drop-legacy')) {
             if ($input->getOption('status')) {
                 $errors->writeln('Use --status or --drop-legacy, not both: nothing was done.');
@@ -110,6 +127,9 @@ final class UpgradeCommand extends Command
             return $this->status($output, $errors);
         }
 
+        if ($input->getOption('without-files')) {
+            ($this->copier)()->withoutFiles();
+        }
         $printed = 0;
         $result = ($this->runner)()->run(static function (string $line) use ($output, &$printed): void {
             $output->writeln($line, OutputInterface::OUTPUT_PLAIN);
@@ -120,6 +140,7 @@ final class UpgradeCommand extends Command
                 $output->writeln('Nothing to do: the schema is up to date.');
             }
             $this->printUnresolved($output);
+            $this->printUnconverted($output);
 
             return Command::SUCCESS;
         }
@@ -163,6 +184,47 @@ final class UpgradeCommand extends Command
             $this->printProgress(($this->copier)()->progress(), $output);
         }
         $this->printUnresolved($output);
+        $this->printUnconverted($output);
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * The files the posts attach that the upgrade did not convert: how many, what that means and how they are converted later.
+     */
+    private function printUnconverted(OutputInterface $output): void
+    {
+        $count = $this->legacyTables->unconvertedFiles();
+        if ($count === 0) {
+            return;
+        }
+        $output->writeln($count . ($count === 1 ? ' file' : ' files') . ' that posts attach ' . ($count === 1 ? 'was' : 'were') . ' not converted. The attachments of posts that are not public are not served until the files are in the upload folder and idno:upgrade --convert-files has run.', OutputInterface::OUTPUT_PLAIN);
+    }
+
+    private function convertFiles(OutputInterface $output, OutputInterface $errors): int
+    {
+        $copier = ($this->copier)();
+        if ($this->state->status() !== SchemaStatus::Current || $copier->progress()->noLegacyDatabase || !$copier->progress()->complete) {
+            $errors->writeln('There is no completed upgrade from Idno 1.x: there are no files to convert. Nothing was done.');
+
+            return Command::FAILURE;
+        }
+        $result = $copier->convertFiles();
+        if ($result === null) {
+            $errors->writeln('The upgrade is running in another process: try again when it has finished. Nothing was done.');
+
+            return Command::FAILURE;
+        }
+        if (!$result['found']) {
+            $errors->writeln(PublicMessage::uploadsNotFound()->text . ' The upload folder read was ' . ($result['folder'] ?? 'none (no folder could be named)') . '.', OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
+        $output->writeln($result['marked'] . ' files were marked with their posts; ' . $result['missing'] . ' were not in the upload folder.', OutputInterface::OUTPUT_PLAIN);
+        if ($result['claimed'] > 0) {
+            $output->writeln($result['claimed'] . ' files already belonged to another post and were left as they were (the table idno_upgrade_unresolved lists them).', OutputInterface::OUTPUT_PLAIN);
+        }
+        $this->printUnconverted($output);
 
         return Command::SUCCESS;
     }

@@ -351,7 +351,18 @@ failure: an exception's class and message; null for an impossible state), `compl
    the pass ends and the folder held NONE of the files the posts name, the conversion stops with
    `PublicMessage::uploadsNotFound()` (set `file_path_host` or `IDNO_FILE_PATH_HOST`, check `uploadpath`)
    and writes nothing to the files; the next step reads the pass again, which writes nothing more to the
-   records it already converted. The first time a file is found in a folder the configuration did not
+   records it already converted. The same stop is made BEFORE the phase starts (`LegacyDataCopier::filesRefused()`):
+   a sample of `SAMPLE` (50) posts that attach files is read with one `like` over `idno_entities.data`, and when
+   none of their files is in the folder nothing is converted at all (the convert cursors stay unset). The way
+   through is deliberate: `idno:upgrade --without-files` (`LegacyDataCopier::withoutFiles()`) skips the file
+   work, converts every record, and adds the number of attached files it left to the setting
+   `files_not_converted` (`ReferenceConverter::UNCONVERTED`) in the same transaction as the records, so the
+   count is exact however often the phase is interrupted. `idno:upgrade --convert-files`
+   (`LegacyDataCopier::convertFiles()`, only on a completed upgrade, under the upgrade lock) runs the
+   `entities` pass again for the files alone (records already converted are not written), marks the files now
+   found, and sets `files_not_converted` to the files still missing; it can be repeated, and answers with the
+   upload-folder stop when posts attach files and none is found. `idno:upgrade` and `--status` print the count
+   while it is not zero. The web upgrade page has no such choice: the folder is chosen by configuration. The first time a file is found in a folder the configuration did not
    name, the folder is stored as the `file_path_host` setting. At most `FILE_OPERATIONS` (100) files are
    read or written in a batch, so a step stays inside the web request's time.
 

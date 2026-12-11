@@ -20,6 +20,9 @@ final class ConversionTally
 
     public int $filesClaimed = 0;
 
+    /** Files the posts attach that were left unconverted on purpose (the administrator chose to go on without them). */
+    public int $filesSkipped = 0;
+
     public int $listed = 0;
 
     /**

@@ -33,6 +33,9 @@ final class ReferenceConverter
     /** At least one attached file is in the folder. */
     public const FOUND = 'f';
 
+    /** The setting that counts the files the posts attach whose metadata was not converted (the administrator went on without them, or they were not in the folder). */
+    public const UNCONVERTED = 'files_not_converted';
+
     public readonly ConversionTally $tally;
 
     /** @var list<string> the lines the runner reports: the folder the files are read from */
@@ -44,6 +47,8 @@ final class ReferenceConverter
 
     private ?string $directory = null;
 
+    private bool $withoutFiles = false;
+
     public function __construct(
         private readonly Connection $db,
         private readonly UnresolvedReferences $unresolved,
@@ -51,6 +56,52 @@ final class ReferenceConverter
     )
     {
         $this->tally = new ConversionTally();
+    }
+
+    /**
+     * Whether the files the posts attach are left alone: the administrator chose to go on without them. Their number is added to the setting
+     * UNCONVERTED, in the same transaction as the records that attach them.
+     */
+    public function withoutFiles(bool $without): void
+    {
+        $this->withoutFiles = $without;
+    }
+
+    /**
+     * Whether any of these files is in the folder the site's files are read from (false too when no folder can be named). Reads only.
+     *
+     * @param list<string> $fileIds
+     */
+    public function filesPresent(array $fileIds): bool
+    {
+        $converter = $this->converter();
+        foreach ($fileIds as $fileId) {
+            if ($converter !== null && $converter->has($fileId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The number of files the posts attach that are not converted, as the site records it (0 when nothing is recorded).
+     */
+    public function unconvertedFiles(): int
+    {
+        $count = $this->setting(self::UNCONVERTED);
+
+        return is_int($count) && $count > 0 ? $count : 0;
+    }
+
+    /**
+     * Records how many files are still not converted: written only when something is recorded already or there is something to record.
+     */
+    public function recordUnconvertedFiles(int $count): void
+    {
+        if ($count !== $this->unconvertedFiles() && ($count > 0 || $this->setting(self::UNCONVERTED) !== null)) {
+            $this->writeSetting(self::UNCONVERTED, $count);
+        }
     }
 
     /**
@@ -113,6 +164,7 @@ final class ReferenceConverter
         $last = '';
         $examined = 0;
         $operations = 0;
+        $skipped = 0;
         $expected = [];
         foreach ($rows as $index => $row) {
             $last = (string) $row['uuid'];
@@ -139,7 +191,9 @@ final class ReferenceConverter
                 $expected[$id] = hash('sha256', $json);
                 ++$this->tally->rows;
             }
-            if ($collection === 'entities' && $this->uploaded !== null) {
+            if ($collection === 'entities' && $this->withoutFiles) {
+                $skipped += count(AttachedFiles::idsOf($converted->document));
+            } elseif ($collection === 'entities' && $this->uploaded !== null) {
                 $files = AttachedFiles::idsOf($converted->document);
                 if ($files !== []) {
                     $state = $this->markFiles($id, $files, $state, $operations);
@@ -148,6 +202,10 @@ final class ReferenceConverter
             if ($operations >= self::FILE_OPERATIONS) {
                 break;
             }
+        }
+        if ($skipped > 0) {
+            $this->tally->filesSkipped += $skipped;
+            $this->writeSetting(self::UNCONVERTED, $this->unconvertedFiles() + $skipped);
         }
         $this->verify($table, $expected);
 

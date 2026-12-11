@@ -300,6 +300,61 @@ final class ReferenceConversionTest extends TestCase
         $this->assertNotNull($moved->find($world->ids['file-public']));
         $this->assertArrayNotHasKey('attached_entity_id', $moved->find($world->ids['file-public'])->metadata, 'no file was marked');
         $this->assertFalse($this->db()->fetchOne("select 1 from idno_settings where name = 'file_path_host'"), 'no folder is guessed');
+        $this->assertSame([], $this->db()->fetchFirstColumn('select collection from idno_upgrade_progress where convert_cursor is not null'), 'the wrong folder is found before the first record is converted');
+    }
+
+    // Catches: a site that truly has no local files being unable to upgrade at all, one that goes on without saying how many files it left, or one whose files can never be converted once they are back.
+    public function testASiteWithoutItsFilesGoesOnAndConvertsThemWhenTheyAreThere(): void
+    {
+        $world = $this->world();
+        $this->fixture?->prepareNewSchema();
+        rename($this->uploads . $world->folder(), $this->uploads . 'elsewhere');
+        $copier = $this->copier($this->db());
+        $copier->withoutFiles();
+        for ($i = 0; $i < 400; ++$i) {
+            $progress = $copier->step(60.0);
+            if ($progress->complete || $progress->error !== null) {
+                break;
+            }
+        }
+        $this->assertNull($progress->error);
+        $this->assertTrue($progress->complete);
+        $this->assertSame($world->ids['dana'], $this->document('group-post')['owner'], 'the records were converted');
+        $left = $copier->unconvertedFiles();
+        $this->assertGreaterThan(0, $left, 'the files that were not converted are counted');
+        $this->assertSame($left, (int) json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'files_not_converted'")), 'and the count is stored');
+
+        // The files come back: converting them again marks them, and what is left is none
+        rename($this->uploads . 'elsewhere', $this->uploads . $world->folder());
+        $later = $this->copier($this->db());
+        $result = $later->convertFiles();
+        $this->assertNotNull($result);
+        $this->assertTrue($result['found']);
+        $this->assertSame(0, $result['missing']);
+        $this->assertGreaterThan(0, $result['marked']);
+        $store = new \Idno\Storage\Files\FileStore(\Idno\Storage\Files\FilesystemFactory::fromConfig(['uploadpath' => $this->uploads]), $world->folder());
+        $this->assertSame($world->ids['public-file-post'], $store->find($world->ids['file-public'])->metadata['attached_entity_id']);
+        $this->assertSame(0, $later->unconvertedFiles());
+        $again = $this->copier($this->db())->convertFiles();
+        $this->assertSame(0, $again['marked'], 'a repeated run marks nothing');
+    }
+
+    // Catches: the way through the wrong-folder stop being unreachable (or not said) at the console, and --convert-files not marking the files once they are back.
+    public function testTheConsoleStopsOnAWrongFolderGoesOnWithoutFilesAndConvertsThemLater(): void
+    {
+        $world = $this->world();
+        rename($this->uploads . $world->folder(), $this->uploads . 'elsewhere');
+        [$code, , $err] = $this->console('idno:upgrade');
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('--without-files', $err);
+        [$code, $out] = $this->console('idno:upgrade', '--without-files');
+        $this->assertSame(0, $code, $out);
+        $this->assertMatchesRegularExpression('/\d+ files? (that posts attach )?(was|were) not converted/', $out);
+        rename($this->uploads . 'elsewhere', $this->uploads . $world->folder());
+        [$code, $out] = $this->console('idno:upgrade', '--convert-files');
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('were marked with their posts; 0 were not in the upload folder', $out);
+        $this->assertStringNotContainsString('not converted', $out);
     }
 
     // Catches: a stored reference left as a public address, which the site would keep reading through the bridge for ever.

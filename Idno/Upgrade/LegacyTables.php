@@ -13,6 +13,8 @@ use Idno\Config\BootConfig;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SchemaCatalog;
+use Idno\Storage\SettingsRecordStore;
+use Idno\Upgrade\References\ReferenceConverter;
 use Idno\Upgrade\References\UnresolvedReferences;
 
 /**
@@ -200,6 +202,21 @@ final class LegacyTables
         }
 
         return (int) ($this->connection)()->fetchOne('select count(*) from ' . $this->q(self::UNRESOLVED_TABLE));
+    }
+
+    /**
+     * How many files the posts attach are recorded as not converted (the upgrade went on without them on purpose, or the conversion of files did not find
+     * them): 0 when nothing is recorded.
+     */
+    public function unconvertedFiles(): int
+    {
+        if (!$this->available() || !($this->catalog)()->hasTable(SettingsRecordStore::TABLE)) {
+            return 0;
+        }
+        $value = ($this->connection)()->fetchOne('select ' . $this->q('value') . ' from ' . $this->q(SettingsRecordStore::TABLE) . ' where ' . $this->q('name') . ' = ?', [ReferenceConverter::UNCONVERTED]);
+        $count = is_string($value) ? json_decode($value, true) : null;
+
+        return is_int($count) && $count > 0 ? $count : 0;
     }
 
     /**

@@ -9,6 +9,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SettingsRecordStore;
 use Idno\Storage\TypeMap;
+use Idno\Upgrade\References\AttachedFiles;
 use Idno\Upgrade\References\ConversionTally;
 use Idno\Upgrade\References\ReferenceConverter;
 use Idno\Upgrade\References\UnresolvedReferences;
@@ -138,6 +139,9 @@ final class LegacyDataCopier
     private const CONVERT_DONE = '=';
 
     /** The order the collections are converted in: the settings first (the closed accounts), the one with files last. */
+    /** The posts that attach files the wrong-folder check looks at before anything is converted. */
+    private const SAMPLE = 50;
+
     private const CONVERT_ORDER = ['config', 'reader', 'site', 'entities'];
 
     private readonly RowWriter $writer;
@@ -148,6 +152,9 @@ final class LegacyDataCopier
 
     /** The step found that the uploads folder holds none of the files the posts attach (see convertBatch()). */
     private bool $folderRefused = false;
+
+    /** The administrator chose to go on without the files (withoutFiles()). */
+    private bool $withoutFiles = false;
 
     public function __construct(
         private readonly Connection $connection,
@@ -170,6 +177,86 @@ final class LegacyDataCopier
     public function conversionTally(): ConversionTally
     {
         return $this->converter->tally;
+    }
+
+    /**
+     * Goes on without the files the posts attach, on purpose (the administrator chose it: the site has no local files, or they are kept elsewhere):
+     * their metadata is not converted, and how many files that is is recorded (ReferenceConverter::UNCONVERTED). convertFiles() converts them later.
+     */
+    public function withoutFiles(bool $without = true): void
+    {
+        $this->converter->withoutFiles($without);
+        $this->withoutFiles = $without;
+    }
+
+    /**
+     * How many files the posts attach are recorded as not converted.
+     */
+    public function unconvertedFiles(): int
+    {
+        return $this->converter->unconvertedFiles();
+    }
+
+    /**
+     * Converts the files again, once the upgrade is complete: every file a post attaches is marked with the id of the post, as the conversion does, and
+     * nothing else is written but what a repeated conversion would (a record already converted is left as it is). It can be repeated, and stops where it
+     * is stopped. The count of files not converted is brought up to date.
+     *
+     * @return array{marked: int, missing: int, claimed: int, folder: ?string, found: bool}|null null when the lock is held by another process
+     *                       ($found is false when posts attach files and none is in the folder: nothing was marked)
+     */
+    public function convertFiles(): ?array
+    {
+        $heldBefore = $this->lock->holds();
+        if (!$heldBefore && !$this->lock->acquire()) {
+            return null;
+        }
+        try {
+            $tally = $this->converter->tally;
+            $before = [$tally->filesMarked, $tally->filesMissing, $tally->filesClaimed];
+            $state = ReferenceConverter::NONE_SEEN;
+            $after = null;
+            while (true) {
+                $handled = $this->transaction('entities', function () use (&$state, &$after): int {
+                    $candidates = $this->connection->fetchAllNumeric(
+                        'select ' . $this->columns(['uuid']) . ', length(' . $this->q('data') . ') from ' . $this->q('idno_entities')
+                        . ($after === null ? '' : ' where ' . $this->q('uuid') . ' > convert(? using utf8mb4) collate utf8mb4_unicode_520_ci') . ' order by ' . $this->q('uuid') . ' limit ' . self::BATCH,
+                        $after === null ? [] : [$after],
+                    );
+                    if ($candidates === []) {
+                        return 0;
+                    }
+                    $result = $this->converter->documents('entities', $this->pickConvertible('entities', $candidates), $state);
+                    $state = $result['state'];
+                    $after = $result['last'];
+
+                    return max(1, $result['examined']);
+                });
+                if ($handled === null || $handled === 0) {
+                    break;
+                }
+            }
+            if ($handled === null) {
+                return null;
+            }
+            $missing = $tally->filesMissing - $before[1];
+            $found = $state !== ReferenceConverter::NONE_FOUND;
+            $this->converter->recordUnconvertedFiles($missing);
+
+            return ['marked' => $tally->filesMarked - $before[0], 'missing' => $missing, 'claimed' => $tally->filesClaimed - $before[2], 'folder' => $this->converter->directory(), 'found' => $found];
+        } catch (\Throwable $e) {
+            $this->logger->error('Converting the files failed: ' . self::clean($e::class . ': ' . $e->getMessage()));
+
+            throw $e;
+        } finally {
+            if (!$heldBefore) {
+                try {
+                    $this->lock->release();
+                } catch (\Throwable) {
+                    // The failure that ended the run is what matters (a lost connection releases the lock).
+                }
+            }
+        }
     }
 
     /**
@@ -874,6 +961,10 @@ final class LegacyDataCopier
             if (!$more()) {
                 return $this->progress();
             }
+            $refused = $this->withoutFiles ? null : $this->filesRefused();
+            if ($refused !== null) {
+                return $refused;
+            }
             if (!$this->markConvertReady()) {
                 return $this->progress();
             }
@@ -901,6 +992,29 @@ final class LegacyDataCopier
         }
 
         return null;
+    }
+
+    /**
+     * Before anything is converted: whether the folder the files are read from holds any of the files the posts attach (a sample of them). The progress to
+     * return when it holds none (the stop is the wrong folder, found before a record is written), else null. Posts that attach nothing never stop it.
+     */
+    private function filesRefused(): ?UpgradeProgress
+    {
+        if (!in_array('idno_entities', $this->tables(), true)) {
+            return null;
+        }
+        $ids = [];
+        foreach ($this->connection->fetchFirstColumn('select ' . $this->q('data') . ' from ' . $this->q('idno_entities') . ' where ' . $this->q('data') . ' like ? limit ' . self::SAMPLE, ['%"attachments"%']) as $json) {
+            $document = json_decode((string) $json, true);
+            foreach (is_array($document) ? AttachedFiles::idsOf($document) : [] as $id) {
+                $ids[$id] = $id;
+            }
+        }
+        if ($ids === [] || $this->converter->filesPresent(array_values($ids))) {
+            return null;
+        }
+
+        return $this->stoppedWithDetail(PublicMessage::uploadsNotFound(), 'The upload folder read was ' . ($this->converter->directory() ?? 'none (no folder could be named)') . '. Nothing was converted.');
     }
 
     /**
