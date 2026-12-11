@@ -1,0 +1,629 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Upgrade;
+
+use Doctrine\DBAL\Connection;
+use Idno\Config\BootConfig;
+use Idno\Core\Idno;
+use Idno\Queue\LegacyQueueDrain;
+use Idno\Queue\QueuedEvent;
+use Idno\Storage\AttributeTypeMap;
+use Idno\Storage\IndexedFields;
+use Idno\Storage\Platform\MySqlDialect;
+use Idno\Storage\SchemaCatalog;
+use Idno\Storage\SchemaMigrator;
+use Idno\Upgrade\LegacyDataCopier;
+use Idno\Upgrade\References\UnresolvedReferences;
+use Idno\Upgrade\References\UploadedFiles;
+use Idno\Upgrade\SchemaState;
+use Idno\Upgrade\UpgradeLock;
+use Idno\Upgrade\UpgradeProgress;
+use Idno\Upgrade\UpgradeRunner;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Tests\Storage\PrivateDatabase;
+use Tests\Support\WebServer;
+use Tests\Unit\Queue\CollectingLogger;
+
+/**
+ * What the upgrade from Idno 1.x does to the references between records: a record that named another by its public address now names it by its record id,
+ * proven by what is STORED (the `owner` column, the documents, the settings, the files' metadata), not by what the site does with the old or the new form. On a
+ * private database of the rig's MySQL or MariaDB server, with the site's files in a directory of the test's own (ReferenceWorld builds the 1.x site).
+ *
+ * The behaviour tests start the upgraded site on PHP's built-in web server, as UpgradeEndToEndTest does, and ask it as a member, as a visitor and as an owner.
+ */
+final class ReferenceConversionTest extends TestCase
+{
+    private ?LegacyFixture $fixture = null;
+
+    private ?ReferenceWorld $world = null;
+
+    private ?ReferenceWorld $other = null;
+
+    private ?LegacyFixture $otherFixture = null;
+
+    private string $directory = '';
+
+    private string $uploads = '';
+
+    private string $url = '';
+
+    private string $dbname = '';
+
+    private ?WebServer $server = null;
+
+    protected function setUp(): void
+    {
+        $this->directory = sys_get_temp_dir() . '/idno-references-' . bin2hex(random_bytes(6));
+        mkdir($this->directory, 0700);
+        $this->uploads = $this->directory . '/uploads/';
+        mkdir($this->uploads, 0700);
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($socket);
+        $name = (string) stream_socket_get_name($socket, false);
+        fclose($socket);
+        $port = (int) substr($name, strrpos($name, ':') + 1);
+        self::assertNotSame(8089, $port);
+        $this->url = 'http://127.0.0.1:' . $port . '/';
+    }
+
+    protected function tearDown(): void
+    {
+        $this->server?->stop();
+        $this->server = null;
+        $this->fixture?->drop();
+        $this->otherFixture?->drop();
+        $this->fixture = $this->otherFixture = null;
+        $this->world = $this->other = null;
+        if ($this->directory !== '' && is_dir($this->directory)) {
+            WebServer::removeTree($this->directory);
+        }
+    }
+
+    // ------------------------------------------------------------------ the cases
+
+    // Catches: a member of a group losing the group's posts, or the group's own member losing the right to edit them, after the upgrade rewrote the references.
+    public function testAGroupPostKeepsItsReadersAndItsOwnerAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+
+        // Stored: the post's owner and audience are ids, the group's lists hold ids
+        $post = $this->document('group-post');
+        $this->assertSame($world->ids['dana'], $post['owner']);
+        $this->assertSame($world->ids['dana'], $db->fetchOne('select owner from idno_entities where id = ?', [$world->ids['group-post']]), 'the owner column');
+        $this->assertSame($world->ids['team'], $post['access']);
+        $group = $this->document('team');
+        $this->assertSame([$world->ids['dana'], $world->ids['bob']], $group['read']);
+        $this->assertSame([$world->ids['dana']], $group['admin']);
+
+        // Behaviour: the owner edits, the member reads, a visitor does not
+        $this->startServer();
+        $dana = $this->logIn('dana');
+        $bob = $this->logIn('bob');
+        $view = '/view/' . $world->ids['group-post'];
+        $this->assertSame(200, $this->get($view, $bob)['status'], 'a member of the group reads the post');
+        $this->assertStringContainsString('A post for the team.', $this->get($view, $bob)['body']);
+        $edit = $this->get('/status/edit/' . $world->ids['group-post'], $dana);
+        $this->assertSame(200, $edit['status'], 'the owner opens the edit form: ' . substr(strip_tags($edit['body']), 0, 600) . $this->log());
+        $this->assertNotSame(200, $this->get('/status/edit/' . $world->ids['group-post'], $bob)['status'], 'a member of the group who does not own it does not');
+        $visitor = $this->get($view);
+        $this->assertNotSame(200, $visitor['status'], 'a visitor does not read it');
+        $this->assertStringNotContainsString('A post for the team.', $visitor['body']);
+    }
+
+    // Catches: the file of a members-only post served to a visitor once its post was named by id (the file named it by public id), and a file of a public post lost.
+    public function testAPhotoOfAMembersOnlyPostIsClosedToVisitorsAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        // Stored: the files name their post by id beside the old key (which is kept, for the way back to 1.x); the old file now names its photo
+        $public = $world->files()->find($world->ids['file-public']);
+        $this->assertNotNull($public);
+        $this->assertSame($world->ids['public-file-post'], $public->metadata['attached_entity_id'] ?? null);
+        $this->assertSame($world->uuid('public-file-post'), $public->metadata['attached_entity'] ?? null, 'the old key is kept');
+        $this->assertSame($world->ids['members-file-post'], $world->files()->find($world->ids['file-members'])?->metadata['attached_entity_id'] ?? null);
+        $this->assertSame($world->ids['photo'], $world->files()->find($world->ids['file-old'])?->metadata['attached_entity_id'] ?? null, 'a file that named no post is given the one that attaches it');
+        $this->assertArrayNotHasKey('attached_entity', $world->files()->find($world->ids['file-old'])?->metadata ?? [], 'and no old key is invented');
+        $this->assertSame($world->ids['photo'], $world->files()->find($world->ids['file-thumb'])?->metadata['attached_entity_id'] ?? null, 'a thumbnail too');
+        $this->assertSame($world->folder(), $this->db()->fetchOne("select json_unquote(`value`) from idno_settings where name = 'file_path_host'"), 'the folder the files were found in is kept');
+
+        // Behaviour: a visitor is given the public post's file and none of the members-only post's; a member is given both
+        $this->startServer();
+        $bob = $this->logIn('bob');
+        $file = $this->get('/file/' . $world->ids['file-public'] . '/a.png');
+        $this->assertSame(200, $file['status'], substr($file['body'], 0, 600) . $this->log());
+        $this->assertSame(404, $this->get('/file/' . $world->ids['file-members'] . '/b.png')['status'], 'a visitor is told the file is not there');
+        $this->assertSame(200, $this->get('/file/' . $world->ids['file-members'] . '/b.png', $bob)['status'], 'a member is given it');
+    }
+
+    // Catches: the follows of a member, a closed account's posts, or a pending ActivityPub delivery lost or made readable by the rewrite.
+    public function testFollowsClosedAccountsAndPendingEventsSurviveTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+
+        // The follows: re-keyed by id in the shape they had; the follow of nobody is kept under its public id
+        $alice = $this->document('alice');
+        $this->assertSame([$world->ids['bob'], $world->url . 'view/' . $this->idOf('gone')], array_keys($alice['following']));
+        $this->assertSame(['name' => 'Bob'], $alice['following'][$world->ids['bob']]);
+        $this->assertSame([$world->ids['bob'], $world->ids['carol']], $this->document('dana')['following'], 'the 2014 shape holds ids as values');
+        $this->assertArrayNotHasKey('pubsub_pending', $this->document('dana'), 'a wait for a hub that expired in a day is not carried over');
+
+        // The closed set: ids are written (the public ids stay, for what closes and opens an account)
+        $closed = json_decode((string) $db->fetchOne("select `value` from idno_settings where name = 'closed_account_ids'"), true);
+        $this->assertSame([$world->ids['carol']], $closed);
+
+        // The other kinds
+        $this->assertSame($world->ids['dana'], $this->document('follower')['user_id']);
+        $this->assertArrayNotHasKey('user_uuid', $this->document('follower'));
+        $this->assertSame($world->ids['bob'], $this->document('token')['user_id']);
+        $this->assertSame($world->ids['public-file-post'], $this->document('like')['object_context_id']);
+        $this->assertSame($world->ids['alice'], $this->document('invitation')['invited_by']);
+        $this->assertSame($world->ids['carol'], $this->document('handle')['account_id']);
+
+        // Behaviour: the closed account's post is still hidden from a visitor and from a member
+        $this->startServer();
+        $this->assertNotSame(200, $this->get('/view/' . $world->ids['closed-post'])['status']);
+        $this->assertNotSame(200, $this->get('/view/' . $world->ids['closed-post'], $this->logIn('bob'))['status']);
+        $this->assertSame(200, $this->get('/view/' . $world->ids['public-file-post'])['status'], 'and an open account\'s post is not');
+
+        // The event of the previous queue runs as the member and names them by id, and is moved once
+        $store = PrivateDatabase::recordStore($this->db(), null, new AttributeTypeMap());
+        $bus = $this->bus();
+        $logger = new CollectingLogger();
+        $drain = new LegacyQueueDrain($this->db(), $store, $bus, $logger);
+        $this->assertSame(['moved' => 1, 'left' => 0], $drain->drain());
+        $this->assertCount(1, $bus->sent);
+        $this->assertSame('activitypub/deliver', $bus->sent[0]->event);
+        $this->assertSame($world->ids['dana'], $bus->sent[0]->runAs);
+        $this->assertSame($world->ids['dana'], $bus->sent[0]->data['user_id']);
+        $this->assertArrayNotHasKey('user_uuid', $bus->sent[0]->data);
+        $this->assertSame(['moved' => 0, 'left' => 0], $drain->drain(), 'a second drain delivers nothing again');
+    }
+
+    // Catches: a reference to no record rewritten, dropped or guessed (a wrong member given a post), or the administrator never told which ones were left.
+    public function testAReferenceToNoRecordIsListedForTheAdministrator(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+
+        // Exactly the references that match no record byte for byte are left and listed: another record's, another spelling's, another scheme's
+        $listed = $db->fetchAllAssociative('select collection, record_id, field, value from ' . UnresolvedReferences::TABLE . ' order by record_id, field');
+        $expected = [
+            ['alice', 'following', $world->url . 'view/' . $this->idOf('gone')],
+            ['orphan-post', 'owner', $this->document('orphan-post')['owner']],
+            ['case-post', 'owner', strtoupper($world->uuid('bob'))],
+            ['scheme-post', 'access', $this->document('scheme-post')['access']],
+            ['control-post', 'access', "https://elsewhere.example/view/x\nINJECTED"],
+            ['dana', 'following', null],
+        ];
+        $found = [];
+        foreach ($listed as $row) {
+            $this->assertSame('entities', $row['collection']);
+            $found[$row['record_id'] . ' ' . $row['field']] = $row['value'];
+        }
+        foreach ($expected as [$name, $field, $value]) {
+            if ($value === null) {
+                continue;
+            }
+            $this->assertSame($value, $found[$world->ids[$name] . ' ' . $field] ?? null, $name . ' ' . $field);
+        }
+        $this->assertCount(5, $listed, 'nothing else is listed: ' . json_encode($listed));
+        // ...and each is left exactly as it was
+        $this->assertSame(strtoupper($world->uuid('bob')), $this->document('case-post')['owner'], 'a value that differs only in case is not matched');
+        $this->assertSame($this->document('orphan-post')['owner'], $world->url . 'view/' . $this->idOf('nobody') . '<b>x</b>');
+        $this->assertSame($found[$world->ids['scheme-post'] . ' access'], $this->document('scheme-post')['access'], 'a value that differs only in scheme is not matched');
+
+        // The administrator sees the count and the first of them, escaped, on the legacy tables page, and a person at the console sees them without a line break
+        $this->startServer();
+        $page = $this->get('/admin/legacytables/', $this->logIn('alice'));
+        $this->assertSame(200, $page['status'], substr($page['body'], 0, 1500));
+        $this->assertStringContainsString('id="legacytables-unresolved"', $page['body']);
+        $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $page['body']);
+        $this->assertStringNotContainsString('<b>x</b>', $page['body']);
+        $this->server?->stop();
+        $this->server = null;
+        [$code, $out] = $this->console('idno:upgrade');
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('5 references', $out);
+        $this->assertDoesNotMatchRegularExpression('/^INJECTED/m', $out, 'a line break inside a value does not start a line of its own');
+    }
+
+    // Catches: an upgrade stopped between two batches of the conversion ending with different data than one that was not (a record converted twice, or not at all).
+    public function testAnUpgradeStoppedDuringConversionEndsWithTheSameData(): void
+    {
+        $this->world();
+        $this->upgrade();
+        $whole = $this->dump($this->world());
+
+        $this->other = $this->otherWorld();
+        $connection = $this->otherFixture->connection;
+        // Copy, rename and verify; then convert one batch at a time, each by a copier that has never seen the one before
+        $this->prepare($connection);
+        $steps = 0;
+        do {
+            $copier = $this->copier($connection);
+            $progress = $copier->step(0.0);
+            ++$steps;
+            $this->assertLessThan(200, $steps);
+        } while (!$progress->complete && $progress->error === null);
+        $this->assertNull($progress->error);
+        $this->assertGreaterThan(5, $steps, 'one unit of work a step: the conversion took several');
+        $this->assertSame($whole, $this->dump($this->other, $connection));
+    }
+
+    // Catches: a second run rewriting every record again (a write on every record each time the upgrade is run), or changing the data.
+    public function testASecondRunWritesNothing(): void
+    {
+        $this->world();
+        $copier = $this->upgrade();
+        $this->assertGreaterThan(0, $copier->conversionTally()->writes(), 'the first run converts');
+        $before = $this->dump($this->world());
+
+        $this->db()->executeStatement('update idno_upgrade_progress set completed_at = null, convert_cursor = ?', ['']);
+        $again = $this->copier($this->db());
+        do {
+            $progress = $again->step(60.0);
+        } while (!$progress->complete && $progress->error === null);
+        $this->assertNull($progress->error);
+        $this->assertSame(0, $again->conversionTally()->writes(), 'nothing was written: ' . json_encode($again->conversionTally()));
+        $this->assertSame($before, $this->dump($this->world()));
+        $this->assertSame(5, (int) $this->db()->fetchOne('select count(*) from ' . UnresolvedReferences::TABLE), 'and nothing is listed twice');
+    }
+
+    // Catches: files of a site marked from the wrong folder (or from none), a site that found none of its files going on as if it had, or its data being changed anyway.
+    public function testAnUploadsFolderThatHoldsNoneOfTheFilesStopsTheConversionAndChangesNothing(): void
+    {
+        $world = $this->world();
+        $this->fixture?->prepareNewSchema();
+        // The files are not where the site's address says (a site that was moved from another host)
+        rename($this->uploads . $world->folder(), $this->uploads . 'elsewhere');
+        $copier = $this->copier($this->db());
+        for ($i = 0; $i < 400; ++$i) {
+            $progress = $copier->step(60.0);
+            if ($progress->complete || $progress->error !== null) {
+                break;
+            }
+        }
+        $this->assertFalse($progress->complete);
+        $this->assertStringContainsString('file_path_host', (string) $progress->error);
+        $moved = new \Idno\Storage\Files\FileStore(\Idno\Storage\Files\FilesystemFactory::fromConfig(['uploadpath' => $this->uploads]), 'elsewhere');
+        $this->assertNotNull($moved->find($world->ids['file-public']));
+        $this->assertArrayNotHasKey('attached_entity_id', $moved->find($world->ids['file-public'])->metadata, 'no file was marked');
+        $this->assertFalse($this->db()->fetchOne("select 1 from idno_settings where name = 'file_path_host'"), 'no folder is guessed');
+    }
+
+    // Catches: a stored reference left as a public address, which the site would keep reading through the bridge for ever.
+    public function testNoStoredReferenceIsLeftAsAPublicAddressUnlessItIsListed(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+        $listed = [];
+        foreach ($db->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE) as $row) {
+            $listed[$row['record_id'] . ' ' . $row['field']] = true;
+        }
+        $fields = ['owner', 'access', 'read', 'write', 'admin', 'following', 'invited_by', 'object_context_uuid', 'user_uuid', 'account_uuid'];
+        $local = $world->url . 'view/';
+        $checked = 0;
+        foreach ($db->fetchAllAssociative('select id, owner, data from idno_entities') as $row) {
+            $this->assertFalse(str_starts_with((string) $row['owner'], $local) && !isset($listed[$row['id'] . ' owner']), 'the owner column of ' . $row['id']);
+            $document = json_decode((string) $row['data'], true);
+            foreach ($fields as $field) {
+                if (!array_key_exists($field, $document)) {
+                    continue;
+                }
+                $values = is_array($document[$field]) ? array_merge(array_keys($document[$field]), array_values(array_filter($document[$field], 'is_string'))) : [$document[$field]];
+                foreach ($values as $value) {
+                    if (is_string($value) && str_starts_with($value, $local) && !isset($listed[$row['id'] . ' ' . $field])) {
+                        $this->fail($field . ' of ' . $row['id'] . ' still holds a public address: ' . $value);
+                    }
+                    ++$checked;
+                }
+            }
+        }
+        $this->assertGreaterThan(20, $checked);
+    }
+
+    // ------------------------------------------------------------------ the 1.x site and the upgrade
+
+    private function world(): ReferenceWorld
+    {
+        if ($this->world === null) {
+            $this->fixture = LegacyFixture::create('refs');
+            $this->dbname = (string) $this->fixture->connection->getDatabase();
+            $this->world = ReferenceWorld::build($this->fixture, $this->url, $this->uploads);
+        }
+
+        return $this->world;
+    }
+
+    /**
+     * A second site with the same data on another private database (and its own upload directory), for the comparison of two runs.
+     */
+    private function otherWorld(): ReferenceWorld
+    {
+        $this->otherFixture = LegacyFixture::create('refs2');
+        $uploads = $this->directory . '/uploads-other/';
+        mkdir($uploads, 0700);
+
+        return ReferenceWorld::build($this->otherFixture, $this->url, $uploads);
+    }
+
+    private function db(): Connection
+    {
+        $this->world();
+        self::assertNotNull($this->fixture);
+
+        return $this->fixture->connection;
+    }
+
+    /**
+     * A copier on the connection, whose files are in the test's upload directory (of the first or of the second world).
+     */
+    private function copier(Connection $connection): LegacyDataCopier
+    {
+        $uploads = $connection === $this->fixture?->connection ? $this->uploads : $this->directory . '/uploads-other/';
+
+        return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection), new NullLogger(), null, new UploadedFiles(new BootConfig(['uploadpath' => $uploads], false)));
+    }
+
+    /**
+     * The upgrade as the site runs it (the schema, the indexes, the copy, the verification, the conversion), in this process.
+     */
+    private function upgrade(): LegacyDataCopier
+    {
+        $this->world();
+        $connection = $this->db();
+        $catalog = new SchemaCatalog($connection);
+        $migrator = new SchemaMigrator($connection);
+        $lock = new UpgradeLock($connection);
+        $copier = $this->copier($connection);
+        $state = new SchemaState(
+            new BootConfig(['database' => 'mysql'], false),
+            static fn (): Connection => $connection,
+            static fn (): SchemaCatalog => $catalog,
+            static fn (): SchemaMigrator => $migrator,
+            static fn (): LegacyDataCopier => $copier,
+        );
+        $enabled = new \Idno\Upgrade\EnabledPlugins(new BootConfig(['alwaysplugins' => ['Status', 'Text', 'Photo']], false), $connection);
+        $runner = new UpgradeRunner($state, $migrator, new IndexedFields($connection, new MySqlDialect(), $catalog), $catalog, $copier, $lock, $enabled, new NullLogger(), dirname(__DIR__, 2), 60.0);
+        $runner->run(static function (string $line): void {
+        });
+        $this->assertTrue($copier->progress()->complete, 'the upgrade completed: ' . ($copier->progress()->error ?? ''));
+        $this->assertSame(UpgradeProgress::COMPLETE, $copier->progress()->phase);
+
+        return $copier;
+    }
+
+    /**
+     * The schema and the indexes, without the copy, for the site that is stepped by hand.
+     */
+    private function prepare(Connection $connection): void
+    {
+        $this->otherFixture?->prepareNewSchema();
+        $this->assertSame(0, (int) $connection->fetchOne('select count(*) from idno_entities'));
+    }
+
+    /**
+     * Every record of the site as the database holds it, and the settings, in a form two sites can be compared by.
+     *
+     * @return array<string, mixed>
+     */
+    private function dump(ReferenceWorld $world, ?Connection $connection = null): array
+    {
+        $connection ??= $this->db();
+        $dump = ['entities' => [], 'settings' => [], 'unresolved' => []];
+        foreach ($connection->fetchAllAssociative('select id, uuid, owner, data from idno_entities order by id') as $row) {
+            $dump['entities'][] = array_map(static fn (mixed $value): mixed => is_string($value) ? $world->swapAdministrator($value) : $value, $row);
+        }
+        foreach ($connection->fetchAllAssociative("select name, `value` from idno_settings where name in ('closed_accounts', 'closed_account_ids', 'file_path_host') order by name") as $row) {
+            $dump['settings'][] = array_map(static fn (mixed $value): mixed => is_string($value) ? $world->swapAdministrator($value) : $value, $row);
+        }
+        foreach ($connection->fetchAllAssociative('select collection, record_id, field, value from ' . UnresolvedReferences::TABLE . ' order by record_id, field, value') as $row) {
+            $dump['unresolved'][] = array_map(static fn (mixed $value): mixed => is_string($value) ? $world->swapAdministrator($value) : $value, $row);
+        }
+
+        return $dump;
+    }
+
+    /**
+     * The stored document of a record of the world, by name.
+     *
+     * @return array<string, mixed>
+     */
+    private function document(string $name): array
+    {
+        $data = $this->db()->fetchOne('select data from idno_entities where id = ?', [$this->world()->ids[$name]]);
+        $this->assertIsString($data, $name . ' is in the site');
+
+        return json_decode($data, true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    private function log(): string
+    {
+        $file = $this->directory . '/server.log';
+
+        return is_file($file) ? "\nserver log:\n" . substr((string) file_get_contents($file), -2500) : '';
+    }
+
+    private function idOf(string $name): string
+    {
+        return substr(md5('reference-world-' . $name), 0, 24);
+    }
+
+    private function bus(): object
+    {
+        return new class implements MessageBusInterface {
+            /** @var list<QueuedEvent> */
+            public array $sent = [];
+
+            public function dispatch(object $message, array $stamps = []): Envelope
+            {
+                if ($message instanceof QueuedEvent) {
+                    $this->sent[] = $message;
+                }
+
+                return new Envelope($message, $stamps);
+            }
+        };
+    }
+
+    // ------------------------------------------------------------------ the site, over HTTP
+
+    private function startServer(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $router = $this->directory . '/router.php';
+        $script = '<?php' . "\n"
+            . "if (PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }\n"
+            . "foreach (['IDNO_DBNAME', 'IDNO_URL', 'IDNO_PROXY_STRING', 'IDNO_DATABASE', 'IDNO_DBHOST', 'IDNO_DBPORT', 'IDNO_ALWAYSPLUGINS', 'IDNO_UPLOADPATH'] as \$name) { if (getenv(\$name) !== false) { \$_SERVER[\$name] = getenv(\$name); } }\n"
+            . 'return require ' . json_encode($root . '/Tests/rig/router.php', JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . ";\n";
+        file_put_contents($router, $script);
+        try {
+            $this->server = WebServer::launch($router, (int) parse_url($this->url, PHP_URL_PORT), $this->environment(), [], $root, $this->directory . '/server.log', $this->directory . '/sessions', 2, 15.0);
+        } catch (\RuntimeException $e) {
+            $this->fail($e->getMessage());
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function environment(): array
+    {
+        return [
+            'APP_ENV' => 'test',
+            'APP_DEBUG' => '1',
+            'IDNO_DBNAME' => $this->dbname,
+            'IDNO_URL' => $this->url,
+            'IDNO_UPLOADPATH' => $this->uploads,
+            'IDNO_PROXY_STRING' => '127.0.0.1:9',
+            'TMPDIR' => sys_get_temp_dir(),
+            'PATH' => (string) getenv('PATH'),
+        ];
+    }
+
+    /**
+     * @return array{0: int, 1: string, 2: string}
+     */
+    private function console(string ...$arguments): array
+    {
+        $root = dirname(__DIR__, 2);
+        $process = proc_open(
+            [PHP_BINARY, '-d', 'error_reporting=22527', ...WebServer::sessionArguments($this->directory . '/sessions'), '-d', 'display_errors=stderr', '-d', 'log_errors=0', $root . '/bin/console', ...$arguments],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $root,
+            $this->environment(),
+        );
+        $this->assertIsResource($process);
+        $stdout = (string) stream_get_contents($pipes[1]);
+        $stderr = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        return [proc_close($process), $stdout, $stderr];
+    }
+
+    /**
+     * @return array{status: int, headers: array<string, string>, body: string}
+     */
+    private function get(string $path, ?string $cookie = null): array
+    {
+        return $this->send('GET', $path, ['Accept: text/html'] + ($cookie === null ? [] : [1 => 'Cookie: ' . $cookie]));
+    }
+
+    /**
+     * @param list<string> $headers
+     *
+     * @return array{status: int, headers: array<string, string>, body: string}
+     */
+    private function send(string $method, string $path, array $headers = [], ?string $body = null): array
+    {
+        $handle = curl_init(rtrim($this->url, '/') . $path);
+        $this->assertInstanceOf(\CurlHandle::class, $handle);
+        curl_setopt_array($handle, [
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADER => true,
+            CURLOPT_HTTPHEADER => array_values($headers),
+            CURLOPT_TIMEOUT => 120,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROXY => '',
+            CURLOPT_NOPROXY => '*',
+        ]);
+        if ($body !== null) {
+            curl_setopt($handle, CURLOPT_POSTFIELDS, $body);
+        }
+        $raw = (string) curl_exec($handle);
+        $size = (int) curl_getinfo($handle, CURLINFO_HEADER_SIZE);
+        $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+        $parsed = [];
+        foreach (explode("\r\n", substr($raw, 0, $size)) as $line) {
+            if (str_contains($line, ':')) {
+                [$name, $value] = explode(':', $line, 2);
+                $parsed[strtolower(trim($name))] = trim($value);
+            }
+        }
+
+        return ['status' => $status, 'headers' => $parsed, 'body' => (string) substr($raw, $size)];
+    }
+
+    /**
+     * Logs a member of the world in through the login form and returns the session cookie (`name=value`).
+     */
+    private function logIn(string $handle): string
+    {
+        $password = ReferenceWorld::PASSWORD;
+        $form = $this->get('/session/login');
+        $this->assertSame(200, $form['status'], substr($form['body'], 0, 1500));
+        $cookie = $this->cookie($form);
+        $this->assertNotNull($cookie);
+        $login = $this->send('POST', '/session/login', ['Accept: text/html', 'Cookie: ' . $cookie, 'Content-Type: application/x-www-form-urlencoded'], http_build_query($this->token($form['body']) + ['email' => $handle, 'password' => $password]));
+        $this->assertSame(302, $login['status'], substr($login['body'], 0, 1500));
+
+        return $this->cookie($login) ?? $cookie;
+    }
+
+    /**
+     * @param array{headers: array<string, string>} $answer
+     */
+    private function cookie(array $answer): ?string
+    {
+        $header = $answer['headers']['set-cookie'] ?? '';
+
+        return preg_match('/^([A-Za-z0-9_]+)=([^;\s]+)/', $header, $m) === 1 && $m[2] !== 'deleted' ? $m[1] . '=' . $m[2] : null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function token(string $html): array
+    {
+        foreach (preg_split('/<form\b/i', $html) ?: [] as $form) {
+            if (preg_match('/^[^>]*action="[^"]*session\/login"/', $form) !== 1) {
+                continue;
+            }
+            $fields = [];
+            foreach (['__bTs', '__bTk', '__bTa'] as $field) {
+                if (preg_match('/name="' . $field . '" value="([^"]*)"/', $form, $m) === 1) {
+                    $fields[$field] = html_entity_decode($m[1], ENT_QUOTES);
+                }
+            }
+            if (count($fields) === 3) {
+                return $fields;
+            }
+        }
+        $this->fail('No signed login form in the page.');
+    }
+}

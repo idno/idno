@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Upgrade\References;
+
+/**
+ * The fields of a stored record that name another record by its public id (`uuid`) in a site made by Idno 1.x, and what the upgrade turns each into: the
+ * record id (`_id`). One list, read by DocumentReferences (the conversion of a document) and by the docs and tests that say what is converted.
+ *
+ * An entry holds:
+ *  - `class`: the `entity_subtype` the field belongs to, or null for a field every record can have;
+ *  - `field`: the key in the document;
+ *  - `shape`: `scalar` (one value), `list` (an array of values; the keys stay), `keys` (a map whose KEYS are the references, and whose values stay with
+ *    them; an integer key whose VALUE is a reference, as members followed since 2014 were stored, has its value converted), or `serialized-list` (text a
+ *    member's WebSub subscriptions are kept in: it is cleared, not converted: every entry expires after a day);
+ *  - `rename`: the key the converted value is written under when it is not the same key (the old key is then removed: the 1.x tables, which stay untouched, hold it), or null;
+ *  - `kind`: what the record named must be, so that a value naming a record of another kind is left alone and listed: `user` (a member, local or remote),
+ *    `user_or_group` (a member or an access group), `post` (a record that is neither), `any` (any record);
+ *  - `except`: the `entity_subtype`s the field is not converted on;
+ *  - `quiet`: true when a value that names no record is the expected state (the account was deleted), so that it is left and not listed.
+ *
+ * Annotations (`owner_url` of a comment, a like or a reply) are not here: they name the author by a profile address, which is no stored reference.
+ */
+final class ReferenceFields
+{
+    public const USER = 'user';
+
+    public const USER_OR_GROUP = 'user_or_group';
+
+    public const ANY = 'any';
+
+    /** A record that is neither a member nor an access group (a post, an entry of the reader, a stored file's owner of record). */
+    public const POST = 'post';
+
+    public const SCALAR = 'scalar';
+
+    public const LIST = 'list';
+
+    public const KEYS = 'keys';
+
+    public const SERIALIZED_LIST = 'serialized-list';
+
+    /** The `type` column values of a member's record (an alias and the class name, for a record the type map had no alias for). */
+    public const USER_TYPES = ['user', 'remote_user', 'Idno\Entities\User', 'Idno\Entities\RemoteUser'];
+
+    /** The `type` column values of an access group's record. */
+    public const GROUP_TYPES = ['access_group', 'Idno\Entities\AccessGroup'];
+
+    /** The `entity_subtype`s of a member: the record of one is its own owner and names no one by `owner`. */
+    public const USER_CLASSES = ['Idno\Entities\User', 'Idno\Entities\RemoteUser'];
+
+    /** The values of `access` that are no reference. */
+    public const ACCESS_WORDS = ['PUBLIC', 'SITE'];
+
+    /**
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}>
+     */
+    public static function all(): array
+    {
+        return [
+            self::entry(null, 'owner', self::SCALAR, null, self::USER, self::USER_CLASSES),
+            self::entry(null, 'access', self::SCALAR, null, self::USER_OR_GROUP),
+            self::entry('Idno\Entities\AccessGroup', 'read', self::LIST, null, self::USER),
+            self::entry('Idno\Entities\AccessGroup', 'write', self::LIST, null, self::USER),
+            self::entry('Idno\Entities\AccessGroup', 'admin', self::LIST, null, self::USER),
+            self::entry('Idno\Entities\User', 'following', self::KEYS, null, self::USER),
+            self::entry('Idno\Entities\User', 'pubsub_pending', self::SERIALIZED_LIST, null, self::USER),
+            self::entry('Idno\Entities\Invitation', 'invited_by', self::SCALAR, null, self::USER),
+            self::entry('IdnoPlugins\Like\Like', 'object_context_uuid', self::SCALAR, 'object_context_id', self::ANY),
+            self::entry('IdnoPlugins\ActivityPub\Entities\ActivityPubFollower', 'user_uuid', self::SCALAR, 'user_id', self::USER),
+            self::entry('IdnoPlugins\IndiePub\Entities\IssuedToken', 'user_uuid', self::SCALAR, 'user_id', self::USER),
+            self::entry('Idno\Entities\ReservedHandle', 'account_uuid', self::SCALAR, 'account_id', self::USER, [], true),
+        ];
+    }
+
+    /**
+     * The entries that apply to a record of this `entity_subtype`.
+     *
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}>
+     */
+    public static function forClass(mixed $subtype): array
+    {
+        $subtype = is_string($subtype) ? $subtype : '';
+
+        return array_values(array_filter(
+            self::all(),
+            static fn (array $entry): bool => ($entry['class'] === null || $entry['class'] === $subtype) && !in_array($subtype, $entry['except'], true),
+        ));
+    }
+
+    /**
+     * @param list<string> $except
+     *
+     * @return array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}
+     */
+    private static function entry(?string $class, string $field, string $shape, ?string $rename, string $kind, array $except = [], bool $quiet = false): array
+    {
+        return ['class' => $class, 'field' => $field, 'shape' => $shape, 'rename' => $rename, 'kind' => $kind, 'except' => $except, 'quiet' => $quiet];
+    }
+}

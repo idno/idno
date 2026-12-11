@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Upgrade;
+
+use Idno\Upgrade\References\DocumentReferences;
+use Idno\Upgrade\References\ReferenceMap;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The conversion of one document's references, from public ids to record ids, over a map of known answers.
+ */
+final class DocumentReferencesTest extends TestCase
+{
+    private const ADA_URL = 'https://example.test/profile/ada';
+
+    private const ADA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    private const BO_URL = 'https://example.test/profile/bo';
+
+    private const BO = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    private const CLUB_URL = 'https://example.test/group/club';
+
+    private const CLUB = 'cccccccccccccccccccccccccccccccc';
+
+    private function map(): ReferenceMap
+    {
+        return ReferenceMap::of([
+            self::ADA_URL => ['id' => self::ADA, 'type' => 'user'],
+            self::ADA => ['id' => self::ADA, 'type' => 'user'],
+            self::BO_URL => ['id' => self::BO, 'type' => 'remote_user'],
+            self::BO => ['id' => self::BO, 'type' => 'remote_user'],
+            self::CLUB_URL => ['id' => self::CLUB, 'type' => 'access_group'],
+            self::CLUB => ['id' => self::CLUB, 'type' => 'access_group'],
+        ]);
+    }
+
+    // Catches: a post, its readers or its group keeping the public id after the upgrade, so that the owner stops being found by id.
+    public function testOwnerAccessAndGroupListsBecomeIds(): void
+    {
+        $post = DocumentReferences::convert(['entity_subtype' => 'IdnoPlugins\Status\Status', 'owner' => self::ADA_URL, 'access' => self::CLUB_URL], $this->map());
+        self::assertTrue($post->changed);
+        self::assertSame(self::ADA, $post->document['owner']);
+        self::assertSame(self::CLUB, $post->document['access']);
+        self::assertSame([], $post->unresolved);
+
+        $group = DocumentReferences::convert([
+            'entity_subtype' => 'Idno\Entities\AccessGroup',
+            'owner' => self::ADA_URL,
+            'read' => [self::ADA_URL, 2 => self::BO_URL],
+            'write' => [self::ADA_URL],
+            'admin' => [self::ADA_URL],
+        ], $this->map());
+        self::assertSame([self::ADA, 2 => self::BO], $group->document['read'], 'the keys of a list stay');
+        self::assertSame([self::ADA], $group->document['write']);
+        self::assertSame([self::ADA], $group->document['admin']);
+
+        $words = DocumentReferences::convert(['entity_subtype' => 'IdnoPlugins\Status\Status', 'owner' => self::ADA, 'access' => 'PUBLIC'], $this->map());
+        self::assertFalse($words->changed, 'PUBLIC and an id already there are left as they are');
+    }
+
+    // Catches: a reference that names nothing (or the wrong kind) being guessed at or dropped, instead of left as it was and listed.
+    public function testAValueThatNamesNoRecordIsLeftAndReported(): void
+    {
+        $post = DocumentReferences::convert([
+            'entity_subtype' => 'IdnoPlugins\Status\Status',
+            'owner' => 'https://example.test/profile/gone',
+            'access' => self::CLUB_URL . '/',
+        ], $this->map());
+        self::assertFalse($post->changed);
+        self::assertSame('https://example.test/profile/gone', $post->document['owner']);
+        self::assertSame(self::CLUB_URL . '/', $post->document['access']);
+        self::assertSame([
+            ['field' => 'owner', 'value' => 'https://example.test/profile/gone'],
+            ['field' => 'access', 'value' => self::CLUB_URL . '/'],
+        ], $post->unresolved);
+
+        $wrongKind = DocumentReferences::convert(['entity_subtype' => 'IdnoPlugins\Status\Status', 'owner' => self::CLUB_URL], $this->map());
+        self::assertSame(self::CLUB_URL, $wrongKind->document['owner'], 'a group is no owner');
+        self::assertSame([['field' => 'owner', 'value' => self::CLUB_URL]], $wrongKind->unresolved);
+
+        $deleted = DocumentReferences::convert(['entity_subtype' => 'Idno\Entities\ReservedHandle', 'account_uuid' => 'https://example.test/profile/deleted'], $this->map());
+        self::assertSame([], $deleted->unresolved, 'a reserved handle of a deleted account is the expected state');
+        self::assertSame('https://example.test/profile/deleted', $deleted->document['account_uuid']);
+    }
+
+    // Catches: a second run over a converted document rewriting it (a write on every record for ever).
+    public function testConvertingAConvertedDocumentChangesNothing(): void
+    {
+        $once = DocumentReferences::convert([
+            'entity_subtype' => 'Idno\Entities\User',
+            'owner' => self::ADA_URL,
+            'following' => [self::BO_URL => ['name' => 'Bo']],
+            'pubsub_pending' => 'O:8:"stdClass":0:{}',
+        ], $this->map());
+        $twice = DocumentReferences::convert($once->document, $this->map());
+        self::assertFalse($twice->changed);
+        self::assertSame($once->document, $twice->document);
+        self::assertSame([], $twice->unresolved);
+
+        $like = DocumentReferences::convert(['entity_subtype' => 'IdnoPlugins\Like\Like', 'object_context_uuid' => self::ADA_URL], $this->map());
+        self::assertSame(['entity_subtype' => 'IdnoPlugins\Like\Like', 'object_context_id' => self::ADA], $like->document, 'the renamed key replaces the old one');
+        self::assertFalse(DocumentReferences::convert($like->document, $this->map())->changed);
+    }
+
+    // Catches: a member's follows being lost or kept under the public id, and a WebSub wait that expires in a day being carried into the new site.
+    public function testAFollowingMapIsReKeyedAndAPendingWebSubListIsCleared(): void
+    {
+        $member = DocumentReferences::convert([
+            'entity_subtype' => 'Idno\Entities\User',
+            'following' => [
+                self::BO_URL => ['name' => 'Bo', 'url' => self::BO_URL],
+                'https://example.test/profile/gone' => ['name' => 'Gone'],
+                self::ADA_URL => ['name' => 'Ada'],
+            ],
+            'pubsub_pending' => 'O:8:"stdClass":1:{s:9:"subscribe";a:1:{i:0;s:5:"x";}}',
+        ], $this->map());
+        self::assertSame([self::BO, 'https://example.test/profile/gone', self::ADA], array_keys($member->document['following']), 'the order stays');
+        self::assertSame(['name' => 'Bo', 'url' => self::BO_URL], $member->document['following'][self::BO]);
+        self::assertArrayNotHasKey('pubsub_pending', $member->document);
+        self::assertSame([['field' => 'following', 'value' => 'https://example.test/profile/gone']], $member->unresolved);
+
+        $old = DocumentReferences::convert(['entity_subtype' => 'Idno\Entities\User', 'following' => [self::BO_URL, self::ADA_URL]], $this->map());
+        self::assertSame([self::BO, self::ADA], $old->document['following'], 'a list of public ids as values is converted in place');
+    }
+
+    // Catches: the lookup for a batch missing a value a document holds, so that it is looked up one record at a time or not at all.
+    public function testEveryValueToLookUpIsAskedForOnce(): void
+    {
+        $values = DocumentReferences::valuesIn([
+            'entity_subtype' => 'Idno\Entities\User',
+            'owner' => self::ADA_URL,
+            'access' => 'PUBLIC',
+            'following' => [self::BO_URL => [], 3 => self::ADA_URL],
+        ]);
+        sort($values);
+        self::assertSame([self::ADA_URL, self::BO_URL], $values, 'a user is its own owner, PUBLIC is no reference');
+    }
+}

@@ -23,9 +23,15 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * twice. A record whose data does not unserialise, or whose send fails, is left as it is, counted in
  * `left`, and logged once with its id and event name (never its data).
  *
- * It reads the records through the RecordStore, as documents, and never builds an entity (so it
- * needs nothing of the legacy application). The one statement of its own is the claim, on the
+ * It reads the records through the RecordStore, as documents, and builds no entity itself (an entity inside an event's data is read again by the EntityReloader,
+ * the adapter over the legacy application). The one statement of its own is the claim, on the
  * entities table, because RecordStore::delete() does not say whether it removed a row.
+ *
+ * What the previous queue stored names members and entities as 1.x did, by public id, and the upgrade turned the references of the site's records into record
+ * ids: an event is moved with the same change. The member it runs as (`runAsContext`) and the member the event's data names (`user_uuid` of
+ * `activitypub/deliver` becomes `user_id`; `uuid` of `account/remove` becomes `account_id`) are named by record id when a record has that exact public id, and
+ * left as they were when none has: the handler then decides, as it does for a member that is closed or deleted (it drops the event, with a line of its own). An entity inside the
+ * data is read again by its `_id`, so that the event sees the record as it is now.
  */
 final class LegacyQueueDrain
 {
@@ -41,6 +47,7 @@ final class LegacyQueueDrain
         private readonly RecordStore $store,
         private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger,
+        private readonly ?EntityReloader $reloader = null,
     )
     {
     }
@@ -142,6 +149,7 @@ final class LegacyQueueDrain
         }
         $queue = is_string($record['queue'] ?? null) && $record['queue'] !== '' ? $record['queue'] : 'default';
         $runAs = is_string($record['runAsContext'] ?? null) && $record['runAsContext'] !== '' ? $record['runAsContext'] : null;
+        [$data, $runAs] = $this->converted($event, $data, $runAs);
 
         $table = JsonRecordStore::tableName(self::COLLECTION);
         try {
@@ -181,6 +189,75 @@ final class LegacyQueueDrain
         }
 
         return true;
+    }
+
+    /**
+     * The data and the member of an event with their references as record ids.
+     *
+     * @param array<mixed> $data
+     *
+     * @return array{0: array<mixed>, 1: ?string}
+     */
+    private function converted(string $event, array $data, ?string $runAs): array
+    {
+        if ($runAs !== null) {
+            // A member no record names stays as it was: the handler drops the event when the account was closed or deleted, with its own line
+            $runAs = $this->recordId($runAs) ?? $runAs;
+        }
+        $renames = match ($event) {
+            'activitypub/deliver' => ['user_uuid' => 'user_id'],
+            'account/remove' => ['uuid' => 'account_id'],
+            default => [],
+        };
+        foreach ($renames as $old => $new) {
+            if (!is_string($data[$old] ?? null) || array_key_exists($new, $data)) {
+                continue;
+            }
+            $named = $this->recordId($data[$old]);
+            if ($named !== null) {
+                $data[$new] = $named;
+                unset($data[$old]);
+            }
+        }
+
+        return [$this->reloaded($data, 0), $runAs];
+    }
+
+    /**
+     * The record id of the record whose public id is exactly this value (or the value itself when it is a record id), null when none is.
+     */
+    private function recordId(string $value): ?string
+    {
+        if ($value === '' || strlen($value) > 255) {
+            return null;
+        }
+        $found = $this->store->findByUuid(self::COLLECTION, $value);
+        if (is_array($found) && ($found['uuid'] ?? null) === $value && is_string($found['_id'] ?? null) && $found['_id'] !== '') {
+            return $found['_id'];
+        }
+        $found = str_contains($value, '/') ? null : $this->store->findById(self::COLLECTION, $value);
+
+        return is_array($found) && ($found['_id'] ?? null) === $value ? $value : null;
+    }
+
+    /**
+     * The value with every object in it (an entity the event was queued with) read again, to a bounded depth.
+     */
+    private function reloaded(mixed $value, int $depth): mixed
+    {
+        if ($this->reloader === null || $depth > 8) {
+            return $value;
+        }
+        if (is_object($value)) {
+            return $this->reloader->reload($value);
+        }
+        if (is_array($value)) {
+            foreach ($value as $key => $each) {
+                $value[$key] = $this->reloaded($each, $depth + 1);
+            }
+        }
+
+        return $value;
     }
 
     /**

@@ -1,0 +1,281 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Upgrade\References;
+
+use Doctrine\DBAL\Connection;
+use Idno\Storage\RecordIndex;
+use Idno\Storage\SettingsRecordStore;
+
+/**
+ * The work of one batch of the conversion of stored references (LegacyDataCopier's Convert phase), inside the transaction the copier opened: the settings
+ * that name accounts, and a batch of the documents of a collection.
+ *
+ * A document is read, converted (DocumentReferences), and written back only when something in it changed, with its `owner` column from the converted document
+ * (RecordIndex::owner(), the rule every save follows), and read back to be compared by its SHA-256. The references that name no record are listed
+ * (UnresolvedReferences) in the same transaction. For a record of `entities` the stored files it names (AttachedFiles) are marked with its id
+ * (FileMetadataConverter), at most FILE_OPERATIONS files in one batch.
+ *
+ * A plain helper of LegacyDataCopier, built with new.
+ */
+final class ReferenceConverter
+{
+    /** The files one batch looks at: a batch stops after the record that reaches it. */
+    public const FILE_OPERATIONS = 100;
+
+    /** No attachment has been seen yet. */
+    public const NONE_SEEN = 'n';
+
+    /** Attachments have been seen and none of their files is in the folder. */
+    public const NONE_FOUND = 'w';
+
+    /** At least one attached file is in the folder. */
+    public const FOUND = 'f';
+
+    public readonly ConversionTally $tally;
+
+    /** @var list<string> the lines the runner reports: the folder the files are read from */
+    public array $reports = [];
+
+    private ?FileMetadataConverter $files = null;
+
+    private bool $filesResolved = false;
+
+    private ?string $directory = null;
+
+    public function __construct(
+        private readonly Connection $db,
+        private readonly UnresolvedReferences $unresolved,
+        private readonly ?UploadedFiles $uploaded = null,
+    )
+    {
+        $this->tally = new ConversionTally();
+    }
+
+    /**
+     * Writes `closed_account_ids` for every account in `closed_accounts` (the public ids), before any record's owner is rewritten: a closed account's posts are
+     * hidden because their owner is in that set, so the set must hold the id of each closed account by the time a post names its owner by id. Ids are added;
+     * nothing is removed (`closed_accounts` is read by what closes and opens an account until the public ids are no longer accepted). A public id that names no
+     * account is listed.
+     */
+    public function settings(): void
+    {
+        $closed = $this->setting('closed_accounts');
+        $ids = $this->setting('closed_account_ids');
+        $closed = is_array($closed) ? array_values(array_filter($closed, 'is_string')) : [];
+        $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
+        if ($closed === []) {
+            return;
+        }
+        $map = ReferenceMap::lookUp($this->db, $closed);
+        $now = $ids;
+        foreach ($closed as $value) {
+            $id = $map->idOf($value, ReferenceFields::USER);
+            if ($id === null) {
+                $this->list('config', 'closed_accounts', 'closed_accounts', $value);
+            } elseif (!in_array($id, $now, true)) {
+                $now[] = $id;
+            }
+        }
+        if ($now !== $ids) {
+            $this->writeSetting('closed_account_ids', $now);
+        }
+    }
+
+    /**
+     * Converts the documents with these uuids (`$uuids`, in the order of the collection's keyset, at least one) of the collection.
+     *
+     * @param list<string> $uuids
+     * @param string       $state NONE_SEEN, NONE_FOUND or FOUND: what the batches before found of the attached files
+     *
+     * @return array{last: string, state: string, examined: int} the uuid of the last record handled (a batch that reached its file limit stops early), the new state and how many records were handled
+     */
+    public function documents(string $collection, array $uuids, string $state): array
+    {
+        $table = 'idno_' . $collection;
+        $rows = $this->db->fetchAllAssociative(
+            'select `id`, `uuid`, `owner`, `data` from `' . $table . '` where `uuid` in (' . implode(', ', array_fill(0, count($uuids), '?')) . ') order by `uuid`',
+            $uuids,
+        );
+        $documents = [];
+        $values = [];
+        foreach ($rows as $index => $row) {
+            $document = json_decode((string) $row['data'], true);
+            if (!is_array($document)) {
+                continue;
+            }
+            $documents[$index] = $document;
+            array_push($values, ...DocumentReferences::valuesIn($document));
+        }
+        $map = ReferenceMap::lookUp($this->db, array_values(array_unique($values)));
+
+        $last = '';
+        $examined = 0;
+        $operations = 0;
+        $expected = [];
+        foreach ($rows as $index => $row) {
+            $last = (string) $row['uuid'];
+            ++$examined;
+            if (!isset($documents[$index])) {
+                continue;
+            }
+            $id = (string) $row['id'];
+            $converted = DocumentReferences::convert($documents[$index], $map);
+            foreach ($converted->unresolved as $reference) {
+                $this->list($collection, $id, $reference['field'], $reference['value']);
+            }
+            if ($converted->changed) {
+                $json = json_encode($converted->document);
+                if ($json === false) {
+                    throw new \RuntimeException('The ' . $collection . ' record ' . $id . ' could not be written again as JSON: ' . json_last_error_msg() . '.');
+                }
+                // The owner column follows the document's owner when that is what changed (the rule a save follows), and is left alone otherwise
+                if (($converted->document['owner'] ?? null) !== ($documents[$index]['owner'] ?? null)) {
+                    $this->db->executeStatement('update `' . $table . '` set `data` = ?, `owner` = ? where `id` = ?', [$json, RecordIndex::owner($converted->document), $id]);
+                } else {
+                    $this->db->executeStatement('update `' . $table . '` set `data` = ? where `id` = ?', [$json, $id]);
+                }
+                $expected[$id] = hash('sha256', $json);
+                ++$this->tally->rows;
+            }
+            if ($collection === 'entities' && $this->uploaded !== null) {
+                $files = AttachedFiles::idsOf($converted->document);
+                if ($files !== []) {
+                    $state = $this->markFiles($id, $files, $state, $operations);
+                }
+            }
+            if ($operations >= self::FILE_OPERATIONS) {
+                break;
+            }
+        }
+        $this->verify($table, $expected);
+
+        return ['last' => $last, 'state' => $state, 'examined' => $examined];
+    }
+
+    /**
+     * Marks the files of one record; the state after it.
+     *
+     * @param list<string> $fileIds
+     */
+    private function markFiles(string $entityId, array $fileIds, string $state, int &$operations): string
+    {
+        if ($state === self::NONE_SEEN) {
+            $state = self::NONE_FOUND;
+        }
+        $converter = $this->converter();
+        foreach ($fileIds as $fileId) {
+            ++$operations;
+            $outcome = $converter?->outcome($fileId, $entityId) ?? FileMetadataConverter::MISSING;
+            switch ($outcome) {
+                case FileMetadataConverter::WRITTEN:
+                    ++$this->tally->filesMarked;
+                    $state = $this->found($state);
+                    break;
+                case FileMetadataConverter::UNCHANGED:
+                    $state = $this->found($state);
+                    break;
+                case FileMetadataConverter::CLAIMED:
+                    ++$this->tally->filesClaimed;
+                    $state = $this->found($state);
+                    $this->list('entities', $entityId, 'attachments', $fileId);
+                    break;
+                default:
+                    ++$this->tally->filesMissing;
+            }
+        }
+
+        return $state;
+    }
+
+    /**
+     * The first file found: the folder is the right one, so the site keeps naming it (`file_path_host`) when its configuration did not.
+     */
+    private function found(string $state): string
+    {
+        if ($state !== self::FOUND && $this->directory !== null && $this->uploaded !== null && !$this->uploaded->isNamed($this->db)) {
+            $this->writeSetting('file_path_host', $this->directory);
+        }
+
+        return self::FOUND;
+    }
+
+    private function converter(): ?FileMetadataConverter
+    {
+        if ($this->filesResolved) {
+            return $this->files;
+        }
+        $this->filesResolved = true;
+        if ($this->uploaded === null || !$this->uploaded->configured()) {
+            return null;
+        }
+        $directory = $this->uploaded->directory($this->db);
+        if ($directory === null) {
+            return null;
+        }
+        $this->directory = $directory;
+        $this->reports[] = 'The uploaded files are read from the folder ' . $directory . ' of the upload directory.';
+
+        return $this->files = new FileMetadataConverter($this->uploaded->store($directory));
+    }
+
+    /**
+     * The folder the files were read from, or null when none could be named (known once a file was looked for).
+     */
+    public function directory(): ?string
+    {
+        return $this->directory;
+    }
+
+    /**
+     * Reads the rewritten rows back: the SHA-256 the database computes must be the one of what was written.
+     *
+     * @param array<string, string> $expected hash by record id
+     */
+    private function verify(string $table, array $expected): void
+    {
+        if ($expected === []) {
+            return;
+        }
+        $rows = $this->db->fetchAllKeyValue(
+            'select `id`, sha2(`data`, 256) from `' . $table . '` where `id` in (' . implode(', ', array_fill(0, count($expected), '?')) . ')',
+            array_map('strval', array_keys($expected)),
+        );
+        foreach ($expected as $id => $hash) {
+            if (($rows[$id] ?? null) !== $hash) {
+                throw new \UnexpectedValueException('The ' . $table . ' record ' . $id . ' does not read back as it was written.');
+            }
+        }
+    }
+
+    private function list(string $collection, string $recordId, string $field, string $value): void
+    {
+        if ($this->unresolved->record($collection, $recordId, $field, $value)) {
+            ++$this->tally->listed;
+        }
+    }
+
+    private function setting(string $name): mixed
+    {
+        $value = $this->db->fetchOne('select `value` from `' . SettingsRecordStore::TABLE . '` where `name` = ?', [$name]);
+
+        return is_string($value) ? json_decode($value, true) : null;
+    }
+
+    private function writeSetting(string $name, mixed $value): void
+    {
+        $json = json_encode($value);
+        if ($json === false) {
+            throw new \RuntimeException('The setting ' . $name . ' could not be written as JSON.');
+        }
+        $exists = $this->db->fetchOne('select 1 from `' . SettingsRecordStore::TABLE . '` where `name` = ?', [$name]);
+        if ($exists !== false) {
+            $this->db->executeStatement('update `' . SettingsRecordStore::TABLE . '` set `value` = ? where `name` = ?', [$json, $name]);
+        } else {
+            $position = (int) $this->db->fetchOne('select coalesce(max(`position`) + 1, 0) from `' . SettingsRecordStore::TABLE . '`');
+            $this->db->executeStatement('insert into `' . SettingsRecordStore::TABLE . '` (`name`, `value`, `position`) values (?, ?, ?)', [$name, $json, $position]);
+        }
+        ++$this->tally->settings;
+    }
+}

@@ -9,6 +9,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SettingsRecordStore;
 use Idno\Storage\TypeMap;
+use Idno\Upgrade\References\ConversionTally;
+use Idno\Upgrade\References\ReferenceConverter;
+use Idno\Upgrade\References\UnresolvedReferences;
+use Idno\Upgrade\References\UploadedFiles;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -33,7 +37,13 @@ use Psr\Log\NullLogger;
  *     `idno_<c>` nor among the collection's rejects, by EXACT bytes, are copied or rejected by the
  *     same machinery (RowWriter), at most BATCH of them per batch. Then the config is computed
  *     again from `legacy_config` when its rows are not the ones phase 1 used.
- *  4. Complete: `completed_at` is written for every collection.
+ *  4. Convert: every stored reference to another record, which a 1.x site holds as the record's public id (its `uuid`), is turned into
+ *     the record's id (References\ReferenceConverter, DocumentReferences): the settings that name accounts first (so that a closed
+ *     account's posts stay hidden when their owner changes), then a keyset pass by `uuid` over `idno_<c>` with its own cursor
+ *     (`convert_cursor`), and, for each record of `entities`, the stored files it names are marked with its id. A reference that names
+ *     no record is left as it was and listed (`idno_upgrade_unresolved`). A batch rewrites only the records that change, so a second
+ *     run writes nothing. An upgrade that has completed is never converted: it did not start from a 1.x database.
+ *  5. Complete: `completed_at` is written for every collection.
  *
  * Every batch is ONE transaction that locks the collection's `idno_upgrade_progress` row (reading
  * its cursor from the database), checks that this connection still holds the UpgradeLock, copies,
@@ -95,14 +105,14 @@ final class LegacyDataCopier
     public const EVIDENCE_TABLES = ['entities', 'entities_metadata', 'entities_search'];
 
     /** The tables the new schema must have before anything is copied. */
-    private const REQUIRED_TABLES = ['idno_entities', 'idno_reader', 'idno_site', SettingsRecordStore::TABLE, self::PROGRESS, RowWriter::REJECTS];
+    private const REQUIRED_TABLES = ['idno_entities', 'idno_reader', 'idno_site', SettingsRecordStore::TABLE, self::PROGRESS, RowWriter::REJECTS, UnresolvedReferences::TABLE];
 
     /**
      * The tables of the new schema that must hold no rows when a copy starts (a 1.x database and no
      * upgrade on record): rows there are an earlier copy or a site in use, and copying beside them
      * would reject every 1.x row they share an `_id` or uuid with, and keep theirs.
      */
-    public const MUST_BE_EMPTY = ['idno_entities', 'idno_reader', 'idno_site', SettingsRecordStore::TABLE, RowWriter::REJECTS];
+    public const MUST_BE_EMPTY = ['idno_entities', 'idno_reader', 'idno_site', SettingsRecordStore::TABLE, RowWriter::REJECTS, UnresolvedReferences::TABLE];
 
     /**
      * How long the rename waits for the 1.x tables (MySQL's and MariaDB's `lock_wait_timeout`, in
@@ -121,9 +131,23 @@ final class LegacyDataCopier
     /** The verify cursor of a config that has been verified. */
     private const CONFIG_VERIFIED = '>';
 
+    /** The convert cursor of a collection whose conversion starts at its first row. */
+    private const CONVERT_FROM_START = '';
+
+    /** The convert cursor of a collection that has been converted. */
+    private const CONVERT_DONE = '=';
+
+    /** The order the collections are converted in: the settings first (the closed accounts), the one with files last. */
+    private const CONVERT_ORDER = ['config', 'reader', 'site', 'entities'];
+
     private readonly RowWriter $writer;
 
     private readonly ConfigCopier $config;
+
+    private readonly ReferenceConverter $converter;
+
+    /** The step found that the uploads folder holds none of the files the posts attach (see convertBatch()). */
+    private bool $folderRefused = false;
 
     public function __construct(
         private readonly Connection $connection,
@@ -132,10 +156,20 @@ final class LegacyDataCopier
         private readonly UpgradeLock $lock,
         private readonly LoggerInterface $logger = new NullLogger(),
         ?int $packetLimit = null,
+        ?UploadedFiles $uploadedFiles = null,
     )
     {
         $this->writer = new RowWriter($connection, $dialect, $types, $packetLimit);
         $this->config = new ConfigCopier($connection, $dialect, $this->writer);
+        $this->converter = new ReferenceConverter($connection, new UnresolvedReferences($connection), $uploadedFiles);
+    }
+
+    /**
+     * What the conversion of references has written since this object was made (zero for each count when a run changed nothing).
+     */
+    public function conversionTally(): ConversionTally
+    {
+        return $this->converter->tally;
     }
 
     /**
@@ -243,7 +277,11 @@ final class LegacyDataCopier
             return $this->progress();
         }
         try {
-            return $this->work($deadline);
+            $this->converter->reports = [];
+            $before = [$this->converter->tally->rows, $this->converter->tally->settings, $this->converter->tally->filesMarked, $this->converter->tally->filesMissing];
+            $progress = $this->work($deadline);
+
+            return $progress->withReports([...$this->converter->reports, ...$this->conversionLines($before, $progress)]);
         } catch (\Throwable $e) {
             $this->fail($e);
 
@@ -279,6 +317,7 @@ final class LegacyDataCopier
             $cursors[$collection] = [
                 'position' => $row['position'] === null ? null : (string) $row['position'],
                 'verify_cursor' => $row['verify_cursor'] === null ? null : (string) $row['verify_cursor'],
+                'convert_cursor' => ($row['convert_cursor'] ?? null) === null ? null : (string) $row['convert_cursor'],
             ];
             $source = (int) $row['source_rows'];
             $copied = (int) $row['copied'];
@@ -291,6 +330,9 @@ final class LegacyDataCopier
             ];
             if (!array_key_exists('error_detail', $row)) {
                 throw new \LogicException('The table ' . self::PROGRESS . ' has no error_detail column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: error_detail TEXT NULL).');
+            }
+            if (!array_key_exists('convert_cursor', $row)) {
+                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(256) NULL).');
             }
             if ($error === null && $row['error'] !== null) {
                 $error = (string) $row['error'];
@@ -312,7 +354,7 @@ final class LegacyDataCopier
         $phase = match (true) {
             $complete => UpgradeProgress::COMPLETE,
             $rows === [] => UpgradeProgress::NOT_STARTED,
-            self::ready($rows) && array_intersect(self::LEGACY_TABLES, $tables) === [] => UpgradeProgress::VERIFYING,
+            self::ready($rows) && array_intersect(self::LEGACY_TABLES, $tables) === [] => self::converting($rows) ? UpgradeProgress::CONVERTING : UpgradeProgress::VERIFYING,
             default => UpgradeProgress::COPYING,
         };
 
@@ -478,6 +520,10 @@ final class LegacyDataCopier
             }
             $worked = true;
         }
+        $stop = $this->convert($more, $worked);
+        if ($stop !== null) {
+            return $stop;
+        }
         if (!$more()) {
             return $this->progress();
         }
@@ -496,6 +542,19 @@ final class LegacyDataCopier
         $progress = $this->progress();
 
         return new UpgradeProgress($progress->collections, $progress->complete, $progress->error ?? $error->text, $progress->phase, $progress->noLegacyDatabase, $progress->errorDetail, $progress->cursors);
+    }
+
+    /**
+     * Like stopped(), with the private detail stored beside the message (for the log and idno:upgrade).
+     */
+    private function stoppedWithDetail(PublicMessage $error, string $detail): UpgradeProgress
+    {
+        $detail = self::clean($detail);
+        $this->logger->error('The upgrade of the 1.x database stopped: ' . $error->text . ' ' . $detail);
+        $this->storeError($error, $detail);
+        $progress = $this->progress();
+
+        return new UpgradeProgress($progress->collections, $progress->complete, $progress->error ?? $error->text, $progress->phase, $progress->noLegacyDatabase, $progress->errorDetail ?? $detail, $progress->cursors);
     }
 
     /**
@@ -802,6 +861,203 @@ final class LegacyDataCopier
         }) !== null;
     }
 
+    // ------------------------------------------------------------------ convert
+
+    /**
+     * The Convert phase: null when every collection is converted (the upgrade goes on to complete), else the progress to return now (the
+     * deadline passed, the lock is lost, or the uploads folder was refused).
+     */
+    private function convert(\Closure $more, bool &$worked): ?UpgradeProgress
+    {
+        $rows = $this->progressRows();
+        if (!self::converting($rows)) {
+            if (!$more()) {
+                return $this->progress();
+            }
+            if (!$this->markConvertReady()) {
+                return $this->progress();
+            }
+            $worked = true;
+        }
+        foreach (self::CONVERT_ORDER as $collection) {
+            while (true) {
+                if (!$more()) {
+                    return $this->progress();
+                }
+                $handled = $this->convertBatch($collection);
+                if ($handled === null) {
+                    return $this->progress();
+                }
+                if ($this->folderRefused) {
+                    $this->folderRefused = false;
+
+                    return $this->stoppedWithDetail(PublicMessage::uploadsNotFound(), 'The upload folder read was ' . ($this->converter->directory() ?? 'none (no folder could be named)') . '.');
+                }
+                if ($handled === 0) {
+                    break;
+                }
+                $worked = true;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Sets the convert cursor of every collection to its start, in one transaction: false when this connection no longer holds the lock.
+     */
+    private function markConvertReady(): bool
+    {
+        $this->connection->beginTransaction();
+        try {
+            foreach (self::COLLECTIONS as $collection) {
+                if ($this->lockProgressRow($collection) === null) {
+                    $this->connection->rollBack();
+
+                    return false;
+                }
+                $this->update($collection, ['convert_cursor = ?' => self::CONVERT_FROM_START]);
+            }
+            $this->connection->commit();
+        } catch (\Throwable $e) {
+            $this->rollBack();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * One batch of the conversion of a collection: the number of records it handled (0: nothing left to do), or null when this connection no longer holds the lock.
+     *
+     *  - `config`: the settings that name accounts, in one unit.
+     *  - the others: a keyset pass by `uuid` over `idno_<c>`, BATCH records and BATCH_BYTES bytes at most (and, for `entities`, a bounded number of files); the
+     *    cursor is `>uuid`. For `entities` it begins with what the files have shown so far (ReferenceConverter::NONE_SEEN, NONE_FOUND, FOUND). A pass that
+     *    ends with attachments seen and none of their files found is the wrong folder: nothing was written to the files, the cursor goes back to the start so
+     *    that the next step reads the folder again, and folderRefused is set.
+     */
+    private function convertBatch(string $collection): ?int
+    {
+        return $this->transaction($collection, function (array $progress) use ($collection): int {
+            $cursor = $progress['convert_cursor'];
+            if ($cursor === null || $cursor === self::CONVERT_DONE) {
+                return 0;
+            }
+            if ($collection === 'config') {
+                $this->converter->settings();
+                $this->update($collection, ['convert_cursor = ?' => self::CONVERT_DONE]);
+
+                return 1;
+            }
+            [$state, $after] = self::convertCursor($cursor);
+            $table = 'idno_' . $collection;
+            $candidates = $this->connection->fetchAllNumeric(
+                'select ' . $this->columns(['uuid']) . ', length(' . $this->q('data') . ') from ' . $this->q($table)
+                . ($after === null ? '' : ' where ' . $this->q('uuid') . ' > convert(? using utf8mb4) collate utf8mb4_unicode_520_ci') . ' order by ' . $this->q('uuid') . ' limit ' . self::BATCH,
+                $after === null ? [] : [$after],
+            );
+            if ($candidates === []) {
+                if ($collection === 'entities' && $state === ReferenceConverter::NONE_FOUND) {
+                    $this->update($collection, ['convert_cursor = ?' => self::CONVERT_FROM_START]);
+                    $this->folderRefused = true;
+                } else {
+                    $this->update($collection, ['convert_cursor = ?' => self::CONVERT_DONE]);
+                }
+
+                return 1;
+            }
+            $uuids = $this->pickConvertible($collection, $candidates);
+            $result = $this->converter->documents($collection, $uuids, $state);
+            $this->update($collection, ['convert_cursor = ?' => ($collection === 'entities' ? $result['state'] : '') . '>' . $result['last']]);
+
+            return max(1, $result['examined']);
+        });
+    }
+
+    /**
+     * What a convert cursor says: what the files have shown (only `entities` has one) and the uuid the pass is after (null: the start).
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    private static function convertCursor(string $cursor): array
+    {
+        if ($cursor === self::CONVERT_FROM_START) {
+            return [ReferenceConverter::NONE_SEEN, null];
+        }
+        if ($cursor[0] === '>') {
+            return [ReferenceConverter::NONE_SEEN, substr($cursor, 1)];
+        }
+
+        return [$cursor[0], substr($cursor, 2)];
+    }
+
+    /**
+     * The leading records of $candidates (uuid, size of the document) that make one batch: their documents together at most the byte cap
+     * (batchBytes()), and at least one.
+     *
+     * @param list<array{0: mixed, 1: mixed}> $candidates
+     *
+     * @return list<string> the uuids
+     *
+     * @throws \RuntimeException when the first record alone is larger than the memory left allows
+     */
+    private function pickConvertible(string $collection, array $candidates): array
+    {
+        $cap = $this->batchBytes();
+        $picked = [];
+        $bytes = 0;
+        foreach ($candidates as [$uuid, $length]) {
+            $size = (int) $length;
+            if ($picked === []) {
+                $available = self::memoryAvailable();
+                if ($available !== null && $size * self::MEMORY_FACTOR > $available) {
+                    throw new \RuntimeException(sprintf(
+                        'The %s record %s is %d bytes, more than the memory left to PHP allows to convert (%d bytes free): raise memory_limit and continue the upgrade.',
+                        $collection,
+                        self::clean((string) $uuid),
+                        $size,
+                        $available,
+                    ));
+                }
+            } elseif ($bytes + $size > $cap) {
+                break;
+            }
+            $picked[] = (string) $uuid;
+            $bytes += $size;
+        }
+
+        return $picked;
+    }
+
+    /**
+     * The lines about what the conversion did in this step, and, when it is done, what it listed.
+     *
+     * @param array{0: int, 1: int, 2: int, 3: int} $before rows, settings, files marked and files missing at the start of the step
+     *
+     * @return list<string>
+     */
+    private function conversionLines(array $before, UpgradeProgress $progress): array
+    {
+        $tally = $this->converter->tally;
+        $lines = [];
+        $rows = $tally->rows - $before[0];
+        $settings = $tally->settings - $before[1];
+        $marked = $tally->filesMarked - $before[2];
+        $missing = $tally->filesMissing - $before[3];
+        if ($rows + $settings + $marked + $missing > 0) {
+            $lines[] = sprintf('Converted references: %d records rewritten, %d settings written, %d files marked (%d not in the upload folder).', $rows, $settings, $marked, $missing);
+        }
+        if ($progress->complete) {
+            $listed = (new UnresolvedReferences($this->connection))->count();
+            if ($listed > 0) {
+                $lines[] = sprintf('%d references name no record and were left as they were: the admin page Legacy tables lists them, and idno:upgrade --status shows the first.', $listed);
+            }
+        }
+
+        return $lines;
+    }
+
     // ------------------------------------------------------------------ phase 4
 
     private function finish(): void
@@ -831,7 +1087,7 @@ final class LegacyDataCopier
      * lock: what $work returns (it commits; 0 rolls back, nothing having been written), or null when
      * the lock is not held.
      *
-     * @param \Closure(array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string}): int $work
+     * @param \Closure(array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string, convert_cursor: ?string}): int $work
      */
     private function transaction(string $collection, \Closure $work): ?int
     {
@@ -862,12 +1118,12 @@ final class LegacyDataCopier
      * Locks the collection's progress row for this transaction and checks that this connection
      * holds the upgrade lock: the row as it is in the database, or null when the lock is not held.
      *
-     * @return array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string}|null
+     * @return array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string, convert_cursor: ?string}|null
      */
     private function lockProgressRow(string $collection): ?array
     {
         $row = $this->connection->fetchAssociative(
-            'select ' . $this->columns(['source_existed', 'copied', 'rejected', 'position', 'verify_cursor']) . ' from ' . $this->q(self::PROGRESS) . ' where ' . $this->q('collection') . ' = ? for update',
+            'select ' . $this->columns(['source_existed', 'copied', 'rejected', 'position', 'verify_cursor', 'convert_cursor']) . ' from ' . $this->q(self::PROGRESS) . ' where ' . $this->q('collection') . ' = ? for update',
             [$collection],
         );
         if ($row === false) {
@@ -883,6 +1139,7 @@ final class LegacyDataCopier
             'rejected' => (int) $row['rejected'],
             'position' => $row['position'] === null ? null : (string) $row['position'],
             'verify_cursor' => $row['verify_cursor'] === null ? null : (string) $row['verify_cursor'],
+            'convert_cursor' => $row['convert_cursor'] === null ? null : (string) $row['convert_cursor'],
         ];
     }
 
@@ -1005,6 +1262,9 @@ final class LegacyDataCopier
     {
         $rows = [];
         foreach ($this->connection->fetchAllAssociative('select * from ' . $this->q(self::PROGRESS)) as $row) {
+            if (!array_key_exists('convert_cursor', $row)) {
+                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(256) NULL).');
+            }
             $rows[(string) $row['collection']] = $row;
         }
 
@@ -1045,6 +1305,22 @@ final class LegacyDataCopier
     {
         foreach (self::COLLECTIONS as $collection) {
             if (!isset($rows[$collection]) || $rows[$collection]['verify_cursor'] === null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether every collection's verify pass is done and its conversion has been made ready (its convert cursor is set).
+     *
+     * @param array<string, array<string, mixed>> $rows
+     */
+    private static function converting(array $rows): bool
+    {
+        foreach (self::COLLECTIONS as $collection) {
+            if (!isset($rows[$collection]) || ($rows[$collection]['convert_cursor'] ?? null) === null) {
                 return false;
             }
         }

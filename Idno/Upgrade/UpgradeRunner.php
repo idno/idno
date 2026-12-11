@@ -427,6 +427,12 @@ final class UpgradeRunner
         if ($after->phase !== $before->phase && $after->phase === UpgradeProgress::VERIFYING) {
             $report('Renamed the 1.x tables legacy_<name>; checking every 1.x row against the copy.');
         }
+        if ($after->phase !== $before->phase && $after->phase === UpgradeProgress::CONVERTING) {
+            $report('Checked every 1.x row against the copy; now turning the references between records into record ids.');
+        }
+        foreach (array_diff($after->reports, $before->reports) as $line) {
+            $report($line);
+        }
         if ($after->complete) {
             $report('The 1.x data is copied.');
         }

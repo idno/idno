@@ -634,7 +634,7 @@ final class LegacyDataCopierTest extends TestCase
             }
             $copier->step(microtime(true) - 1);
         }
-        self::assertSame([UpgradeProgress::NOT_STARTED, UpgradeProgress::COPYING, UpgradeProgress::VERIFYING, UpgradeProgress::COMPLETE], array_keys($seen));
+        self::assertSame([UpgradeProgress::NOT_STARTED, UpgradeProgress::COPYING, UpgradeProgress::VERIFYING, UpgradeProgress::CONVERTING, UpgradeProgress::COMPLETE], array_keys($seen));
     }
 
     public function testLegacySchemaVersion(): void
@@ -806,7 +806,7 @@ final class LegacyDataCopierTest extends TestCase
             self::fail('Writing completed_at fails.');
         } catch (\Doctrine\DBAL\Exception) {
         }
-        self::assertSame(UpgradeProgress::VERIFYING, $copier->progress()->phase);
+        self::assertSame(UpgradeProgress::CONVERTING, $copier->progress()->phase);
         self::assertFalse($copier->progress()->complete);
         self::assertSame([null, null, null, null], $fixture->connection->fetchFirstColumn('select completed_at from idno_upgrade_progress'));
 

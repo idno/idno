@@ -262,7 +262,7 @@ CSS;
             return;
           }
           failures = 0;
-          say(notices >= noticeAfter ? notice : (data.phase === 'verifying' ? 'Checking the copy against the old tables…' : 'Working…'));
+          say(notices >= noticeAfter ? notice : (data.phase === 'verifying' ? 'Checking the copy against the old tables…' : (data.phase === 'converting' ? 'Updating the references between records…' : 'Working…')));
           later(Math.max(0, 1000 - (Date.now() - started)));
           return;
         }

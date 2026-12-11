@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Upgrade\References;
+
+/**
+ * The upgrade of one stored document's references: every field ReferenceFields lists for the document's class, from the public id of the record it names to
+ * that record's id. Pure: the answers come from a ReferenceMap, and nothing is read or written here.
+ *
+ *  - A value that names a record of the right kind is replaced by its id (under the renamed key, with the old key removed, when the field is renamed).
+ *  - A value that names no record, or one of another kind, is left exactly as it was and reported (unless the field is `quiet`).
+ *  - A value that is already a record id stays. An empty value, one that is not text, and the access words `PUBLIC` and `SITE` are no reference.
+ *  - Converting a converted document changes nothing.
+ */
+final class DocumentReferences
+{
+    /**
+     * Every value of the document that might be a reference, for one lookup of the whole batch.
+     *
+     * @param array<int|string, mixed> $document
+     *
+     * @return list<string>
+     */
+    public static function valuesIn(array $document): array
+    {
+        $values = [];
+        foreach (ReferenceFields::forClass($document['entity_subtype'] ?? null) as $entry) {
+            $value = $document[$entry['field']] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            switch ($entry['shape']) {
+                case ReferenceFields::SCALAR:
+                    $values[] = $value;
+                    break;
+                case ReferenceFields::LIST:
+                    if (is_array($value)) {
+                        array_push($values, ...array_values($value));
+                    }
+                    break;
+                case ReferenceFields::KEYS:
+                    if (is_array($value)) {
+                        foreach ($value as $key => $item) {
+                            $values[] = is_int($key) ? $item : (string) $key;
+                        }
+                    }
+                    break;
+            }
+            if (isset($entry['rename'], $document[$entry['rename']])) {
+                $values[] = $document[$entry['rename']];
+            }
+        }
+
+        return array_values(array_unique(array_filter($values, static fn (mixed $value): bool => is_string($value) && $value !== '' && !in_array($value, ReferenceFields::ACCESS_WORDS, true))));
+    }
+
+    /**
+     * @param array<int|string, mixed> $document
+     */
+    public static function convert(array $document, ReferenceMap $map): ConvertedDocument
+    {
+        $changed = false;
+        $unresolved = [];
+        foreach (ReferenceFields::forClass($document['entity_subtype'] ?? null) as $entry) {
+            $field = $entry['field'];
+            if (!array_key_exists($field, $document)) {
+                continue;
+            }
+            $report = static function (string $value) use (&$unresolved, $entry): void {
+                if (!$entry['quiet']) {
+                    $unresolved[$entry['field'] . "\0" . $value] = ['field' => $entry['field'], 'value' => $value];
+                }
+            };
+            switch ($entry['shape']) {
+                case ReferenceFields::SCALAR:
+                    $changed = self::scalar($document, $entry, $map, $report) || $changed;
+                    break;
+                case ReferenceFields::LIST:
+                    $changed = self::items($document, $entry, $map, $report) || $changed;
+                    break;
+                case ReferenceFields::KEYS:
+                    $changed = self::keys($document, $entry, $map, $report) || $changed;
+                    break;
+                case ReferenceFields::SERIALIZED_LIST:
+                    unset($document[$field]);
+                    $changed = true;
+                    break;
+            }
+        }
+
+        return new ConvertedDocument($document, $changed, array_values($unresolved));
+    }
+
+    /**
+     * @param array<int|string, mixed>                                                                             $document
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
+     * @param \Closure(string): void                                                                               $report
+     */
+    private static function scalar(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
+    {
+        $value = $document[$entry['field']];
+        if (!self::isReference($value)) {
+            return false;
+        }
+        $id = $map->idOf($value, $entry['kind']);
+        if ($id === null) {
+            $report($value);
+
+            return false;
+        }
+        $rename = $entry['rename'];
+        if ($rename === null) {
+            if ($id === $value) {
+                return false;
+            }
+            $document[$entry['field']] = $id;
+
+            return true;
+        }
+        $existing = $document[$rename] ?? null;
+        if (is_string($existing) && $existing !== '' && $existing !== $id) {
+            // The record already names someone else under the new key: nothing is overwritten
+            $report($value);
+
+            return false;
+        }
+        $document[$rename] = $id;
+        unset($document[$entry['field']]);
+
+        return true;
+    }
+
+    /**
+     * @param array<int|string, mixed>                                                                             $document
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
+     * @param \Closure(string): void                                                                               $report
+     */
+    private static function items(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
+    {
+        $list = $document[$entry['field']];
+        if (!is_array($list)) {
+            return false;
+        }
+        $changed = false;
+        foreach ($list as $key => $value) {
+            if (!self::isReference($value)) {
+                continue;
+            }
+            $id = $map->idOf($value, $entry['kind']);
+            if ($id === null) {
+                $report($value);
+            } elseif ($id !== $value) {
+                $list[$key] = $id;
+                $changed = true;
+            }
+        }
+        $document[$entry['field']] = $list;
+
+        return $changed;
+    }
+
+    /**
+     * A map whose keys are the references (the people a member follows), kept in their order with what each holds. A list an earlier release wrote, of the
+     * public ids as VALUES under number keys, has the values converted.
+     *
+     * @param array<int|string, mixed>                                                                             $document
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
+     * @param \Closure(string): void                                                                               $report
+     */
+    private static function keys(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
+    {
+        $stored = $document[$entry['field']];
+        if (!is_array($stored)) {
+            return false;
+        }
+        $changed = false;
+        $result = [];
+        foreach ($stored as $key => $item) {
+            if (is_int($key)) {
+                if (self::isReference($item)) {
+                    $id = $map->idOf($item, $entry['kind']);
+                    if ($id === null) {
+                        $report($item);
+                    } elseif ($id !== $item) {
+                        $item = $id;
+                        $changed = true;
+                    }
+                }
+                $result[$key] = $item;
+                continue;
+            }
+            $name = (string) $key;
+            $id = self::isReference($name) ? $map->idOf($name, $entry['kind']) : null;
+            if ($id === null) {
+                if (self::isReference($name)) {
+                    $report($name);
+                }
+                $result[$key] = $item;
+            } elseif ($id === $name) {
+                $result[$key] = $item;
+            } elseif (array_key_exists($id, $stored) || array_key_exists($id, $result)) {
+                // Both names are in the map: neither is overwritten
+                $report($name);
+                $result[$key] = $item;
+            } else {
+                $result[$id] = $item;
+                $changed = true;
+            }
+        }
+        $document[$entry['field']] = $result;
+
+        return $changed;
+    }
+
+    /**
+     * @phpstan-assert-if-true string $value
+     */
+    private static function isReference(mixed $value): bool
+    {
+        return is_string($value) && $value !== '' && !in_array($value, ReferenceFields::ACCESS_WORDS, true);
+    }
+}

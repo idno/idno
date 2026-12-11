@@ -71,11 +71,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // SchemaStatus is an enum, ServerVersion and UpgradePage static helpers, LegacyTableReferenced
         // an exception. Mongo/ (the MongoDB import: its source interface and the extension's source,
         // the importer, the key unescaping helper, its record defaults and stream) is built with new by
-        // the import command.
-        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
+        // the import command. References/ (the conversion of stored references to record ids: its map, the converter, the document and file
+        // helpers) is built with new by LegacyDataCopier; only UploadedFiles, which needs the boot configuration, is wired by hand below.
+        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'References', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
         // The message is a value object; the three interfaces are implemented by Idno\Legacy adapters, aliased below;
         // ResilientTransport decorates the idno transport (below).
-        'Queue' => ['EventTrigger.php', 'EntityCache.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'SiteLanguageContext.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],
+        'Queue' => ['EventTrigger.php', 'EntityCache.php', 'EntityReloader.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'SiteLanguageContext.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],
         // MailTransportDsn is a pure function of the settings, InvalidMailSetting an exception; MailDesign (the colours and
         // text helpers of every mail), MailFailure (why a mail was not sent) and MailSettingsInput (the email settings form's
         // checks) are static and pure; MailerFactory and the transport factory are wired below.
@@ -346,8 +347,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // first fetched, without connecting; the schema gate fetches it at boot only on a MySQL or MariaDB
     // database that has 1.x or legacy_ tables.
     $services->set(\Idno\Upgrade\UpgradeLock::class);
+    // Where the uploaded files are, for the conversion of the files' metadata (the boot configuration alone: no legacy application)
+    $services->set(\Idno\Upgrade\References\UploadedFiles::class);
     $services->set(\Idno\Upgrade\LegacyDataCopier::class)
         ->arg('$logger', service('monolog.logger.upgrade'))
+        ->arg('$uploadedFiles', service(\Idno\Upgrade\References\UploadedFiles::class))
         ->public();
 
     // The schema gate: Idno\Kernel asks it when it boots, before the legacy application (so it is
@@ -656,6 +660,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(\Idno\Legacy\LegacyUserContext::class);
     $services->set(\Idno\Legacy\LegacySiteLanguageContext::class);
     $services->set(\Idno\Legacy\LegacyEntityCache::class);
+    $services->set(\Idno\Legacy\LegacyEntityReloader::class);
+    $services->alias(\Idno\Queue\EntityReloader::class, \Idno\Legacy\LegacyEntityReloader::class);
     $services->alias(\Idno\Queue\EntityCache::class, \Idno\Legacy\LegacyEntityCache::class);
     $services->alias(\Idno\Queue\EventTrigger::class, \Idno\Legacy\LegacyEventTrigger::class);
     $services->alias(\Idno\Queue\UserContext::class, \Idno\Legacy\LegacyUserContext::class);

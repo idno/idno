@@ -50,6 +50,14 @@ final class PublicMessage
         return new self('The upgrade stopped. The details are in the server\'s error log, and php bin/console idno:upgrade --status shows them.');
     }
 
+    /**
+     * The posts attach files and the upload folder the upgrade read holds none of them: it is not the folder of this site's files.
+     */
+    public static function uploadsNotFound(): self
+    {
+        return new self('The upgrade could not find the site\'s uploaded files: none of the files the posts attach is in the upload folder it looked in. Nothing in the files was changed. Set file_path_host in configuration/config.ini (or IDNO_FILE_PATH_HOST) to the name of the folder inside the upload directory that holds your files, check that uploadpath is the upload directory, and run the upgrade again.');
+    }
+
     public static function tooOld(): self
     {
         return new self('This site\'s database is from a version of Idno older than 1.6.4, which this version cannot upgrade directly. Upgrade the site to Idno 1.6.4 first and load it once in a browser; then install this version again. Nothing was changed.');
