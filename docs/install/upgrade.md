@@ -399,7 +399,7 @@ up (`mongodump`) before you remove or repair that file. The new database is then
 import says so: **never point a site at it**. The import holds the last schema step back until
 everything is in, so `idno:upgrade --status` shows a migration pending, but that does not keep a site
 closed: a site whose `config.ini` named an incomplete database would show its upgrade page, finish
-that step itself and open with part of your content. **The import does not clean up after itself:** a
+that step itself and open with part of your content, and with its links still addresses and its files unmarked, which means a private photo is served to anyone who has its address. **The import does not clean up after itself:** a
 failed import leaves its target as it was when it stopped, and you must drop it by hand (the database
 of a MySQL or MariaDB target, the file and its `-wal` and `-shm` files for SQLite), make a new, empty
 one, and run the import again. Files already copied into the upload directory are checked and kept,

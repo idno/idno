@@ -6,6 +6,7 @@ namespace Idno\Upgrade\Mongo;
 
 use Doctrine\DBAL\Connection;
 use Idno\Storage\Files\FileStore;
+use Idno\Storage\JsonRecordStore;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\RecordStore;
 use Idno\Upgrade\References\AttachedFiles;
@@ -55,12 +56,14 @@ final class ImportedReferences
 
     private readonly ImportedSettings $settings;
 
+    private ?bool $folderNamed = null;
+
     public function __construct(
         private readonly MongoSource $source,
         private readonly RecordStore $store,
         private readonly Connection $target,
-        Dialect $dialect,
-        FileStore $files,
+        private readonly Dialect $dialect,
+        private readonly FileStore $files,
     )
     {
         $this->tally = new ConversionTally();
@@ -192,7 +195,13 @@ final class ImportedReferences
      */
     private function write(string $collection, string $id, array $document): void
     {
+        $table = JsonRecordStore::tableName($collection);
+        $created = $table === null ? false : $this->target->fetchOne('select ' . $this->dialect->quoteIdentifier('created') . ' from ' . $this->dialect->quoteIdentifier($table) . ' where ' . $this->dialect->quoteIdentifier('id') . ' = ?', [$id]);
         $saved = $this->store->save($collection, $document);
+        if ($table !== null && $created !== false && $saved === $id) {
+            // A record with no `created` is saved with the time of the save: its column is what it was
+            $this->target->executeStatement('update ' . $this->dialect->quoteIdentifier($table) . ' set ' . $this->dialect->quoteIdentifier('created') . ' = ? where ' . $this->dialect->quoteIdentifier('id') . ' = ? and ' . $this->dialect->quoteIdentifier('created') . ' <> ?', [(string) $created, $id, (string) $created]);
+        }
         if ($saved === false || $saved !== $id || $this->store->findById($collection, $id) !== json_decode((string) json_encode($document), true)) {
             throw new \RuntimeException(sprintf(
                 'The %s record %s did not read back from the new database as it was written when its references were converted: the import stopped. Import again into a new, empty database.',
@@ -209,6 +218,10 @@ final class ImportedReferences
     private function mark(string $entityId, string $entityUuid, array $fileIds): void
     {
         foreach ($fileIds as $fileId) {
+            if (!$this->folderNamed()) {
+                ++$this->tally->filesMissing;
+                continue;
+            }
             switch ($this->marks->outcome($fileId, $entityId, $entityUuid, fn (string $uuid): bool => $this->lookups->hasPublicId($uuid), true)) {
                 case FileMetadataConverter::WRITTEN:
                     ++$this->tally->filesMarked;
@@ -222,6 +235,23 @@ final class ImportedReferences
                     break;
             }
         }
+    }
+
+    /**
+     * Whether the folder the files are in can be named (a source with no files may have none: the files its posts attach are then missing).
+     */
+    private function folderNamed(): bool
+    {
+        if ($this->folderNamed === null) {
+            try {
+                $this->files->path(str_repeat('0', 24));
+                $this->folderNamed = true;
+            } catch (\RuntimeException) {
+                $this->folderNamed = false;
+            }
+        }
+
+        return $this->folderNamed;
     }
 
     private function list(string $collection, string $recordId, string $field, string $value): void

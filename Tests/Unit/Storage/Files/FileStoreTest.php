@@ -193,6 +193,17 @@ final class FileStoreTest extends TestCase
         $this->assertSame(['v' => 2], $file->metadata);
     }
 
+    // Catches: a marked file (a repeat MongoDB import) keeping marks the source does not have, because the only way to change metadata merged.
+    public function testReplaceMetadataRemovesKeysAndKeepsTheBytes(): void
+    {
+        $store = new FileStore($this->memory(), 'd');
+        $store->storeAs(self::LEGACY_ID, $this->stream('bytes'), ['a' => 1, 'mark' => 'x']);
+        $this->assertTrue($store->replaceMetadata(self::LEGACY_ID, ['a' => 1]));
+        $this->assertSame(['a' => 1], $store->find(self::LEGACY_ID)->metadata);
+        $this->assertSame('bytes', stream_get_contents($store->readStream(self::LEGACY_ID)));
+        $this->assertFalse($store->replaceMetadata(str_repeat('a', 32), ['a' => 1]), 'no such file');
+    }
+
     public function testUpdateMetadataMergesAndKeepsTheBytes(): void
     {
         $store = new FileStore($this->memory(), 'd');

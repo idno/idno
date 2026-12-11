@@ -469,6 +469,11 @@ abstract class MongoImporterContract extends TestCase
         $like = $store->findById('entities', self::id(7));
         $this->assertSame(self::id(5), $like['object_context_id']);
         $this->assertArrayNotHasKey('object_context_uuid', $like);
+        $invitation = $store->findById('entities', self::id(8));
+        $this->assertSame(self::id(1), $invitation['invited_by']);
+        $follower = $store->findById('entities', self::id(9));
+        $this->assertSame(self::id(2), $follower['user_id']);
+        $this->assertArrayNotHasKey('user_uuid', $follower);
         $settings = $store->findLatest('config');
         $this->assertSame([self::id(3)], $settings['closed_account_ids'], 'the closed account is known by id');
         $this->assertSame([self::uuid(3), self::uuid(91)], $settings['closed_accounts'], 'the list the site rebuilds from is kept');
@@ -569,7 +574,7 @@ abstract class MongoImporterContract extends TestCase
         }
         // what is listed is what is left: the follow of nobody (its address is no record's)
         $this->assertSame([], $left);
-        $this->assertGreaterThanOrEqual(7, $checked);
+        $this->assertGreaterThanOrEqual(10, $checked);
     }
 
     /**
@@ -593,6 +598,99 @@ abstract class MongoImporterContract extends TestCase
         $this->connection = $this->target();
         $this->import($this->site(), static fn (): ?string => null);
         $this->assertArrayNotHasKey('file_path_host', PrivateDatabase::recordStore($this->connection)->findLatest('config') ?? [], 'no files were used: nothing to name');
+    }
+
+    /**
+     * Catches: a second import (after a failed one, or into a new database) stopping on the first file the earlier run marked with its post, or copying it again.
+     *
+     * @dataProvider withAndWithoutMd5
+     */
+    public function testAnImportRunTwiceOverMarkedFilesEndsAsOneRun(bool $md5): void
+    {
+        $file = ['_id' => self::id(60), 'length' => 1, 'filename' => 'a.png', 'metadata' => ['mime_type' => 'image/png']] + ($md5 ? ['md5' => md5('a')] : []);
+        $source = $this->site()
+            ->add('entities', ['_id' => self::id(8), 'uuid' => self::uuid(8), 'entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'owner' => self::uuid(1), 'created' => 1700000008, 'attachments' => [['_id' => self::id(60)]]])
+            ->addFile($file, 'a');
+        $this->import($source);
+        $first = $this->files->find(self::id(60))?->metadata;
+        $this->assertSame(self::id(8), $first['attached_entity_id'] ?? null, 'the first run marked the file');
+
+        $this->dropTarget($this->connection);
+        $this->connection = $this->target();
+        $result = $this->import($source);
+
+        $this->assertSame(['source' => 1, 'copied' => 0, 'skipped' => 1, 'bytes' => 0], $result['files'], 'the file is there already');
+        $this->assertSame($first, $this->files->find(self::id(60))?->metadata, 'and ends marked as after one run');
+        $this->assertSame(1, $result['references']['filesMarked'], 'the second run marked it afresh');
+    }
+
+    /**
+     * Catches: a site that imported before (its posts attach files kept on local disk, none in GridFS, no folder named) ending incomplete after everything else
+     * was imported; and a site WITH GridFS files and no folder being told only after its records were imported.
+     */
+    public function testPostsThatAttachFilesWithNoGridFsFilesAndNoFolderAreCountedMissing(): void
+    {
+        $this->files = new FileStore(new Filesystem(new InMemoryFilesystemAdapter()), static function (): string {
+            throw new \RuntimeException('No folder can be named.');
+        });
+        $source = $this->site()->add('entities', ['_id' => self::id(8), 'uuid' => self::uuid(8), 'entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'owner' => self::uuid(1), 'created' => 1700000008, 'attachments' => [['_id' => self::id(60)]]]);
+
+        $result = $this->import($source);
+
+        $this->assertSame(1, $result['references']['filesMissing']);
+        $this->assertSame(self::id(1), PrivateDatabase::recordStore($this->connection)->findById('entities', self::id(8))['owner'], 'the references were converted all the same');
+        $this->assertSame([], (new SchemaMigrator($this->connection))->pending());
+    }
+
+    public function testAFolderThatCannotBeNamedStopsAnImportThatHasFilesBeforeAnyRecordIsImported(): void
+    {
+        $this->files = new FileStore(new Filesystem(new InMemoryFilesystemAdapter()), static function (): string {
+            throw new \RuntimeException('No folder can be named.');
+        });
+
+        try {
+            $this->import($this->site()->addFile(['_id' => self::id(60), 'length' => 1, 'filename' => 'a'], 'a'));
+            $this->fail('The import went on.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('No folder can be named.', $e->getMessage());
+        }
+        $this->assertSame(0, $this->rows('idno_entities'), 'no record was imported');
+    }
+
+    /**
+     * Catches: a record with no `created` getting a new creation time (its column) from the pass that converts its references.
+     */
+    public function testTheReferencePassKeepsTheCreatedColumnOfARecordThatHasNoCreatedTime(): void
+    {
+        $source = $this->site()->add('entities', ['_id' => self::id(8), 'uuid' => self::uuid(8), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'no time', 'owner' => self::uuid(1)]);
+        $this->import($source);
+        $store = PrivateDatabase::recordStore($this->connection);
+        // as the first pass saved it, with its owner still an address and a creation time of long ago
+        $record = $store->findById('entities', self::id(8));
+        $record['owner'] = self::uuid(1);
+        $store->save('entities', $record);
+        $this->connection->executeStatement("update idno_entities set created = '1000' where id = ?", [self::id(8)]);
+
+        (new ImportedReferences($source, $store, $this->connection, PrivateDatabase::dialect($this->connection), $this->files))->run(static function (string $line): void {
+        });
+
+        $this->assertSame(self::id(1), $store->findById('entities', self::id(8))['owner'], 'it was converted');
+        $this->assertSame('1000', (string) $this->connection->fetchOne('select created from idno_entities where id = ?', [self::id(8)]));
+        $this->assertArrayNotHasKey('created', $store->findById('entities', self::id(8)));
+    }
+
+    /**
+     * Catches: a file two posts attach being given to the second post, or the second claim passing unseen.
+     */
+    public function testAFileTwoPostsAttachBelongsToTheFirstAndTheSecondIsListed(): void
+    {
+        $this->import($this->referenceSite());
+
+        $this->assertSame(self::id(6), $this->files->find(self::id(60))?->metadata['attached_entity_id'] ?? null);
+        $this->assertSame(
+            [[self::id(10), 'attachments', self::id(60)]],
+            array_map(static fn (array $row): array => [$row['record_id'], $row['field'], $row['value']], $this->connection->fetchAllAssociative("select record_id, field, value from idno_upgrade_unresolved where field = 'attachments'")),
+        );
     }
 
     // ------------------------------------------------------------------ helpers
@@ -628,6 +726,9 @@ abstract class MongoImporterContract extends TestCase
             ->add('entities', ['created' => 1700000010, 'updated' => 1700000011] + $post(5, ['entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'For the team', 'owner' => self::uuid(1), 'access' => self::uuid(4)]))
             ->add('entities', $post(6, ['entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'body' => 'A photo', 'owner' => self::uuid(2), 'access' => 'SITE', 'attachments' => [['_id' => self::id(60)], ['_id' => self::id(62)]], 'thumbs_small' => [['id' => self::id(61)]]]))
             ->add('entities', $post(7, ['entity_subtype' => 'IdnoPlugins\\Like\\Like', 'object_context_uuid' => self::uuid(5), 'owner' => self::uuid(2)]))
+            ->add('entities', $post(8, ['entity_subtype' => 'Idno\\Entities\\Invitation', 'invited_by' => self::uuid(1), 'email' => 'new@example.com', 'owner' => self::uuid(1)]))
+            ->add('entities', $post(9, ['entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower', 'user_uuid' => self::uuid(2), 'actor' => 'https://remote.example/users/a', 'owner' => self::uuid(2)]))
+            ->add('entities', $post(10, ['entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'body' => 'The same file again', 'owner' => self::uuid(2), 'access' => 'SITE', 'attachments' => [['_id' => self::id(60)]]]))
             ->addFile(['_id' => self::id(60), 'length' => 1, 'filename' => 'a.png', 'metadata' => ['mime_type' => 'image/png']], 'a')
             ->addFile(['_id' => self::id(61), 'length' => 1, 'filename' => 'b.png', 'metadata' => ['mime_type' => 'image/png']], 'b')
             ->add('config', ['_id' => self::id(99), 'title' => 'Example', 'closed_accounts' => [self::uuid(3), self::uuid(91)]]);

@@ -27,7 +27,8 @@ use Psr\Log\LoggerInterface;
  *
  *  1. the target must hold no table at all, else nothing is done (a \RuntimeException);
  *  2. every schema migration but the newest, then the indexes the core entity classes (Idno/) declare;
- *  3. `entities`, `reader` and `site`, each in `_id` order: a document needs an `_id` and a non-empty
+ *  3. (after step 4, whose settings say where the files are, and after the check that a source that has files can name their folder)
+ *     `entities`, `reader` and `site`, each in `_id` order: a document needs an `_id` and a non-empty
  *     string `uuid`, its keys are unescaped (MongoDocument), and it is saved through a JsonRecordStore
  *     whose RecordDefaults fill in nothing (ImportRecordDefaults), with the entities' type aliases
  *     (AttributeTypeMap) and the site's search text (the quotes normalised as the site normalises them),
@@ -146,7 +147,7 @@ final class MongoImporter
 
         $migrator = new SchemaMigrator($this->target);
         $this->touched = true;
-        // The newest migration is held back until everything is in (step 7): the target stays "not
+        // The newest migration is held back until everything is in (step 8): the target stays "not
         // current" for the completion check below and for `idno:upgrade --status`. It does not keep a
         // site closed (its upgrade page would run the migration): nothing may point a site at the
         // target before the command has exited 0.
@@ -170,11 +171,14 @@ final class MongoImporter
             false,
         );
 
+        // The settings first: they say where the files are (`file_path_host`), which a source that has files must know before any record is imported
+        $config = $this->importConfig($dialect, $store, $report);
+        $this->requireFilesFolder();
         $collections = [];
         foreach (self::COLLECTIONS as $collection) {
             $collections[$collection] = $this->importCollection($collection, $store, $report);
         }
-        $collections[self::CONFIG] = $this->importConfig($dialect, $store, $report);
+        $collections[self::CONFIG] = $config;
         $files = $this->importFiles($report);
         $this->nameFilesFolder($dialect);
         $references = $this->convertReferences($store, $dialect, $report);
@@ -420,6 +424,17 @@ final class MongoImporter
     }
 
     /**
+     * A source that has files needs the folder they go into: when none can be named, the import stops before any record or file is imported, with the
+     * message that says what to give. (A source with no files needs none: the files its posts attach are counted as missing.)
+     */
+    private function requireFilesFolder(): void
+    {
+        if ($this->source->fileCount() > 0) {
+            $this->files->path(str_repeat('0', 24));
+        }
+    }
+
+    /**
      * The directory the files were copied into is the site's `file_path_host` when its settings name none: the site then finds its files wherever its URL goes. Only
      * when the files' directory was used at all, and not when the command's own configuration pins it.
      */
@@ -456,7 +471,7 @@ final class MongoImporter
         $tally = $pass->run($report);
         $unresolved = $pass->unresolved(self::UNRESOLVED_SHOWN);
         $report(sprintf(
-            'references: %d records rewritten with ids, %d files marked with their post (%d not in GridFS, %d already another post\'s), %d references named no record and were left as they were.',
+            'references: %d records rewritten with ids, %d files marked with their post (%d not among the imported files, %d already another post\'s), %d references named no record and were left as they were.',
             $tally->rows,
             $tally->filesMarked,
             $tally->filesMissing,
@@ -525,7 +540,11 @@ final class MongoImporter
             $same = $file['md5'] !== null
                 ? $this->storedHash($id, 'md5') === $file['md5']
                 : $this->storedHash($id, 'sha256') === $this->sourceHash($file['stream']);
-            if ($same && $existing->metadata === $file['metadata']) {
+            // What a run before this one wrote into the file (the marks of the reference pass) is set aside: it is not what the source says
+            if ($same && self::unmarked($existing->metadata, $file['metadata']) === $file['metadata']) {
+                // The file is the source's: its marks go, and this run's reference pass marks it afresh (the posts decide again, as they did the first time)
+                $this->files->replaceMetadata($id, $file['metadata']);
+
                 return false;
             }
             if ($file['md5'] === null) {
@@ -585,6 +604,24 @@ final class MongoImporter
         }
 
         return true;
+    }
+
+    /**
+     * A stored file's metadata without the marks the reference pass adds: `attached_entity_id`, and `attached_entity` when the source's file has none.
+     *
+     * @param array<string, mixed> $stored
+     * @param array<string, mixed> $source
+     *
+     * @return array<string, mixed>
+     */
+    private static function unmarked(array $stored, array $source): array
+    {
+        unset($stored['attached_entity_id']);
+        if (!array_key_exists('attached_entity', $source)) {
+            unset($stored['attached_entity']);
+        }
+
+        return $stored;
     }
 
     /**

@@ -620,6 +620,13 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   error, `ImportMongoCommand::INCOMPLETE` (the target is incomplete, must not be used, drop it and start
   again on a new, empty database). The import never cleans up a failed run: whoever runs it drops the
   target by hand (the database, or the SQLite file with its `-wal` and `-shm` files). Other collections are returned as `notImported` (names only).
+- The importer reads the settings (`config`) BEFORE the records, and, when the source has any GridFS file, checks that the folder
+  they go into can be named (`requireFilesFolder()`, the command's closure) before any record or file is imported: the message is the
+  closure's own. A source with no files needs no folder: a post's attached files are then counted as missing. A file already in the
+  store from an earlier run is compared with the source's with the marks the reference pass writes set aside (`attached_entity_id`, and
+  `attached_entity` when the source's file has none); when it is the same file it is skipped and its metadata is put back to the source's
+  (`FileStore::replaceMetadata()`), so the marks are decided afresh by this run's pass, and a repeat import (after a failed pass or into a
+  new database) ends as one run.
 - The second pass (`Idno\Upgrade\Mongo\ImportedReferences`, step 6) gives the imported site the shape an upgraded 1.x
   site has (see "The conversion of stored references" above): every reference between records becomes a
   record id, with the SAME field list (`ReferenceFields`, `DocumentReferences::convert()`: nothing is
@@ -631,7 +638,7 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   for `entities`, `reader` and `site`, each in the source's `_id` order (the source is read again, a page
   at a time, and only the ids are used: no collection is held in memory), a record is loaded by id from
   the store, converted over a `ReferenceMap::lookUpInStore()` map, saved only when something changed (so
-  `created` and `updated` stay as they were), read back and compared, in transactions of 200;
+  `created` and `updated` stay as they were, and so does the `created` column of a record that has no `created`: the save derives it from the time of the save, and the pass puts it back), read back and compared, in transactions of 200;
   `pubsub_pending` is cleared; (c) for a record of `entities`, each file it attaches (`AttachedFiles`) is
   marked through `FileMetadataConverter::outcome()` with `$markPublicId`: `attached_entity_id`, the post's
   id, and `attached_entity`, its public id, when the file has none (a MongoDB 1.x file has no mark: the
@@ -646,8 +653,8 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   most 255 bytes), all forgotten when it is full, and refilled by what is asked next. A match counts
   only when its `uuid` (or `_id`) has the same bytes as the value, whatever the column's collation;
   a record's class (`entity_subtype`) decides its kind, as the `type` column does for the upgrade.
-  `UnresolvedReferences` compares a value byte for byte on every database (`collate utf8mb4_bin` on MySQL and
-  MariaDB, plain `=` on SQLite, whose TEXT comparison is exact); the table is made by the baseline
+  `UnresolvedReferences` lists a value once: the database finds the rows of the record and field that compare equal, and PHP
+  accepts a row only when its value is `===` (MySQL and MariaDB's columns ignore case, accents and trailing spaces; SQLite's is exact); the table is made by the baseline
   migration on SQLite too. The pass is idempotent: a second run writes nothing (the test
   reads `ConversionTally::writes()`), so it is safe to run again; but a pass that failed or was
   interrupted leaves a target the import never marked complete, so the import is started again on a new,

@@ -24,4 +24,11 @@ final class UnresolvedReferencesTest extends TestCase
         self::assertSame(2, $list->count());
         self::assertSame(['https://example.test/view/Abc', 'https://example.test/view/abc'], array_column($list->first(10), 'value'));
     }
+
+    // Catches: a list that shows a person's address as a line break and then another line (an injected line), or a C1 control character a terminal acts on.
+    public function testWhatIsPrintedHasNoControlCharacters(): void
+    {
+        self::assertSame('a b c d e', UnresolvedReferences::printable("a\nb\x7fc\u{85}d\u{9f}e", 200));
+        self::assertSame('caf' . "\u{e9}", UnresolvedReferences::printable("caf\u{e9}", 200), 'accented text is kept');
+    }
 }

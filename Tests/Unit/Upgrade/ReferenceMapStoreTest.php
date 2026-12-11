@@ -122,4 +122,14 @@ final class ReferenceMapStoreTest extends TestCase
         }
         self::assertLessThanOrEqual(4, $lookups->size());
     }
+
+    // Catches: values that are never looked up (too long to be an address) filling the memory the lookups keep.
+    public function testAValueThatCannotBeAnAddressIsNotKept(): void
+    {
+        $lookups = new StoreLookups($this->store(), 10);
+
+        self::assertNull($lookups->find(str_repeat('a', 300)));
+        self::assertNull($lookups->find(''));
+        self::assertSame(0, $lookups->size());
+    }
 }

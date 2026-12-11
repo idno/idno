@@ -47,6 +47,9 @@ final class StoreLookups
         if (array_key_exists($value, $this->answers)) {
             return $this->answers[$value];
         }
+        if (!self::askable($value)) {
+            return null;
+        }
         $answer = $this->ask($value);
         if (count($this->answers) >= $this->limit) {
             $this->answers = [];
@@ -81,9 +84,6 @@ final class StoreLookups
      */
     private function ask(string $value): ?array
     {
-        if (!self::askable($value)) {
-            return null;
-        }
         $record = $this->store->findByUuid(self::COLLECTION, $value);
         if ($record !== null && ($record['uuid'] ?? null) === $value && is_scalar($record['_id'] ?? null)) {
             return ['id' => (string) $record['_id'], 'type' => is_string($record['entity_subtype'] ?? null) ? $record['entity_subtype'] : ''];

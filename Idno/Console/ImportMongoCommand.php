@@ -270,7 +270,7 @@ final class ImportMongoCommand extends Command
         $references = $result['references'];
         $output->writeln(sprintf('  references: %d records now name each other by id, %d files are marked with their post', $references['rewritten'], $references['filesMarked']), OutputInterface::OUTPUT_PLAIN);
         if ($references['filesMissing'] > 0) {
-            $output->writeln(sprintf('%d files the posts attach are not in GridFS: their posts were imported, and the files could not be marked.', $references['filesMissing']), OutputInterface::OUTPUT_PLAIN);
+            $output->writeln(sprintf('%d files the posts attach were not among the imported files (not in GridFS, or no folder for them could be named): their posts were imported, and the files could not be marked.', $references['filesMissing']), OutputInterface::OUTPUT_PLAIN);
         }
         $this->printUnresolved($references, $output);
         if ($rejected > 0) {

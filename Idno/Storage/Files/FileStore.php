@@ -153,6 +153,33 @@ final class FileStore
     }
 
     /**
+     * Replace the file's metadata altogether (updateMetadata() only merges). False when the file is not there; nothing is written when it already is as given.
+     *
+     * @param array<string, mixed> $metadata
+     * @throws FileStoreException
+     */
+    public function replaceMetadata(string $id, array $metadata): bool
+    {
+        if (!self::isValidId($id)) {
+            return false;
+        }
+        $path = $this->path($id);
+        try {
+            if (!$this->filesystem->fileExists($path)) {
+                return false;
+            }
+            if ($this->readMetadata($path) === $metadata) {
+                return true;
+            }
+            $this->filesystem->write($this->dataPath($path), json_encode($metadata, JSON_THROW_ON_ERROR));
+        } catch (\JsonException | FilesystemException $e) {
+            throw new FileStoreException('The file metadata could not be saved.', 0, $e);
+        }
+
+        return true;
+    }
+
+    /**
      * Remove the file and its metadata. An invalid id or a missing file is not an error.
      *
      * @throws FileStoreException
