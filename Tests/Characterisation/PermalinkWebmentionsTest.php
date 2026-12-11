@@ -75,8 +75,8 @@ final class PermalinkWebmentionsTest extends PermalinkSiteCase
 
     private function recordMention(string $case, array $answer): void
     {
-        // an annotation's address ends in a random id
-        $stored = (string) preg_replace('~/annotations/[0-9a-f]{32}~', '/annotations/{id}', (string) json_encode($answer['stored'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        // an annotation's key is a random id (alone, or at the end of an address, as an earlier release stored it)
+        $stored = (string) preg_replace(['~/annotations/[0-9a-f]{32}~', '~"[0-9a-f]{32}": \{~'], ['/annotations/{id}', '"{id}": {'], (string) json_encode($answer['stored'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
         $body = 'result: ' . json_encode($answer['result']) . "\nstored: " . $stored . "\n";
         $this->assertRecordedAnswer(self::GROUP, $case, new SiteResponse($answer['result'] === true ? 202 : 400, ['Content-Type' => 'text/plain'], $body));
     }

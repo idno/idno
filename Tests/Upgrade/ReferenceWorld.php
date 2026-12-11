@@ -111,6 +111,13 @@ final class ReferenceWorld
         $this->post('closed-post', 'carol', 'PUBLIC', ['body' => 'A post of an account that was closed.']);
         $this->post('photo', 'alice', 'PUBLIC', ['body' => 'A photo with a thumbnail.', 'attachments' => [['_id' => $this->ids['file-old']]], 'thumbs_small' => [['id' => $this->ids['file-thumb']]]], 'IdnoPlugins\\Photo\\Photo');
 
+        // A post with a comment Bob made on the site (an address of the old layout as its key, his profile address as its author) and one a remote page sent
+        $comment = $this->url . '2023/an-annotated-note/annotations/' . md5('bobs comment');
+        $this->post('annotated-post', 'alice', 'PUBLIC', ['body' => 'A post with comments.', 'annotations' => ['reply' => [
+            $comment => ['permalink' => $comment, 'owner_name' => 'Bob', 'owner_url' => $this->url . 'profile/bob', 'owner_image' => $this->url . 'file/bobs-photo/me.png', 'content' => 'Bob wrote this', 'time' => 1_700_000_900, 'title' => ''],
+            $this->url . '2023/an-annotated-note/annotations/' . md5('a mention') => ['permalink' => 'https://remote.example/reply/1', 'owner_name' => 'Remy', 'owner_url' => $this->url . 'profile/bob', 'owner_image' => '', 'content' => 'A page that names Bob', 'time' => 1_700_000_901, 'title' => ''],
+        ]]]);
+
         // What names no record, or names one by another spelling: left as it was, and listed
         $this->post('orphan-post', $this->url . 'view/' . $this->id('nobody') . '<b>x</b>', 'PUBLIC', ['body' => 'The owner is gone.']);
         $this->post('case-post', strtoupper($this->uuid('bob')), 'PUBLIC', ['body' => 'The owner is spelled in capitals.']);

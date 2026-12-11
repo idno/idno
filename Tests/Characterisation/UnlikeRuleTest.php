@@ -40,7 +40,10 @@ final class UnlikeRuleTest extends PermalinkSiteCase
     /** @return list<string> the owner addresses of the likes, in order */
     private function owners(): array
     {
-        return array_values(array_map(static fn (array $like): string => (string) $like['owner_url'], $this->likes()));
+        // a like the site made names its member by id (the address is made when it is drawn); one a page sent keeps the address it carried
+        $profiles = $this->runInSite('$out = []; foreach (["ada", "bob", "carol"] as $h) { $u = \Idno\Entities\User::getByHandle($h); if ($u) { $out[(string) $u->getID()] = $u->getURL(); } } return $out;');
+
+        return array_values(array_map(static fn (array $like): string => (string) (isset($like['owner_id']) ? ($profiles[$like['owner_id']] ?? '') : $like['owner_url']), $this->likes()));
     }
 
     private function toggle(string $viewer, array $headers = []): SiteResponse

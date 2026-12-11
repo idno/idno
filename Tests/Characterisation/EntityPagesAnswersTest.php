@@ -359,8 +359,10 @@ final class EntityPagesAnswersTest extends PermalinkSiteCase
                 foreach ((array) $list as $key => $annotation) {
                     if (is_array($annotation) && (int) ($annotation['time'] ?? 0) > (int) strtotime('2026-05-01 00:00:00 UTC')) {
                         $annotation['time'] = (int) strtotime('2026-04-02 12:00:00 UTC');
-                        $made[] = substr((string) $key, (int) strrpos((string) $key, '/') + 1);
-                        $fixed = substr((string) $key, 0, (int) strrpos((string) $key, '/') + 1) . md5('%CASE%-' . count($made));
+                        // a key is the id alone, or (a comment of an earlier release) the address with the id at its end
+                        $cut = strrpos((string) $key, '/') === false ? 0 : strrpos((string) $key, '/') + 1;
+                        $made[] = substr((string) $key, $cut);
+                        $fixed = substr((string) $key, 0, $cut) . md5('%CASE%-' . count($made));
                         if (($annotation['permalink'] ?? null) === $key) {
                             $annotation['permalink'] = $fixed;
                         }

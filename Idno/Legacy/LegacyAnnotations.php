@@ -65,30 +65,20 @@ final class LegacyAnnotations implements Annotations
 
     public function keyOf(Entity $entity, string $id): ?string
     {
-        // the address the post has now first, as the page always looked for it
-        $own = $entity->getURL() . '/annotations/' . $id;
-        if ($entity->getAnnotation($own) !== false) {
-            return $own;
-        }
-        // an annotation made while the post had another address is stored under that one: its own id is what an address names
-        $suffix = '/annotations/' . $id;
-        foreach ($entity->getAllAnnotations() as $list) {
-            foreach (is_array($list) ? array_keys($list) : [] as $key) {
-                // only a key that is this post's own address (the one it has now or one of the layouts it had)
-                if (str_ends_with((string) $key, $suffix) && $entity->canonicalAnnotationAddress((string) $key) === $own) {
-                    return (string) $key;
-                }
-            }
-        }
-
-        return null;
+        // the key the annotation is stored under: its own id (a key made since keys were ids), else the address it was made at, whatever address the post had then
+        return $entity->annotationKeyFor($id);
     }
 
     public function annotation(Entity $entity, string $permalink): mixed
     {
         $annotation = $entity->getAnnotation($permalink);
 
-        return is_array($annotation) ? $entity->withCanonicalAnnotationAddresses([$annotation])[0] : $annotation;
+        if (!is_array($annotation)) {
+            return $annotation;
+        }
+        $drawn = $entity->withCanonicalAnnotationAddresses([$permalink => $annotation]);
+
+        return reset($drawn);
     }
 
     public function subtype(Entity $entity, string $permalink): ?string
@@ -166,7 +156,7 @@ final class LegacyAnnotations implements Annotations
 
         if (!$hasLiked) {
             // (addAnnotation() saves the annotation, marked as annotation-only: a second save here would be an unmarked update of the post)
-            $post->addAnnotation($type, $user->getTitle(), $user->getURL(), $user->getIcon(), $body, null, null, '', [], true, true);
+            $post->addAnnotation($type, $user->getTitle(), $user->getURL(), $user->getIcon(), $body, null, null, '', ['owner_id' => (string) $user->getID()], true, true);
         }
     }
 

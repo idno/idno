@@ -4,7 +4,7 @@ content-type: text/plain
 result: true
 stored: {
     "reply": {
-        "{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/{id}": {
+        "{id}": {
             "permalink": "https://remote.example/reply-to-the-post",
             "owner_name": "Remote Author",
             "owner_url": "https://remote.example/",

@@ -33,7 +33,7 @@ final class Authorisations
      */
     public function add(User $member, string $clientId, string $redirectUri): void
     {
-        $this->tokens->issue($member, new Grant((string) $member->getID(), '', $clientId, $redirectUri, 'create media'));
+        $this->tokens->issue($member, new Grant((string) $member->getID(), $clientId, $redirectUri, 'create media'));
     }
 
     /**

@@ -43,7 +43,8 @@ final class Codes
     }
 
     /**
-     * Issues a code to a member who approved an app's sign-in, and drops the member's expired codes. The code stands for the member's own address.
+     * Issues a code to a member who approved an app's sign-in, and drops the member's expired codes. The code stands for the member's own address, which is made from
+     * the member when the code is redeemed (a code issued by an earlier release holds an address too, which is never read).
      */
     public function issue(User $member, string $clientId, string $redirectUri, string $scope, string $state, ?string $challenge, ?string $method): string
     {
@@ -55,7 +56,6 @@ final class Codes
         }
         $code = $member->getID() . '.' . bin2hex(random_bytes(32));
         $codes[$code] = [
-            'me' => (string) $member->getIndieAuthURL(),
             'redirect_uri' => $redirectUri,
             'scope' => $scope,
             'state' => $state,
@@ -123,8 +123,6 @@ final class Codes
 
         return new Grant(
             (string) $member->getID(),
-            // the identity a code stands for is its holder's, not a value stored with it
-            (string) $member->getIndieAuthURL(),
             (string) $clientId,
             (string) $redirectUri,
             is_scalar($data['scope'] ?? null) ? (string) $data['scope'] : '',

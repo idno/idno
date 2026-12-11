@@ -329,7 +329,8 @@ final class ArchiveExporter
             return;
         }
 
-        $attachments = is_array($entity->attachments) ? $entity->attachments : [];
+        // (with the address of each stored file, made from its id: the archive names the file by it and reads the kind of file from its end)
+        $attachments = $entity->getAttachments();
         foreach (['thumbnail', 'thumbnail_large', 'thumbs_large'] as $thumbnail) {
             if (!empty($entity->$thumbnail) && is_string($entity->$thumbnail) && preg_match('/file\/([a-zA-Z0-9]+)\//', $entity->$thumbnail, $matches)) {
                 $attachments[] = ['url' => $entity->$thumbnail, '_id' => $matches[1]];

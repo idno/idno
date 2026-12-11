@@ -6,7 +6,7 @@
                 {% set filename = attachment['filename'] %}
                 {% set thumbs = entity_value(object, 'thumbs_large') %}
                 {% if thumbs and thumbs[filename] %}
-                    {% set src = thumbs[filename]['url'] %}
+                    {% set src = object.thumbnailUrl('large', filename) %}
                 {% elseif entity_value(object, 'thumbnail_large') %}
                     {% set src = entity_value(object, 'thumbnail_large') %}
                 {% elseif entity_value(object, 'thumbnail') %}

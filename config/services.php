@@ -349,9 +349,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(\Idno\Upgrade\UpgradeLock::class);
     // Where the uploaded files are, for the conversion of the files' metadata (the boot configuration alone: no legacy application)
     $services->set(\Idno\Upgrade\References\UploadedFiles::class);
+    // The addresses the site has been served at, for the comments' authors the upgrade names by id (the boot configuration and the stored `url` alone)
+    $services->set(\Idno\Upgrade\References\KnownAddresses::class);
     $services->set(\Idno\Upgrade\LegacyDataCopier::class)
         ->arg('$logger', service('monolog.logger.upgrade'))
         ->arg('$uploadedFiles', service(\Idno\Upgrade\References\UploadedFiles::class))
+        ->arg('$knownAddresses', service(\Idno\Upgrade\References\KnownAddresses::class))
         ->public();
 
     // The schema gate: Idno\Kernel asks it when it boots, before the legacy application (so it is

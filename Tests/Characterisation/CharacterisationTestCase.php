@@ -119,7 +119,6 @@ namespace Tests\Characterisation {
             $fresh = $this->freshUser($user->getUUID());
             $token = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($fresh, new \IdnoPlugins\IndiePub\Service\Grant(
                 (string) $fresh->getUUID(),
-                $this->site()->baseUrl(),
                 'https://client.invalid/',
                 'https://client.invalid/cb',
                 $scope

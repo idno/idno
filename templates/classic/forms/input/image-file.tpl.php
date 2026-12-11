@@ -25,7 +25,7 @@ if (!empty($vars['hide-existing'])) {
 
                 $mainsrc = $attachment['url'];
                 if (!empty($vars['object']->thumbs_large) && !empty($vars['object']->thumbs_large[$filename])) {
-                    $src = $vars['object']->thumbs_large[$filename]['url'];
+                    $src = method_exists($vars['object'], 'thumbnailUrl') ? $vars['object']->thumbnailUrl('large', $filename) : $vars['object']->thumbs_large[$filename]['url'];
 
                     // Old style
                 } else if (!empty($vars['object']->thumbnail_large)) {

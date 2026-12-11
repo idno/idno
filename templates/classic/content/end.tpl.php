@@ -5,16 +5,7 @@
     $replies = $vars['object']->countAnnotations('reply');
     $likes = $vars['object']->countAnnotations('like');
     $mentions = $vars['object']->countAnnotations('mention');
-    $has_liked = false;
-if ($like_annotations = $vars['object']->getAnnotations('like')) {
-    foreach ($like_annotations as $like) {
-        if (\Idno\Core\Idno::site()->session()->isLoggedOn()) {
-            if ($like['owner_url'] == \Idno\Core\Idno::site()->session()->currentUser()->getDisplayURL()) {
-                $has_liked = true;
-            }
-        }
-    }
-}
+    $has_liked = \Idno\Core\Idno::site()->session()->isLoggedOn() && $vars['object']->hasAnnotated('like');
     $owner = $vars['object']->getOwner();
 
 if (!empty($owner)) {

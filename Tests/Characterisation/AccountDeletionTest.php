@@ -102,7 +102,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $out['publicurl'] = \IdnoPlugins\Status\Status::getByID($out['public'])->getURL();
         // an app's token and a redeemed sign-in code: records of the plugin that the member owns
         $container = \Idno\Core\Idno::container();
-        $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'x', 'https://c.example/', 'https://c.example/cb', 'create'));
+        $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'https://c.example/', 'https://c.example/cb', 'create'));
         $codes = $container->get(\IdnoPlugins\IndiePub\Service\Codes::class);
         $codes->redeem($codes->issue($mia, 'https://c.example/', 'https://c.example/cb', 'create', 's', null, null), 'https://c.example/', 'https://c.example/cb');
         $out['miauuid'] = $mia->getID();
@@ -199,7 +199,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $maxCookie = $this->loginCookie('max', self::PASSWORD);
         $miaKey = $this->apiKeyOf('mia');
         $maxKey = $this->apiKeyOf('max');
-        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $u = \Idno\Entities\User::getByHandle($h); $t[$h] = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($u, new \IdnoPlugins\IndiePub\Service\Grant($u->getID(), "x", "c", "", "create")); } return $t;');
+        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $u = \Idno\Entities\User::getByHandle($h); $t[$h] = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($u, new \IdnoPlugins\IndiePub\Service\Grant($u->getID(), "c", "", "create")); } return $t;');
         $this->runInSite(self::SEED . ' $post("mia", "Mia post"); return true;');
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');
         $micropub = fn (string $token) => $this->site()->request('GET', 'micropub/endpoint?q=config', ['Authorization' => 'Bearer ' . $token])->status;
@@ -237,7 +237,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia->apikey = 'a-key-after-closing';
         $mia->save(true);
 
-        return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'x', 'c', '', 'create'));
+        return \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'c', '', 'create'));
         PHP, true);
         $this->assertIsString($result);
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');

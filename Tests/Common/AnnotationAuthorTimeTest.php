@@ -30,8 +30,12 @@ final class AnnotationAuthorTimeTest extends \Tests\IdnoTestCase
         $post->save(true);
         $older = $newer = null;
         try {
-            $post->addAnnotation('like', 'Old member', $user->getURL(), '', '', null, time() - 5000, '', [], false, true, false, $older);
-            $post->addAnnotation('like', 'Newcomer', $user->getURL(), '', '', null, time() - 10, '', [], false, true, false, $newer);
+            // two annotations stored by an earlier release, which named their author by profile address only (the address of a member whose handle was
+            // taken again later is not the same member)
+            $make = static fn (string $key, int $time): array => ['permalink' => $key, 'owner_name' => 'Someone', 'owner_url' => $user->getURL(), 'owner_image' => '', 'content' => '', 'time' => $time, 'title' => ''];
+            $older = $post->getURL() . '/annotations/' . md5('older');
+            $newer = $post->getURL() . '/annotations/' . md5('newer');
+            $post->annotations = ['like' => [$older => $make($older, time() - 5000), $newer => $make($newer, time() - 10)]];
             $site->session()->refreshSessionUser($user);
 
             $this->assertNotNull($older);

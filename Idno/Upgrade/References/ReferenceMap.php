@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Upgrade\References;
 
 use Doctrine\DBAL\Connection;
+use Idno\Identity\SiteAddresses;
 use Idno\Storage\RecordStore;
 
 /**
@@ -29,7 +30,7 @@ final class ReferenceMap
     /**
      * @param array<string, array{id: string, type: string}> $found by the exact value
      */
-    private function __construct(private readonly array $found)
+    private function __construct(private readonly array $found, private readonly ?MemberDirectory $members = null)
     {
     }
 
@@ -38,17 +39,18 @@ final class ReferenceMap
      *
      * @param array<string, array{id: string, type: string}> $found
      */
-    public static function of(array $found): self
+    public static function of(array $found, ?MemberDirectory $members = null): self
     {
-        return new self($found);
+        return new self($found, $members);
     }
 
     /**
      * Looks the values up in `idno_entities`.
      *
      * @param list<string> $values
+     * @param ?MemberDirectory $members the members by handle, for memberIdForProfileUrl()
      */
-    public static function lookUp(Connection $db, array $values): self
+    public static function lookUp(Connection $db, array $values, ?MemberDirectory $members = null): self
     {
         $wanted = [];
         foreach ($values as $value) {
@@ -91,7 +93,7 @@ final class ReferenceMap
             }
         }
 
-        return new self($found);
+        return new self($found, $members);
     }
 
     /**
@@ -100,8 +102,9 @@ final class ReferenceMap
      * asked before is not asked again; without one, each value is asked for in this call only.
      *
      * @param list<string> $values
+     * @param ?MemberDirectory $members the members by handle, for memberIdForProfileUrl()
      */
-    public static function lookUpInStore(RecordStore $store, array $values, ?StoreLookups $lookups = null): self
+    public static function lookUpInStore(RecordStore $store, array $values, ?StoreLookups $lookups = null, ?MemberDirectory $members = null): self
     {
         $lookups ??= new StoreLookups($store);
         $found = [];
@@ -111,7 +114,40 @@ final class ReferenceMap
             }
         }
 
-        return new self($found);
+        return new self($found, $members);
+    }
+
+    /**
+     * The member whose profile address this is: `/profile/<handle>` under one of the site's addresses, in either scheme, exactly (the handle is the whole of the
+     * rest of the address: no capital, query or slash is dropped). Null when the address is no profile address of the site, or its handle names no member, two
+     * (capitals folded), or a closed account. Nothing is guessed.
+     */
+    public function memberIdForProfileUrl(string $url, SiteAddresses $addresses): ?string
+    {
+        if ($this->members === null) {
+            return null;
+        }
+        foreach ($addresses->all() as $address) {
+            foreach (['http://', 'https://'] as $scheme) {
+                $prefix = $scheme . preg_replace('#^https?://#i', '', $address) . 'profile/';
+                if (str_starts_with($url, $prefix)) {
+                    $handle = substr($url, strlen($prefix));
+                    if ($handle !== '' && strpbrk($handle, '/?#') === false) {
+                        return $this->members->idOfHandle($handle);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * When the member's account was made (a unix time), 0 when it is not known.
+     */
+    public function memberCreated(string $id): int
+    {
+        return $this->members?->createdOf($id) ?? 0;
     }
 
     /**

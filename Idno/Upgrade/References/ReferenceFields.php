@@ -20,7 +20,7 @@ namespace Idno\Upgrade\References;
  *  - `except`: the `entity_subtype`s the field is not converted on;
  *  - `quiet`: true when a value that names no record is the expected state (the account was deleted), so that it is left and not listed.
  *
- * Annotations (`owner_url` of a comment, a like or a reply) are not here: they name the author by a profile address, which is no stored reference.
+ * The `owner_url` of a comment made on the site is not here either: it is matched to a member by its profile address (`AnnotationAuthors`, `ReferenceMap::memberIdForProfileUrl()`), which a table of unique values cannot do.
  */
 final class ReferenceFields
 {

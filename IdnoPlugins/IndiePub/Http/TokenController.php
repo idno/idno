@@ -37,9 +37,9 @@ final class TokenController
         if ($header !== '') {
             $owner = $this->tokens->ownerOf(trim(str_replace('Bearer', '', $header)));
             if ($owner !== null) {
-                // A token belongs to the member who holds it, whatever "me" was stored with it
-                $data = $owner->stored;
-                $data['me'] = $owner->user->getIndieAuthURL();
+                // A token belongs to the member who holds it: "me" is the member's address as the site has it now, first as it always was, whatever an earlier
+                // release stored with the token
+                $data = ['me' => $owner->user->getIndieAuthURL()] + array_diff_key($owner->stored, ['me' => true]);
 
                 return $this->answer($page, 200, http_build_query($data));
             }
@@ -73,7 +73,7 @@ final class TokenController
         $response = new Response((string) json_encode([
             'access_token' => $token,
             'scope' => $grant->scope,
-            'me' => $grant->me,
+            'me' => $member->getIndieAuthURL(),
         ]), 200, ['Content-Type' => 'application/json']);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 

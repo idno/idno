@@ -115,7 +115,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
 
     private function issue(User $member, string $scope = 'create'): string
     {
-        return $this->tokens()->issue($member, new Grant($member->getID(), (string) $member->getIndieAuthURL(), self::CLIENT, self::CLIENT . 'callback', $scope));
+        return $this->tokens()->issue($member, new Grant($member->getID(), self::CLIENT, self::CLIENT . 'callback', $scope));
     }
 
     /** Catches: apps authorised before the upgrade being logged out (their tokens are in the members' lists and in no index). */

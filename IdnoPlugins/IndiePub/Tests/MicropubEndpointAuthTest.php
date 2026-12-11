@@ -41,7 +41,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             $user->setPassword(static::$password);
             $user->setTitle('Micropub Test User');
             $user->save(true);
-            static::$token = Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($user, new \IdnoPlugins\IndiePub\Service\Grant((string) $user->getUUID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', 'create delete'));
+            static::$token = Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($user, new \IdnoPlugins\IndiePub\Service\Grant((string) $user->getID(), 'http://client.example.com/', 'http://client.example.com/callback', 'create delete'));
             static::$member = $user;
 
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-micropub-test-');

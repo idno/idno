@@ -81,6 +81,12 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         return null;
     }
 
+    /** The address an annotation of the post has (its stored key is its id alone, or an address): the one a page would declare to claim it. */
+    private function addressOf(string $note, string $key): string
+    {
+        return str_contains($key, '/') ? $key : $this->baseUrl() . ltrim($note, '/') . '/annotations/' . $key;
+    }
+
     private function note(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-public'];
@@ -114,7 +120,7 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         $source = $kind . '-overwrite';
 
         // the page declares the address of Carol's own annotation as its own, and an h-card that names Carol's profile
-        $this->assertTrue($this->mention($kind, $source, $key, $this->carolsUrl(), 'Mallory rewrites Carol.'));
+        $this->assertTrue($this->mention($kind, $source, $this->addressOf($note, $key), $this->carolsUrl(), 'Mallory rewrites Carol.'));
         $after = $this->stored();
 
         $this->assertSame($own, $after[$type][$key], 'the member\'s annotation is byte-identical');
@@ -204,7 +210,7 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         $this->assertCount(1, $stored['reply'], 'and the member\'s comment stays');
         // a 410 from a source that declares the key of a member's annotation as its address removes nothing of hers either
         $key = array_key_first($stored['reply']);
-        $this->assertTrue($this->mention('reply', 'gone-forged', $key, 'https://remote.example/', '', 410));
+        $this->assertTrue($this->mention('reply', 'gone-forged', $this->addressOf($note ?? $this->note(), (string) $key), 'https://remote.example/', '', 410));
         $this->assertCount(1, $this->stored()['reply']);
     }
 
@@ -375,7 +381,7 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         $key = (string) array_key_first($before['like']);
         $source = $kind . '-bridgy';
 
-        $this->assertTrue($this->mention($kind, $source, $key, $this->carolsUrl(), 'Bridgy says so.', 200, '?from=https://brid-gy.appspot.com/'));
+        $this->assertTrue($this->mention($kind, $source, $this->addressOf($this->note(), $key), $this->carolsUrl(), 'Bridgy says so.', 200, '?from=https://brid-gy.appspot.com/'));
         $after = $this->stored();
 
         $this->assertSame($before['like'][$key], $after['like'][$key], 'the member\'s like is byte-identical');

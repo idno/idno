@@ -519,6 +519,35 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * Catches: an imported member's comments no longer recognised as theirs (cannot edit or delete them), or a remote page's claim of a member's address made theirs.
+     */
+    public function testAnImportedMadeHereCommentIsStoredWithItsMembersId(): void
+    {
+        $key = 'http://old.example/2023/a-note/annotations/' . md5('x');
+        $mention = 'http://old.example/2023/a-note/annotations/' . md5('y');
+        $comment = static fn (string $permalink, string $content): array => ['permalink' => $permalink, 'owner_name' => 'Bob', 'owner_url' => 'http://old.example/profile/bob', 'owner_image' => 'http://old.example/file/p/me.png', 'content' => $content, 'time' => 1700000020, 'title' => ''];
+        $source = (new ArrayMongoSource())
+            ->add('entities', ['_id' => self::id(1), 'uuid' => self::uuid(1), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => 'alice', 'owner' => false, 'created' => 1700000000])
+            ->add('entities', ['_id' => self::id(2), 'uuid' => self::uuid(2), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => 'bob', 'owner' => false, 'created' => 1700000000])
+            ->add('entities', ['_id' => self::id(3), 'uuid' => self::uuid(3), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'a', 'owner' => self::uuid(1), 'access' => 'PUBLIC', 'annotations' => ['reply' => [
+                $key => $comment($key, 'Bob wrote this'),
+                $mention => $comment('http://remote.example/r/1', 'A page that names Bob'),
+            ]]]);
+
+        $known = new \Idno\Upgrade\References\KnownAddresses(new \Idno\Config\BootConfig(['url' => 'http://example.com/', 'previous_addresses' => ['http://old.example/']], false));
+        (new MongoImporter($source, $this->connection, $this->files, new NullLogger(), null, $known))->run(static function (string $line): void {
+        });
+
+        $replies = PrivateDatabase::recordStore($this->connection)->findById('entities', self::id(3))['annotations']['reply'];
+        $own = $replies[$key];
+        $this->assertSame(self::id(2), $own['owner_id']);
+        $this->assertArrayNotHasKey('owner_url', $own);
+        $this->assertArrayNotHasKey('owner_image', $own);
+        $this->assertArrayNotHasKey('owner_id', $replies[$mention], 'a page that names a member is not that member');
+        $this->assertSame('http://old.example/profile/bob', $replies[$mention]['owner_url']);
+    }
+
+    /**
      * Catches: an import that has to be started again from nothing when the reference pass is run twice: the pass must find everything converted and write nothing.
      */
     public function testRunningTheReferencePassAgainWritesNothing(): void

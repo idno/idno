@@ -1350,9 +1350,9 @@ namespace Idno\Common {
             }
 
             $attachments = $this->attachments;
+            // (the file's address is made from its id when the attachment is read, so it follows the site when the site moves: getAttachments())
             $attachments[] = [
                 '_id' => $file['_id'],
-                'url' => \Idno\Core\Idno::site()->config()->url . 'file/' . $file['_id'] . '/' . urlencode($file['filename']),
                 'mime-type' => $file['mime_type'],
                 'length' => $file['length'],
                 'filename' => $file['filename'],
@@ -1474,29 +1474,61 @@ namespace Idno\Common {
          */
         function getAttachments()
         {
-            if (!empty($this->attachments)) {
-                if (!empty(\Idno\Core\Idno::site()->config()->attachment_base_host)) {
-                    $attachments = $this->attachments;
-                    foreach ($this->attachments as $key => $value) {
-                        if (!empty($value['url'])) {
-                            $host = parse_url($value['url'], PHP_URL_HOST);
-                            $value['url'] = str_replace($host, \Idno\Core\Idno::site()->config()->attachment_base_host, $value['url']);
-                            if (empty($value['filename'])) {
-                                $value['filename'] = basename($value['url']);
-                            }
-                            if (empty($value['mime_type'])) {
-                                $value['mime_type'] = 'application/octet-stream';
-                            }
-                            $attachments[$key] = $value;
-                        }
-                    }
-                    $this->attachments = $attachments;
-                }
-
-                return $this->attachments;
-            } else {
+            if (empty($this->attachments) || !is_array($this->attachments)) {
                 return array();
             }
+            $attachments = $this->attachments;
+            $baseHost = \Idno\Core\Idno::site()->config()->attachment_base_host;
+            foreach ($attachments as $key => $value) {
+                if (!is_array($value)) {
+                    continue;
+                }
+                // a stored file's address is made from its id under the address the site has now; an attachment with no id (a file elsewhere) is as stored
+                if (isset($value['_id']) && is_scalar($value['_id']) && (string) $value['_id'] !== '') {
+                    $value['url'] = self::storedFileAddress((string) $value['_id'], $value['url'] ?? null, urlencode((string) ($value['filename'] ?? '')));
+                    $attachments[$key] = $value;
+                }
+                if (!empty($baseHost) && !empty($value['url'])) {
+                    $host = parse_url($value['url'], PHP_URL_HOST);
+                    $value['url'] = str_replace($host, $baseHost, $value['url']);
+                    if (empty($value['filename'])) {
+                        $value['filename'] = basename($value['url']);
+                    }
+                    if (empty($value['mime_type'])) {
+                        $value['mime_type'] = 'application/octet-stream';
+                    }
+                    $attachments[$key] = $value;
+                }
+            }
+
+            return $attachments;
+        }
+
+        /**
+         * The address of a file the site stores, made from the file's id under the address the site has now (`file/<id>/<name>`), so that a site that moves
+         * does not keep linking its files to the address it had. A record that stored an address with the file (an attachment of 1.x, or one made before the
+         * address was left out) keeps the name that address ends in; an address that is not an http or https address (an archive's relative path) is as stored.
+         *
+         * @param string      $id           The stored file's id
+         * @param mixed       $stored       The address stored with the file, if any
+         * @param string|null $fallbackName The name to end the address in when none is stored (already encoded for an address)
+         */
+        static function storedFileAddress(string $id, mixed $stored, ?string $fallbackName = null): string
+        {
+            $stored = is_string($stored) ? $stored : '';
+            $name = (string) $fallbackName;
+            if ($stored !== '') {
+                if (preg_match('#^https?://#i', $stored) !== 1) {
+                    return $stored;
+                }
+                if (preg_match('#/file/' . preg_quote($id, '#') . '/([^?\#]+)$#', $stored, $matches) !== 1) {
+                    // an address that is not the file's own route (a file kept on another site) is as it was stored
+                    return $stored;
+                }
+                $name = $matches[1];
+            }
+
+            return \Idno\Core\Idno::site()->config()->url . 'file/' . $id . '/' . $name;
         }
 
         /**
@@ -1508,7 +1540,7 @@ namespace Idno\Common {
             $images = [];
             if ( 'image' === $this?->getActivityStreamsObjectType() &&
              !empty($this->attachments)) {
-                foreach ($this->attachments as $attachment) {
+                foreach ($this->getAttachments() as $attachment) {
                     if (!empty($attachment['url'])) {
                         $image = (object)[
                             'type' => ucfirst(explode('/', $attachment['mime-type'])[0]),
@@ -2686,7 +2718,7 @@ namespace Idno\Common {
                         if (!in_array($subtype, ['reply', 'comment'])) {
                             continue;
                         }
-                        foreach ($annotations as $annotation) {
+                        foreach ($item->withCanonicalAnnotationAddresses($annotations) as $annotation) {
                             $wpComment = $page->createElement('wp:comment');
                             $wpComment->appendChild(
                                 $page->createElement('wp:comment_id', (string)$commentId++)
@@ -3137,13 +3169,15 @@ namespace Idno\Common {
                 return false;
             }
             $annotations = $this->annotations;
-            // by the key the annotation is stored under (its local address)
-            foreach ($annotations as $subtype => $array) {
-                if (is_array($array) && array_key_exists($annotation_url, $array)) {
-                    unset($annotations[$subtype][$annotation_url]);
-                    $this->annotations = $annotations;
+            // by the key the annotation is stored under, or the address that names it (an annotation stored before keys were ids is under its address)
+            if (($stored = $this->annotationKeyFor($annotation_url)) !== null) {
+                foreach ($annotations as $subtype => $array) {
+                    if (is_array($array) && array_key_exists($stored, $array)) {
+                        unset($annotations[$subtype][$stored]);
+                        $this->annotations = $annotations;
 
-                    return true;
+                        return true;
+                    }
                 }
             }
             // by the address of the page that sent it, or by the address it is shown at now (an annotation made while the post had another address holds that
@@ -3346,12 +3380,29 @@ namespace Idno\Common {
                     $extra_fields['webmention_source'] = $source;
                 }
             }
-            if (empty($annotation_url)) {
-                $annotation_url = $this->getURL() . '/annotations/' . md5(time() . $content); // Invent a URL for this annotation
+            // The member an annotation made here is by: the one the caller names (the post page's like and reply), else the one whose profile address the
+            // annotation gives (a Micropub annotation or an import's comment that names a member's profile is that member's). Never a field a remote page can supply.
+            $owner = null;
+            if ($made_here) {
+                $given = is_array($extra_fields) ? ($extra_fields['owner_id'] ?? null) : null;
+                if (is_string($given) && $given !== '') {
+                    $found = \Idno\Entities\User::getByID($given);
+                    $owner = $found instanceof \Idno\Entities\User && !$found instanceof \Idno\Entities\RemoteUser ? $found : null;
+                } else {
+                    $owner = self::memberOfProfileAddress($owner_url);
+                }
             }
+            if (is_array($extra_fields)) {
+                unset($extra_fields['owner_id']);
+            }
+            // (an annotation with no address of its own is known by the address it has on this post, made from its key when it is drawn)
             $post_existed = false;
-            if ($existing_annotations = $this->getAnnotations($subtype)) {
+            $existing_annotations = is_array($this->annotations) && is_array($this->annotations[$subtype] ?? null) ? $this->annotations[$subtype] : [];
+            if ($existing_annotations) {
                 foreach ($existing_annotations as $existing_local_url => $existing_annotation) {
+                    if (!is_array($existing_annotation)) {
+                        continue;
+                    }
                     // an annotation made here is never replaced by another: a webmention is known by its own address, which is never the site's
                     if (!empty($existing_annotation['made_here']) || (!isset($existing_annotation['made_here']) && $existing_annotation['permalink'] == $existing_local_url)) {
                         continue;
@@ -3360,7 +3411,7 @@ namespace Idno\Common {
                     if (!empty($existing_annotation['webmention_source'])) {
                         $same = $source !== '' && $existing_annotation['webmention_source'] === $source;
                     } else {
-                        $same = $existing_annotation['permalink'] == $annotation_url;
+                        $same = $annotation_url !== '' && $existing_annotation['permalink'] == $annotation_url;
                     }
                     if ($same) {
                         $local_url = $existing_local_url;
@@ -3369,11 +3420,12 @@ namespace Idno\Common {
                 }
             }
             if (empty($local_url)) {
-                $local_url = $this->getURL() . '/annotations/' . md5(time() . $content); // Invent a URL for this annotation if we don't have one already
-                // (two annotations with the same words made in one second are two annotations, of one kind or of two: a key names one annotation among
-                // all the kinds, because a key is looked up in every kind, so the second never takes the first's key)
+                // The key of an annotation is its own id, not an address: the address it has is made from the post's when it is drawn, so it follows the post
+                // when the site moves (two annotations with the same words made in one second are two annotations, of one kind or of two: a key names one
+                // annotation among all the kinds, because a key is looked up in every kind, so the second never takes the first's key)
+                $local_url = md5(time() . $content);
                 for ($n = 1; $this->getAnnotation($local_url) !== false; $n++) {
-                    $local_url = $this->getURL() . '/annotations/' . md5(time() . $content . $n);
+                    $local_url = md5(time() . $content . $n);
                 }
             }
             if (empty($time)) {
@@ -3404,7 +3456,18 @@ namespace Idno\Common {
             // the mark is the caller's to give, never a field a remote page supplied
             $annotation['made_here'] = (bool)$made_here;
 
-            $annotations[$subtype][$local_url] = $annotation;
+            // A member's own annotation is stored with the member's id; their address, name's picture and the rest are made from the member when it is drawn
+            // (the name stays as a fallback, for the day the member is gone). What a listener of the annotation's events gets is what is drawn.
+            $stored = $annotation;
+            if ($owner !== null) {
+                unset($stored['owner_url'], $stored['owner_image']);
+                $stored['owner_id'] = (string) $owner->getID();
+                $annotation['owner_id'] = $stored['owner_id'];
+                $annotation['owner_url'] = $owner->getURL();
+                $annotation['owner_image'] = $owner->getIcon();
+            }
+
+            $annotations[$subtype][$local_url] = $stored;
             $this->annotations = $annotations;
             $key = (string) $local_url;
             if (!$persist) {
@@ -3419,6 +3482,112 @@ namespace Idno\Common {
         }
 
         /**
+         * The local member whose profile address this is (`/profile/<handle>` of the site, under any address it has had), or null: no other address, no remote
+         * member, and no closed account names one.
+         *
+         * @param string $address
+         * @return \Idno\Entities\User|null
+         */
+        private static function memberOfProfileAddress($address)
+        {
+            if (!is_string($address) || $address === '' || !self::isLocalAddress($address)) {
+                return null;
+            }
+            $user = \Idno\Entities\User::getByProfileURL($address);
+            if (!$user instanceof \Idno\Entities\User || $user instanceof \Idno\Entities\RemoteUser || $user->isClosed()) {
+                return null;
+            }
+            // the profile, not another address the site gives the member (the actor, the id other servers hold)
+            $profile = rtrim((string) strtok($address, '?#'), '/');
+            if (!str_ends_with($profile, '/profile/' . $user->getHandle())) {
+                return null;
+            }
+
+            return $user;
+        }
+
+        /**
+         * The id an annotation is known by: a key that is no address is its own id, and an address of one ends in `/annotations/<id>`.
+         *
+         * @param mixed $key
+         * @return string|null
+         */
+        static function annotationIdOf($key)
+        {
+            if (!is_string($key) && !is_int($key)) {
+                return null;
+            }
+            $key = (string) $key;
+            if ($key === '') {
+                return null;
+            }
+            if (!str_contains($key, '/')) {
+                return $key;
+            }
+
+            return preg_match('#/annotations/([A-Za-z0-9\-]+)/?$#', $key, $matches) === 1 ? $matches[1] : null;
+        }
+
+        /**
+         * The key this post stores an annotation under, from the key itself or from an address that names it: the stored key when there is one exactly, else
+         * the one with the same id (an annotation stored before keys were ids is under an address, which may be one the site no longer has).
+         *
+         * @param mixed $address
+         * @return string|null
+         */
+        function annotationKeyFor($address)
+        {
+            if ((!is_string($address) && !is_int($address)) || (string) $address === '' || empty($this->annotations) || !is_array($this->annotations)) {
+                return null;
+            }
+            $address = (string) $address;
+            foreach ($this->annotations as $list) {
+                if (is_array($list) && array_key_exists($address, $list)) {
+                    return $address;
+                }
+            }
+            $id = self::annotationIdOf($address);
+            if ($id === null || !$this->isAnnotationAddressOfThisPost($address, $id)) {
+                return null;
+            }
+            foreach ($this->annotations as $list) {
+                foreach (is_array($list) ? array_keys($list) : [] as $stored) {
+                    if (self::annotationIdOf($stored) === $id && $this->isAnnotationAddressOfThisPost((string) $stored, $id)) {
+                        return (string) $stored;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /**
+         * Whether a key or an address names an annotation of THIS post: a bare id does; an address does when it is this post's own, in whatever layout it had.
+         * (The same id on another post's address is another post's annotation.)
+         */
+        private function isAnnotationAddressOfThisPost($address, $id)
+        {
+            if (!str_contains($address, '/')) {
+                return true;
+            }
+
+            return $this->canonicalAnnotationAddress($address) === $this->getURL() . '/annotations/' . $id;
+        }
+
+        /**
+         * Whether this annotation is one the site made for a member (the mark `made_here`; an annotation stored before the mark existed counts when its
+         * `permalink` is the key it is stored under, the address the site invented).
+         *
+         * @param array  $annotation
+         * @param string $key
+         * @return bool
+         */
+        private static function isMadeHere($annotation, $key)
+        {
+            return array_key_exists('made_here', $annotation) ? !empty($annotation['made_here']) : (($annotation['permalink'] ?? null) === (string) $key);
+        }
+
+        /**
          * Has the specified user annotated this entity?
          * @param $subtype
          * @param bool $owner_url
@@ -3426,15 +3595,28 @@ namespace Idno\Common {
          */
         function hasAnnotated($subtype, $owner_url = false)
         {
-            if (!$owner_url) {
-                if ($owner = Idno::site()->session()->currentUser()) {
-                    $owner_url = $owner->getDisplayURL();
-                }
+            $user = $owner_url ? null : Idno::site()->session()->currentUser();
+            if (!$owner_url && !$user) {
+                return false;
             }
-            if (!$owner_url) return false;
-            if ($annotations = $this->getAnnotations($subtype)) {
-                foreach ($annotations as $annotation) {
-                    if ($annotation['owner_url'] == $owner_url) return true;
+            if (!empty($this->annotations) && is_array($this->annotations) && !empty($this->annotations[$subtype]) && is_array($this->annotations[$subtype])) {
+                foreach ($this->annotations[$subtype] as $key => $annotation) {
+                    if (!is_array($annotation)) {
+                        continue;
+                    }
+                    if ($user) {
+                        // A member's own annotation names the member by id. A remote page that names the member's profile address as its author is not the
+                        // member: only an annotation the site made, and stored before annotations named their author by id, is matched by that address.
+                        if (!empty($annotation['owner_id'])) {
+                            if ((string) $annotation['owner_id'] === (string) $user->getID()) {
+                                return true;
+                            }
+                        } elseif (self::isMadeHere($annotation, $key) && !empty($annotation['owner_url']) && $annotation['owner_url'] === $user->getDisplayURL()) {
+                            return true;
+                        }
+                    } elseif (empty($annotation['owner_id']) && ($annotation['owner_url'] ?? null) == $owner_url) {
+                        return true;
+                    }
                 }
             }
 
@@ -3457,8 +3639,8 @@ namespace Idno\Common {
 
         /**
          * Whether the logged-in member wrote the annotation on this site: whether `authoredAnnotationKey()` finds one, that is an annotation the site
-         * made for the member (it carries the mark `made_here`) whose recorded owner is the member's own profile address. A webmention keeps the remote
-         * page as its `permalink` and is never made here, whatever profile its h-card names: no remote party can name a member as an author.
+         * made for the member (it carries the mark `made_here`) and records the member's id (`owner_id`). A webmention is never made here, whatever profile
+         * its h-card names: no remote party can name a member as an author.
          *
          * @param array|string $annotation The key the annotation is stored under (or its address as shown), or the annotation
          * @return bool
@@ -3470,10 +3652,12 @@ namespace Idno\Common {
 
         /**
          * The key of the annotation the logged-in member wrote, or null: the member is the author of an annotation THIS SITE made for them (it carries the mark
-         * `made_here`, which only the site's own paths set: a member's like or reply on the post page, Micropub, an import) whose stored owner address is the
-         * member's own profile address. A webmention is never made here, whatever profile its h-card names. An annotation stored before the mark existed has none:
-         * it counts as made here when its `permalink` is the key it is stored under (the address the site invents), which a remote page could have written
-         * itself before webmentions were refused such addresses, so what such a forged record allows is only that the member whose profile it names may delete it.
+         * `made_here`, which only the site's own paths set: a member's like or reply on the post page, Micropub, an import) and that records the member's id
+         * (`owner_id`): the id alone decides, whatever address the site has. An annotation with no `owner_id` (stored by an earlier release, and not matched to a
+         * member by the upgrade) is the member's only when it was made here and its `owner_url` is the member's profile address now. A webmention is never made
+         * here, whatever profile its h-card names. An annotation stored before the mark existed has none: it counts as made here when its `permalink` is the key
+         * it is stored under (the address the site invents), which a remote page could have written itself before webmentions were refused such addresses, so
+         * what such a forged record allows is only that the member whose profile it names may delete it.
          *
          * @param array|string $annotation The key the annotation is stored under (or its address as shown), or the annotation
          * @return string|null
@@ -3487,31 +3671,36 @@ namespace Idno\Common {
             if (is_array($annotation)) {
                 $annotation = $annotation['permalink'] ?? '';
             }
-            $annotation = (string)$annotation;
-            if ($annotation === '' || empty($this->annotations) || !is_array($this->annotations)) {
+            $key = $this->annotationKeyFor((string)$annotation);
+            if ($key === null) {
                 return null;
             }
             foreach ($this->annotations as $list) {
-                foreach (is_array($list) ? $list : [] as $key => $stored) {
-                    if (!is_array($stored) || empty($stored['owner_url']) || !isset($stored['permalink'])) {
-                        continue;
-                    }
-                    $key = (string)$key;
-                    if ($key !== $annotation && $this->canonicalAnnotationAddress($key) !== $this->canonicalAnnotationAddress($annotation)) {
-                        continue;
-                    }
-                    $madeHere = array_key_exists('made_here', $stored) ? !empty($stored['made_here']) : $stored['permalink'] === $key;
-
-                    // An annotation cannot be the work of an account that did not exist yet: a newcomer who has the handle (and so the profile address) of a member
-                    // that was deleted is not the author of that member's annotations
-                    $time = (int) ($stored['time'] ?? 0);
-                    $born = (int) $user->created;
-                    if ($time > 0 && $born > 0 && $time < $born) {
-                        return null;
-                    }
-
-                    return $madeHere && $stored['owner_url'] === $user->getURL() ? $key : null;
+                if (!is_array($list) || !is_array($list[$key] ?? null)) {
+                    continue;
                 }
+                $stored = $list[$key];
+                if (!self::isMadeHere($stored, $key)) {
+                    return null;
+                }
+                // An annotation the site made for a member names the member by id: the address a moved site no longer has, or a profile address a remote page
+                // writes, decides nothing
+                if (!empty($stored['owner_id'])) {
+                    return (string) $stored['owner_id'] === (string) $user->getID() ? $key : null;
+                }
+                // One stored before annotations named their author by id (and the upgrade did not match to one member): the member whose profile address it
+                // records. An annotation cannot be the work of an account that did not exist yet: a newcomer who has the handle (and so the profile address)
+                // of a member that was deleted is not the author of that member's annotations
+                if (empty($stored['owner_url']) || !isset($stored['permalink'])) {
+                    return null;
+                }
+                $time = (int) ($stored['time'] ?? 0);
+                $born = (int) $user->created;
+                if ($time > 0 && $born > 0 && $time < $born) {
+                    return null;
+                }
+
+                return $stored['owner_url'] === $user->getURL() ? $key : null;
             }
 
             return null;
@@ -3523,10 +3712,12 @@ namespace Idno\Common {
          */
         function getAnnotationSubtype($uuid)
         {
-            if (!empty($this->annotations) && is_array($this->annotations)) {
+            $key = $this->annotationKeyFor($uuid);
+            if ($key !== null) {
                 foreach ($this->annotations as $subtype => $array) {
-                    if (isset($array[$uuid]))
+                    if (is_array($array) && isset($array[$key])) {
                         return $subtype;
+                    }
                 }
             }
 
@@ -3539,10 +3730,11 @@ namespace Idno\Common {
          */
         function getAnnotation($uuid)
         {
-            if (!empty($this->annotations) && is_array($this->annotations)) {
+            $key = $this->annotationKeyFor($uuid);
+            if ($key !== null) {
                 foreach ($this->annotations as $subtype => $array) {
-                    if (isset($array[$uuid])) {
-                        return $array[$uuid];
+                    if (is_array($array) && isset($array[$key])) {
+                        return $array[$key];
                     }
                 }
             }
@@ -3595,7 +3787,8 @@ namespace Idno\Common {
 
         /**
          * A list of annotations (the annotations of a kind, by the key they are stored under) with each one's own address
-         * as the post has it now (see canonicalAnnotationAddress()). The keys are not changed.
+         * as the post has it now (see canonicalAnnotationAddress()). The keys are as stored, except a bare key (the id a comment is stored under now), which is
+         * given as the address it stands for, `<post address>/annotations/<id>`, so a reader sees the key it always did.
          *
          * @param array $annotations
          * @return array
@@ -3604,13 +3797,56 @@ namespace Idno\Common {
         {
             $base = \Idno\Core\Idno::site()->config()->getURL();
             $own  = $this->getURL();
+            $drawn = [];
             foreach ($annotations as $key => $annotation) {
-                if (is_array($annotation) && isset($annotation['permalink']) && is_string($annotation['permalink'])) {
-                    $annotations[$key]['permalink'] = $this->canonicalAnnotationAddress($annotation['permalink'], $base, $own);
+                if (!is_array($annotation)) {
+                    $drawn[$key] = $annotation;
+                    continue;
                 }
+                $madeHere = self::isMadeHere($annotation, (string) $key);
+                $annotation = $this->annotationAuthorAsDrawn($annotation);
+                $permalink = isset($annotation['permalink']) && is_string($annotation['permalink']) ? $annotation['permalink'] : '';
+                if ($permalink !== '') {
+                    $annotation['permalink'] = $permalink = $this->canonicalAnnotationAddress($permalink, $base, $own);
+                }
+                // An annotation of this post's own (made here, or with no address of its own) is at the address the post has now, under whatever address the
+                // site had when it was made; a webmention is at the page that sent it
+                $id = self::annotationIdOf($key);
+                if ($id !== null && ($permalink === '' || ($madeHere && !str_starts_with($permalink, $base)))) {
+                    $annotation['permalink'] = $own . '/annotations/' . $id;
+                }
+                // a bare key is drawn as the address it has (what every reader of the list has always been given as the key)
+                $drawnKey = is_string($key) && !str_contains($key, '/') && $key !== '' ? $own . '/annotations/' . $key : $key;
+                $drawn[$drawnKey] = $annotation;
             }
 
-            return $annotations;
+            return $drawn;
+        }
+
+        /**
+         * An annotation a member made on this site, with its author as the member is now: the profile address, the name and the picture are made from the
+         * member the annotation names by id (`owner_id`), so they follow the site when it moves and the member when they change. The name stored with the
+         * annotation is what is drawn when the member is gone. Any other annotation is as it was stored.
+         *
+         * @param array $annotation
+         * @return array
+         */
+        private function annotationAuthorAsDrawn($annotation)
+        {
+            if (empty($annotation['owner_id']) || !is_string($annotation['owner_id'])) {
+                return $annotation;
+            }
+            $member = \Idno\Common\Entity::getByIdCached($annotation['owner_id']);
+            if ($member instanceof \Idno\Entities\User) {
+                $annotation['owner_url'] = $member->getURL();
+                $annotation['owner_name'] = $member->getTitle();
+                $annotation['owner_image'] = $member->getIcon();
+            } else {
+                $annotation['owner_url'] = '';
+                $annotation['owner_image'] = '';
+            }
+
+            return $annotation;
         }
 
         /**
@@ -3673,7 +3909,10 @@ namespace Idno\Common {
         static function rationalizeAnnotationSubArray($annotations_sub_array)
         {
             foreach ($annotations_sub_array as $annotations_sub_array_key => $annotation) {
-                if (self::isLocalAddress($annotation['owner_url'])) {
+                if (!empty($annotation['owner_id'])) {
+                    continue; // drawn from the member it names (annotationAuthorAsDrawn())
+                }
+                if (self::isLocalAddress($annotation['owner_url'] ?? '')) {
                     if ($owner = self::getByAddress($annotation['owner_url'])) {
                         $annotations_sub_array[$annotations_sub_array_key]['owner_name'] = $owner->getTitle();
                         $annotations_sub_array[$annotations_sub_array_key]['owner_image'] = $owner->getIcon();

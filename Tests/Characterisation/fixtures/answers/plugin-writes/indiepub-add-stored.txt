@@ -3,7 +3,6 @@ content-type: application/json
 
 {
     "{new-token}": {
-        "me": "",
         "redirect_uri": "https://client.example/app/callback",
         "scope": "create media",
         "client_id": "https://client.example/app",

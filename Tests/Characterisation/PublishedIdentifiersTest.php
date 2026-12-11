@@ -48,4 +48,61 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame(200, $shell->status);
         $this->assertSame($stored['uuid'], $shell->json()['object']['uuid'], 'the JSON uuid');
     }
+
+    /** Catches: a moved site linking its own members' comments and its own files to the old address. */
+    public function testAMovedSitesOwnCommentsAndAttachmentsPointAtTheCurrentAddress(): void
+    {
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $made = $this->runInSite(<<<'PHP'
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        $bea = \Idno\Entities\User::getByHandle('bea');
+        $old = \Idno\Core\Idno::site()->config()->getURL();
+        $tmp = tempnam(sys_get_temp_dir(), 'idno-moved-');
+        file_put_contents($tmp, 'a file that goes with the note');
+        $file = \Idno\Entities\File::createFromFile($tmp, 'note.txt', 'text/plain', true);
+        unlink($tmp);
+        $post = new \IdnoPlugins\Status\Status();
+        $post->body = 'A note with a file and two comments';
+        $post->setOwner($ada);
+        $post->setAccess('PUBLIC');
+        $post->attachFile($file);
+        $post->save(true);
+        // a comment Bea made on the post page
+        $post->addAnnotation('reply', 'Bea', $bea->getURL(), $bea->getIcon(), 'Made after addresses stopped being stored', null, null, '', ['owner_id' => (string) $bea->getID()], false, true);
+        // a comment and a file address stored the way earlier releases stored them: under the address the site had then
+        $key = $post->getURL() . '/annotations/' . md5('earlier');
+        $annotations = $post->annotations;
+        $annotations['reply'][$key] = ['permalink' => $key, 'owner_name' => 'Cy', 'owner_url' => 'https://remote.example/cy', 'owner_image' => '', 'content' => 'Made before', 'time' => time() - 60, 'title' => '', 'made_here' => true];
+        $post->annotations = $annotations;
+        $attachments = $post->attachments;
+        $attachments[0]['url'] = $old . 'file/' . $attachments[0]['_id'] . '/note.txt';
+        $post->attachments = $attachments;
+        $post->save(true);
+        return ['path' => (string) parse_url($post->getURL(), PHP_URL_PATH), 'file' => (string) $attachments[0]['_id'], 'old' => $old];
+        PHP);
+
+        $moved = $this->startExtraServer([]);
+        $this->assertNotSame($made['old'], $moved);
+        $client = new HttpSiteClient($moved);
+        $path = ltrim($made['path'], '/');
+
+        $json = $client->request('GET', $path . '?_t=json');
+        $this->assertSame(200, $json->status, $json->body);
+        $object = $json->json()['object'];
+        $this->assertSame($moved . 'file/' . $made['file'] . '/note.txt', $object['attachments'][0]['url'], 'the file is at the current address');
+        $replies = array_values($object['annotations']['reply']);
+        $this->assertCount(2, $replies);
+        foreach ($replies as $reply) {
+            $this->assertStringStartsWith($moved . $path . '/annotations/', $reply['permalink'], 'each comment is at the current address of the post');
+        }
+        $byContent = array_column($replies, null, 'content');
+        $this->assertSame($moved . 'profile/bea', $byContent['Made after addresses stopped being stored']['owner_url'], 'its author is the member, at the current address');
+        $this->assertSame('https://remote.example/cy', $byContent['Made before']['owner_url'], 'a commenter from another site is as they were');
+
+        $html = $client->request('GET', $path);
+        $this->assertSame(200, $html->status);
+        $this->assertStringContainsString('href="' . $moved . 'profile/bea"', $html->body);
+        $this->assertStringNotContainsString($made['old'] . 'profile/bea', $html->body);
+    }
 }

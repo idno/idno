@@ -40,10 +40,10 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
 
         $tokens = Idno::container()->get(Tokens::class);
         foreach (['profile' => 'profile email', 'draft' => 'draft', 'create' => 'create', 'post' => 'post', 'update' => 'update', 'delete' => 'delete', 'media' => 'media', 'empty' => ''] as $name => $scope) {
-            static::$tokens[$name] = $tokens->issue($user, new Grant((string) $user->getID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', $scope));
+            static::$tokens[$name] = $tokens->issue($user, new Grant((string) $user->getID(), 'http://client.example.com/', 'http://client.example.com/callback', $scope));
         }
         // A token as the earliest versions stored it, with no scope at all
-        static::$tokens['none'] = $tokens->issue($user, new Grant((string) $user->getID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', 'create'));
+        static::$tokens['none'] = $tokens->issue($user, new Grant((string) $user->getID(), 'http://client.example.com/', 'http://client.example.com/callback', 'create'));
         $stored = $user->indieauth_tokens;
         unset($stored[static::$tokens['none']]['scope']);
         $user->indieauth_tokens = $stored;
@@ -151,7 +151,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         $other->setPassword(bin2hex(random_bytes(12)));
         $other->save(true);
         try {
-            static::$tokens['other'] = Idno::container()->get(Tokens::class)->issue($other, new Grant((string) $other->getID(), 'http://example.com/', 'http://client.example.com/', 'http://client.example.com/callback', 'delete'));
+            static::$tokens['other'] = Idno::container()->get(Tokens::class)->issue($other, new Grant((string) $other->getID(), 'http://client.example.com/', 'http://client.example.com/callback', 'delete'));
             // (a member of the post's group with write access passes canEdit() though they are not the owner, so only the owner check refuses them)
             $old = $this->swapUser(static::$member);
             $group = new \Idno\Entities\AccessGroup();

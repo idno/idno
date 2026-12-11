@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Upgrade\References;
 
+use Idno\Identity\SiteAddresses;
+
 /**
  * The upgrade of one stored document's references: every field ReferenceFields lists for the document's class, from the public id of the record it names to
  * that record's id. Pure: the answers come from a ReferenceMap, and nothing is read or written here.
@@ -12,6 +14,7 @@ namespace Idno\Upgrade\References;
  *  - A value that names no record, or one of another kind, is left exactly as it was and reported (unless the field is `quiet`).
  *  - A value that is already a record id stays. An empty value, one that is not text, and the access words `PUBLIC` and `SITE` are no reference.
  *  - Converting a converted document changes nothing.
+ *  - The comments a site made for its own members (`annotations`) name their author by record id when the addresses the site has had are given (AnnotationAuthors).
  */
 final class DocumentReferences
 {
@@ -58,7 +61,7 @@ final class DocumentReferences
     /**
      * @param array<int|string, mixed> $document
      */
-    public static function convert(array $document, ReferenceMap $map): ConvertedDocument
+    public static function convert(array $document, ReferenceMap $map, ?SiteAddresses $addresses = null): ConvertedDocument
     {
         $changed = false;
         $unresolved = [];
@@ -87,6 +90,10 @@ final class DocumentReferences
                     $changed = true;
                     break;
             }
+        }
+
+        if ($addresses !== null) {
+            $changed = AnnotationAuthors::convert($document, $map, $addresses, $unresolved) || $changed;
         }
 
         return new ConvertedDocument($document, $changed, array_values($unresolved));

@@ -11,6 +11,7 @@ use Idno\Storage\SettingsRecordStore;
 use Idno\Storage\TypeMap;
 use Idno\Upgrade\References\AttachedFiles;
 use Idno\Upgrade\References\ConversionTally;
+use Idno\Upgrade\References\KnownAddresses;
 use Idno\Upgrade\References\ReferenceConverter;
 use Idno\Upgrade\References\UnresolvedReferences;
 use Idno\Upgrade\References\UploadedFiles;
@@ -164,11 +165,12 @@ final class LegacyDataCopier
         private readonly LoggerInterface $logger = new NullLogger(),
         ?int $packetLimit = null,
         ?UploadedFiles $uploadedFiles = null,
+        ?KnownAddresses $knownAddresses = null,
     )
     {
         $this->writer = new RowWriter($connection, $dialect, $types, $packetLimit);
         $this->config = new ConfigCopier($connection, $dialect, $this->writer);
-        $this->converter = new ReferenceConverter($connection, new UnresolvedReferences($connection), $uploadedFiles);
+        $this->converter = new ReferenceConverter($connection, new UnresolvedReferences($connection), $uploadedFiles, $knownAddresses);
     }
 
     /**

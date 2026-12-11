@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Upgrade;
 
+use Idno\Identity\SiteAddresses;
 use Idno\Upgrade\References\DocumentReferences;
+use Idno\Upgrade\References\MemberDirectory;
 use Idno\Upgrade\References\ReferenceMap;
 use PHPUnit\Framework\TestCase;
 
@@ -137,5 +139,64 @@ final class DocumentReferencesTest extends TestCase
         ]);
         sort($values);
         self::assertSame([self::ADA_URL, self::BO_URL], $values, 'a user is its own owner, PUBLIC is no reference');
+    }
+
+    /**
+     * Catches: an upgraded member's comments no longer recognised as theirs (cannot edit or delete them).
+     */
+    public function testAMadeHereCommentOnAnOldAddressIsMatchedToItsMember(): void
+    {
+        $addresses = new SiteAddresses('https://new.example/', ['http://old.example/']);
+        $map = ReferenceMap::of([], MemberDirectory::of([
+            ['id' => self::ADA, 'handle' => 'ada', 'created' => 1000],
+            ['id' => self::BO, 'handle' => 'Bo', 'created' => 1000],
+            ['id' => self::CLUB, 'handle' => 'bo', 'created' => 1000],
+            ['id' => 'dddddddddddddddddddddddddddddddd', 'handle' => 'shut', 'created' => 1000],
+            ['id' => 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'handle' => 'late', 'created' => 5000],
+        ], ['dddddddddddddddddddddddddddddddd']));
+        $made = static fn (string $owner, bool $madeHere = true, int $time = 2000): array => [
+            'permalink' => 'http://old.example/2025/note/annotations/abc',
+            'owner_name' => 'Somebody',
+            'owner_url' => $owner,
+            'owner_image' => 'http://old.example/file/f1/me.png',
+            'content' => 'Hello',
+            'time' => $time,
+            'title' => '',
+            'made_here' => $madeHere,
+        ];
+        $document = [
+            'entity_subtype' => 'IdnoPlugins\Status\Status',
+            'annotations' => ['reply' => [
+                'http://old.example/2025/note/annotations/a1' => $made('http://old.example/profile/ada'),
+                'http://old.example/2025/note/annotations/a2' => $made('https://new.example/profile/ada'),
+                'http://old.example/2025/note/annotations/r1' => $made('https://remote.example/ada'),
+                'http://old.example/2025/note/annotations/w1' => $made('http://old.example/profile/ada', false),
+                'http://old.example/2025/note/annotations/g1' => $made('http://old.example/profile/gone'),
+                'http://old.example/2025/note/annotations/b1' => $made('http://old.example/profile/bo'),
+                'http://old.example/2025/note/annotations/c1' => $made('http://old.example/profile/shut'),
+                'http://old.example/2025/note/annotations/l1' => $made('http://old.example/profile/late'),
+                'http://old.example/2025/note/annotations/p1' => $made('http://elsewhere.example/profile/ada'),
+            ]],
+        ];
+
+        $converted = DocumentReferences::convert($document, $map, $addresses);
+        $replies = $converted->document['annotations']['reply'];
+
+        self::assertTrue($converted->changed);
+        foreach (['a1', 'a2'] as $key) {
+            $comment = $replies['http://old.example/2025/note/annotations/' . $key];
+            self::assertSame(self::ADA, $comment['owner_id'], 'her profile address under any address and scheme the site had names her');
+            self::assertArrayNotHasKey('owner_url', $comment, 'no address of the site is kept');
+            self::assertArrayNotHasKey('owner_image', $comment);
+            self::assertSame('Somebody', $comment['owner_name'], 'the name stays for the day the member is gone');
+            self::assertSame('http://old.example/2025/note/annotations/abc', $comment['permalink'], 'the rest of the comment is as it was');
+        }
+        foreach (['r1', 'w1', 'g1', 'b1', 'c1', 'l1', 'p1'] as $key) {
+            self::assertSame($document['annotations']['reply']['http://old.example/2025/note/annotations/' . $key], $replies['http://old.example/2025/note/annotations/' . $key], $key . ' is left as it was');
+        }
+        $unresolved = array_map(static fn (array $row): string => $row['value'], $converted->unresolved);
+        sort($unresolved);
+        self::assertSame(['http://old.example/profile/bo', 'http://old.example/profile/gone', 'http://old.example/profile/late', 'http://old.example/profile/shut'], $unresolved, 'a made-here author on the site\'s own host who is no one member (gone, two with that handle, closed, or made after the comment) is listed; a remote one or a webmention is not');
+        self::assertFalse(DocumentReferences::convert($converted->document, $map, $addresses)->changed, 'converting again changes nothing');
     }
 }

@@ -54,7 +54,7 @@ if (empty($vars['feed_view']) && $vars['object']->getTitle() && $vars['object']-
             if (!empty($attachment['filename']))
                 $filename = $attachment['filename'];
             if (!empty($vars['object']->thumbs_large) && !empty($vars['object']->thumbs_large[$filename])) {
-                $src = $vars['object']->thumbs_large[$filename]['url'];
+                $src = $vars['object']->thumbnailUrl('large', $filename);
                 // Old style
             } else if (!empty($vars['object']->thumbnail_large)) {
                 $src = $vars['object']->thumbnail_large;

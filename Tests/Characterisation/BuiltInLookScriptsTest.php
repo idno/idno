@@ -142,7 +142,7 @@ namespace Tests\Characterisation {
             $media->title       = 'A recording';
             $media->body        = 'Listen';
             $media->media_type  = $mime;
-            $media->attachments = [['url' => $url, 'filename' => $name, '_id' => '22', 'mime-type' => $mime]];
+            $media->attachments = [['url' => $url, 'filename' => $name, '_id' => '00000000000040008000000000000022', 'mime-type' => $mime]];
             $media->setOwner($this->user());
             $media->setAccess('PUBLIC');
             $media->setPublishStatus('published');

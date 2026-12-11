@@ -46,13 +46,33 @@ namespace IdnoPlugins\Photo {
             $urls = [];
             if (!empty($this->thumbs_large)) {
                 foreach ($this->thumbs_large as $filename => $data) {
-                    $urls[] = preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->getDisplayURL(), $data['url']);
+                    $urls[] = preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->getDisplayURL(), $this->thumbnailUrl('large', (string) $filename));
                 }
             }
             if (!empty($urls)) {
                 return $urls[0];
             }
             return parent::getIcon();
+        }
+
+        /**
+         * The address of a thumbnail of a picture of this post, at the size (`large`, `medium`, `small`) and under the name of the picture. It is made from the
+         * thumbnail's file id under the address the site has now, so it follows the site when it moves; a thumbnail kept with an address of its own (a post
+         * made before the address was left out) keeps the name that address ends in. An empty string when there is no such thumbnail.
+         */
+        public function thumbnailUrl(string $label, string $filename): string
+        {
+            $varname = 'thumbs_' . $label;
+            $thumbs = $this->$varname;
+            $thumb = is_array($thumbs) && is_array($thumbs[$filename] ?? null) ? $thumbs[$filename] : null;
+            if ($thumb === null) {
+                return '';
+            }
+            if (!empty($thumb['id']) && is_scalar($thumb['id'])) {
+                return self::storedFileAddress((string) $thumb['id'], $thumb['url'] ?? null, isset($thumb['name']) && is_string($thumb['name']) ? $thumb['name'] : null);
+            }
+
+            return is_string($thumb['url'] ?? null) ? $thumb['url'] : '';
         }
 
         /**
@@ -77,7 +97,7 @@ namespace IdnoPlugins\Photo {
                 if (!empty($this->$varname) && is_array($this->$varname)) {
                     foreach ($this->$varname as $filename => $data) {
                         $object['thumbnails'][$label][$filename] = [
-                            'url' => preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->url, $data['url'])
+                            'url' => preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->url, $this->thumbnailUrl($label, (string) $filename))
                         ];
                     }
                 }
@@ -217,9 +237,10 @@ namespace IdnoPlugins\Photo {
                                     $this->$varname = [];
                                 }
 
+                                // (the address is made from the id when it is drawn: thumbnailUrl())
                                 $this->$varname[$filename] = [
-                                    'id'  => substr($thumbnail, 0, strpos($thumbnail, '/')),
-                                    'url' => \Idno\Core\Idno::site()->config()->url . 'file/' . $thumbnail,
+                                    'id'   => substr($thumbnail, 0, strpos($thumbnail, '/')),
+                                    'name' => substr($thumbnail, strpos($thumbnail, '/') + 1),
                                 ];
                             }
                         }

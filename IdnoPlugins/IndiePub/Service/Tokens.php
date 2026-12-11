@@ -61,7 +61,6 @@ final class Tokens
 
         $tokens = $this->tokensOf($member);
         $tokens[$token] = [
-            'me' => $grant->me,
             'redirect_uri' => $grant->redirectUri,
             'scope' => $grant->scope,
             'client_id' => $grant->clientId,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Upgrade\Mongo;
 
 use Doctrine\DBAL\Connection;
+use Idno\Identity\SiteAddresses;
 use Idno\Storage\Files\FileStore;
 use Idno\Storage\JsonRecordStore;
 use Idno\Storage\Platform\Dialect;
@@ -13,6 +14,8 @@ use Idno\Upgrade\References\AttachedFiles;
 use Idno\Upgrade\References\ConversionTally;
 use Idno\Upgrade\References\DocumentReferences;
 use Idno\Upgrade\References\FileMetadataConverter;
+use Idno\Upgrade\References\KnownAddresses;
+use Idno\Upgrade\References\MemberDirectory;
 use Idno\Upgrade\References\ReferenceFields;
 use Idno\Upgrade\References\ReferenceMap;
 use Idno\Upgrade\References\StoreLookups;
@@ -58,12 +61,19 @@ final class ImportedReferences
 
     private ?bool $folderNamed = null;
 
+    private ?SiteAddresses $addresses = null;
+
+    private bool $addressesRead = false;
+
+    private ?MemberDirectory $members = null;
+
     public function __construct(
         private readonly MongoSource $source,
         private readonly RecordStore $store,
         private readonly Connection $target,
         private readonly Dialect $dialect,
         private readonly FileStore $files,
+        private readonly ?KnownAddresses $known = null,
     )
     {
         $this->tally = new ConversionTally();
@@ -172,8 +182,12 @@ final class ImportedReferences
         if ($record === null || (string) ($record['_id'] ?? '') !== $id) {
             return;
         }
-        $map = ReferenceMap::lookUpInStore($this->store, DocumentReferences::valuesIn($record), $this->lookups);
-        $converted = DocumentReferences::convert($record, $map);
+        $members = null;
+        if ($collection === 'entities' && is_array($record['annotations'] ?? null) && $record['annotations'] !== []) {
+            $members = $this->members();
+        }
+        $map = ReferenceMap::lookUpInStore($this->store, DocumentReferences::valuesIn($record), $this->lookups, $members);
+        $converted = DocumentReferences::convert($record, $map, $members === null ? null : $this->addresses());
         foreach ($converted->unresolved as $reference) {
             $this->list($collection, $id, $reference['field'], $reference['value']);
         }
@@ -186,6 +200,35 @@ final class ImportedReferences
                 $this->mark($id, is_string($converted->document['uuid'] ?? null) ? $converted->document['uuid'] : '', $files);
             }
         }
+    }
+
+    /**
+     * The addresses the imported site has been served at (null when none is known: the comments' authors are then left as they are).
+     */
+    private function addresses(): ?SiteAddresses
+    {
+        if (!$this->addressesRead) {
+            $this->addressesRead = true;
+            $this->addresses = $this->known?->forStored($this->settings->get('url'));
+        }
+
+        return $this->addresses;
+    }
+
+    /**
+     * The members by handle, for the authors of comments; null when no address of the site is known.
+     */
+    private function members(): ?MemberDirectory
+    {
+        if ($this->addresses() === null) {
+            return null;
+        }
+        if ($this->members === null) {
+            $ids = $this->settings->get('closed_account_ids');
+            $this->members = MemberDirectory::fromStore($this->store, is_array($ids) ? array_values(array_filter($ids, 'is_string')) : []);
+        }
+
+        return $this->members;
     }
 
     /**

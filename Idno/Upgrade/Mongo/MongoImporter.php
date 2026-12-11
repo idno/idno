@@ -119,6 +119,7 @@ final class MongoImporter
         private readonly FileStore $files,
         private readonly LoggerInterface $logger,
         private readonly ?\Closure $filesFolder = null,
+        private readonly ?\Idno\Upgrade\References\KnownAddresses $knownAddresses = null,
     )
     {
     }
@@ -468,7 +469,7 @@ final class MongoImporter
      */
     private function convertReferences(JsonRecordStore $store, Dialect $dialect, \Closure $report): array
     {
-        $pass = new ImportedReferences($this->source, $store, $this->target, $dialect, $this->files);
+        $pass = new ImportedReferences($this->source, $store, $this->target, $dialect, $this->files, $this->knownAddresses);
         $tally = $pass->run($report);
         $unresolved = $pass->unresolved(self::UNRESOLVED_SHOWN);
         $report(sprintf(

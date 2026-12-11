@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\IndiePub\Http;
 
+use Idno\Entities\User;
 use Idno\Http\Controller\Session\SignIn;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -110,7 +111,13 @@ final class AuthController
 
         $grant = $this->codes->redeem($page->input('code'), $page->input('client_id'), $page->input('redirect_uri'), $page->input('code_verifier'));
         if ($grant instanceof Grant) {
-            return $this->json($page, 200, ['scope' => $grant->scope, 'me' => $grant->me]);
+            // the member's address as the site has it now, whatever address an earlier release stored with the code
+            $member = User::getByID($grant->userId);
+            if ($member instanceof User) {
+                return $this->json($page, 200, ['scope' => $grant->scope, 'me' => $member->getIndieAuthURL()]);
+            }
+
+            return $this->json($page, 400, ['error' => Codes::UNRECOGNISED]);
         }
 
         return $this->json($page, 400, ['error' => $grant !== '' ? $grant : 'Invalid auth code']);

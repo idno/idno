@@ -295,6 +295,23 @@ final class ReferenceConversionTest extends TestCase
     }
 
     // Catches: a second run rewriting every record again (a write on every record each time the upgrade is run), or changing the data.
+    // Catches: an upgraded member's comments no longer recognised as theirs (cannot edit or delete them), or a remote page's claim of a member's address made theirs.
+    public function testAMembersOwnCommentIsStoredWithTheirIdAndARemoteOneIsNot(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        $replies = $this->document('annotated-post')['annotations']['reply'];
+        $own = array_values(array_filter($replies, static fn (array $reply): bool => ($reply['content'] ?? '') === 'Bob wrote this'))[0];
+        $this->assertSame($world->ids['bob'], $own['owner_id'], 'the member the comment names');
+        $this->assertArrayNotHasKey('owner_url', $own);
+        $this->assertArrayNotHasKey('owner_image', $own);
+        $this->assertSame('Bob', $own['owner_name']);
+        $remote = array_values(array_filter($replies, static fn (array $reply): bool => ($reply['content'] ?? '') === 'A page that names Bob'))[0];
+        $this->assertArrayNotHasKey('owner_id', $remote, 'a page that names the profile of a member is not that member');
+        $this->assertSame($world->url . 'profile/bob', $remote['owner_url']);
+    }
+
     public function testASecondRunWritesNothing(): void
     {
         $this->world();
@@ -536,7 +553,7 @@ final class ReferenceConversionTest extends TestCase
     {
         $uploads = $connection === $this->fixture?->connection ? $this->uploads : $this->directory . '/uploads-other/';
 
-        return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection), new NullLogger(), null, new UploadedFiles(new BootConfig(['uploadpath' => $uploads], false)));
+        return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection), new NullLogger(), null, new UploadedFiles(new BootConfig(['uploadpath' => $uploads], false)), new \Idno\Upgrade\References\KnownAddresses(new BootConfig([], false)));
     }
 
     /**

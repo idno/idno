@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Upgrade\References;
 
 use Doctrine\DBAL\Connection;
+use Idno\Identity\SiteAddresses;
 use Idno\Storage\RecordIndex;
 use Idno\Storage\SettingsRecordStore;
 
@@ -51,10 +52,17 @@ final class ReferenceConverter
 
     private bool $recordsWritten = true;
 
+    private ?SiteAddresses $addresses = null;
+
+    private bool $addressesRead = false;
+
+    private ?MemberDirectory $members = null;
+
     public function __construct(
         private readonly Connection $db,
         private readonly UnresolvedReferences $unresolved,
         private readonly ?UploadedFiles $uploaded = null,
+        private readonly ?KnownAddresses $known = null,
     )
     {
         $this->tally = new ConversionTally();
@@ -147,6 +155,35 @@ final class ReferenceConverter
     }
 
     /**
+     * The addresses the site has been served at, or null when none is known (the comments' authors are then left as they are).
+     */
+    private function addresses(): ?SiteAddresses
+    {
+        if (!$this->addressesRead) {
+            $this->addressesRead = true;
+            $this->addresses = $this->known?->forDatabase($this->db);
+        }
+
+        return $this->addresses;
+    }
+
+    /**
+     * The members by handle, for the authors of comments; null when no address of the site is known (no comment is then matched to anyone).
+     */
+    private function members(): ?MemberDirectory
+    {
+        if ($this->addresses() === null) {
+            return null;
+        }
+        if ($this->members === null) {
+            $ids = $this->setting('closed_account_ids');
+            $this->members = MemberDirectory::fromDatabase($this->db, is_array($ids) ? array_values(array_filter($ids, 'is_string')) : []);
+        }
+
+        return $this->members;
+    }
+
+    /**
      * Converts the documents with these uuids (`$uuids`, in the order of the collection's keyset, at least one) of the collection.
      *
      * @param list<string> $uuids
@@ -163,6 +200,7 @@ final class ReferenceConverter
         );
         $documents = [];
         $values = [];
+        $members = null;
         foreach ($rows as $index => $row) {
             $document = json_decode((string) $row['data'], true);
             if (!is_array($document)) {
@@ -171,8 +209,12 @@ final class ReferenceConverter
             }
             $documents[$index] = $document;
             array_push($values, ...DocumentReferences::valuesIn($document));
+            if ($collection === 'entities' && is_array($document['annotations'] ?? null) && $document['annotations'] !== []) {
+                $members = $this->members();
+            }
         }
-        $map = ReferenceMap::lookUp($this->db, array_values(array_unique($values)));
+        $map = ReferenceMap::lookUp($this->db, array_values(array_unique($values)), $members);
+        $addresses = $members === null ? null : $this->addresses();
 
         $last = '';
         $examined = 0;
@@ -186,7 +228,7 @@ final class ReferenceConverter
                 continue;
             }
             $id = (string) $row['id'];
-            $converted = DocumentReferences::convert($documents[$index], $map);
+            $converted = DocumentReferences::convert($documents[$index], $map, $addresses);
             foreach ($converted->unresolved as $reference) {
                 $this->list($collection, $id, $reference['field'], $reference['value']);
             }
