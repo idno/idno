@@ -486,4 +486,31 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
 
         return $contexts;
     }
+
+    /**
+     * Catches: an event queued before the upgrade that holds a post (serialised with its owner as a public address) being run with that stale copy, so that
+     * what the handler reads about the post is what 1.x stored, not what the upgrade made it.
+     */
+    public function testAPostInsideAnEventQueuedBeforeTheUpgradeIsReadAgainAsItIsNow(): void
+    {
+        $this->registerUser('alice');
+        $found = $this->runInSite(
+            '$alice = \\Idno\\Entities\\User::getByHandle("alice");' . "\n"
+            . '$post = new \\IdnoPlugins\\Status\\Status(); $post->body = "A post inside an event"; $post->setOwner($alice); $post->setAccess("PUBLIC"); $post->setPublishStatus("published");' . "\n"
+            . 'if (!$post->save(true)) { throw new \\RuntimeException("post not stored"); }' . "\n"
+            . '$stale = \\Idno\\Common\\Entity::getByID($post->getID()); $stale->owner = "http://stale.example/view/" . $alice->getID();' . "\n"
+            . 'return ["owner" => $alice->getID(), "serialized" => serialize(["post" => $stale])];'
+        );
+        $this->assertStringContainsString('stale.example', $found['serialized'], 'the copy in the event is the old one');
+        // An event that fails (it runs as a member that does not exist), so that its data stays in the failed queue to be read
+        $this->storeQueuedEvent('idno/queue/probe', $found['serialized'], 'http://nobody.example/view/none');
+        $this->runWorkerOnce();
+
+        $this->assertNotNull($this->connection);
+        // (the transport stores the serialised message with its quotes escaped)
+        $body = stripslashes((string) $this->connection->fetchOne("select body from idno_messages where queue_name = 'failed'"));
+        $this->assertNotSame('', $body, 'the event failed and was kept');
+        $this->assertStringNotContainsString('stale.example', $body);
+        $this->assertStringContainsString('"owner";s:' . strlen($found['owner']) . ':"' . $found['owner'] . '"', $body, 'the post in the data is the stored one');
+    }
 }
