@@ -547,6 +547,17 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             if (!filter_var($userphoto, FILTER_VALIDATE_URL)) {
                 $this->error(400, 'invalid_request', '"userphoto" is invalid');
             }
+            // An address on this site is a member's, and a like or reply stored with it is that
+            // member's: theirs to remove, and shown as theirs. The only one a request may name is
+            // its own member's. The address is judged as it will be stored.
+            $author = \Idno\Core\UrlValidator::httpUrl(strip_tags((string) filter_var($userurl, FILTER_SANITIZE_URL)));
+            if (\Idno\Common\Entity::isAddressOnThisSite($author)) {
+                $holder = \Idno\Core\Idno::site()->session()->currentUser();
+                if (!($holder instanceof \Idno\Entities\User) || !$this->isAddressOfMember($author, $holder)) {
+                    $this->error(400, 'invalid_request', '"userurl" is invalid');
+                }
+                $userurl = $holder->getURL();
+            }
 
             $fields = [];
             if ($type == 'rsvp' && !empty($rsvp)) {
@@ -564,6 +575,28 @@ namespace IdnoPlugins\IndiePub\Pages\MicroPub {
             }
             $this->setResponse(204);
             exit();
+        }
+
+        /**
+         * Is this one of the addresses the member is known by on this site (the profile, or the
+         * member's own id), whatever the scheme and with or without a slash at the end?
+         *
+         * @param  string              $address
+         * @param  \Idno\Entities\User $member
+         * @return bool
+         */
+        protected function isAddressOfMember($address, \Idno\Entities\User $member)
+        {
+            $plain = function ($url) {
+                return rtrim((string) preg_replace('#^https?://#i', '', (string) $url), '/');
+            };
+            foreach ([$member->getURL(), $member->getDisplayURL(), $member->getUUID()] as $own) {
+                if (is_string($own) && $own !== '' && $plain($own) === $plain($address)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         function postDelete()
