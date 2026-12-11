@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Upgrade\References;
 
 use Doctrine\DBAL\Connection;
+use Idno\Storage\RecordStore;
 
 /**
  * The record a stored reference names: public id (`uuid`) to record id (`_id`), for a batch of values, answered by the database that holds the records.
@@ -87,6 +88,26 @@ final class ReferenceMap
                 if (in_array($id, $rest, true) && !isset($found[$id])) {
                     $found[$id] = ['id' => $id, 'type' => (string) $row['type']];
                 }
+            }
+        }
+
+        return new self($found);
+    }
+
+    /**
+     * Looks the values up through a RecordStore (`findByUuid()`, then `findById()`), for a database the upgrade's own SQL does not speak (the MongoDB import,
+     * which runs on SQLite too). The same rule as lookUp(): only an exact match, of the right kind, names a record. Pass the run's StoreLookups so that a value
+     * asked before is not asked again; without one, each value is asked for in this call only.
+     *
+     * @param list<string> $values
+     */
+    public static function lookUpInStore(RecordStore $store, array $values, ?StoreLookups $lookups = null): self
+    {
+        $lookups ??= new StoreLookups($store);
+        $found = [];
+        foreach ($values as $value) {
+            if (is_string($value) && !isset($found[$value]) && ($answer = $lookups->find($value)) !== null) {
+                $found[$value] = $answer;
             }
         }
 

@@ -10,6 +10,7 @@ use Idno\Storage\ConnectionParameters;
 use Idno\Storage\Files\FilesystemFactory;
 use Idno\Storage\Files\FileStore;
 use Idno\Storage\SchemaCatalog;
+use Idno\Upgrade\References\AttachedFiles;
 use PHPUnit\Framework\TestCase;
 use Tests\Storage\PrivateDatabase;
 use Tests\Support\WebServer;
@@ -139,7 +140,7 @@ final class MongoImportEndToEndTest extends TestCase
                 continue;
             }
             foreach ($records as $id => $record) {
-                $this->assertSame(self::asSaved(self::plain($record)), $store->findById($collection, (string) $id), $collection . ' ' . $id);
+                $this->assertSame(self::asSaved(self::plain($this->withRecordIds($record))), $store->findById($collection, (string) $id), $collection . ' ' . $id);
                 ++$count;
             }
             // The values document the test added is the one more entity.
@@ -147,15 +148,66 @@ final class MongoImportEndToEndTest extends TestCase
         }
         $this->assertGreaterThanOrEqual(8, $count, 'the fixture\'s records were all compared');
         $this->assertSame(
-            json_decode((string) json_encode(self::plain($this->expected['config'])), true),
+            json_decode((string) json_encode(self::plain($this->expected['config'] + ['file_path_host' => self::FILE_HOST])), true),
             $store->findLatest('config'),
-            'the settings are the configuration the old backend loaded',
+            'the settings are the configuration the old backend loaded, and the folder the files went into',
         );
         $this->assertSame(count(self::REJECTED_DOCUMENTS), (int) $this->target->fetchOne('select count(*) from idno_upgrade_rejects'), 'only the documents the test added with unsupported types');
 
         $status = $store->findByUuid('entities', $this->recordWith('body', 'Hello from MongoDB, the status of the import fixture')['uuid']);
         $this->assertSame('a field name with a dot and a dollar sign', $status['odd.field$name'] ?? null);
         $this->assertSame('status', $this->target->fetchOne('select type from idno_entities where uuid = ?', [$status['uuid']]));
+    }
+
+    /** Catches: an imported site where references are still URLs and private photos are served to anyone. */
+    public function testAnImportedGroupPostKeepsItsReadersAndItsPhotoStaysClosed(): void
+    {
+        $alice = 'http://capture.example/view/6aff363205f911b45804a106';
+        $bob = 'http://capture.example/view/6aff363205f911b45804a107';
+        $site = 'http://capture.example/view/';
+        $group = '7b00000000000000000000c1';
+        $text = '7b00000000000000000000c2';
+        $photo = '7b00000000000000000000c3';
+        $lost = '7b00000000000000000000c4';
+        $file = '7b00000000000000000000d1';
+        $this->addFile($file, 3, [0 => 'ab', 1 => 'c'], 'team.txt');
+        $documents = new \MongoDB\Driver\BulkWrite();
+        foreach ([
+            ['_id' => ['$oid' => $group], 'access' => 'SITE', 'owner' => $alice, 'title' => 'The team', 'read' => [$alice, $bob], 'write' => [], 'admin' => [$alice], 'slug' => 'the-team', 'created' => 1795110451, 'updated' => 1795110451, 'uuid' => $site . $group, 'entity_subtype' => 'Idno\\Entities\\AccessGroup'],
+            ['_id' => ['$oid' => $text], 'access' => $site . $group, 'owner' => $alice, 'body' => 'A post only the team may read', 'slug' => 'for-the-team', 'created' => 1795110452, 'updated' => 1795110453, 'publish_status' => 'published', 'uuid' => $site . $text, 'entity_subtype' => 'IdnoPlugins\\Status\\Status'],
+            ['_id' => ['$oid' => $photo], 'access' => $site . $group, 'owner' => $bob, 'title' => 'A photo for the team', 'attachments' => [['_id' => ['$oid' => $file], 'url' => 'http://capture.example/file/' . $file . '/team.txt', 'mime-type' => 'text/plain']], 'slug' => 'photo-for-the-team', 'created' => 1795110454, 'updated' => 1795110454, 'publish_status' => 'published', 'uuid' => $site . $photo, 'entity_subtype' => 'IdnoPlugins\\Photo\\Photo'],
+            ['_id' => ['$oid' => $lost], 'access' => "http://capture.example/view/nobody\nINJECTED", 'owner' => $bob, 'body' => 'Its audience is gone', 'slug' => 'audience-gone', 'created' => 1795110455, 'updated' => 1795110455, 'publish_status' => 'published', 'uuid' => $site . $lost, 'entity_subtype' => 'IdnoPlugins\\Status\\Status'],
+        ] as $document) {
+            $documents->insert(\MongoDB\BSON\Document::fromJSON((string) json_encode($document)));
+        }
+        $this->manager?->executeBulkWrite($this->mongoDatabase . '.entities', $documents);
+
+        [$code, $stdout, $stderr] = $this->import();
+        $this->assertSame(0, $code, $stdout . $stderr);
+
+        $store = PrivateDatabase::recordStore($this->target);
+        $aliceId = '6aff363205f911b45804a106';
+        $bobId = '6aff363205f911b45804a107';
+        $this->assertSame([$aliceId, $bobId], $store->findById('entities', $group)['read'] ?? null, 'the readers of the group');
+        $this->assertSame([$aliceId], $store->findById('entities', $group)['admin'] ?? null);
+        $this->assertSame([$aliceId, $group, 1795110452, 1795110453], array_map(static fn (string $key): mixed => $store->findById('entities', $text)[$key] ?? null, ['owner', 'access', 'created', 'updated']), 'the post is the member\'s, for the group, and has the times it had');
+        $this->assertSame([$bobId, $group], array_map(static fn (string $key): mixed => $store->findById('entities', $photo)[$key] ?? null, ['owner', 'access']));
+        $files = new FileStore(FilesystemFactory::fromConfig(['uploadpath' => $this->directory . '/uploads/']), self::FILE_HOST);
+        $this->assertSame($photo, $files->find($file)?->metadata['attached_entity_id'] ?? null, 'the photo\'s file names its post, which is what keeps it closed');
+        $this->assertSame($site . $photo, $files->find($file)?->metadata['attached_entity'] ?? null);
+        $this->assertSame("http://capture.example/view/nobody\nINJECTED", $store->findById('entities', $lost)['access'] ?? null, 'a reference to nothing is left as it was');
+        $this->assertStringContainsString('named no record', $stdout);
+        $this->assertStringContainsString($lost . ' access http://capture.example/view/nobody INJECTED', $stdout, 'listed, with the line break replaced');
+        $this->assertStringNotContainsString("\nINJECTED", $stdout);
+        $this->assertSame(1, (int) $this->target->fetchOne("select count(*) from idno_upgrade_unresolved where record_id = ? and field = 'access'", [$lost]));
+
+        [$code, $stdout, $stderr] = $this->console($this->siteEnvironment(), 'idno:upgrade');
+        $this->assertSame(0, $code, $stdout . $stderr);
+        $this->startServer();
+        $served = $this->request('/file/' . $file . '/team.txt');
+        $this->assertNotSame(200, $served['status'], 'a visitor is not given the team\'s file' . $this->log());
+        $this->assertStringNotContainsString('abc', $served['body']);
+        $this->assertStringNotContainsString('A post only the team may read', $this->request('/')['body']);
     }
 
     public function testBsonValuesAreConvertedOrTheDocumentIsARejectNamingTheType(): void
@@ -212,10 +264,17 @@ final class MongoImportEndToEndTest extends TestCase
         $files = new FileStore(FilesystemFactory::fromConfig(['uploadpath' => $this->directory . '/uploads/']), self::FILE_HOST);
 
         $this->assertCount(2, $this->expected['files']);
+        $posts = [];
+        foreach ($this->expected['records']['entities'] as $record) {
+            foreach (AttachedFiles::idsOf(self::plain($record)) as $fileId) {
+                $posts[$fileId] = (string) self::plain($record['_id']);
+            }
+        }
+        $this->assertNotSame([], $posts, 'a captured post attaches a file');
         foreach ($this->expected['files'] as $id => $file) {
             $stored = $files->find((string) $id);
             $this->assertNotNull($stored, (string) $id);
-            $this->assertSame($file['metadata'], $stored->metadata, (string) $id);
+            $this->assertSame($file['metadata'] + (isset($posts[(string) $id]) ? ['attached_entity_id' => $posts[(string) $id]] : []), $stored->metadata, (string) $id);
             $this->assertSame($file['length'], $stored->size);
             $this->assertSame($file['md5'], md5((string) stream_get_contents($files->readStream((string) $id))));
         }
@@ -576,6 +635,28 @@ final class MongoImportEndToEndTest extends TestCase
             }
         }
         $this->fail('No captured record has ' . $field . ' ' . $value);
+    }
+
+    /**
+     * A captured record as the import leaves it: its owner and its audience name the record by id, not by public address.
+     *
+     * @param array<string, mixed> $record
+     *
+     * @return array<string, mixed>
+     */
+    private function withRecordIds(array $record): array
+    {
+        $ids = [];
+        foreach ($this->expected['records']['entities'] as $each) {
+            $ids[$each['uuid']] = $each['_id'];
+        }
+        foreach (['owner', 'access'] as $field) {
+            if (is_string($record[$field] ?? null) && isset($ids[$record[$field]])) {
+                $record[$field] = $ids[$record[$field]];
+            }
+        }
+
+        return $record;
     }
 
     /**

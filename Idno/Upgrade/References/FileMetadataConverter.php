@@ -40,8 +40,10 @@ final class FileMetadataConverter
      *
      * @param string|null    $entityUuid the public id of the record that attaches it, and $exists whether a record has a public id: to leave a file to the post its own
      *                                    `attached_entity` names
+     * @param bool           $markPublicId also write the public id as `attached_entity` when the file has none (a file of a MongoDB site has no mark at all, and the
+     *                                    reader and the way back to the earlier release read the address); one that has an address keeps it
      */
-    public function outcome(string $fileId, string $entityId, ?string $entityUuid = null, ?\Closure $exists = null): string
+    public function outcome(string $fileId, string $entityId, ?string $entityUuid = null, ?\Closure $exists = null, bool $markPublicId = false): string
     {
         $file = $this->files->find($fileId);
         if ($file === null) {
@@ -58,7 +60,12 @@ final class FileMetadataConverter
             return self::ELSEWHERE;
         }
 
-        return $this->files->updateMetadata($fileId, ['attached_entity_id' => $entityId]) ? self::WRITTEN : self::MISSING;
+        $marks = ['attached_entity_id' => $entityId];
+        if ($markPublicId && $entityUuid !== null && $entityUuid !== '' && !(is_string($own) && $own !== '')) {
+            $marks['attached_entity'] = $entityUuid;
+        }
+
+        return $this->files->updateMetadata($fileId, $marks) ? self::WRITTEN : self::MISSING;
     }
 
     /**

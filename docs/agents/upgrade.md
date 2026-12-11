@@ -608,9 +608,10 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   the stored bytes against the bytes read, the metadata (a file that fails is deleted from the store
   before the import stops); a file there already with the same length,
   metadata and bytes (md5, or SHA-256 against the source) is skipped; one with the same length and
-  other bytes and no md5 stops the import (its source stream is spent); (6) counts: every collection's
+  other bytes and no md5 stops the import (its source stream is spent); (6) the references, below;
+  (7) counts: every collection's
   rows and rejects in the target must equal what was imported and rejected, and what was read must
-  equal the source's count when the collection was begun (a site still writing stops it); (7) LAST the
+  equal the source's count when the collection was begun (a site still writing stops it); (8) LAST the
   newest migration. Holding it back makes the target not "current" for the importer's own completion
   check and for `idno:upgrade --status`; it does NOT keep a site closed: a site whose config.ini named
   an unfinished or failed target would run that migration from its upgrade page and open on partial
@@ -619,6 +620,43 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   error, `ImportMongoCommand::INCOMPLETE` (the target is incomplete, must not be used, drop it and start
   again on a new, empty database). The import never cleans up a failed run: whoever runs it drops the
   target by hand (the database, or the SQLite file with its `-wal` and `-shm` files). Other collections are returned as `notImported` (names only).
+- The second pass (`Idno\Upgrade\Mongo\ImportedReferences`, step 6) gives the imported site the shape an upgraded 1.x
+  site has (see "The conversion of stored references" above): every reference between records becomes a
+  record id, with the SAME field list (`ReferenceFields`, `DocumentReferences::convert()`: nothing is
+  forked), and the files the posts attach are marked. The first pass is unchanged (save, read back,
+  compare with the source): conversion is a pass of its own so that comparison stays exact. It uses the
+  `RecordStore` and the connection only, so it runs on SQLite as on MySQL and MariaDB. In order: (a)
+  `closed_account_ids` gains the id of each account in the setting `closed_accounts` BEFORE any owner is
+  rewritten (an address that names no member is listed; `closed_accounts` stays, as in the upgrade); (b)
+  for `entities`, `reader` and `site`, each in the source's `_id` order (the source is read again, a page
+  at a time, and only the ids are used: no collection is held in memory), a record is loaded by id from
+  the store, converted over a `ReferenceMap::lookUpInStore()` map, saved only when something changed (so
+  `created` and `updated` stay as they were), read back and compared, in transactions of 200;
+  `pubsub_pending` is cleared; (c) for a record of `entities`, each file it attaches (`AttachedFiles`) is
+  marked through `FileMetadataConverter::outcome()` with `$markPublicId`: `attached_entity_id`, the post's
+  id, and `attached_entity`, its public id, when the file has none (a MongoDB 1.x file has no mark: the
+  reader and the way back read the address). A file whose own `attached_entity` names another post that
+  exists is left to that post, a file already marked for another post is left and listed, and a file the
+  store does not hold is counted, not an error (`ConversionTally`). A value that names no record, one of the
+  wrong kind, or one that is not exactly a record's public id or id (a capital, a scheme, a trailing slash)
+  is left exactly as it was and written to `idno_upgrade_unresolved`.
+  `ReferenceMap::lookUpInStore()` asks `RecordStore::findByUuid('entities', ...)` and then `findById()`, one query
+  per value, so `StoreLookups` keeps the answers for the run (the "names no record" ones too; a
+  record's id, public id and class never change during the pass): at most 5,000 of them (a value is at
+  most 255 bytes), all forgotten when it is full, and refilled by what is asked next. A match counts
+  only when its `uuid` (or `_id`) has the same bytes as the value, whatever the column's collation;
+  a record's class (`entity_subtype`) decides its kind, as the `type` column does for the upgrade.
+  `UnresolvedReferences` compares a value byte for byte on every database (`collate utf8mb4_bin` on MySQL and
+  MariaDB, plain `=` on SQLite, whose TEXT comparison is exact); the table is made by the baseline
+  migration on SQLite too. The pass is idempotent: a second run writes nothing (the test
+  reads `ConversionTally::writes()`), so it is safe to run again; but a pass that failed or was
+  interrupted leaves a target the import never marked complete, so the import is started again on a new,
+  empty database, like any failure. `ImportMongoCommand` hands the importer the files' directory (when the
+  command's own configuration does not name one): it is written as the setting `file_path_host` when the
+  imported settings name none, and only when a file used the directory. The result carries `references`
+  (records rewritten, files marked, files not in GridFS, files claimed, the number left unresolved and
+  the first twenty, control characters replaced and values bounded: `UnresolvedReferences::first()`), which
+  the command prints as `idno:upgrade` does.
 - `ExtMongoSource::count()` (and `fileCount()`, `fs.files`) is exact: an `aggregate` with `$count`,
   which reads the documents, not the `count` command without a query, which answers from collection
   metadata that is wrong after an unclean shutdown of the server (the importer's check that "a site is
@@ -666,7 +704,7 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   MiB file imported under `memory_limit=32M` in a subprocess, `import_large_file.php`, on the local
   Flysystem adapter), `Tests/Unit/Storage/ConnectionFactoryTest`, `Tests/Import/MongoImporterMySqlTest`
   (the same contract on a private MySQL or MariaDB database; skips on SQLite) and
-  `Tests/Import/MongoImportEndToEndTest`: the site captured from the 1.x MongoDB backend before it was
+  `Tests/Import/MongoImportEndToEndTest` (and the contract's reference cases, which prove by what is stored: records, settings, files' metadata, the list, and a walk that finds no stored public id of a local record unless it is on purpose; `Tests/Unit/Upgrade/ReferenceMapStoreTest`, `UnresolvedReferencesTest`): the site captured from the 1.x MongoDB backend before it was
   removed (`Tests/Import/fixtures/mongo-site.ndjson`, every document as canonical Extended JSON, and
   `expected.php`, what the backend returned; they cannot be regenerated, because the backend and the
   script that captured them are gone: edit them by hand, or add documents with the driver in the

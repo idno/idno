@@ -6,6 +6,7 @@ namespace Idno\Upgrade\References;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 
 /**
  * The references the upgrade could not convert (`idno_upgrade_unresolved`): a stored value that names no record, a record of the wrong kind, or two records.
@@ -33,7 +34,7 @@ final class UnresolvedReferences
         $value = self::bounded($value);
         $field = mb_strcut($field, 0, 255, 'UTF-8');
         $exists = $this->connection->fetchOne(
-            'select 1 from `' . self::TABLE . '` where `collection` = ? and `record_id` = ? and `field` = ? and `value` collate utf8mb4_bin = ? limit 1',
+            'select 1 from `' . self::TABLE . '` where `collection` = ? and `record_id` = ? and `field` = ? and `value`' . $this->byteComparison() . ' = ? limit 1',
             [$collection, $recordId, $field, $value],
         );
         if ($exists !== false) {
@@ -45,6 +46,15 @@ final class UnresolvedReferences
         );
 
         return true;
+    }
+
+    /**
+     * What makes `=` compare bytes: MySQL and MariaDB compare the column as the table says (capitals and accents count as equal), so the value is compared with
+     * the binary collation; SQLite's `=` on a TEXT column is already exact.
+     */
+    private function byteComparison(): string
+    {
+        return $this->connection->getDatabasePlatform() instanceof SQLitePlatform ? '' : ' collate utf8mb4_bin';
     }
 
     public function count(): int

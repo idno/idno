@@ -374,6 +374,13 @@ metadata, under its own id, so every link to a file keeps working. Each file's s
 are checked once copied. Other collections are listed at the end and not copied: Idno 2 does not read
 them (sessions, for example).
 
+Every link between records is turned into a record id, as the upgrade of a 1.x site does it: a post's
+owner and audience, a group's members, who a member follows, and which post each file belongs to
+(a file keeps its post's address too). A link that names no record is left as it was and listed at
+the end of the import (the table `idno_upgrade_unresolved` has the whole list); look at those after the
+import, as you would after an upgrade. When your settings name no folder for the files, the import
+stores the one it used as `file_path_host`.
+
 Records read as any record the site saves itself does: a record that had no `siteid` reads
 `siteid: null`, and an empty `owner` (the MongoDB backend returned `false` for a user's) reads `''`.
 
@@ -386,7 +393,7 @@ one created first is kept), or an older configuration. Each is a row of the tabl
 JSON, in `contents`) and why (`reason`); the import prints each one and how many there were.
 
 **If the import stops** (it says why: a database it cannot reach, a target that is not empty, a file
-whose bytes do not check, ...), nothing is lost: MongoDB is unchanged, and the import never asks you
+whose bytes do not check, ...; this includes the step that turns links into ids), nothing is lost: MongoDB is unchanged, and the import never asks you
 to change it. If a GridFS file is broken (a chunk missing or stored twice), back the MongoDB database
 up (`mongodump`) before you remove or repair that file. The new database is then incomplete, and the
 import says so: **never point a site at it**. The import holds the last schema step back until

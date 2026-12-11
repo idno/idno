@@ -47,8 +47,10 @@ use Symfony\Component\Console\Question\Question;
  * anything connects. When a run stops after it has written to the target, it says on stderr, after the
  * error, that the target is incomplete and must not be used, and to drop it and start again on a new,
  * empty database (INCOMPLETE). The command never cleans up a failed run: the target is dropped by hand. It exits 0 only when every document was imported or is a reject and every file
- * was copied (or was there) and verified; then it prints the counts, the collections not imported and
- * the lines to put in config.ini, and says to run idno:upgrade. The target's password is never
+ * was copied (or was there) and verified, and the references between the records were converted to record ids (the references that name no
+ * record are left as they were and listed: the first twenty are printed, the rest are in the table idno_upgrade_unresolved); then it prints the counts, the collections not imported and
+ * the lines to put in config.ini, and says to run idno:upgrade. The directory the files went into is stored as the site's `file_path_host` setting when
+ * neither the imported settings nor the command's own configuration name one. The target's password is never
  * printed, and is replaced in anything logged: a failure to connect is a fixed line and the
  * exception's class, its detail logged on the `upgrade` channel with the password replaced.
  *
@@ -187,7 +189,11 @@ final class ImportMongoCommand extends Command
             } catch (\Throwable $e) {
                 return $this->sourceFailed($e, $importer, $errors);
             }
-            $importer = new MongoImporter($source, $connection, $files, $this->logger);
+            // The directory the files went into, once one was used: written as the setting `file_path_host` when the site's settings name none (and the command's own configuration does not)
+            $pinned = self::text($config['file_path_host'] ?? null) !== null;
+            $importer = new MongoImporter($source, $connection, $files, $this->logger, static function () use (&$directory, $pinned): ?string {
+                return $pinned ? null : $directory;
+            });
             $result = $importer->run(static function (string $line) use ($output): void {
                 $output->writeln($line, OutputInterface::OUTPUT_PLAIN);
             });
@@ -247,7 +253,7 @@ final class ImportMongoCommand extends Command
     }
 
     /**
-     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>} $result
+     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} $result
      * @param array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string} $target
      */
     private function printSummary(array $result, array $target, string $uploadPath, ?string $fileHost, OutputInterface $output): void
@@ -261,6 +267,12 @@ final class ImportMongoCommand extends Command
         }
         $files = $result['files'];
         $output->writeln(sprintf('  files: %d of %d copied (%d bytes), %d already there', $files['copied'], $files['source'], $files['bytes'], $files['skipped']), OutputInterface::OUTPUT_PLAIN);
+        $references = $result['references'];
+        $output->writeln(sprintf('  references: %d records now name each other by id, %d files are marked with their post', $references['rewritten'], $references['filesMarked']), OutputInterface::OUTPUT_PLAIN);
+        if ($references['filesMissing'] > 0) {
+            $output->writeln(sprintf('%d files the posts attach are not in GridFS: their posts were imported, and the files could not be marked.', $references['filesMissing']), OutputInterface::OUTPUT_PLAIN);
+        }
+        $this->printUnresolved($references, $output);
         if ($rejected > 0) {
             $output->writeln(sprintf('%d documents were not imported: each is in the table idno_upgrade_rejects of the new database, with its contents and why.', $rejected));
         }
@@ -296,6 +308,27 @@ final class ImportMongoCommand extends Command
             foreach (DatabaseChoice::sqliteOwnershipNotes($path) as $line) {
                 $output->writeln($line, OutputInterface::OUTPUT_PLAIN);
             }
+        }
+    }
+
+    /**
+     * The references that named no record and were left as they were: the count and the first of them, each safe to print (control characters replaced, a bounded
+     * length). The whole list is the table idno_upgrade_unresolved.
+     *
+     * @param array{unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>} $references
+     */
+    private function printUnresolved(array $references, OutputInterface $output): void
+    {
+        $count = $references['unresolved'];
+        if ($count === 0) {
+            return;
+        }
+        $output->writeln($count . ($count === 1 ? ' reference' : ' references') . ' to another record named no record, and ' . ($count === 1 ? 'was' : 'were') . ' left as ' . ($count === 1 ? 'it was' : 'they were') . ' (the table idno_upgrade_unresolved lists ' . ($count === 1 ? 'it' : 'them') . '):', OutputInterface::OUTPUT_PLAIN);
+        foreach ($references['shown'] as $row) {
+            $output->writeln('  ' . $row['collection'] . ' ' . $row['record_id'] . ' ' . $row['field'] . ' ' . $row['value'], OutputInterface::OUTPUT_PLAIN);
+        }
+        if ($count > count($references['shown'])) {
+            $output->writeln('  and ' . ($count - count($references['shown'])) . ' more.', OutputInterface::OUTPUT_PLAIN);
         }
     }
 

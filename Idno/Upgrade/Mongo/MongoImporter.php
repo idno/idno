@@ -47,10 +47,18 @@ use Psr\Log\LoggerInterface;
  *     metadata, streamed, and verified: its size, the SHA-256 of the stored bytes against the bytes
  *     read, and the md5 GridFS recorded, when it did. A file already in the store with the same
  *     length, the same metadata and the same bytes is skipped (not written again);
- *  6. the counts: every collection's rows and rejects in the target must be what was imported and
+ *  6. the references (ImportedReferences): the references the records hold become record ids, as an
+ *     upgraded 1.x site's are, the files the posts attach are marked with their post, and what names
+ *     no record is left as it was and listed (`idno_upgrade_unresolved`). The first pass above is
+ *     unchanged (its read-back is compared with the source); this one is separate so that
+ *     comparison stays exact. When the site's file directory was used and the settings name none, it
+ *     is written as the setting `file_path_host`. Idempotent (a second run writes nothing); a pass
+ *     that failed or was interrupted means starting the import again on a new, empty database, like
+ *     any other failure;
+ *  7. the counts: every collection's rows and rejects in the target must be what was imported and
  *     rejected, and what was read must be what the source counted when the import began (a site still
  *     writing to MongoDB makes them differ);
- *  7. LAST, the newest migration. Until it is recorded the target is not "current": the importer's
+ *  8. LAST, the newest migration. Until it is recorded the target is not "current": the importer's
  *     own completion check and `idno:upgrade --status` say a migration is pending. That does NOT keep a
  *     site closed: a site whose config.ini named an unfinished or failed target would show its upgrade
  *     page, whose steps run the pending migration, and open on partial data. The protection is that
@@ -91,6 +99,9 @@ final class MongoImporter
     /** How often (in documents) a collection's progress is reported. */
     private const REPORT_EVERY = 1000;
 
+    /** The most unresolved references the result carries for the console. */
+    private const UNRESOLVED_SHOWN = 20;
+
     /** The bytes read from a source stream at a time. */
     private const PIECE = 1 << 20;
 
@@ -105,6 +116,7 @@ final class MongoImporter
         private readonly Connection $target,
         private readonly FileStore $files,
         private readonly LoggerInterface $logger,
+        private readonly ?\Closure $filesFolder = null,
     )
     {
     }
@@ -112,7 +124,7 @@ final class MongoImporter
     /**
      * @param \Closure(string): void $report receives one line at a time (progress, rejects)
      *
-     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>}
+     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}}
      *
      * @throws \RuntimeException when the target is not empty, a read-back differs, a file's size or bytes differ, or the counts do not add up
      */
@@ -164,6 +176,8 @@ final class MongoImporter
         }
         $collections[self::CONFIG] = $this->importConfig($dialect, $store, $report);
         $files = $this->importFiles($report);
+        $this->nameFilesFolder($dialect);
+        $references = $this->convertReferences($store, $dialect, $report);
 
         $this->verifyCounts($collections, $dialect);
 
@@ -176,6 +190,7 @@ final class MongoImporter
             'collections' => $collections,
             'files' => $files,
             'notImported' => array_values(array_diff($all, self::COLLECTIONS, [self::CONFIG], self::GRIDFS)),
+            'references' => $references,
         ];
     }
 
@@ -402,6 +417,61 @@ final class MongoImporter
         foreach (SettingsRecordStore::rowsOf($document) as $name => $json) {
             $this->target->executeStatement($insert, [(string) $name, $json, (string) $position++]);
         }
+    }
+
+    /**
+     * The directory the files were copied into is the site's `file_path_host` when its settings name none: the site then finds its files wherever its URL goes. Only
+     * when the files' directory was used at all, and not when the command's own configuration pins it.
+     */
+    private function nameFilesFolder(Dialect $dialect): void
+    {
+        $folder = $this->filesFolder === null ? null : ($this->filesFolder)();
+        if (!is_string($folder) || $folder === '' || $this->settings === null) {
+            return;
+        }
+        $settings = new ImportedSettings($this->target, $dialect);
+        $named = $settings->get('file_path_host');
+        if (is_string($named) && trim($named) !== '') {
+            return;
+        }
+        $this->target->beginTransaction();
+        try {
+            $settings->put('file_path_host', $folder);
+            $this->target->commit();
+        } catch (\Throwable $e) {
+            $this->rollBack();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @param \Closure(string): void $report
+     *
+     * @return array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}
+     */
+    private function convertReferences(JsonRecordStore $store, Dialect $dialect, \Closure $report): array
+    {
+        $pass = new ImportedReferences($this->source, $store, $this->target, $dialect, $this->files);
+        $tally = $pass->run($report);
+        $unresolved = $pass->unresolved(self::UNRESOLVED_SHOWN);
+        $report(sprintf(
+            'references: %d records rewritten with ids, %d files marked with their post (%d not in GridFS, %d already another post\'s), %d references named no record and were left as they were.',
+            $tally->rows,
+            $tally->filesMarked,
+            $tally->filesMissing,
+            $tally->filesClaimed,
+            $unresolved['count'],
+        ));
+
+        return [
+            'rewritten' => $tally->rows,
+            'filesMarked' => $tally->filesMarked,
+            'filesMissing' => $tally->filesMissing,
+            'filesClaimed' => $tally->filesClaimed,
+            'unresolved' => $unresolved['count'],
+            'shown' => $unresolved['first'],
+        ];
     }
 
     /**

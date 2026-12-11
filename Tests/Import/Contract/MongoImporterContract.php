@@ -9,6 +9,7 @@ use Idno\Storage\Files\FileStore;
 use Idno\Storage\SchemaCatalog;
 use Idno\Storage\SchemaMigrator;
 use Idno\Storage\SettingsRecordStore;
+use Idno\Upgrade\Mongo\ImportedReferences;
 use Idno\Upgrade\Mongo\MongoDocument;
 use Idno\Upgrade\Mongo\MongoImporter;
 use League\Flysystem\Filesystem;
@@ -445,6 +446,155 @@ abstract class MongoImporterContract extends TestCase
         $this->import($source);
     }
 
+    /**
+     * Catches: an imported site whose posts, groups, follows and files still name each other by public address: they would break the day the site stops
+     * reading addresses, and a private photo is only closed when its file names the post's id.
+     */
+    public function testEveryReferenceBetweenImportedRecordsIsStoredAsARecordId(): void
+    {
+        $this->import($this->referenceSite());
+
+        $store = PrivateDatabase::recordStore($this->connection);
+        $alice = $store->findById('entities', self::id(1));
+        $this->assertSame([self::id(2) => ['name' => 'Bob'], self::uuid(90) => ['name' => 'Gone']], $alice['following'], 'a follow by id, and the one of nobody left under its address');
+        $this->assertArrayNotHasKey('pubsub_pending', $alice, 'a wait for a hub expires in a day');
+        $group = $store->findById('entities', self::id(4));
+        $this->assertSame([self::id(1), self::id(2)], $group['read']);
+        $this->assertSame(self::id(1), $group['owner']);
+        $post = $store->findById('entities', self::id(5));
+        $this->assertSame(self::id(1), $post['owner']);
+        $this->assertSame(self::id(4), $post['access'], 'the audience is the group');
+        $this->assertSame(['created' => 1700000010, 'updated' => 1700000011], ['created' => $post['created'], 'updated' => $post['updated']], 'the pass changes no time');
+        $this->assertSame(self::id(1), $this->connection->fetchOne('select owner from idno_entities where id = ?', [self::id(5)]), 'the owner column follows');
+        $like = $store->findById('entities', self::id(7));
+        $this->assertSame(self::id(5), $like['object_context_id']);
+        $this->assertArrayNotHasKey('object_context_uuid', $like);
+        $settings = $store->findLatest('config');
+        $this->assertSame([self::id(3)], $settings['closed_account_ids'], 'the closed account is known by id');
+        $this->assertSame([self::uuid(3), self::uuid(91)], $settings['closed_accounts'], 'the list the site rebuilds from is kept');
+        foreach ([60, 61] as $n) {
+            $stored = $this->files->find(self::id($n));
+            $this->assertSame(self::id(6), $stored?->metadata['attached_entity_id'] ?? null, 'file ' . $n . ' names the post by id');
+            $this->assertSame(self::uuid(6), $stored?->metadata['attached_entity'] ?? null, 'and keeps the address, for the way back');
+        }
+    }
+
+    /**
+     * Catches: an imported reference that matches nothing being guessed at (a capital, a slash, a missing record) or dropped: the owner would change silently.
+     */
+    public function testAReferenceThatMatchesNoRecordIsLeftExactlyAsItWasAndListed(): void
+    {
+        $odd = [
+            'owner' => strtoupper(self::uuid(1)),
+            'access' => self::uuid(2) . '/',
+        ];
+        $source = (new ArrayMongoSource())
+            ->add('entities', ['_id' => self::id(1), 'uuid' => self::uuid(1), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => 'alice', 'owner' => false])
+            ->add('entities', ['_id' => self::id(2), 'uuid' => self::uuid(2), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => 'bob', 'owner' => false])
+            ->add('entities', ['_id' => self::id(3), 'uuid' => self::uuid(3), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'a'] + $odd)
+            ->add('entities', ['_id' => self::id(4), 'uuid' => self::uuid(4), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'b', 'owner' => self::uuid(92), 'access' => "http://example.com/view/x\nINJECTED"])
+            ->add('entities', ['_id' => self::id(5), 'uuid' => self::uuid(5), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'c', 'owner' => self::uuid(1), 'access' => 'PUBLIC']);
+
+        $this->import($source);
+
+        $store = PrivateDatabase::recordStore($this->connection);
+        $a = $store->findById('entities', self::id(3));
+        $this->assertSame([$odd['owner'], $odd['access']], [$a['owner'], $a['access']], 'left exactly as it was');
+        $b = $store->findById('entities', self::id(4));
+        $this->assertSame([self::uuid(92), "http://example.com/view/x\nINJECTED"], [$b['owner'], $b['access']]);
+        $this->assertSame(self::id(1), $store->findById('entities', self::id(5))['owner'], 'the exact address beside them is converted');
+        $listed = array_map(static fn (array $row): array => [$row['record_id'], $row['field'], $row['value']], $this->connection->fetchAllAssociative('select record_id, field, value from idno_upgrade_unresolved order by n'));
+        $this->assertEqualsCanonicalizing([
+            [self::id(3), 'owner', $odd['owner']],
+            [self::id(3), 'access', $odd['access']],
+            [self::id(4), 'owner', self::uuid(92)],
+            [self::id(4), 'access', "http://example.com/view/x\nINJECTED"],
+        ], $listed);
+    }
+
+    /**
+     * Catches: an import that has to be started again from nothing when the reference pass is run twice: the pass must find everything converted and write nothing.
+     */
+    public function testRunningTheReferencePassAgainWritesNothing(): void
+    {
+        $source = $this->referenceSite();
+        $this->import($source);
+        $store = PrivateDatabase::recordStore($this->connection);
+        $before = [$this->connection->fetchAllAssociative('select id, data from idno_entities order by id'), $this->connection->fetchAllAssociative('select name, value from idno_settings order by name'), $this->connection->fetchOne('select count(*) from idno_upgrade_unresolved')];
+        $metadata = $this->files->find(self::id(60))?->metadata;
+
+        $tally = (new ImportedReferences($source, $store, $this->connection, PrivateDatabase::dialect($this->connection), $this->files))->run(static function (string $line): void {
+        });
+
+        $this->assertSame(0, $tally->writes());
+        $this->assertSame($before, [$this->connection->fetchAllAssociative('select id, data from idno_entities order by id'), $this->connection->fetchAllAssociative('select name, value from idno_settings order by name'), $this->connection->fetchOne('select count(*) from idno_upgrade_unresolved')]);
+        $this->assertSame($metadata, $this->files->find(self::id(60))?->metadata);
+    }
+
+    /**
+     * Catches: a stored reference the pass forgot (one in no list of fields): it would stop working when records are known by id only.
+     */
+    public function testNoStoredDocumentHoldsThePublicIdOfARecordUnlessItIsOnPurpose(): void
+    {
+        $this->import($this->referenceSite());
+
+        $public = array_flip($this->connection->fetchFirstColumn('select uuid from idno_entities'));
+        $onPurpose = ['uuid' => true, 'closed_accounts' => true];
+        $left = [];
+        $walk = static function (mixed $value, string $where) use (&$walk, $public, &$left): void {
+            if (is_string($value) && isset($public[$value])) {
+                $left[] = $where;
+            } elseif (is_array($value)) {
+                foreach ($value as $key => $each) {
+                    if (is_string($key) && isset($public[$key])) {
+                        $left[] = $where . ' (a key)';
+                    }
+                    $walk($each, $where . '.' . $key);
+                }
+            }
+        };
+        $checked = 0;
+        foreach ($this->connection->fetchAllAssociative('select id, data from idno_entities') as $row) {
+            foreach (json_decode((string) $row['data'], true) as $field => $value) {
+                if (!isset($onPurpose[$field])) {
+                    $walk($value, $row['id'] . ' ' . $field);
+                }
+            }
+            ++$checked;
+        }
+        foreach ($this->connection->fetchAllKeyValue('select name, value from idno_settings') as $name => $value) {
+            if (!isset($onPurpose[$name])) {
+                $walk(json_decode((string) $value, true), 'the setting ' . $name);
+            }
+        }
+        // what is listed is what is left: the follow of nobody (its address is no record's)
+        $this->assertSame([], $left);
+        $this->assertGreaterThanOrEqual(7, $checked);
+    }
+
+    /**
+     * Catches: an imported site that cannot find its files once its address changes: nothing in its settings says which folder they are in, and a setting it
+     * already has is overwritten.
+     */
+    public function testTheFilesFolderIsStoredAsTheSettingWhenTheConfigurationNamesNone(): void
+    {
+        $file = ['_id' => self::id(35), 'length' => 1, 'filename' => 'a'];
+        $this->import($this->site()->addFile($file, 'a'), static fn (): string => 'files.example');
+        $this->assertSame('files.example', PrivateDatabase::recordStore($this->connection)->findLatest('config')['file_path_host'] ?? null);
+
+        $this->dropTarget($this->connection);
+        $this->connection = $this->target();
+        $this->files = new FileStore(new Filesystem(new InMemoryFilesystemAdapter()), self::HOST);
+        $named = (new ArrayMongoSource())->add('config', ['_id' => self::id(6), 'title' => 'Example', 'file_path_host' => 'named.example'])->addFile($file, 'a');
+        $this->import($named, static fn (): string => 'files.example');
+        $this->assertSame('named.example', PrivateDatabase::recordStore($this->connection)->findLatest('config')['file_path_host'] ?? null);
+
+        $this->dropTarget($this->connection);
+        $this->connection = $this->target();
+        $this->import($this->site(), static fn (): ?string => null);
+        $this->assertArrayNotHasKey('file_path_host', PrivateDatabase::recordStore($this->connection)->findLatest('config') ?? [], 'no files were used: nothing to name');
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /**
@@ -462,14 +612,41 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * A site whose records name each other by public address, as a 1.x site did: members (one followed, one gone), a group, a post for the group, a photo with
+     * two files (and a third that is not in GridFS), a like, and a configuration that closes an account.
+     */
+    protected function referenceSite(): ArrayMongoSource
+    {
+        $user = static fn (int $n, string $handle, array $more = []): array => ['_id' => self::id($n), 'uuid' => self::uuid($n), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => $handle, 'owner' => false, 'access' => 'PUBLIC', 'created' => 1700000000 + $n, 'updated' => 1700000000 + $n] + $more;
+        $post = static fn (int $n, array $more): array => ['_id' => self::id($n), 'uuid' => self::uuid($n), 'created' => 1700000000 + $n, 'updated' => 1700000001 + $n] + $more;
+
+        return (new ArrayMongoSource())
+            ->add('entities', $user(1, 'alice', ['following' => [self::uuid(2) => ['name' => 'Bob'], self::uuid(90) => ['name' => 'Gone']], 'pubsub_pending' => 'a:0:{}']))
+            ->add('entities', $user(2, 'bob'))
+            ->add('entities', $user(3, 'carol'))
+            ->add('entities', $post(4, ['entity_subtype' => 'Idno\\Entities\\AccessGroup', 'title' => 'The team', 'read' => [self::uuid(1), self::uuid(2)], 'write' => [], 'admin' => [self::uuid(1)], 'owner' => self::uuid(1), 'access' => 'SITE']))
+            ->add('entities', ['created' => 1700000010, 'updated' => 1700000011] + $post(5, ['entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'For the team', 'owner' => self::uuid(1), 'access' => self::uuid(4)]))
+            ->add('entities', $post(6, ['entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'body' => 'A photo', 'owner' => self::uuid(2), 'access' => 'SITE', 'attachments' => [['_id' => self::id(60)], ['_id' => self::id(62)]], 'thumbs_small' => [['id' => self::id(61)]]]))
+            ->add('entities', $post(7, ['entity_subtype' => 'IdnoPlugins\\Like\\Like', 'object_context_uuid' => self::uuid(5), 'owner' => self::uuid(2)]))
+            ->addFile(['_id' => self::id(60), 'length' => 1, 'filename' => 'a.png', 'metadata' => ['mime_type' => 'image/png']], 'a')
+            ->addFile(['_id' => self::id(61), 'length' => 1, 'filename' => 'b.png', 'metadata' => ['mime_type' => 'image/png']], 'b')
+            ->add('config', ['_id' => self::id(99), 'title' => 'Example', 'closed_accounts' => [self::uuid(3), self::uuid(91)]]);
+    }
+
+    protected static function uuid(int $n): string
+    {
+        return 'http://example.com/view/' . self::id($n);
+    }
+
+    /**
      * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>}
      */
-    protected function import(ArrayMongoSource $source): array
+    protected function import(ArrayMongoSource $source, ?\Closure $filesFolder = null): array
     {
         $this->assertNotNull($this->connection);
         $this->assertNotNull($this->files);
 
-        return (new MongoImporter($source, $this->connection, $this->files, new NullLogger()))->run(static function (string $line): void {
+        return (new MongoImporter($source, $this->connection, $this->files, new NullLogger(), $filesFolder))->run(static function (string $line): void {
         });
     }
 

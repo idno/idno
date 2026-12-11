@@ -48,4 +48,20 @@ final class FileMetadataConverterTest extends TestCase
         self::assertSame(FileMetadataConverter::WRITTEN, $converter->outcome($id, 'first-id', 'https://example.test/view/first', static fn (string $uuid): bool => false), 'a mark that names no post does not hold the file back');
         self::assertSame(FileMetadataConverter::UNCHANGED, $converter->outcome($id, 'first-id', 'https://example.test/view/first', static fn (string $uuid): bool => true));
     }
+
+    // Catches: an imported file (a MongoDB 1.x file names no post) that the reader and the way back to the old release cannot tell the post of: both marks are written, and an existing address is never replaced.
+    public function testAFileThatNamesNoPostIsMarkedWithTheIdAndTheAddressAndAnAddressItHasStays(): void
+    {
+        $bare = str_repeat('b', 24);
+        $named = str_repeat('c', 24);
+        $store = $this->store($bare, ['mime_type' => 'image/png']);
+        $this->store($named, ['attached_entity' => 'https://example.test/view/gone']);
+        $converter = new FileMetadataConverter($store);
+
+        self::assertSame(FileMetadataConverter::WRITTEN, $converter->outcome($bare, 'post-id', 'https://example.test/view/post', null, true));
+        self::assertSame(['mime_type' => 'image/png', 'attached_entity_id' => 'post-id', 'attached_entity' => 'https://example.test/view/post'], $store->find($bare)?->metadata);
+        self::assertSame(FileMetadataConverter::UNCHANGED, $converter->outcome($bare, 'post-id', 'https://example.test/view/post', null, true));
+        self::assertSame(FileMetadataConverter::WRITTEN, $converter->outcome($named, 'post-id', 'https://example.test/view/post', static fn (string $uuid): bool => false, true));
+        self::assertSame(['attached_entity' => 'https://example.test/view/gone', 'attached_entity_id' => 'post-id'], $store->find($named)?->metadata);
+    }
 }
