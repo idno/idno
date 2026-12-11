@@ -1452,9 +1452,10 @@ namespace Idno\Common {
          */
         function deleteAttachment($id)
         {
-            if ($attachments = $this->getAttachments()) {
+            // (the stored list, as it is: what getAttachments() makes of it is for readers, and is not written back)
+            if (!empty($this->attachments) && is_array($this->attachments) && ($attachments = $this->attachments)) {
                 foreach ($attachments as $key => $attachment) {
-                    if ((string) $id === (string) $attachment['_id']) {
+                    if (is_array($attachment) && isset($attachment['_id']) && (string) $id === (string) $attachment['_id']) {
                         if ($file = \Idno\Entities\File::getByID($attachment['_id'])) {
                             $file->delete();
                         }
@@ -1470,9 +1471,11 @@ namespace Idno\Common {
 
         /**
          * Returns an array of attachments to this entity.
+         * @param bool $cdn Whether a file's address is moved to the site's `attachment_base_host`, when it has one (what a page shows). Pass false for the
+         *                  address on the site itself (what other servers and an archive are given).
          * @return array
          */
-        function getAttachments()
+        function getAttachments($cdn = true)
         {
             if (empty($this->attachments) || !is_array($this->attachments)) {
                 return array();
@@ -1488,7 +1491,7 @@ namespace Idno\Common {
                     $value['url'] = self::storedFileAddress((string) $value['_id'], $value['url'] ?? null, urlencode((string) ($value['filename'] ?? '')));
                     $attachments[$key] = $value;
                 }
-                if (!empty($baseHost) && !empty($value['url'])) {
+                if ($cdn && !empty($baseHost) && !empty($value['url'])) {
                     $host = parse_url($value['url'], PHP_URL_HOST);
                     $value['url'] = str_replace($host, $baseHost, $value['url']);
                     if (empty($value['filename'])) {
@@ -1540,7 +1543,7 @@ namespace Idno\Common {
             $images = [];
             if ( 'image' === $this?->getActivityStreamsObjectType() &&
              !empty($this->attachments)) {
-                foreach ($this->getAttachments() as $attachment) {
+                foreach ($this->getAttachments(false) as $attachment) {
                     if (!empty($attachment['url'])) {
                         $image = (object)[
                             'type' => ucfirst(explode('/', $attachment['mime-type'])[0]),
@@ -3165,7 +3168,7 @@ namespace Idno\Common {
          */
         function removeAnnotation($annotation_url)
         {
-            if (empty($this->annotations) || !is_array($this->annotations)) {
+            if (empty($this->annotations) || !is_array($this->annotations) || !is_string($annotation_url) || $annotation_url === '') {
                 return false;
             }
             $annotations = $this->annotations;
@@ -3380,16 +3383,15 @@ namespace Idno\Common {
                     $extra_fields['webmention_source'] = $source;
                 }
             }
-            // The member an annotation made here is by: the one the caller names (the post page's like and reply), else the one whose profile address the
-            // annotation gives (a Micropub annotation or an import's comment that names a member's profile is that member's). Never a field a remote page can supply.
+            // The member an annotation made here is by: the one the caller names, who is the signed-in member or the holder of the access token that made it
+            // (the post page's like and reply, Micropub). Never found from an address a request supplies, and never from a field a remote page can supply
+            // (`made_here` is the caller's to give, and a webmention is never made here).
             $owner = null;
             if ($made_here) {
                 $given = is_array($extra_fields) ? ($extra_fields['owner_id'] ?? null) : null;
                 if (is_string($given) && $given !== '') {
                     $found = \Idno\Entities\User::getByID($given);
                     $owner = $found instanceof \Idno\Entities\User && !$found instanceof \Idno\Entities\RemoteUser ? $found : null;
-                } else {
-                    $owner = self::memberOfProfileAddress($owner_url);
                 }
             }
             if (is_array($extra_fields)) {
@@ -3488,7 +3490,7 @@ namespace Idno\Common {
          * @param string $address
          * @return \Idno\Entities\User|null
          */
-        private static function memberOfProfileAddress($address)
+        static function memberOfProfileAddress($address)
         {
             if (!is_string($address) || $address === '' || !self::isLocalAddress($address)) {
                 return null;
@@ -3570,8 +3572,14 @@ namespace Idno\Common {
             if (!str_contains($address, '/')) {
                 return true;
             }
+            // an address the site had before (either scheme) is the same address under the one it has now; one of another site is not this post's
+            $path = \Idno\Core\Idno::container()->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current()->pathOn($address);
+            if ($path === null) {
+                return false;
+            }
+            $base = \Idno\Core\Idno::site()->config()->getURL();
 
-            return $this->canonicalAnnotationAddress($address) === $this->getURL() . '/annotations/' . $id;
+            return $this->canonicalAnnotationAddress($base . ltrim($path, '/')) === $this->getURL() . '/annotations/' . $id;
         }
 
         /**
@@ -3611,7 +3619,7 @@ namespace Idno\Common {
                             if ((string) $annotation['owner_id'] === (string) $user->getID()) {
                                 return true;
                             }
-                        } elseif (self::isMadeHere($annotation, $key) && !empty($annotation['owner_url']) && $annotation['owner_url'] === $user->getDisplayURL()) {
+                        } elseif (self::isMadeHere($annotation, $key) && self::isLegacyAuthor($annotation, $user)) {
                             return true;
                         }
                     } elseif (empty($annotation['owner_id']) && ($annotation['owner_url'] ?? null) == $owner_url) {
@@ -3691,19 +3699,33 @@ namespace Idno\Common {
                 // One stored before annotations named their author by id (and the upgrade did not match to one member): the member whose profile address it
                 // records. An annotation cannot be the work of an account that did not exist yet: a newcomer who has the handle (and so the profile address)
                 // of a member that was deleted is not the author of that member's annotations
-                if (empty($stored['owner_url']) || !isset($stored['permalink'])) {
-                    return null;
-                }
-                $time = (int) ($stored['time'] ?? 0);
-                $born = (int) $user->created;
-                if ($time > 0 && $born > 0 && $time < $born) {
-                    return null;
-                }
-
-                return $stored['owner_url'] === $user->getURL() ? $key : null;
+                return self::isLegacyAuthor($stored, $user) ? $key : null;
             }
 
             return null;
+        }
+
+        /**
+         * Whether an annotation made here that names no member by id (stored before annotations did, and not matched to one member by the upgrade) is the work of
+         * this member: it records the member's profile address now, and was written after the account existed (a newcomer who took the handle, and so the
+         * profile address, of a deleted member is not that member).
+         *
+         * @param array                $annotation
+         * @param \Idno\Entities\User $user
+         * @return bool
+         */
+        private static function isLegacyAuthor($annotation, $user)
+        {
+            if (empty($annotation['owner_url']) || !isset($annotation['permalink']) || !is_string($annotation['owner_url'])) {
+                return false;
+            }
+            $time = (int) ($annotation['time'] ?? 0);
+            $born = (int) $user->created;
+            if ($time > 0 && $born > 0 && $time < $born) {
+                return false;
+            }
+
+            return $annotation['owner_url'] === $user->getURL();
         }
 
         /**
@@ -3846,7 +3868,20 @@ namespace Idno\Common {
                 $annotation['owner_image'] = '';
             }
 
-            return $annotation;
+            // The annotation as it has always been drawn: its fields in their order, and no id (the id is what is stored, not what is published)
+            $drawn = [];
+            foreach (['permalink', 'owner_name', 'owner_url', 'owner_image', 'content', 'time', 'title'] as $field) {
+                if (array_key_exists($field, $annotation)) {
+                    $drawn[$field] = $annotation[$field];
+                }
+            }
+            foreach ($annotation as $field => $value) {
+                if ($field !== 'owner_id' && !array_key_exists($field, $drawn)) {
+                    $drawn[$field] = $value;
+                }
+            }
+
+            return $drawn;
         }
 
         /**
@@ -3912,6 +3947,10 @@ namespace Idno\Common {
                 if (!empty($annotation['owner_id'])) {
                     continue; // drawn from the member it names (annotationAuthorAsDrawn())
                 }
+                // only what the site made for a member is drawn as the member is now: a page that sent an annotation can name any address as its author's
+                if (!is_array($annotation) || !self::isMadeHere($annotation, (string) $annotations_sub_array_key)) {
+                    continue;
+                }
                 if (self::isLocalAddress($annotation['owner_url'] ?? '')) {
                     if ($owner = self::getByAddress($annotation['owner_url'])) {
                         $annotations_sub_array[$annotations_sub_array_key]['owner_name'] = $owner->getTitle();
@@ -3933,7 +3972,8 @@ namespace Idno\Common {
             if (!empty($this->annotations)) {
                 foreach ($this->annotations as $annotation_type) {
                     if (!empty($annotation_type) && is_array($annotation_type)) {
-                        foreach ($annotation_type as $annotation) {
+                        // (as drawn: a member's own annotations name them by id, and their address is made from the member)
+                        foreach ($this->withCanonicalAnnotationAddresses($annotation_type) as $annotation) {
                             if (!empty($annotation['owner_url'])) {
                                 if ((parse_url($annotation['owner_url'], PHP_URL_HOST) == parse_url(\Idno\Core\Idno::site()->config()->getURL(), PHP_URL_HOST)) || !$local) {
                                     $owners[] = $annotation['owner_url'];

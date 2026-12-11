@@ -1,17 +1,17 @@
 {% if annotations is not empty and annotations is iterable %}{% for locallink, annotation in annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{# The addresses come from whoever sent the annotation: only http and https ones are printed #}{% set permalink = (annotation.permalink ?: locallink)|http_url %}{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}{# Anchor ID for this annotation, derived from the local link hash #}{% set anchor_id = 'annotation-' ~ (locallink|url_basename) %}{# For direct comments (permalink is a local annotation URL), link to the anchor; for webmentions, link to the source post #}{% set is_local = permalink matches '#/annotations/[a-f0-9]+$#' %}{% set date_href = is_local ? '#' ~ anchor_id : permalink %}
     <div class="idno-annotation h-cite" id="{{ anchor_id }}">
         {% if owner_image != '' %}
-        <a href="{{ owner_url }}" class="u-url">
+        {% if owner_url != '' %}<a href="{{ owner_url }}" class="u-url">{% endif %}
             <img class="idno-annotation-avatar u-photo"
                  src="{{ owner_image }}"
                  alt="{{ annotation.owner_name }}" />
-        </a>
+        {% if owner_url != '' %}</a>{% endif %}
         {% endif %}
         <div class="idno-annotation-content">
             <div>
-                <a href="{{ owner_url }}" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
+                {% if owner_url != '' %}<a href="{{ owner_url }}" class="p-name u-url p-author h-card idno-annotation-author" rel="nofollow">
                     {{ annotation.owner_name }}
-                </a>
+                </a>{% else %}<span class="p-name p-author h-card idno-annotation-author">{{ annotation.owner_name }}</span>{% endif %}
                 <span class="idno-entry-meta">
                     <a href="{{ date_href }}" rel="nofollow" class="u-url">
                         <time class="dt-published" datetime="{{ annotation.time|date('c') }}">

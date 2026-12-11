@@ -12,7 +12,7 @@
                 </span>
                 <br>
                 <span class="idno-entry-meta">
-                    {% set who %}<a href="{{ owner_url }}" rel="nofollow">{{ annotation.owner_name }}</a>{% endset %}{% set when %}<a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
+                    {% set who %}{% if owner_url != '' %}<a href="{{ owner_url }}" rel="nofollow">{{ annotation.owner_name }}</a>{% else %}{{ annotation.owner_name }}{% endif %}{% endset %}{% set when %}<a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
                     {# translators: %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org" #}
                     {{ t_html('%1$s, %2$s on %3$s', [who, when, source]) }}
                 </span>

@@ -21,7 +21,7 @@ if (!empty($vars['annotations']) && is_array($vars['annotations'])) {
                 </div>
                 <div class="idno-annotation-content col-md-6">
                     <p>
-                        <?php echo \Idno\Core\Idno::site()->language()->_('%1$s <a href="%2$s" rel="nofollow">reshared this post</a>', ['<a href="' . htmlspecialchars($owner_url) . '" rel="nofollow">' . htmlentities($annotation['owner_name'], ENT_QUOTES, 'UTF-8') . '</a>', htmlspecialchars($permalink)]); ?>
+                        <?php echo \Idno\Core\Idno::site()->language()->_('%1$s <a href="%2$s" rel="nofollow">reshared this post</a>', [($owner_url !== '' ? '<a href="' . htmlspecialchars($owner_url) . '" rel="nofollow">' : '') . htmlentities($annotation['owner_name'], ENT_QUOTES, 'UTF-8') . ($owner_url !== '' ? '</a>' : ''), htmlspecialchars($permalink)]); ?>
                     </p>
                     <p><small><?php
                         // translators: %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org"

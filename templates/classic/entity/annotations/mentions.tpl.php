@@ -31,7 +31,7 @@ if (!empty($vars['annotations']) && is_array($vars['annotations'])) {
                     <p><small><?php
                         // translators: %1$s is a link with the name of the person who mentioned the post, %2$s a link showing a date, %3$s a link showing the name of the website: "Ben, Jan 5, 2026 on example.org"
                         echo \Idno\Core\Idno::site()->language()->_('%1$s, %2$s on %3$s', [
-                            '<a href="' . htmlspecialchars($owner_url) . '" rel="nofollow">' . htmlentities($annotation['owner_name'], ENT_QUOTES, 'UTF-8') . '</a>',
+                            ($owner_url !== '' ? '<a href="' . htmlspecialchars($owner_url) . '" rel="nofollow">' : '') . htmlentities($annotation['owner_name'], ENT_QUOTES, 'UTF-8') . ($owner_url !== '' ? '</a>' : ''),
                             '<a href="' . htmlspecialchars($permalink) . '" rel="nofollow">' . htmlspecialchars(\Idno\Core\Idno::site()->language()->localDate($annotation['time'], 'M d Y')) . '</a>',
                             '<a href="' . htmlspecialchars($permalink) . '" rel="nofollow">' . htmlspecialchars((string) parse_url($permalink, PHP_URL_HOST)) . '</a>',
                         ]);

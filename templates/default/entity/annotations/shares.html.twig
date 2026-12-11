@@ -7,7 +7,7 @@
             {% endif %}
             <div class="idno-annotation-content">
                 <span>
-                    {% set who %}<a href="{{ owner_url }}" rel="nofollow">{{ annotation.owner_name }}</a>{% endset %}
+                    {% set who %}{% if owner_url != '' %}<a href="{{ owner_url }}" rel="nofollow">{{ annotation.owner_name }}</a>{% else %}{{ annotation.owner_name }}{% endif %}{% endset %}
                     {{ t_html('%1$s <a href="%2$s" rel="nofollow">reshared this post</a>', [who, permalink]) }}
                 </span>
                 <br>

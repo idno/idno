@@ -478,7 +478,18 @@ final class Micropub
             throw new MicropubError(400, 'invalid_request', '"userphoto" is invalid');
         }
 
-        $fields = [];
+        // The annotation is the token holder's, whoever the person it names says they are. The person's address may not be another member's profile: that
+        // would put the holder's words under another member's name (and give the other member the right to edit and delete them)
+        $holder = $this->session->currentUser();
+        if (!$holder instanceof User) {
+            throw new MicropubError(403, 'forbidden', 'Only a member can add an annotation');
+        }
+        $named = Entity::memberOfProfileAddress($person['userurl']);
+        if ($named !== null && (string) $named->getID() !== (string) $holder->getID()) {
+            throw new MicropubError(400, 'invalid_request', '"userurl" is invalid');
+        }
+
+        $fields = ['owner_id' => (string) $holder->getID()];
         if ($type === 'rsvp' && !empty($rsvp)) {
             $fields['rsvp'] = $rsvp;
         }

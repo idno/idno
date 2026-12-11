@@ -1,3 +1,3 @@
-{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}{% if owner_image != '' %}{% set owner_image = owner_image|attachment_url %}{% endif %}<a href="{{ owner_url }}" rel="nofollow" class="icon-container"><img
+{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}{% if owner_image != '' %}{% set owner_image = owner_image|attachment_url %}{% endif %}{% if owner_url != '' %}<a href="{{ owner_url }}" rel="nofollow" class="icon-container">{% endif %}<img
         src="{{ owner_image }}"
-        alt="{{ annotation.owner_name }}"/></a>
+        alt="{{ annotation.owner_name }}"/>{% if owner_url != '' %}</a>{% endif %}

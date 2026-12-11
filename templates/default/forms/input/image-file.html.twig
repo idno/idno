@@ -5,7 +5,7 @@
             {% for attachment in object.getAttachments() %}
                 {% set filename = attachment['filename'] %}
                 {% set thumbs = entity_value(object, 'thumbs_large') %}
-                {% if thumbs and thumbs[filename] %}
+                {% if thumbs and thumbs[filename] and object.thumbnailUrl is defined %}
                     {% set src = object.thumbnailUrl('large', filename) %}
                 {% elseif entity_value(object, 'thumbnail_large') %}
                     {% set src = entity_value(object, 'thumbnail_large') %}
