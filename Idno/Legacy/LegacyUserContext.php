@@ -29,8 +29,7 @@ final class LegacyUserContext implements UserContext
                 // Read fresh, never from the entity cache: a worker lives long, and a user deleted since an
                 // earlier event cached them must not pass. A user the session will not log on (a blocked
                 // address) is no user either: the event must not run as nobody instead.
-                // Accepts the record's public id until stored references are ids (an event queued before members were named by id carries the public id).
-                $user = User::getByUUID($id, false);
+                $user = User::getByID($id);
                 if (($user instanceof User && $user->isClosed()) || (!$user instanceof User && \Idno\Core\AccountRegistry::isDeletedAccount($id))) {
                     // Queued as an account that has since been closed or deleted: nothing is done as it (nothing is announced for a closed actor), and the
                     // event is dropped, not failed: one line says so

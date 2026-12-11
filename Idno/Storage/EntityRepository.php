@@ -48,11 +48,11 @@ use Psr\Log\NullLogger;
  * status rule (a draft the user cannot see is counted), and it counts records whose class does not
  * exist. It does honour the query's readGroups, which countObjects() cannot be given.
  *
- * findOneByUuid() is getObject(): any record with that uuid in `entities` (or, when asked, with that record id, a value with no slash that
- * names no uuid), hydrated, and returned only when the entity's own canRead() allows it (whatever ignoreAccess() says). canRead() is legacy code
- * and reads the legacy session itself, not the AccessContext.
+ * findOneById() is getObject(): the record in `entities` with that record id, hydrated, and returned only when the entity's own canRead() allows it
+ * (whatever ignoreAccess() says). canRead() is legacy code and reads the legacy session itself, not the AccessContext. A public id is not a record
+ * id: it finds nothing.
  *
- * find(), findOneByUuid() and hydrate() build legacy entities, whose constructors need the legacy
+ * find(), findOneById() and hydrate() build legacy entities, whose constructors need the legacy
  * application (Idno::site()): without it, hydration fails, is logged, and find() returns nothing.
  * Only count() (and the criteria it builds) works without the legacy application.
  *
@@ -105,15 +105,9 @@ final class EntityRepository
      * application: it hydrates a legacy entity, and the entity's canRead() reads the legacy session
      * (not the AccessContext).
      */
-    public function findOneByUuid(string $uuid, bool $orId = false): ?Entity
+    public function findOneById(string $id): ?Entity
     {
-        // Accepts the record's public id until stored references are ids. A record id has no "/", a public id always has one:
-        // asking for the id first costs one statement for each, where uuid first costs two for every id.
-        if ($orId && $uuid !== '' && !str_contains($uuid, '/')) {
-            $record = $this->store->findById('entities', $uuid) ?: $this->store->findByUuid('entities', $uuid);
-        } else {
-            $record = $this->store->findByUuid('entities', $uuid);
-        }
+        $record = $id === '' ? null : $this->store->findById('entities', $id);
         if (empty($record)) {
             return null;
         }
@@ -286,37 +280,7 @@ final class EntityRepository
         if (empty($user)) {
             return true;
         }
-        if ($entity->getOwnerID() == $user || $this->access->isAdmin()) {
-            return false;
-        }
 
-        return !$this->ownerIs($entity, $user);
-    }
-
-    /** @var array<string, array{0: mixed, 1: mixed}|null> the record id and public id of each viewer asked about */
-    private array $viewerIds = [];
-
-    /**
-     * Whether the owner an entity stores names the user the access context says is asking, in the other shape (the user's record id where the owner is
-     * its public id, or the reverse): found through the record of the user, and asked only for an entity that is not published.
-     */
-    private function ownerIs(Entity $entity, string $user): bool
-    {
-        // Accepts the record's public id until stored references are ids.
-        $owner = $entity->getOwnerID();
-        if (!is_string($owner) || $owner === '') {
-            return false;
-        }
-        // (once for each viewer: a list of drafts asks this for every one of them)
-        if (!array_key_exists($user, $this->viewerIds)) {
-            $record = str_contains($user, '/') ? $this->store->findByUuid('entities', $user) : ($this->store->findById('entities', $user) ?? $this->store->findByUuid('entities', $user));
-            $this->viewerIds[$user] = $record === null ? null : [$record['_id'] ?? null, $record['uuid'] ?? null];
-        }
-        if ($this->viewerIds[$user] === null) {
-            return false;
-        }
-        [$id, $public] = $this->viewerIds[$user];
-
-        return (is_string($id) && $id !== '' && $owner === $id) || (is_string($public) && $public !== '' && strcasecmp($owner, $public) === 0);
+        return !($entity->getOwnerID() == $user || $this->access->isAdmin());
     }
 }

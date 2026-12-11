@@ -110,7 +110,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $article->body = '<p>Body</p>';
         $this->store($article, $this->admin());
 
-        $id = $this->exporter()->export($this->admin()->getUUID());
+        $id = $this->exporter()->export($this->admin()->getID());
         $this->removeFileAfterwards($id);
 
         $stored = Idno::container()->get(FileStore::class)->find($id);
@@ -136,7 +136,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $before = $this->workingDirectories();
 
         try {
-            $this->exporter()->export($this->user()->getUUID());
+            $this->exporter()->export($this->user()->getID());
             $this->fail('A member must not be able to export the site.');
         } catch (\RuntimeException $e) {
             $this->assertSame('Only an administrator can export the site.', $e->getMessage());
@@ -149,7 +149,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $before = $this->workingDirectories();
 
         try {
-            $this->exporter($this->failingStore())->export($this->admin()->getUUID());
+            $this->exporter($this->failingStore())->export($this->admin()->getID());
             $this->fail('The export must fail when the archive cannot be stored.');
         } catch (\Throwable $e) {
             $this->assertStringContainsString('could not be stored', $e->getMessage());
@@ -395,7 +395,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
     {
         // A 64 MiB file under a memory limit of 32 MiB: it is streamed into the working folder, into the zip and
         // into the file store, never read whole. (The legacy application's own boot takes about 15 MiB.)
-        $run = $this->probe('export_large', ['mib' => 64, 'login' => $this->admin()->getUUID()], [], ['memory_limit' => '32M']);
+        $run = $this->probe('export_large', ['mib' => 64, 'login' => $this->admin()->getID()], [], ['memory_limit' => '32M']);
 
         $this->assertSame(0, $run['exit'], $run['output']);
         $this->assertIsArray($run['result'], $run['output']);

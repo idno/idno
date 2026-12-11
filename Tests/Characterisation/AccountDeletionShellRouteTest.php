@@ -42,15 +42,9 @@ final class AccountDeletionShellRouteTest extends PrivateSiteTestCase
         $follower->actor_uri = 'https://remote.example/users/bob';
         $follower->actor_inbox = $site->config()->getURL() . '_test/sink/%SINK%';
         $follower->save(true);
-        // (a follower stored before members were named by id: it goes with the account too, and shares the first one's inbox, so it is not delivered to twice)
-        $older = new \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower();
-        $older->user_uuid = $mia->getUUID();
-        $older->actor_uri = 'https://remote.example/users/ann';
-        $older->actor_inbox = $follower->actor_inbox;
-        $older->save(true);
-        return [$mia->getID(), $mia->getUUID()];
+        return $mia->getID();
         PHP;
-        [$id, $uuid] = $this->runInSite(str_replace('%SINK%', $sink, $seed));
+        $id = $this->runInSite(str_replace('%SINK%', $sink, $seed));
         $this->site()->request('GET', '_test/sink/' . $sink . '/log'); // empty it: the posts' own deliveries are not what is tested
 
         $this->site()->request('DELETE', 'view/' . $id . '?__bTk=' . $token, ['Cookie' => $admin, 'Referer' => $this->baseUrl()]);
@@ -59,7 +53,7 @@ final class AccountDeletionShellRouteTest extends PrivateSiteTestCase
         $gone = false;
         for ($i = 0; $i < 60 && !$gone; $i++) {
             usleep(250000);
-            $gone = !$this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return (bool) \Idno\Entities\User::getByHandle("mia") || \Idno\Core\Idno::site()->db()->countRecords(["owner" => ' . $this->literal($uuid) . ']) > 0;');
+            $gone = !$this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return (bool) \Idno\Entities\User::getByHandle("mia") || \Idno\Core\Idno::site()->db()->countRecords(["owner" => ' . $this->literal($id) . ']) > 0;');
         }
         $this->assertTrue($gone, 'the posts and the account are gone without a second request');
         for ($i = 0; $i < 40 && $deliveries === []; $i++) {
@@ -69,6 +63,6 @@ final class AccountDeletionShellRouteTest extends PrivateSiteTestCase
         $this->assertCount(1, $deliveries, 'exactly one delivery, of the Delete of the actor');
         $activity = json_decode((string) base64_decode($deliveries[0]['body'], true), true);
         $this->assertSame(['Delete', $this->baseUrl() . 'actor/mia'], [$activity['type'], $activity['object']]);
-        $this->assertSame(0, (int) $this->runInSite('return \Idno\Common\Entity::countFromX(\IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::class, []);'), 'and the follower records, stored either way, went once it was handed over');
+        $this->assertSame(0, (int) $this->runInSite('return \Idno\Common\Entity::countFromX(\IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::class, []);'), 'and the follower records went once it was handed over');
     }
 }

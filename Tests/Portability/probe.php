@@ -99,7 +99,7 @@ switch ($operation) {
         $archiveId = null;
         try {
             $before = memory_get_peak_usage();
-            $archiveId = \Idno\Core\Idno::container()->get(\Idno\Portability\ArchiveExporter::class)->export($admin->getUUID());
+            $archiveId = \Idno\Core\Idno::container()->get(\Idno\Portability\ArchiveExporter::class)->export($admin->getID());
             $outcome['peak'] = memory_get_peak_usage();
             $outcome['boot_peak'] = $before;
             $outcome['archive_size'] = $files->find($archiveId)->size;

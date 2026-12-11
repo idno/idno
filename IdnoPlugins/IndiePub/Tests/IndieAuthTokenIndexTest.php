@@ -202,8 +202,8 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         $this->assertSame($eve->getIndieAuthURL(), $data['me'], 'Eve\'s own token is hers');
     }
 
-    /** Catches: a token issued before members were named by id (its index entry holds the public id in `user_uuid`) no longer signing its app in. */
-    public function testATokenIndexedBeforeIdsStillAuthenticatesItsMember(): void
+    /** Catches: an index entry that names the member only by public id (`user_uuid`) signing an app in as that member: it names no one now. */
+    public function testATokenIndexedOnlyByPublicIdAuthenticatesNoOne(): void
     {
         $ida = $this->member('ida');
         $token = $this->issue($ida);
@@ -215,8 +215,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
 
         [$status, $data] = $this->verify($token);
 
-        $this->assertSame(200, $status);
-        $this->assertSame($ida->getIndieAuthURL(), $data['me']);
+        $this->assertSame(404, $status);
     }
 
     /** Catches: any request with an unknown token starting a scan of every member while another request is already making the pass. */

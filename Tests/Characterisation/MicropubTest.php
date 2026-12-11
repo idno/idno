@@ -121,10 +121,10 @@ namespace Tests\Characterisation {
             $created = $this->site()->request('POST', 'micropub/endpoint', $this->auth(), ['h' => 'entry', 'content' => $marker]);
             $this->assertCreatedAndServed($created, $marker);
             $url = $created->header('Location');
-            // (a post is deleted by its identifier, which is not the address of its page)
-            $uuid = \IdnoPlugins\Status\Status::getOne(['body' => $marker])->getUUID();
+            // (a post is deleted by its address)
+            $address = \IdnoPlugins\Status\Status::getOne(['body' => $marker])->getURL();
 
-            $r = $this->site()->request('POST', 'micropub/endpoint', $this->auth('create delete') + ['Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $uuid]));
+            $r = $this->site()->request('POST', 'micropub/endpoint', $this->auth('create delete') + ['Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $address]));
 
             $this->assertSame(204, $r->status, $r->body);
             $this->assertNotSame(200, $this->site()->request('GET', $this->path($url))->status, 'the post is gone');

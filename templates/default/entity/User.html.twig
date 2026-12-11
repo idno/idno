@@ -1,4 +1,4 @@
-{% set user = user ?: object %}{% set me = current_user() %}{% set my_uuid = me ? me.getUUID() : false %}
+{% set user = user ?: object %}{% set me = current_user() %}{% set my_id = me ? me.getID() : false %}
 <div class="idno-profile h-card">
     <div class="idno-profile-header">
         <a href="{{ user.getDisplayURL() }}" class="u-url">
@@ -11,7 +11,7 @@
                     {{ user.getTitle()|striptags }}
                 </a>
             </h1>
-            {% if user.canEdit() and user.getUUID() == my_uuid %}
+            {% if user.canEdit() and user.getID() == my_id %}
                 <a href="{{ user.getEditURL() }}" class="idno-btn idno-btn-ghost idno-btn-sm">
                     {{ t('Edit profile') }}
                 </a>
@@ -22,7 +22,7 @@
         <div class="idno-profile-bio e-note">
             {{ idno_include('forms/output/richtext', {value: description}) }}
         </div>
-    {% elseif user.getUUID() == my_uuid %}
+    {% elseif user.getID() == my_id %}
         <div class="idno-profile-bio">
             <p style="color:var(--color-text-muted)">
                 {{ t("You haven't described yourself yet.") }}

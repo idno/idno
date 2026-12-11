@@ -72,10 +72,10 @@ final class PrivateSiteTest extends AsyncSiteTestCase
     }
 
     /**
-     * The member's followers are told about the post on a public site, which is what the private site above must not do: a follower recorded by the member's
-     * id and one recorded by the public id an earlier release stored are both delivered to.
+     * The member's followers are told about the post on a public site, which is what the private site above must not do: every follower recorded by the member's id
+     * is delivered to.
      *
-     * Catches: followers recorded the old way, or the new way, no longer receiving the member's posts.
+     * Catches: followers no longer receiving the member's posts.
      */
     public function testAPublicSiteQueuesTheDeliveryToAFollower(): void
     {
@@ -85,7 +85,7 @@ final class PrivateSiteTest extends AsyncSiteTestCase
             $this->baseUrl() . '_test/sink/' . $this->newSink('old-inbox'),
         ];
         $this->addFollower('alice', $inboxes[0]);
-        $this->addFollower('alice', $inboxes[1], 'https://remote.example/users/carol', true);
+        $this->addFollower('alice', $inboxes[1], 'https://remote.example/users/carol');
 
         $this->publishStatus($cookie, 'A post of a public site');
 
@@ -100,7 +100,7 @@ final class PrivateSiteTest extends AsyncSiteTestCase
         sort($delivered);
         $expected = $inboxes;
         sort($expected);
-        $this->assertSame($expected, $delivered, 'one delivery to each follower, however its record names the member');
+        $this->assertSame($expected, $delivered, 'one delivery to each follower');
         $this->assertSame(200, $this->site()->request('GET', 'actor/alice', ['Accept' => 'application/activity+json'])->status);
         $followers = $this->site()->request('GET', 'actor/alice/followers', ['Accept' => 'application/activity+json'])->json();
         $this->assertSame(2, $followers['totalItems'], 'both followers are counted');

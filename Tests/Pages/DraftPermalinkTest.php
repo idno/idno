@@ -81,7 +81,7 @@ namespace Tests\Pages {
 
             $marker = 'attachmentmarker' . md5(rand() . microtime(true));
             $urls = [];
-            foreach (['draft' => 'PUBLIC', 'private' => $this->user()->getUUID(), 'public' => 'PUBLIC'] as $kind => $access) {
+            foreach (['draft' => 'PUBLIC', 'private' => $this->user()->getID(), 'public' => 'PUBLIC'] as $kind => $access) {
                 $id = $filesystem->storeContent(
                     "$kind $marker", [
                     'filename' => "$kind-$marker.txt",

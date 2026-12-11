@@ -37,18 +37,8 @@ namespace Idno\Entities {
                 return $this->url;
             }
 
-            return $this->getUUID();
-        }
-
-        public function getUUID()
-        {
-            // Ensure UUID returns a local UUID as reference, so we can manage following etc
-            if (!empty($this->uuid)) {
-                return $this->uuid;
-            }
-            if (!empty($this->_id)) {
-                return \Idno\Core\Idno::site()->config()->url . 'view/' . $this->_id;
-            }
+            // (the address the site gave this record: a remote member with no address of its own is shown at it)
+            return empty($this->_id) ? '' : \Idno\Core\Idno::site()->config()->getDisplayURL() . 'view/' . $this->_id;
         }
 
         /**

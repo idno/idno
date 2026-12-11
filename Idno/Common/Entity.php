@@ -162,6 +162,11 @@ namespace Idno\Common {
 
         function getUUID()
         {
+            static $logged = false;
+            if (!$logged) {
+                $logged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Entity::getUUID() is deprecated; compare records by getID(), and use publicId() only to print the id other sites hold.');
+            }
             $publicId = $this->publicId();
 
             return $publicId === '' ? false : $publicId;
@@ -191,63 +196,20 @@ namespace Idno\Common {
         }
 
         /**
-         * Whether a stored reference (an owner, a member of an access group, an access value) names this record: its record id, exactly as written, or its
-         * public id, with ASCII letters compared without regard to case, as the stored column compares them. Anything that is not text, and the empty
-         * string, names nothing. The id of another record names this one only if it is this record's own id: a public id that merely contains it does not.
+         * Whether a stored reference (an owner, a member of an access group, an access value) names this record: it is this record's `_id`, exactly as
+         * written. Anything else names nothing: not the public id (the address other servers hold), not text, not the empty string.
          *
          * @param mixed $value
          * @return bool
          */
         function refersTo($value): bool
         {
-            // Accepts the record's public id until stored references are ids.
             if (!is_string($value) || $value === '') {
                 return false;
             }
             $id = $this->getID();
-            if (is_string($id) && $id !== '' && $value === $id) {
-                return true;
-            }
-            $public = $this->publicId();
 
-            return $public !== '' && strcasecmp($value, $public) === 0;
-        }
-
-        /**
-         * The values a stored reference to this record can hold: its record id and its public id (the one when it has only one). What a query asks for
-         * where it means "whatever refers to this record", as `['owner' => ['$in' => $user->referenceValues()]]`.
-         *
-         * @return array<int, string>
-         */
-        function referenceValues(): array
-        {
-            // Accepts the record's public id until stored references are ids.
-            $values = [];
-            foreach ([$this->getID(), $this->publicId()] as $value) {
-                if (is_string($value) && $value !== '' && !in_array($value, $values, true)) {
-                    $values[] = $value;
-                }
-            }
-
-            return $values;
-        }
-
-        /**
-         * The values that name the record a stored reference names (see referenceValues()), looked up as getByUUID() does; the value itself when it names
-         * no record the current user may read.
-         *
-         * @param mixed $value
-         * @return array<int, string>
-         */
-        static function referenceValuesOf($value): array
-        {
-            // Accepts the record's public id until stored references are ids.
-            if (!is_string($value) || $value === '') {
-                return [];
-            }
-            $record = self::getByUUID($value);
-
-            return $record instanceof Entity && $record->referenceValues() !== [] ? $record->referenceValues() : [$value];
+            return is_string($id) && $id !== '' && $value === $id;
         }
 
         /**
@@ -435,7 +397,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a single record by its UUID
+         * Retrieve a single record by a value a plugin stored: its record id, the public id it was published with, or an address the site gave it.
+         *
+         * @deprecated Records are known by their record id: use Entity::getByID(). An address becomes a record through `RecordResolver`.
          * @param string $uuid
          * @param bool $cached Retrieve a cached version if one exists.
          * @return bool|Entity
@@ -446,29 +410,57 @@ namespace Idno\Common {
             if (!is_string($uuid) || $uuid === '') {
                 return false;
             }
-            // A value with no slash is a record id (a public id is an address); a record found by its id is remembered under it, for the lookups that name a member by id
-            $isId = strpos($uuid, '/') === false;
-            if (!empty(self::$entity_cache[$uuid]) && $cached && (!$isId || self::$entity_cache[$uuid] instanceof static)) return self::$entity_cache[$uuid];
-            if ($isId) {
-                // Accepts the record's public id until stored references are ids.
-                $found = static::getByID($uuid);
-                // (a record id names a record of the class asked for: a member's id is not looked up as a post's)
-                if ($found instanceof static) {
-                    self::$entity_cache[$uuid] = $found;
-
-                    return $found;
-                }
+            static $logged = false;
+            if (!$logged) {
+                $logged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Entity::getByUUID() is deprecated; use Entity::getByID(), and RecordResolver for an address.');
             }
-            $return = static::getOneFromAll(array('uuid' => $uuid));
-            if ($return instanceof Entity) {
+            // A value with no slash is a record id (an address has one)
+            if (strpos($uuid, '/') === false) {
+                return static::getByIdCached($uuid, $cached);
+            }
+            if (!empty(self::$entity_cache[$uuid]) && $cached) return self::$entity_cache[$uuid];
+            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
+            $named = $resolver->isLocalAddress($uuid) ? $resolver->resolve($uuid) : null;
+            $return = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? self::getByID($named->id) : false;
+            if ($return instanceof static) {
                 self::$entity_cache[$uuid] = $return;
+
+                return $return;
             }
-            return $return;
+
+            return false;
+        }
+
+        /**
+         * Retrieve a record of this class by its record id, remembering it for the rest of the request: the lookups that name the signed-in member by id
+         * (the permission checks run for every page) find it without asking the store again. A record of another class is not found.
+         *
+         * @param string $id
+         * @param bool $cached Retrieve a remembered version if there is one.
+         * @return bool|Entity
+         */
+        static function getByIdCached($id, $cached = true)
+        {
+            if (!is_string($id) || $id === '') {
+                return false;
+            }
+            if ($cached && !empty(self::$entity_cache[$id]) && self::$entity_cache[$id] instanceof static) {
+                return self::$entity_cache[$id];
+            }
+            $found = static::getByID($id);
+            if ($found instanceof static) {
+                self::$entity_cache[$id] = $found;
+
+                return $found;
+            }
+
+            return false;
         }
 
         /**
          * Remembers a record that was just loaded by its id (the session's member), so that the lookups of the rest of the request that name it by
-         * id (getByUUID() given a record id) find it without asking the store again.
+         * id (getByIdCached()) find it without asking the store again.
          *
          * @param Entity $entity
          */
@@ -912,13 +904,9 @@ namespace Idno\Common {
             if ($this->getOwnerID() == $user_id) return false;
 
             if ($user_id == $current_user_id) {
-                // Accepts the record's public id until stored references are ids.
-                if (($me = $session->currentUser()) && $me->refersTo($this->getOwnerID())) return false;
                 return !$session->isAdmin();
             }
-            if ($user = User::getByUUID($user_id)) {
-                // Accepts the record's public id until stored references are ids.
-                if ($user->refersTo($this->getOwnerID())) return false;
+            if ($user = User::getByIdCached($user_id)) {
                 if ($user->isAdmin()) return false;
             }
 
@@ -939,9 +927,6 @@ namespace Idno\Common {
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
             if ($this->getOwnerID() == $user_id) return true;
-            // Accepts the record's public id until stored references are ids.
-            if (($user = User::getByUUID($user_id)) && $user->refersTo($this->getOwnerID())) return true;
-
             if ($access instanceof \Idno\Entities\AccessGroup) {
 
                 // If the user is a regular member of the access group
@@ -1051,7 +1036,7 @@ namespace Idno\Common {
         /**
          * What a record saved before references were record ids holds as its owner and access (the public id of a member or a group) is stored as the
          * record id when it names that record, whoever saves it: it is the same record, so an administrator editing a member's post does not become its owner.
-         * A value that names no member or group, and the owner of a closed account, are left as they are.
+         * A value that names no member or group is left as it is.
          */
         private function storeReferencesAsIds()
         {
@@ -1059,7 +1044,7 @@ namespace Idno\Common {
                 return;
             }
             $owner = $this->attributes['owner'] ?? null;
-            if (is_string($owner) && str_contains($owner, '/') && !\Idno\Core\AccountRegistry::isClosed($owner)) {
+            if (is_string($owner) && str_contains($owner, '/')) {
                 $id = $this->recordIdQuietly($owner, [\Idno\Entities\User::class]);
                 if ($id !== null) {
                     $this->attributes['owner'] = $id;
@@ -1264,7 +1249,7 @@ namespace Idno\Common {
             $ia = \Idno\Core\Idno::site()->db()->setIgnoreAccess($ia);
 
             if (!empty($entity)) {
-                if ($entity->getUUID() != $this->getUUID()) {
+                if ($entity->getID() != $this->getID()) {
                     return false;
                 }
             }
@@ -1685,10 +1670,7 @@ namespace Idno\Common {
             if (!empty($this->_id) || !empty($this->attributes['owner'])) {
                 $owner = $this->getOwnerID();
                 if (is_string($owner) && $owner !== '') {
-                    $user = \Idno\Entities\User::getByUUID($owner);
-                    $id   = $user instanceof \Idno\Entities\User ? $user->getID() : null;
-
-                    return is_string($id) && $id !== '' ? $id : $owner;
+                    return $owner;
                 }
             }
             $me = \Idno\Core\Idno::site()->session()->currentUser();
@@ -2215,7 +2197,7 @@ namespace Idno\Common {
             if ($user_id = \Idno\Core\Idno::site()->session()->currentUserId()) {
                 $user = \Idno\Core\Idno::site()->session()->currentUser();
             } else {
-                $user = User::getByUUID($user_id);
+                $user = User::getByIdCached($user_id);
             }
 
             if ($user->isAdmin()) {
@@ -2223,8 +2205,6 @@ namespace Idno\Common {
             }
 
             if ($this->getOwnerID() == $user_id) return true;
-            // Accepts the record's public id until stored references are ids.
-            if ($user->refersTo($this->getOwnerID())) return true;
 
             // Check against access groups
             if ($this->getPublishStatus() == 'published') {
@@ -2268,7 +2248,7 @@ namespace Idno\Common {
             // What an account that is being deleted owns is for administrators alone (see User::isClosed())
             // (not what the site keeps, a static page an administrator wrote: AccountContent)
             if (!($this instanceof User) && !empty($this->owner) && \Idno\Core\AccountRegistry::isClosed($this->owner) && !\Idno\Core\AccountContent::keeps(['entity_subtype' => static::class])) {
-                $viewer = $user_id ? User::getByUUID($user_id) : false;
+                $viewer = $user_id ? User::getByIdCached($user_id) : false;
                 if (!($viewer instanceof User && $viewer->isAdmin())) return false;
             }
 
@@ -2278,11 +2258,7 @@ namespace Idno\Common {
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
             if ($this->getOwnerID() == $user_id) return true;
 
-            if ($user = User::getByUUID($user_id)) {
-                // Accepts the record's public id until stored references are ids.
-                if ($user->refersTo($this->getOwnerID())) {
-                    return true;
-                }
+            if ($user = User::getByIdCached($user_id)) {
                 if ($user->isAdmin()) {
                     return true;
                 }

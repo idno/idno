@@ -76,8 +76,8 @@ final class InvitationAccessTest extends PrivateSiteTestCase
             $invitation = \Idno\Entities\Invitation::getByID(%ID%);
 
             return [
-                'admin' => $invitation->canRead(\Idno\Entities\User::getByHandle('admin')->getUUID()),
-                'member' => $invitation->canRead(\Idno\Entities\User::getByHandle('member')->getUUID()),
+                'admin' => $invitation->canRead(\Idno\Entities\User::getByHandle('admin')->getID()),
+                'member' => $invitation->canRead(\Idno\Entities\User::getByHandle('member')->getID()),
                 'visitor' => $invitation->canRead(),
                 'json' => $invitation->jsonSerialize(),
             ];

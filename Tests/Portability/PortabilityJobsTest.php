@@ -144,9 +144,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->assertTrue($jobs->beginExport());
         $this->assertTrue($this->state->inProgress);
 
-        $this->assertTrue($jobs->runExport($this->admin()->getUUID()));
+        $this->assertTrue($jobs->runExport($this->admin()->getID()));
 
-        $this->assertSame([[$this->admin()->getUUID(), true]], $this->notifier->exports);
+        $this->assertSame([[$this->admin()->getID(), true]], $this->notifier->exports);
         $this->assertFalse($this->state->inProgress, 'the flag is cleared');
         $this->assertNotNull($this->state->fileId);
         $this->removeFileAfterwards((string) $this->state->fileId);
@@ -158,13 +158,13 @@ final class PortabilityJobsTest extends PortabilityTestCase
     public function testANewArchiveReplacesThePreviousOneInTheFileStore(): void
     {
         $jobs = $this->jobs();
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $first = (string) $this->state->fileId;
         $this->removeFileAfterwards($first);
         $files = Idno::container()->get(FileStore::class);
         $this->assertTrue($files->has($first));
 
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $second = (string) $this->state->fileId;
         $this->removeFileAfterwards($second);
 
@@ -179,9 +179,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->state->inProgress = true;
         $this->state->fileId = 'keptarchive0000000000000000000000';
 
-        $this->assertFalse($this->jobs($this->failingStore())->runExport($this->admin()->getUUID()));
+        $this->assertFalse($this->jobs($this->failingStore())->runExport($this->admin()->getID()));
 
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->exports, 'one mail: the failure');
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->exports, 'one mail: the failure');
         $this->assertSame($before, $this->workingFiles(), 'no working directory is left');
         $this->assertFalse($this->state->inProgress, 'the flag is cleared on a failure too');
         $this->assertSame('keptarchive0000000000000000000000', $this->state->fileId, 'and the archive that was there stays');
@@ -195,7 +195,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $bad->body = '<p>boom</p>';
         $this->store($bad, $this->admin());
 
-        $this->assertTrue($this->jobs()->runExport($this->admin()->getUUID()));
+        $this->assertTrue($this->jobs()->runExport($this->admin()->getID()));
         $this->removeFileAfterwards((string) $this->state->fileId);
 
         $this->assertSame([1], $this->notifier->unrendered);
@@ -214,9 +214,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->state->finishFails = new \TypeError('a bug in something that is not an exception');
         $files = Idno::container()->get(FileStore::class);
 
-        $this->assertFalse($this->jobs()->runExport($this->admin()->getUUID()), 'an \\Error is caught like an \\Exception');
+        $this->assertFalse($this->jobs()->runExport($this->admin()->getID()), 'an \\Error is caught like an \\Exception');
 
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->exports);
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->exports);
         $this->assertFalse($this->state->inProgress);
         $calls = array_values(array_diff($this->state->calls, ['swept']));
         $this->assertCount(2, $calls, 'finish was tried, then the failure was recorded');
@@ -226,10 +226,10 @@ final class PortabilityJobsTest extends PortabilityTestCase
 
     public function testASomeoneWhoIsNotAnAdministratorGetsNoArchive(): void
     {
-        $this->assertFalse($this->jobs()->runExport($this->user()->getUUID()));
+        $this->assertFalse($this->jobs()->runExport($this->user()->getID()));
 
         $this->assertNull($this->state->fileId);
-        $this->assertSame([[$this->user()->getUUID(), false]], $this->notifier->exports);
+        $this->assertSame([[$this->user()->getID(), false]], $this->notifier->exports);
     }
 
     public function testOnlyOneExportRunsAtATimeAndAFlagOfSixHoursIsIgnored(): void
@@ -262,7 +262,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
     public function testAnArchiveIsRemovedAWeekAfterItWasMadeAndNotBefore(): void
     {
         $jobs = $this->jobs();
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $id = (string) $this->state->fileId;
         $this->removeFileAfterwards($id);
         $this->state->requested = $this->now;
@@ -281,7 +281,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
     {
         $jobs = $this->jobs();
         $madeAt = $this->now;
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $id = (string) $this->state->fileId;
         $this->removeFileAfterwards($id);
         $this->assertSame($madeAt, $this->state->created, 'the time the archive was made is stored with its id');
@@ -473,7 +473,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $jobs->discardUpload($upload);
         $this->assertSame([], $this->state->tracked, 'removed, so no longer tracked');
 
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $archive = (string) $this->state->fileId;
         $this->removeFileAfterwards($archive);
         $this->assertContains(['id' => $archive, 'kind' => 'archive', 'at' => $this->now], $this->state->tracked);
@@ -510,7 +510,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $id = $jobs->stageUpload($path, 'export.xml');
         $before = $this->workingFiles();
 
-        $this->assertTrue($jobs->runImport($this->admin()->getUUID(), $id, 'wordpress'));
+        $this->assertTrue($jobs->runImport($this->admin()->getID(), $id, 'wordpress'));
 
         $this->assertSame($before, $this->workingFiles(), 'the directory is gone');
     }
@@ -568,7 +568,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $seen = [];
         $jobs = $this->jobs(null, null, null, null, $this->importerThatReadsTheMark($id, $seen));
 
-        $this->assertTrue($jobs->runImport($this->admin()->getUUID(), $id, 'wordpress'));
+        $this->assertTrue($jobs->runImport($this->admin()->getID(), $id, 'wordpress'));
 
         $this->assertSame([true], $seen, 'when the first post was written, the upload already held the mark: a job killed from here on cannot be run again');
         $this->assertSame([['imported' => 1, 'skipped' => 0, 'startedBefore' => false, 'stopped' => false]], $this->notifier->importDetails);
@@ -616,9 +616,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $jobs = $this->jobs(null, null, null, null, $wordpress);
         $id = $this->stage($xml);
 
-        $this->assertFalse($jobs->runImport($this->admin()->getUUID(), $id, 'wordpress'), 'a failure, though three posts were made');
+        $this->assertFalse($jobs->runImport($this->admin()->getID(), $id, 'wordpress'), 'a failure, though three posts were made');
 
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->imports);
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->imports);
         $this->assertSame(['imported' => 3, 'skipped' => 25, 'startedBefore' => false, 'stopped' => true], $this->notifier->importDetails[0]);
         $drawn = static function (string $type, array $vars): string {
             $template = clone Idno::site()->template();
@@ -642,10 +642,10 @@ final class PortabilityJobsTest extends PortabilityTestCase
         Idno::container()->get(FileStore::class)->updateMetadata($id, [PortabilityJobs::STARTED_AT => $this->now - 600]);
         $before = count($this->postsImported());
 
-        $this->assertFalse($jobs->runImport($this->admin()->getUUID(), $id, 'wordpress'));
+        $this->assertFalse($jobs->runImport($this->admin()->getID(), $id, 'wordpress'));
 
         $this->assertSame($before, count($this->postsImported()), 'nothing was imported');
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->imports);
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->imports);
         $this->assertTrue($this->notifier->importDetails[0]['startedBefore'], 'the mail says it was started before');
         $this->assertFalse(Idno::container()->get(FileStore::class)->has($id), 'and the upload is removed');
     }
@@ -713,7 +713,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $jobs = $this->jobs(null, null, null, null, $wordpress);
         $id = $this->stage($this->wordpressPost('Seen from the spy'));
 
-        $this->assertTrue($jobs->runImport($this->admin()->getUUID(), $id, 'wordpress'));
+        $this->assertTrue($jobs->runImport($this->admin()->getID(), $id, 'wordpress'));
 
         $this->assertCount(1, $seen, 'one working directory existed while the post was written');
         $this->assertMatchesRegularExpression('/^idno-import-[0-9a-f]{32}$/', $seen[0][0]);
@@ -737,7 +737,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
     public function testRequestingAnExportRemovesAnExpiredArchiveToo(): void
     {
         $jobs = $this->jobs();
-        $jobs->runExport($this->admin()->getUUID());
+        $jobs->runExport($this->admin()->getID());
         $id = (string) $this->state->fileId;
         $this->removeFileAfterwards($id);
         $this->state->requested = $this->now - 8 * 86400;
@@ -762,9 +762,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $before = $this->workingFiles();
         $jobs = $this->jobs();
 
-        $this->assertTrue($jobs->runImport($this->admin()->getUUID(), $upload, 'wordpress'));
+        $this->assertTrue($jobs->runImport($this->admin()->getID(), $upload, 'wordpress'));
 
-        $this->assertSame([[$this->admin()->getUUID(), true]], $this->notifier->imports);
+        $this->assertSame([[$this->admin()->getID(), true]], $this->notifier->imports);
         $this->assertFalse(Idno::container()->get(FileStore::class)->has($upload), 'the upload is removed');
         $this->assertSame($before, $this->workingFiles());
         $titles = array_map(static fn (Entity $post): string => (string) $post->title, $this->postsImported());
@@ -775,7 +775,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
     {
         $upload = $this->stage((string) file_get_contents(__DIR__ . '/fixtures/blogger-export.xml'));
 
-        $this->assertTrue($this->jobs()->runImport($this->admin()->getUUID(), $upload, 'blogger'));
+        $this->assertTrue($this->jobs()->runImport($this->admin()->getID(), $upload, 'blogger'));
 
         $titles = array_map(static fn (Entity $post): string => (string) $post->title, $this->postsImported());
         $this->assertContains('The heron on the weir', $titles);
@@ -804,9 +804,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $upload = $this->stage($contents);
         $before = $this->workingFiles();
 
-        $this->assertFalse($this->jobs()->runImport($this->admin()->getUUID(), $upload, $type));
+        $this->assertFalse($this->jobs()->runImport($this->admin()->getID(), $upload, $type));
 
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->imports);
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->imports);
         $this->assertFalse(Idno::container()->get(FileStore::class)->has($upload), 'the upload is removed');
         $this->assertSame($before, $this->workingFiles());
         $this->assertSame([], $this->postsImported());
@@ -814,8 +814,8 @@ final class PortabilityJobsTest extends PortabilityTestCase
 
     public function testAnImportWhoseUploadIsNotThereSendsTheFailureMail(): void
     {
-        $this->assertFalse($this->jobs()->runImport($this->admin()->getUUID(), str_repeat('0', 32), 'wordpress'));
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->imports);
+        $this->assertFalse($this->jobs()->runImport($this->admin()->getID(), str_repeat('0', 32), 'wordpress'));
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->imports);
     }
 
     public function testTheEventCannotBeUsedToReadOrDeleteAnyOtherFileOfTheStore(): void
@@ -824,17 +824,17 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $files = Idno::container()->get(FileStore::class);
         $photo = $this->storeFile((string) base64_decode(self::PNG_BASE64, true), 'photo.png', 'image/png');
 
-        $this->assertFalse($this->jobs()->runImport($this->admin()->getUUID(), $photo, 'wordpress'));
+        $this->assertFalse($this->jobs()->runImport($this->admin()->getID(), $photo, 'wordpress'));
 
         $this->assertTrue($files->has($photo), 'it is still there');
-        $this->assertSame([[$this->admin()->getUUID(), false]], $this->notifier->imports);
+        $this->assertSame([[$this->admin()->getID(), false]], $this->notifier->imports);
     }
 
     public function testAnImportAskedForBySomeoneWhoIsNotAnAdministratorDoesNothing(): void
     {
         $upload = $this->stage($this->wordpressPost('Not by a member'));
 
-        $this->assertFalse($this->jobs()->runImport($this->user()->getUUID(), $upload, 'wordpress'));
+        $this->assertFalse($this->jobs()->runImport($this->user()->getID(), $upload, 'wordpress'));
 
         $this->assertSame([], $this->postsImported());
         $this->assertFalse(Idno::container()->get(FileStore::class)->has($upload), 'the staged upload is removed');

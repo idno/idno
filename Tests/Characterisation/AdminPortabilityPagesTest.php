@@ -941,7 +941,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $session = Idno::site()->session();
         $session->logUserOff();
         $session->logUserOn($this->admin());
-        $entries = Entry::get(['owner' => ['$in' => $importer->referenceValues()]], [], 20);
+        $entries = Entry::get(['owner' => $importer->getID()], [], 20);
         usort($entries, static fn ($a, $b): int => strcmp((string) $a->title, (string) $b->title));
         foreach ($entries as $entry) {
             $imported = ['owner' => $entry->getOwnerID()];
@@ -952,7 +952,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         }
         $imported += ['titles' => $titles, 'statuses' => $statuses, 'access' => $access];
         $badImported = [];
-        foreach (Entry::get(['owner' => ['$in' => $bad->referenceValues()]], [], 20) as $entry) {
+        foreach (Entry::get(['owner' => $bad->getID()], [], 20) as $entry) {
             $badImported[] = $entry->title;
             $entry->delete();
         }

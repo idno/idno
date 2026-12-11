@@ -44,8 +44,7 @@ final class LegacyPostWriter implements PostWriter
         $entity->created = $post->created;
         $entity->body = $post->body;
 
-        // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
-        $owner = User::getByUUID($ownerId, false);
+        $owner = User::getByID($ownerId);
         if (!$owner instanceof User) {
             $this->logger->error('The user an import is for no longer exists.');
 
@@ -64,12 +63,12 @@ final class LegacyPostWriter implements PostWriter
 
         $id = $entity->save();
 
-        return empty($id) ? null : (string) $entity->getUUID();
+        return empty($id) ? null : (string) $entity->getID();
     }
 
-    public function addComments(string $postUuid, array $comments): int
+    public function addComments(string $postId, array $comments): int
     {
-        $entity = Entity::getByUUID($postUuid, false);
+        $entity = Entity::getByID($postId);
         if (!$entity instanceof Entity) {
             return 0;
         }

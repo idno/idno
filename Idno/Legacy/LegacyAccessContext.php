@@ -53,7 +53,6 @@ final class LegacyAccessContext implements AccessContext
 
     public function closedOwners(): array
     {
-        // Accepts the record's public id until stored references are ids.
         return \Idno\Core\AccountRegistry::closedOwners();
     }
 

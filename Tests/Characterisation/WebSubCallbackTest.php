@@ -11,7 +11,7 @@ use Tests\Support\RecordedAnswers;
  * subscriber's list of pending subscriptions and which events it triggers. The answers are `Tests/Characterisation/fixtures/answers/websub/`.
  *
  * The subscriber is Bob and the subscription is Ada, whose ids are fixed. Each case writes the pending list the way the listener of `follow` writes it (an
- * object of two lists: `subscribe` holds the followed user's uuid, `unsubscribe` their id), makes its request as the hub does (no session unless a case
+ * object of two lists: both hold the followed user's record id), makes its request as the hub does (no session unless a case
  * says so) and records the answer, the list as it is stored afterwards (group `websub-pending`) and the events the request triggered (group `websub-events`, one JSON line each).
  */
 final class WebSubCallbackTest extends PermalinkSiteCase
@@ -108,17 +108,28 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         'subscribe-pending' => '{"subscribe":[]}',
         'subscribe-pending-with-others' => '{"subscribe":["{bob-uuid}"],"unsubscribe":["{ada-id}"]}',
         'subscribe-hub-underscore' => '{"subscribe":[]}',
-        'subscribe-wrong-topic' => '{"subscribe":["{ada-uuid}"]}',
-        'subscribe-no-challenge' => '{"subscribe":["{ada-uuid}"]}',
+        'subscribe-wrong-topic' => '{"subscribe":["{ada-id}"]}',
+        'subscribe-no-challenge' => '{"subscribe":["{ada-id}"]}',
         'subscribe-hostile-challenge' => '{"subscribe":[]}',
         'subscribe-pending-trailing-slash' => '{"subscribe":[]}',
         'subscribe-pending-member-cookie' => '{"subscribe":[]}',
         'subscribe-pending-by-id' => '{"subscribe":[]}',
         'unsubscribe-pending-uuid' => '{"unsubscribe":[]}',
         'unsubscribe-pending-id' => '{"unsubscribe":[]}',
-        'head-pending' => '{"subscribe":["{ada-uuid}"]}',
+        'head-pending' => '{"subscribe":["{ada-id}"]}',
         'walled-get-subscribe' => '{"subscribe":[]}',
         'walled-get-member' => '{"subscribe":[]}',
+        'unsubscribe-pending-subscription-only' => '{"subscribe":["{ada-id}"]}',
+        'walled-post-known' => '{"subscribe":["{ada-id}"]}',
+        'post-known' => '{"subscribe":["{ada-id}"]}',
+        'post-known-twice' => '{"subscribe":["{ada-id}"]}',
+        'post-unknown-subscriber' => '{"subscribe":["{ada-id}"]}',
+        'post-with-admin-cookie' => '{"subscribe":["{ada-id}"]}',
+        'post-no-body' => '{"subscribe":["{ada-id}"]}',
+        'post-with-query' => '{"subscribe":["{ada-id}"]}',
+        'post-unknown-subscription' => '{"subscribe":["{ada-id}"]}',
+        'post-with-cookie' => '{"subscribe":["{ada-id}"]}',
+        'walled-post-unknown' => '{"subscribe":["{ada-id}"]}',
     ];
 
     /** The cases whose events are the legacy ones with the event renamed and the user nobody: a delivery, which acts as nobody, triggers websub/received. */
@@ -174,7 +185,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         if (!$ada->save(true)) {
             throw new \RuntimeException('ada not saved');
         }
-        $bob->following = [$ada->getUUID() => ['name' => 'Ada Admin']];
+        $bob->following = [$ada->getID() => ['name' => 'Ada Admin']];
         $raw = json_decode(%RAW%, true);
         if ($raw !== null) {
             $bob->pubsub_pending = $raw;
@@ -207,7 +218,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $bob = \Idno\Entities\User::getByHandle('bob');
         $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $bob->getID())['pubsub_pending'] ?? null;
 
-        return is_string($stored) ? str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-uuid}', '{ada-id}', '{bob-uuid}'], $stored) : 'none';
+        return is_string($stored) ? str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-id}', '{ada-id}', '{bob-uuid}'], $stored) : 'none';
         PHP;
 
         return (string) $this->runInSite($code);
@@ -219,7 +230,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $text = (string) file_get_contents(self::$eventsFile);
         file_put_contents(self::$eventsFile, '');
 
-        return $text === '' ? "none\n" : str_replace(['https://fixture.example/view/00000000000040008000000000000001', 'https://fixture.example/view/00000000000040008000000000000002'], ['{ada-uuid}', '{bob-uuid}'], $text);
+        return $text === '' ? "none\n" : str_replace(['https://fixture.example/view/00000000000040008000000000000001', 'https://fixture.example/view/00000000000040008000000000000002'], ['{ada-id}', '{bob-uuid}'], $text);
     }
 
     /**
@@ -324,7 +335,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $bob->getID())['pubsub_pending'] ?? null;
         $pending = is_string($stored) ? unserialize($stored, ['allowed_classes' => [\stdClass::class]]) : null;
 
-        return str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-uuid}', '{ada-id}', '{bob-uuid}'], (string) json_encode($pending, JSON_UNESCAPED_SLASHES));
+        return str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-id}', '{ada-id}', '{bob-uuid}'], (string) json_encode($pending, JSON_UNESCAPED_SLASHES));
         PHP;
 
         return (string) $this->runInSite($code);
@@ -382,69 +393,69 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $body = '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Ada</title></feed>';
 
         // The hub verifies a subscription that is pending
-        $this->case('subscribe-pending', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-pending-with-others', ['bob', 'uuid'], ['id'], 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-hub-underscore', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe', 'underscore-5678', 'https://ada.example/feed', 'hub_')));
-        $this->case('subscribe-wrong-topic', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe', 'challenge-1234', 'https://elsewhere.example/feed')));
-        $this->case('subscribe-no-challenge', ['uuid'], null, 'GET', $this->address('hub.mode=subscribe'));
-        $this->case('subscribe-hostile-challenge', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe', '<script>alert(document.domain)</script>')));
-        $this->case('subscribe-pending-trailing-slash', ['uuid'], null, 'GET', str_replace('?', '/?', $this->address($this->challenge('subscribe'))));
-        $this->case('subscribe-pending-member-cookie', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
+        $this->case('subscribe-pending', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
+        $this->case('subscribe-pending-with-others', ['bob', 'id'], ['id'], 'GET', $this->address($this->challenge('subscribe')));
+        $this->case('subscribe-hub-underscore', ['id'], null, 'GET', $this->address($this->challenge('subscribe', 'underscore-5678', 'https://ada.example/feed', 'hub_')));
+        $this->case('subscribe-wrong-topic', ['id'], null, 'GET', $this->address($this->challenge('subscribe', 'challenge-1234', 'https://elsewhere.example/feed')));
+        $this->case('subscribe-no-challenge', ['id'], null, 'GET', $this->address('hub.mode=subscribe'));
+        $this->case('subscribe-hostile-challenge', ['id'], null, 'GET', $this->address($this->challenge('subscribe', '<script>alert(document.domain)</script>')));
+        $this->case('subscribe-pending-trailing-slash', ['id'], null, 'GET', str_replace('?', '/?', $this->address($this->challenge('subscribe'))));
+        $this->case('subscribe-pending-member-cookie', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
         $this->case('subscribe-pending-by-id', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
 
         // ... and one that is not
         $this->case('subscribe-nothing-pending', [], null, 'GET', $this->address($this->challenge('subscribe')));
         $this->case('subscribe-no-list', null, null, 'GET', $this->address($this->challenge('subscribe')));
         $this->case('subscribe-another-pending', ['bob'], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-pending-unsubscription-only', [], ['uuid'], 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('no-mode', ['uuid'], ['uuid'], 'GET', $this->address('hub.challenge=abc'));
-        $this->case('other-mode', ['uuid'], ['uuid'], 'GET', $this->address($this->challenge('denied')));
-        $this->case('no-parameters', ['uuid'], null, 'GET', $this->address());
-        $this->case('subscribe-mode-array', ['uuid'], null, 'GET', $this->address('hub.mode[]=subscribe&hub.challenge=abc'), [], 'visitor', null, false);
+        $this->case('subscribe-pending-unsubscription-only', [], ['id'], 'GET', $this->address($this->challenge('subscribe')));
+        $this->case('no-mode', ['id'], ['id'], 'GET', $this->address('hub.challenge=abc'));
+        $this->case('other-mode', ['id'], ['id'], 'GET', $this->address($this->challenge('denied')));
+        $this->case('no-parameters', ['id'], null, 'GET', $this->address());
+        $this->case('subscribe-mode-array', ['id'], null, 'GET', $this->address('hub.mode[]=subscribe&hub.challenge=abc'), [], 'visitor', null, false);
 
         // The list a verification leaves, and a second verification of the same subscription
-        $this->case('unsubscribe-pending-uuid', null, ['uuid'], 'GET', $this->address($this->challenge('unsubscribe')));
+        $this->case('unsubscribe-pending-uuid', null, ['id'], 'GET', $this->address($this->challenge('unsubscribe')));
         $this->case('unsubscribe-pending-id', null, ['id'], 'GET', $this->address($this->challenge('unsubscribe')));
-        $this->case('unsubscribe-nothing-pending', ['uuid'], [], 'GET', $this->address($this->challenge('unsubscribe')));
-        $this->case('unsubscribe-pending-subscription-only', ['uuid'], null, 'GET', $this->address($this->challenge('unsubscribe')));
+        $this->case('unsubscribe-nothing-pending', ['id'], [], 'GET', $this->address($this->challenge('unsubscribe')));
+        $this->case('unsubscribe-pending-subscription-only', ['id'], null, 'GET', $this->address($this->challenge('unsubscribe')));
 
         // A pending list that is not an object of lists
         $this->case('pending-is-nothing', null, null, 'GET', $this->address($this->challenge('subscribe')), [], 'visitor', null, true, '');
         $this->case('pending-is-text', null, null, 'GET', $this->address($this->challenge('subscribe')), [], 'visitor', null, true, serialize('text'));
 
         // Subscriber and subscription that do not exist, or are not users
-        $this->case('unknown-subscriber', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000fff'));
-        $this->case('unknown-subscription', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe'), null, '00000000000040008000000000000fff'));
-        $this->case('unknown-both', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000ffe', '00000000000040008000000000000fff'));
+        $this->case('unknown-subscriber', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000fff'));
+        $this->case('unknown-subscription', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), null, '00000000000040008000000000000fff'));
+        $this->case('unknown-both', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000ffe', '00000000000040008000000000000fff'));
 
         // The other methods
-        $this->case('head-pending', ['uuid'], null, 'HEAD', $this->address($this->challenge('subscribe')));
+        $this->case('head-pending', ['id'], null, 'HEAD', $this->address($this->challenge('subscribe')));
         $this->case('head-nothing-pending', [], null, 'HEAD', $this->address($this->challenge('subscribe')));
-        $this->case('options-visitor', ['uuid'], null, 'OPTIONS', $this->address(), [], 'visitor', null, false);
-        $this->case('put-visitor', ['uuid'], null, 'PUT', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
-        $this->case('delete-visitor', ['uuid'], null, 'DELETE', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
-        $this->case('malformed-host', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe')), ['Host' => 'bad host!'], 'visitor', null, false);
+        $this->case('options-visitor', ['id'], null, 'OPTIONS', $this->address(), [], 'visitor', null, false);
+        $this->case('put-visitor', ['id'], null, 'PUT', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
+        $this->case('delete-visitor', ['id'], null, 'DELETE', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
+        $this->case('malformed-host', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), ['Host' => 'bad host!'], 'visitor', null, false);
 
         // Content distribution
         $feed = ['Content-Type' => 'application/atom+xml'];
-        $this->case('post-known', ['uuid'], null, 'POST', $this->address(), $feed, 'visitor', $body);
-        $this->case('post-known-twice', ['uuid'], null, 'POST', $this->address(), $feed, 'visitor', "  \n" . $body . "\n\n");
-        $this->case('post-no-body', ['uuid'], null, 'POST', $this->address(), $feed);
-        $this->case('post-unknown-subscriber', ['uuid'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), $feed, 'visitor', $body);
-        $this->case('post-unknown-subscription', ['uuid'], null, 'POST', $this->address('', null, '00000000000040008000000000000fff'), $feed, 'visitor', $body);
-        $this->case('post-with-cookie', ['uuid'], null, 'POST', $this->address(), $feed, 'member', $body);
-        $this->case('post-with-admin-cookie', ['uuid'], null, 'POST', $this->address(), $feed, 'admin', $body);
-        $this->case('post-with-query', ['uuid'], null, 'POST', $this->address($this->challenge('subscribe')), $feed, 'visitor', $body);
+        $this->case('post-known', ['id'], null, 'POST', $this->address(), $feed, 'visitor', $body);
+        $this->case('post-known-twice', ['id'], null, 'POST', $this->address(), $feed, 'visitor', "  \n" . $body . "\n\n");
+        $this->case('post-no-body', ['id'], null, 'POST', $this->address(), $feed);
+        $this->case('post-unknown-subscriber', ['id'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), $feed, 'visitor', $body);
+        $this->case('post-unknown-subscription', ['id'], null, 'POST', $this->address('', null, '00000000000040008000000000000fff'), $feed, 'visitor', $body);
+        $this->case('post-with-cookie', ['id'], null, 'POST', $this->address(), $feed, 'member', $body);
+        $this->case('post-with-admin-cookie', ['id'], null, 'POST', $this->address(), $feed, 'admin', $body);
+        $this->case('post-with-query', ['id'], null, 'POST', $this->address($this->challenge('subscribe')), $feed, 'visitor', $body);
     }
 
     private function walledScenario(): void
     {
         $body = '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Ada</title></feed>';
-        $this->case('walled-get-subscribe', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe')));
+        $this->case('walled-get-subscribe', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
         $this->case('walled-get-nothing-pending', [], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('walled-get-member', ['uuid'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
-        $this->case('walled-post-known', ['uuid'], null, 'POST', $this->address(), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
-        $this->case('walled-post-unknown', ['uuid'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
+        $this->case('walled-get-member', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
+        $this->case('walled-post-known', ['id'], null, 'POST', $this->address(), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
+        $this->case('walled-post-unknown', ['id'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
     }
 
     public function testWhatTheCallbackAnswersToEachRequest(): void

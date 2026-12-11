@@ -92,7 +92,7 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $stream = [];
         foreach ([[['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'], 0], [\Idno\Common\ContentType::getRegisteredClasses(), 0], [[], 0], [['IdnoPlugins\Status\Status'], 1], [['IdnoPlugins\Status\Status'], 100]] as [$types, $offset]) {
             $asked = $profiles->stream($user, $types, $offset);
-            $criteria = ['owner' => ['$in' => $user->referenceValues()], 'publish_status' => 'published'];
+            $criteria = ['owner' => $user->getID(), 'publish_status' => 'published'];
             $legacyCount = \Idno\Common\Entity::countFromX($types, $criteria);
             $legacyItems = \Idno\Common\Entity::getFromX($types, $criteria, [], $site->config()->items_per_page, $offset);
             $stream[] = [

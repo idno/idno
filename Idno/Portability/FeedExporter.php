@@ -52,8 +52,8 @@ final class FeedExporter
         $baseUrl = $this->site->displayUrl();
         $user = null;
         if ($userId !== null && $userId !== '') {
-            // Accepts the record's public id until stored references are ids (the member is named by record id; the feed is addressed from their public id).
-            $user = $this->entities->findOneByUuid($userId, true);
+            // (the member is named by record id; the feed is addressed from their public id)
+            $user = $this->entities->findOneById($userId);
             if (!$user instanceof \Idno\Entities\User) {
                 $user = null;
             }
@@ -78,8 +78,7 @@ final class FeedExporter
         $this->site->prepareToDraw();
         $criteria = [];
         if ($userId !== null && $userId !== '') {
-            // Accepts the record's public id until stored references are ids.
-            $criteria['owner'] = $user !== null ? ['$in' => $user->referenceValues() ?: [$userId]] : $userId;
+            $criteria['owner'] = $userId;
         }
         if ($hidePrivate) {
             // Public and published; a post with no status counts as published.

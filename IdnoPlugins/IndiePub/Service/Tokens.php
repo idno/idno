@@ -159,15 +159,15 @@ final class Tokens
      */
     private function index(User $member, string $token, string $clientId, string $scope): ?string
     {
-        $uuid = (string) $member->getUUID();
+        $memberId = (string) $member->getID();
         $id = $this->records->save('entities', [
             'entity_subtype' => IssuedToken::class,
             'key_hash' => hash('sha256', $token),
-            'user_id' => (string) $member->getID(),
+            'user_id' => $memberId,
             'client_id' => $clientId,
             'scope' => $scope,
-            'owner' => $uuid,
-            'access' => $uuid,
+            'owner' => $memberId,
+            'access' => $memberId,
             'created' => time(),
         ]);
 
@@ -195,10 +195,9 @@ final class Tokens
         if (!is_string($named) || $named === '') {
             return false;
         }
-        // Accepts the record's public id until stored references are ids (an entry made before the index named the member by public id).
-        $member = User::getByUUID($named, false);
+        $member = User::getByID($named);
         if (!$member instanceof User) {
-            $record = str_contains($named, '/') ? $this->records->findByUuid('entities', $named) : ($this->records->findById('entities', $named) ?? $this->records->findByUuid('entities', $named));
+            $record = $this->records->findById('entities', $named);
 
             return $record === null || \Idno\Core\AccountRegistry::isClosed($named) ? false : null;
         }
@@ -229,14 +228,13 @@ final class Tokens
     }
 
     /**
-     * The member an entry names: by record id (`user_id`), or, for an entry written before members were named by id, by public id (`user_uuid`).
+     * The member an entry names: by record id (`user_id`). An entry that has none names nobody.
      *
      * @param array<string, mixed> $entry
      */
     private static function memberOf(array $entry): mixed
     {
-        // Accepts the record's public id until stored references are ids.
-        return $entry['user_id'] ?? $entry['user_uuid'] ?? null;
+        return $entry['user_id'] ?? null;
     }
 
     /**

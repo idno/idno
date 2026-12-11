@@ -95,9 +95,8 @@ final class ExportCommand extends Command
 
     private function safeAuthorId(string $userId): ?int
     {
-        // (a member is one author whether a post names them by record id or by public id)
-        $user = User::getByUUID($userId);
-        if (!$user) {
+        $user = User::getByID($userId);
+        if (!$user instanceof User) {
             return null;
         }
         $userId = (string) $user->getID();

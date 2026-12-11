@@ -136,7 +136,7 @@ final class ImportTest extends PortabilityTestCase
         $this->removeAfterwards($path);
         file_put_contents($path, $xml);
 
-        return $importer->import($path, $this->admin()->getUUID());
+        return $importer->import($path, $this->admin()->getID());
     }
 
     private static function fixture(string $name): string
@@ -223,7 +223,7 @@ final class ImportTest extends PortabilityTestCase
         $draft = $this->articleTitled(self::WORDPRESS_DRAFT);
 
         $this->assertSame('draft', $draft->getPublishStatus());
-        $this->assertTrue($draft->isHiddenByPublishStatus($this->user()->getUUID()), 'nobody but its owner (and the administrators) can read it');
+        $this->assertTrue($draft->isHiddenByPublishStatus($this->user()->getID()), 'nobody but its owner (and the administrators) can read it');
         $this->assertStringContainsString('Half a thought about barnacles', $draft->body);
         $this->assertSame($this->admin()->getID(), $draft->getOwnerID());
     }
@@ -695,7 +695,7 @@ final class ImportTest extends PortabilityTestCase
 
         $draft = $this->articleTitled(self::DRAFT);
         $this->assertSame('draft', $draft->getPublishStatus());
-        $this->assertTrue($draft->isHiddenByPublishStatus($this->user()->getUUID()), 'nobody but its owner (and the administrators) can read it');
+        $this->assertTrue($draft->isHiddenByPublishStatus($this->user()->getID()), 'nobody but its owner (and the administrators) can read it');
         $this->assertSame('published', $this->articleTitled(self::WEIR)->getPublishStatus(), 'the posts that were live are published');
     }
 
@@ -804,7 +804,7 @@ final class ImportTest extends PortabilityTestCase
         $admin = $this->admin();
         $private = new Status();
         $private->body = 'A private note that must stay private';
-        $this->store($private, $admin, $admin->getUUID());
+        $this->store($private, $admin, $admin->getID());
         $draft = new Entry();
         $draft->title = 'A draft that must stay a draft';
         $draft->body = '<p>Not ready.</p>';
@@ -843,7 +843,7 @@ final class ImportTest extends PortabilityTestCase
      */
     private function exportedFeed(bool $hidePrivate, bool $wxr): string
     {
-        $run = $this->probe('rss', ['hide_private' => $hidePrivate, 'wxr' => $wxr, 'login' => $this->admin()->getUUID(), 'uri' => '/admin/export/rss']);
+        $run = $this->probe('rss', ['hide_private' => $hidePrivate, 'wxr' => $wxr, 'login' => $this->admin()->getID(), 'uri' => '/admin/export/rss']);
         $this->assertSame(0, $run['exit'], $run['output']);
 
         return (string) $run['result']['document'];
@@ -1052,7 +1052,7 @@ final class ImportTest extends PortabilityTestCase
     {
         $importer = $this->importer(WordPressImporter::class);
 
-        $this->assertSame(['posts' => 0, 'comments' => 0, 'media' => 0, 'skipped' => 0], $importer->import(sys_get_temp_dir() . '/idno-portability-missing-' . bin2hex(random_bytes(4)), $this->admin()->getUUID()));
+        $this->assertSame(['posts' => 0, 'comments' => 0, 'media' => 0, 'skipped' => 0], $importer->import(sys_get_temp_dir() . '/idno-portability-missing-' . bin2hex(random_bytes(4)), $this->admin()->getID()));
     }
 
     public function testAnImportLeavesLibxmlsErrorHandlingAsItWas(): void

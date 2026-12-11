@@ -157,7 +157,7 @@ namespace Idno\Core {
                                         // settings, or the followed site's, are the thing to put right. Nothing waits for a verification that cannot come.)
                                         unset($secrets[$following->getID()]);
                                         $user->pubsub_secrets = $secrets;
-                                        \Idno\Http\Controller\WebSub\PendingList::remove($pending, 'subscribe', array((string) $following->getID(), (string) $following->getUUID()));
+                                        \Idno\Http\Controller\WebSub\PendingList::remove($pending, 'subscribe', array((string) $following->getID()));
                                         $user->pubsub_pending = serialize($pending);
                                         $user->save();
                                         Idno::site()->logging()->warning("WebSub subscription was not made: the hub answered with a redirect, which a subscription that carries a secret does not follow", ['response' => (int) $return['response']]);

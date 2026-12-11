@@ -123,7 +123,7 @@ namespace IdnoPlugins\Status\Tests {
             $this->assertEquals(302, $result['status'], 'The post should be saved.');
 
             Idno::site()->db()->setIgnoreAccess(true);
-            $posts = \Idno\Common\Entity::getFromAll(['owner' => ['$in' => static::$member->referenceValues()]], [], 50);
+            $posts = \Idno\Common\Entity::getFromAll(['owner' => static::$member->getID()], [], 50);
             Idno::site()->db()->setIgnoreAccess(false);
             $found = null;
             foreach ($posts ?: [] as $post) {

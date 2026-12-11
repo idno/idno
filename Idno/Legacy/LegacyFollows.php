@@ -10,6 +10,8 @@ use Idno\Entities\RemoteUser;
 use Idno\Entities\User;
 use Idno\Http\Controller\Account\FollowOutcome;
 use Idno\Http\Controller\Account\Follows;
+use Idno\Identity\RecordResolver;
+use Idno\Identity\ResolvedRecord;
 
 /**
  * What the follow bookmarklet asks the site, over the legacy clients, finders and entities: what `Idno\Pages\Account\Settings\Following\Bookmarklet`
@@ -34,10 +36,10 @@ final class LegacyFollows implements Follows
 
     public function known(string $address): ?User
     {
-        $found = User::getByUUID($address)
-            ?: User::getByProfileURL($address)
-            ?: RemoteUser::getByUUID($address)
-            ?: RemoteUser::getByProfileURL($address);
+        // an address this site gave a member (its profile, the id it was published with) names the record through the resolver
+        $named = Idno::container()->get(RecordResolver::class)->resolve($address);
+        $local = $named !== null && $named->kind === ResolvedRecord::ENTITY ? User::getByID($named->id) : false;
+        $found = $local instanceof User ? $local : (User::getByProfileURL($address) ?: RemoteUser::getByProfileURL($address));
 
         return $found instanceof User ? $found : null;
     }

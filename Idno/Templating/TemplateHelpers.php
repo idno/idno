@@ -255,7 +255,7 @@ interface TemplateHelpers
     /**
      * @return list<object>
      */
-    public function accessGroupsOf(string $ownerUuid): array;
+    public function accessGroupsOf(string $ownerId): array;
 
     public function latestPostOf(object $user): ?object;
 

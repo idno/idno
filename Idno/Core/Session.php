@@ -335,7 +335,7 @@ namespace Idno\Core {
         {
             if (!$this->uuidDeprecationLogged) {
                 $this->uuidDeprecationLogged = true;
-                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Session::currentUserUUID() is deprecated and returns the member\'s record id; use Session::currentUserId(), or currentUser()->publicId() for the address the member is published at.');
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: Session::currentUserUUID() is deprecated and returns the member\'s record id; use Session::currentUserId(); the address the member is published at is the public id of the member\'s record.');
             }
 
             return $this->currentUserId() ?? false;

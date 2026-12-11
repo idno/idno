@@ -42,8 +42,7 @@ final class LegacyResultNotifier implements ResultNotifier
     private function send(string $userId, string $template, array $vars = []): void
     {
         try {
-            // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
-            $user = User::getByUUID($userId, false);
+            $user = User::getByID($userId);
             if (!$user instanceof User || empty($user->email)) {
                 $this->logger->warning('There is nobody to tell how the import or export ended.');
 

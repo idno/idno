@@ -61,8 +61,7 @@ final class WebSubCallbacks
         $expected = $this->subscriptions->topic($subscription);
         if (($mode === 'subscribe' || $mode === 'unsubscribe') && strlen($challenge) <= self::MAX_CHALLENGE && $expected !== '' && hash_equals($expected, $topic)) {
             $pending = $this->subscriptions->pending($subscriber);
-            // (an entry made before subscriptions were named by id holds the public id: it is waited for as well)
-            $wanted = [$subscription->getID(), $subscription->getUUID()];
+            $wanted = [$subscription->getID()];
             if (PendingList::isPending($pending, $mode, $wanted, $this->subscriptions->now())) {
                 if ($consume) {
                     PendingList::remove($pending, $mode, $wanted);

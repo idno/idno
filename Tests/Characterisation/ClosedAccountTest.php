@@ -131,7 +131,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
 
         $this->assertSame(array_fill_keys($pages, false), $found('zebra'), 'Mia\'s post is in none of them');
         $this->assertSame($all, $found('ocelot'), 'Max\'s post is in all of them');
-        $this->assertGreaterThan(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => [\'$in\' => \Idno\Entities\User::getByHandle("mia")->referenceValues()]]);'), 'with all its content still stored');
+        $this->assertGreaterThan(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => \Idno\Entities\User::getByHandle("mia")->getID()]);'), 'with all its content still stored');
         $this->assertStringContainsString('zebraunique', $this->site()->request('GET', '/feed.xml', ['Cookie' => $this->admin])->body, 'an administrator still lists it, to delete it');
     }
 
@@ -146,7 +146,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $bea = \Idno\Entities\User::getByHandle('bea');
         $invitation = new \Idno\Entities\Invitation();
         $invitation->associateWithEmail('new@example.com');
-        $invitation->invited_by = $bea->getUUID();
+        $invitation->invited_by = $bea->getID();
         $invitation->setRole(\Idno\Entities\Invitation::ROLE_ADMIN);
         $invitation->save(true);
         $before = $invitation->makesAnAdministrator();
@@ -168,7 +168,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $site = \Idno\Core\Idno::site();
         $site->db()->setIgnoreAccess(true);
         $mia = \Idno\Entities\User::getByHandle('mia');
-        $site->db()->saveRecord('entities', ['entity_subtype' => \Tests\Fixtures\StubbornPost::class, 'owner' => $mia->getUUID(), 'access' => 'PUBLIC', 'created' => time()]);
+        $site->db()->saveRecord('entities', ['entity_subtype' => \Tests\Fixtures\StubbornPost::class, 'owner' => $mia->getID(), 'access' => 'PUBLIC', 'created' => time()]);
         $post = new \IdnoPlugins\Status\Status();
         $post->body = 'an ordinary post';
         $post->setOwner($mia);
@@ -180,7 +180,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $again = $mia->removeAccount(100, 20.0);
         $fresh = \Idno\Entities\User::getByHandle('mia');
 
-        return [$outcome, $again, \Tests\Fixtures\StubbornPost::$deletes, microtime(true) - $started < 10, (bool) $fresh, $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), $fresh->account_removal['classes'] ?? null];
+        return [$outcome, $again, \Tests\Fixtures\StubbornPost::$deletes, microtime(true) - $started < 10, (bool) $fresh, $site->db()->countRecords(['owner' => $mia->getID()]), $fresh->account_removal['classes'] ?? null];
         PHP);
         $this->assertSame(['time', 'refused', 2, true, true, 1, ['Tests\\Fixtures\\StubbornPost' => 1]], $result, 'the first call removes the ordinary post (progress), the second removes nothing and stops; one delete() each, the stubborn row and the account stay, and the page can say what is left');
     }
@@ -197,7 +197,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $site = \Idno\Core\Idno::site();
         $site->db()->setIgnoreAccess(true);
         $mia = \Idno\Entities\User::getByHandle('mia');
-        $site->db()->saveRecord('entities', ['entity_subtype' => \Tests\Fixtures\StubbornPost::class, 'owner' => $mia->getUUID(), 'access' => 'PUBLIC', 'created' => time()]);
+        $site->db()->saveRecord('entities', ['entity_subtype' => \Tests\Fixtures\StubbornPost::class, 'owner' => $mia->getID(), 'access' => 'PUBLIC', 'created' => time()]);
         $mia->close();
         $mia->removeAccount();
         return true;
@@ -233,7 +233,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $mia->account_removing_by = 'another-job';
         $mia->save(true);
         $held = $mia->removeAccount();
-        $left = $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]);
+        $left = $site->db()->countRecords(['owner' => $mia->getID()]);
         $mia = \Idno\Entities\User::getByHandle('mia');
         $mia->account_removing_until = time() - 5;
         $mia->save(true);
@@ -283,11 +283,11 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $db->saveRecord('config', $stale);
         return true;
         PHP, true);
-        $this->assertFalse((bool) $this->runInSite('return \Idno\Core\AccountRegistry::isClosed(\Idno\Entities\User::getByHandle("mia")->getUUID());'), 'the stale save took the uuid out of the set');
+        $this->assertFalse((bool) $this->runInSite('return \Idno\Core\AccountRegistry::isClosed(\Idno\Entities\User::getByHandle("mia")->getID());'), 'the stale save took the id out of the set');
 
         $this->runInSite('\Idno\Entities\User::getByHandle("mia")->removeAccount(100, 0.0); return true;', true);
 
-        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\AccountRegistry::isClosed(\Idno\Entities\User::getByHandle("mia")->getUUID());'), 'the job put it back');
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\AccountRegistry::isClosed(\Idno\Entities\User::getByHandle("mia")->getID());'), 'the job put it back');
         $this->assertSame([true, true, false], $this->runInSite('$mia = \Idno\Entities\User::getByHandle("mia"); return [\Idno\Entities\User::isClosedId($mia->getID()), \Idno\Entities\User::uuidIsClosed($mia->getUUID()), \Idno\Entities\User::isClosedId($mia->getUUID())];'), 'closed by id and by the deprecated public-id question; a public id is no id');
         // Catches: closing an account that has no record returning as if it had worked, with no one closed.
         $this->assertSame('RuntimeException', $this->runInSite('try { \Idno\Core\AccountRegistry::markClosed("00000000000040008000000000000999"); return "none"; } catch (\Throwable $e) { return get_class($e); }'));
@@ -503,42 +503,5 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->close($first);
 
         $this->assertSame(200, $status());
-    }
-
-    /**
-     * Catches: a closed account's posts becoming readable again when their owner is re-saved as an id. The closed set an older site wrote holds the account's
-     * public id alone; the posts it owns are listed by its record id all the same.
-     */
-    public function testAClosedAccountsPostsStayHiddenWhenTheClosedSetHoldsOnlyItsPublicId(): void
-    {
-        $this->prepare();
-        $this->addUser('mia');
-        $this->runInSite(<<<'PHP'
-        $site = \Idno\Core\Idno::site();
-        $site->db()->setIgnoreAccess(true);
-        $post = new \IdnoPlugins\Status\Status();
-        $post->body = 'oldshapemarker';
-        $post->setAccess('PUBLIC');
-        $post->owner = \Idno\Entities\User::getByHandle('mia')->getID();
-        $post->save(true);
-        return true;
-        PHP);
-        $this->assertStringContainsString('oldshapemarker', $this->site()->request('GET', '/content/all')->body, 'a control: a visitor finds it while the account is open');
-        $this->close('mia');
-        // the set as it was written before it held record ids: the public id alone
-        $this->runInSite(<<<'PHP'
-        $config = \Idno\Core\Idno::site()->config();
-        $config->closed_account_ids = [];
-        $config->save();
-        return true;
-        PHP);
-
-        $this->assertStringNotContainsString('oldshapemarker', $this->site()->request('GET', '/content/all?x=closed')->body, 'a visitor does not find it in the stream');
-        $this->assertStringNotContainsString('oldshapemarker', $this->site()->request('GET', '/?_t=json&x=closed')->body, 'nor in the home page\'s data');
-        $this->assertStringContainsString('oldshapemarker', $this->site()->request('GET', '/content/all', ['Cookie' => $this->admin])->body, 'an administrator still does');
-        $this->assertSame([0, 1], $this->runInSite('$c = \Idno\Core\Idno::site()->config(); $c->load(); return [count((array) $c->closed_account_ids), count((array) $c->closed_accounts)];'), 'a read leaves the stored settings as they were: no request of a visitor rewrites the site\'s settings');
-        $this->addUser('zed');
-        $this->close('zed');
-        $this->assertSame([2, 2], $this->runInSite('$c = \Idno\Core\Idno::site()->config(); $c->load(); return [count((array) $c->closed_account_ids), count((array) $c->closed_accounts)];'), 'closing another account completes the ids of both');
     }
 }

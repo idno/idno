@@ -782,7 +782,7 @@ final class ContentWritesAnswersTest extends PermalinkSiteCase
         $found = $this->runInSite(str_replace('%N%', (string) $this->made, <<<'PHP'
         $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
         $bob = \Idno\Entities\User::getByHandle('bob');
-        $records = $store->find('entities', \Idno\Storage\Criteria::fromLegacyArray(['owner' => ['$in' => $bob->referenceValues()]]), 1, 0);
+        $records = $store->find('entities', \Idno\Storage\Criteria::fromLegacyArray(['owner' => $bob->getID()]), 1, 0);
         $record = $records[0] ?? null;
         $fixed = (int) strtotime('2026-04-01 12:00:00 UTC');
         if ($record === null || (int) $record['created'] < (int) strtotime('2026-05-01 00:00:00 UTC')) {

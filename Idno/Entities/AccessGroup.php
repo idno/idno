@@ -48,7 +48,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
+            if ($this->getOwnerID() == $user_id) {
                 return true;
             }
             if ($this->isMember($user_id)) {
@@ -76,73 +76,12 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if (!empty($this->$access) && is_array($this->$access)) {
-                if (array_search($user_id, $this->$access) !== false) {
-                    return true;
-                }
-                // Accepts the record's public id until stored references are ids.
-                if ($member = $this->recordOf($user_id)) {
-                    foreach ($this->$access as $entry) {
-                        if ($member->refersTo($entry)) {
-                            return true;
-                        }
-                    }
-                }
+            if (!empty($this->$access) && is_array($this->$access) && is_string($user_id) && $user_id !== '') {
+                // (a list holds record ids: an entry that is not one names no member)
+                return in_array($user_id, $this->$access, true);
             }
 
             return false;
-        }
-
-        /**
-         * The user a value names (the one logged on, or the record the value is the id or public id of), or false.
-         *
-         * @param  mixed $value
-         * @return User|false
-         */
-        private function recordOf($value)
-        {
-            // Accepts the record's public id until stored references are ids.
-            if (!is_string($value) || $value === '') {
-                return false;
-            }
-            $current = \Idno\Core\Idno::site()->session()->currentUser();
-            if ($current && $current->refersTo($value)) {
-                return $current;
-            }
-
-            $found = User::getByUUID($value);
-
-            return $found instanceof User ? $found : false;
-        }
-
-        /**
-         * The stored record of the user a value names, whoever may read it; null when it names none.
-         *
-         * @param  string $value
-         * @return array<string, mixed>|null
-         */
-        private function memberRecord($value)
-        {
-            $records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-
-            return $records->findByUuid('entities', $value) ?? (strpos($value, '/') === false ? $records->findById('entities', $value) : null);
-        }
-
-        /**
-         * Whether the value names the owner of this group.
-         *
-         * @param  mixed $value
-         * @return bool
-         */
-        private function namesOwner($value): bool
-        {
-            // Accepts the record's public id until stored references are ids.
-            $owner = $this->getOwnerID();
-            if (!is_string($owner) || $owner === '' || ($member = $this->recordOf($value)) === false) {
-                return false;
-            }
-
-            return $member->refersTo($owner);
         }
 
         /**
@@ -160,7 +99,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
+            if ($this->getOwnerID() == $user_id) {
                 return true;
             }
             if ($this->isMember($user_id, 'write')) {
@@ -178,14 +117,12 @@ namespace Idno\Entities {
          */
         function addMember($user_id, $access = 'read')
         {
-            if (($user = \Idno\Core\Idno::site()->db()->getObject($user_id)) && ($user instanceof User)) {
-                // The member is listed by record id; a public id given by code is converted (see Entity::recordIdOfPublicId())
+            // The member is listed by record id; a public id given by code is converted (see Entity::recordIdOfPublicId())
+            $named = is_string($user_id) ? (self::recordIdOfPublicId($user_id, [User::class]) ?? $user_id) : $user_id;
+            if (($user = \Idno\Core\Idno::site()->db()->getObject($named)) && ($user instanceof User)) {
                 $member = (string) $user->getID();
                 if ($member === '') {
                     return false;
-                }
-                if ($member !== $user_id) {
-                    self::recordIdOfPublicId($user_id, [User::class]);
                 }
                 if (!is_array($this->$access)) {
                     $this->$access = [];
@@ -216,7 +153,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id || $this->namesOwner($user_id)) { // Accepts the record's public id until stored references are ids.
+            if ($this->getOwnerID() == $user_id) {
                 return true;
             }
             if ($this->isMember($user_id, 'admin')) {
@@ -229,7 +166,7 @@ namespace Idno\Entities {
         /**
          * Removes a specified user from the access group
          *
-         * @param  string $user_id The user UUID
+         * @param  string $user_id The user's record id
          * @return true|false
          */
         function removeMember($user_id, $access = 'read')
@@ -237,19 +174,8 @@ namespace Idno\Entities {
             if (empty($this->$access) || !is_array($this->$access)) {
                 return false;
             }
-            $key = array_search($user_id, $this->$access);
-            // Accepts the record's public id until stored references are ids.
-            // (the member's record is read from the store, not loaded as the caller: one the caller may not read, a closed account, still has both its values removed)
-            $record = is_string($user_id) && $user_id !== '' ? $this->memberRecord($user_id) : null;
-            $id = is_array($record) && is_string($record['_id'] ?? null) ? $record['_id'] : '';
-            $public = is_array($record) && is_string($record['uuid'] ?? null) ? $record['uuid'] : '';
-            $kept = [];
-            foreach ($this->$access as $position => $entry) {
-                if ($position === $key || (is_string($entry) && $entry !== '' && (($id !== '' && $entry === $id) || ($public !== '' && strcasecmp($entry, $public) === 0)))) {
-                    continue;
-                }
-                $kept[] = $entry;
-            }
+            // (a list holds record ids: an entry is removed when it is exactly the id given)
+            $kept = array_values(array_filter($this->$access, static fn ($entry): bool => $entry !== $user_id));
             if (count($kept) === count($this->$access)) {
                 return false;
             }
@@ -272,10 +198,7 @@ namespace Idno\Entities {
         {
             if (!empty($access_group)) {
 
-                // Accepts the record's public id until stored references are ids.
-                $group  = is_string($access_group) ? (static::getByID($access_group) ?: static::getByUUID($access_group)) : null;
-                $values = $group instanceof self ? array_values(array_unique(array_filter([$group->getID(), $group->getUUID()]))) : [$access_group];
-                $search = array_merge($search, ['access' => count($values) > 1 ? ['$in' => $values] : $values[0]]);
+                $search = array_merge($search, ['access' => $access_group]);
 
                 return \Idno\Core\Idno::site()->db()->getObjects('', $search, $fields, $limit, $offset, static::$retrieve_collection);
             }

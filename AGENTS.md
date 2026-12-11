@@ -225,6 +225,7 @@ outbound requests or output.
 - Passwords go through `Idno\Security\Passwords`; secrets are never template variables of a page (JSON and JSONP print every variable) (`docs/agents/security.md`).
 - Exception messages shown to visitors follow `ExceptionMessage::forVisitor()`: throw `TechnicalException` for messages written for the maintainer (`docs/agents/security.md`).
 - Don't add another way to create a site's first administrator, and never one a request alone can reach (`docs/agents/installation.md`, `docs/agents/security.md`).
+- Records refer to each other by record id (`_id`); a value that is not an id grants nothing and matches nothing. A URL becomes a record only through `RecordResolver` (`Entity::getByURL()`); the public id (`publicId()`) is read only at the edge, for federation and feeds (`Tests/Kernel/IdentityReferenceGuardTest` lists the few places that may; `docs/agents/storage.md`, `docs/agents/security.md`).
 - Never commit `.env`, `config.ini` or anything in `configuration/`.
 
 ## Git Conventions

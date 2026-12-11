@@ -108,7 +108,7 @@ final class FeedExportTest extends PortabilityTestCase
 
         $private = new Status();
         $private->body = 'The private note about the secret rock';
-        self::$posts['private'] = $this->keep($this->store($private, $admin, $admin->getUUID()));
+        self::$posts['private'] = $this->keep($this->store($private, $admin, $admin->getID()));
 
         $draft = new Entry();
         $draft->title = 'A draft nobody should read yet';
@@ -123,7 +123,7 @@ final class FeedExportTest extends PortabilityTestCase
         $memberPrivate = new Entry();
         $memberPrivate->title = 'The member\'s private article';
         $memberPrivate->body = '<p>Only the member should have this.</p>';
-        self::$posts['memberPrivate'] = $this->keep($this->store($memberPrivate, $member, $member->getUUID()));
+        self::$posts['memberPrivate'] = $this->keep($this->store($memberPrivate, $member, $member->getID()));
     }
 
     /**
@@ -145,10 +145,10 @@ final class FeedExportTest extends PortabilityTestCase
     private function export(?User $loggedOn, bool $hidePrivate, bool $wxr, ?User $forUser = null): array
     {
         $arguments = [
-            'login' => $loggedOn?->getUUID(),
+            'login' => $loggedOn?->getID(),
             'hide_private' => $hidePrivate,
             'wxr' => $wxr,
-            'user_uuid' => $forUser?->getUUID() ?? '',
+            'user_uuid' => $forUser?->getID() ?? '',
             'uri' => '/admin/export/' . ($wxr ? 'wxr' : 'rss'),
         ];
         $key = json_encode($arguments, JSON_THROW_ON_ERROR);

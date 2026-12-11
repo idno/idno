@@ -99,30 +99,6 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertEquals(401, $result['status'], 'Only the account that signed a delivery may be its actor.');
         }
 
-        /// Catches a remote account that can never unfollow, or is delivered to twice: a follower stored before members were named by id
-        public function testAFollowerStoredTheOldWayCanUnfollowAndIsNotStoredTwice()
-        {
-            $user = $this->user();
-            $old = new ActivityPubFollower();
-            $old->actor_uri = self::$actor;
-            $old->actor_inbox = 'http://203.0.113.10/inbox';
-            $old->user_uuid = $user->getUUID();
-            $old->setAccess('PUBLIC');
-            $old->save(true);
-            try {
-                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
-                ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
-                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'A second Follow adds nobody.');
-
-                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Undo', 'object' => ['type' => 'Follow', 'actor' => self::$actor, 'object' => $user->getActivityPubActorID()]]);
-                $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
-                $this->assertEquals(200, $result['status']);
-                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'The Undo removes the follower.');
-            } finally {
-                ActivityPubFollower::removeByActor(self::$actor);
-            }
-        }
-
         /// Catches a follower stored under an identity its server's actor document only claimed: the document must be the one at its own address
         public function testAFollowWhoseActorDocumentClaimsAnotherIdentityIsRefusedAndNothingIsStored()
         {
@@ -134,8 +110,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status'], 'A key from an actor document that is not its own address should not be trusted.');
-            $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getUUID()));
-            $this->assertFalse(ActivityPubFollower::getByActorAndUser(self::$actor, $user->getUUID()));
+            $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getID()));
+            $this->assertFalse(ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID()));
         }
 
         /**
@@ -187,7 +163,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
             try {
                 $response = \Idno\Core\Idno::container()->get('http_kernel')->handle($request);
-                $stored = ActivityPubFollower::getByActorAndUser(self::$actor, $user->getUUID());
+                $stored = ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID());
 
                 $this->assertContains('GET ' . self::$actor, $this->remoteRequests, "The sender's key should have been fetched.");
                 if ($changedAfterSigning) {
@@ -277,7 +253,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             try {
                 ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
-                $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getUUID()), 'The other actor must not be stored as a follower.');
+                $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getID()), 'The other actor must not be stored as a follower.');
                 $this->assertNotContains('POST ' . $other . '/inbox', $this->remoteRequests, 'Nothing may be sent to the other actor.');
             } finally {
                 ActivityPubFollower::removeByActor(self::$actor);

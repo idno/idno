@@ -62,7 +62,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         $ada->pubsub_self = %TOPIC%;
         $ada->pubsub_hub = $options['hub'] ? 'https://hub.example/' : '';
         $ada->save(true);
-        $bob->following = $options['follows'] ? [$ada->getUUID() => ['name' => 'Ada']] : [];
+        $bob->following = $options['follows'] ? [$ada->getID() => ["name" => "Ada"]] : [];
         $bob->pubsub_secrets = $options['secret'] === null ? [] : [$ada->getID() => $options['secret']];
         $pending = new \stdClass();
         $now = time();
@@ -182,7 +182,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
 
     public function testAVerificationMustNameTheTopicForBothModes(): void
     {
-        $this->configure(['pending' => ['subscribe:uuid' => 5, 'unsubscribe:id' => 5]]);
+        $this->configure(['pending' => ['subscribe:id' => 5, 'unsubscribe:id' => 5]]);
 
         foreach (['subscribe', 'unsubscribe'] as $mode) {
             $this->assertSame(403, $this->verify($mode, 'https://elsewhere.example/feed')->status, $mode . ' with another topic');
@@ -193,20 +193,20 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
 
     public function testAnEntryThatHasExpiredIsNotVerifiedAndOneInsideItsLeaseIs(): void
     {
-        $this->configure(['pending' => ['subscribe:uuid' => 86400 + 60]]);
+        $this->configure(['pending' => ['subscribe:id' => 86400 + 60]]);
         $this->assertSame(403, $this->verify('subscribe')->status);
 
-        $this->configure(['pending' => ['subscribe:uuid' => 86400 - 60]]);
+        $this->configure(['pending' => ['subscribe:id' => 86400 - 60]]);
         $this->assertSame(200, $this->verify('subscribe')->status);
         $this->assertSame(403, $this->verify('subscribe')->status, 'and only once');
 
-        $this->configure(['pending' => ['subscribe:uuid' => null]]);
+        $this->configure(['pending' => ['subscribe:id' => null]]);
         $this->assertSame(200, $this->verify('subscribe')->status, 'an entry an earlier release stored has no time');
     }
 
     public function testAHeadRequestConsumesNothing(): void
     {
-        $this->configure(['pending' => ['subscribe:uuid' => 5]]);
+        $this->configure(['pending' => ['subscribe:id' => 5]]);
 
         $this->assertSame(200, $this->verify('subscribe', self::TOPIC, 'HEAD')->status);
         $this->assertSame(200, $this->verify('subscribe')->status, 'the entry is still pending');
@@ -214,7 +214,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
 
     public function testAChallengeOverTheCapIsRefusedAndTheEntryStays(): void
     {
-        $this->configure(['pending' => ['subscribe:uuid' => 5]]);
+        $this->configure(['pending' => ['subscribe:id' => 5]]);
 
         $this->assertSame(403, $this->verify('subscribe', self::TOPIC, 'GET', str_repeat('a', 513))->status);
         $this->assertSame(200, $this->verify('subscribe', self::TOPIC, 'GET', str_repeat('a', 512))->status);
@@ -222,7 +222,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
 
     public function testTheChallengeIsInTheBodyAndNowhereElse(): void
     {
-        $this->configure(['pending' => ['subscribe:uuid' => 5]]);
+        $this->configure(['pending' => ['subscribe:id' => 5]]);
 
         $response = $this->verify('subscribe', self::TOPIC, 'GET', 'only-in-the-body-1234');
 

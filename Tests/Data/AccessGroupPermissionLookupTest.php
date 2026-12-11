@@ -22,13 +22,13 @@ final class AccessGroupPermissionLookupTest extends IdnoTestCase
         $old = $this->swapUser($user);
         $group = new AccessGroup();
         $group->setTitle('Permission lookup test group');
-        $group->read = [$user->getUUID()];
-        $group->write = [$user->getUUID()];
-        $group->admin = [$user->getUUID()];
+        $group->read = [$user->getID()];
+        $group->write = [$user->getID()];
+        $group->admin = [$user->getID()];
         $this->assertNotFalse($group->save(true));
         try {
             foreach (['read', 'write', 'admin'] as $permission) {
-                $this->assertContains($group->getUUID(), $user->getXAccessGroupIDs($permission), $permission . ': the group whose ' . $permission . ' list holds the user is found');
+                $this->assertContains($group->getID(), $user->getXAccessGroupIDs($permission), $permission . ': the group whose ' . $permission . ' list holds the user is found');
             }
         } finally {
             $group->delete();

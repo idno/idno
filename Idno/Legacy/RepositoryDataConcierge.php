@@ -510,8 +510,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     }
 
     /**
-     * Retrieves an Idno entity object by its UUID, casting it to the correct class, when the current
-     * user can read it
+     * Retrieves an Idno entity object by its record id, casting it to the correct class, when the current
+     * user can read it. A public id (the address other servers hold) names no record here: `Entity::getByUUID()` is
+     * the deprecated lookup that takes one.
      *
      * @param  string $uuid
      * @return \Idno\Common\Entity | false
@@ -522,8 +523,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
             return false;
         }
         try {
-            // Accepts the record's public id until stored references are ids.
-            return $this->repository()->findOneByUuid((string)$uuid, is_string($uuid) && $uuid !== '') ?? false;
+            return $this->repository()->findOneById((string)$uuid) ?? false;
         } catch (DbalException | \PDOException $e) {
             $this->logError($e);
         }

@@ -15,13 +15,13 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
 {
     private const PASSWORD = 'a-new-passphrase-77';
 
-    /** Seeds Ada the administrator, closes registration, and returns the uuid of Ada. */
+    /** Seeds Ada the administrator, closes registration, and returns the record id of Ada. */
     private function closedSite(): string
     {
-        $ada = $this->addUser('ada', 'correct-horse-battery-9', null, true);
+        $this->addUser('ada', 'correct-horse-battery-9', null, true);
         $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->open_registration = false; $config->save(); return true;');
 
-        return $ada;
+        return (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
     }
 
     /**
@@ -89,7 +89,8 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
     public function testOnlyAStoredAdministratorInvitationMakesAnAdministratorAndAPostedRoleIsIgnored(): void
     {
         $ada = $this->closedSite();
-        $bea = $this->addUser('bea', 'correct-horse-battery-9', null, true);
+        $this->addUser('bea', 'correct-horse-battery-9', null, true);
+        $bea = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("bea")->getID();');
         $claims = ['role' => 'admin', 'admin' => '1', 'is_admin' => '1', 'invitation_role' => 'admin', 'confirm_admin' => '1'];
 
         $this->invitation('admin@example.test', str_repeat('a1', 32), ['role' => 'admin', 'invited_by' => $ada]);
@@ -140,7 +141,7 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
         $this->closedSite();
         $code = str_repeat('f6', 32);
 
-        $this->invitation('once@example.test', $code, ['role' => 'admin', 'invited_by' => $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getUUID();')]);
+        $this->invitation('once@example.test', $code, ['role' => 'admin', 'invited_by' => $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();')]);
         $this->assertSame(302, $this->register($this->form('first', 'once@example.test', $code)));
         $this->assertSame(403, $this->register($this->form('second', 'once@example.test', $code)), 'the second use of the link is refused');
         $this->assertNull($this->account('second'));

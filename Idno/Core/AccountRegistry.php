@@ -33,47 +33,27 @@ final class AccountRegistry
     }
 
     /**
-     * The record ids of the accounts in the stored set. The set is written with an id beside every uuid (`closed_account_ids`); one an older site wrote
-     * holds the uuids alone, until it is next written. So that a record whose owner is held as an id is never missed for that, an account whose id is not
-     * written is looked up here, from its uuid, once for the process: a read never writes the settings. markClosed(), unmarkClosed() and pruneDead() write the
-     * ids of every entry beside the uuids (pruneDead() is what an upgrade calls to write them for the accounts closed before).
+     * The record ids of the accounts in the stored set (`closed_account_ids`). The set is written with an id beside every public id, and the ids are all
+     * that is read to decide anything: the public ids are kept for the way back to 1.x. The upgrade and the MongoDB import write the ids for the accounts
+     * that were closed before.
      *
      * @return list<string>
      */
     public static function closedIds(): array
     {
-        // Accepts the record's public id until stored references are ids.
         $ids = Idno::site()->config()->closed_account_ids;
-        $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
-        $uuids = self::closed();
-        if (count($ids) >= count($uuids)) {
-            return $ids;
-        }
-        $key = implode("\n", $uuids) . "\n\n" . implode("\n", $ids);
-        if (!isset(self::$resolved[$key])) {
-            try {
-                [, $found] = self::keep($uuids);
-            } catch (\Throwable $e) {
-                $found = [];
-            }
-            self::$resolved = [$key => array_values(array_unique([...$ids, ...$found]))];
-        }
 
-        return self::$resolved[$key];
+        return is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
     }
 
-    /** @var array<string, list<string>> the ids found for the last set read without them, when the set could not be written */
-    private static array $resolved = [];
-
     /**
-     * What a record the account owns can name as its owner: the uuid and the record id of each closed account.
+     * What a record the account owns names as its owner: the record id of each closed account.
      *
      * @return list<string>
      */
     public static function closedOwners(): array
     {
-        // Accepts the record's public id until stored references are ids.
-        return array_values(array_unique([...self::closed(), ...self::closedIds()]));
+        return self::closedIds();
     }
 
     /**
@@ -85,12 +65,11 @@ final class AccountRegistry
     }
 
     /**
-     * Whether a stored reference (a record id, or the public id an older record holds) names a closed account.
+     * Whether a stored reference (a record's owner) names a closed account: it is the record id of one.
      */
-    public static function isClosed(mixed $uuid): bool
+    public static function isClosed(mixed $reference): bool
     {
-        // Accepts the record's public id until stored references are ids.
-        return is_string($uuid) && $uuid !== '' && (in_array($uuid, self::closed(), true) || in_array($uuid, self::closedIds(), true));
+        return is_string($reference) && $reference !== '' && in_array($reference, self::closedIds(), true);
     }
 
     /// The most accounts that can be closed at once: each adds a value to the exclusion every visitor's listing carries, and a statement can hold only so many
@@ -160,9 +139,7 @@ final class AccountRegistry
     {
         [$kept, $ids] = self::keep($uuids);
         $config->closed_accounts = $kept;
-        // Accepts the record's public id until stored references are ids.
         $config->closed_account_ids = $ids;
-        self::$resolved = [];
     }
 
     /**
@@ -231,11 +208,11 @@ final class AccountRegistry
     }
 
     /**
-     * Whether an account of this uuid was deleted (its handle is reserved): a message queued to run as it is dropped, not failed.
+     * Whether the account with this record id was deleted (its handle is reserved): a message queued to run as it is dropped, not failed.
      */
-    public static function isDeletedAccount(string $uuid): bool
+    public static function isDeletedAccount(string $id): bool
     {
-        return \Idno\Entities\ReservedHandle::hasDeletedAccount($uuid);
+        return \Idno\Entities\ReservedHandle::hasDeletedAccount($id);
     }
 
     public static function reserveHandle(string $handle, string $uuid, string $id = ''): void

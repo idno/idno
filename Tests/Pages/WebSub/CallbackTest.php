@@ -26,7 +26,7 @@ namespace Tests\Pages\WebSub {
         private function setPendingSubscription($isPending)
         {
             $pending = new \stdClass();
-            $pending->subscribe = $isPending ? [$this->admin()->getUUID()] : [];
+            $pending->subscribe = $isPending ? [$this->admin()->getID()] : [];
 
             $user = $this->user();
             $user->pubsub_pending = serialize($pending);

@@ -106,7 +106,7 @@ final class QueueAdaptersTest extends TestCase
     {
         foreach ([new \RuntimeException('failed'), new \TypeError('an error')] as $failure) {
             try {
-                $this->context()->runAs(self::$user->getUUID(), static function () use ($failure): void {
+                $this->context()->runAs(self::$user->getID(), static function () use ($failure): void {
                     throw $failure;
                 });
                 $this->fail('The failure was swallowed.');
@@ -129,7 +129,7 @@ final class QueueAdaptersTest extends TestCase
         $user->setTitle('Closed');
         $user->setPassword('a-password-of-sufficient-length');
         $user->save(true);
-        $uuid = $user->getUUID();
+        $uuid = (string) $user->getID();
         $id = (string) $user->getID();
         $ran = [];
         try {
@@ -191,13 +191,13 @@ final class QueueAdaptersTest extends TestCase
         $user->setPassword(bin2hex(random_bytes(8)));
         $user->setTitle('Gone User');
         $this->assertNotFalse($user->save(true));
-        $uuid = $user->getUUID();
+        $uuid = (string) $user->getID();
         $ran = 0;
         $this->context()->runAs($uuid, static function () use (&$ran): void {
             ++$ran;
         });
         $this->assertSame(1, $ran, 'the first event ran, and cached the user');
-        $this->assertNotFalse(User::getByUUID($uuid), 'cached');
+        $this->assertNotFalse(User::getByID($uuid), 'cached');
 
         // Deleted by something else (another process): this one's cache does not know.
         $this->assertTrue(Idno::site()->db()->deleteRecord($user->getID()));
@@ -234,7 +234,7 @@ final class QueueAdaptersTest extends TestCase
                 $this->markTestSkipped('The site\'s email blocking does not take this setting.');
             }
             try {
-                $this->context()->runAs($blocked->getUUID(), static function () use (&$ran): void {
+                $this->context()->runAs($blocked->getID(), static function () use (&$ran): void {
                     $ran = true;
                 });
                 $this->fail('The event ran although the user could not be logged on.');
@@ -259,19 +259,19 @@ final class QueueAdaptersTest extends TestCase
         $entity = new \IdnoPlugins\Status\Status();
         $entity->body = 'before';
         $this->assertNotFalse($entity->save(true));
-        $uuid = $entity->getUUID();
+        $uuid = (string) $entity->getID();
         try {
-            $this->assertSame('before', \Idno\Common\Entity::getByUUID($uuid)->body, 'read, and cached');
+            $this->assertSame('before', \Idno\Common\Entity::getByIdCached($uuid)->body, 'read, and cached');
             // Another process changes it (written straight to the database, as a web request's save does
             // from its own process: this process's cache is not told).
-            $other = \IdnoPlugins\Status\Status::getOneFromAll(["uuid" => $uuid]);
+            $other = \IdnoPlugins\Status\Status::getOneFromAll(["_id" => $uuid]);
             $other->body = 'after';
             $this->assertNotFalse(Idno::site()->db()->saveObject($other));
-            $this->assertSame('before', \Idno\Common\Entity::getByUUID($uuid)->body, 'the cache is stale: what a long-running worker would see');
+            $this->assertSame('before', \Idno\Common\Entity::getByIdCached($uuid)->body, 'the cache is stale: what a long-running worker would see');
 
             $cache->clear();
 
-            $this->assertSame('after', \Idno\Common\Entity::getByUUID($uuid)->body, 'emptied: the next event reads fresh data');
+            $this->assertSame('after', \Idno\Common\Entity::getByIdCached($uuid)->body, 'emptied: the next event reads fresh data');
         } finally {
             $entity->delete();
         }
@@ -299,7 +299,7 @@ final class QueueAdaptersTest extends TestCase
         });
         $handler = Idno::container()->get('idno.test.queue_handler');
 
-        $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], self::$user->getUUID())));
+        $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], self::$user->getID())));
         $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], null)));
 
         $this->assertSame([self::$user->getID(), null], $seen, 'an event queued with the public id, as before ids, runs as the same member');

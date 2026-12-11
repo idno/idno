@@ -30,9 +30,9 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
             \$group->setOwner(\$owner);
             \$group->save(true);
             \$member = \Idno\Entities\User::getByHandle({$this->literal($member)});
-            \$group->addMember(\$member->getUUID());
+            \$group->addMember(\$member->getID());
             \$group->save(true);
-            \$access = \$group->getUUID();
+            \$access = \$group->getID();
         }
         \$post = new \IdnoPlugins\Status\Status();
         \$post->body = {$this->literal($body)};
@@ -118,7 +118,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         \$post = new \IdnoPlugins\Status\Status();
         \$post->body = {$this->literal($body)};
         \$post->setOwner(\$owner);
-        \$post->setAccess(\$group->getUUID());
+        \$post->setAccess(\$group->getID());
         \$post->owner = \$owner->getID();
         \$post->access = \$group->getID();
         if ({$this->literal($state)} === 'draft') {
@@ -131,7 +131,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         \$stream = fopen('php://memory', 'w+');
         fwrite(\$stream, 'attachedbytes');
         rewind(\$stream);
-        \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FileStore::class)->storeAs(\$file, \$stream, ['filename' => 'a.txt', 'mime_type' => 'text/plain', 'attached_entity' => \$post->getID()]);
+        \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FileStore::class)->storeAs(\$file, \$stream, ['filename' => 'a.txt', 'mime_type' => 'text/plain', 'attached_entity_id' => \$post->getID()]);
         if ({$this->literal($state)} === 'closed') {
             \$owner->close();
         }
@@ -230,8 +230,8 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
         $group = \Idno\Entities\AccessGroup::getOne(['title' => 'Friends']);
         $bea = \Idno\Entities\User::getByHandle('bea');
-        $group->removeMember($bea->getUUID());
-        $group->removeMember($bea->getUUID(), 'write');
+        $group->removeMember($bea->getID());
+        $group->removeMember($bea->getID(), 'write');
         $group->save(true);
         return true;
         PHP);
@@ -270,7 +270,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         \$group->title = {$this->literal($title)};
         \$group->setOwner(\$owner);
         \$group->save(true);
-        \$group->addMember(\Idno\Entities\User::getByHandle({$this->literal($member)})->getUUID());
+        \$group->addMember(\Idno\Entities\User::getByHandle({$this->literal($member)})->getID());
         \$group->save(true);
         return \$group->getID();
         PHP);
@@ -302,8 +302,8 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
 
         $beaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'bea\')->getID();');
         $adaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'ada\')->getID();');
-        $adasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($adas) . ')->getUUID();');
-        $beasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($beas) . ')->getUUID();');
+        $adasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($adas) . ')->publicId();');
+        $beasPublic = (string) $this->runInSite('return \Idno\Entities\AccessGroup::getByID(' . $this->literal($beas) . ')->publicId();');
 
         $this->publishStatus($b, 'sharedwithbeasgroup', [], $beas);
         $this->assertSame($beas, $this->storedAccessOf('sharedwithbeasgroup'), 'a group the member owns is kept');
@@ -333,8 +333,8 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         PHP);
     }
 
-    /** A private post of the member as an older site stored it: its owner and access are the member's public id. @return array{path: string, id: string} */
-    private function oldPrivatePostOf(string $handle, string $words): array
+    /** A private post of the member: its owner and access are the member's record id. @return array{path: string, id: string} */
+    private function privatePostOf(string $handle, string $words): array
     {
         return $this->runInSite(<<<PHP
         \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
@@ -342,13 +342,8 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         \$post = new \IdnoPlugins\Status\Status();
         \$post->body = {$this->literal($words)};
         \$post->setOwner(\$owner);
-        \$post->setAccess('PUBLIC');
+        \$post->setAccess(\$owner->getID());
         \$post->save(true);
-        \$records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-        \$record = \$records->findById('entities', \$post->getID());
-        \$record['owner'] = \$owner->getUUID();
-        \$record['access'] = \$owner->getUUID();
-        \$records->save('entities', \$record);
         return ['path' => (string) parse_url(\$post->getURL(), PHP_URL_PATH), 'id' => \$post->getID()];
         PHP);
     }
@@ -410,7 +405,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->addUser('ada');
         $this->addUser('bea');
         $adaId = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
-        $post = $this->oldPrivatePostOf('ada', 'adasownmarker');
+        $post = $this->privatePostOf('ada', 'adasownmarker');
         $this->assertMatchesRegularExpression('#&quot;label&quot;:&quot;Private&quot;#', $this->site()->request('GET', 'status/edit/' . $post['id'], ['Cookie' => $this->loginCookie('root', self::PASSWORD)])->body, 'the administrator\'s form says the post is private');
         $this->editStatusSending($this->loginCookie('root', self::PASSWORD), $post['id'], 'adasownmarker edited', 'nobody-knows');
 
@@ -452,7 +447,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
     {
         $this->addUser('root', self::PASSWORD, null, true);
         $this->addUser('ada');
-        $post = $this->oldPrivatePostOf('ada', 'adasprivatemarker');
+        $post = $this->privatePostOf('ada', 'adasprivatemarker');
         $this->editStatus($this->loginCookie('root', self::PASSWORD), $post['id'], 'adasprivatemarker edited by root');
 
         $record = $this->storedRecordOf('adasprivatemarker edited by root');
@@ -462,21 +457,85 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('ada', self::PASSWORD)])->status, 'the member reads it');
     }
 
-    /** Catches: a member's older post losing them when they edit it: owner and access are held as record ids from then on. */
-    public function testAnOldPostEditedByItsOwnerIsStoredWithIds(): void
+    /** @return array{path: string, id: string, owner: string, group: string} a post of ada's, shared with a group bea is in, then stored as the test says (a stored value rewritten as it is saved: the site's own writers never leave one) */
+    private function postStoredAs(string $owner, string $access, string $reads, string $words): array
+    {
+        return $this->runInSite(<<<PHP
+        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
+        \$ada = \Idno\Entities\User::getByHandle('ada');
+        \$bea = \Idno\Entities\User::getByHandle('bea');
+        \$group = new \Idno\Entities\AccessGroup();
+        \$group->title = 'Friends';
+        \$group->setOwner(\$ada);
+        \$group->addMember(\$bea->getID());
+        \$group->save(true);
+        \$post = new \IdnoPlugins\Status\Status();
+        \$post->body = {$this->literal($words)};
+        \$post->setOwner(\$ada);
+        \$post->setAccess(\$group->getID());
+        \$post->save(true);
+        \$values = ['ada-public' => \$ada->publicId(), 'ada-id' => \$ada->getID(), 'group-public' => \$group->publicId(), 'group-id' => \$group->getID(), 'bea-public' => \$bea->publicId()];
+        \$records = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+        \$record = \$records->findById('entities', \$post->getID());
+        \$record['owner'] = \$values[{$this->literal($owner)}];
+        \$record['access'] = \$values[{$this->literal($access)}];
+        \$records->save('entities', \$record);
+        if ({$this->literal($reads)} === 'bea-public') {
+            \$stored = \$records->findById('entities', \$group->getID());
+            \$stored['read'] = [\$values['ada-id'], \$values['bea-public']];
+            \$records->save('entities', \$stored);
+        }
+        return ['path' => (string) parse_url(\$post->getURL(), PHP_URL_PATH), 'id' => \$post->getID(), 'owner' => \$record['owner'], 'group' => \$group->getID()];
+        PHP);
+    }
+
+    /** Catches: a stored reference that was not converted still granting access: an owner held as a public id is nobody's. */
+    public function testAPostWhoseOwnerIsAPublicIdIsEditableByNobodyButAnAdministrator(): void
+    {
+        $this->addUser('root', self::PASSWORD, null, true);
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $post = $this->postStoredAs('ada-public', 'group-id', 'bea-id', 'unconvertedownerwords');
+        $this->assertStringContainsString('/', $post['owner'], 'a control: the owner is stored as an older site stored it');
+        $edit = 'edit/' . $post['id'];
+
+        $page = $this->site()->request('GET', $edit, ['Cookie' => $this->loginCookie('root', self::PASSWORD)]);
+        $this->assertSame(200, $page->status, 'an administrator opens the edit page');
+        $this->assertStringContainsString('unconvertedownerwords', $page->body);
+        foreach (['the member the address names' => 'ada', 'another member' => 'bea'] as $who => $handle) {
+            $refused = $this->site()->request('GET', $edit, ['Cookie' => $this->loginCookie($handle, self::PASSWORD)]);
+            $this->assertSame(302, $refused->status, $who . ' is sent away from the edit page');
+            $this->assertStringNotContainsString('unconvertedownerwords', $refused->body, $who . ' is not shown the post in a form');
+        }
+    }
+
+    /** Catches: a stored access that is a group's public id still showing a private post to the group's members. */
+    public function testAPostWhoseAccessIsAGroupsPublicIdIsReadByNoOneButAnAdministrator(): void
+    {
+        $this->addUser('root', self::PASSWORD, null, true);
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $post = $this->postStoredAs('ada-id', 'group-public', 'bea-id', 'unconvertedaccesswords');
+        $missing = $this->site()->request('GET', 'view/00000000-0000-4000-8000-000000000000')->status;
+
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('root', self::PASSWORD)])->status, 'an administrator reads it');
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $this->assertSame($missing, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'a member of the group finds nothing at its address');
+        $this->assertStringNotContainsString('unconvertedaccesswords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body, 'and does not see it in the stream');
+        $this->assertSame($missing, $this->site()->request('GET', $post['path'])->status, 'nor does a visitor');
+    }
+
+    /** Catches: a group whose member list holds public ids still showing its posts to the people it names. */
+    public function testAGroupWhoseMemberListHoldsPublicIdsShowsItsPostsToNoOne(): void
     {
         $this->addUser('ada');
         $this->addUser('bea');
-        $post = $this->oldPrivatePostOf('ada', 'oldprivatemarker');
-        $this->assertStringContainsString('/', (string) $this->storedRecordOf('oldprivatemarker')['owner'], 'a control: it is stored as an older site stored it');
-        $a = $this->loginCookie('ada', self::PASSWORD);
-        $this->editStatus($a, $post['id'], 'oldprivatemarker edited');
-
-        $record = $this->storedRecordOf('oldprivatemarker edited');
-        $ada = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
-        $this->assertSame([$ada, $ada], [$record['owner'], $record['access']]);
-        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $a])->status, 'the member reads it');
+        $post = $this->postStoredAs('ada-id', 'group-id', 'bea-public', 'unconvertedmemberwords');
         $missing = $this->site()->request('GET', 'view/00000000-0000-4000-8000-000000000000')->status;
-        $this->assertSame($missing, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('bea', self::PASSWORD)])->status, 'another member does not');
+
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('ada', self::PASSWORD)])->status, 'the owner reads it');
+        $b = $this->loginCookie('bea', self::PASSWORD);
+        $this->assertSame($missing, $this->site()->request('GET', $post['path'], ['Cookie' => $b])->status, 'the member the list names by address finds nothing at its address');
+        $this->assertStringNotContainsString('unconvertedmemberwords', $this->site()->request('GET', 'content/all', ['Cookie' => $b])->body, 'and does not see it in the stream');
     }
 }

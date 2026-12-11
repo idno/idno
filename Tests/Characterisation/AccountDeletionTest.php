@@ -93,7 +93,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia = \Idno\Entities\User::getByHandle('mia');
         $out = [];
         $out['public'] = $make(\IdnoPlugins\Status\Status::class, 'mia', ['body' => 'Mia public'])->getID();
-        $out['private'] = $make(\IdnoPlugins\Status\Status::class, 'mia', ['body' => 'Mia private'], $mia->getUUID())->getID();
+        $out['private'] = $make(\IdnoPlugins\Status\Status::class, 'mia', ['body' => 'Mia private'], $mia->getID())->getID();
         $out['draft'] = $make(\IdnoPlugins\Status\Status::class, 'mia', ['body' => 'Mia draft'], 'PUBLIC', 'draft')->getID();
         $article = $make(\IdnoPlugins\Text\Entry::class, 'mia', ['title' => 'Mia article', 'body' => '<p>Mia article</p>']);
         $out['article'] = $article->getID();
@@ -105,7 +105,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $container->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($mia, new \IdnoPlugins\IndiePub\Service\Grant($mia->getID(), 'x', 'https://c.example/', 'https://c.example/cb', 'create'));
         $codes = $container->get(\IdnoPlugins\IndiePub\Service\Codes::class);
         $codes->redeem($codes->issue($mia, 'https://c.example/', 'https://c.example/cb', 'create', 's', null, null), 'https://c.example/', 'https://c.example/cb');
-        $out['miauuid'] = $mia->getUUID();
+        $out['miauuid'] = $mia->getID();
 
         return $out;
         PHP;
@@ -127,34 +127,6 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $this->assertSame(0, $credentials(), 'the index entries of her tokens and the marks of her codes go with her');
         $this->assertSame(410, $this->site()->request('GET', $path($made['publicurl']))->status, 'the public post can no longer be fetched');
         $this->assertSame(200, $this->site()->request('GET', $path($made['maxurl']))->status, 'Max\'s other post is as it was');
-    }
-
-    /**
-     * Catches: a removed member's older posts left behind and readable. A post saved before records were named by id holds the member's public id as its
-     * owner, a newer one the member's id; removing the member removes both.
-     */
-    public function testDeletingAMemberDeletesPostsWhetherTheirOwnerHoldsTheIdOrThePublicId(): void
-    {
-        $this->prepare();
-        $this->addUser('mia');
-        $made = $this->runInSite(self::SEED . <<<'PHP'
-        $mia = \Idno\Entities\User::getByHandle('mia');
-        $newer = $post('mia', 'Mia newer post');
-        $older = $post('mia', 'Mia older post');
-        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-        $record = $store->findById('entities', $older->getID());
-        $record['owner'] = $mia->getUUID();
-        $store->save('entities', $record);
-
-        return [$newer->getID(), $older->getID(), $store->findById('entities', $newer->getID())['owner'], $store->findById('entities', $older->getID())['owner'], $mia->getID(), $mia->getUUID()];
-        PHP);
-        $this->assertSame([$made[4], $made[5]], [$made[2], $made[3]], 'a control: one post names its owner by id, the other by public id');
-
-        $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $made[4]]);
-
-        $this->assertFalse($this->exists('mia'), 'the account is gone');
-        $left = $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return [(bool) \Idno\Common\Entity::getByID(' . $this->literal($made[0]) . '), (bool) \Idno\Common\Entity::getByID(' . $this->literal($made[1]) . ')];');
-        $this->assertSame([false, false], $left, 'both posts are gone');
     }
 
     /**
@@ -210,7 +182,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
 
     private function countOwnedBy(string $handle): int
     {
-        return (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => [\'$in\' => \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->referenceValues()]]);');
+        return (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID()]);');
     }
 
     /**
@@ -227,7 +199,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $maxCookie = $this->loginCookie('max', self::PASSWORD);
         $miaKey = $this->apiKeyOf('mia');
         $maxKey = $this->apiKeyOf('max');
-        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $u = \Idno\Entities\User::getByHandle($h); $t[$h] = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($u, new \IdnoPlugins\IndiePub\Service\Grant($u->getUUID(), "x", "c", "", "create")); } return $t;');
+        $tokens = $this->runInSite('$t = []; foreach (["mia", "max"] as $h) { $u = \Idno\Entities\User::getByHandle($h); $t[$h] = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($u, new \IdnoPlugins\IndiePub\Service\Grant($u->getID(), "x", "c", "", "create")); } return $t;');
         $this->runInSite(self::SEED . ' $post("mia", "Mia post"); return true;');
         $who = fn (array $headers) => (string) ($this->site()->request('GET', '_test/whoami', $headers)->json()['handle'] ?? '');
         $micropub = fn (string $token) => $this->site()->request('GET', 'micropub/endpoint?q=config', ['Authorization' => 'Bearer ' . $token])->status;
@@ -324,12 +296,12 @@ final class AccountDeletionTest extends PrivateSiteTestCase
             $post("mia", "real post $n");
         }
         foreach (range(1, 130) as $n) {
-            $site->db()->saveRecord('entities', ['entity_subtype' => 'Idno\\Entities\\Reader\\FeedItem', 'owner' => $mia->getUUID(), 'access' => 'PUBLIC', 'created' => time() + 1000 + $n, 'title' => "gone class $n"]);
+            $site->db()->saveRecord('entities', ['entity_subtype' => 'Idno\\Entities\\Reader\\FeedItem', 'owner' => $mia->getID(), 'access' => 'PUBLIC', 'created' => time() + 1000 + $n, 'title' => "gone class $n"]);
         }
-        $before = $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]);
+        $before = $site->db()->countRecords(['owner' => $mia->getID()]);
         $deleted = $mia->delete();
 
-        return [$before, $deleted, $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia')];
+        return [$before, $deleted, $site->db()->countRecords(['owner' => $mia->getID()]), (bool) \Idno\Entities\User::getByHandle('mia')];
         PHP);
         $this->assertSame([133, true, 0, false], $result);
     }
@@ -364,7 +336,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $keep('group', $group);
         $invitation = new \Idno\Entities\Invitation();
         $invitation->associateWithEmail('new@example.com');
-        $invitation->invited_by = $mia->getUUID();
+        $invitation->invited_by = $mia->getID();
         $keep('invitation', $invitation);
         $link = new \Idno\Entities\UnfurledUrl();
         $link->source_url = 'https://example.com/article';
@@ -373,7 +345,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $other->handle = 'made-by-mia';
         $other->email = 'made-by-mia@example.com';
         $other->setTitle('Made');
-        $other->owner = $mia->getUUID();
+        $other->owner = $mia->getID();
         $keep('account', $other);
 
         $mia->delete();
@@ -455,7 +427,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $mia->close();
         $steps = [];
         for ($i = 0; $i < 20 && ($steps[] = $mia->deleteContent(2, 0.0)) !== 'done'; $i++) {
-            $left[] = $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]);
+            $left[] = $site->db()->countRecords(['owner' => $mia->getID()]);
             $still = [$mia->isClosed(), (bool) \Idno\Entities\User::getByHandle('mia')];
         }
         $again = $mia->deleteContent(2, 600.0);
@@ -486,11 +458,11 @@ final class AccountDeletionTest extends PrivateSiteTestCase
             }
         });
         $first = $mia->delete();
-        $afterFirst = [$site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia'), $mia->isClosed()];
+        $afterFirst = [$site->db()->countRecords(['owner' => $mia->getID()]), (bool) \Idno\Entities\User::getByHandle('mia'), $mia->isClosed()];
         $refuse = false;
         $second = $mia->delete();
 
-        return [$first, $afterFirst, $second, $site->db()->countRecords(['owner' => ['$in' => $mia->referenceValues()]]), (bool) \Idno\Entities\User::getByHandle('mia')];
+        return [$first, $afterFirst, $second, $site->db()->countRecords(['owner' => $mia->getID()]), (bool) \Idno\Entities\User::getByHandle('mia')];
         PHP);
         $this->assertSame([false, [1, true, true], true, 0, false], $result, 'the refused post stays and so does the account, closed; the others went; the second delete finishes');
     }

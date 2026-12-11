@@ -82,41 +82,4 @@ final class AccountDeletionQueuedTest extends AsyncSiteTestCase
         $this->assertFalse($this->runInSite('return (bool) \Idno\Entities\User::getByHandle("mia");'), 'the account is gone');
         $this->assertSame(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::countFromX(\IdnoPlugins\Status\Status::class, []);'), 'and so are its posts');
     }
-
-    /**
-     * Catches: work queued before the change being dropped or run for nobody. An `account/remove` event that names the account by its public id (under
-     * `uuid`) still removes the account and what it owns, and one that names it by its id (under `account_id`) does too.
-     */
-    public function testARemovalQueuedBeforeAccountsWereNamedByIdStillRemovesTheAccount(): void
-    {
-        $this->registerUser('alice');
-        $this->addUser('mia', self::PASSWORD);
-        $this->addUser('max', self::PASSWORD);
-        $queued = $this->runInSite(<<<'PHP'
-        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
-        $out = [];
-        foreach (['mia' => 'uuid', 'max' => 'account_id'] as $handle => $key) {
-            $user = \Idno\Entities\User::getByHandle($handle);
-            $post = new \IdnoPlugins\Status\Status();
-            $post->body = 'A post of ' . $handle;
-            $post->setOwner($user);
-            $post->setAccess('PUBLIC');
-            $post->save(true);
-            if (!$user->close()) {
-                throw new \RuntimeException('not closed');
-            }
-            $out[] = \Idno\Core\Idno::site()->queue()->enqueue('default', \Idno\Entities\User::REMOVE_EVENT, [$key => $key === 'uuid' ? $user->getUUID() : $user->getID()], false) !== false;
-        }
-
-        return $out;
-        PHP);
-        $this->assertSame([true, true], $queued);
-
-        $worker = $this->runWorkerOnce();
-
-        $this->assertSame(0, $worker['exit'], $worker['output']);
-        $this->assertSame([], $this->failedEvents());
-        $this->assertSame([false, false], $this->runInSite('return [(bool) \Idno\Entities\User::getByHandle("mia"), (bool) \Idno\Entities\User::getByHandle("max")];'), 'both accounts are gone');
-        $this->assertSame(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::countFromX(\IdnoPlugins\Status\Status::class, []);'), 'and so are their posts');
-    }
 }

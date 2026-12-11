@@ -16,7 +16,7 @@ interface PostWriter
 
     /**
      * @param string $ownerId the record id of the member the post is written for
-     * @return ?string the UUID of the post, null when it could not be saved
+     * @return ?string the record id of the post, null when it could not be saved
      */
     public function write(ImportedPost $post, string $ownerId): ?string;
 
@@ -27,5 +27,5 @@ interface PostWriter
      *
      * @return int how many were added
      */
-    public function addComments(string $postUuid, array $comments): int;
+    public function addComments(string $postId, array $comments): int;
 }

@@ -46,9 +46,9 @@ final class EntityRepositoryTest extends EntityQueryContract
         return $this->repository()->count(new EntityQuery($types, Criteria::fromLegacyArray($search)));
     }
 
-    protected function findOneByUuid(string $uuid): ?Entity
+    protected function findOneById(string $id): ?Entity
     {
-        return $this->repository()->findOneByUuid($uuid);
+        return $this->repository()->findOneById($id);
     }
 
     public function testTheContainerServiceIsWiredTheSameWay(): void
@@ -81,14 +81,12 @@ final class EntityRepositoryTest extends EntityQueryContract
         $store = new \Idno\Storage\InMemoryRecordStore(new \Idno\Storage\FixedRecordDefaults());
         $created = 1700000000;
         foreach ($statuses as $name => $status) {
-            $record = ['_id' => $name, 'entity_subtype' => Status::class, 'access' => 'PUBLIC', 'owner' => $this->user()->getUUID(), 'created' => $created--];
+            $record = ['_id' => $name, 'entity_subtype' => Status::class, 'access' => 'PUBLIC', 'owner' => $this->user()->getID(), 'created' => $created--];
             if ($status !== null) {
                 $record['publish_status'] = $status;
             }
             $this->assertNotFalse($store->save('entities', $record));
         }
-        // the viewer's own record, which the repository reads to tell a stored owner (the member's public id) from the viewer (known by record id)
-        $this->assertNotFalse($store->save('entities', $this->user()->saveToArray()));
         $repository = new EntityRepository($store, new LegacyAccessContext());
 
         $viewers = ['anonymous' => fn () => $this->asAnonymous(), 'other' => fn () => $this->asOther(), 'owner' => fn () => $this->asOwner(), 'admin' => fn () => $this->asAdmin()];
@@ -118,7 +116,7 @@ final class EntityRepositoryTest extends EntityQueryContract
 
     public function testHydrateBuildsTheStoredClass(): void
     {
-        $record = Idno::site()->db()->getRecordByUUID($this->uuid('r_pub'));
+        $record = Idno::site()->db()->getRecord($this->uuid('r_pub'));
         $this->assertIsArray($record);
         $entity = $this->repository()->hydrate($record);
         $this->assertInstanceOf(\IdnoPlugins\Status\Reply::class, $entity);

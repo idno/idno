@@ -67,12 +67,9 @@ final class LegacyStoredFiles implements StoredFiles
                 if (!empty($attachedId)) {
                     $parentEntity = is_string($attachedId) ? \Idno\Common\Entity::getByID($attachedId) : false;
                 } else {
-                    // A file linked before records were named by id names its post by public id.
+                    // Stays on purpose: a file that has no `attached_entity_id` (the site was upgraded without its files, or they are not converted yet)
+                    // names its post only by public id, and without this lookup it would read as attached to nothing and be served to anyone.
                     $parentEntity = is_string($attached) ? \Idno\Common\Entity::getOneFromAll(['uuid' => $attached]) : false;
-                    // Accepts the record's public id until stored references are ids.
-                    if (!$parentEntity && is_string($attached) && !str_contains($attached, '/')) {
-                        $parentEntity = \Idno\Common\Entity::getByID($attached);
-                    }
                 }
             } finally {
                 $db->setIgnoreAccess($ignoreAccess);

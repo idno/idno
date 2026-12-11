@@ -370,7 +370,7 @@ final class ArchiveExporter
                 // Drawing sometimes needs context a job does not have, or a template throws: it must not end the
                 // whole export. The entity is in the archive as data (JSON and the records).
                 $report->unrendered++;
-                $this->logger->warning('An entity could not be drawn for the export (' . $e::class . '): ' . self::printable((string) $entity->getUUID()));
+                $this->logger->warning('An entity could not be drawn for the export (' . $e::class . '): ' . self::printable($entity->publicId()));
             }
         }
     }

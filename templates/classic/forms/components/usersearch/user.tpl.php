@@ -35,8 +35,7 @@ if ($user instanceof \Idno\Entities\User) {
             <small><strong><?php echo \Idno\Core\Idno::site()->language()->_('Last update posted'); ?></strong>
             <br>
             <?php
-            // Accepts the record's public id until stored references are ids.
-            $feed = \Idno\Common\Entity::getFromX(null, ['owner' => ['$in' => $user->referenceValues()]], array(), 1, 0);
+            $feed = \Idno\Common\Entity::getFromX(null, ['owner' => $user->getID()], array(), 1, 0);
             if (!empty($feed) && is_array($feed)) {
                 ?>
                 <time datetime="<?php echo date('r', $feed[0]->updated) ?>"

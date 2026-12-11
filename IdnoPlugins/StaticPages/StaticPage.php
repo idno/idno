@@ -86,10 +86,7 @@ namespace IdnoPlugins\StaticPages {
 
             $id = $this->getID();
             if (!$new && !empty($id)) {
-                $uuid = $this->getUUID();
-                if (!empty($uuid)) {
-                    return $uuid;
-                }
+                return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'view/' . $id;
             }
 
             return \Idno\Core\Idno::site()->config()->url . $this->getClassSelector() . '/edit';
@@ -101,7 +98,7 @@ namespace IdnoPlugins\StaticPages {
             if (empty($user_id)) {
                 $user = \Idno\Core\Idno::site()->session()->currentUser();
             } else {
-                $user = User::getByUUID($user_id);
+                $user = User::getByIdCached($user_id);
             }
             if (!($user instanceof User)) {
                 return false;

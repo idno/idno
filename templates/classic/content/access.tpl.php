@@ -41,7 +41,7 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                                 $label = \Idno\Core\Idno::site()->language()->_('Private');
                                 $icon  = 'fa fa-lock';
                             } else {
-                                $group = \Idno\Entities\AccessGroup::getByID($access) ?: \Idno\Entities\AccessGroup::getByUUID($access);
+                                $group = \Idno\Entities\AccessGroup::getByID($access);
                                 if ($group instanceof \Idno\Entities\AccessGroup) {
                                     $label = (string) $group->title;
                                     $icon  = $group->access_group_type == 'FOLLOWING' ? 'fa fa-users' : 'fa fa-cog';
@@ -59,8 +59,7 @@ if (!empty(\Idno\Core\Idno::site()->config()->show_privacy) || $access != 'PUBLI
                         <li><a href="#" data-acl="<?php $me = \Idno\Core\Idno::site()->session()->currentUser(); echo $me ? $me->getID() : '' ?>"
                                class="acl-ctrl-option"><i class="fa fa-lock"></i> <?php echo \Idno\Core\Idno::site()->language()->_('Private')?></a></li>
                     <?php
-                        // Accepts the record's public id until stored references are ids.
-                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => $me ? ['$in' => $me->referenceValues()] : false));
+                        $acls = \Idno\Entities\AccessGroup::get(array('owner' => $me ? $me->getID() : false));
                     if (!empty($acls)) {
                         foreach ($acls as $acl) {
 

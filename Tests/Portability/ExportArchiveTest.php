@@ -67,7 +67,7 @@ final class ExportArchiveTest extends PortabilityTestCase
 
         $note = new Status();
         $note->body = 'A private note for the archive';
-        $this->note = $this->store($note, $admin, $admin->getUUID());
+        $this->note = $this->store($note, $admin, $admin->getID());
 
         $this->folder = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'idno-archive-test-' . bin2hex(random_bytes(6));
         mkdir($this->folder, 0700);
@@ -114,7 +114,7 @@ final class ExportArchiveTest extends PortabilityTestCase
      */
     private function archive(string $folder): string
     {
-        $run = $this->probe('archive_folder', ['folder' => $folder, 'login' => $this->admin()->getUUID()]);
+        $run = $this->probe('archive_folder', ['folder' => $folder, 'login' => $this->admin()->getID()]);
         $this->assertSame(0, $run['exit'], $run['output']);
         $archive = $run['result']['archive'] ?? null;
         $this->assertIsString($archive, $run['output']);
@@ -503,7 +503,7 @@ final class ExportArchiveTest extends PortabilityTestCase
     {
         $before = $this->hashDirectories();
 
-        $run = $this->probe('create_archive', ['login' => $this->admin()->getUUID()]);
+        $run = $this->probe('create_archive', ['login' => $this->admin()->getID()]);
         $this->assertSame(0, $run['exit'], $run['output']);
         $archive = $run['result']['archive'] ?? null;
 

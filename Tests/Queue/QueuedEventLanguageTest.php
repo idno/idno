@@ -57,7 +57,7 @@ final class QueuedEventLanguageTest extends AsyncSiteTestCase
         $this->assertTrue($this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable(' . $this->literal(self::PLUGIN) . ');'));
         $recorded = $this->externalPluginPath() . '/IdnoPlugins/' . self::PLUGIN . '/language';
         $enqueue = '$user = \Idno\Entities\User::getByHandle("owner");' . "\n"
-            . 'return \Idno\Core\Idno::site()->queue()->enqueue("default", "saved", ["object" => $user], $user->getUUID());';
+            . 'return \Idno\Core\Idno::site()->queue()->enqueue("default", "saved", ["object" => $user], $user->getID());';
 
         $this->runInSite($enqueue);
         $first = $this->runWorkerOnce(['LANG' => 'de_DE.UTF-8']);

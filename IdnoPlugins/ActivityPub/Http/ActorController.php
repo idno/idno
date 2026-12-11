@@ -69,8 +69,7 @@ final class ActorController
     private function outboxOf(PageContext $page, User $user): Response
     {
         $outboxUrl = $user->getActivityPubActorID() . '/outbox';
-        // Accepts the record's public id until stored references are ids.
-        $criteria = ['owner' => ['$in' => $user->referenceValues()], 'publish_status' => 'published', 'access' => 'PUBLIC'];
+        $criteria = ['owner' => $user->getID(), 'publish_status' => 'published', 'access' => 'PUBLIC'];
         $number = $this->pageNumber($page);
 
         if ($number > 0) {

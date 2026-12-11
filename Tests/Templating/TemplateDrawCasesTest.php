@@ -974,15 +974,15 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $group = new \Idno\Entities\AccessGroup();
         $group->_id = '00000000-0000-4000-8000-000000000901'; // an id of its own makes the same address every run
         $group->title = 'Friends & "family"';
-        $group->owner = $user->getUUID();
+        $group->owner = $user->getID();
         $group->access_group_type = 'FOLLOWING';
         $group->save(true);
         $other = new \Idno\Entities\AccessGroup();
         $other->_id = '00000000-0000-4000-8000-000000000902';
         $other->title = 'Editors';
-        $other->owner = $user->getUUID();
+        $other->owner = $user->getID();
         $other->save(true);
-        foreach ([[null, null, false], [null, 'SITE', true], [$status, null, false], [$status, 'PRIVATE', true], [$status, $user->getUUID(), false], [$status, $group->getUUID(), false], [$status, $other->getUUID(), true], [null, 'x" onclick="y', false]] as $i => [$object, $default, $privacy]) {
+        foreach ([[null, null, false], [null, 'SITE', true], [$status, null, false], [$status, 'PRIVATE', true], [$status, $user->getID(), false], [$status, $group->getID(), false], [$status, $other->getID(), true], [null, 'x" onclick="y', false]] as $i => [$object, $default, $privacy]) {
             $site->config()->show_privacy = $privacy;
             $vars = ['object' => $object];
             if ($default !== null) {
@@ -991,7 +991,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             $out['access ' . $i] = $draw('content/access', $vars);
         }
         $private = new \IdnoPlugins\Status\Status();
-        $private->access = $user->getUUID();
+        $private->access = $user->getID();
         $out['access of a private post'] = $draw('content/access', ['object' => $private]);
         $site->config()->show_privacy = false;
         $rsvpAnnotations = [];

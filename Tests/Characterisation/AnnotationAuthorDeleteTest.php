@@ -124,7 +124,7 @@ final class AnnotationAuthorDeleteTest extends PermalinkSiteCase
     public function testAPostTheAuthorMayNoLongerReadIsAMissingPostAndNothingIsRemoved(): void
     {
         $note = $this->seed();
-        $this->assertTrue($this->runInSite("\$store = \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class); \$r = \$store->findById('entities', '" . self::NOTE_ID . "'); \$r['access'] = \\Idno\\Entities\\User::getByHandle('bob')->getUUID(); \$store->save('entities', \$r); return true;"));
+        $this->assertTrue($this->runInSite("\$store = \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class); \$r = \$store->findById('entities', '" . self::NOTE_ID . "'); \$r['access'] = \\Idno\\Entities\\User::getByHandle('bob')->getID(); \$store->save('entities', \$r); return true;"));
         $this->assertSame(410, $this->removeAs('member', $note, 'carol-reply')->status);
         $this->assertStringContainsString('Carol wrote this herself.', $this->listBody($note, 'owner'));
     }

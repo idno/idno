@@ -100,15 +100,12 @@ namespace Idno\Entities {
             \Idno\Core\Idno::site()->events()->addListener(
                 self::REMOVE_EVENT, function (\Idno\Core\Event $event) {
                     $data = $event->data();
-                    // The account is named by its record id; an event queued before that names it by its public id, under `uuid`
+                    // The account is named by its record id
                     $id   = $data['account_id'] ?? null;
                     $user = false;
                     if (is_string($id) && $id !== '') {
                         $found = User::getByID($id);
                         $user  = $found instanceof User ? $found : false;
-                    } elseif (is_string($data['uuid'] ?? null) && $data['uuid'] !== '') {
-                        // Accepts the record's public id until stored references are ids.
-                        $user = User::getByUUID($data['uuid'], false);
                     }
                     if (!$user instanceof User || !$user->isClosed()) {
                         return; // gone already, or never closed: a message for the account of nobody, or of an account that is in use, deletes nothing
@@ -131,7 +128,7 @@ namespace Idno\Entities {
 
                     if ($user instanceof User) {
                         if ($currentUser = \Idno\Core\Idno::site()->session()->currentUser()) {
-                            if ($user->getUUID() == $currentUser->getUUID()) {
+                            if ($user->getID() == $currentUser->getID()) {
                                 \Idno\Core\Idno::site()->session()->refreshSessionUser($user);
                             }
                         }
@@ -318,7 +315,7 @@ namespace Idno\Entities {
 
         function getOwnerID()
         {
-            return $this->getUUID();
+            return $this->getID();
         }
 
         /**
@@ -628,8 +625,7 @@ namespace Idno\Entities {
                 $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            // Accepts the record's public id until stored references are ids.
-            if ($user_id == $this->getUUID() || $this->refersTo($user_id)) {
+            if ($this->refersTo($user_id)) {
                 return true;
             }
 
@@ -873,8 +869,7 @@ namespace Idno\Entities {
         function countPosts()
         {
             $types = \Idno\Common\ContentType::getRegisteredClasses();
-            // Accepts the record's public id until stored references are ids.
-            return \Idno\Common\Entity::countFromX($types, array('owner' => ['$in' => $this->referenceValues()]));
+            return \Idno\Common\Entity::countFromX($types, array('owner' => $this->getID()));
         }
 
         /**
@@ -888,16 +883,15 @@ namespace Idno\Entities {
         {
             if ($user instanceof \Idno\Entities\User) {
                 if (!$this->isFollowing($user)) {
-                    // A person is followed under their record id (a person who has none yet, under their public id); a list an earlier release wrote holds public ids
+                    // A person is followed under their record id
                     $users                          = $this->getFollowingArray();
-                    $users[$this->followKeysOf($user)[0] ?? (string) $user->getUUID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
+                    $users[(string) $user->getID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
                     $this->following                = $users;
 
                     // Create/modify ACL for following user
-                    // Accepts the record's public id until stored references are ids.
                     $acl = \Idno\Entities\AccessGroup::getOne(
                         array(
-                        'owner'             => ['$in' => $this->referenceValues()],
+                        'owner'             => $this->getID(),
                         'access_group_type' => 'FOLLOWING'
                         )
                     );
@@ -908,7 +902,7 @@ namespace Idno\Entities {
                         $acl->access_group_type = 'FOLLOWING';
                     }
 
-                    $acl->addMember(!empty($user->getID()) ? $user->getID() : $user->getUUID());
+                    $acl->addMember($user->getID());
                     $acl->save(true);
 
                     \Idno\Core\Idno::site()->events()->triggerEvent('follow', array('user' => $this, 'following' => $user));
@@ -921,27 +915,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * The keys a person can be followed under: their record id, and the public id a list an earlier release wrote holds.
-         *
-         * @param  \Idno\Entities\User $user
-         * @return array<int, string>
-         */
-        private function followKeysOf($user)
-        {
-            $keys = [];
-            // Accepts the record's public id until stored references are ids.
-            foreach ([$user->getID(), $user->getUUID(), $user->publicId()] as $key) {
-                if (is_string($key) && $key !== '' && !in_array($key, $keys, true)) {
-                    $keys[] = $key;
-                }
-            }
-
-            return $keys;
-        }
-
-        /**
-         * Get a list of the record ids of the people this user marks as following (a person an earlier release recorded by public id is given by the id of their record;
-         * one whose record is gone is left out)
+         * Get a list of the record ids of the people this user marks as following (one whose record is gone is left out)
          *
          * @return array
          */
@@ -953,11 +927,7 @@ namespace Idno\Entities {
                 if ($key === '') {
                     continue;
                 }
-                if (str_contains($key, '/')) {
-                    // Accepts the record's public id until stored references are ids.
-                    $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findByUuid('entities', $key);
-                    $key    = is_array($record) && is_string($record['_id'] ?? null) ? $record['_id'] : '';
-                } elseif (!is_array(\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key))) {
+                if (!is_array(\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key))) {
                     // (a person whose record is gone is no one to follow)
                     $key = '';
                 }
@@ -1000,7 +970,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Returns a list of users that this user marks as following, where the record id (for a list an earlier release wrote, the public id) is the array key, and
+         * Returns a list of users that this user marks as following, where the record id is the array key, and
          * the array is of the form ['name' => 'Name', 'url' => 'Profile URL', 'icon' => 'Icon URI']
          *
          * @return array|null
@@ -1010,20 +980,7 @@ namespace Idno\Entities {
             if (empty($this->following) || !is_array($this->following)) {
                 return array();
             }
-            // From 2014 until stored references became ids a list could hold the public ids of the people followed as VALUES under number keys: they are the people
-            // followed, under their public id, and the number keys are no one
-            $list = array();
-            foreach ($this->following as $key => $value) {
-                if (is_int($key)) {
-                    if (is_string($value) && $value !== '' && !array_key_exists($value, $list)) {
-                        $list[$value] = array();
-                    }
-                } elseif ($key !== '') {
-                    $list[$key] = $value;
-                }
-            }
-
-            return $list;
+            return $this->following;
         }
 
         /**
@@ -1036,23 +993,19 @@ namespace Idno\Entities {
         function removeFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                // (under either key: a list an earlier release wrote holds the public id)
                 $users = $this->getFollowingArray();
-                foreach ($this->followKeysOf($user) as $key) {
-                    unset($users[$key]);
-                }
+                unset($users[(string) $user->getID()]);
                 $this->following = $users;
 
-                // Accepts the record's public id until stored references are ids.
                 $acl = \Idno\Entities\AccessGroup::getOne(
                     array(
-                    'owner'             => ['$in' => $this->referenceValues()],
+                    'owner'             => $this->getID(),
                     'access_group_type' => 'FOLLOWING'
                     )
                 );
 
                 if (!empty($acl)) {
-                    $acl->removeMember(!empty($user->getID()) ? $user->getID() : $user->getUUID());
+                    $acl->removeMember($user->getID());
                     $acl->save(true);
                 }
 
@@ -1090,12 +1043,7 @@ namespace Idno\Entities {
         function isFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                $followed = $this->getFollowingArray();
-                foreach ($this->followKeysOf($user) as $key) {
-                    if (array_key_exists($key, $followed)) {
-                        return true;
-                    }
-                }
+                return array_key_exists((string) $user->getID(), $this->getFollowingArray());
             }
 
             return false;
@@ -1122,8 +1070,7 @@ namespace Idno\Entities {
         function getXAccessGroups($permission)
         {
             $return = array('PUBLIC', 'SITE', $this->getID());
-            // Accepts the record's public id until stored references are ids.
-            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => ['$in' => $this->referenceValues()]), null, PHP_INT_MAX, 0)) {
+            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => $this->getID()), null, PHP_INT_MAX, 0)) {
                 $return = array_merge($return, $groups);
             }
 
@@ -1163,20 +1110,16 @@ namespace Idno\Entities {
         function getXAccessGroupIDs($permission)
         {
             $return = array('PUBLIC', 'SITE', $this->getID());
-            // Accepts the record's public id until stored references are ids.
-            $return = array_merge($return, array_diff($this->referenceValues(), $return));
             if ($groups = \Idno\Core\Idno::site()->db()->getRecords(
-                array('uuid' => true),
+                array('_id' => true),
                 array(
                     'entity_subtype'         => 'Idno\\Entities\\AccessGroup',
-                    $permission => ['$in' => $this->referenceValues()]),
+                    $permission => $this->getID()),
                 PHP_INT_MAX,
                 0
             )
             ) {
                 foreach ($groups as $group) {
-                    $return[] = $group['uuid'];
-                    // Accepts the record's public id until stored references are ids.
                     if (!empty($group['_id']) && is_string($group['_id'])) {
                         $return[] = $group['_id'];
                     }
@@ -1268,8 +1211,7 @@ namespace Idno\Entities {
          */
         function getActivityStreamsObjectType()
         {
-            $uuid = $this->getUUID();
-            if (!empty($uuid)) {
+            if (!empty($this->getID())) {
                 return 'person';
             }
 
@@ -1414,7 +1356,7 @@ namespace Idno\Entities {
         /// How many of an account's entities are looked up and deleted at a time
         const CONTENT_BATCH = 100;
 
-        /// The event the worker runs to remove a closed account: its data is the `account_id` (an event queued before records were named by id holds the public id as `uuid`)
+        /// The event the worker runs to remove a closed account: its data is the `account_id`
         const REMOVE_EVENT = 'account/remove';
 
         /// The collections whose records an account owns (the site's own `site` collection is the site's, not a member's)
@@ -1462,7 +1404,16 @@ namespace Idno\Entities {
                 \Idno\Core\Idno::site()->logging()->warning('Deprecated: User::uuidIsClosed() is deprecated; use User::isClosedId() with the account\'s record id.');
             }
 
-            return \Idno\Core\AccountRegistry::isClosed($uuid);
+            if (!is_string($uuid) || $uuid === '') {
+                return false;
+            }
+            if (str_contains($uuid, '/')) {
+                // a public id (an address): the record it names, through the resolver
+                $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($uuid);
+                $uuid  = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? $named->id : '';
+            }
+
+            return self::isClosedId($uuid);
         }
 
         /**
@@ -1545,7 +1496,7 @@ namespace Idno\Entities {
                 if (empty($user_id)) {
                     $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
                 }
-                $viewer = $user_id ? static::getByUUID($user_id) : false;
+                $viewer = $user_id ? static::getByIdCached($user_id) : false;
 
                 return $viewer instanceof User && $viewer->isAdmin();
             }
@@ -1666,7 +1617,7 @@ namespace Idno\Entities {
             if (!$check instanceof User || (string) $check->account_removing_by !== $token) {
                 return 'busy'; // another job took the claim in the same moment
             }
-            $uuid    = (string) $this->getUUID();
+            $uuid    = $this->publicId();
             $id      = (string) $this->getID();
             $handle  = (string) $this->handle;
             $removed = false;
@@ -1755,11 +1706,10 @@ namespace Idno\Entities {
             $limit    = (int) ini_get('max_execution_time');
             $seconds  = $seconds ?? ($limit > 0 ? $limit * 0.6 : 30.0);
             $deadline = microtime(true) + $seconds;
-            $uuid     = (string) $this->getUUID();
+            $id       = (string) $this->getID();
             $db       = \Idno\Core\Idno::site()->db();
             $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-            // Accepts the record's public id until stored references are ids.
-            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['owner' => ['$in' => $this->referenceValues() ?: [$uuid]]]);
+            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['owner' => $id]);
             $before   = $db->getIgnoreAccess();
             $abort    = ignore_user_abort(true); // the entity the request is in the middle of is finished, with its files
             $db->setIgnoreAccess(true);
@@ -1779,7 +1729,7 @@ namespace Idno\Entities {
                                     $timeUp = true;
                                     break;
                                 }
-                                if (($record['uuid'] ?? '') === $uuid || \Idno\Core\AccountContent::keeps($record)) {
+                                if (($record['_id'] ?? '') === $id || \Idno\Core\AccountContent::keeps($record)) {
                                     $kept++;
                                     $offset++;
                                     continue;
@@ -1895,12 +1845,11 @@ namespace Idno\Entities {
          * Why an administrator may not delete this account or take its rights away: 'self' (their own), 'last' (the last administrator), or ''
          * when they may.
          *
-         * @param  string $by_id The record id of the administrator who asks (their public id names them too)
+         * @param  string $by_id The record id of the administrator who asks
          * @return string
          */
         function whyNotRemovableBy($by_id)
         {
-            // Accepts the record's public id until stored references are ids.
             if ($this->refersTo($by_id)) {
                 return 'self';
             }

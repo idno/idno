@@ -100,8 +100,8 @@ abstract class EventQueue extends \Idno\Common\Component
                     } else if (isset($value['id']) && is_string($value['id'])) {
                         $value = $class::getByID($value['id']);
                     } else {
-                        // A stand-in an earlier release made names the record by its public id
-                        $value = $class::getByUUID($value['uuid'] ?? '');
+                        // (a stand-in names its record by id: one that does not names nothing)
+                        $value = null;
                     }
                 } else {
                     $value = $this->convertIDsToEntities($value);

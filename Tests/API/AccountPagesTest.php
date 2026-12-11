@@ -49,7 +49,7 @@ namespace Tests\API {
                 $old = Idno::site()->session()->currentUser();
                 Idno::site()->session()->logUserOn(static::$member);
                 Idno::site()->db()->setIgnoreAccess(true);
-                foreach (\Idno\Common\Entity::getFromAll(['owner' => ['$in' => static::$member->referenceValues()]], [], 100) ?: [] as $entity) {
+                foreach (\Idno\Common\Entity::getFromAll(['owner' => static::$member->getID()], [], 100) ?: [] as $entity) {
                     $entity->delete();
                 }
                 Idno::site()->db()->setIgnoreAccess(false);

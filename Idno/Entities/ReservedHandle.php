@@ -46,7 +46,7 @@ namespace Idno\Entities {
             if (empty($user_id)) {
                 return $session->isLoggedOn() && $session->currentUser()->isAdmin();
             }
-            $user = User::getByUUID($user_id);
+            $user = User::getByIdCached($user_id);
 
             return $user && $user->isAdmin();
         }
@@ -123,17 +123,15 @@ namespace Idno\Entities {
         }
 
         /**
-         * Whether an account with this record id (or, for work queued before accounts were named by id, this public id) was deleted and its handle is
-         * still reserved (the one lookup that is not by handle).
+         * Whether an account with this record id was deleted and its handle is still reserved (the one lookup that is not by handle).
          */
-        static function hasDeletedAccount($uuid)
+        static function hasDeletedAccount($id)
         {
-            if (!is_string($uuid) || $uuid === '') {
+            if (!is_string($id) || $id === '') {
                 return false;
             }
 
-            // Accepts the record's public id until stored references are ids.
-            return (bool) static::unrestricted(static fn () => static::getOne(['account_id' => $uuid]) ?: static::getOne(['account_uuid' => $uuid]));
+            return (bool) static::unrestricted(static fn () => static::getOne(['account_id' => $id]));
         }
     }
 

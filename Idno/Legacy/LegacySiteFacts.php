@@ -83,8 +83,7 @@ final class LegacySiteFacts implements SiteFacts
         if ($userId === '') {
             return false;
         }
-        // Accepts the record's public id until stored references are ids (a job queued before members were named by id holds it).
-        $user = User::getByUUID($userId, false);
+        $user = User::getByID($userId);
 
         return $user instanceof User && $user->isAdmin();
     }

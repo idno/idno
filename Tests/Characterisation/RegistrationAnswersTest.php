@@ -203,7 +203,7 @@ final class RegistrationAnswersTest extends SignInSiteCase
                 $invitation->created = (int) strtotime('2026-03-01 12:00:00 UTC');
                 $invitation->expires = (int) strtotime($expires);
                 $invitation->inviter_name = 'Ada Admin';
-                $invitation->invited_by = $ada->getUUID();
+                $invitation->invited_by = $ada->getID();
                 if (!$invitation->save(true)) {
                     throw new \RuntimeException('invitation not saved');
                 }

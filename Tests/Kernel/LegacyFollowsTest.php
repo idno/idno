@@ -117,38 +117,23 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches: a person a list written before records were named by id follows still being followed after the member unfollows them, or being added
-     * a second time when the member follows them again.
+     * Catches: a follow list the upgrade did not convert (a public id as the key, or people as values under number keys) making a member look as if they follow
+     * someone, or stopping them from following that person for real.
      */
-    public function testAListHoldingAPublicIdStillAnswersFollowedAndUnfollows(): void
+    public function testAListThatHoldsPublicIdsFollowsNoOneAndFollowingStillWorks(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'
-        $ada->following = [$bob->getUUID() => ['name' => 'Bob']];
+        $ada->following = [$bob->getUUID() => ['name' => 'Bob'], 0 => $bob->getUUID()];
         $ada->save(true);
-        $answers = [$ada->isFollowing($bob), $follows->follow($ada, $bob)->name, array_keys($ada->getFollowingArray()) === [$bob->getUUID()], $ada->getFollowingIDs() === [$bob->getID()], $ada->getFollowingUUIDs() === [$bob->getUUID()]];
+        $answers = [$ada->isFollowing($bob), $ada->getFollowingIDs()];
+        $answers[] = $follows->follow($ada, $bob)->name;
+        $answers[] = $ada->isFollowing($bob);
         $ada->removeFollowing($bob);
         $answers[] = $ada->isFollowing($bob);
-        $answers[] = $ada->getFollowingArray();
 
         return $answers;
         PHP);
 
-        $this->assertSame([true, 'AlreadyFollowing', true, true, true, false, []], $out);
-    }
-
-    /**
-     * Catches: a person a 2014 to 2026 list holds as a VALUE under a number key being listed as the follow "0", or followed a second time, and a person whose
-     * record is gone being listed as someone to follow.
-     */
-    public function testAListWithPeopleAsValuesAndOneWhoIsGoneIsReadAsWhatItIs(): void
-    {
-        $out = $this->runInSite(self::SEED . <<<'PHP'
-        $ada->following = [0 => $bob->getUUID(), '0123456789abcdef0123456789abcdef' => ['name' => 'Gone']];
-        $ada->save(true);
-
-        return [$ada->getFollowingIDs() === [$bob->getID()], $ada->isFollowing($bob), $follows->follow($ada, $bob)->name, $ada->getFollowingUUIDs() === [$bob->getUUID()]];
-        PHP);
-
-        $this->assertSame([true, true, 'AlreadyFollowing', true], $out);
+        $this->assertSame([false, [], 'Followed', true, false], $out);
     }
 }

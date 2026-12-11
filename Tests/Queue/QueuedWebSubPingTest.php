@@ -24,7 +24,7 @@ final class QueuedWebSubPingTest extends AsyncSiteTestCase
             '\Idno\Core\Idno::site()->db()->setIgnoreAccess(true);' . "\n"
             . '$user = \Idno\Entities\User::getByHandle("alice");' . "\n"
             . '$post = \Idno\Core\Idno::site()->db()->getObjects(\IdnoPlugins\Status\Status::class, [], [], 1)[0];' . "\n"
-            . '$id = \Idno\Core\Idno::site()->queue()->enqueue("default", ' . $this->literal($earlierName) . ', ["object" => $post], $user->getUUID());' . "\n"
+            . '$id = \Idno\Core\Idno::site()->queue()->enqueue("default", ' . $this->literal($earlierName) . ', ["object" => $post], $user->getID());' . "\n"
             . 'return $id;'
         );
         $this->assertSame([$earlierName], array_column($this->queuedEvents(), 'event'), 'it waits under its earlier name');

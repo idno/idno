@@ -143,29 +143,6 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
         $this->assertSame($byName['activitypub/deliver'][0]['data']['activity'], $activity, 'the activity sent is the one stored when the post was published');
     }
 
-    /**
-     * Catches: work queued before the change being dropped or run for nobody. A delivery queued when events named the member by public id (`user_uuid`, and
-     * run as that public id) is still signed and delivered.
-     */
-    public function testADeliveryQueuedBeforeMembersWereNamedByIdIsStillDelivered(): void
-    {
-        $this->registerUser('alice');
-        $sink = $this->newSink('inbox');
-        $inbox = $this->baseUrl() . '_test/sink/' . $sink;
-        $uuid = $this->addFollower('alice', $inbox);
-        $activity = ['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => $this->baseUrl() . 'view/earlier#create', 'type' => 'Create'];
-        $this->runInSite('return \Idno\Core\Idno::site()->queue()->enqueue("default", "activitypub/deliver", ["user_uuid" => ' . $this->literal($uuid) . ', "activity" => json_decode(' . $this->literal(json_encode($activity, JSON_THROW_ON_ERROR)) . ', true), "inbox" => ' . $this->literal($inbox) . '], ' . $this->literal($uuid) . ');');
-
-        $worker = $this->runWorkerOnce();
-
-        $this->assertSame(0, $worker['exit'], $worker['output']);
-        $this->assertSame([], $this->failedEvents());
-        $requests = $this->sink($sink);
-        $this->assertCount(1, $requests, 'delivered');
-        $this->assertSame($activity, json_decode((string) base64_decode($requests[0]['body'], true), true, 512, JSON_THROW_ON_ERROR));
-        $this->assertStringContainsString('keyId="' . $this->baseUrl() . 'actor/alice#main-key"', $requests[0]['headers']['signature'], 'signed as the member');
-    }
-
     public function testTheContentTheWorkerDeliversIsTheFormattedBodyOfThePost(): void
     {
         // The activity is built by the publishing request and only signed and sent by the worker; nothing the

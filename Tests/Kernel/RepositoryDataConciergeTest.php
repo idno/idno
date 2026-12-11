@@ -815,7 +815,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
 
         $this->assertSame(2, Entity::countFromX(Status::class, ['testmarker' => $marker]));
         $this->assertSame($repository->count(new EntityQuery([Status::class], Criteria::fromLegacyArray(['testmarker' => $marker]))), Entity::countFromX(Status::class, ['testmarker' => $marker]));
-        $this->assertSame($repository->findOneByUuid($second->getUUID())?->getUUID(), Idno::site()->db()->getObject($second->getUUID())->getUUID());
+        $this->assertSame($repository->findOneById($second->getID())?->getID(), Idno::site()->db()->getObject($second->getID())->getID());
     }
 
     /**
@@ -1423,7 +1423,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         $this->assertSame('An SQLite status about seals', $objects[0]->body);
         $this->assertSame(1, $adapter->countObjects(Status::class));
         $this->assertSame(2, $adapter->countObjects(''));
-        $this->assertSame($objects[0]->getUUID(), $adapter->getObject($objects[0]->getUUID())->getUUID());
+        $this->assertSame($objects[0]->getID(), $adapter->getObject($objects[0]->getID())->getID());
 
         // Deletion
         $this->assertTrue($adapter->deleteRecord($statusId));
@@ -1604,11 +1604,10 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         $store = self::sqliteStore($connection);
         $id = $store->save('entities', ['entity_subtype' => FailingToLoadEntity::class, 'access' => 'PUBLIC', 'created' => 1_700_000_000]);
         $this->assertIsString($id);
-        $uuid = $store->findById('entities', $id)['uuid'];
         $logger = new RecordingLogger();
         $db = $this->adapterOn($store, new FixedAccessContext(), $logger);
 
-        foreach (['getObject' => static fn () => $db->getObject($uuid), 'getObjects' => static fn () => $db->getObjects()] as $method => $call) {
+        foreach (['getObject' => static fn () => $db->getObject($id), 'getObjects' => static fn () => $db->getObjects()] as $method => $call) {
             $thrown = self::thrown($call);
             $this->assertInstanceOf(\RuntimeException::class, $thrown, $method . '(): the \RuntimeException propagates');
             $this->assertSame('this entity cannot be loaded', $thrown->getMessage(), $method);

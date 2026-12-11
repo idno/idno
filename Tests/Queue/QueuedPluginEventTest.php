@@ -39,7 +39,7 @@ final class QueuedPluginEventTest extends AsyncSiteTestCase
 
         $this->runInSite(
             '$user = \Idno\Entities\User::getByHandle("owner");' . "\n"
-            . 'return \Idno\Core\Idno::site()->queue()->enqueue("default", "saved", ["object" => $user], $user->getUUID());'
+            . 'return \Idno\Core\Idno::site()->queue()->enqueue("default", "saved", ["object" => $user], $user->getID());'
         );
         $this->assertSame(['saved'], array_column($this->queuedEvents(), 'event'), 'the event waits in the queue');
         $this->assertFileDoesNotExist($marks, 'and nothing has heard it yet');

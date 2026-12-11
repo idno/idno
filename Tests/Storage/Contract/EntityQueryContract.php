@@ -19,7 +19,7 @@ use IdnoPlugins\Text\Entry;
  * EntityRepository reproduces, with the deliberate differences pinned here (an empty `access` or
  * `entity_subtype` condition keeps the filter, find() returns entities only, publish status).
  *
- * A binding supplies find(), count() and findOneByUuid(). The access context is always the legacy
+ * A binding supplies find(), count() and findOneById(). The access context is always the legacy
  * session (the user logged on, the db() service's ignore-access flag), which the repository binding
  * reads through Idno\Legacy\LegacyAccessContext.
  *
@@ -87,7 +87,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     /**
      * The access-checked lookup by uuid; null when nothing is returned (legacy getObject()'s false).
      */
-    abstract protected function findOneByUuid(string $uuid): ?Entity;
+    abstract protected function findOneById(string $id): ?Entity;
 
     public static function setUpBeforeClass(): void
     {
@@ -136,7 +136,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
                 if (Idno::site()->db()->getRecord($id) !== false) {
                     $failures[] = "fixture $id is still stored";
                 }
-                Entity::invalidateCache((string) $entity->getUUID());
+                Entity::invalidateCache((string) $entity->getID());
             }
         } finally {
             Idno::site()->session()->logUserOff();
@@ -172,17 +172,17 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         self::$created[] = $other;
         self::$other = $other;
 
-        $groupIn = $this->group($owner, [$other->getUUID()]);
+        $groupIn = $this->group($owner, [$other->getID()]);
         $groupOut = $this->group($owner, []);
 
         $now = time();
         $specs = [
             's_pub' => [self::STATUS, 'PUBLIC', 'published'],
             'd_pub' => [self::STATUS, 'PUBLIC', 'draft'],
-            's_priv' => [self::STATUS, $owner->getUUID(), 'published'],
+            's_priv' => [self::STATUS, $owner->getID(), 'published'],
             's_site' => [self::STATUS, 'SITE', 'published'],
-            's_group_in' => [self::STATUS, $groupIn->getUUID(), 'published'],
-            's_group_out' => [self::STATUS, $groupOut->getUUID(), 'published'],
+            's_group_in' => [self::STATUS, $groupIn->getID(), 'published'],
+            's_group_out' => [self::STATUS, $groupOut->getID(), 'published'],
             'e_pub' => [self::ENTRY, 'PUBLIC', 'published'],
             'r_pub' => [self::REPLY, 'PUBLIC', 'published'],
         ];
@@ -235,7 +235,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
 
     protected function uuid(string $name): string
     {
-        return (string) self::$entities[$name]->getUUID();
+        return (string) self::$entities[$name]->getID();
     }
 
     /**
@@ -254,7 +254,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     protected function uuids(array $results): array
     {
         return array_map(
-            static fn (mixed $result): string => $result instanceof Entity ? (string) $result->getUUID() : '(not an entity: ' . get_debug_type($result) . ')',
+            static fn (mixed $result): string => $result instanceof Entity ? (string) $result->getID() : '(not an entity: ' . get_debug_type($result) . ')',
             $results,
         );
     }
@@ -544,64 +544,64 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         $this->assertSame([], $this->findEntities([], $this->mine(), 5, -1));
     }
 
-    // ------------------------------------------------ one by uuid
+    // ------------------------------------------------ one by id
 
-    public function testFindOneByUuidOfAPublicEntity(): void
+    public function testFindOneByIdOfAPublicEntity(): void
     {
         $this->asAnonymous();
-        $this->assertSame($this->uuid('s_pub'), $this->findOneByUuid($this->uuid('s_pub'))?->getUUID());
-        $this->assertInstanceOf(Status::class, $this->findOneByUuid($this->uuid('s_pub')));
-        $this->assertInstanceOf(Reply::class, $this->findOneByUuid($this->uuid('r_pub')));
+        $this->assertSame($this->uuid('s_pub'), $this->findOneById($this->uuid('s_pub'))?->getID());
+        $this->assertInstanceOf(Status::class, $this->findOneById($this->uuid('s_pub')));
+        $this->assertInstanceOf(Reply::class, $this->findOneById($this->uuid('r_pub')));
     }
 
-    public function testFindOneByUuidOfAPrivateEntityAsAnonymous(): void
+    public function testFindOneByIdOfAPrivateEntityAsAnonymous(): void
     {
         $this->asAnonymous();
-        $this->assertNull($this->findOneByUuid($this->uuid('s_priv')));
-        $this->assertNull($this->findOneByUuid($this->uuid('s_site')));
+        $this->assertNull($this->findOneById($this->uuid('s_priv')));
+        $this->assertNull($this->findOneById($this->uuid('s_site')));
     }
 
-    public function testFindOneByUuidOfSiteAndGroupEntitiesAsAMember(): void
+    public function testFindOneByIdOfSiteAndGroupEntitiesAsAMember(): void
     {
         $this->asOther();
-        $this->assertSame($this->uuid('s_site'), $this->findOneByUuid($this->uuid('s_site'))?->getUUID());
-        $this->assertSame($this->uuid('s_group_in'), $this->findOneByUuid($this->uuid('s_group_in'))?->getUUID());
-        $this->assertNull($this->findOneByUuid($this->uuid('s_group_out')));
-        $this->assertNull($this->findOneByUuid($this->uuid('s_priv')));
+        $this->assertSame($this->uuid('s_site'), $this->findOneById($this->uuid('s_site'))?->getID());
+        $this->assertSame($this->uuid('s_group_in'), $this->findOneById($this->uuid('s_group_in'))?->getID());
+        $this->assertNull($this->findOneById($this->uuid('s_group_out')));
+        $this->assertNull($this->findOneById($this->uuid('s_priv')));
     }
 
-    public function testFindOneByUuidChecksOwnershipUnlikeFind(): void
+    public function testFindOneByIdChecksOwnershipUnlikeFind(): void
     {
         // OBSERVED: canRead() lets the owner read an entity in a group they are not a member of,
         // although find() does not list it for them.
         $this->asOwner();
-        $this->assertSame($this->uuid('s_group_out'), $this->findOneByUuid($this->uuid('s_group_out'))?->getUUID());
+        $this->assertSame($this->uuid('s_group_out'), $this->findOneById($this->uuid('s_group_out'))?->getID());
         $this->assertNotContains($this->uuid('s_group_out'), $this->uuids($this->findEntities([], $this->mine())));
     }
 
-    public function testFindOneByUuidOfADraft(): void
+    public function testFindOneByIdOfADraft(): void
     {
         $this->asOther();
-        $this->assertNull($this->findOneByUuid($this->uuid('d_pub')));
+        $this->assertNull($this->findOneById($this->uuid('d_pub')));
         $this->asOwner();
-        $this->assertSame($this->uuid('d_pub'), $this->findOneByUuid($this->uuid('d_pub'))?->getUUID());
+        $this->assertSame($this->uuid('d_pub'), $this->findOneById($this->uuid('d_pub'))?->getID());
         $this->asAdmin();
-        $this->assertSame($this->uuid('d_pub'), $this->findOneByUuid($this->uuid('d_pub'))?->getUUID());
+        $this->assertSame($this->uuid('d_pub'), $this->findOneById($this->uuid('d_pub'))?->getID());
     }
 
-    public function testFindOneByUuidIgnoresTheIgnoreAccessFlag(): void
+    public function testFindOneByIdIgnoresTheIgnoreAccessFlag(): void
     {
         // OBSERVED: getObject() always applies canRead(), whatever setIgnoreAccess() says.
         $this->asAnonymous();
         $this->ignoringAccess();
-        $this->assertNull($this->findOneByUuid($this->uuid('s_priv')));
-        $this->assertNull($this->findOneByUuid($this->uuid('d_pub')));
+        $this->assertNull($this->findOneById($this->uuid('s_priv')));
+        $this->assertNull($this->findOneById($this->uuid('d_pub')));
     }
 
-    public function testFindOneByUnknownUuid(): void
+    public function testFindOneByUnknownId(): void
     {
         $this->asAdmin();
-        $this->assertNull($this->findOneByUuid('http://unknown.test/view/' . bin2hex(random_bytes(8))));
+        $this->assertNull($this->findOneById(bin2hex(random_bytes(16))));
     }
 
     // ------------------------------------------------ records that are not entities
@@ -613,7 +613,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         $id = $db->saveRecord('entities', [
             'entity_subtype' => 'Tests\\Storage\\NoSuchEntityClass',
             'access' => 'PUBLIC',
-            'owner' => $this->user()->getUUID(),
+            'owner' => $this->user()->getID(),
             'created' => time() - 5,
             self::MARKER => $marker,
         ]);
@@ -626,7 +626,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
             // A deliberate difference: find() returns entities only (legacy getObjects() gave `false` in its place).
             $this->assertSame([], $found);
             $this->assertSame(1, $this->countEntities([], [self::MARKER => $marker]));
-            $this->assertNull($this->findOneByUuid((string) $stored['uuid']));
+            $this->assertNull($this->findOneById((string) $stored['_id']));
         } finally {
             $db->deleteRecord($id);
         }

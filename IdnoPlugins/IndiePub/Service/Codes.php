@@ -210,13 +210,13 @@ final class Codes
      */
     private function markRedeemed(User $member, string $code): bool
     {
-        $uuid = (string) $member->getUUID();
+        $memberId = (string) $member->getID();
 
         return $this->records->save('entities', [
             'entity_subtype' => RedeemedCode::class,
             'uuid' => self::MARK_PREFIX . hash('sha256', $code),
-            'owner' => $uuid,
-            'access' => $uuid,
+            'owner' => $memberId,
+            'access' => $memberId,
             'created' => time(),
         ]) !== false;
     }
@@ -239,8 +239,7 @@ final class Codes
         $member->indieauth_codes = $codes;
         $member->save(true);
 
-        // Accepts the record's public id until stored references are ids.
-        $marks = $this->records->find('entities', Criteria::fromLegacyArray(['entity_subtype' => RedeemedCode::class, 'owner' => ['$in' => $member->referenceValues() ?: [(string) $member->getUUID()]]]), 100, 0);
+        $marks = $this->records->find('entities', Criteria::fromLegacyArray(['entity_subtype' => RedeemedCode::class, 'owner' => (string) $member->getID()]), 100, 0);
         foreach ($marks as $mark) {
             if ((int) ($mark['created'] ?? 0) < time() - self::LIFETIME && isset($mark['_id'])) {
                 $this->records->delete('entities', (string) $mark['_id']);

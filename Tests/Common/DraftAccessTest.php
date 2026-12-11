@@ -75,7 +75,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
 
         $entity = new Status();
         $entity->body = 'Draft access test ' . md5(rand() . microtime(true));
-        $entity->setAccess($access == 'OWNER' ? $owner->getUUID() : $access);
+        $entity->setAccess($access == 'OWNER' ? $owner->getID() : $access);
 
         if ($status == 'draft') {
             $this->assertTrue($entity->saveAsDraft(), 'The draft should have been saved.');
@@ -114,7 +114,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
             'getBySlug' => Entity::getBySlug($entity->getSlug()),
             'getOneFromAll' => Entity::getOneFromAll(['uuid' => $entity->getUUID()]),
             'getOne' => Status::getOne(['uuid' => $entity->getUUID()]),
-            'db()->getObject' => Idno::site()->db()->getObject($entity->getUUID()),
+            'db()->getObject' => Idno::site()->db()->getObject($entity->getID()),
         ];
     }
 
@@ -157,7 +157,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         $this->assertFalse(Idno::site()->session()->isAdmin(), 'The other member should not be an admin.');
 
         $this->assertFalse($draft->canRead(), 'A public draft should not be readable by another member.');
-        $this->assertFalse($draft->canRead(self::$otherUser->getUUID()), 'A public draft should not be readable by another member, named explicitly.');
+        $this->assertFalse($draft->canRead(self::$otherUser->getID()), 'A public draft should not be readable by another member, named explicitly.');
         $this->assertNotFindable($draft, 'another member');
     }
 
@@ -171,7 +171,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
 
         // Asking on the owner's behalf from another session gives the same answer
         $this->logOff();
-        $this->assertTrue($draft->canRead($this->user()->getUUID()), 'A draft should be readable by its owner, named explicitly.');
+        $this->assertTrue($draft->canRead($this->user()->getID()), 'A draft should be readable by its owner, named explicitly.');
     }
 
     public function testPublicDraftIsVisibleToAdmins()
@@ -186,7 +186,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         $this->assertFindable($draft, 'an admin');
 
         $this->logOff();
-        $this->assertTrue($draft->canRead($this->admin()->getUUID()), 'A draft should be readable by an admin, named explicitly.');
+        $this->assertTrue($draft->canRead($this->admin()->getID()), 'A draft should be readable by an admin, named explicitly.');
     }
 
     public function testPublicPublishedEntityIsUnchanged()

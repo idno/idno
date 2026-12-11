@@ -493,7 +493,7 @@ namespace Idno\Core {
                 $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user = \Idno\Entities\User::getByUUID($user_id)) {
+            if ($user = \Idno\Entities\User::getByIdCached($user_id)) {
 
                 return \Idno\Core\Idno::site()->events()->triggerEvent(
                     'canEdit/site', [
@@ -533,7 +533,7 @@ namespace Idno\Core {
                 $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user = \Idno\Entities\User::getByUUID($user_id)) {
+            if ($user = \Idno\Entities\User::getByIdCached($user_id)) {
 
                 // Make site level canWrite extensible
                 return \Idno\Core\Idno::site()->events()->triggerEvent(

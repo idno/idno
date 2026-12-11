@@ -28,43 +28,14 @@ class ActivityPubFollower extends \Idno\Common\Entity
     }
 
     /**
-     * What finds the follower records of a local user: the records are stored with the member's record id (`user_id`); one stored before records
-     * were named by id holds the member's public id (`user_uuid`) until it is converted, and is found as well. A string is a record id, or a public id when
-     * it is an address.
+     * What finds the follower records of a local user: the records name the member by record id (`user_id`).
      *
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return list<array<string, string>> The criteria, one for each way a record names the user
+     * @return array<string, string>
      */
     private static function namingUser($user): array
     {
-        $criteria = [];
-        if ($user instanceof \Idno\Entities\User) {
-            $values = $user->referenceValues();
-        } else {
-            $values = [(string) $user];
-            if (str_contains((string) $user, '/')) {
-                // A public id (what a plugin written before records were named by id passes) is followed to the record, whose id the followers are stored under
-                $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findByUuid('entities', (string) $user);
-                if (is_array($record) && is_string($record['_id'] ?? null) && $record['_id'] !== '') {
-                    array_unshift($values, $record['_id']);
-                }
-            } elseif ((string) $user !== '') {
-                // A record id also names the followers stored by the record's public id
-                $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', (string) $user);
-                if (is_array($record) && is_string($record['uuid'] ?? null) && $record['uuid'] !== '') {
-                    $values[] = $record['uuid'];
-                }
-            }
-        }
-        foreach ($values as $value) {
-            if ($value === '') {
-                continue;
-            }
-            // Accepts the record's public id until stored references are ids.
-            $criteria[] = [str_contains($value, '/') ? 'user_uuid' : 'user_id' => $value];
-        }
-
-        return $criteria;
+        return ['user_id' => $user instanceof \Idno\Entities\User ? (string) $user->getID() : (string) $user];
     }
 
     /**
@@ -76,18 +47,12 @@ class ActivityPubFollower extends \Idno\Common\Entity
      */
     public static function getByActorAndUser(string $actorUri, $user)
     {
-        foreach (self::namingUser($user) as $naming) {
-            $results = static::get([
-                'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
-                'actor_uri'      => $actorUri,
-            ] + $naming, [], 1);
+        $results = static::get([
+            'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
+            'actor_uri'      => $actorUri,
+        ] + self::namingUser($user), [], 1);
 
-            if (!empty($results) && is_array($results)) {
-                return $results[0];
-            }
-        }
-
-        return false;
+        return !empty($results) && is_array($results) ? $results[0] : false;
     }
 
     /**
@@ -100,24 +65,9 @@ class ActivityPubFollower extends \Idno\Common\Entity
      */
     public static function getFollowersForUser($user, int $limit = 40, int $offset = 0): array
     {
-        $followers = [];
-        $skip = $offset;
-        // The records that name the user by id come first, then those that still name the user by public id: one list, paged as one
-        foreach (self::namingUser($user) as $naming) {
-            if (count($followers) >= $limit) {
-                break;
-            }
-            $criteria = ['entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower'] + $naming;
-            $results = static::get($criteria, [], $limit - count($followers), $skip);
-            if (is_array($results)) {
-                array_push($followers, ...$results);
-            }
-            if (count($followers) < $limit && $skip > 0) {
-                $skip = max(0, $skip - (int) static::countFromAll($criteria));
-            }
-        }
+        $results = static::get(['entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower'] + self::namingUser($user), [], $limit, $offset);
 
-        return $followers;
+        return is_array($results) ? $results : [];
     }
 
     /**
@@ -128,14 +78,9 @@ class ActivityPubFollower extends \Idno\Common\Entity
      */
     public static function getFollowerCount($user): int
     {
-        $count = 0;
-        foreach (self::namingUser($user) as $naming) {
-            $count += (int) static::countFromAll([
-                'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
-            ] + $naming);
-        }
-
-        return $count;
+        return (int) static::countFromAll([
+            'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
+        ] + self::namingUser($user));
     }
 
     /**
@@ -147,17 +92,11 @@ class ActivityPubFollower extends \Idno\Common\Entity
      */
     public static function getUniqueInboxesForUser($user): array
     {
-        $followers = [];
-        foreach (self::namingUser($user) as $naming) {
-            $found = static::get([
-                'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
-            ] + $naming, [], PHP_INT_MAX);
-            if (is_array($found)) {
-                array_push($followers, ...$found);
-            }
-        }
+        $followers = static::get([
+            'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
+        ] + self::namingUser($user), [], PHP_INT_MAX);
 
-        if (empty($followers)) {
+        if (empty($followers) || !is_array($followers)) {
             return [];
         }
 
@@ -194,17 +133,15 @@ class ActivityPubFollower extends \Idno\Common\Entity
     public static function removeForUser($user): int
     {
         $count = 0;
-        foreach (self::namingUser($user) as $naming) {
-            $kept = 0;
-            while ($followers = static::get([
-                'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
-            ] + $naming, [], 100, $kept)) {
-                foreach ($followers as $follower) {
-                    if ($follower->delete()) {
-                        $count++;
-                    } else {
-                        $kept++; // refused by a listener: the next page begins after it, so this cannot loop for ever
-                    }
+        $kept = 0;
+        while ($followers = static::get([
+            'entity_subtype' => 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower',
+        ] + self::namingUser($user), [], 100, $kept)) {
+            foreach ($followers as $follower) {
+                if ($follower->delete()) {
+                    $count++;
+                } else {
+                    $kept++; // refused by a listener: the next page begins after it, so this cannot loop for ever
                 }
             }
         }

@@ -205,7 +205,7 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testAPendingSubscriptionIsVerifiedWithThePlainTextChallenge(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $response = $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc']);
 
@@ -217,7 +217,7 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testTheChallengeIsNeverMarkup(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $response = $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => '<script>alert(1)</script>']);
 
@@ -227,7 +227,7 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testTheDottedSpellingOfTheFieldsIsRead(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
         $context = $this->context();
         $context->setInput('hub.mode', 'subscribe');
         $context->setInput('hub.challenge', 'dotted');
@@ -238,7 +238,7 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testTheVerifiedSubscriptionLeavesThePendingListAndTheListKeepsItsShape(): void
     {
-        $this->pend([self::UUID, 'another-uuid'], [self::ID]);
+        $this->pend([self::ID, 'another-uuid'], [self::ID]);
 
         $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc']);
 
@@ -257,18 +257,18 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testAnUnsubscriptionPendingByIdIsVerified(): void
     {
-        $this->pend([self::UUID], [self::ID]);
+        $this->pend([self::ID], [self::ID]);
 
         $response = $this->verify(['hub_mode' => 'unsubscribe', 'hub_challenge' => 'bye']);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('bye', $response->getContent());
-        $this->assertSame(['subscribe' => [self::UUID], 'unsubscribe' => []], get_object_vars($this->saved[0]));
+        $this->assertSame(['subscribe' => [self::ID], 'unsubscribe' => []], get_object_vars($this->saved[0]));
     }
 
     public function testASubscriptionPendingForTheOtherModeIsNotVerified(): void
     {
-        $this->pend([self::UUID], []);
+        $this->pend([self::ID], []);
 
         $this->assertSame(403, $this->verify(['hub_mode' => 'unsubscribe', 'hub_challenge' => 'abc'])->getStatusCode());
         $this->assertSame([], $this->saved);
@@ -294,7 +294,7 @@ final class WebSubCallbacksTest extends TestCase
      */
     public function testARequestThatIsNotAVerificationIsDeniedAndChangesNothing(array $query): void
     {
-        $this->pend([self::UUID], [self::ID]);
+        $this->pend([self::ID], [self::ID]);
 
         $response = $this->verify($query);
 
@@ -326,7 +326,7 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testAnUnknownSubscriberOrSubscriptionIsGone(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
         $query = ['hub_mode' => 'subscribe', 'hub_challenge' => 'abc'];
 
         $this->assertSame(410, $this->callbacks->verify($this->context($query), 'nobody', self::ID)->getStatusCode());
@@ -337,7 +337,7 @@ final class WebSubCallbacksTest extends TestCase
     public function testASubscriberThatIsNoMemberIsGone(): void
     {
         $this->entities['post'] = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $this->assertSame(410, $this->callbacks->verify($this->context(['hub_mode' => 'subscribe']), 'post', self::ID)->getStatusCode());
     }
@@ -405,7 +405,7 @@ final class WebSubCallbacksTest extends TestCase
     public function testTheTopicMustBeTheSubscriptionsOwnForBothModes(): void
     {
         foreach (['subscribe', 'unsubscribe'] as $mode) {
-            $this->pend([self::UUID], [self::ID]);
+            $this->pend([self::ID], [self::ID]);
             $this->saved = [];
 
             $wrong = $this->callbacks->verify($this->context(['hub_mode' => $mode, 'hub_challenge' => 'abc', 'hub_topic' => 'https://elsewhere.example/feed']), 'bob', self::ID);
@@ -424,7 +424,7 @@ final class WebSubCallbacksTest extends TestCase
     public function testASubscriptionThatHasNoTopicIsNeverVerified(): void
     {
         $this->topic = '';
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $this->assertSame(403, $this->callbacks->verify($this->context(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc', 'hub_topic' => '']), 'bob', self::ID)->getStatusCode());
         $this->assertSame(403, $this->callbacks->verify($this->context(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc']), 'bob', self::ID)->getStatusCode());
@@ -432,19 +432,19 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testAHeadRequestAnswersAsAGetDoesAndConsumesNothing(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $response = $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc'], false);
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame([], $this->saved);
-        $this->assertSame([self::UUID], $this->pending->subscribe);
+        $this->assertSame([self::ID], $this->pending->subscribe);
     }
 
     public function testAnEntryThatHasExpiredIsNotVerified(): void
     {
         $this->pending = new \stdClass();
-        \Idno\Http\Controller\WebSub\PendingList::add($this->pending, 'subscribe', self::UUID, self::NOW);
+        \Idno\Http\Controller\WebSub\PendingList::add($this->pending, 'subscribe', self::ID, self::NOW);
         $this->now = self::NOW + \Idno\Http\Controller\WebSub\PendingList::LEASE_SECONDS + 1;
 
         $this->assertSame(403, $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => 'abc'])->getStatusCode());
@@ -456,13 +456,13 @@ final class WebSubCallbacksTest extends TestCase
 
     public function testAChallengeLongerThanTheCapIsRefused(): void
     {
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
 
         $this->assertSame(200, $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => str_repeat('a', WebSubCallbacks::MAX_CHALLENGE)])->getStatusCode());
-        $this->pend([self::UUID]);
+        $this->pend([self::ID]);
         $over = $this->verify(['hub_mode' => 'subscribe', 'hub_challenge' => str_repeat('a', WebSubCallbacks::MAX_CHALLENGE + 1)]);
         $this->assertSame(403, $over->getStatusCode());
-        $this->assertSame([self::UUID], $this->pending->subscribe);
+        $this->assertSame([self::ID], $this->pending->subscribe);
     }
 
     public function testADeliveryIsAcceptedOnlyForARealSubscription(): void

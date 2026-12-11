@@ -355,7 +355,7 @@ final class TemplateHelpersDouble implements TemplateHelpers
         return $url;
     }
 
-    public function accessGroupsOf(string $ownerUuid): array
+    public function accessGroupsOf(string $ownerId): array
     {
         return [];
     }

@@ -528,9 +528,9 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * @return list<object>
      */
-    public function accessGroupsOf(string $ownerUuid): array
+    public function accessGroupsOf(string $ownerId): array
     {
-        return $this->helpers->accessGroupsOf($ownerUuid);
+        return $this->helpers->accessGroupsOf($ownerId);
     }
 
     public function latestPostOf(object $user): ?object
