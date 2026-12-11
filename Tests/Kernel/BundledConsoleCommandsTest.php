@@ -75,6 +75,56 @@ final class BundledConsoleCommandsTest extends PrivateSiteTestCase
         $this->assertNotSame('earlier', file_get_contents($this->directory . '/export-1.json'));
     }
 
+    /** Catches: a private post or an unpublished draft going to Ghost as a published public post, and the posts of an account being deleted going at all. */
+    public function testAGhostExportNeverPublishesAPrivatePostOrADraft(): void
+    {
+        $this->runInSite(<<<'PHP'
+            $owner = \Idno\Entities\User::getByHandle('owner');
+            $make = static function (string $title, string $access, string $status, \Idno\Entities\User $by): void {
+                $entry = new \IdnoPlugins\Text\Entry();
+                $entry->setTitle($title);
+                $entry->body = '<p>' . $title . '</p>';
+                $entry->setOwner($by);
+                $entry->setAccess($access);
+                $entry->setPublishStatus($status);
+                $entry->save(true);
+            };
+            $make('Only mine', $owner->getID(), 'published', $owner);
+            $make('Members only', 'SITE', 'published', $owner);
+            $make('Not yet', 'PUBLIC', 'draft', $owner);
+            $gone = new \Idno\Entities\User();
+            $gone->handle = 'gone';
+            $gone->email = 'gone@example.com';
+            $gone->setTitle('Gone');
+            $gone->setPassword('correct-horse-battery-9');
+            $gone->save(true);
+            $make('Theirs', 'PUBLIC', 'published', $gone);
+            $gone->close();
+            return true;
+            PHP);
+
+        [$exit, $stdout] = $this->console('ghost-export', $this->directory);
+        $this->assertSame(0, $exit, $stdout);
+        $posts = json_decode((string) file_get_contents($this->directory . '/export-1.json'), true, 512, JSON_THROW_ON_ERROR)['data']['posts'];
+        $byTitle = array_column($posts, null, 'title');
+        $this->assertArrayNotHasKey('Only mine', $byTitle);
+        $this->assertArrayNotHasKey('Members only', $byTitle);
+        $this->assertArrayNotHasKey('Theirs', $byTitle);
+        $this->assertSame('draft', $byTitle['Not yet']['status']);
+        $this->assertSame('published', $byTitle['First post']['status']);
+        $this->assertStringContainsString('2', $stdout, 'it says how many posts were left out');
+
+        [$exit, $stdout] = $this->console('ghost-export', $this->directory, '--force', '--include-private');
+        $this->assertSame(0, $exit, $stdout);
+        $byTitle = array_column(json_decode((string) file_get_contents($this->directory . '/export-1.json'), true, 512, JSON_THROW_ON_ERROR)['data']['posts'], null, 'title');
+        foreach (['Only mine', 'Members only', 'Not yet'] as $title) {
+            $this->assertSame('draft', $byTitle[$title]['status'], $title);
+        }
+        $this->assertNotSame('public', $byTitle['Only mine']['visibility']);
+        $this->assertNotSame('public', $byTitle['Members only']['visibility']);
+        $this->assertArrayNotHasKey('Theirs', $byTitle, 'the posts of an account being deleted are never written');
+    }
+
     /** Catches: `export` stripping the text `\t` out of a post (`C:\temp`), or reading `<info>` in a post as formatting. */
     public function testExportPrintsEveryPostAsOneJsonDocument(): void
     {

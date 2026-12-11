@@ -127,10 +127,9 @@ effect here. A legacy `ConsolePlugin` must not define options named `--env`/`-e`
   (only these four folders: a class that does not load in any other `ConsolePlugins/` folder must not fail the container build, and
   third-party console plugins are the old-style ones below) and not tagged `idno.plugin`, so they have no on/off switch. `example <text>` echoes the text. `build-lang [core|all|plugin:Name|theme:Name]`
   writes the `.pot` files of the project (`%kernel.project_dir%`) next to the code they come from (none for `ShippedCatalogues::NOT_TRANSLATED`) and merges each shipped template into the catalogues of its locales (see "Translation" in docs/agents/templates.md). `export` and `ghost-export` read every
-  post of every content type and its author with the entity classes, whatever the post's access setting: with no signed-in member
-  on the command line nothing is filtered, so the output holds members' content and their email addresses. `export` writes one JSON
-  document to standard output (raw: a post's text is never read as console formatting) and nothing else. `ghost-export [directory] [--force]`
-  writes `export-1.json`, `export-2.json`, ... (500 posts each, the last file holding what is left) and prints each path. The directory
+  post of every content type and its author with the entity classes (`ghost-export` reads with access ignored and then chooses what it writes, see below; `export` takes what the command line is allowed to see), so the output holds members' content and their email addresses. `export` writes one JSON
+  document to standard output (raw: a post's text is never read as console formatting) and nothing else. `ghost-export [directory] [--force] [--include-private]`
+  writes only public posts (a post that is not public, and every post of a closed account, is left out and counted in a line at the end; `--include-private` writes the non-public ones as drafts with visibility `members`; an unpublished post is always `draft`) and writes `export-1.json`, `export-2.json`, ... (500 posts each, the last file holding what is left) and prints each path. The directory
   defaults to `var/export/` of the project (made with mode 0700; `var/` is denied over HTTP), files are mode 0600, a named directory
   must exist, and it refuses (exit 1) to run when the directory already holds `export-*.json` files unless `--force`. It says so when
   there is nothing to export. `Tests/Kernel/BundledConsoleCommandsTest` runs both. `export`, `ghost-export` and `build-lang` are in `Application::NEED_THE_LEGACY_APPLICATION`: with the schema gate closed

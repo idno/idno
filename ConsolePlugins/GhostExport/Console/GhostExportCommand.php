@@ -26,8 +26,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
  * The directory defaults to `var/export/` of the project (created with mode 0700; `var/` is not served over HTTP); the files are written with
  * mode 0600. A directory that is named must exist. It refuses to run when the directory already holds `export-*.json` files, unless `--force`.
  *
- * It reads every post of every content type, whatever its access setting (there is no signed-in member on the command line), so the files
- * hold posts of every access level and every author's email address. Nothing is written to standard output but the paths.
+ * It reads every post of every content type (there is no signed-in member on the command line, so it reads with access ignored), and writes only what is for anyone to read: a post
+ * that is not public, and every post of an account that is being deleted, is left out, and the command says at the end how many were. With
+ * `--include-private` the posts that are not public are written too, as drafts that are not for the public (Ghost never publishes them); a draft is
+ * always written as a draft. The files hold the email addresses of the authors of the posts they hold. Standard output has the paths and that count.
  */
 #[AsCommand(name: 'ghost-export')]
 final class GhostExportCommand extends Command
@@ -63,7 +65,8 @@ final class GhostExportCommand extends Command
     {
         $this->setDescription($this->translator->translate('Exports Idno posts to Ghost\'s Lexical JSON format.'))
             ->addArgument('directory', InputArgument::OPTIONAL, $this->translator->translate('Where to write the files (default: var/export/)'))
-            ->addOption('force', null, InputOption::VALUE_NONE, $this->translator->translate('Overwrite files of an earlier export'));
+            ->addOption('force', null, InputOption::VALUE_NONE, $this->translator->translate('Overwrite files of an earlier export'))
+            ->addOption('include-private', null, InputOption::VALUE_NONE, $this->translator->translate('Also write the posts that are not public, as drafts that are not public (they are left out otherwise)'));
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -78,8 +81,18 @@ final class GhostExportCommand extends Command
         $types = ContentType::getRegisteredClasses();
 
         // Get all posts
-        $posts = Entity::getFromX($types, [], [], PHP_INT_MAX);
+        // (with no signed-in member the site's own access rules show only public posts: the command reads all of them, and decides below what is written)
+        $db = \Idno\Core\Idno::site()->db();
+        $ignoring = $db->setIgnoreAccess(true);
+        try {
+            $posts = Entity::getFromX($types, [], [], PHP_INT_MAX);
+        } finally {
+            $db->setIgnoreAccess($ignoring);
+        }
 
+        $includePrivate = (bool) $input->getOption('include-private');
+        $leftOutClosed = 0;
+        $leftOutPrivate = 0;
         $export = [];
         $postCount = 0;
         $page = 1;
@@ -105,8 +118,6 @@ final class GhostExportCommand extends Command
             $safePostId = count($export['data']['posts']);
             $autop = new MrClayAutoP();
 
-            $safeAuthorId = $this->safeAuthorId((string) $post->getOwnerID());
-
             if ($post->getClassName() === 'Status') {
                 continue;
             }
@@ -127,6 +138,21 @@ final class GhostExportCommand extends Command
                 continue;
             }
 
+            // What an account that is being deleted owns is not exported; a post that is not public is left out unless it was asked for
+            if (!empty($post->owner) && \Idno\Core\AccountRegistry::isClosed($post->owner)) {
+                $leftOutClosed++;
+                continue;
+            }
+            $public = ($post->access ?? 'PUBLIC') === 'PUBLIC' || $post->access === '';
+            if (!$public && !$includePrivate) {
+                $leftOutPrivate++;
+                continue;
+            }
+            $publishStatus = $post->getPublishStatus();
+            $published = $public && (empty($publishStatus) || $publishStatus === 'published');
+
+            $safeAuthorId = $this->safeAuthorId((string) $post->getOwnerID());
+
             $postObject = [
                 'id' => $safePostId,
                 'title' => $post->getTitle(),
@@ -137,14 +163,14 @@ final class GhostExportCommand extends Command
                 'feature_image_caption' => null,
                 'featured' => 0,
                 'type' => substr_count($post->getClassName(), 'StaticPage') ? 'page' : 'post',
-                'status' => 'published',
-                'visibility' => 'public',
+                'status' => $published ? 'published' : 'draft',
+                'visibility' => $public ? 'public' : 'members',
                 'locale' => null,
                 'meta_title' => $post->getTitle(),
                 'meta_description' => $shortDescription,
                 'created_at' => date('Y-m-d\TH:i:sP', $post->created),
                 'updated_at' => date('Y-m-d\TH:i:sP', $post->created),
-                'published_at' => date('Y-m-d\TH:i:sP', $post->created),
+                'published_at' => $published ? date('Y-m-d\TH:i:sP', $post->created) : null,
                 'author_id' => $safeAuthorId,
                 'email_only' => false,
                 'class_name' => $post->getClassName(),
@@ -179,6 +205,12 @@ final class GhostExportCommand extends Command
             $this->write($export, $directory . '/export-' . $page . '.json', $output);
         } elseif ($page === 1) {
             $output->writeln($this->translator->translate('There is nothing to export.'));
+        }
+        if ($leftOutPrivate > 0) {
+            $output->writeln($this->translator->translate('%s posts that are not public were left out: use --include-private to write them as drafts.', [$leftOutPrivate]));
+        }
+        if ($leftOutClosed > 0) {
+            $output->writeln($this->translator->translate('%s posts of accounts that are being deleted were left out.', [$leftOutClosed]));
         }
 
         return Command::SUCCESS;

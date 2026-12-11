@@ -35,7 +35,7 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
 These add commands to Idno's command-line interface (they live under `ConsolePlugins/`). The event queue worker, `service-event-queue`, is part of core: see [Advanced options](../install/advanced.md).
 
 * **Export** – Exports Idno posts to a simple JSON format.
-* **GhostExport** – Exports Idno posts to Ghost's Lexical JSON format.
+* **GhostExport** – Exports Idno posts to Ghost's Lexical JSON format (`ghost-export`). Public posts are written as published posts and unpublished ones as drafts. Posts that are not public are left out, and so are the posts of accounts that are being deleted; the command tells you how many it left out. Add `--include-private` to write the non-public posts too, as drafts that are not public, so that importing the file never publishes them.
 * **BuildLanguage** – Extracts translatable strings from PHP files and generates `.pot` files.
 * **Example** – An example plugin showing how to use the console plugin interface.
 
