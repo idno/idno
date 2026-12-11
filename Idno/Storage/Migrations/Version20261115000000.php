@@ -169,7 +169,7 @@ final class Version20261115000000 extends AbstractMigration
               rejected BIGINT NOT NULL,
               position VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               verify_cursor VARCHAR(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
-              convert_cursor VARCHAR(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
+              convert_cursor VARCHAR(258) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               error TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               error_detail TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               completed_at BIGINT NULL,

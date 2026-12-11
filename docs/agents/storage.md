@@ -51,9 +51,10 @@ steps or `idno:upgrade`; the rig and CI run the command before the first request
 - Migration classes (`Idno/Storage/Migrations/Version<YYYYMMDDhhmmss>.php`) are not services
   (excluded in `config/services.php`). Each holds literal SQL per platform (MySQL/MariaDB and
   SQLite; any other platform aborts) and never changes once released: a schema change is a new
-  migration. (2.0 is not released yet. The baseline was last edited in place to add `ix_access`,
-  below; a development database created from an earlier build must be recreated, `composer
-  test:down` then `test:up...` for the rig, or it keeps its slower index on `access`.) On MySQL and MariaDB a migration is not transactional (DDL commits implicitly), so a
+  migration. (2.0 is not released yet. The baseline was last edited in place to add `ix_access`
+  (below), and then to add the upgrade's `convert_cursor` and `idno_upgrade_unresolved`; a development database created from an earlier build must be recreated, `composer
+  test:down` then `test:up...` for the rig, or it keeps its slower index on `access`, lacks the upgrade's conversion columns and table, and, when an
+  upgrade of 1.x is tried on it, stops with a message naming the missing table.) On MySQL and MariaDB a migration is not transactional (DDL commits implicitly), so a
   run can be interrupted after some statements with no version recorded: every statement must be
   safe to repeat (`CREATE TABLE IF NOT EXISTS`, and on SQLite `CREATE INDEX IF NOT EXISTS`), so that
   the next run completes the schema (pinned by `testAnInterruptedBaselineCanBeRunAgain` on SQLite
