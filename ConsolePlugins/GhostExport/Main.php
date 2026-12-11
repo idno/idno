@@ -117,21 +117,17 @@ use IdnoPlugins\Like\Like;
                 $post_count++;
                 
                 if ($post_count == 500) {
-                    $this->export['data']['tags'] = $this->tags;
-                    $this->export['data']['users'] = $this->users;
-
-                    $json_output = json_encode($this->export, JSON_UNESCAPED_UNICODE);
-
-                    $json_output = str_replace('\n', '', $json_output);
-                    $json_output = str_replace('\r', '', $json_output);
-                    $json_output = str_replace('\t', '', $json_output);
-
-                    file_put_contents('export-' . $page . '.json', $json_output);
+                    $this->writePage($page);
 
                     $page++;
                     $post_count = 0;
                 }
-                
+
+            }
+
+            // The posts left over, which did not fill a page
+            if ($post_count > 0) {
+                $this->writePage($page);
             }
         }
 
@@ -193,6 +189,23 @@ use IdnoPlugins\Like\Like;
                 $id = $this->tag_map[$tag];
             }
             return $id;
+        }
+
+        /**
+         * Write the posts collected so far, with their tags and authors, to export-<page>.json
+         */
+        private function writePage(int $page)
+        {
+            $this->export['data']['tags'] = $this->tags;
+            $this->export['data']['users'] = $this->users;
+
+            $json_output = json_encode($this->export, JSON_UNESCAPED_UNICODE);
+
+            $json_output = str_replace('\n', '', $json_output);
+            $json_output = str_replace('\r', '', $json_output);
+            $json_output = str_replace('\t', '', $json_output);
+
+            file_put_contents('export-' . $page . '.json', $json_output);
         }
 
         public function getCommand()
