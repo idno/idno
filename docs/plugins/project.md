@@ -54,7 +54,8 @@ Run these from the folder Idno is installed in, for example `./idno.php service-
   regularly. See [Advanced options](../install/advanced.md).
 * **Export** (`export`): writes the site's public posts, and the members who wrote them, as JSON. See
   [Importing and exporting](../admin/import-export.md#exporting-from-the-command-line).
-* **GhostExport** (`ghost-export`): writes posts in the JSON format the Ghost blogging platform imports.
+* **GhostExport** (`ghost-export`): writes posts in the JSON format the Ghost blogging platform imports. Drafts stay
+  drafts. Posts that aren't public are left out, unless you add `--include-private`, which exports them as drafts.
 * **BuildLanguage** (`build-lang`): collects the text that can be translated into `.pot` files, for translators.
 * **Example** (`example`): an example for developers of how a console plugin is written.
 
