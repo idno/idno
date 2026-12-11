@@ -33,8 +33,8 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
     private function beaAnnotates(string $id): void
     {
         $this->assertTrue($this->runInSite(<<<PHP
-        \$post = \\Idno\\Common\\Entity::getByID({$this->literal($id)});
-        \$bea = \\Idno\\Entities\\User::getByHandle('bea');
+        \$post = \Idno\\Common\\Entity::getByID({$this->literal($id)});
+        \$bea = \Idno\\Entities\\User::getByHandle('bea');
         \$post->addAnnotation('like', \$bea->getTitle(), \$bea->getURL(), \$bea->getIcon(), '', null, null, '', ['owner_id' => (string) \$bea->getID()], true, true);
         \$post->addAnnotation('reply', \$bea->getTitle(), \$bea->getURL(), \$bea->getIcon(), 'Bea answers.', null, null, '', ['owner_id' => (string) \$bea->getID()], true, true);
         return true;
@@ -106,8 +106,8 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         $key = $old . $post['path'] . '/annotations/' . md5('older');
         $foreign = 'http://other.example/' . $post['path'] . '/annotations/' . md5('foreign');
         $this->assertTrue($this->runInSite(<<<PHP
-        \$post = \\Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
-        \$bea = \\Idno\\Entities\\User::getByHandle('bea');
+        \$post = \Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
+        \$bea = \Idno\\Entities\\User::getByHandle('bea');
         \$made = static fn (string \$key, string \$content): array => ['permalink' => \$key, 'owner_name' => 'Bea', 'content' => \$content, 'time' => time() - 600, 'title' => '', 'made_here' => true, 'owner_id' => (string) \$bea->getID()];
         \$post->annotations = ['reply' => [{$this->literal($key)} => \$made({$this->literal($key)}, 'Made before the site moved.'), {$this->literal($foreign)} => \$made({$this->literal($foreign)}, 'Under another site.')]];
         \$post->save(true);
@@ -141,7 +141,7 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         $bea = $this->runInSite('return \Idno\Entities\User::getByHandle("bea")->getURL();');
         $source = 'http://93.184.216.34/';
         $this->assertTrue($this->runInSite(<<<PHP
-        \$post = \\Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
+        \$post = \Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
         \$post->annotations = ['like' => ['aaaabbbbccccddddeeeeffff00001111' => ['permalink' => 'http://93.184.216.34/like', 'owner_name' => 'Mallory', 'owner_url' => {$this->literal((string) $bea)}, 'owner_image' => '', 'content' => '', 'time' => time(), 'title' => '', 'made_here' => false]]];
         \$post->save(true);
         return true;
@@ -152,6 +152,12 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         $this->assertSame('Mallory', $drawn['owner_name'], 'drawn as it said itself, not with the name of the member it names');
         $this->assertSame('', $drawn['owner_image']);
 
+        // the post's own page is drawn through the list that decorates annotations with their members
+        $own = $this->site()->request('GET', $post['path']);
+        $this->assertSame(200, $own->status);
+        $this->assertStringContainsString('Mallory', $own->body);
+        $this->assertStringNotContainsString('>Bea<', $own->body, 'the member it names is not shown as its author');
+
         $cookie = $this->cookieOf('bea');
         $page = $this->site()->request('GET', $post['path'] . '/annotations/', ['Cookie' => $cookie]);
         $this->assertStringContainsString('Mallory', $page->body, 'drawn as it said itself, not as the member it names');
@@ -161,20 +167,35 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         $this->assertNotSame('', $source);
     }
 
+    /** Catches: an annotation a page sent, which names a member's profile as its author, drawn with that member's current name and picture. */
+    public function testAnAnnotationThatIsNotTheSitesIsNotDecoratedWithTheMemberItNames(): void
+    {
+        $this->addUser('bea');
+        $drawn = $this->runInSite(<<<'PHP'
+        $bea = \Idno\Entities\User::getByHandle('bea');
+        $list = static fn (bool $madeHere): array => ['k' . (int) $madeHere => ['permalink' => $madeHere ? 'k1' : 'http://93.184.216.34/m', 'owner_url' => $bea->getURL(), 'owner_name' => 'Mallory', 'owner_image' => '', 'made_here' => $madeHere]];
+        $out = \Idno\Common\Entity::rationalizeAnnotationSubArray($list(false) + $list(true));
+        return [$out['k0']['owner_name'], $out['k0']['owner_image'], $out['k1']['owner_name']];
+        PHP);
+
+        $this->assertSame(['Mallory', ''], [$drawn[0], $drawn[1]], 'drawn as it said itself');
+        $this->assertSame('Bea', $drawn[2], 'what the site made for a member follows the member');
+    }
+
     /** Catches: someone who took a deleted member's handle shown the old member's like as their own, and able to add a second. */
     public function testALikeStoredByAddressBeforeTheAccountExistedIsNotTheNewcomersWhoTookTheHandle(): void
     {
         $post = $this->post();
         $liked = $this->runInSite(<<<PHP
-        \$post = \\Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
-        \$bea = \\Idno\\Entities\\User::getByHandle('bea');
+        \$post = \Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
+        \$bea = \Idno\\Entities\\User::getByHandle('bea');
         \$bea->created = time() - 100;
         \$bea->save(true);
         \$like = static fn (int \$time): array => ['permalink' => 'x', 'owner_name' => 'Bea', 'owner_url' => \$bea->getURL(), 'owner_image' => '', 'content' => '', 'time' => \$time, 'title' => '', 'made_here' => true];
         \$post->annotations = ['like' => ['older' => \$like(time() - 5000)]];
         \$post->save(true);
-        \\Idno\\Core\\Idno::site()->session()->refreshSessionUser(\$bea);
-        \$post = \\Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
+        \Idno\\Core\Idno::site()->session()->refreshSessionUser(\$bea);
+        \$post = \Idno\\Common\\Entity::getByID({$this->literal($post['id'])});
         return \$post->hasAnnotated('like');
         PHP);
 

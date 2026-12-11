@@ -349,6 +349,9 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $config = Idno::site()->config();
         $before = $config->webservice_max_download;
         $config->webservice_max_download = $limit;
+        // (a site behind a CDN: the archive still reads its own files from the site, not from the CDN's host)
+        $baseHost = $config->attachment_base_host;
+        $config->attachment_base_host = 'cdn.example';
         try {
             foreach (['http://elsewhere.example/a.png', 'http://elsewhere.example/big.png', Idno::site()->config()->getURL() . 'file/' . $id . '/own.png'] as $n => $url) {
                 $post = new Entry();
@@ -362,6 +365,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
             [$folder] = $this->exportAndRead($this->exporter(null, null, $site, $remote, $logger));
         } finally {
             $config->webservice_max_download = $before;
+            $config->attachment_base_host = $baseHost;
         }
 
         $this->assertContains('http://elsewhere.example/a.png', $remoteCalls, 'another origin goes through the remote client');
