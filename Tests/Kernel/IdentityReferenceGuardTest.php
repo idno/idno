@@ -12,57 +12,82 @@ use PHPUnit\Framework\TestCase;
  */
 final class IdentityReferenceGuardTest extends TestCase
 {
+    /** Patterns are case-insensitive (PHP's method names are) and take space before the bracket. */
     private const KINDS = [
-        'getUUID' => '/(?<!function )\bgetUUID\(/',
-        'getByUUID' => '/(?<!function )\bgetByUUID\(/',
-        'isLocalUUID' => '/(?<!function )\bisLocalUUID\(/',
-        'currentUserUUID' => '/(?<!function )\bcurrentUserUUID\(/',
-        'getFollowingUUIDs' => '/(?<!function )\bgetFollowingUUIDs\(/',
-        'uuidCriterion' => '/[\'"]uuid[\'"]\s*=>/',
-        'uuidProperty' => '/->uuid\b(?!\()|entity_value\([^)]*[\'"]uuid[\'"]/',
-        'publicId' => '/(?<!function )\b(?:publicId|public_id)\(/',
+        'getUUID' => '/(?<!function )\bgetUUID\s*\(/i',
+        'getByUUID' => '/(?<!function )\bgetByUUID\s*\(/i',
+        'isLocalUUID' => '/(?<!function )\bisLocalUUID\s*\(/i',
+        'currentUserUUID' => '/(?<!function )\bcurrentUserUUID\s*\(/i',
+        'getFollowingUUIDs' => '/(?<!function )\bgetFollowingUUIDs\s*\(/i',
+        'uuidCriterion' => '/[\'"]uuid[\'"]\s*=>/i',
+        'uuidProperty' => '/->\s*uuid\b(?!\s*\()|->\s*\{\s*[\'"]uuid[\'"]\s*\}|entity_value\([^)]*[\'"]uuid[\'"]/i',
+        'uuidKey' => '/\[\s*[\'"]uuid[\'"]\s*\]/i',
+        'publicId' => '/(?<!function )\b(?:publicId|public_id)\s*\(/i',
+    ];
+
+    /** Kinds that only a template can hold: `entity.uuid` and `attribute(entity, \'uuid\')`. */
+    private const TWIG_KINDS = [
+        'twigUuid' => '/\.\s*uuid\b|attribute\([^)]*[\'"]uuid[\'"]/i',
     ];
 
     /**
-     * Where each kind of read of the public id may stay, and why: a file (or a directory ending in a slash) and the kinds it may hold. An entry that
-     * nothing in the code uses any more fails the second test: take it out.
+     * Where each kind of read of the public id may stay, and why: a file (or a directory ending in a slash), the kinds of read it may hold and, when the
+     * entry names them, only inside those functions. An entry, or a kind or function of it, that nothing in the code uses any more fails the second
+     * test: take it out.
      *
-     * @return array<string, array{kinds: array<int, string>, why: string}>
+     * @return list<array{file: string, kinds: list<string>, within?: list<string>, why: string}>
      */
     private static function allowed(): array
     {
+        $lock = 'the lock mark: a unique uuid on a record makes two writers race for one';
+
         return [
-            'Idno/Common/Entity.php' => ['kinds' => ['getUUID', 'getByUUID', 'isLocalUUID', 'publicId', 'uuidCriterion', 'uuidProperty'], 'why' => 'the record itself: publicId(), the deprecated getUUID(), getByUUID() and isLocalUUID() aliases (through the resolver), the stored uuid field, what the feed item and jsonSerialize() publish'],
-            'Idno/Entities/User.php' => ['kinds' => ['publicId', 'getFollowingUUIDs'], 'why' => 'jsonSerialize() publishes the public id; the deprecated getFollowingUUIDs() alias resolves ids to public ids'],
-            'Idno/Core/Session.php' => ['kinds' => ['currentUserUUID'], 'why' => 'the deprecated currentUserUUID() alias a plugin may still call'],
-            'Idno/Storage/' => ['kinds' => ['uuidCriterion'], 'why' => 'the stores keep the uuid column and index it'],
-            'Idno/Upgrade/' => ['kinds' => ['uuidCriterion'], 'why' => 'the 1.x upgrade and the MongoDB import read the old uuid references to convert them'],
-            'Idno/Queue/LegacyQueueDrain.php' => ['kinds' => ['uuidCriterion'], 'why' => 'events queued before the upgrade name a record by its public id; the drain converts them once'],
-            'Idno/Legacy/LegacyStoredFiles.php' => ['kinds' => ['uuidCriterion'], 'why' => 'a file with no attached_entity_id (not converted yet, or the upgrade ran without files) names its post by public id: without the lookup it would read as attached to nothing and be served to anyone'],
-            'Idno/Legacy/LegacyContentEditing.php' => ['kinds' => ['publicId'], 'why' => 'the edit form hands the post'],
-            'Idno/Portability/FeedExporter.php' => ['kinds' => ['publicId'], 'why' => 'the export carries the public id other readers know the post by'],
-            'Idno/Portability/ArchiveExporter.php' => ['kinds' => ['publicId'], 'why' => 'the export names what it could not draw by the public id'],
-            'Idno/Templating/IdnoTwigExtension.php' => ['kinds' => ['publicId'], 'why' => 'the public_id() function the templates that publish an id use'],
-            'templates/default/entity/User/icon.html.twig' => ['kinds' => ['publicId'], 'why' => 'the default avatar is drawn from the public id, which does not change when the site moves'],
-            'templates/default/shell/activitypub.html.twig' => ['kinds' => ['publicId'], 'why' => 'the page tells ActivityPub clients the public id'],
-            'templates/jsonfeed/shell.tpl.php' => ['kinds' => ['publicId'], 'why' => 'the JSON feed item id is the public id readers know it by'],
-            'templates/markdown/shell.tpl.php' => ['kinds' => ['publicId'], 'why' => 'the guid of a Markdown feed item is the public id'],
-            'IdnoPlugins/ActivityPub/ActivityBuilder.php' => ['kinds' => ['publicId'], 'why' => 'the id of an activity and of its object: what other servers hold'],
-            'IdnoPlugins/ActivityPub/ActivityHandler.php' => ['kinds' => ['publicId'], 'why' => 'a quote stamp and an interaction name the post as other servers know it'],
-            'IdnoPlugins/ActivityPub/Http/DiscoveryController.php' => ['kinds' => ['publicId'], 'why' => 'a remote server asks for a post by the public id it holds'],
-            'IdnoPlugins/Media/Media.php' => ['kinds' => ['publicId'], 'why' => 'the structured data @id of a media post'],
-            'IdnoPlugins/IndiePub/Service/Tokens.php' => ['kinds' => ['uuidCriterion'], 'why' => 'the lock mark: a unique uuid on a record makes two writers race for one'],
-            'IdnoPlugins/IndiePub/Service/Codes.php' => ['kinds' => ['uuidCriterion'], 'why' => 'the lock mark: a unique uuid on a record makes two writers race for one'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['getUUID', 'publicId'], 'within' => ['getUUID'], 'why' => 'the deprecated getUUID() alias, and its message'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['getByUUID'], 'within' => ['getByUUID'], 'why' => 'the deprecated getByUUID() alias (its message): the resolver decides what the value names'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['isLocalUUID'], 'within' => ['isLocalUUID'], 'why' => 'the deprecated isLocalUUID() alias (its message)'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['uuidKey'], 'within' => ['publicId'], 'why' => 'publicId() reads the stored uuid field'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['publicId', 'uuidProperty'], 'within' => ['save'], 'why' => 'a new record is given its public id, and the cache entry kept under it is dropped'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['publicId'], 'within' => ['linkAttachedFiles'], 'why' => 'a stored file also names its post by public id (attached_entity), which files made before records were named by id hold alone'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['publicId', 'uuidCriterion'], 'within' => ['jsonSerialize'], 'why' => 'the JSON a page and ActivityPub publish carries the public id other servers hold'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['publicId'], 'within' => ['rssSerialise'], 'why' => 'the guid of a feed item is the public id readers know the post by'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['publicId'], 'within' => ['getURL'], 'why' => 'a post that has no slug is addressed by the public id it was published with'],
+            ['file' => 'Idno/Entities/User.php', 'kinds' => ['getFollowingUUIDs', 'uuidKey'], 'within' => ['getFollowingUUIDs'], 'why' => 'the deprecated getFollowingUUIDs() alias: it resolves each id to the public id it was published with'],
+            ['file' => 'Idno/Core/Session.php', 'kinds' => ['currentUserUUID'], 'within' => ['currentUserUUID'], 'why' => 'the deprecated currentUserUUID() alias a plugin may still call'],
+            ['file' => 'Idno/Core/AccountRegistry.php', 'kinds' => ['uuidKey'], 'within' => ['publicIdOf'], 'why' => 'closed_accounts, the public ids of the closed accounts, is still written beside closed_account_ids, for the way back to 1.x; it is read for no decision'],
+            ['file' => 'Idno/Identity/PublicIds.php', 'kinds' => ['uuidKey'], 'within' => ['find'], 'why' => 'the resolver finds a record by the public id it was published with'],
+            ['file' => 'Idno/Storage/', 'kinds' => ['uuidCriterion', 'uuidKey'], 'why' => 'the stores keep the uuid column and index it'],
+            ['file' => 'Idno/Upgrade/', 'kinds' => ['uuidCriterion', 'uuidKey'], 'why' => 'the 1.x upgrade and the MongoDB import read the old uuid references to convert them'],
+            ['file' => 'Idno/Queue/LegacyQueueDrain.php', 'kinds' => ['uuidCriterion'], 'within' => ['converted'], 'why' => 'events queued before the upgrade name a record by its public id (user_uuid, uuid); the drain renames them to ids once'],
+            ['file' => 'Idno/Queue/LegacyQueueDrain.php', 'kinds' => ['uuidKey'], 'within' => ['recordId'], 'why' => 'the drain finds the record that has the public id an old event names'],
+            ['file' => 'Idno/Legacy/LegacyStoredFiles.php', 'kinds' => ['uuidCriterion'], 'within' => ['lookUp'], 'why' => 'a file with no attached_entity_id (not converted yet, or the upgrade ran without files) names its post by public id: without the lookup it would read as attached to nothing and be served to anyone'],
+            ['file' => 'Idno/Legacy/LegacyContentEditing.php', 'kinds' => ['publicId'], 'within' => ['ownAddresses'], 'why' => 'the addresses a post answers to, which an address to go back to after saving is compared with: the public id is one of them, as a feed reader links to it'],
+            ['file' => 'Idno/Portability/FeedExporter.php', 'kinds' => ['publicId'], 'within' => ['rss'], 'why' => 'the export carries the public id other readers know the post by'],
+            ['file' => 'Idno/Portability/ArchiveExporter.php', 'kinds' => ['uuidKey'], 'within' => ['writeEntities'], 'why' => 'the export names what it could not draw by the stored public id'],
+            ['file' => 'Idno/Portability/ArchiveExporter.php', 'kinds' => ['publicId'], 'within' => ['writeEntity'], 'why' => 'the archive carries the public id of each record'],
+            ['file' => 'Idno/Templating/IdnoTwigExtension.php', 'kinds' => ['publicId'], 'within' => ['getFunctions', 'publicId'], 'why' => 'the public_id() function the templates that publish an id use'],
+            ['file' => 'templates/default/entity/User/icon.html.twig', 'kinds' => ['publicId'], 'why' => 'the default avatar is drawn from the public id, which does not change when the site moves'],
+            ['file' => 'templates/default/shell/activitypub.html.twig', 'kinds' => ['publicId'], 'why' => 'the page tells ActivityPub clients the public id'],
+            ['file' => 'templates/jsonfeed/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the JSON feed item id is the public id readers know it by'],
+            ['file' => 'templates/markdown/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the guid of a Markdown feed item is the public id'],
+            ['file' => 'IdnoPlugins/ActivityPub/ActivityBuilder.php', 'kinds' => ['publicId'], 'within' => ['buildObject', 'buildCreate', 'buildUpdate', 'buildDelete', 'buildQuoteAuthorization'], 'why' => 'the id of an activity and of its object: what other servers hold'],
+            ['file' => 'IdnoPlugins/ActivityPub/ActivityHandler.php', 'kinds' => ['publicId'], 'within' => ['acceptQuoteRequest'], 'why' => 'a quote stamp names the post as other servers know it'],
+            ['file' => 'IdnoPlugins/ActivityPub/Http/DiscoveryController.php', 'kinds' => ['publicId'], 'within' => ['quoteStamp'], 'why' => 'a remote server asks for a post by the public id it holds'],
+            ['file' => 'IdnoPlugins/Media/Media.php', 'kinds' => ['publicId'], 'within' => ['jsonLDSerialise'], 'why' => 'the structured data @id of a media post'],
+            ['file' => 'IdnoPlugins/IndiePub/Service/Tokens.php', 'kinds' => ['uuidCriterion'], 'within' => ['indexEarlierTokens'], 'why' => $lock],
+            ['file' => 'IdnoPlugins/IndiePub/Service/Codes.php', 'kinds' => ['uuidCriterion'], 'within' => ['markRedeemed'], 'why' => $lock],
         ];
     }
 
     /**
-     * @return array<int, string> the bundled plugin directories (the ones .gitignore names), and core
+     * @return array<int, string> the bundled plugin directories (the ones .gitignore names), core, the templates and the themes
      */
     private static function scanned(): array
     {
         $root = dirname(__DIR__, 2);
         $dirs = [$root . '/Idno', $root . '/templates'];
+        if (is_dir($root . '/Themes')) {
+            $dirs[] = $root . '/Themes';
+        }
         foreach (file($root . '/.gitignore', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
             if (preg_match('#^!((?:IdnoPlugins|ConsolePlugins)/[A-Za-z0-9_]+)$#', trim($line), $m) && is_dir($root . '/' . $m[1])) {
                 $dirs[] = $root . '/' . $m[1];
@@ -73,9 +98,9 @@ final class IdentityReferenceGuardTest extends TestCase
     }
 
     /**
-     * Every use of the public id's readers in the code the site runs (not its tests), as `file => [kind => [lines]]`.
+     * Every use of the public id's readers in the code the site runs (not its tests), as `file => [kind => [[line, the function it is in]]]`.
      *
-     * @return array<string, array<string, array<int, int>>>
+     * @return array<string, array<string, array<int, array{0: int, 1: string}>>>
      */
     private static function uses(): array
     {
@@ -91,7 +116,9 @@ final class IdentityReferenceGuardTest extends TestCase
                     continue;
                 }
                 $relative = substr($file->getPathname(), strlen($root));
+                $patterns = self::KINDS + (str_ends_with($file->getFilename(), '.twig') ? self::TWIG_KINDS : []);
                 $inComment = false;
+                $function = '';
                 foreach (file($file->getPathname(), FILE_IGNORE_NEW_LINES) ?: [] as $number => $line) {
                     $trimmed = ltrim($line);
                     if ($inComment) {
@@ -105,9 +132,12 @@ final class IdentityReferenceGuardTest extends TestCase
                     if (str_starts_with($trimmed, '//') || str_starts_with($trimmed, '*') || str_starts_with($trimmed, '#') || str_starts_with($trimmed, '{#')) {
                         continue;
                     }
-                    foreach (self::KINDS as $kind => $pattern) {
+                    if (preg_match('/\bfunction\s+&?(\w+)\s*\(/', $line, $m) === 1) {
+                        $function = $m[1];
+                    }
+                    foreach ($patterns as $kind => $pattern) {
                         if (preg_match($pattern, $line) === 1) {
-                            $found[$relative][$kind][] = $number + 1;
+                            $found[$relative][$kind][] = [$number + 1, $function];
                         }
                     }
                 }
@@ -117,11 +147,21 @@ final class IdentityReferenceGuardTest extends TestCase
         return $found;
     }
 
-    private static function permits(string $file, string $kind): bool
+    /**
+     * @param array<string, mixed> $entry
+     */
+    private static function covers(array $entry, string $file, string $kind, string $function): bool
     {
-        foreach (self::allowed() as $where => $entry) {
-            $matches = str_ends_with($where, '/') ? str_starts_with($file, $where) : $file === $where;
-            if ($matches && in_array($kind, $entry['kinds'], true)) {
+        $where = $entry['file'];
+        $inPlace = str_ends_with($where, '/') ? str_starts_with($file, $where) : $file === $where;
+
+        return $inPlace && in_array($kind, $entry['kinds'], true) && (!isset($entry['within']) || in_array($function, $entry['within'], true));
+    }
+
+    private static function permits(string $file, string $kind, string $function): bool
+    {
+        foreach (self::allowed() as $entry) {
+            if (self::covers($entry, $file, $kind, $function)) {
                 return true;
             }
         }
@@ -134,9 +174,11 @@ final class IdentityReferenceGuardTest extends TestCase
     {
         $offences = [];
         foreach (self::uses() as $file => $kinds) {
-            foreach ($kinds as $kind => $lines) {
-                if (!self::permits($file, $kind)) {
-                    $offences[] = $file . ' (' . $kind . ', line ' . implode(', ', $lines) . ')';
+            foreach ($kinds as $kind => $places) {
+                foreach ($places as [$line, $function]) {
+                    if (!self::permits($file, $kind, $function)) {
+                        $offences[] = $file . ' (' . $kind . ', line ' . $line . ($function !== '' ? ', in ' . $function . '()' : '') . ')';
+                    }
                 }
             }
         }
@@ -149,17 +191,24 @@ final class IdentityReferenceGuardTest extends TestCase
     {
         $uses = self::uses();
         $unused = [];
-        foreach (self::allowed() as $where => $entry) {
-            $needed = false;
-            foreach ($uses as $file => $kinds) {
-                if (str_ends_with($where, '/') ? str_starts_with($file, $where) : $file === $where) {
-                    $needed = $needed || array_intersect(array_keys($kinds), $entry['kinds']) !== [];
+        foreach (self::allowed() as $entry) {
+            // each kind and each function an entry names must itself still hold a read
+            foreach (['kinds' => $entry['kinds'], 'within' => $entry['within'] ?? ['']] as $axis => $wanted) {
+                foreach ($wanted as $name) {
+                    $needed = false;
+                    foreach ($uses as $file => $kinds) {
+                        foreach ($kinds as $kind => $places) {
+                            foreach ($places as [, $in]) {
+                                $needed = $needed || (self::covers($entry, $file, $kind, $in) && ($axis === 'kinds' ? $kind === $name : ($name === '' || $in === $name)));
+                            }
+                        }
+                    }
+                    if (!$needed) {
+                        $unused[] = $entry['file'] . ' ' . ($axis === 'kinds' ? $name : ($name !== '' ? 'in ' . $name . '()' : ''));
+                    }
                 }
             }
-            if (!$needed) {
-                $unused[] = $where;
-            }
-            $this->assertNotSame('', trim($entry['why']), $where . ' says why it is allowed');
+            $this->assertNotSame('', trim($entry['why']), $entry['file'] . ' says why it is allowed');
         }
 
         $this->assertSame([], $unused, "Nothing there reads the public id any more; take the entry out:\n" . implode("\n", $unused));

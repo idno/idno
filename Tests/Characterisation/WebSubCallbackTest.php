@@ -25,7 +25,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
 
     private const EVENTS = 'websub-events';
 
-    private const CHALLENGE_WHY = 'a subscription or an unsubscription is verified by the uuid or by the id of the subscription in the pending list (the legacy page compared uuids, so an unsubscription, which is pending by id, was never verified)';
+    private const CHALLENGE_WHY = 'a subscription or an unsubscription is verified by the id of the subscription in the pending list (the legacy page compared public ids, so an unsubscription, which is pending by id, was never verified)';
 
     private const BROKEN_WHY = 'a pending list or a mode that is not what the callback reads is a request it does not verify (403), where the legacy page ended in the 500 page';
 
@@ -114,7 +114,6 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         'subscribe-pending-trailing-slash' => '{"subscribe":[]}',
         'subscribe-pending-member-cookie' => '{"subscribe":[]}',
         'subscribe-pending-by-id' => '{"subscribe":[]}',
-        'unsubscribe-pending-uuid' => '{"unsubscribe":[]}',
         'unsubscribe-pending-id' => '{"unsubscribe":[]}',
         'head-pending' => '{"subscribe":["{ada-id}"]}',
         'walled-get-subscribe' => '{"subscribe":[]}',
@@ -414,7 +413,6 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $this->case('subscribe-mode-array', ['id'], null, 'GET', $this->address('hub.mode[]=subscribe&hub.challenge=abc'), [], 'visitor', null, false);
 
         // The list a verification leaves, and a second verification of the same subscription
-        $this->case('unsubscribe-pending-uuid', null, ['id'], 'GET', $this->address($this->challenge('unsubscribe')));
         $this->case('unsubscribe-pending-id', null, ['id'], 'GET', $this->address($this->challenge('unsubscribe')));
         $this->case('unsubscribe-nothing-pending', ['id'], [], 'GET', $this->address($this->challenge('unsubscribe')));
         $this->case('unsubscribe-pending-subscription-only', ['id'], null, 'GET', $this->address($this->challenge('unsubscribe')));

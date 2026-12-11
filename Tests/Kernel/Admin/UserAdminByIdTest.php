@@ -12,7 +12,7 @@ use Tests\Support\PrivateSiteTestCase;
 final class UserAdminByIdTest extends PrivateSiteTestCase
 {
     /**
-     * Catches: an administrator action applied to the wrong member, or a public id still accepted where an id is expected.
+     * Catches: an administrator action applied to the wrong member, or a public id accepted where an id is expected.
      */
     public function testAnAdministratorFormNamingAMemberByPublicIdChangesNobody(): void
     {

@@ -99,6 +99,31 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertEquals(401, $result['status'], 'Only the account that signed a delivery may be its actor.');
         }
 
+        /// Catches a remote account that can never unfollow, or is delivered to twice: a Follow stores one follower (named by the member's record id), saying it again adds nobody, and an Undo removes it
+        public function testAFollowIsStoredOnceAndAnUndoRemovesIt()
+        {
+            $user = $this->user();
+            try {
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+                $this->assertEquals(202, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status']);
+                $stored = ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID());
+                $this->assertInstanceOf(ActivityPubFollower::class, $stored);
+                $this->assertSame($user->getID(), $stored->user_id);
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]));
+
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+                ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'A second Follow adds nobody.');
+
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Undo', 'object' => ['type' => 'Follow', 'actor' => self::$actor, 'object' => $user->getActivityPubActorID()]]);
+                $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+                $this->assertEquals(200, $result['status']);
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'The Undo removes the follower.');
+            } finally {
+                ActivityPubFollower::removeByActor(self::$actor);
+            }
+        }
+
         /// Catches a follower stored under an identity its server's actor document only claimed: the document must be the one at its own address
         public function testAFollowWhoseActorDocumentClaimsAnotherIdentityIsRefusedAndNothingIsStored()
         {

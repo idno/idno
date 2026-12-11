@@ -48,7 +48,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ((string) $this->getOwnerID() === (string) $user_id) {
                 return true;
             }
             if ($this->isMember($user_id)) {
@@ -99,7 +99,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ((string) $this->getOwnerID() === (string) $user_id) {
                 return true;
             }
             if ($this->isMember($user_id, 'write')) {
@@ -153,7 +153,7 @@ namespace Idno\Entities {
                 }
                 $user_id = $current->getID();
             }
-            if ($this->getOwnerID() == $user_id) {
+            if ((string) $this->getOwnerID() === (string) $user_id) {
                 return true;
             }
             if ($this->isMember($user_id, 'admin')) {

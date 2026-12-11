@@ -458,6 +458,7 @@ abstract class MongoImporterContract extends TestCase
         $alice = $store->findById('entities', self::id(1));
         $this->assertSame([self::id(2) => ['name' => 'Bob'], self::uuid(90) => ['name' => 'Gone']], $alice['following'], 'a follow by id, and the one of nobody left under its address');
         $this->assertArrayNotHasKey('pubsub_pending', $alice, 'a wait for a hub expires in a day');
+        $this->assertSame([self::id(1), self::id(3)], $store->findById('entities', self::id(2))['following'], 'the 2014 list of people as values holds their ids, which the site reads as follows of both');
         $group = $store->findById('entities', self::id(4));
         $this->assertSame([self::id(1), self::id(2)], $group['read']);
         $this->assertSame(self::id(1), $group['owner']);
@@ -742,7 +743,7 @@ abstract class MongoImporterContract extends TestCase
 
         return (new ArrayMongoSource())
             ->add('entities', $user(1, 'alice', ['following' => [self::uuid(2) => ['name' => 'Bob'], self::uuid(90) => ['name' => 'Gone']], 'pubsub_pending' => 'a:0:{}']))
-            ->add('entities', $user(2, 'bob'))
+            ->add('entities', $user(2, 'bob', ['following' => [self::uuid(1), self::uuid(3)]]))
             ->add('entities', $user(3, 'carol'))
             ->add('entities', $post(4, ['entity_subtype' => 'Idno\\Entities\\AccessGroup', 'title' => 'The team', 'read' => [self::uuid(1), self::uuid(2)], 'write' => [], 'admin' => [self::uuid(1)], 'owner' => self::uuid(1), 'access' => 'SITE']))
             ->add('entities', ['created' => 1700000010, 'updated' => 1700000011] + $post(5, ['entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'For the team', 'owner' => self::uuid(1), 'access' => self::uuid(4)]))

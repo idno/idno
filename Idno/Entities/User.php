@@ -980,7 +980,18 @@ namespace Idno\Entities {
             if (empty($this->following) || !is_array($this->following)) {
                 return array();
             }
-            return $this->following;
+            // A 1.x list holds the people it added first as VALUES under number keys, `[0 => id, id => details]`; the upgrade keeps that shape with ids. Read it as
+            // `[id => details]` (a value that is no record id, such as an address, is no one); the next save writes the keyed shape
+            $people = array();
+            foreach ($this->following as $key => $item) {
+                if (!is_int($key)) {
+                    $people[$key] = $item;
+                } elseif (is_string($item) && $item !== '' && !str_contains($item, '/') && !array_key_exists($item, $this->following)) {
+                    $people[$item] = array();
+                }
+            }
+
+            return $people;
         }
 
         /**
@@ -1617,7 +1628,6 @@ namespace Idno\Entities {
             if (!$check instanceof User || (string) $check->account_removing_by !== $token) {
                 return 'busy'; // another job took the claim in the same moment
             }
-            $uuid    = $this->publicId();
             $id      = (string) $this->getID();
             $handle  = (string) $this->handle;
             $removed = false;
@@ -1641,7 +1651,7 @@ namespace Idno\Entities {
                     // dropped by the next write of the set)
                     if ($handle !== '') {
                         try {
-                            \Idno\Core\AccountRegistry::reserveHandle($handle, $uuid, $id); // (first: a process that stops before this leaves the handle kept back)
+                            \Idno\Core\AccountRegistry::reserveHandle($handle, $id); // (first: a process that stops before this leaves the handle kept back)
                         } catch (\Throwable $e) {
                             \Idno\Core\Idno::site()->logging()->warning('The handle of a deleted account could not be reserved: ' . get_class($e));
                         }

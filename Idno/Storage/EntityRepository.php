@@ -281,6 +281,6 @@ final class EntityRepository
             return true;
         }
 
-        return !($entity->getOwnerID() == $user || $this->access->isAdmin());
+        return !((string) $entity->getOwnerID() === (string) $user || $this->access->isAdmin());
     }
 }

@@ -374,7 +374,7 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->prepare();
         $this->runInSite(<<<'PHP'
         foreach (range(1, 30) as $n) {
-            \Idno\Core\AccountRegistry::reserveHandle('gone' . $n, 'https://x.example/view/' . $n);
+            \Idno\Core\AccountRegistry::reserveHandle('gone' . $n);
         }
         return true;
         PHP);

@@ -509,6 +509,27 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * Catches: a post an older site stored with its owner and its audience as public ids staying that way once someone saves it (it would stay out of the
+     * owner's and the group's reach), or the administrator who saved it becoming its owner.
+     */
+    public function testAnAdministratorSavingAPostHeldByPublicIdsStoresIdsAndLeavesItsOwner(): void
+    {
+        $this->addUser('root', self::PASSWORD, null, true);
+        $this->addUser('ada');
+        $this->addUser('bea');
+        $post = $this->postStoredAs('ada-public', 'group-public', 'bea-id', 'oldpublicidswords');
+        $this->assertStringContainsString('/', $post['owner'], 'a control: the owner is stored as an older site stored it');
+
+        $this->editStatusSending($this->loginCookie('root', self::PASSWORD), $post['id'], 'oldpublicidswords saved by root', null);
+
+        $record = $this->storedRecordOf('oldpublicidswords saved by root');
+        $ada = (string) $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->getID();');
+        $this->assertSame($ada, $record['owner'], 'the owner is stored by id and is still ada, not the administrator');
+        $this->assertSame($post['group'], $record['access'], 'the audience is stored by id');
+        $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('bea', self::PASSWORD)])->status, 'the group reads it');
+    }
+
     /** Catches: a stored access that is a group's public id still showing a private post to the group's members. */
     public function testAPostWhoseAccessIsAGroupsPublicIdIsReadByNoOneButAnAdministrator(): void
     {

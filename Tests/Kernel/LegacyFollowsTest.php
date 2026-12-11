@@ -117,9 +117,57 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches: a follow list the upgrade did not convert (a public id as the key, or people as values under number keys) making a member look as if they follow
-     * someone, or stopping them from following that person for real.
+     * Catches: a member of a 1.x site who followed several people following only the last one after the upgrade (the older people sit as values under number
+     * keys, `[0 => id, id => details]`, and a reader that looked at keys alone dropped them: "Followed" again on the bookmarklet, deliveries refused).
      */
+    public function testAListWithPeopleAsValuesFollowsThemAndAPersonWhoIsGoneIsLeftOut(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $cat = $make('cat', 'cat@example.com');
+        $ada->following = [0 => $bob->getID(), $cat->getID() => ['name' => 'Cat'], 1 => 'a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0', 'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1' => ['name' => 'Gone']];
+        $ada->save(true);
+        $ada = \Idno\Entities\User::getByID($ada->getID());
+        $answers = [$ada->isFollowing($bob), $ada->isFollowing($cat), $ada->getFollowingIDs() === [$bob->getID(), $cat->getID()]];
+        $answers[] = in_array($bob->getID(), array_keys($ada->getFollowingArray()), true) && is_array($ada->getFollowingArray()[$bob->getID()]);
+        $answers[] = $follows->follow($ada, $bob)->name;
+        $ada->removeFollowing($bob);
+        $answers[] = $ada->isFollowing($bob);
+        $answers[] = $ada->isFollowing($cat);
+        $answers[] = $ada->getFollowingIDs() === [$cat->getID()];
+
+        return $answers;
+        PHP);
+
+        $this->assertSame([true, true, true, true, 'AlreadyFollowing', false, true, true], $out);
+    }
+
+    /**
+     * Catches: the upgrade and the import (one converter, `DocumentReferences`) writing a follow list that the site then reads as following only the newest
+     * person: a 1.x member who followed Bob and then Cat has `[0 => bobUuid, catUuid => details]`, and after the conversion both must be followed.
+     */
+    public function testAFollowListAsTheUpgradeAndTheImportWriteItFollowsEveryoneOnIt(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $cat = $make('cat', 'cat@example.com');
+        $map = \Idno\Upgrade\References\ReferenceMap::of([
+            $bob->getUUID() => ['id' => $bob->getID(), 'type' => 'user'],
+            $cat->getUUID() => ['id' => $cat->getID(), 'type' => 'user'],
+        ]);
+        $converted = \Idno\Upgrade\References\DocumentReferences::convert(
+            ['entity_subtype' => \Idno\Entities\User::class, 'following' => [0 => $bob->getUUID(), $cat->getUUID() => ['name' => 'Cat']]],
+            $map
+        );
+        $ada->following = $converted->document['following'];
+        $ada->save(true);
+        $ada = \Idno\Entities\User::getByID($ada->getID());
+
+        return [$ada->isFollowing($bob), $ada->isFollowing($cat), $ada->getFollowingIDs() === [$bob->getID(), $cat->getID()]];
+        PHP);
+
+        $this->assertSame([true, true, true], $out);
+    }
+
+    /** Catches: a follow list that names people by public id (not converted) making a member look as if they follow someone, or stopping them from following that person for real. */
     public function testAListThatHoldsPublicIdsFollowsNoOneAndFollowingStillWorks(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'

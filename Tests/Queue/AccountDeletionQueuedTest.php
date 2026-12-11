@@ -82,4 +82,36 @@ final class AccountDeletionQueuedTest extends AsyncSiteTestCase
         $this->assertFalse($this->runInSite('return (bool) \Idno\Entities\User::getByHandle("mia");'), 'the account is gone');
         $this->assertSame(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::countFromX(\IdnoPlugins\Status\Status::class, []);'), 'and so are its posts');
     }
+
+    /**
+     * Catches: a removal queued by Idno 1.x being dropped. An `account/remove` in a 1.x queue record names the account by public id (under `uuid`): the worker
+     * moves it into the queue naming the account by id (`account_id`), and the account and what it owns are removed.
+     */
+    public function testARemovalInAQueueRecordOfIdno1RemovesTheAccount(): void
+    {
+        $this->registerUser('alice');
+        $this->addUser('mia', self::PASSWORD);
+        $publicId = $this->runInSite(<<<'PHP'
+        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
+        $user = \Idno\Entities\User::getByHandle('mia');
+        $post = new \IdnoPlugins\Status\Status();
+        $post->body = 'A post of mia';
+        $post->setOwner($user);
+        $post->setAccess('PUBLIC');
+        $post->save(true);
+        if (!$user->close()) {
+            throw new \RuntimeException('not closed');
+        }
+
+        return $user->publicId();
+        PHP);
+        $this->storeQueuedEvent(\Idno\Entities\User::REMOVE_EVENT, serialize(['uuid' => $publicId]), null);
+
+        $worker = $this->runWorkerOnce();
+
+        $this->assertSame(0, $worker['exit'], $worker['output']);
+        $this->assertSame([], $this->failedEvents());
+        $this->assertFalse($this->runInSite('return (bool) \Idno\Entities\User::getByHandle("mia");'), 'the account is gone');
+        $this->assertSame(0, (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::countFromX(\IdnoPlugins\Status\Status::class, []);'), 'and so is its post');
+    }
 }

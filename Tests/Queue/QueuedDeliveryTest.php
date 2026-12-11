@@ -143,6 +143,29 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
         $this->assertSame($byName['activitypub/deliver'][0]['data']['activity'], $activity, 'the activity sent is the one stored when the post was published');
     }
 
+    /**
+     * Catches: work queued by Idno 1.x being dropped or run for nobody. A delivery in a 1.x queue record names the member by public id (`user_uuid`, and
+     * the member it runs as): the worker moves it into the queue naming the member by id, and it is signed as that member and delivered.
+     */
+    public function testADeliveryInAQueueRecordOfIdno1IsMovedNamingTheMemberByIdAndDelivered(): void
+    {
+        $this->registerUser('alice');
+        $sink = $this->newSink('inbox');
+        $inbox = $this->baseUrl() . '_test/sink/' . $sink;
+        $publicId = $this->addFollower('alice', $inbox);
+        $activity = ['@context' => 'https://www.w3.org/ns/activitystreams', 'id' => $this->baseUrl() . 'view/earlier#create', 'type' => 'Create'];
+        $this->storeQueuedEvent('activitypub/deliver', serialize(['user_uuid' => $publicId, 'activity' => $activity, 'inbox' => $inbox]), $publicId);
+
+        $worker = $this->runWorkerOnce();
+
+        $this->assertSame(0, $worker['exit'], $worker['output']);
+        $this->assertSame([], $this->failedEvents());
+        $requests = $this->sink($sink);
+        $this->assertCount(1, $requests, 'delivered');
+        $this->assertSame($activity, json_decode((string) base64_decode($requests[0]['body'], true), true, 512, JSON_THROW_ON_ERROR));
+        $this->assertStringContainsString('keyId="' . $this->baseUrl() . 'actor/alice#main-key"', $requests[0]['headers']['signature'], 'signed as the member');
+    }
+
     public function testTheContentTheWorkerDeliversIsTheFormattedBodyOfThePost(): void
     {
         // The activity is built by the publishing request and only signed and sent by the worker; nothing the
@@ -280,7 +303,7 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
         $this->assertSame([
             'activitypub/deliver' => $this->idOf('alice'),
             'idno/queue/probe' => null,
-            'idno/queue/probe-named' => $userUuid, // stored as it was named: the worker accepts the public id of an event queued before ids
+            'idno/queue/probe-named' => $userUuid, // stored as it was named: the queue keeps what it is given
             'webmention/sendall' => $this->idOf('alice'),
             'websub/ping' => $this->idOf('alice'),
         ], $stored);

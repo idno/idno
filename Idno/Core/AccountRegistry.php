@@ -215,7 +215,7 @@ final class AccountRegistry
         return \Idno\Entities\ReservedHandle::hasDeletedAccount($id);
     }
 
-    public static function reserveHandle(string $handle, string $uuid, string $id = ''): void
+    public static function reserveHandle(string $handle, string $id = ''): void
     {
         $key = self::normaliseHandle($handle);
         if ($key === '' || \Idno\Entities\ReservedHandle::forKey($key) !== false) {
@@ -224,7 +224,6 @@ final class AccountRegistry
         $reserved = new \Idno\Entities\ReservedHandle();
         $reserved->handle = $key;
         $reserved->display = $handle;
-        $reserved->account_uuid = $uuid;
         if ($id !== '') {
             // work queued as the account by its record id is dropped by this, now that the account's record is gone
             $reserved->account_id = $id;

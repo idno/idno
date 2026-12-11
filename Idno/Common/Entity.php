@@ -177,8 +177,7 @@ namespace Idno\Common {
          * hold for it and which never changes with the address the site is served at. A record that was not given one yet
          * has the id it would be given (the site's address, `view/` and its `_id`); an empty string when it has no `_id`.
          *
-         * Whatever the site sends out reads this, and nothing else does. It is not `getUUID()`: a class that overrides
-         * `getUUID()` (`RemoteUser`) is not consulted here.
+         * Whatever the site sends out reads this, and nothing else does.
          *
          * @return string
          */
@@ -297,8 +296,8 @@ namespace Idno\Common {
                 $object = static::getByID($identifier);
             }
 
-            if (empty($object)) {
-                $object = static::getByUUID($identifier);
+            if (empty($object) && is_string($identifier) && str_contains($identifier, '/')) {
+                $object = static::getByAddress($identifier);
             }
 
             if (empty($object)) {
@@ -419,10 +418,10 @@ namespace Idno\Common {
             if (strpos($uuid, '/') === false) {
                 return static::getByIdCached($uuid, $cached);
             }
-            if (!empty(self::$entity_cache[$uuid]) && $cached) return self::$entity_cache[$uuid];
-            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
-            $named = $resolver->isLocalAddress($uuid) ? $resolver->resolve($uuid) : null;
-            $return = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? self::getByID($named->id) : false;
+            if ($cached && !empty(self::$entity_cache[$uuid]) && self::$entity_cache[$uuid] instanceof static) {
+                return self::$entity_cache[$uuid];
+            }
+            $return = static::getByAddress($uuid);
             if ($return instanceof static) {
                 self::$entity_cache[$uuid] = $return;
 
@@ -430,6 +429,28 @@ namespace Idno\Common {
             }
 
             return false;
+        }
+
+        /**
+         * Retrieve the record an address names: a public id it was published with (from whatever address the site had then), a link of this site, a profile
+         * or a post's short link. The resolver decides which record that is, and the record is then loaded by its id, so one the current user may not read
+         * is not found. A value that is not a non-empty string names nothing.
+         *
+         * @param mixed $address
+         * @return bool|Entity
+         */
+        protected static function getByAddress($address)
+        {
+            if (!is_string($address) || $address === '') {
+                return false;
+            }
+            $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($address);
+            if ($named === null || $named->kind !== \Idno\Identity\ResolvedRecord::ENTITY) {
+                return false;
+            }
+            $found = self::getByID($named->id);
+
+            return $found instanceof static ? $found : false;
         }
 
         /**
@@ -901,7 +922,7 @@ namespace Idno\Common {
             }
             if (empty($user_id)) return true;
 
-            if ($this->getOwnerID() == $user_id) return false;
+            if ((string) $this->getOwnerID() === (string) $user_id) return false;
 
             if ($user_id == $current_user_id) {
                 return !$session->isAdmin();
@@ -926,7 +947,7 @@ namespace Idno\Common {
 
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
-            if ($this->getOwnerID() == $user_id) return true;
+            if ((string) $this->getOwnerID() === (string) $user_id) return true;
             if ($access instanceof \Idno\Entities\AccessGroup) {
 
                 // If the user is a regular member of the access group
@@ -1014,7 +1035,7 @@ namespace Idno\Common {
             if (!empty($result)) {
                 if (empty($this->_id)) {
                     $this->_id = $result;
-                    $this->uuid = $this->getUUID();
+                    $this->uuid = $this->publicId();
                     \Idno\Core\Idno::site()->db()->saveObject($this);
                     $this->linkAttachedFiles();
                     \Idno\Core\Idno::site()->events()->triggerEvent('saved', ['object' => $this]);
@@ -2204,7 +2225,7 @@ namespace Idno\Common {
                 return true;
             }
 
-            if ($this->getOwnerID() == $user_id) return true;
+            if ((string) $this->getOwnerID() === (string) $user_id) return true;
 
             // Check against access groups
             if ($this->getPublishStatus() == 'published') {
@@ -2256,7 +2277,7 @@ namespace Idno\Common {
 
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
-            if ($this->getOwnerID() == $user_id) return true;
+            if ((string) $this->getOwnerID() === (string) $user_id) return true;
 
             if ($user = User::getByIdCached($user_id)) {
                 if ($user->isAdmin()) {
@@ -3653,7 +3674,7 @@ namespace Idno\Common {
         {
             foreach ($annotations_sub_array as $annotations_sub_array_key => $annotation) {
                 if (self::isLocalAddress($annotation['owner_url'])) {
-                    if ($owner = self::getByUUID($annotation['owner_url'])) {
+                    if ($owner = self::getByAddress($annotation['owner_url'])) {
                         $annotations_sub_array[$annotations_sub_array_key]['owner_name'] = $owner->getTitle();
                         $annotations_sub_array[$annotations_sub_array_key]['owner_image'] = $owner->getIcon();
                     }

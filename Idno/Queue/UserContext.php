@@ -11,7 +11,7 @@ namespace Idno\Queue;
 interface UserContext
 {
     /**
-     * Runs $work as the user with the given record id (work queued before members were named by id carries the member's public id, which names them too),
+     * Runs $work as the user with the given record id,
      * or as nobody for null, and returns what it
      * returned. Nobody is logged on afterwards, whether $work returned or threw (anything thrown,
      * \Error included, is thrown on).

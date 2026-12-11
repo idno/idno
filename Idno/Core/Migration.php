@@ -151,13 +151,13 @@ namespace Idno\Core {
          *
          * @deprecated Use Idno\Portability\FeedExporter::rss() (chunks) or stream() (a readable stream).
          * @param  bool|true $hide_private Should we hide private posts? Default: true.
-         * @param  string    $user_uuid    User UUID to export for. Default: all users.
+         * @param  string    $user_id      The record id of the user to export for (`User::getID()`; a public id exports nothing). Default: all users.
          * @param  bool|false $wxr_mode    Generate WXR (WordPress eXtended RSS) format. Default: false.
          * @return resource a readable stream on success, false on error
          */
-        static function getExportRSS($hide_private = true, $user_uuid = '', $wxr_mode = false)
+        static function getExportRSS($hide_private = true, $user_id = '', $wxr_mode = false)
         {
-            return Idno::container()->get(FeedExporter::class)->stream((bool)$hide_private, (string)$user_uuid, (bool)$wxr_mode);
+            return Idno::container()->get(FeedExporter::class)->stream((bool)$hide_private, (string)$user_id, (bool)$wxr_mode);
         }
 
         /**

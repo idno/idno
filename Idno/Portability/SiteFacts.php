@@ -45,7 +45,7 @@ interface SiteFacts
     public function contentTypeClasses(): array;
 
     /**
-     * Whether the member is an administrator: named by the record id (a job queued before members were named by id holds the public id, which names them too).
+     * Whether the member is an administrator: named by the record id.
      */
     public function isAdministrator(string $userId): bool;
 

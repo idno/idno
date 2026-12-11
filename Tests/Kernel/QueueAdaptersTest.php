@@ -302,7 +302,7 @@ final class QueueAdaptersTest extends TestCase
         $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], self::$user->getID())));
         $this->assertSame('done', $handler(new QueuedEvent('idno', $name, [], null)));
 
-        $this->assertSame([self::$user->getID(), null], $seen, 'an event queued with the public id, as before ids, runs as the same member');
+        $this->assertSame([self::$user->getID(), null], $seen, 'an event queued as a member runs as that member, and one queued as nobody runs as nobody');
         $this->assertFalse(Idno::site()->session()->currentUser());
     }
 }

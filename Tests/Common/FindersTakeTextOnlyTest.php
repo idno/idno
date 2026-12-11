@@ -79,6 +79,29 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * Catches: a plugin's stored public id silently ceasing to find its record on a site that moved (the address it was minted under is not one the site
+     * lists), and the same lookup handing a visitor a post they may not read.
+     */
+    public function testAPublicIdMintedUnderAnAddressTheSiteDoesNotListFindsItsRecordAndKeepsItsAccessRules(): void
+    {
+        $old = 'https://old-home.example/view/' . $this->post->getID();
+        $this->post->uuid = $old;
+        $this->assertNotFalse($this->post->save());
+        Entity::clearEntityCache();
+
+        $found = Entity::getByUUID($old, false);
+        $this->assertInstanceOf(Entity::class, $found);
+        $this->assertSame($this->post->getID(), $found->getID());
+
+        $this->post->setAccess($this->member->getID());
+        $this->post->save();
+        Entity::clearEntityCache();
+        $this->swapUser(null);
+        $this->assertFalse(Entity::getByUUID($old, false), 'a visitor is not given a post they may not read');
+        $this->swapUser($this->admin());
+    }
+
+    /**
      * @dataProvider valuesThatAreNotText
      */
     public function testUserFindersFindNothing(mixed $value): void
