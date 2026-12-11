@@ -50,11 +50,14 @@ final class GhostExportCommand extends Command
 
     /**
      * @param \Closure(): Template $template
+     * @param \Closure(): \Idno\Core\DataConcierge $database
      */
     public function __construct(
         private readonly CommandTranslator $translator,
         #[AutowireServiceClosure(Template::class)]
         private readonly \Closure $template,
+        #[AutowireServiceClosure(\Idno\Core\DataConcierge::class)]
+        private readonly \Closure $database,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
@@ -82,7 +85,7 @@ final class GhostExportCommand extends Command
 
         // Get all posts
         // (with no signed-in member the site's own access rules show only public posts: the command reads all of them, and decides below what is written)
-        $db = \Idno\Core\Idno::site()->db();
+        $db = ($this->database)();
         $ignoring = $db->setIgnoreAccess(true);
         try {
             $posts = Entity::getFromX($types, [], [], PHP_INT_MAX);
