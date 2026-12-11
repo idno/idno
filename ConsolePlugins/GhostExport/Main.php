@@ -25,40 +25,12 @@ use IdnoPlugins\Like\Like;
             // Set generated time
             $this->export['meta']['exported_on'] = time() * 1000;
 
-            $include_private = (bool) $input->getOption('include-private');
-
-            // Get all posts. Nobody is signed in here, so access is ignored to find drafts and
-            // private posts too; what is exported, and how, is decided below.
-            $db = Idno::site()->db();
-            $ignored_access = $db->setIgnoreAccess(true);
-            try {
-                $posts = \Idno\Common\Entity::getFromX($types, [], [], PHP_INT_MAX);
-            } finally {
-                $db->setIgnoreAccess($ignored_access);
-            }
+            // Get all posts
+            $posts = \Idno\Common\Entity::getFromX($types, [], [], PHP_INT_MAX);
 
             $post_count = 0;
             $page = 1;
-            $private_count = 0;
-            $withheld_count = 0;
             foreach($posts as $post) {
-
-                // Decided before anything of the post (its author, its tags) goes into the export
-                $audience = self::ghostAudience($post->access, $post->getPublishStatus(), $include_private);
-                $owner = $post->getOwner();
-                $withheld = $post->isModerated() || $post->isHiddenByClosedOwner() || ($owner instanceof User && $owner->isBanned());
-
-                // Status updates are never exported; only a public, published one still lists its author
-                if ($post->getClassName() == 'Status' && ($withheld || $audience === null || $audience['status'] !== 'published')) continue;
-
-                if ($withheld) {
-                    $withheld_count++;
-                    continue;
-                }
-                if ($audience === null) {
-                    $private_count++;
-                    continue;
-                }
 
                 if ($post_count == 0) {
                     $this->export = [
@@ -100,6 +72,8 @@ use IdnoPlugins\Like\Like;
                 $body = $autop->process(Idno::site()->template()->parseURLs(Idno::site()->template()->parseHashtags($description)));
 
                 if ($body == '') continue;
+
+                $audience = self::ghostAudience($post->access, $post->getPublishStatus());
 
                 $post_object = [
                     'id' => $safe_post_id,
@@ -161,38 +135,26 @@ use IdnoPlugins\Like\Like;
                 }
                 
             }
-
-            $language = Idno::site()->language();
-            $output->writeln($language->_('Exported %d posts.', [($page - 1) * 500]));
-            if ($post_count > 0) {
-                $output->writeln($language->_('%d more posts were not written, because the export only writes files of 500 posts.', [$post_count]));
-            }
-            if ($private_count > 0) {
-                $output->writeln($language->_('Left out %d private posts. To export them as drafts, run again with --include-private.', [$private_count]));
-            }
-            if ($withheld_count > 0) {
-                $output->writeln($language->_('Left out %d posts that were taken down by moderators, or whose author is banned or has a closed account.', [$withheld_count]));
-            }
         }
 
         /**
-         * How a post goes into Ghost. Only a public, published post is published there. A draft
-         * stays a draft, and a post that is not public is left out unless asked for, and then is
-         * a draft that is not public.
+         * How a post goes into Ghost: only a public, published post is published and public
+         * there. The query above, made with nobody signed in, finds no other kind; this holds
+         * if one ever reaches the export.
          *
          * @param  mixed $access         The post's access setting
          * @param  mixed $publish_status The post's publish status (empty counts as published)
-         * @param  bool  $include_private
-         * @return array|null Ghost's 'status' and 'visibility', or null to leave the post out
+         * @return array Ghost's 'status' and 'visibility'
          */
-        public static function ghostAudience($access, $publish_status, bool $include_private): ?array
+        public static function ghostAudience($access, $publish_status): array
         {
-            if ($access !== 'PUBLIC') {
-                return $include_private ? ['status' => 'draft', 'visibility' => 'members'] : null;
-            }
+            $public = $access === 'PUBLIC';
             $published = empty($publish_status) || $publish_status === 'published';
 
-            return ['status' => $published ? 'published' : 'draft', 'visibility' => 'public'];
+            return [
+                'status' => $public && $published ? 'published' : 'draft',
+                'visibility' => $public ? 'public' : 'members',
+            ];
         }
 
         private function generateId($counter) {
@@ -267,9 +229,7 @@ use IdnoPlugins\Like\Like;
 
         public function getParameters()
         {
-            return [
-                new \Symfony\Component\Console\Input\InputOption('include-private', null, \Symfony\Component\Console\Input\InputOption::VALUE_NONE, \Idno\Core\Idno::site()->language()->_('Also export posts that are not public, as drafts')),
-            ];
+            return [];
         }
 
     }
