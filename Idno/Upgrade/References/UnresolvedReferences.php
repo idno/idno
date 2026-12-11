@@ -33,7 +33,7 @@ final class UnresolvedReferences
         $value = self::bounded($value);
         $field = mb_strcut($field, 0, 255, 'UTF-8');
         $exists = $this->connection->fetchOne(
-            'select 1 from `' . self::TABLE . '` where `collection` = ? and `record_id` = ? and `field` = ? and binary `value` = ? limit 1',
+            'select 1 from `' . self::TABLE . '` where `collection` = ? and `record_id` = ? and `field` = ? and `value` collate utf8mb4_bin = ? limit 1',
             [$collection, $recordId, $field, $value],
         );
         if ($exists !== false) {

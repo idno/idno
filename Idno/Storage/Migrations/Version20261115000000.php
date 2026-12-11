@@ -30,7 +30,7 @@ use Doctrine\Migrations\AbstractMigration;
  * The SQL is written out per platform (none of it comes from the dialect classes, which may
  * change) and must never change once released: a migration is a snapshot of the schema at its
  * version, and later changes are new migrations. (Before the first 2.x release it was edited in
- * place once, to add `ix_access`.) On SQLite the schema uses only built-in
+ * place three times: to add `ix_access`, then `convert_cursor` and `idno_upgrade_unresolved`.) On SQLite the schema uses only built-in
  * collations, so the database file opens with standard SQLite tools.
  *
  * Every statement is safe to repeat (`IF NOT EXISTS`): on MySQL and MariaDB the migration is not

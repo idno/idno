@@ -270,7 +270,6 @@ final class ReferenceConversionTest extends TestCase
     // ending with other data than one that was not stopped, in the records or in the files' own metadata.
     public function testAnUpgradeStoppedAfterEveryBatchOfALargeSiteEndsWithTheSameData(): void
     {
-        $started = microtime(true);
         $written = $this->world()->addCrowd(self::CROWD, self::CROWD_FILES);
         $this->upgrade();
         $whole = $this->dump($this->world(), null, $written);
@@ -293,7 +292,6 @@ final class ReferenceConversionTest extends TestCase
         $middle = array_filter(array_keys($cursors), static fn (string $cursor): bool => str_contains($cursor, '>'));
         $this->assertGreaterThanOrEqual(3, count($middle), 'the conversion of the entities was stopped inside the collection, several times: ' . implode(' ', array_map(static fn (string $cursor): string => substr($cursor, 0, 3), array_keys($cursors))));
         $this->assertSame($whole, $this->dump($this->other, $connection, $written));
-        fwrite(STDERR, sprintf("\nlarge site: %d steps, %.1f s\n", $steps, microtime(true) - $started));
     }
 
     // Catches: a second run rewriting every record again (a write on every record each time the upgrade is run), or changing the data.
@@ -404,8 +402,8 @@ final class ReferenceConversionTest extends TestCase
         $db = $this->db();
         $public = array_flip($db->fetchFirstColumn('select uuid from idno_entities'));
         $this->assertNotEmpty($public);
-        // Addresses on purpose: the record's own, and what is converted somewhere else (the queue's events when they are drained)
-        $onPurpose = ['uuid' => 'the record\'s own public id', 'closed_accounts' => 'kept beside closed_account_ids', 'runAsContext' => 'a queued event: moved when the queue is drained', 'eventData' => 'a queued event: moved when the queue is drained'];
+        // Addresses on purpose: the record's own, the setting kept beside its ids, and a queued event's member (moved when the queue is drained)
+        $onPurpose = ['uuid' => 'the record\'s own public id', 'closed_accounts' => 'kept beside closed_account_ids', 'runAsContext' => 'a queued event: moved when the queue is drained'];
         $walk = function (mixed $value, string $where) use (&$walk, $public, $world): void {
             if (is_string($value)) {
                 $this->assertArrayNotHasKey($value, $public, $where . ' holds the public id of a record (' . $world->swapAdministrator($value) . ')');

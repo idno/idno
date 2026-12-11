@@ -422,7 +422,7 @@ final class LegacyDataCopier
                 throw new \LogicException('The table ' . self::PROGRESS . ' has no error_detail column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: error_detail TEXT NULL).');
             }
             if (!array_key_exists('convert_cursor', $row)) {
-                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(256) NULL).');
+                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(258) NULL).');
             }
             if ($error === null && $row['error'] !== null) {
                 $error = (string) $row['error'];
@@ -1383,7 +1383,7 @@ final class LegacyDataCopier
         $rows = [];
         foreach ($this->connection->fetchAllAssociative('select * from ' . $this->q(self::PROGRESS)) as $row) {
             if (!array_key_exists('convert_cursor', $row)) {
-                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(256) NULL).');
+                throw new \LogicException('The table ' . self::PROGRESS . ' has no convert_cursor column: it was made by an earlier development version of the baseline migration. Recreate the database (or add the column: convert_cursor VARCHAR(258) NULL).');
             }
             $rows[(string) $row['collection']] = $row;
         }
