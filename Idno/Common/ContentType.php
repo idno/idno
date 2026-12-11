@@ -110,8 +110,9 @@ namespace Idno\Common {
             if (!is_string($name)) {
                 return null;
             }
-            $normalise = static fn ($value) => str_replace(' ', '', trim(strtolower((string) $value)));
-            $wanted    = $normalise($name);
+            $normalise = static fn ($value) => str_replace(' ', '', trim(mb_strtolower((string) $value, 'UTF-8')));
+            // (an address kept as a slug is percent-encoded: a name with an accented letter is stored as `%C3%89v...`)
+            $wanted    = $normalise(str_contains($name, '%') ? urldecode($name) : $name);
             if ($wanted === '' || !($registered = self::getRegistered())) {
                 return null;
             }

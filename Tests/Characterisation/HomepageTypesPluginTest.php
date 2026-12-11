@@ -236,4 +236,16 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         $this->assertStringContainsString(self::EVENT, $events);
         $this->assertStringNotContainsString(self::NOTE, $events);
     }
+
+    /**
+     * Catches: a type name that starts with an accented capital (the French name of Events) not being found by the same name written in lower case, as a
+     * person types an address.
+     */
+    public function testALowerCaseAddressFindsATypeWhoseNameStartsWithAnAccentedCapital(): void
+    {
+        $this->publishANoteAndAnEvent();
+        $events = $this->site()->request('GET', '/content/' . urlencode(mb_strtolower(urldecode($this->frenchSlug()), 'UTF-8')) . '/')->body;
+        $this->assertStringContainsString(self::EVENT, $events);
+        $this->assertStringNotContainsString(self::NOTE, $events);
+    }
 }

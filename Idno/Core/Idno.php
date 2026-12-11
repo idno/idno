@@ -136,7 +136,8 @@ namespace Idno\Core {
             $this->routes()->addRoute('/feed\.xml', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute('/feed/?', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute('/rss\.xml', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/content/([A-Za-z\-\/]+)+', '\Idno\Pages\Homepage');
+            // (a content type's name in another language may hold accented letters: the bytes of UTF-8, \x80-\xFF, are part of a name)
+            $this->routes()->addRoute('/content/([A-Za-z\x80-\xFF\-\/]+)+', '\Idno\Pages\Homepage');
 
             /**
              * Individual entities / posting / deletion
