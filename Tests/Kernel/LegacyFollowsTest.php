@@ -167,6 +167,42 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
         $this->assertSame([true, true, true], $out);
     }
 
+    /** Catches: a person followed under a record id of plain digits (PHP makes the key a number) being dropped from the list as if the key were a 1.x position. */
+    public function testAFollowedPersonWhoseIdIsAllDigitsIsKept(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $ada->following = [12345 => ['name' => 'Digits'], $bob->getID() => ['name' => 'Bob']];
+        $ada->save(true);
+        $ada = \Idno\Entities\User::getByID($ada->getID());
+        $list = $ada->getFollowingArray();
+
+        return [array_key_exists(12345, $list), $list[12345] ?? null, array_key_exists($bob->getID(), $list)];
+        PHP);
+
+        $this->assertSame([true, ['name' => 'Digits'], true], $out);
+    }
+
+    /** Catches: a follow or an unfollow dropping an entry of the list that it cannot read yet (a public address left under a number key by the upgrade): nothing a member stored is lost. */
+    public function testAnEntryThatIsStillAnUnconvertedReferenceSurvivesAFollowAndAnUnfollow(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $cat = $make('cat', 'cat@example.com');
+        $left = 'https://old.example/view/some-record';
+        $ada->following = [0 => $left, $cat->getID() => ['name' => 'Cat']];
+        $ada->save(true);
+        $ada = \Idno\Entities\User::getByID($ada->getID());
+        $follows->follow($ada, $bob);
+        $afterFollow = \Idno\Entities\User::getByID($ada->getID());
+        $ada->removeFollowing($cat);
+        $ada->save(true);
+        $afterUnfollow = \Idno\Entities\User::getByID($ada->getID());
+
+        return [in_array($left, $afterFollow->following, true), in_array($left, $afterUnfollow->following, true), $afterUnfollow->isFollowing($bob), $afterUnfollow->isFollowing($cat)];
+        PHP);
+
+        $this->assertSame([true, true, true, false], $out);
+    }
+
     /** Catches: a follow list that names people by public id (not converted) making a member look as if they follow someone, or stopping them from following that person for real. */
     public function testAListThatHoldsPublicIdsFollowsNoOneAndFollowingStillWorks(): void
     {

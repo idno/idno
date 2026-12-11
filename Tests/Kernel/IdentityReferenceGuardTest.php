@@ -118,7 +118,11 @@ final class IdentityReferenceGuardTest extends TestCase
                 $relative = substr($file->getPathname(), strlen($root));
                 $patterns = self::KINDS + (str_ends_with($file->getFilename(), '.twig') ? self::TWIG_KINDS : []);
                 $inComment = false;
-                $function = '';
+                // The functions whose body the scan is inside, innermost last: [name, brace depth outside it]. A read belongs to the function whose braces hold it, so
+                // an allowance for a method ends where the method ends.
+                $stack = [];
+                $depth = 0;
+                $pending = null;
                 foreach (file($file->getPathname(), FILE_IGNORE_NEW_LINES) ?: [] as $number => $line) {
                     $trimmed = ltrim($line);
                     if ($inComment) {
@@ -133,11 +137,30 @@ final class IdentityReferenceGuardTest extends TestCase
                         continue;
                     }
                     if (preg_match('/\bfunction\s+&?(\w+)\s*\(/', $line, $m) === 1) {
-                        $function = $m[1];
+                        $pending = $m[1];
                     }
+                    $function = $pending ?? ($stack === [] ? '' : $stack[count($stack) - 1][0]);
                     foreach ($patterns as $kind => $pattern) {
                         if (preg_match($pattern, $line) === 1) {
                             $found[$relative][$kind][] = [$number + 1, $function];
+                        }
+                    }
+                    // (braces and semicolons outside quotes move the scan in and out of function bodies)
+                    $code = (string) preg_replace('/\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\])*"/', '', $line);
+                    foreach (str_split($code) as $char) {
+                        if ($char === '{') {
+                            if ($pending !== null) {
+                                $stack[] = [$pending, $depth];
+                                $pending = null;
+                            }
+                            ++$depth;
+                        } elseif ($char === '}') {
+                            --$depth;
+                            if ($stack !== [] && $stack[count($stack) - 1][1] === $depth) {
+                                array_pop($stack);
+                            }
+                        } elseif ($char === ';' && $pending !== null) {
+                            $pending = null;
                         }
                     }
                 }

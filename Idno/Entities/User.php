@@ -984,10 +984,16 @@ namespace Idno\Entities {
             // `[id => details]` (a value that is no record id, such as an address, is no one); the next save writes the keyed shape
             $people = array();
             foreach ($this->following as $key => $item) {
-                if (!is_int($key)) {
+                if (!is_int($key) || is_array($item)) {
+                    // (a key PHP made a number, a record id of plain digits, still holds details)
                     $people[$key] = $item;
-                } elseif (is_string($item) && $item !== '' && !str_contains($item, '/') && !array_key_exists($item, $this->following)) {
-                    $people[$item] = array();
+                } elseif (is_string($item) && $item !== '' && !str_contains($item, '/')) {
+                    if (!array_key_exists($item, $this->following)) {
+                        $people[$item] = array();
+                    }
+                } else {
+                    // an entry that is still a reference nobody converted: it follows no one, and is kept as it was
+                    $people[$key] = $item;
                 }
             }
 

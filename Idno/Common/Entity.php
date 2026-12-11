@@ -947,7 +947,7 @@ namespace Idno\Common {
 
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
-            if ((string) $this->getOwnerID() === (string) $user_id) return true;
+            if ((string) $user_id !== '' && (string) $this->getOwnerID() === (string) $user_id) return true;
             if ($access instanceof \Idno\Entities\AccessGroup) {
 
                 // If the user is a regular member of the access group
@@ -2225,7 +2225,7 @@ namespace Idno\Common {
                 return true;
             }
 
-            if ((string) $this->getOwnerID() === (string) $user_id) return true;
+            if ((string) $user_id !== '' && (string) $this->getOwnerID() === (string) $user_id) return true;
 
             // Check against access groups
             if ($this->getPublishStatus() == 'published') {
@@ -2277,7 +2277,7 @@ namespace Idno\Common {
 
             if ($access == 'PUBLIC') return true;
             if ($access == 'SITE' && \Idno\Core\Idno::site()->session()->isLoggedIn()) return true;
-            if ((string) $this->getOwnerID() === (string) $user_id) return true;
+            if ((string) $user_id !== '' && (string) $this->getOwnerID() === (string) $user_id) return true;
 
             if ($user = User::getByIdCached($user_id)) {
                 if ($user->isAdmin()) {
