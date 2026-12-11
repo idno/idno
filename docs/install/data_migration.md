@@ -1,24 +1,49 @@
-# Data Migration from idno.co to Own Hosting
+# Moving your site
 
-This is a guide for anybody moving from a `<subdomain>.idno.co` site hosted by Idno to their own hosting.
+You can move an Idno site to another server, to another domain, or both, and keep everything: your posts, your files, your members, and the links other people have made to you. The site's address is one setting (`url`), and the files and the database come with you as they are. You do not edit your data.
 
-As an additional complexity, some Idno users (author included) may have started using the idno.co subdomain and then switched to using their own domain, but still hosted by Idno.
+Read the steps once before you start. The only time your site is unavailable is between stopping the old one and pointing the domain at the new one.
 
-This guide might also prove useful if you ever want to move your site to a new domain.
+## Move to a new server or a new domain
 
-## Introduction
+1. **Back up the old site.** Copy its database and its `Uploads/` folder (the folder `uploadpath` names) somewhere safe. The full archive on the export page is a good extra copy, but it is not what you move.
+2. **Stop changes.** Switch off posting on the old site (or just stop using it) so nothing is written between the copy and the switch.
+3. **Install Idno on the new server**, the same version as the old site, as described in [Installation](instructions.md). Do not set up a site in it yet: you will use the old one.
+4. **Copy the database.** For MySQL or MariaDB, dump the old database and load the dump into a new one on the new server. For SQLite, copy the database file.
+5. **Copy the files.** Put the contents of the old `Uploads/` folder in the new site's upload folder. Keep the folder names as they are: the folder inside `Uploads/` that is named after your old domain keeps that name.
+6. **Copy `configuration/config.ini`** to the new server and change it:
+    * `url`: the new address of the site, for example `https://example.net/`.
+    * `previous_addresses`: the address the site had, so links made to it keep working:
 
-I recommend you probably read this whole guide before you start, because it's not really as easy as a step-by-step instruction guide - once you understand the whole process, you can repeat it until you get it right, but it's useful to have an idea of what you're going to be doing so you know how much downtime your site is likely to have.
+            url = 'https://example.net/'
+            previous_addresses[] = 'https://old.example/'
 
-Idno offers two kinds of user-friendly data exports: RSS and a "Monthly Backup". The "Monthly Backup" is something that is only available on sites hosted by Idno.
+    * the database and `uploadpath` settings, if they are different on the new server.
 
-The RSS data export is in a very portable format, but the images are of much lower quality than the originals uploaded. It's an unsuitable route for anybody looking to migrate their site as a perfect copy.
+    Moving more than once? List every address the site has had. If you set the site up from environment variables, use `IDNO_URL` and `IDNO_PREVIOUS_ADDRESSES` (a comma-separated list).
+7. **Point the domain at the new server**, with a certificate for it, and start the site.
 
-The "Monthly Backup" contains only a handful of images, because the bulk of the images aren't stored on the Idno server which hosts your site - they're in another cloud provider's "bucket" and if you use developer tools to check the source of the assets when you access your Idno site, you'll see that the images are being pulled in from a different domain.
+That is all. Do not search and replace in the database or the files.
 
-Getting hold of all the files you've uploaded is a case of raising a support ticket. I feel bad mentioning this, because I've used Idno without paying a cent since they stoped their subscription model some time ago, so I feel bad that somebody's got to manually zip up those files and email them to you.
+## Check it worked
 
-As it turns out, the "Monthly Backup" contained the database backup I needed, and the file zip contained all my images - at the original quality they were uploaded - so I needed both things to complete the migration.
+* Sign in, and look at your home page, a post with a photo, and your profile.
+* Open one of your old post links, with the old domain. If the old domain still reaches the server, you get the post, and every link on the page points at the new address. If it does not, check that the address is in `previous_addresses`.
+* Look at your feed (`/feed.xml`) and post something new.
+
+If a photo is missing, the files are not in the folder Idno looks in. It is the folder inside `Uploads/` named after the first address your site had. A site set up before this folder was written down keeps finding it while the old address is in `previous_addresses`; to name it yourself, add `file_path_host = 'old.example'` (the folder's name) to `config.ini`. See [Configuration](config.md).
+
+## What other sites and people see
+
+* **Your posts keep their identity.** Every post, comment and member has a permanent id that does not change when the address does: your feed's items, and the ids that other servers hold for your posts (the fediverse among them), stay as they were. Posts you write after the move have ids under the new address.
+* **Old links still find your posts.** A webmention, a reply or a Micropub request (an edit or a delete) that names a post by its old address reaches the post.
+* **Your pages show the new address.** Links, images and comments are drawn with the address the site has now, whatever was stored.
+* **A visit to the old address** is answered with the page itself when the old name still reaches your server, not with a redirect. If you want browsers to move to the new address, ask your web server to redirect the old name: that is a web server setting, not an Idno one.
+* Idno does not tell other servers that you moved. A server that follows you knows your account by the address it has, so keep the old name pointing at your site for as long as you can.
+
+## Moving from Idno 1.x
+
+If your site runs Idno 1.x (a site hosted by `<name>.idno.co`, say), move and upgrade it in two steps: first set up the site on the new hosting from its backup as described in [Upgrading Idno](upgrade.md), then give it its new `url` with the old address in `previous_addresses` **before** you run the upgrade, so the upgrade recognises the old addresses in your posts and your members' profiles. The folder of your files in the backup is named after your old domain: put it inside `Uploads/` as it is, and set `file_path_host` to its name in `config.ini` so the upgrade looks there. If Idno hosted you, a support ticket gets you the files; the monthly backup holds the database.
 
 ## The export and import pages
 
@@ -36,67 +61,3 @@ An administrator finds these under Site Configuration, "Export" and "Import".
 * Nothing you import is announced: it is not sent to your followers, syndicated, sent as a webmention or pinged to a hub.
 * The file can be up to 32 MB: export a shorter period from the other site and import the files one after another. Importing the same file twice makes every post twice. An item the import cannot save is skipped and the rest goes on; the mail says how many posts were imported. If an import stops part-way, the posts already imported stay: check your posts before you upload the file again, and Idno will not run an upload it had already started (a requeued or duplicated job for the same upload; uploading the same file again is a new upload and imports its posts again). An import that meets 25 errors in a row (items that could not be saved one after another) stops, counts as failed, and its mail says so and how many posts it had imported: look in the site's log.
 * You are emailed when the import is done, or when it failed (a file that is empty, is not XML or holds no post).
-
-## Where do I begin?
-
-Make sure you take a copy of your profile picture, background picture, any custom CSS or custom Javascript you might have on your old site before you start cutting over to the new domain, because you obviously won't be able to navigate back to your old site once you do the DNS switch. You should copy down the name of your site, site description and other configuration values too, because these get lost.
-
-You should start with a working Idno installation on your hosting of choice. I ran Debian 9, Apache and MariaDB when I did this, but the versions Idno needs today are listed in the [system requirements](requirements.md).
-
-**Use a test user account named differently from the account you're migrating - very important!**
-
-I found it useful to complete the Idno setup to the stage where it had created the database and I was able to publish new blog posts with images. Don't worry about making it look like your old site - just make sure that you have an empty working installation of Idno that you can use.
-
-You will also need to update a whole bunch of stuff in a file from the "Monthly Backup" which I've documented in the next section.
-
-## Updating the SQL dump
-
-Inside the "Monthly Backup" there's a file called `exported_data.sql` and this will need a very careful search-and-replace.
-
-Here are the steps I followed:
-
-1. Replace all `<subdomain>.idno.co` entries with `www.<newdomain>.com`
-2. Replace all `http:` with `https:` if you have installed HTTPS on your server
-3. Remove rogue `[` which is the first character in the SQL file
-4. Add the line `START TRANSACTION;` to the top of the file
-5. Add the line `COMMIT;` as the last line of the file
-
-I decided to put my whole Idno site onto the `www` subdomain in case I ever want to change that subdomain and use my naked domain for something else, so I replaced every entry of my naked domain with the `www` prefix. You might be happy to stick with just using the naked domain.
-
-## Upload the files and load them into Idno
-
-You'll need to unzip the contents of the export you were emailed so that you can get the files in an inner zip called `<subdomain>.idno.co.zip`. Upload that zip to your server.
-
-Upload the edited version of `exported_data.sql`.
-
-Unzip `<subdomain>.idno.co.zip` and then copy the contents of the directory called `<subdomain>.idno.co` recursively into a folder in your Idno uploads directory, which should be named with your domain name.
-
-Load the SQL file into your Idno database using a command like: `mysql <database name> < <sql file name>`
-
-!!! note "Idno 2.0"
-    This guide was written for Idno 1.x. An export from an Idno 1.x site is in the 1.x table layout (`entities`, `config`, ...), which Idno 2.0 does not read directly. Load it into the database of an Idno 1.6.4 site set up as above, then upgrade that site to Idno 2.0 as described in [Upgrading Idno](upgrade.md): the upgrade copies the 1.x tables into the new ones.
-
-## Does Everything Work?
-
-You should notice that your posts all appear, and hopefully your images too, but your test post and site name will be there, along with the test user. If you post very regularly, you will be missing the images that were uploaded in the time between when the data export was done by the Idno team and emailed to you, and when you started the migration. Those files are gone - you'll have to re-upload them by editing the recent posts with broken image links.
-
-If you go to the Site Configuration -> Users section, you should see your users have migrated. You can log out of the test account and delete it, along with your test post.
-
-You will need to reconfigure things like the site name, theme, background image, plugins etc. You'll also have to put any custom CSS and Javascript back in manually.
-
-Make sure you're using a fully reloaded site with the cache empty and any old cookies deleted, then use developer tools to make sure all the assets of your site are being loaded from your hosting, and nothing is coming from `<blah>.idno.co` or anywhere else unexpected.
-
-## In Conclusion
-
-I was able to migrate from an Idno blog I'd used since pretty soon after it launched to the public, to being on my own hosting. It was convenient being hosted by Idno, but I couldn't have an HTTPS certificate and I couldn't choose when I wanted to upgrade, so I was missing a lot of new features.
-
-Having a mixture of http and https domain names, as well as a mixture of my original posts which were on an idno.co subdomain, plus new stuff on my own domain, proved to be quite complex to update the SQL dump, but not too bad provided you get the search-and-replace in the right sequence.
-
-My migration was a very large site with Gigabytes of data, which went pretty smoothly in the end. Downtime was about 90 minutes in the end - I had to flip over the DNS to point to my new hosting so I could test everything was working. It was worth doing a rehearsal on a test domain, to practice all the steps and minimise the final amount of downtime when I came to do the real migration.
-
-MAKE SURE YOU REMEMBER TO SET UP BACKUPS ON YOUR NEW HOSTING. I don't mean just backups on the actual machine - I mean proper backups which are images of your whole host. Moving from Idno's hosting to your own hosting means new responsibilities, such as security and backups, but that's a whole other kettle of fish.
-
-So, a bit tricky to get off an old hosted Idno site, but with a bit of help from the team I managed to migrate and you can too, if you'd like to have the joy of hosting your own site, which is worth it for being able to have the latest-and-greatest versions of everything if nothing else.
-
-I hope this is useful for anybody who decides to follow in my footsteps.
-

@@ -275,7 +275,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     loading an entity is still logged and the record skipped, as `rowToEntity()` did), from
     `canRead()`, from an event listener or `RecordDefaults`, a `\LogicException`, a `\TypeError`. Never
     widen a `catch` in the adapter: an "empty" result from a broken listener makes callers act on
-    nothing found (`Idno::site_details()` creates a new Site when its lookup is empty). Pinned in
+    nothing found (`Idno::site_details()` creates a new Site when it finds none). Pinned in
     `RepositoryDataConciergeTest` (`testAFailureThatIsNotTheDatabasesPropagates` and the tests after it).
   - After a lost connection (a worker that outlives `wait_timeout`, a server restart), the next
     query fails (logged, the failure value) and DBAL closes the connection; the query after that runs

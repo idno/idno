@@ -13,5 +13,7 @@ dbport = '%dbport%'
 
 filesystem = '%filesystem%'
 uploadpath = '%uploadpath%'
+# The folder under uploadpath that holds this site's files. It keeps the name of the site's first address, so the files stay found when the address changes.
+file_path_host = '%file_path_host%'
 
 url = '%url%'

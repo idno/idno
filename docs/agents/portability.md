@@ -167,5 +167,8 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   directory (`idno-archive-<32 hex>`, mode 0700) and returns the path inside it; the caller removes both.
 - The console never creates a Site record: under `IDNO_CONSOLE`, `Idno::site_details()` uses the `Site` record
   whose domain is the host of the boot `url` (the worker's host), else the only `Site` record there is, else none
-  (never more than one is looked at; a console process does not create one; a web request creates it, as
-  before). Creating one in the worker made a second site per queue run. Pinned by `Tests/Queue/QueueWorkerHostTest`.
+  (never more than one is looked at; a console process does not create one). Creating one in the worker made a second
+  site per queue run. A web request finds the record by that domain, else uses the `Site` record the site already has (a
+  moved site's record keeps the domain it was made with and is not rewritten), and makes one only when there is none: the
+  host is the configured `url`'s (see "Configuration"), never the request's, so no request can make a second record. Pinned by
+  `Tests/Queue/QueueWorkerHostTest` and `Tests/Characterisation/PublishedIdentifiersTest`.

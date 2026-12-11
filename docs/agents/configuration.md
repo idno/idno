@@ -58,6 +58,17 @@ names the addresses the site was served at before. `Idno\Identity\SiteAddresses:
 user information, a query, a fragment, a space, a control character or a dot segment, throws a `\LogicException` naming the setting, the entry cleaned and cut to 100 bytes), and `Kernel::boot()` calls it next to `TrustedProxies::apply()`, so a bad entry stops every
 entry point. An address on one of them is the site's for `RecordResolver` and for webmention targets (see "Record identity" (docs/agents/security.md)); nothing published changes, and the site does not answer for the address at the web server. Pinned by `Tests/Unit/Identity/SiteAddressesTest`.
 
+**The site's host and its files' folder.** `Config::host` is the host of the boot `url` (`www.` taken out), set by `loadIniFiles()` whenever the boot configuration has a `url`: never the request's. Until then it is
+what `detectBaseURL()` made of `$_SERVER['SERVER_NAME']`, which Apache sets from the request's Host header by default, so a site whose host followed the request let a visitor name its `Site` record and the folder its files go in (a site with no
+`url` still does; the web installer and `idno:install` always write one). The host decides two things, and nothing else about the site: the `domain` of its one `Site` record (`Idno::site_details()`, "Portability"), and, with `pathHost()` (the host with every
+`www.` removed), the folder of its files under `uploadpath`. `getFileBaseDirName()` is that folder: the setting `file_path_host` when there is one, else `pathHost()`, and then the event `file/path/host` may replace either (it is left as it was: a plugin
+that listens to it decides the folder last, so a site that uses it should know the setting does not override it). The setting's sources, in the order that wins: `IDNO_FILE_PATH_HOST` or `file_path_host` in `config.ini` (boot, over any stored value), the stored
+setting. The installers write it to `config.ini` for a NEW site (the host of the installed address: `SiteAddress::filesFolder()`), never for one that takes over a database that holds a site (its stored setting, or its files, say where they are: a boot value
+would hide a stored one); the upgrade and the import of a 1.x or MongoDB site store the folder they found the files in (`docs/agents/upgrade.md`). A site that has none (an older site, or one whose upgrade found no files) uses `pathHost()`, as it always did,
+and when it was served at other addresses (`previous_addresses`) and has no folder for the host it has now, `Config::filesFolderOfThisAddress()` uses the first previous address's host that has a folder under `uploadpath` (settled once a process, per host; a
+failure to look is the current host's folder): a site that moves and has no setting keeps its files with no action and is never pointed at an empty folder. Nothing is written to the site's settings for this. Pinned by
+`Tests/Characterisation/PublishedIdentifiersTest` (a site moved to another host name, one that names its folder, and a forged Host header) and `Tests/Unit/Install/WebInstallerTest`.
+
 `path` and `host` can never be set; `uploadpath` always ends in a single `/`. The
 former per-host `configuration/{host}.ini` file is no longer read (silently: the upgrade
 notes in `docs/install/upgrade.md` tell sites to move its settings into `config.ini`), and

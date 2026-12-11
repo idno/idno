@@ -256,7 +256,8 @@ final class WebInstaller
                 // Taking over a site's data, and giving it an address, needs the same proof.
                 return $this->askForCode($code, $form, $request, Message::of('That database already holds an Idno site. To use it, show that you can reach this server\'s files.'), true);
             }
-            $text = $config->build($params + ['uploadpath' => $upload, 'url' => $url]);
+            // A new site names the folder of its files after its first address; a site that is taken over keeps the folder it has (its stored settings or its files say which)
+            $text = $config->build($params + ['uploadpath' => $upload, 'url' => $url] + ($finding->holdsASite() ? [] : ['file_path_host' => SiteAddress::filesFolder($url)]));
             if (!$config->writeOnce($text)) {
                 // Another request wrote the configuration first (a double submit, a second tab): the
                 // site is installed, and this request changes nothing.

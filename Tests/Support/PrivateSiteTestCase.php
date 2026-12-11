@@ -311,21 +311,23 @@ abstract class PrivateSiteTestCase extends TestCase
      * @param array<string, string> $environment variables over the site's own environment (APP_ENV, IDNO_PROXY_STRING, ...);
      *                                           IDNO_URL and IDNO_TEST_HTTP_ALLOW name the new server unless given
      * @param array<string, string> $ini         PHP settings (`-d name=value`) of the server's process
+     * @param string                $host        the host name the new server's address has (the server listens on the loopback address, so `localhost` is
+     *                                           another host name for it): for a site that moved to another host, not only to another port
      */
-    protected function startExtraServer(array $environment, array $ini = []): string
+    protected function startExtraServer(array $environment, array $ini = [], string $host = '127.0.0.1'): string
     {
         $port = self::freePort();
-        $url = 'http://127.0.0.1:' . $port . '/';
+        $url = 'http://' . $host . ':' . $port . '/';
         // a site in a subdirectory (IDNO_TEST_SUBDIRECTORY=blog: the rig's router serves the front controller as /blog/index.php) is configured at it
         $subdirectory = isset($environment['IDNO_TEST_SUBDIRECTORY']) ? $environment['IDNO_TEST_SUBDIRECTORY'] . '/' : '';
         if ($this->usesSharedSite) {
             // a shared site keeps the server for the class, by what it was asked for
-            $key = hash('sha256', json_encode([$environment, $ini], JSON_THROW_ON_ERROR));
+            $key = hash('sha256', json_encode([$environment, $ini, $host], JSON_THROW_ON_ERROR));
             if (isset(self::$shared[static::class]['extra'][$key])) {
                 return self::$shared[static::class]['extra'][$key]['url'];
             }
         }
-        $environment += ['IDNO_URL' => $this->configuredScheme() . substr($url, strlen('http')) . $subdirectory, 'IDNO_TEST_HTTP_ALLOW' => '127.0.0.1:' . $port];
+        $environment += ['IDNO_URL' => $this->configuredScheme() . substr($url, strlen('http')) . $subdirectory, 'IDNO_TEST_HTTP_ALLOW' => '127.0.0.1:' . $port . ',' . $host . ':' . $port];
         $server = $this->launch($port, $environment, $ini, $this->directory . '/extra-' . $port . '.log');
         if ($this->usesSharedSite) {
             self::$shared[static::class]['extra'][$key] = ['server' => $server, 'url' => $url];
@@ -702,6 +704,8 @@ abstract class PrivateSiteTestCase extends TestCase
             . "if (PHP_SAPI !== 'cli-server') { http_response_code(404); exit; }\n"
             . "foreach (array_keys(getenv()) as \$name) { if (str_starts_with(\$name, 'IDNO_')) { \$_SERVER[\$name] = getenv(\$name); } }\n"
             . "if (getenv('IDNO_TEST_SERVER_HTTPS') === '1') { \$_SERVER['HTTPS'] = 'on'; }\n"
+            // Apache's default (UseCanonicalName Off) makes SERVER_NAME the request's Host, which the built-in server does not: IDNO_TEST_SERVER_NAME_FROM_HOST=1 makes this server do
+            . "if (getenv('IDNO_TEST_SERVER_NAME_FROM_HOST') === '1' && isset(\$_SERVER['HTTP_HOST'])) { \$_SERVER['SERVER_NAME'] = preg_replace('/:[0-9]+\$/', '', \$_SERVER['HTTP_HOST']); }\n"
             // Apache and nginx leave PATH_INFO unset for a front controller's request, and the legacy router then routes the raw REQUEST_URI;
             // the built-in server sets it, decoded and with dot segments removed: IDNO_TEST_SERVER_NO_PATH_INFO=1 makes this server the first
             . "if (getenv('IDNO_TEST_SERVER_NO_PATH_INFO') === '1') { unset(\$_SERVER['PATH_INFO'], \$_SERVER['ORIG_PATH_INFO']); }\n"

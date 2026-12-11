@@ -411,7 +411,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the site object for the current site, creating a new entry if one doesn't exist.
+         * Return the site object for the current site, creating a new entry if the site has none: it is found by its `domain` (the host of
+         * the site's address, which is the configured `url`'s, never the request's), else it is the site's one record.
          */
         function &site_details() : ? Site
         {
@@ -421,16 +422,33 @@ namespace Idno\Core {
 
                 if (!empty($domain) && !empty($this->session())) {
 
-                    $this->site_details = Site::getOne([ 'domain' => $domain ]);
+                    // One lookup: the site's records (a site has one; a few at most), the one named after this host first
+                    $sites = Site::get([], [], 20);
+                    $this->site_details = null;
+                    foreach ($sites as $site) {
+                        if ($site->domain === $domain) {
+                            $this->site_details = $site;
+                            break;
+                        }
+                    }
 
                     // A console process (the queue's worker, a command) takes its host from the boot `url`, which
                     // may not be the host visitors use (example.com, www.example.com): it never creates a site
                     // record. It uses the site's record when there is exactly one, else it has none.
                     if (empty($this->site_details) && defined('IDNO_CONSOLE')) {
-                        $sites = Site::get([], [], 2);
                         $this->site_details = count($sites) === 1 ? $sites[0] : null;
 
                         return $this->site_details;
+                    }
+
+                    // A site is one record: the one it has, whatever address it is served at now (a site that has moved is named after its
+                    // old host). A record is made only for a site that has none, and never because a request named another host.
+                    if (empty($this->site_details)) {
+                        if (!empty($sites)) {
+                            $this->site_details = $sites[0];
+
+                            return $this->site_details;
+                        }
                     }
 
                     if (empty($this->site_details)) {

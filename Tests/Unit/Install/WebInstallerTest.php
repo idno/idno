@@ -231,6 +231,8 @@ final class WebInstallerTest extends TestCase
         self::assertSame($this->root . '/data/idno.sqlite', $config['dbname']);
         self::assertSame('https://example.com/', $config['url']);
         self::assertSame($this->root . '/Uploads/', $config['uploadpath']);
+        // Catches: a new site that moves to another address looking for its uploads in a folder named after the new one: the files' folder is named for good at install
+        self::assertSame('example.com', $config['file_path_host']);
         self::assertSame(['Uploads/.htaccess', 'configuration/config.ini', 'configuration/setup-pending', 'data/idno.sqlite'], array_values(array_filter($this->filesInRoot(), static fn (string $f): bool => !str_contains($f, '.sqlite-'))));
 
         $setup = new SetupToken(new InstallPaths($this->root));
@@ -441,6 +443,8 @@ final class WebInstallerTest extends TestCase
         self::assertSame(303, $adopted->getStatusCode());
         self::assertSame($path, $this->config()['dbname']);
         self::assertSame('https://notes.example.com/', $this->config()['url']);
+        // Catches: taking over a site naming its files' folder after the address typed, which would override the folder its own settings name
+        self::assertArrayNotHasKey('file_path_host', $this->config());
         self::assertFileDoesNotExist($this->root . '/configuration/install-code', 'the code is used once');
         self::assertFileExists($path);
     }

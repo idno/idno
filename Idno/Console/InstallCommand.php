@@ -195,7 +195,8 @@ final class InstallCommand extends Command
             if ($finding->holdsASite() && !$input->getOption('use-existing')) {
                 throw new ConfigurationException('That database already holds an Idno site' . ($finding->kind === DatabaseFinding::IDNO_ONE_X ? ' from Idno 1.x, which would be upgraded (its tables are renamed, so the old version of Idno could no longer use it)' : '') . '. To use it, run this command again with --use-existing; nothing in it is replaced. To start a new site, choose an empty database.');
             }
-            if (!$config->writeOnce($config->build($params + ['uploadpath' => $upload, 'url' => $url]))) {
+            // A new site names the folder of its files after its first address; a site that is taken over keeps the folder it has
+            if (!$config->writeOnce($config->build($params + ['uploadpath' => $upload, 'url' => $url] + ($finding->holdsASite() ? [] : ['file_path_host' => SiteAddress::filesFolder($url)])))) {
                 throw new ConfigurationException('A configuration file appeared while this command ran. Nothing was changed.');
             }
         } catch (ConfigurationException $e) {

@@ -51,6 +51,12 @@ namespace Idno\Core {
          */
         protected $bootConfig;
 
+        /** @var string|null the folder of the files, once settled (see filesFolderOfThisAddress()) */
+        private $files_folder = null;
+
+        /** @var string|null the host the folder was settled for */
+        private $files_folder_for = null;
+
         /**
          * @param \Idno\Config\BootConfig|null $bootConfig Boot configuration; when null it is read from the
          *                                                  project directory, $_SERVER and $_ENV.
@@ -197,14 +203,13 @@ namespace Idno\Core {
                 $this->config = array_replace_recursive($this->config, $this->ini_config);
             }
 
-            // A console process (the queue's worker) has no request to take the host from: init() found none.
-            // The site's address is the boot configuration's `url`, and the host is its host: the same the web
-            // server's requests have, so that the worker's file directory (which is named after the host) is
-            // the one the pages store files in. A web request is left as it was: its host is the request's.
-            if (defined('IDNO_CONSOLE') && empty($this->config['host']) && !empty($this->config['url'])) {
-                $host = parse_url((string)$this->config['url'], PHP_URL_HOST);
+            // The site's host is the host of its configured address (`url`), whatever the request says: a web server may name the site
+            // after the request's Host header (Apache does by default), and a console process has no request at all. The host names
+            // the site's record and the folder its files are kept in, so a visitor must not be able to choose it.
+            if (!empty($this->ini_config['url'])) {
+                $host = parse_url((string)$this->ini_config['url'], PHP_URL_HOST);
                 if (is_string($host) && $host !== '') {
-                    $this->config['host'] = $host;
+                    $this->config['host'] = substr($host, 0, 4) == 'www.' ? substr($host, 4) : $host;
                 }
             }
         }
@@ -608,13 +613,51 @@ namespace Idno\Core {
          */
         function getFileBaseDirName()
         {
-            $host = $this->pathHost();
             if (!empty($this->file_path_host)) {
                 $host = $this->file_path_host;
+            } else {
+                $host = $this->filesFolderOfThisAddress();
             }
             $host = site()->events()->triggerEvent('file/path/host', ['host' => $host], $host);
 
             return $host;
+        }
+
+        /**
+         * The folder of the site's files when no `file_path_host` names it: the one named after the host of the site's address, or, when
+         * there is no such folder and the site was served at another address before (`previous_addresses`), the folder of the first of
+         * those that has one. A site that has moved is then not pointed at an empty folder. Settled once a process.
+         *
+         * @return string
+         */
+        protected function filesFolderOfThisAddress()
+        {
+            $folder = $this->pathHost();
+            if ($this->files_folder !== null && $this->files_folder_for === $folder) {
+                return $this->files_folder;
+            }
+            try {
+                $previous = \Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all());
+                if ($previous !== []) {
+                    $filesystem = \Idno\Core\Idno::container()->get(\League\Flysystem\FilesystemOperator::class);
+                    $hosts = [$folder];
+                    foreach ($previous as $address) {
+                        $hosts[] = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
+                    }
+                    foreach ($hosts as $host) {
+                        if ($host !== '' && $filesystem->directoryExists($host)) {
+                            $folder = $host;
+                            break;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // the folder of the address it has: a site that cannot look is served as it always was
+            }
+
+            $this->files_folder_for = $this->pathHost();
+
+            return $this->files_folder = $folder;
         }
 
         /**

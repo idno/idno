@@ -285,6 +285,8 @@ The container's services and the legacy filesystem:
   `Tests/Pages/File/LargeRangeStreamingTest` under two nested buffers and a 32M limit).
   The cache pool (see "The cache" (docs/agents/cache.md)), the Purifier cache and the Twig cache never use an `s3://` upload path as a
   directory: the Purifier and Twig caches use the kernel's cache directory instead.
+- The base directory is `Config::getFileBaseDirName()`: `file_path_host`, else the host of the site's configured address, else (a site that moved and has no setting) the folder of the first address in `previous_addresses` that has one, and then the
+  `file/path/host` event: see "The site's host and its files' folder" (docs/agents/configuration.md).
 - Deliberate differences from the old local filesystem: deleting a file removes its `.data` file too;
   an SQL site with an `uploadpath` and no `filesystem` setting stores files locally (it had no
   filesystem); `file_path_host` and the `file/path/host` event work for new uploads (the old code made

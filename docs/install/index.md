@@ -3,7 +3,7 @@
 * [Instructions](instructions.md)
 * [System requirements](requirements.md)
 * [Command line installation](cliinstaller.md)
-* [Moving from an idno.co hosted site to your own hosting](data_migration.md)
+* [Moving your site to another server or domain](data_migration.md)
 
 # Upgrading Idno
 

@@ -12,6 +12,23 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class PublishedIdentifiersTest extends PrivateSiteTestCase
 {
+    private const BOUNDARY = '----idno-moved-site-boundary';
+
+    protected function siteEnvironment(): array
+    {
+        // the web server names the site after the request's Host, as Apache does by default
+        return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80', 'IDNO_TEST_SERVER_NAME_FROM_HOST' => '1'];
+    }
+
+    /** @return list<string> the folders of the upload directory */
+    private function uploadFolders(): array
+    {
+        $folders = array_map('basename', glob($this->uploadDirectory() . '/*', GLOB_ONLYDIR) ?: []);
+        sort($folders);
+
+        return $folders;
+    }
+
     /** Catches: a moved site publishing new ids for old posts, which breaks every federated reply and duplicates feed items. */
     public function testAPostKeepsItsPublishedIdWhenTheSiteIsServedAtANewAddress(): void
     {
@@ -104,5 +121,119 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame(200, $html->status);
         $this->assertStringContainsString('href="' . $moved . 'profile/bea"', $html->body);
         $this->assertStringNotContainsString($made['old'] . 'profile/bea', $html->body);
+    }
+
+    /**
+     * A member, a post with a file attached (stored in the folder of the site's address), the site's own record and a token for Micropub.
+     *
+     * @return array{file: string, address: string, token: string, old: string, site: string}
+     */
+    private function siteWithAnUpload(): array
+    {
+        $this->addUser('ada');
+
+        return $this->runInSite(<<<'PHP'
+        $tmp = tempnam(sys_get_temp_dir(), 'idno-moved-');
+        file_put_contents($tmp, 'a file that was uploaded before the move');
+        $file = \Idno\Entities\File::createFromFile($tmp, 'before.txt', 'text/plain', true);
+        unlink($tmp);
+        $post = new \IdnoPlugins\Status\Status();
+        $post->body = 'A note from before the move';
+        $post->setOwner(\Idno\Entities\User::getByHandle('ada'));
+        $post->setAccess('PUBLIC');
+        $post->attachFile($file);
+        $post->save(true);
+        $record = new \Idno\Core\Site();
+        $record->domain = \Idno\Core\Idno::site()->config()->host ?: '127.0.0.1';
+        $record->save(true);
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        $token = \Idno\Core\Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($ada, new \IdnoPlugins\IndiePub\Service\Grant((string) $ada->getUUID(), 'https://client.invalid/', 'https://client.invalid/cb', 'create delete'));
+        $attachments = $post->attachments;
+        return ['file' => (string) $attachments[0]['_id'], 'address' => $post->getURL(), 'token' => $token, 'old' => \Idno\Core\Idno::site()->config()->getURL(), 'site' => (string) $record->getID()];
+        PHP);
+    }
+
+    /** Catches: a moved site losing its uploads (folder named after the old host) and its old links. */
+    public function testAMovedSiteServesItsFilesAndOldLinks(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'));
+        $folders = $this->uploadFolders();
+        $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $folders, 'the files are in a folder named after the host the site had');
+
+        // the site moves to another host name: its url changes, and the old address is named
+        $moved = $this->startExtraServer(['IDNO_PREVIOUS_ADDRESSES' => $made['old']], [], 'localhost');
+        $this->assertNotSame(parse_url($made['old'], PHP_URL_HOST), parse_url($moved, PHP_URL_HOST));
+        $client = new HttpSiteClient($moved);
+
+        $file = $client->request('GET', 'file/' . $made['file'] . '/before.txt');
+        $this->assertSame(200, $file->status, 'an upload made before the move is still served');
+        $this->assertSame('a file that was uploaded before the move', $file->body);
+
+        $oldPath = ltrim((string) parse_url($made['address'], PHP_URL_PATH), '/');
+        $this->assertSame(200, $client->request('GET', $oldPath)->status, 'the old permalink is a page of the moved site');
+
+        $page = '<!doctype html><html><body><div class="h-entry"><a class="u-url" href="http://93.184.216.34/moved-reply">permalink</a>'
+            . '<div class="p-author h-card"><a class="p-name u-url" href="https://remote.example/">Remote Author</a></div><a class="u-in-reply-to" href="' . $made['address'] . '">a post</a>'
+            . '<div class="e-content p-name">A reply that names the old address</div></div></body></html>';
+        $source = $client->request('PUT', '_test/remote/moved-reply', ['Content-Type' => 'text/html'], $page);
+        $this->assertSame(204, $source->status);
+        $mention = $client->request('POST', 'webmention/', [], ['source' => 'http://93.184.216.34/moved-reply', 'target' => $made['address']]);
+        $this->assertSame(202, $mention->status, 'a webmention that names the old address is for the post: ' . $mention->body);
+
+        $delete = $client->request('POST', 'micropub/endpoint', ['Authorization' => 'Bearer ' . $made['token'], 'Content-Type' => 'application/json'], json_encode(['action' => 'delete', 'url' => $made['address']]));
+        $this->assertSame(204, $delete->status, 'a client that knows the post by its old address can delete it: ' . $delete->body);
+        $this->assertSame(410, $client->request('GET', $oldPath)->status, 'the post is gone');
+
+        // what the moved site publishes belongs to the site's one record
+        $created = $client->request('POST', 'micropub/endpoint', ['Authorization' => 'Bearer ' . $made['token']], ['h' => 'entry', 'content' => 'A note after the move']);
+        $this->assertSame(201, $created->status, $created->body);
+        $siteIds = [];
+        foreach ($this->siteConnection()->fetchFirstColumn('select data from idno_entities') as $data) {
+            $record = json_decode((string) $data, true);
+            if (($record['body'] ?? null) === 'A note after the move') {
+                $siteIds[] = $record['siteid'] ?? null;
+            }
+        }
+        $this->assertSame([$made['site']], $siteIds, 'the site record the site had before the move is the one it keeps using');
+
+        $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'), 'the moved site is still one site');
+        $this->assertSame($folders, $this->uploadFolders(), 'nothing is stored under a folder named after the new host');
+    }
+
+    /** Catches: a visitor's Host header choosing the site's files folder or giving the site a second record. */
+    public function testAForgedHostHeaderNeitherMakesASiteRecordNorAFilesFolder(): void
+    {
+        $cookie = $this->registerUser('ada');
+        $this->runInSite('$record = new \\Idno\\Core\\Site(); $record->domain = "127.0.0.1"; $record->save(true); return true;');
+        $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'));
+        $this->assertSame([], $this->uploadFolders());
+
+        $forged = ['Host' => 'forged.example'];
+        $this->assertSame(200, $this->site()->request('GET', '', $forged)->status);
+        $form = $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie] + $forged);
+        $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $form->body, $m), 'the settings form carries the token');
+        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
+        $body = '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"__bTk\"\r\n\r\n" . $m[1] . "\r\n"
+            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nForged\r\n"
+            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"tiny.png\"\r\nContent-Type: image/png\r\n\r\n" . $png . "\r\n--" . self::BOUNDARY . "--\r\n";
+        $response = $this->site()->request('POST', 'photo/edit', ['Cookie' => $cookie, 'Content-Type' => 'multipart/form-data; boundary=' . self::BOUNDARY] + $forged, $body);
+        $this->assertSame(302, $response->status, substr($response->body, 0, 500) . $this->serverLog());
+
+        $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'), 'no second site record');
+        $this->assertSame(['127.0.0.1'], $this->uploadFolders(), 'the photo went under the folder of the site\'s own address, not the forged one');
+    }
+
+    /** Catches: a site that names the folder of its files (file_path_host) losing them when it moves with no old address listed. */
+    public function testAMovedSiteThatNamesItsFilesFolderKeepsItsFiles(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $folder = (string) parse_url($made['old'], PHP_URL_HOST);
+        $moved = $this->startExtraServer(['IDNO_FILE_PATH_HOST' => $folder], [], 'localhost');
+        $client = new HttpSiteClient($moved);
+
+        $file = $client->request('GET', 'file/' . $made['file'] . '/before.txt');
+        $this->assertSame(200, $file->status, 'the upload is served from the folder the setting names');
+        $this->assertSame([$folder], $this->uploadFolders());
     }
 }

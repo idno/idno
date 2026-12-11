@@ -190,6 +190,9 @@ changes a file's mode or the root `.htaccess`. Both write the upload folder's ow
 by that user: `idno:install` and the import command print `DatabaseChoice::sqliteOwnershipNotes()`.
 `ext-pdo_mysql` and `ext-pdo_sqlite` are Composer `suggest`s.
 
+The configuration file a NEW site gets names the folder of its files, `file_path_host` (the host of the address written, `SiteAddress::filesFolder()`), so that the folder keeps its name when the site's address changes
+(`docs/agents/configuration.md`, "The site's host and its files' folder"). A site that takes over a database that holds a site (`use_existing`) is not given one: the settings it holds, or its files, say where they are.
+
 Tests: `Tests/Unit/Install/` (`InstallPageTest`: the pages in a language of the test's own, `qaa`, from `fixtures/languages/`; `InstallPiecesTest`, `InstallerDatabaseTest`, `WebInstallerTest`: the
 installer driven with `Request` objects on a temporary root: each step, the last step's writes, a
 second submission, a missing token, MongoDB, arrays for strings, hostile values, nothing left behind,

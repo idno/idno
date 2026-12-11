@@ -61,6 +61,11 @@ has credentials of its own); no plugin is needed. The web server must never serv
 the document root, or refuse it in the server's configuration (see
 [Where uploaded files go](instructions.md#where-uploaded-files-go)).
 
+**file_path_host**<br>
+The name of the folder, inside `uploadpath`, that holds this site's files. A site set up with the installer has it written in `config.ini`: the host of the address it was installed at (`www.` left out), so the files stay found when the address changes. It can also be set with `IDNO_FILE_PATH_HOST`, or be a site setting (the upgrade and the import of an Idno 1.x or MongoDB site store the folder they found the files in). Without it, a site looks in the folder named after the host of its `url`, and, when that folder does not exist and the site was served at another address before (`previous_addresses`), in the folder of the first of those addresses that has one. The setting is for a site that wants its files in a folder other than the one its address names: rename the folder, and set this to its new name. It is the folder's name only, never a path.
+
+    file_path_host = 'example.com'
+
 **cachepath**<br>
 Where Idno keeps its cache (today, what it remembers of the HTTPS-only hosts it has talked to). Optional: without it
 the cache is the `pool` directory beside the compiled cache (`var/cache/pool`, or under `IDNO_CACHE_DIR`), and, where that
@@ -289,7 +294,7 @@ refused here, unlike in `http_allow_private`: name the proxies. An entry `REMOTE
 request, which is everybody, so use it only when the server can be reached through the proxy alone.
 
 **previous_addresses**<br>
-The addresses this site was served at before, if it has moved: a comma-separated list (`IDNO_PREVIOUS_ADDRESSES=https://old.example/,https://example.net/blog/`, or a list in `config.ini`). A link to a post, a profile or a file on one of these still finds it here, whichever of `http` or `https` it uses, so older links, replies and mentions keep working. It does not make the web server answer for those names: point them at the site as well, or redirect them. List only addresses you controlled and still control: a link on a domain that has since passed to someone else would be taken for this site's own. Each entry is a full web address with `http` or `https`. An entry that is not one stops the site from starting, and says which setting to fix. Set it in `config.ini` or the environment only, never in the site's settings page.
+The addresses this site was served at before, if it has moved: a comma-separated list (`IDNO_PREVIOUS_ADDRESSES=https://old.example/,https://example.net/blog/`, or a list in `config.ini`). A link to a post, a profile or a file on one of these still finds it here, whichever of `http` or `https` it uses, so older links, replies, mentions and Micropub requests that name a post by its old address keep working, and the files folder of the old address is found if the site has none named. See [Moving your site](data_migration.md). It does not make the web server answer for those names: point them at the site as well, or redirect them. List only addresses you controlled and still control: a link on a domain that has since passed to someone else would be taken for this site's own. Each entry is a full web address with `http` or `https`. An entry that is not one stops the site from starting, and says which setting to fix. Set it in `config.ini` or the environment only, never in the site's settings page.
 
 **webservice_max_download**<br>
 The most bytes of a response an outgoing request keeps, 10 MB (10485760) by default. A response that declares a

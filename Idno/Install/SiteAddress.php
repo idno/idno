@@ -76,6 +76,18 @@ final class SiteAddress
     }
 
     /**
+     * The name of the folder under the upload folder that a new site's files are kept in: the address's host, with `www.` taken out, as the
+     * site names it (`Config::pathHost()`). The installer writes it as `file_path_host`, so that the folder stays what it is when the site's
+     * address changes. Empty when the address has no host.
+     */
+    public static function filesFolder(string $url): string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) ? str_replace('www.', '', $host) : '';
+    }
+
+    /**
      * Whether a host (with or without a port) names this computer: localhost, 127.0.0.1, [::1], or
      * a name ending in .localhost or .test.
      */

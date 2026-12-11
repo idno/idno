@@ -21,7 +21,7 @@ final class ConfigFile
     /**
      * The text of the configuration file.
      *
-     * @param  array<string, mixed> $values database, dbname, dbuser, dbpass, dbhost, dbport, uploadpath, url
+     * @param  array<string, mixed> $values database, dbname, dbuser, dbpass, dbhost, dbport, uploadpath, url, file_path_host
      * @throws InstallProblem when the template is missing or a value cannot be written
      */
     public function build(array $values): string
@@ -39,6 +39,7 @@ final class ConfigFile
             'filesystem' => 'local',
             'uploadpath' => $this->paths->uploadDir() . '/',
             'url' => '',
+            'file_path_host' => '',
         ], $values);
 
         $template = @file_get_contents($this->paths->template());
@@ -47,8 +48,8 @@ final class ConfigFile
         }
         $this->assertWritable($values);
         // A setting with no value is left out: with no address the site works its address out from
-        // each request, and with no port the database's default is used.
-        foreach (['url', 'dbport'] as $optional) {
+        // each request, and with no port the database's default is used, and with no `file_path_host` the files' folder follows the address.
+        foreach (['url', 'dbport', 'file_path_host'] as $optional) {
             if ((string) $values[$optional] === '') {
                 $template = preg_replace('/^' . $optional . ' = .*\R?/m', '', $template) ?? $template;
             }
