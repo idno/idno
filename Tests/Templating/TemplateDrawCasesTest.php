@@ -1582,6 +1582,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'rejects, paged, first' => ['rejects' => $rejects, 'reject_count' => 250, 'offset' => 0, 'page_size' => 2],
             'rejects, paged, middle' => ['rejects' => $rejects, 'reject_count' => 250, 'offset' => 100, 'page_size' => 100],
             'rejects, paged, last' => ['rejects' => $rejects, 'reject_count' => 102, 'offset' => 100, 'page_size' => 100],
+            'unresolved' => ['unresolved' => [['collection' => 'entities', 'record_id' => 'abc', 'field' => 'owner', 'value' => 'https://example.org/view/x'], ['collection' => $hostile, 'record_id' => $hostile, 'field' => $hostile, 'value' => $hostile]], 'unresolved_count' => 250],
             'reappeared' => ['reappeared' => ['entities_search', $hostile]],
             'everything' => ['tables' => $tables, 'deletable' => true, 'rejects' => $rejects, 'reject_count' => 2, 'reappeared' => ['reader']],
         ] as $label => $vars) {

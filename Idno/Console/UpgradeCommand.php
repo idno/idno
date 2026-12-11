@@ -50,6 +50,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 #[AsCommand('idno:upgrade', 'Creates or upgrades the database: runs the pending migrations, creates the declared field indexes and copies a 1.x database')]
 final class UpgradeCommand extends Command
 {
+    /** The most unresolved references the console prints. */
+    private const UNRESOLVED_SHOWN = 20;
+
     /**
      * The runner, the migrator and the copier are fetched when a command needs them: building them
      * fetches the database connection, which a site configured for MongoDB has none of (the command
@@ -116,6 +119,7 @@ final class UpgradeCommand extends Command
             if ($printed === 0) {
                 $output->writeln('Nothing to do: the schema is up to date.');
             }
+            $this->printUnresolved($output);
 
             return Command::SUCCESS;
         }
@@ -158,6 +162,7 @@ final class UpgradeCommand extends Command
         if ($status === SchemaStatus::Legacy) {
             $this->printProgress(($this->copier)()->progress(), $output);
         }
+        $this->printUnresolved($output);
 
         return Command::SUCCESS;
     }
@@ -215,6 +220,26 @@ final class UpgradeCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * The references the upgrade left as they were because they name no record: the count and the first of them, each safe to print (control characters
+     * replaced, a bounded length). The whole list is the table idno_upgrade_unresolved.
+     */
+    private function printUnresolved(OutputInterface $output): void
+    {
+        $count = $this->legacyTables->unresolvedCount();
+        if ($count === 0) {
+            return;
+        }
+        $shown = $this->legacyTables->unresolved(self::UNRESOLVED_SHOWN);
+        $output->writeln($count . ($count === 1 ? ' reference' : ' references') . ' to another record named no record, and ' . ($count === 1 ? 'was' : 'were') . ' left as ' . ($count === 1 ? 'it was' : 'they were') . ' (the table idno_upgrade_unresolved lists ' . ($count === 1 ? 'it' : 'them') . '):', OutputInterface::OUTPUT_PLAIN);
+        foreach ($shown as $row) {
+            $output->writeln('  ' . $row['collection'] . ' ' . $row['record_id'] . ' ' . $row['field'] . ' ' . $row['value'], OutputInterface::OUTPUT_PLAIN);
+        }
+        if ($count > count($shown)) {
+            $output->writeln('  and ' . ($count - count($shown)) . ' more.', OutputInterface::OUTPUT_PLAIN);
+        }
     }
 
     private function printProgress(UpgradeProgress $progress, OutputInterface $output): void

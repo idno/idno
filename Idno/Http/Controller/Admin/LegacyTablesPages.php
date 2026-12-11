@@ -60,6 +60,7 @@ final class LegacyTablesPages
             $offset = 0;
         }
         $restored = $tables->oneXBesideCompletedUpgrade();
+        $unresolvedCount = $tables->unresolvedCount();
 
         return $this->renderer->page($page, [
             'title' => $this->translation->translate('Legacy tables'),
@@ -73,6 +74,9 @@ final class LegacyTablesPages
                 'reject_count' => $count,
                 'offset' => $offset,
                 'page_size' => self::PAGE_SIZE,
+                // The references the upgrade left as they were: the count and the first of them (each value safe to print)
+                'unresolved_count' => $unresolvedCount,
+                'unresolved' => $unresolvedCount > 0 ? $tables->unresolved(LegacyTables::UNRESOLVED_LIMIT) : [],
                 // The text the template shows beside "these tables cannot be deleted now" (a template does not call a class)
                 'restored_message' => $restored ? PublicMessage::oneXBesideCompletedUpgrade()->text : '',
             ]),

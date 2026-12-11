@@ -6,10 +6,12 @@
 {% set rejectCount = (reject_count ?? 0)|to_int %}
 {% set offset = (offset ?? 0)|to_int %}
 {% set pageSize = (page_size ?? 100)|to_int %}
+{% set unresolved = unresolved ?? [] %}
+{% set unresolvedCount = (unresolved_count ?? 0)|to_int %}
 <p class="explanation idno-admin-description">
     {{ t('When this site was upgraded from Idno 1.x, the tables of the old database were kept, renamed legacy_ followed by their old name. The site no longer reads them. Keep them until you are sure the upgrade went well; then you can delete them here.') }}</p>
 
-{% if not tables and not reappeared and rejectCount == 0 %}
+{% if not tables and not reappeared and rejectCount == 0 and unresolvedCount == 0 %}
 <div class="idno-admin-card" id="legacytables-empty">
     <p>{{ t('There is nothing here: this site has no legacy tables, and no rows were left out by an upgrade.') }}</p>
 </div>
@@ -80,6 +82,33 @@
             <a href="{{ url ~ '?offset=' ~ (offset + pageSize) }}">{{ t('Next') }}</a>
         {% endif %}
     </p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if unresolvedCount > 0 %}
+<div class="idno-admin-card" id="legacytables-unresolved">
+    <h2 class="idno-admin-card-title">{{ t('References that name no record') }}</h2>
+    <p>
+        {{ t_plural('%d reference from one record to another could not be matched to a record when the site was upgraded, so it was left as it was and nothing was deleted. It is listed here with the record it is in. The database table idno_upgrade_unresolved holds the list.', '%d references from one record to another could not be matched to a record when the site was upgraded, so each was left as it was and nothing was deleted. They are listed here with the record each is in. The database table idno_upgrade_unresolved holds the list.', unresolvedCount) }}
+    </p>
+    <table class="table">
+        <thead>
+            <tr><th>{{ t('Collection') }}</th><th>{{ t('Record') }}</th><th>{{ t('Field') }}</th><th>{{ t('Value') }}</th></tr>
+        </thead>
+        <tbody>
+        {% for reference in unresolved %}
+            <tr>
+                <td>{{ reference.collection }}</td>
+                <td><code>{{ reference.record_id }}</code></td>
+                <td>{{ reference.field }}</td>
+                <td><code>{{ reference.value }}</code></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if unresolvedCount > unresolved|length %}
+    <p>{{ t('Showing the first %d of %d.', [unresolved|length, unresolvedCount]) }}</p>
     {% endif %}
 </div>
 {% endif %}

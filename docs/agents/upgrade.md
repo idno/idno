@@ -267,14 +267,14 @@ table before the first step with every `legacy_` table after completion.
 
 The phases (each resumable at any point; the state is in `idno_upgrade_progress`, one row per
 collection: `source_rows`, `source_existed`, `copied`, `rejected`, `position` (the copy cursor),
-`verify_cursor`, `error` (a `PublicMessage`'s text), `error_detail` (the private detail of a
+`verify_cursor`, `convert_cursor`, `error` (a `PublicMessage`'s text), `error_detail` (the private detail of a
 failure: an exception's class and message; null for an impossible state), `completed_at`):
 
 0. **Start** (a 1.x database and no progress row at all): the copy starts only when it can finish.
    A `legacy_<name>` beside its `<name>` (the rename could never be made) stops it with
    `PublicMessage::renameBlocked()`, and so does any row in a table of
    `LegacyDataCopier::MUST_BE_EMPTY` (`idno_entities`, `idno_reader`, `idno_site`, `idno_settings`,
-   `idno_upgrade_rejects`; one `select 1 ... limit 1` each, never a count) with
+   `idno_upgrade_rejects`, `idno_upgrade_unresolved`; one `select 1 ... limit 1` each, never a count) with
    `PublicMessage::newTablesNotEmpty()` naming them: rows there are an earlier upgrade's (one of its
    `idno_` tables missed when they were removed by hand) or a site in use (a 1.x backup restored into
    a used 2.x site's database: `idno_site`/`idno_settings` hold rows as soon as it has been used), and
@@ -307,7 +307,66 @@ failure: an exception's class and message; null for an impossible state), `compl
    `BATCH` per batch). Rows written behind the copy cursor, during the rename, or lost from the new
    table are caught here. The config is computed again from `legacy_config` when its rows are not the
    ones phase 1 used.
-4. **Complete**: `completed_at` is written for every collection. `UpgradeProgress::complete` is true
+4. **Convert**: a stored reference to another record is a public id (`uuid`) in a 1.x record, and is a
+   record id (`_id`) from here on (`Idno\Upgrade\References\`; the code runs without the legacy
+   application and takes no `Idno::site()`). It starts when the verify pass has ended, one collection at a
+   time in the order `config`, `reader`, `site`, `entities`, with its own cursor, `convert_cursor` (NULL: not
+   started; `''`: the start; `>uuid` while in progress; `=`: done; on `entities` a letter before the `>`
+   says what the files of the batches before were: `n` none looked for yet, `w` looked for and none found,
+   `f` some found). A batch is one transaction, and a batch of `entities` reads at most `BATCH` rows and
+   the memory budget's worth (never a table). A site whose upgrade already completed is never converted.
+   What is converted, in `ReferenceFields::all()` (one entry each: class, field, shape, new key, kind of
+   record the value must name):
+
+   | field | shape | becomes | old key | not matched |
+   |---|---|---|---|---|
+   | `owner` (every class but User and RemoteUser) | scalar | the member's id (and the `owner` column, by `RecordIndex::owner()`, the code the save path uses) | the same key | kept, listed |
+   | `access` | scalar | the member's or group's id; `PUBLIC` and `SITE` stay | the same key | kept, listed |
+   | `read`, `write`, `admin` of an access group | list | ids, in order | the same key | the entry kept, listed |
+   | `following` of a member | map | the keys by id, same order and shape (the 2014 list of public ids has its values converted) | the same key | the entry kept under its public id, listed |
+   | `invited_by` of an invitation | scalar | the member's id | the same key | kept, listed |
+   | `object_context_uuid` of a Like | scalar | `object_context_id` (a post, a member or an annotated page) | removed: the 1.x table holds it, and a reader prefers the new key | kept, listed |
+   | `user_uuid` of an ActivityPub follower, of an IndiePub issued token | scalar | `user_id` | removed, as above | kept, listed |
+   | `account_uuid` of a reserved handle | scalar | `account_id` | removed, as above | kept, NOT listed: the account was deleted, which is what a reserved handle is for |
+   | `closed_accounts` (a setting) | list | `closed_account_ids` gains each id, BEFORE any owner is rewritten, so a closed account's posts are never readable in between | kept: closing and reopening an account rebuild the ids from it | listed |
+   | `pubsub_pending` of a member | serialized | cleared: a wait for a hub expires in a day | removed | |
+   | a stored file's `attached_entity` | | `attached_entity_id`, the id of the post that attaches it, written in the file's `.data` through `FileStore::updateMetadata()` | KEPT (the way back to 1.x reads it) | see below |
+
+   A value matches a record only when its `uuid` is EXACTLY the value (the database joins on `uuid`, 100
+   values a statement, and PHP then accepts the row only when the bytes are equal: a value that differs
+   in case, in scheme or in a trailing slash is not a match, and neither is one that names two records).
+   The record must also be of the kind the field names (an owner is a member, an access is a member or a
+   group, a follower's member is a member, an attachment is a post). A value that matches no record, or one
+   of the wrong kind, is left exactly as it was and written to `idno_upgrade_unresolved` (`collection`,
+   `record_id`, `field`, `value`: a row for each field and value of a record, once); nothing is deleted or
+   guessed. `LegacyTables::unresolvedCount()` and `unresolved($limit)` give the count and the first rows,
+   with every control character replaced and the length bounded; the console (`idno:upgrade`, `--status`)
+   prints the count and the first twenty, the legacy tables page the count and the first hundred, escaped.
+
+   Files: the stored files are in the upload directory, in the folder `file_path_host` names, else the
+   host of the site's `url` (`UploadedFiles`; the boot configuration's value, then the stored setting, then
+   the `url`s). The pass over `entities` looks, for each post that names attachments (`attachments[]._id`,
+   and for a Photo its `thumbs_*[].id` and `thumbnail*_id`), for those files. A file that is not there is
+   counted, not an error (files get lost); a file that already names another post is left and listed. When
+   the pass ends and the folder held NONE of the files the posts name, the conversion stops with
+   `PublicMessage::uploadsNotFound()` (set `file_path_host` or `IDNO_FILE_PATH_HOST`, check `uploadpath`)
+   and writes nothing to the files; the next step reads the pass again, which writes nothing more to the
+   records it already converted. The first time a file is found in a folder the configuration did not
+   name, the folder is stored as the `file_path_host` setting. At most `FILE_OPERATIONS` (100) files are
+   read or written in a batch, so a step stays inside the web request's time.
+
+   The conversion is idempotent: a document with nothing to change is not written, and a second full run
+   writes nothing (`ConversionTally::writes()` is the count the test reads). A written row is read back
+   and its hash compared. `UpgradeRunner` prints each pass's counts.
+
+   What reads the queue's events written before the upgrade is `Idno\Queue\LegacyQueueDrain` (see
+   `queue.md`): the same conversion, by the exact public id.
+
+   Pinned by `Tests/Unit/Upgrade/DocumentReferencesTest`, `AttachedFilesTest` and
+   `Tests/Upgrade/ReferenceConversionTest`, which proves the data by what is stored, and the site's
+   behaviour (an owner edits, a member of a group reads, a visitor does not, a closed account's posts stay
+   hidden, the file of a members-only post is closed to a visitor).
+5. **Complete**: `completed_at` is written for every collection. `UpgradeProgress::complete` is true
    exactly then.
 
 What it guarantees:
@@ -318,7 +377,7 @@ What it guarantees:
   with a deadline already past it does exactly one unit of work (a batch, the config, the rename or
   the completion). `progress()` gives an `Idno\Upgrade\UpgradeProgress`: per collection source (the
   count when the upgrade began), copied, rejected, done; `complete`; `error`; and `phase`
-  (`NOT_STARTED`, `COPYING`, `VERIFYING`, `COMPLETE`; "stopped" is `error !== null`), and
+  (`NOT_STARTED`, `COPYING`, `VERIFYING`, `CONVERTING`, `COMPLETE`; "stopped" is `error !== null`), and
   `noLegacyDatabase`: no table of `LEGACY_TABLES` under either name and no upgrade begun, in which case
   `step()` writes nothing at all (not even a progress row; `idno_settings` untouched); and `notice`,
   set only on the progress `step()` returns when its rename waited and gave up.
@@ -434,8 +493,10 @@ and nothing at all on a site whose database is not SQL, where every list is empt
   ordered by `n`, limit 1 to `MAX_LIMIT` (1,000); `rejectCount()`; `reappeared()`: 1.x-named tables an
   old process recreated after completion (`LegacyDataCopier::reappearedTables()`, MySQL/MariaDB only,
   asked only when the catalog lists a 1.x name); `isComplete()`: `LegacyDataCopier::completion()`.
+  `unresolvedCount()` and `unresolved($limit)`: the references the conversion left as they were
+  (`idno_upgrade_unresolved`, see phase 4), never deleted.
 - `worthShowing()` (the admin menu entry): no statement when legacy tables exist; else ONE
-  (`select 1 from idno_upgrade_rejects limit 1`); and only when the catalog lists a 1.x table name,
+  (a probe of `idno_upgrade_rejects` and `idno_upgrade_unresolved`); and only when the catalog lists a 1.x table name,
   what `reappeared()` costs (three).
 - `drop()`: forgets the catalog; refuses with a `\LogicException` whose message is
   `PublicMessage::oneXBesideCompletedUpgrade()` when the 1.x `entities` tables are back beside the

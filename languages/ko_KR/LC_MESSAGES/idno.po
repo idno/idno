@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:51+0000\n"
+"POT-Creation-Date: 2026-12-11 01:47+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,7 +22,7 @@ msgstr "새 %s"
 msgid "Edit %s"
 msgstr "%s 수정"
 
-#: ./Idno/Common/Entity.php:933
+#: ./Idno/Common/Entity.php:1124
 msgid "There was a problem syndicating."
 msgstr "동시 게시 중에 문제가 생겼어요."
 
@@ -87,77 +87,77 @@ msgstr ""
 msgid "Are you sure?"
 msgstr "정말 진행할까요?"
 
-#: ./Idno/Core/Email.php:516
+#: ./Idno/Core/Email.php:517
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "메일 설정을 사용할 수 없어요: %s. 이 페이지에서 확인하세요."
 
-#: ./Idno/Core/Email.php:523
+#: ./Idno/Core/Email.php:524
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "사이트에 메일을 보낼 주소가 없어요. 이메일 설정에서 주소를 지정하세요."
 
-#: ./Idno/Core/Email.php:526
+#: ./Idno/Core/Email.php:527
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "메시지를 보내지 못했어요. 메시지에 포함된 주소 중 하나가 올바른 이메일 주소가 아니에요."
 
-#: ./Idno/Core/Email.php:539
+#: ./Idno/Core/Email.php:540
 #, php-format
 msgid "port %d"
 msgstr "포트 %d"
 
-#: ./Idno/Core/Email.php:541
+#: ./Idno/Core/Email.php:542
 #, php-format
 msgid "The server said: %s"
 msgstr "서버 응답: %s"
 
-#: ./Idno/Core/Email.php:544
+#: ./Idno/Core/Email.php:545
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "메일 서버(%s)가 사용자 이름과 비밀번호를 받아들이지 않았어요. 둘 다 확인하세요. 많은 서비스에서 고정된 사용자 이름과 API 키를 비밀번호로 사용해요."
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "메일 서버의 보안 인증서를 확인할 수 없어요(%s). 호스트 이름이 메일 서비스에서 알려 준 이름과 정확히 같은지 확인하세요."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:547
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "메일 서버와 보안 연결을 만들 수 없어요(%s). 이 포트는 TLS 대신 STARTTLS를 사용해야 할 수 있어요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:548
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "메일 서버와 보안 연결을 만들 수 없어요(%s). 서버가 이 포트에서 STARTTLS를 제공하지 않을 수 있어요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "메일 서버를 찾을 수 없어요: %s. 호스트 이름의 철자를 확인하세요."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "메일 서버가 연결을 거부했어요(%s). 호스트 이름과 포트를 확인하세요."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "메일 서버가 응답하지 않았어요(%s). 호스트 이름과 포트를 확인하고, 보안 설정이 포트와 맞는지도 확인하세요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요. 일부 웹 호스팅 업체는 나가는 메일 포트를 막기도 해요."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:552
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "메일 서버가 이 주소로는 메일을 보내지 않아요. 보낸 사람 주소는 메일 서비스에서 인증한 주소이거나, 서비스가 보내도록 설정된 도메인의 주소여야 해요."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:553
 msgid "The mail server refused the message."
 msgstr "메일 서버가 메시지를 거부했어요."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:554
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "메일 서버가 지금은 메시지를 받을 수 없어요. 몇 분 뒤에 다시 시도하세요."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:555
 msgid "The mail could not be sent."
 msgstr "메일을 보내지 못했어요."
 
@@ -205,11 +205,11 @@ msgstr "서비스 엔드포인트의 응답이 JSON이 아니에요."
 msgid "No result from endpoint."
 msgstr "엔드포인트에서 받은 결과가 없어요."
 
-#: ./Idno/Core/Session.php:708
+#: ./Idno/Core/Session.php:730
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "경고: 접근 자격 증명이 보안되지 않은 연결로 전송됐어요! 이 경고를 끄려면 config.ini에서 disable_cleartext_warning 설정을 지정하세요."
 
-#: ./Idno/Core/Session.php:875
+#: ./Idno/Core/Session.php:908
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "비밀번호가 변경되어 여기서 로그아웃됐어요. 다시 로그인하세요."
 
@@ -316,53 +316,53 @@ msgstr "GenericDataItem 클래스에는 데이터 유형 레이블을 지정해�
 msgid "%s is not a parent or child of %s"
 msgstr "부모와 자식 관계가 아니에요: %s, %s"
 
-#: ./Idno/Entities/User.php:1254
+#: ./Idno/Entities/User.php:1363
 msgid "Your picture was not changed."
 msgstr "사진이 변경되지 않았어요."
 
-#: ./Idno/Entities/User.php:1257
+#: ./Idno/Entities/User.php:1366
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "사진이 변경되지 않았어요. 프로필 사진은 JPEG, PNG, GIF 형식만 쓸 수 있어요."
 
-#: ./Idno/Entities/User.php:1447
+#: ./Idno/Entities/User.php:1576
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 삭제될 때까지 기다린 뒤 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1452
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1458
+#: ./Idno/Entities/User.php:1587
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
-#: ./Idno/Entities/User.php:1460
+#: ./Idno/Entities/User.php:1589
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
-#: ./Idno/Entities/User.php:1483
+#: ./Idno/Entities/User.php:1612
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
-#: ./Idno/Entities/User.php:1485
+#: ./Idno/Entities/User.php:1614
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 
-#: ./Idno/Entities/User.php:1487
+#: ./Idno/Entities/User.php:1616
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
-#: ./Idno/Entities/User.php:1757
+#: ./Idno/Entities/User.php:1888
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "여기서는 내 관리자 권한을 해제하거나 내 계정을 삭제할 수 없어요. 다른 관리자는 할 수 있어요."
 
-#: ./Idno/Entities/User.php:1759
+#: ./Idno/Entities/User.php:1890
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s님이 유일한 관리자라서 아무것도 변경하지 않았어요."
@@ -723,7 +723,7 @@ msgstr "테마"
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "서버 설정에서 테마가 지정되어 있어서 여기서 바꿀 수 없어요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:65
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
 #: ./templates/classic/admin/legacytables.tpl.php:4
 #: ./templates/classic/admin/menu.tpl.php:11
 #: ./templates/default/admin/legacytables.html.twig:1
@@ -731,39 +731,39 @@ msgstr "서버 설정에서 테마가 지정되어 있어서 여기서 바꿀 �
 msgid "Legacy tables"
 msgstr "이전 버전 테이블"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:88
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
 msgid "Nothing was deleted: type delete in the box to confirm."
 msgstr "아무것도 삭제하지 않았어요. 확인하려면 입력란에 \"delete\"를 입력하세요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:90
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
 msgid "Nothing was deleted."
 msgstr "아무것도 삭제하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
 msgid "There were no legacy tables to delete."
 msgstr "삭제할 이전 버전 테이블이 없어요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
 msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
 msgstr "아무것도 삭제하지 않았어요. Idno 1.x에서의 업그레이드가 아직 끝나지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
 #, php-format
 msgid "Deleted %d legacy table: %s."
 msgid_plural "Deleted %d legacy tables: %s."
 msgstr[0] "이전 버전 테이블 %d개를 삭제했어요: %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
 #, php-format
 msgid "Deleted before the error: %s."
 msgstr "오류가 나기 전에 삭제한 테이블: %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
 #, php-format
 msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
 msgstr "다음 이전 버전 테이블은 삭제할 수 없어요: %s. Idno 1.x 테이블이 아닌 다른 테이블이 이 테이블을 참조하고 있어요(외래 키). 먼저 그 테이블을 처리한 뒤(서버의 오류 로그에 이름이 나와 있어요) 이전 버전 테이블을 다시 삭제하세요."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
 msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
 msgstr "모든 이전 버전 테이블을 삭제하지는 못했어요. 오류가 기록됐어요. 다시 시도하거나 서버의 오류 로그를 확인하세요."
 
@@ -1622,7 +1622,7 @@ msgstr "파일을 저장하는 중에 문제가 생겼어요."
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "웹 서버가 업로드 폴더에 쓸 수 있는지 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:57
+#: ./Idno/Legacy/LegacyAnnotations.php:58
 #, php-format
 msgid "Annotations on: %s"
 msgstr "반응: %s"
@@ -1647,70 +1647,70 @@ msgstr "이 비밀번호는 이 사이트에서 쓰기에 충분히 안전하지
 msgid "An independent social website, powered by Idno."
 msgstr "Idno 기반의 독립 소셜 웹사이트."
 
-#: ./Idno/Legacy/LegacyMembers.php:140
+#: ./Idno/Legacy/LegacyMembers.php:151
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "이 사이트에서 차단된 주소라서 초대를 보내지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:145
+#: ./Idno/Legacy/LegacyMembers.php:156
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "이미 회원이라서 초대를 보내지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:151
-#: ./Idno/Legacy/LegacyMembers.php:198
+#: ./Idno/Legacy/LegacyMembers.php:162
+#: ./Idno/Legacy/LegacyMembers.php:209
 msgid "You can't add any more users to your site."
 msgstr "이 사이트에 회원을 더 추가할 수 없어요."
 
-#: ./Idno/Legacy/LegacyMembers.php:158
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "초대를 다시 보냈어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:160
+#: ./Idno/Legacy/LegacyMembers.php:171
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "%s 주소로 보낸 초대는 아직 유효하지만 이메일은 보내지 못했어요. %s 아래 목록에서 초대 링크를 복사해 직접 보내세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:178
+#: ./Idno/Legacy/LegacyMembers.php:189
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "아무도 초대하지 않았어요. 관리자로 초대하려면 관리자가 할 수 있는 일을 이해했다는 항목을 선택하세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:185
+#: ./Idno/Legacy/LegacyMembers.php:196
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "이메일 주소처럼 보이지 않아 건너뛰었어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:188
+#: ./Idno/Legacy/LegacyMembers.php:199
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "이메일 주소를 찾지 못했어요. 쉼표나 줄바꿈으로 구분해 주소를 하나 이상 입력하세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:193
+#: ./Idno/Legacy/LegacyMembers.php:204
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "아무도 초대하지 않았어요. 주소가 %d개인데, 한 번에 최대 %d개까지 초대할 수 있어요."
 
-#: ./Idno/Legacy/LegacyMembers.php:241
+#: ./Idno/Legacy/LegacyMembers.php:252
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "관리자로 초대했어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:243
+#: ./Idno/Legacy/LegacyMembers.php:254
 #, php-format
 msgid "Invited: %s"
 msgstr "초대했어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:247
+#: ./Idno/Legacy/LegacyMembers.php:258
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "%s 앞으로 초대를 만들었지만 이메일은 보내지 못했어요. %s 아래 목록에서 각 초대의 링크를 복사해 직접 보내세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:250
+#: ./Idno/Legacy/LegacyMembers.php:261
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "이미 회원이라서 초대하지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:253
+#: ./Idno/Legacy/LegacyMembers.php:264
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "이 사이트에서 차단된 주소라서 초대하지 않았어요: %s"
@@ -1752,7 +1752,7 @@ msgstr "비공개 게시물을 포함할까요?"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
 msgid "Yes"
 msgstr "예"
 
@@ -2611,36 +2611,41 @@ msgid "Remove block"
 msgstr "차단 해제"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "정말 차단을 해제할까요? 이 사람은 다시 로그인하고 게시할 수 있게 돼요."
 
-#: ./templates/classic/content/access.tpl.php:34
+#: ./templates/classic/content/access.tpl.php:32
+#: ./templates/classic/content/access.tpl.php:56
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
 msgid "Public"
 msgstr "공개"
 
-#: ./templates/classic/content/access.tpl.php:36
+#: ./templates/classic/content/access.tpl.php:35
+#: ./templates/classic/content/access.tpl.php:58
 #: ./templates/default/content/access.html.twig:3
 msgid "Members only"
 msgstr "회원 전용"
 
-#: ./templates/classic/content/access.tpl.php:38
+#: ./templates/classic/content/access.tpl.php:41
+#: ./templates/classic/content/access.tpl.php:60
 #: ./templates/default/content/access.html.twig:4
+#: ./templates/default/content/access.html.twig:5
 msgid "Private"
 msgstr "비공개"
 
-#: ./templates/classic/content/access.tpl.php:50
+#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
 msgstr "내가 팔로우하는 사람…"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2816,17 +2821,17 @@ msgstr "가입일"
 msgid "Last update posted"
 msgstr "마지막 게시일"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "없음"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "외부 회원"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2834,34 +2839,34 @@ msgstr "외부 회원"
 msgid "Administrator"
 msgstr "관리자"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
 msgid "Remove rights"
 msgstr "관리자 권한 해제"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 msgid "Standard member"
 msgstr "일반 회원"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "관리자로 지정"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 msgid "Clear"
 msgstr "차단 해제"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "차단"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "정말 진행할까요? 이 회원은 로그아웃되며 더 이상 로그인하거나 게시할 수 없어요."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "정말 진행할까요? 이 회원과 모든 콘텐츠가 삭제돼요."
@@ -2920,7 +2925,7 @@ msgid "Descending"
 msgstr "내림차순"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
-#: ./templates/default/admin/legacytables/body.html.twig:77
+#: ./templates/default/admin/legacytables/body.html.twig:79
 msgid "Previous"
 msgstr "이전"
 
@@ -2931,7 +2936,7 @@ msgstr "이전"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
-#: ./templates/default/admin/legacytables/body.html.twig:80
+#: ./templates/default/admin/legacytables/body.html.twig:82
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "다음"
@@ -3549,82 +3554,110 @@ msgstr "이 페이지에서는 사이트 이름, 페이지당 게시물 수 같�
 msgid "Select Blogger export file"
 msgstr "Blogger 내보내기 파일 선택"
 
-#: ./templates/default/admin/legacytables/body.html.twig:10
+#: ./templates/default/admin/legacytables/body.html.twig:12
 msgid "When this site was upgraded from Idno 1.x, the tables of the old database were kept, renamed legacy_ followed by their old name. The site no longer reads them. Keep them until you are sure the upgrade went well; then you can delete them here."
 msgstr "이 사이트를 Idno 1.x에서 업그레이드할 때 이전 데이터베이스의 테이블은 이름 앞에 legacy_를 붙여 보관했어요. 사이트는 더 이상 이 테이블을 읽지 않아요. 업그레이드가 잘 끝났다고 확신할 때까지 두었다가 여기서 삭제할 수 있어요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:14
+#: ./templates/default/admin/legacytables/body.html.twig:16
 msgid "There is nothing here: this site has no legacy tables, and no rows were left out by an upgrade."
 msgstr "여기에는 아무것도 없어요. 이 사이트에는 이전 버전 테이블이 없고, 업그레이드에서 빠진 행도 없어요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:20
+#: ./templates/default/admin/legacytables/body.html.twig:22
 msgid "Tables of the Idno 1.x database"
 msgstr "Idno 1.x 데이터베이스의 테이블"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Table"
 msgstr "테이블"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Rows (approximate)"
 msgstr "행 수(대략)"
 
-#: ./templates/default/admin/legacytables/body.html.twig:32
+#: ./templates/default/admin/legacytables/body.html.twig:34
 msgid "These tables cannot be deleted now."
 msgstr "지금은 이 테이블을 삭제할 수 없어요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "The row counts are the database's estimates."
 msgstr "행 수는 데이터베이스가 추정한 값이에요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "Deleting these tables cannot be undone, and afterwards the upgrade can no longer be reversed. Make a backup of the database first if you might want them again. The rows that were not carried over (below) are kept."
 msgstr "이 테이블을 삭제하면 되돌릴 수 없고, 그 뒤에는 업그레이드를 되돌릴 수도 없어요. 다시 필요할 수 있으니 먼저 데이터베이스를 백업하세요. 옮겨지지 않은 행(아래)은 그대로 남아요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:39
+#: ./templates/default/admin/legacytables/body.html.twig:41
 msgid "Type delete to confirm:"
 msgstr "delete를 입력해 확인하세요:"
 
-#: ./templates/default/admin/legacytables/body.html.twig:43
+#: ./templates/default/admin/legacytables/body.html.twig:45
 msgid "Delete the legacy tables"
 msgstr "이전 버전 테이블 삭제"
 
-#: ./templates/default/admin/legacytables/body.html.twig:48
+#: ./templates/default/admin/legacytables/body.html.twig:50
 msgid "The upgrade from Idno 1.x is not complete, so these tables cannot be deleted yet."
 msgstr "Idno 1.x에서의 업그레이드가 아직 끝나지 않아서 이 테이블을 삭제할 수 없어요."
 
-#: ./templates/default/admin/legacytables/body.html.twig:55
+#: ./templates/default/admin/legacytables/body.html.twig:57
 msgid "Rows that were not carried over"
 msgstr "옮겨지지 않은 행"
 
-#: ./templates/default/admin/legacytables/body.html.twig:57
+#: ./templates/default/admin/legacytables/body.html.twig:59
 #, php-format
 msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgstr[0] "Idno 1.x 데이터베이스의 행 %d개를 새 데이터베이스로 옮기지 못했어요. 각 행의 이유가 함께 표시돼요. 행의 전체 내용은 데이터베이스 테이블 idno_upgrade_rejects에 보관되며 삭제되지 않아요(이전 버전 테이블을 삭제해도 지워지지 않아요)."
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
+#: ./templates/default/admin/legacytables/body.html.twig:97
 msgid "Collection"
 msgstr "컬렉션"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Address (uuid) in 1.x"
 msgstr "1.x의 주소(uuid)"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Reason"
 msgstr "이유"
 
-#: ./templates/default/admin/legacytables/body.html.twig:75
+#: ./templates/default/admin/legacytables/body.html.twig:77
 #, php-format
 msgid "Showing %d to %d of %d."
 msgstr "%d-%d 표시(전체 %d개)"
 
-#: ./templates/default/admin/legacytables/body.html.twig:89
+#: ./templates/default/admin/legacytables/body.html.twig:91
+msgid "References that name no record"
+msgstr "어떤 레코드도 가리키지 않는 참조"
+
+#: ./templates/default/admin/legacytables/body.html.twig:93
+#, php-format
+msgid "%d reference from one record to another could not be matched to a record when the site was upgraded, so it was left as it was and nothing was deleted. It is listed here with the record it is in. The database table idno_upgrade_unresolved holds the list."
+msgid_plural "%d references from one record to another could not be matched to a record when the site was upgraded, so each was left as it was and nothing was deleted. They are listed here with the record each is in. The database table idno_upgrade_unresolved holds the list."
+msgstr[0] "사이트를 업그레이드할 때 한 레코드에서 다른 레코드로의 참조 %d개를 레코드와 연결하지 못해 그대로 두었고, 아무것도 삭제하지 않았습니다. 해당 참조는 그것이 들어 있는 레코드와 함께 여기에 나열됩니다. 목록은 데이터베이스 테이블 idno_upgrade_unresolved에 있습니다."
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Record"
+msgstr "레코드"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Field"
+msgstr "필드"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Value"
+msgstr "값"
+
+#: ./templates/default/admin/legacytables/body.html.twig:111
+#, php-format
+msgid "Showing the first %d of %d."
+msgstr "처음 %d개를 표시합니다(전체 %d개)."
+
+#: ./templates/default/admin/legacytables/body.html.twig:118
 msgid "Tables created by an old Idno process"
 msgstr "이전 Idno 프로세스가 만든 테이블"
 
-#: ./templates/default/admin/legacytables/body.html.twig:91
+#: ./templates/default/admin/legacytables/body.html.twig:120
 msgid "These tables have the names of the Idno 1.x tables, but they were created after the upgrade, by a process still running the old version of Idno (a queue or cron service, for example). Nothing in them is part of this site, and the site never reads them. Stop that process. These tables are not deleted from here."
 msgstr "이 테이블은 Idno 1.x 테이블과 이름이 같지만, 업그레이드 뒤에 아직 이전 버전의 Idno를 실행하고 있는 프로세스(예: 대기열이나 cron 서비스)가 만들었어요. 이 사이트와는 관계가 없고 사이트는 이 테이블을 읽지 않아요. 그 프로세스를 중지하세요. 이 테이블은 여기서 삭제되지 않아요."
 

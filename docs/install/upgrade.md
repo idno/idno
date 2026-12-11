@@ -116,6 +116,9 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
       settings instead; if none can, the site starts with empty settings, and you set them again on
       the admin pages.
 
+* **Posts, groups and follows are tied to each other by record id.** Idno 1.x recorded who owns a post, who may read it and who follows whom by the address of the member or group. The upgrade now writes the record's own id instead, so those links no longer depend on your site's address, and a file stays attached to the post it belongs to. It runs as the last step, after the check, and can be stopped and started again at any time (the upgrade page says "Updating the references between records"); running it a second time changes nothing. The old tables are not touched, and each file keeps the old address it had, so going back to 1.x still works. A member's pending WebSub subscriptions are cleared: they expire after a day anyway.
+* **Your uploaded files have to be where Idno can find them.** The upgrade looks for the files your posts attach in the upload directory (`uploadpath`), in the folder named after your site (the host of `url`, without `www.`). If it finds none of them, it stops with a message and changes nothing in your files. Set `file_path_host = "the-folder-name"` in `configuration/config.ini` (or `IDNO_FILE_PATH_HOST`), check `uploadpath`, and load the page again. When it finds your files in the folder, it stores `file_path_host` as a site setting, so later changes of the address do not lose them. A file that is not there at all is only counted, not an error.
+
 ## Afterwards
 
 * **Everyone logs in again.** Logged-in sessions are not carried over. (On a site already running a pre-release build of this version, members who are signed in sign in again once, too.)
@@ -147,6 +150,7 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
   (`/admin/legacytables/`) lists the old tables with their row counts, and every row that was not
   carried over with its address and its reason. Their full contents are in the table
   `idno_upgrade_rejects`, which you can read with your database tool (phpMyAdmin, for example).
+* **Review the references that were left as they were.** A link between records that names a record the site does not have (a post whose owner was deleted before the upgrade, a follow of an account that was removed, or an address that differs from the member's in capitals or `http` against `https`) is left exactly as it was, and listed: the "Legacy tables" page shows how many there are and the first of them, `php bin/console idno:upgrade` prints the same, and the whole list is the table `idno_upgrade_unresolved` (collection, record, field and value). Nothing was deleted or guessed. To fix one, change the stored value to the member's id with your database tool and run `php bin/console idno:upgrade`; the list is kept as it is.
 * **Deleting the old tables.** When you are sure the upgrade went well, delete the `legacy_` tables
   to free the space they take: on the "Legacy tables" admin page, type `delete` in the box and press
   "Delete the legacy tables". With a shell, `php bin/console idno:upgrade --drop-legacy` lists them

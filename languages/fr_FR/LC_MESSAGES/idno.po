@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:51+0000\n"
+"POT-Creation-Date: 2026-12-11 01:47+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -22,7 +22,7 @@ msgstr "Nouvelle publication : %s"
 msgid "Edit %s"
 msgstr "Modifier : %s"
 
-#: ./Idno/Common/Entity.php:933
+#: ./Idno/Common/Entity.php:1124
 msgid "There was a problem syndicating."
 msgstr "Un problème est survenu lors de la diffusion."
 
@@ -87,77 +87,77 @@ msgstr ""
 msgid "Are you sure?"
 msgstr "Vous confirmez ?"
 
-#: ./Idno/Core/Email.php:516
+#: ./Idno/Core/Email.php:517
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "Le paramètre de messagerie %s ne peut pas être utilisé. Vérifiez-le sur cette page."
 
-#: ./Idno/Core/Email.php:523
+#: ./Idno/Core/Email.php:524
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "Le site n’a pas d’adresse d’expédition pour ses e-mails. Indiquez-en une dans les paramètres e-mail."
 
-#: ./Idno/Core/Email.php:526
+#: ./Idno/Core/Email.php:527
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "Le message n’a pas pu être envoyé : l’une des adresses qu’il contient n’est pas une adresse e-mail valide."
 
-#: ./Idno/Core/Email.php:539
+#: ./Idno/Core/Email.php:540
 #, php-format
 msgid "port %d"
 msgstr "port %d"
 
-#: ./Idno/Core/Email.php:541
+#: ./Idno/Core/Email.php:542
 #, php-format
 msgid "The server said: %s"
 msgstr "Le serveur a répondu : %s"
 
-#: ./Idno/Core/Email.php:544
+#: ./Idno/Core/Email.php:545
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "Le serveur de messagerie (%s) n’a pas accepté le nom d’utilisateur et le mot de passe. Vérifiez les deux : de nombreux services demandent un nom d’utilisateur fixe et une clé d’API comme mot de passe."
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "Le certificat de sécurité du serveur de messagerie n’a pas pu être vérifié (%s). Vérifiez que le nom d’hôte est exactement celui que donne votre service de messagerie."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:547
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Une connexion sécurisée au serveur de messagerie n’a pas pu être établie (%s). Ce port attend peut-être STARTTLS plutôt que TLS : le port 587 va avec STARTTLS, le port 465 avec TLS."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:548
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Une connexion sécurisée au serveur de messagerie n’a pas pu être établie (%s). Le serveur n’offre peut-être pas STARTTLS sur ce port : le port 587 va avec STARTTLS, le port 465 avec TLS."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "Le serveur de messagerie %s est introuvable. Vérifiez l’orthographe du nom d’hôte."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "Le serveur de messagerie a refusé la connexion (%s). Vérifiez le nom d’hôte et le port."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "Le serveur de messagerie n’a pas répondu (%s). Vérifiez le nom d’hôte et le port, ainsi que la correspondance entre le réglage de sécurité et le port : 587 va avec STARTTLS, 465 avec TLS. Certains hébergeurs bloquent aussi les ports de messagerie sortants."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:552
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "Le serveur de messagerie refuse d’envoyer depuis cette adresse. L’adresse d’expédition doit être une adresse que votre service de messagerie a vérifiée, ou appartenir à un domaine pour lequel il est configuré."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:553
 msgid "The mail server refused the message."
 msgstr "Le serveur de messagerie a refusé le message."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:554
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "Le serveur de messagerie n’a pas pu prendre le message pour le moment. Réessayez dans quelques minutes."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:555
 msgid "The mail could not be sent."
 msgstr "L’e-mail n’a pas pu être envoyé."
 
@@ -205,11 +205,11 @@ msgstr "La réponse du point de terminaison du service n’était pas du JSON"
 msgid "No result from endpoint."
 msgstr "Aucun résultat du point de terminaison."
 
-#: ./Idno/Core/Session.php:708
+#: ./Idno/Core/Session.php:730
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Attention : des identifiants d’accès ont été envoyés par une connexion non sécurisée ! Pour désactiver cet avertissement, définissez disable_cleartext_warning dans votre config.ini"
 
-#: ./Idno/Core/Session.php:875
+#: ./Idno/Core/Session.php:908
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Votre mot de passe a été modifié : la session est donc fermée ici. Veuillez vous reconnecter."
 
@@ -318,53 +318,53 @@ msgstr "Les classes GenericDataItem doivent avoir une étiquette de type de donn
 msgid "%s is not a parent or child of %s"
 msgstr "%s n’est ni parent ni enfant de %s"
 
-#: ./Idno/Entities/User.php:1254
+#: ./Idno/Entities/User.php:1363
 msgid "Your picture was not changed."
 msgstr "Votre image n’a pas été modifiée."
 
-#: ./Idno/Entities/User.php:1257
+#: ./Idno/Entities/User.php:1366
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Votre image n’a pas été modifiée : une image de profil doit être au format JPEG, PNG ou GIF."
 
-#: ./Idno/Entities/User.php:1447
+#: ./Idno/Entities/User.php:1576
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Trop de comptes sont en cours de suppression en même temps. Attendez que certains aient disparu, puis réessayez."
 
-#: ./Idno/Entities/User.php:1452
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "Le compte « %s » n’a pas pu être fermé, donc rien n’a été supprimé. Veuillez réessayer."
 
-#: ./Idno/Entities/User.php:1458
+#: ./Idno/Entities/User.php:1587
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "Le compte « %s » est fermé, mais sa suppression n’a pas pu démarrer. Supprimez-le de nouveau pour continuer."
 
-#: ./Idno/Entities/User.php:1460
+#: ./Idno/Entities/User.php:1589
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "Le compte « %s » est fermé et en cours de suppression : son contenu est supprimé en arrière-plan, puis le compte lui-même quand il n’en reste plus rien."
 
-#: ./Idno/Entities/User.php:1483
+#: ./Idno/Entities/User.php:1612
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "Le compte « %s » est fermé et en cours de suppression : le reste de son contenu est en train d’être supprimé."
 
-#: ./Idno/Entities/User.php:1485
+#: ./Idno/Entities/User.php:1614
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "Le compte « %s » est déjà en cours de suppression par une autre tâche."
 
-#: ./Idno/Entities/User.php:1487
+#: ./Idno/Entities/User.php:1616
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "Le compte « %s » est fermé et en cours de suppression, mais un élément qui lui appartient n’a pas pu être supprimé (un plugin a peut-être refusé). La liste des membres indique ce qu’il reste. Supprimez-le de nouveau pour réessayer."
 
-#: ./Idno/Entities/User.php:1757
+#: ./Idno/Entities/User.php:1888
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Vous ne pouvez pas retirer vos propres droits d’administration ni supprimer votre propre compte ici. Une autre personne qui administre le site peut le faire."
 
-#: ./Idno/Entities/User.php:1759
+#: ./Idno/Entities/User.php:1890
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "« %s » est la seule personne qui administre le site, donc rien n’a été modifié."
@@ -725,7 +725,7 @@ msgstr "Thèmes"
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "Le thème est défini dans la configuration du serveur : il ne peut pas être changé ici."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:65
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
 #: ./templates/classic/admin/legacytables.tpl.php:4
 #: ./templates/classic/admin/menu.tpl.php:11
 #: ./templates/default/admin/legacytables.html.twig:1
@@ -733,40 +733,40 @@ msgstr "Le thème est défini dans la configuration du serveur : il ne peut pas
 msgid "Legacy tables"
 msgstr "Tables héritées"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:88
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
 msgid "Nothing was deleted: type delete in the box to confirm."
 msgstr "Rien n’a été supprimé : tapez « delete » dans la case pour confirmer."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:90
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
 msgid "Nothing was deleted."
 msgstr "Rien n’a été supprimé."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
 msgid "There were no legacy tables to delete."
 msgstr "Il n’y avait aucune table héritée à supprimer."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
 msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
 msgstr "Rien n’a été supprimé : la mise à jour depuis Idno 1.x n’est pas terminée."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
 #, php-format
 msgid "Deleted %d legacy table: %s."
 msgid_plural "Deleted %d legacy tables: %s."
 msgstr[0] "%d table héritée supprimée : %s."
 msgstr[1] "%d tables héritées supprimées : %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
 #, php-format
 msgid "Deleted before the error: %s."
 msgstr "Tables supprimées avant l’erreur : %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
 #, php-format
 msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
 msgstr "Une table extérieure aux tables d’Idno 1.x fait référence à la table héritée %s (elle a une clé étrangère vers celle-ci) : cette table ne peut donc pas être supprimée. Occupez-vous d’abord de la table qui y fait référence (le journal d’erreurs du serveur la nomme), puis supprimez de nouveau les tables héritées."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
 msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
 msgstr "Certaines tables héritées n’ont pas pu être supprimées. L’erreur a été consignée ; réessayez, ou consultez le journal d’erreurs du serveur."
 
@@ -1630,7 +1630,7 @@ msgstr "Un problème est survenu lors de l’enregistrement de votre fichier."
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Vérifiez que le dossier de téléversement est accessible en écriture au serveur web, puis réessayez."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:57
+#: ./Idno/Legacy/LegacyAnnotations.php:58
 #, php-format
 msgid "Annotations on: %s"
 msgstr "Réactions à : %s"
@@ -1655,70 +1655,70 @@ msgstr "Ce mot de passe n’est pas assez robuste pour ce site. Choisissez-en un
 msgid "An independent social website, powered by Idno."
 msgstr "Un site social indépendant, propulsé par Idno."
 
-#: ./Idno/Legacy/LegacyMembers.php:140
+#: ./Idno/Legacy/LegacyMembers.php:151
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "L’adresse %s est bloquée sur ce site : l’invitation n’a pas été envoyée."
 
-#: ./Idno/Legacy/LegacyMembers.php:145
+#: ./Idno/Legacy/LegacyMembers.php:156
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s est déjà membre : l’invitation n’a pas été envoyée."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
-#: ./Idno/Legacy/LegacyMembers.php:198
+#: ./Idno/Legacy/LegacyMembers.php:162
+#: ./Idno/Legacy/LegacyMembers.php:209
 msgid "You can't add any more users to your site."
 msgstr "Vous ne pouvez plus ajouter de membres à votre site."
 
-#: ./Idno/Legacy/LegacyMembers.php:158
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "L’invitation a été renvoyée à %s."
 
-#: ./Idno/Legacy/LegacyMembers.php:160
+#: ./Idno/Legacy/LegacyMembers.php:171
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "L’invitation pour %s est toujours valable, mais l’e-mail n’a pas été envoyé. %s Vous pouvez copier son lien dans la liste ci-dessous et l’envoyer vous-même."
 
-#: ./Idno/Legacy/LegacyMembers.php:178
+#: ./Idno/Legacy/LegacyMembers.php:189
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "Aucune invitation n’a été envoyée. Pour inviter une personne avec les droits d’administration, cochez la case indiquant que vous comprenez ce que ces droits permettent."
 
-#: ./Idno/Legacy/LegacyMembers.php:185
+#: ./Idno/Legacy/LegacyMembers.php:196
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "Ces entrées ne ressemblent pas à des adresses e-mail et ont été ignorées : %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:188
+#: ./Idno/Legacy/LegacyMembers.php:199
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "Aucune adresse e-mail trouvée. Saisissez une ou plusieurs adresses, séparées par des virgules ou des sauts de ligne."
 
-#: ./Idno/Legacy/LegacyMembers.php:193
+#: ./Idno/Legacy/LegacyMembers.php:204
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "Aucune invitation n’a été envoyée : cela fait %d adresses, et %d au maximum peuvent être invitées à la fois."
 
-#: ./Idno/Legacy/LegacyMembers.php:241
+#: ./Idno/Legacy/LegacyMembers.php:252
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "Invitations envoyées avec les droits d’administration : %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:243
+#: ./Idno/Legacy/LegacyMembers.php:254
 #, php-format
 msgid "Invited: %s"
 msgstr "Invitations envoyées : %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:247
+#: ./Idno/Legacy/LegacyMembers.php:258
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "Des invitations ont été créées pour %s, mais l’e-mail n’a pas été envoyé. %s Vous pouvez copier le lien de chaque invitation dans la liste ci-dessous et l’envoyer vous-même."
 
-#: ./Idno/Legacy/LegacyMembers.php:250
+#: ./Idno/Legacy/LegacyMembers.php:261
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "Déjà membres, donc sans invitation : %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:253
+#: ./Idno/Legacy/LegacyMembers.php:264
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "Ces adresses sont bloquées sur ce site, donc aucune invitation n’a été envoyée : %s"
@@ -1760,7 +1760,7 @@ msgstr "Inclure les publications privées ?"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
 msgid "Yes"
 msgstr "Oui"
 
@@ -2620,36 +2620,41 @@ msgid "Remove block"
 msgstr "Retirer le blocage"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "Vous confirmez ? Cette personne pourra de nouveau se connecter et publier."
 
-#: ./templates/classic/content/access.tpl.php:34
+#: ./templates/classic/content/access.tpl.php:32
+#: ./templates/classic/content/access.tpl.php:56
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
 msgid "Public"
 msgstr "Public"
 
-#: ./templates/classic/content/access.tpl.php:36
+#: ./templates/classic/content/access.tpl.php:35
+#: ./templates/classic/content/access.tpl.php:58
 #: ./templates/default/content/access.html.twig:3
 msgid "Members only"
 msgstr "Réservé aux membres"
 
-#: ./templates/classic/content/access.tpl.php:38
+#: ./templates/classic/content/access.tpl.php:41
+#: ./templates/classic/content/access.tpl.php:60
 #: ./templates/default/content/access.html.twig:4
+#: ./templates/default/content/access.html.twig:5
 msgid "Private"
 msgstr "Privé"
 
-#: ./templates/classic/content/access.tpl.php:50
+#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
 msgstr "Les personnes que je suis..."
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2826,17 +2831,17 @@ msgstr "Membre depuis"
 msgid "Last update posted"
 msgstr "Dernière mise à jour publiée"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "Jamais"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "Membre distant"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2844,34 +2849,34 @@ msgstr "Membre distant"
 msgid "Administrator"
 msgstr "Administrateur"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
 msgid "Remove rights"
 msgstr "Retirer les droits"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 msgid "Standard member"
 msgstr "Membre standard"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "Donner les droits d’administration"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 msgid "Clear"
 msgstr "Débloquer"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "Bloquer"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "Vous confirmez ? Cette personne sera déconnectée et ne pourra plus se connecter ni publier."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "Vous confirmez ? Ce compte et tout son contenu seront supprimés."
@@ -2930,7 +2935,7 @@ msgid "Descending"
 msgstr "Décroissant"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
-#: ./templates/default/admin/legacytables/body.html.twig:77
+#: ./templates/default/admin/legacytables/body.html.twig:79
 msgid "Previous"
 msgstr "Précédent"
 
@@ -2941,7 +2946,7 @@ msgstr "Précédent"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
-#: ./templates/default/admin/legacytables/body.html.twig:80
+#: ./templates/default/admin/legacytables/body.html.twig:82
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "Suivant"
@@ -3559,83 +3564,112 @@ msgstr "Sur cette page, vous pouvez modifier les paramètres de base de votre si
 msgid "Select Blogger export file"
 msgstr "Sélectionner le fichier d’export Blogger"
 
-#: ./templates/default/admin/legacytables/body.html.twig:10
+#: ./templates/default/admin/legacytables/body.html.twig:12
 msgid "When this site was upgraded from Idno 1.x, the tables of the old database were kept, renamed legacy_ followed by their old name. The site no longer reads them. Keep them until you are sure the upgrade went well; then you can delete them here."
 msgstr "Lorsque ce site a été mis à jour depuis Idno 1.x, les tables de l’ancienne base de données ont été conservées, renommées avec le préfixe legacy_ suivi de leur ancien nom. Le site ne les lit plus. Gardez-les le temps de vérifier que la mise à jour s’est bien passée ; vous pourrez ensuite les supprimer ici."
 
-#: ./templates/default/admin/legacytables/body.html.twig:14
+#: ./templates/default/admin/legacytables/body.html.twig:16
 msgid "There is nothing here: this site has no legacy tables, and no rows were left out by an upgrade."
 msgstr "Il n’y a rien ici : ce site n’a aucune table héritée, et aucune ligne n’a été écartée par une mise à jour."
 
-#: ./templates/default/admin/legacytables/body.html.twig:20
+#: ./templates/default/admin/legacytables/body.html.twig:22
 msgid "Tables of the Idno 1.x database"
 msgstr "Tables de la base de données d’Idno 1.x"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Table"
 msgstr "Table"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Rows (approximate)"
 msgstr "Lignes (nombre approximatif)"
 
-#: ./templates/default/admin/legacytables/body.html.twig:32
+#: ./templates/default/admin/legacytables/body.html.twig:34
 msgid "These tables cannot be deleted now."
 msgstr "Ces tables ne peuvent pas être supprimées pour le moment."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "The row counts are the database's estimates."
 msgstr "Le nombre de lignes est une estimation de la base de données."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "Deleting these tables cannot be undone, and afterwards the upgrade can no longer be reversed. Make a backup of the database first if you might want them again. The rows that were not carried over (below) are kept."
 msgstr "La suppression de ces tables est irréversible, et la mise à jour ne pourra ensuite plus être annulée. Faites d’abord une sauvegarde de la base de données si vous pensez en avoir de nouveau besoin. Les lignes qui n’ont pas été reprises (ci-dessous) sont conservées."
 
-#: ./templates/default/admin/legacytables/body.html.twig:39
+#: ./templates/default/admin/legacytables/body.html.twig:41
 msgid "Type delete to confirm:"
 msgstr "Tapez « delete » pour confirmer :"
 
-#: ./templates/default/admin/legacytables/body.html.twig:43
+#: ./templates/default/admin/legacytables/body.html.twig:45
 msgid "Delete the legacy tables"
 msgstr "Supprimer les tables héritées"
 
-#: ./templates/default/admin/legacytables/body.html.twig:48
+#: ./templates/default/admin/legacytables/body.html.twig:50
 msgid "The upgrade from Idno 1.x is not complete, so these tables cannot be deleted yet."
 msgstr "La mise à jour depuis Idno 1.x n’est pas terminée : ces tables ne peuvent donc pas encore être supprimées."
 
-#: ./templates/default/admin/legacytables/body.html.twig:55
+#: ./templates/default/admin/legacytables/body.html.twig:57
 msgid "Rows that were not carried over"
 msgstr "Lignes non reprises"
 
-#: ./templates/default/admin/legacytables/body.html.twig:57
+#: ./templates/default/admin/legacytables/body.html.twig:59
 #, php-format
 msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgstr[0] "%d ligne de la base de données d’Idno 1.x n’a pas pu être reprise dans la nouvelle base de données. Elle est listée avec la raison. Son contenu complet est conservé dans la table de base de données idno_upgrade_rejects, qui n’est jamais supprimée (supprimer les tables héritées ne la supprime pas)."
 msgstr[1] "%d lignes de la base de données d’Idno 1.x n’ont pas pu être reprises dans la nouvelle base de données. Chacune est listée avec la raison. Leur contenu complet est conservé dans la table de base de données idno_upgrade_rejects, qui n’est jamais supprimée (supprimer les tables héritées ne la supprime pas)."
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
+#: ./templates/default/admin/legacytables/body.html.twig:97
 msgid "Collection"
 msgstr "Collection"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Address (uuid) in 1.x"
 msgstr "Adresse (uuid) dans 1.x"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Reason"
 msgstr "Raison"
 
-#: ./templates/default/admin/legacytables/body.html.twig:75
+#: ./templates/default/admin/legacytables/body.html.twig:77
 #, php-format
 msgid "Showing %d to %d of %d."
 msgstr "Affichage de %d à %d sur %d."
 
-#: ./templates/default/admin/legacytables/body.html.twig:89
+#: ./templates/default/admin/legacytables/body.html.twig:91
+msgid "References that name no record"
+msgstr "Références qui ne désignent aucun enregistrement"
+
+#: ./templates/default/admin/legacytables/body.html.twig:93
+#, php-format
+msgid "%d reference from one record to another could not be matched to a record when the site was upgraded, so it was left as it was and nothing was deleted. It is listed here with the record it is in. The database table idno_upgrade_unresolved holds the list."
+msgid_plural "%d references from one record to another could not be matched to a record when the site was upgraded, so each was left as it was and nothing was deleted. They are listed here with the record each is in. The database table idno_upgrade_unresolved holds the list."
+msgstr[0] "%d référence d'un enregistrement à un autre n'a pu être associée à aucun enregistrement lors de la mise à niveau du site ; elle a donc été laissée telle quelle et rien n'a été supprimé. Elle est listée ici avec l'enregistrement qui la contient. La table de la base de données idno_upgrade_unresolved contient la liste."
+msgstr[1] "%d références d'un enregistrement à un autre n'ont pu être associées à aucun enregistrement lors de la mise à niveau du site ; chacune a donc été laissée telle quelle et rien n'a été supprimé. Elles sont listées ici avec l'enregistrement qui contient chacune. La table de la base de données idno_upgrade_unresolved contient la liste."
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Record"
+msgstr "Enregistrement"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Field"
+msgstr "Champ"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Value"
+msgstr "Valeur"
+
+#: ./templates/default/admin/legacytables/body.html.twig:111
+#, php-format
+msgid "Showing the first %d of %d."
+msgstr "Affichage des %d premières sur %d."
+
+#: ./templates/default/admin/legacytables/body.html.twig:118
 msgid "Tables created by an old Idno process"
 msgstr "Tables créées par un ancien processus Idno"
 
-#: ./templates/default/admin/legacytables/body.html.twig:91
+#: ./templates/default/admin/legacytables/body.html.twig:120
 msgid "These tables have the names of the Idno 1.x tables, but they were created after the upgrade, by a process still running the old version of Idno (a queue or cron service, for example). Nothing in them is part of this site, and the site never reads them. Stop that process. These tables are not deleted from here."
 msgstr "Ces tables portent les noms des tables d’Idno 1.x, mais elles ont été créées après la mise à jour, par un processus qui exécute encore l’ancienne version d’Idno (un service de file d’attente ou de cron, par exemple). Rien de ce qu’elles contiennent ne fait partie de ce site, et le site ne les lit jamais. Arrêtez ce processus. Ces tables ne sont pas supprimées depuis ici."
 

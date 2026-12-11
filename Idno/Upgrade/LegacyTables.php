@@ -13,6 +13,7 @@ use Idno\Config\BootConfig;
 use Idno\Storage\ConnectionParameters;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SchemaCatalog;
+use Idno\Upgrade\References\UnresolvedReferences;
 
 /**
  * What the upgrade of a 1.x database left behind, for the site's admin (the page
@@ -26,6 +27,8 @@ use Idno\Storage\SchemaCatalog;
  *    not occur);
  *  - the rejects: the rows the upgrade could not carry (`idno_upgrade_rejects`), listed by
  *    collection, 1.x uuid and reason (never their contents), and never deleted;
+ *  - the unresolved references: the references to other records the upgrade left as they were because they name no record
+ *    (`idno_upgrade_unresolved`), counted and listed a bounded number at a time, never deleted;
  *  - the reappeared tables: 1.x tables an old Idno process created again after the upgrade completed
  *    (LegacyDataCopier::reappearedTables()). Nothing reads them; they are listed only, never dropped
  *    here.
@@ -47,6 +50,12 @@ final class LegacyTables
 {
     /** The rejects of the upgrade (RowWriter writes them). */
     public const REJECTS_TABLE = RowWriter::REJECTS;
+
+    /** The unresolved references of the upgrade (UnresolvedReferences writes them). */
+    public const UNRESOLVED_TABLE = UnresolvedReferences::TABLE;
+
+    /** The most unresolved references the page and the console list. */
+    public const UNRESOLVED_LIMIT = 100;
 
     /** The most rejects one call to rejects() returns. */
     public const MAX_LIMIT = 1000;
@@ -182,6 +191,33 @@ final class LegacyTables
     }
 
     /**
+     * How many references the upgrade left as they were because they name no record.
+     */
+    public function unresolvedCount(): int
+    {
+        if (!$this->hasUnresolvedTable()) {
+            return 0;
+        }
+
+        return (int) ($this->connection)()->fetchOne('select count(*) from ' . $this->q(self::UNRESOLVED_TABLE));
+    }
+
+    /**
+     * The first references the upgrade left as they were, oldest first: the collection and record they are in, the field and the value, each safe to print
+     * (control characters replaced, a bounded length).
+     *
+     * @return list<array{collection: string, record_id: string, field: string, value: string}>
+     */
+    public function unresolved(int $limit = self::UNRESOLVED_LIMIT): array
+    {
+        if (!$this->hasUnresolvedTable()) {
+            return [];
+        }
+
+        return (new UnresolvedReferences(($this->connection)()))->first($limit);
+    }
+
+    /**
      * The 1.x tables an old Idno process created again after the upgrade completed
      * (LegacyDataCopier::reappearedTables()): MySQL and MariaDB only; asked only when the catalog
      * lists a table of a 1.x name.
@@ -249,9 +285,9 @@ final class LegacyTables
     }
 
     /**
-     * Whether there is anything for the admin to see: legacy tables, rejects or reappeared tables.
+     * Whether there is anything for the admin to see: legacy tables, rejects, unresolved references or reappeared tables.
      * For the admin menu: no statement when legacy tables exist (the catalog says so); otherwise one
-     * (`select 1 from idno_upgrade_rejects limit 1`), and only when the catalog lists a table of a 1.x
+     * (a probe of `idno_upgrade_rejects` and `idno_upgrade_unresolved`), and only when the catalog lists a table of a 1.x
      * name, also what reappeared() costs. Nothing on a site whose database is not SQL.
      */
     public function worthShowing(): bool
@@ -259,8 +295,16 @@ final class LegacyTables
         if ($this->names() !== []) {
             return true;
         }
-        if ($this->hasRejectsTable() && ($this->connection)()->fetchOne('select 1 from ' . $this->q(self::REJECTS_TABLE) . ' limit 1') !== false) {
-            return true;
+        $probed = array_values(array_filter([
+            $this->hasRejectsTable() ? self::REJECTS_TABLE : null,
+            $this->hasUnresolvedTable() ? self::UNRESOLVED_TABLE : null,
+        ]));
+        if ($probed !== []) {
+            // One statement for both: a site with nothing to show costs the admin menu one probe
+            $row = ($this->connection)()->fetchNumeric('select ' . implode(', ', array_map(fn (string $table): string => '(select 1 from ' . $this->q($table) . ' limit 1)', $probed)));
+            if ($row !== false && array_filter($row, static fn (mixed $found): bool => $found !== null) !== []) {
+                return true;
+            }
         }
 
         return $this->reappeared() !== [];
@@ -358,6 +402,11 @@ final class LegacyTables
     private function hasRejectsTable(): bool
     {
         return $this->available() && ($this->catalog)()->hasTable(self::REJECTS_TABLE);
+    }
+
+    private function hasUnresolvedTable(): bool
+    {
+        return $this->available() && ($this->catalog)()->hasTable(self::UNRESOLVED_TABLE);
     }
 
     private function family(): string

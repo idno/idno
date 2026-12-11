@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:51+0000\n"
+"POT-Creation-Date: 2026-12-11 01:47+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,7 +22,7 @@ msgstr "新建%s"
 msgid "Edit %s"
 msgstr "编辑%s"
 
-#: ./Idno/Common/Entity.php:933
+#: ./Idno/Common/Entity.php:1124
 msgid "There was a problem syndicating."
 msgstr "同步发布时出了问题。"
 
@@ -87,77 +87,77 @@ msgstr ""
 msgid "Are you sure?"
 msgstr "确定吗？"
 
-#: ./Idno/Core/Email.php:516
+#: ./Idno/Core/Email.php:517
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "无法使用邮件设置 %s，请在这个页面检查它。"
 
-#: ./Idno/Core/Email.php:523
+#: ./Idno/Core/Email.php:524
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "站点没有可用来发送邮件的地址，请在邮件设置中设置一个。"
 
-#: ./Idno/Core/Email.php:526
+#: ./Idno/Core/Email.php:527
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "邮件无法发送：其中有一个地址不是有效的邮箱地址。"
 
-#: ./Idno/Core/Email.php:539
+#: ./Idno/Core/Email.php:540
 #, php-format
 msgid "port %d"
 msgstr "端口 %d"
 
-#: ./Idno/Core/Email.php:541
+#: ./Idno/Core/Email.php:542
 #, php-format
 msgid "The server said: %s"
 msgstr "服务器的回应：%s"
 
-#: ./Idno/Core/Email.php:544
+#: ./Idno/Core/Email.php:545
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "邮件服务器（%s）不接受这个用户名和密码。请检查两者：许多服务要求使用固定的用户名，并把 API 密钥作为密码。"
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "无法验证邮件服务器的安全证书（%s）。请确认主机名与你的邮件服务提供的完全一致。"
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:547
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "无法与邮件服务器建立安全连接（%s）。这个端口可能需要 STARTTLS 而不是 TLS：587 端口对应 STARTTLS，465 端口对应 TLS。"
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:548
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "无法与邮件服务器建立安全连接（%s）。服务器在这个端口上可能不支持 STARTTLS：587 端口对应 STARTTLS，465 端口对应 TLS。"
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "找不到邮件服务器 %s。请检查主机名的拼写。"
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "邮件服务器拒绝了连接（%s）。请检查主机名和端口。"
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "邮件服务器没有响应（%s）。请检查主机名和端口，并确认安全设置与端口匹配：587 对应 STARTTLS，465 对应 TLS。有些主机服务商还会屏蔽对外的邮件端口。"
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:552
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "邮件服务器不允许用这个地址发送邮件。发件地址必须是你的邮件服务已验证的地址，或属于它已设置代发的域名。"
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:553
 msgid "The mail server refused the message."
 msgstr "邮件服务器拒绝了这封邮件。"
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:554
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "邮件服务器暂时无法接收这封邮件，请几分钟后再试。"
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:555
 msgid "The mail could not be sent."
 msgstr "邮件无法发送。"
 
@@ -205,11 +205,11 @@ msgstr "服务端点的响应不是 JSON"
 msgid "No result from endpoint."
 msgstr "端点没有返回结果。"
 
-#: ./Idno/Core/Session.php:708
+#: ./Idno/Core/Session.php:730
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "警告：访问凭据是通过不安全的连接发送的！要关闭此警告，请在 config.ini 中设置 disable_cleartext_warning"
 
-#: ./Idno/Core/Session.php:875
+#: ./Idno/Core/Session.php:908
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "你的密码已修改，所以你在这里已退出登录。请重新登录。"
 
@@ -316,53 +316,53 @@ msgstr "GenericDataItem 类必须设置 datatype 标签。"
 msgid "%s is not a parent or child of %s"
 msgstr "%s 不是 %s 的父级或子级"
 
-#: ./Idno/Entities/User.php:1254
+#: ./Idno/Entities/User.php:1363
 msgid "Your picture was not changed."
 msgstr "你的头像没有更改。"
 
-#: ./Idno/Entities/User.php:1257
+#: ./Idno/Entities/User.php:1366
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "你的头像没有更改：个人头像可以是 JPEG、PNG 或 GIF 格式。"
 
-#: ./Idno/Entities/User.php:1447
+#: ./Idno/Entities/User.php:1576
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "正在同时删除的账号太多了。请等其中一部分删除完成后再试。"
 
-#: ./Idno/Entities/User.php:1452
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "无法关闭%s的账号，所以没有删除任何内容。请重试。"
 
-#: ./Idno/Entities/User.php:1458
+#: ./Idno/Entities/User.php:1587
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s的账号已关闭，但没能开始移除账号。请再次删除以继续。"
 
-#: ./Idno/Entities/User.php:1460
+#: ./Idno/Entities/User.php:1589
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s的账号已关闭，正在删除：其内容会在后台删除，内容清空后再移除账号本身。"
 
-#: ./Idno/Entities/User.php:1483
+#: ./Idno/Entities/User.php:1612
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s的账号已关闭，正在删除：剩余的内容正在删除中。"
 
-#: ./Idno/Entities/User.php:1485
+#: ./Idno/Entities/User.php:1614
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "另一个任务已经在删除%s了。"
 
-#: ./Idno/Entities/User.php:1487
+#: ./Idno/Entities/User.php:1616
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s的账号已关闭，正在删除，但属于它的某些内容无法删除（可能是某个插件拒绝了）。成员列表会显示还剩下什么。请再次删除以重试。"
 
-#: ./Idno/Entities/User.php:1757
+#: ./Idno/Entities/User.php:1888
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "你不能在这里取消自己的管理员权限，也不能删除自己的账号，只有其他管理员可以。"
 
-#: ./Idno/Entities/User.php:1759
+#: ./Idno/Entities/User.php:1890
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s是唯一的管理员，所以没有做任何更改。"
@@ -723,7 +723,7 @@ msgstr "主题"
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "主题是在服务器配置中设置的，所以无法在这里更改。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:65
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
 #: ./templates/classic/admin/legacytables.tpl.php:4
 #: ./templates/classic/admin/menu.tpl.php:11
 #: ./templates/default/admin/legacytables.html.twig:1
@@ -731,39 +731,39 @@ msgstr "主题是在服务器配置中设置的，所以无法在这里更改。
 msgid "Legacy tables"
 msgstr "旧版数据表"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:88
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
 msgid "Nothing was deleted: type delete in the box to confirm."
 msgstr "未删除任何内容：请在输入框中输入“delete”来确认。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:90
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
 msgid "Nothing was deleted."
 msgstr "未删除任何内容。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
 msgid "There were no legacy tables to delete."
 msgstr "没有可删除的旧版数据表。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
 msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
 msgstr "未删除任何内容：从 Idno 1.x 的升级尚未完成。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
 #, php-format
 msgid "Deleted %d legacy table: %s."
 msgid_plural "Deleted %d legacy tables: %s."
 msgstr[0] "已删除 %d 个旧版数据表：%s。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
 #, php-format
 msgid "Deleted before the error: %s."
 msgstr "出错前已删除：%s。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
 #, php-format
 msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
 msgstr "Idno 1.x 数据表之外的某个表引用了旧版数据表 %s（它有指向该表的外键），所以无法删除这个表。请先处理引用它的那个表（服务器的错误日志里会写明是哪一个），然后再次删除旧版数据表。"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
 msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
 msgstr "并非所有旧版数据表都已删除。错误已记入日志；请重试，或查看服务器的错误日志。"
 
@@ -1622,7 +1622,7 @@ msgstr "保存文件时出了点问题。"
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "请确认 Web 服务器可以写入你的上传目录，然后重试。"
 
-#: ./Idno/Legacy/LegacyAnnotations.php:57
+#: ./Idno/Legacy/LegacyAnnotations.php:58
 #, php-format
 msgid "Annotations on: %s"
 msgstr "互动：%s"
@@ -1647,70 +1647,70 @@ msgstr "这个密码对这个站点来说不够安全，请换一个更长的。
 msgid "An independent social website, powered by Idno."
 msgstr "由 Idno 驱动的独立社交网站。"
 
-#: ./Idno/Legacy/LegacyMembers.php:140
+#: ./Idno/Legacy/LegacyMembers.php:151
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "这个站点已屏蔽 %s，所以没有发送邀请。"
 
-#: ./Idno/Legacy/LegacyMembers.php:145
+#: ./Idno/Legacy/LegacyMembers.php:156
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s 已经是成员了，所以没有发送邀请。"
 
-#: ./Idno/Legacy/LegacyMembers.php:151
-#: ./Idno/Legacy/LegacyMembers.php:198
+#: ./Idno/Legacy/LegacyMembers.php:162
+#: ./Idno/Legacy/LegacyMembers.php:209
 msgid "You can't add any more users to your site."
 msgstr "你的站点无法再添加更多成员了。"
 
-#: ./Idno/Legacy/LegacyMembers.php:158
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "已再次向 %s 发送邀请。"
 
-#: ./Idno/Legacy/LegacyMembers.php:160
+#: ./Idno/Legacy/LegacyMembers.php:171
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "发给 %s 的邀请仍然有效，但邮件没有发出。%s你可以从下面的列表中复制邀请链接，自己发给对方。"
 
-#: ./Idno/Legacy/LegacyMembers.php:178
+#: ./Idno/Legacy/LegacyMembers.php:189
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "没有邀请任何人。要邀请别人成为管理员，请勾选表示你了解管理员能做什么的复选框。"
 
-#: ./Idno/Legacy/LegacyMembers.php:185
+#: ./Idno/Legacy/LegacyMembers.php:196
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "这些看起来不像邮箱地址，已跳过：%s"
 
-#: ./Idno/Legacy/LegacyMembers.php:188
+#: ./Idno/Legacy/LegacyMembers.php:199
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "没有找到邮箱地址。请输入一个或多个地址，用逗号或换行分隔。"
 
-#: ./Idno/Legacy/LegacyMembers.php:193
+#: ./Idno/Legacy/LegacyMembers.php:204
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "没有邀请任何人：共有 %d 个地址，而一次最多只能邀请 %d 个。"
 
-#: ./Idno/Legacy/LegacyMembers.php:241
+#: ./Idno/Legacy/LegacyMembers.php:252
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "已邀请为管理员：%s"
 
-#: ./Idno/Legacy/LegacyMembers.php:243
+#: ./Idno/Legacy/LegacyMembers.php:254
 #, php-format
 msgid "Invited: %s"
 msgstr "已邀请：%s"
 
-#: ./Idno/Legacy/LegacyMembers.php:247
+#: ./Idno/Legacy/LegacyMembers.php:258
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "已为 %s 创建邀请，但邮件没有发出。%s你可以从下面的列表中复制每份邀请的链接，自己发给对方。"
 
-#: ./Idno/Legacy/LegacyMembers.php:250
+#: ./Idno/Legacy/LegacyMembers.php:261
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "已经是成员，所以没有邀请：%s"
 
-#: ./Idno/Legacy/LegacyMembers.php:253
+#: ./Idno/Legacy/LegacyMembers.php:264
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "这个站点已屏蔽这些地址，所以没有邀请：%s"
@@ -1752,7 +1752,7 @@ msgstr "包含私密帖子？"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
 msgid "Yes"
 msgstr "是"
 
@@ -2611,36 +2611,41 @@ msgid "Remove block"
 msgstr "取消屏蔽"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "确定吗？该成员将可以再次登录和发布。"
 
-#: ./templates/classic/content/access.tpl.php:34
+#: ./templates/classic/content/access.tpl.php:32
+#: ./templates/classic/content/access.tpl.php:56
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
 msgid "Public"
 msgstr "公开"
 
-#: ./templates/classic/content/access.tpl.php:36
+#: ./templates/classic/content/access.tpl.php:35
+#: ./templates/classic/content/access.tpl.php:58
 #: ./templates/default/content/access.html.twig:3
 msgid "Members only"
 msgstr "仅限成员"
 
-#: ./templates/classic/content/access.tpl.php:38
+#: ./templates/classic/content/access.tpl.php:41
+#: ./templates/classic/content/access.tpl.php:60
 #: ./templates/default/content/access.html.twig:4
+#: ./templates/default/content/access.html.twig:5
 msgid "Private"
 msgstr "私密"
 
-#: ./templates/classic/content/access.tpl.php:50
+#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
 msgstr "我关注的人……"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2816,17 +2821,17 @@ msgstr "加入时间"
 msgid "Last update posted"
 msgstr "最近发布"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "从未"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "远程成员"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2834,34 +2839,34 @@ msgstr "远程成员"
 msgid "Administrator"
 msgstr "管理员"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
 msgid "Remove rights"
 msgstr "取消管理员权限"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 msgid "Standard member"
 msgstr "普通成员"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "设为管理员"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 msgid "Clear"
 msgstr "解除封禁"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "封禁"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "确定吗？该成员会立刻退出登录，并且无法再登录或发布内容。"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "确定吗？这会删除这位成员及其所有内容。"
@@ -2920,7 +2925,7 @@ msgid "Descending"
 msgstr "降序"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
-#: ./templates/default/admin/legacytables/body.html.twig:77
+#: ./templates/default/admin/legacytables/body.html.twig:79
 msgid "Previous"
 msgstr "上一页"
 
@@ -2931,7 +2936,7 @@ msgstr "上一页"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
-#: ./templates/default/admin/legacytables/body.html.twig:80
+#: ./templates/default/admin/legacytables/body.html.twig:82
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "下一页"
@@ -3549,82 +3554,110 @@ msgstr "在这个页面，你可以修改站点的基本设置，例如站点名
 msgid "Select Blogger export file"
 msgstr "选择 Blogger 导出文件"
 
-#: ./templates/default/admin/legacytables/body.html.twig:10
+#: ./templates/default/admin/legacytables/body.html.twig:12
 msgid "When this site was upgraded from Idno 1.x, the tables of the old database were kept, renamed legacy_ followed by their old name. The site no longer reads them. Keep them until you are sure the upgrade went well; then you can delete them here."
 msgstr "这个站点从 Idno 1.x 升级时，旧数据库的数据表保留了下来，并改名为 legacy_ 加上原来的名称。站点不再读取它们。请先保留，等确认升级一切顺利后，再在这里删除。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:14
+#: ./templates/default/admin/legacytables/body.html.twig:16
 msgid "There is nothing here: this site has no legacy tables, and no rows were left out by an upgrade."
 msgstr "这里什么都没有：这个站点没有旧版数据表，也没有因升级而遗漏的数据行。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:20
+#: ./templates/default/admin/legacytables/body.html.twig:22
 msgid "Tables of the Idno 1.x database"
 msgstr "Idno 1.x 数据库的数据表"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Table"
 msgstr "数据表"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Rows (approximate)"
 msgstr "行数（约）"
 
-#: ./templates/default/admin/legacytables/body.html.twig:32
+#: ./templates/default/admin/legacytables/body.html.twig:34
 msgid "These tables cannot be deleted now."
 msgstr "这些数据表现在无法删除。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "The row counts are the database's estimates."
 msgstr "行数是数据库的估算值。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "Deleting these tables cannot be undone, and afterwards the upgrade can no longer be reversed. Make a backup of the database first if you might want them again. The rows that were not carried over (below) are kept."
 msgstr "删除这些数据表无法撤销，删除后也无法再回退升级。如果以后可能还需要它们，请先备份数据库。未迁移的数据行（见下方）会保留。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:39
+#: ./templates/default/admin/legacytables/body.html.twig:41
 msgid "Type delete to confirm:"
 msgstr "输入“delete”确认："
 
-#: ./templates/default/admin/legacytables/body.html.twig:43
+#: ./templates/default/admin/legacytables/body.html.twig:45
 msgid "Delete the legacy tables"
 msgstr "删除旧版数据表"
 
-#: ./templates/default/admin/legacytables/body.html.twig:48
+#: ./templates/default/admin/legacytables/body.html.twig:50
 msgid "The upgrade from Idno 1.x is not complete, so these tables cannot be deleted yet."
 msgstr "从 Idno 1.x 的升级尚未完成，所以暂时无法删除这些数据表。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:55
+#: ./templates/default/admin/legacytables/body.html.twig:57
 msgid "Rows that were not carried over"
 msgstr "未迁移的数据行"
 
-#: ./templates/default/admin/legacytables/body.html.twig:57
+#: ./templates/default/admin/legacytables/body.html.twig:59
 #, php-format
 msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgstr[0] "Idno 1.x 数据库中有 %d 行数据未能迁移到新数据库，下面列出了每一行及其原因。它们的完整内容保存在数据库表 idno_upgrade_rejects 中，该表永远不会删除（删除旧版数据表也不会删除它）。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
+#: ./templates/default/admin/legacytables/body.html.twig:97
 msgid "Collection"
 msgstr "集合"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Address (uuid) in 1.x"
 msgstr "1.x 中的地址（uuid）"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Reason"
 msgstr "原因"
 
-#: ./templates/default/admin/legacytables/body.html.twig:75
+#: ./templates/default/admin/legacytables/body.html.twig:77
 #, php-format
 msgid "Showing %d to %d of %d."
 msgstr "显示第 %d 至 %d 条，共 %d 条。"
 
-#: ./templates/default/admin/legacytables/body.html.twig:89
+#: ./templates/default/admin/legacytables/body.html.twig:91
+msgid "References that name no record"
+msgstr "未指向任何记录的引用"
+
+#: ./templates/default/admin/legacytables/body.html.twig:93
+#, php-format
+msgid "%d reference from one record to another could not be matched to a record when the site was upgraded, so it was left as it was and nothing was deleted. It is listed here with the record it is in. The database table idno_upgrade_unresolved holds the list."
+msgid_plural "%d references from one record to another could not be matched to a record when the site was upgraded, so each was left as it was and nothing was deleted. They are listed here with the record each is in. The database table idno_upgrade_unresolved holds the list."
+msgstr[0] "站点升级时,有 %d 个从一条记录指向另一条记录的引用无法与任何记录匹配,因此保持原样,也没有删除任何内容。它与所在的记录一起列在这里。列表保存在数据库表 idno_upgrade_unresolved 中。"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Record"
+msgstr "记录"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Field"
+msgstr "字段"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Value"
+msgstr "值"
+
+#: ./templates/default/admin/legacytables/body.html.twig:111
+#, php-format
+msgid "Showing the first %d of %d."
+msgstr "显示前 %d 个,共 %d 个。"
+
+#: ./templates/default/admin/legacytables/body.html.twig:118
 msgid "Tables created by an old Idno process"
 msgstr "由旧版 Idno 进程创建的数据表"
 
-#: ./templates/default/admin/legacytables/body.html.twig:91
+#: ./templates/default/admin/legacytables/body.html.twig:120
 msgid "These tables have the names of the Idno 1.x tables, but they were created after the upgrade, by a process still running the old version of Idno (a queue or cron service, for example). Nothing in them is part of this site, and the site never reads them. Stop that process. These tables are not deleted from here."
 msgstr "这些数据表与 Idno 1.x 的数据表同名，但它们是在升级之后，由仍在运行旧版 Idno 的进程（例如队列或 cron 服务）创建的。其中的任何内容都不属于这个站点，站点也从不读取它们。请停止那个进程。这些数据表不能在这里删除。"
 

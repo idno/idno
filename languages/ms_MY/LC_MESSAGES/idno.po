@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 23:51+0000\n"
+"POT-Creation-Date: 2026-12-11 01:47+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,7 +22,7 @@ msgstr "%s baharu"
 msgid "Edit %s"
 msgstr "Sunting %s"
 
-#: ./Idno/Common/Entity.php:933
+#: ./Idno/Common/Entity.php:1124
 msgid "There was a problem syndicating."
 msgstr "Terdapat masalah semasa menyebarkan ke perkhidmatan lain."
 
@@ -87,77 +87,77 @@ msgstr ""
 msgid "Are you sure?"
 msgstr "Adakah anda pasti?"
 
-#: ./Idno/Core/Email.php:516
+#: ./Idno/Core/Email.php:517
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "Tetapan mel %s tidak boleh digunakan. Semak tetapan itu pada halaman ini."
 
-#: ./Idno/Core/Email.php:523
+#: ./Idno/Core/Email.php:524
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "Tapak tiada alamat untuk menghantar mel. Tetapkan satu dalam tetapan e-mel."
 
-#: ./Idno/Core/Email.php:526
+#: ./Idno/Core/Email.php:527
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "Mesej tidak dapat dihantar: salah satu alamat di dalamnya bukan alamat e-mel yang sah."
 
-#: ./Idno/Core/Email.php:539
+#: ./Idno/Core/Email.php:540
 #, php-format
 msgid "port %d"
 msgstr "port %d"
 
-#: ./Idno/Core/Email.php:541
+#: ./Idno/Core/Email.php:542
 #, php-format
 msgid "The server said: %s"
 msgstr "Pelayan menjawab: %s"
 
-#: ./Idno/Core/Email.php:544
+#: ./Idno/Core/Email.php:545
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "Pelayan mel (%s) tidak menerima nama pengguna dan kata laluan itu. Semak kedua-duanya: banyak perkhidmatan mahukan nama pengguna yang tetap dan kunci API sebagai kata laluan."
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "Sijil keselamatan pelayan mel tidak dapat disahkan (%s). Semak bahawa nama hos tepat seperti yang diberikan oleh perkhidmatan mel anda."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:547
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Sambungan selamat ke pelayan mel tidak dapat dibuat (%s). Port ini mungkin menjangkakan STARTTLS dan bukan TLS: port 587 menggunakan STARTTLS, port 465 menggunakan TLS."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:548
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Sambungan selamat ke pelayan mel tidak dapat dibuat (%s). Pelayan mungkin tidak menawarkan STARTTLS pada port ini: port 587 menggunakan STARTTLS, port 465 menggunakan TLS."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "Pelayan mel %s tidak ditemui. Semak ejaan nama hos."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "Pelayan mel menolak sambungan (%s). Semak nama hos dan port."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "Pelayan mel tidak menjawab (%s). Semak nama hos dan port, dan bahawa tetapan keselamatan sepadan dengan port: 587 menggunakan STARTTLS, 465 menggunakan TLS. Sesetengah hos web juga menyekat port mel keluar."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:552
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "Pelayan mel tidak mahu menghantar daripada alamat ini. Alamat pengirim mesti alamat yang telah disahkan oleh perkhidmatan mel anda, atau alamat pada domain yang dibenarkan menghantar mel melaluinya."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:553
 msgid "The mail server refused the message."
 msgstr "Pelayan mel menolak mesej itu."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:554
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "Pelayan mel tidak dapat menerima mesej itu sekarang. Cuba lagi dalam beberapa minit."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:555
 msgid "The mail could not be sent."
 msgstr "Mel tidak dapat dihantar."
 
@@ -205,11 +205,11 @@ msgstr "Jawapan daripada titik akhir perkhidmatan bukan JSON"
 msgid "No result from endpoint."
 msgstr "Tiada hasil daripada titik akhir."
 
-#: ./Idno/Core/Session.php:708
+#: ./Idno/Core/Session.php:730
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Amaran: Bukti kelayakan akses dihantar melalui sambungan yang tidak selamat! Untuk mematikan amaran ini, tetapkan disable_cleartext_warning dalam config.ini anda"
 
-#: ./Idno/Core/Session.php:875
+#: ./Idno/Core/Session.php:908
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Kata laluan anda telah ditukar, jadi anda telah dilog keluar di sini. Sila log masuk semula."
 
@@ -316,53 +316,53 @@ msgstr "Kelas GenericDataItem mesti mempunyai label jenis data ditetapkan."
 msgid "%s is not a parent or child of %s"
 msgstr "%s bukan induk atau anak kepada %s"
 
-#: ./Idno/Entities/User.php:1254
+#: ./Idno/Entities/User.php:1363
 msgid "Your picture was not changed."
 msgstr "Gambar anda tidak ditukar."
 
-#: ./Idno/Entities/User.php:1257
+#: ./Idno/Entities/User.php:1366
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Gambar anda tidak ditukar: gambar profil boleh berupa JPEG, PNG atau GIF."
 
-#: ./Idno/Entities/User.php:1447
+#: ./Idno/Entities/User.php:1576
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Terlalu banyak akaun sedang dipadam serentak. Tunggu sehingga sebahagiannya selesai, kemudian cuba lagi."
 
-#: ./Idno/Entities/User.php:1452
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s tidak dapat ditutup, jadi tiada apa-apa dipadam. Sila cuba lagi."
 
-#: ./Idno/Entities/User.php:1458
+#: ./Idno/Entities/User.php:1587
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s telah ditutup, tetapi pemadaman akaun tidak dapat dimulakan. Padam sekali lagi untuk meneruskan."
 
-#: ./Idno/Entities/User.php:1460
+#: ./Idno/Entities/User.php:1589
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s telah ditutup dan sedang dipadam: kandungannya dibuang di latar belakang, dan akaun itu dipadam apabila tiada lagi kandungannya yang tinggal."
 
-#: ./Idno/Entities/User.php:1483
+#: ./Idno/Entities/User.php:1612
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s telah ditutup dan sedang dipadam: baki kandungannya sedang dipadam sekarang."
 
-#: ./Idno/Entities/User.php:1485
+#: ./Idno/Entities/User.php:1614
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s sedang dipadam oleh tugas lain."
 
-#: ./Idno/Entities/User.php:1487
+#: ./Idno/Entities/User.php:1616
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s telah ditutup dan sedang dipadam, tetapi sesuatu yang dimilikinya tidak dapat dipadam (mungkin pemalam enggan). Senarai pengguna menyatakan apa yang tinggal. Padam sekali lagi untuk mencuba semula."
 
-#: ./Idno/Entities/User.php:1757
+#: ./Idno/Entities/User.php:1888
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Anda tidak boleh membuang hak pentadbiran sendiri atau memadam akaun sendiri di sini. Pentadbir lain boleh melakukannya."
 
-#: ./Idno/Entities/User.php:1759
+#: ./Idno/Entities/User.php:1890
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ialah satu-satunya pentadbir, jadi tiada apa-apa diubah."
@@ -723,7 +723,7 @@ msgstr "Tema"
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "Tema ditetapkan dalam konfigurasi pelayan, jadi ia tidak boleh ditukar di sini."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:65
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
 #: ./templates/classic/admin/legacytables.tpl.php:4
 #: ./templates/classic/admin/menu.tpl.php:11
 #: ./templates/default/admin/legacytables.html.twig:1
@@ -731,39 +731,39 @@ msgstr "Tema ditetapkan dalam konfigurasi pelayan, jadi ia tidak boleh ditukar d
 msgid "Legacy tables"
 msgstr "Jadual lama"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:88
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
 msgid "Nothing was deleted: type delete in the box to confirm."
 msgstr "Tiada apa-apa dipadam: taip “delete” dalam kotak untuk mengesahkan."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:90
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
 msgid "Nothing was deleted."
 msgstr "Tiada apa-apa dipadam."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
 msgid "There were no legacy tables to delete."
 msgstr "Tiada jadual lama untuk dipadam."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
 msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
 msgstr "Tiada apa-apa dipadam: naik taraf daripada Idno 1.x belum lengkap."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:106
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
 #, php-format
 msgid "Deleted %d legacy table: %s."
 msgid_plural "Deleted %d legacy tables: %s."
 msgstr[0] "%d jadual lama dipadam: %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:109
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
 #, php-format
 msgid "Deleted before the error: %s."
 msgstr "Dipadam sebelum ralat: %s."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:111
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
 #, php-format
 msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
 msgstr "Jadual di luar jadual Idno 1.x merujuk jadual lama %s (ia mempunyai kunci asing ke dalamnya), jadi jadual itu tidak boleh dipadam. Uruskan jadual yang merujuknya dahulu (log ralat pelayan menamakannya), kemudian padam jadual lama sekali lagi."
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
 msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
 msgstr "Tidak semua jadual lama dapat dipadam. Ralat telah dilog; cuba lagi, atau lihat log ralat pelayan."
 
@@ -1622,7 +1622,7 @@ msgstr "Sesuatu tidak kena semasa menyimpan fail anda."
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Semak bahawa folder muat naik anda boleh ditulis oleh pelayan web dan cuba lagi."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:57
+#: ./Idno/Legacy/LegacyAnnotations.php:58
 #, php-format
 msgid "Annotations on: %s"
 msgstr "Anotasi pada: %s"
@@ -1647,70 +1647,70 @@ msgstr "Kata laluan itu tidak cukup kuat untuk tapak ini. Pilih yang lebih panja
 msgid "An independent social website, powered by Idno."
 msgstr "Laman web sosial bebas, dikuasakan oleh Idno."
 
-#: ./Idno/Legacy/LegacyMembers.php:140
+#: ./Idno/Legacy/LegacyMembers.php:151
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "%s disekat daripada tapak ini, jadi jemputan tidak dihantar."
 
-#: ./Idno/Legacy/LegacyMembers.php:145
+#: ./Idno/Legacy/LegacyMembers.php:156
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s sudah menjadi ahli, jadi jemputan tidak dihantar."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
-#: ./Idno/Legacy/LegacyMembers.php:198
+#: ./Idno/Legacy/LegacyMembers.php:162
+#: ./Idno/Legacy/LegacyMembers.php:209
 msgid "You can't add any more users to your site."
 msgstr "Anda tidak boleh menambah lagi pengguna ke tapak anda."
 
-#: ./Idno/Legacy/LegacyMembers.php:158
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "Jemputan telah dihantar semula kepada %s."
 
-#: ./Idno/Legacy/LegacyMembers.php:160
+#: ./Idno/Legacy/LegacyMembers.php:171
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "Jemputan untuk %s masih sah, tetapi e-mel tidak dihantar. %s Anda boleh menyalin pautannya daripada senarai di bawah dan menghantarnya sendiri."
 
-#: ./Idno/Legacy/LegacyMembers.php:178
+#: ./Idno/Legacy/LegacyMembers.php:189
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "Tiada sesiapa dijemput. Untuk menjemput seseorang sebagai pentadbir, tandakan kotak yang menyatakan anda faham apa yang boleh dilakukan oleh pentadbir."
 
-#: ./Idno/Legacy/LegacyMembers.php:185
+#: ./Idno/Legacy/LegacyMembers.php:196
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "Ini tidak kelihatan seperti alamat e-mel dan telah dilangkau: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:188
+#: ./Idno/Legacy/LegacyMembers.php:199
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "Tiada alamat e-mel ditemui. Masukkan satu atau lebih alamat, dipisahkan dengan koma atau baris baharu."
 
-#: ./Idno/Legacy/LegacyMembers.php:193
+#: ./Idno/Legacy/LegacyMembers.php:204
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "Tiada sesiapa dijemput: itu ialah %d alamat, dan paling banyak %d boleh dijemput sekali gus."
 
-#: ./Idno/Legacy/LegacyMembers.php:241
+#: ./Idno/Legacy/LegacyMembers.php:252
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "Dijemput sebagai pentadbir: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:243
+#: ./Idno/Legacy/LegacyMembers.php:254
 #, php-format
 msgid "Invited: %s"
 msgstr "Dijemput: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:247
+#: ./Idno/Legacy/LegacyMembers.php:258
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "Jemputan telah dibuat untuk %s, tetapi e-mel tidak dihantar. %s Anda boleh menyalin pautan setiap jemputan daripada senarai di bawah dan menghantarnya sendiri."
 
-#: ./Idno/Legacy/LegacyMembers.php:250
+#: ./Idno/Legacy/LegacyMembers.php:261
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "Sudah menjadi ahli, jadi tidak dijemput: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:253
+#: ./Idno/Legacy/LegacyMembers.php:264
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "Alamat ini disekat daripada tapak ini, jadi tidak dijemput: %s"
@@ -1752,7 +1752,7 @@ msgstr "Sertakan siaran peribadi?"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
 msgid "Yes"
 msgstr "Ya"
 
@@ -2611,36 +2611,41 @@ msgid "Remove block"
 msgstr "Nyahsekat"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "Adakah anda pasti? Pengguna akan dapat log masuk dan menyiarkan semula."
 
-#: ./templates/classic/content/access.tpl.php:34
+#: ./templates/classic/content/access.tpl.php:32
+#: ./templates/classic/content/access.tpl.php:56
 #: ./templates/default/content/access.html.twig:1
 #: ./templates/default/content/access.html.twig:2
 msgid "Public"
 msgstr "Awam"
 
-#: ./templates/classic/content/access.tpl.php:36
+#: ./templates/classic/content/access.tpl.php:35
+#: ./templates/classic/content/access.tpl.php:58
 #: ./templates/default/content/access.html.twig:3
 msgid "Members only"
 msgstr "Ahli sahaja"
 
-#: ./templates/classic/content/access.tpl.php:38
+#: ./templates/classic/content/access.tpl.php:41
+#: ./templates/classic/content/access.tpl.php:60
 #: ./templates/default/content/access.html.twig:4
+#: ./templates/default/content/access.html.twig:5
 msgid "Private"
 msgstr "Peribadi"
 
-#: ./templates/classic/content/access.tpl.php:50
+#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
 msgstr "Orang yang saya ikuti..."
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2816,17 +2821,17 @@ msgstr "Tarikh menyertai"
 msgid "Last update posted"
 msgstr "Kemas kini terakhir disiarkan"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "Tidak pernah"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "Ahli dari tapak lain"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2834,34 +2839,34 @@ msgstr "Ahli dari tapak lain"
 msgid "Administrator"
 msgstr "Pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
 msgid "Remove rights"
 msgstr "Buang hak pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 msgid "Standard member"
 msgstr "Ahli biasa"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "Jadikan pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
 msgid "Clear"
 msgstr "Nyahsekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "Sekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "Adakah anda pasti? Pengguna ini akan dilog keluar dan tidak lagi boleh log masuk atau menyiarkan apa-apa."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "Adakah anda pasti? Ini akan memadam pengguna ini dan semua kandungannya."
@@ -2920,7 +2925,7 @@ msgid "Descending"
 msgstr "Menurun"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
-#: ./templates/default/admin/legacytables/body.html.twig:77
+#: ./templates/default/admin/legacytables/body.html.twig:79
 msgid "Previous"
 msgstr "Sebelumnya"
 
@@ -2931,7 +2936,7 @@ msgstr "Sebelum"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
-#: ./templates/default/admin/legacytables/body.html.twig:80
+#: ./templates/default/admin/legacytables/body.html.twig:82
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "Seterusnya"
@@ -3549,82 +3554,110 @@ msgstr "Pada halaman ini anda boleh menukar tetapan asas tapak anda, seperti nam
 msgid "Select Blogger export file"
 msgstr "Pilih fail eksport Blogger"
 
-#: ./templates/default/admin/legacytables/body.html.twig:10
+#: ./templates/default/admin/legacytables/body.html.twig:12
 msgid "When this site was upgraded from Idno 1.x, the tables of the old database were kept, renamed legacy_ followed by their old name. The site no longer reads them. Keep them until you are sure the upgrade went well; then you can delete them here."
 msgstr "Apabila tapak ini dinaik taraf daripada Idno 1.x, jadual pangkalan data lama disimpan, dinamakan semula dengan legacy_ diikuti nama lamanya. Tapak tidak lagi membacanya. Simpan sehingga anda pasti naik taraf berjalan dengan baik; kemudian anda boleh memadamnya di sini."
 
-#: ./templates/default/admin/legacytables/body.html.twig:14
+#: ./templates/default/admin/legacytables/body.html.twig:16
 msgid "There is nothing here: this site has no legacy tables, and no rows were left out by an upgrade."
 msgstr "Tiada apa-apa di sini: tapak ini tiada jadual lama, dan tiada baris yang ditinggalkan oleh naik taraf."
 
-#: ./templates/default/admin/legacytables/body.html.twig:20
+#: ./templates/default/admin/legacytables/body.html.twig:22
 msgid "Tables of the Idno 1.x database"
 msgstr "Jadual pangkalan data Idno 1.x"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Table"
 msgstr "Jadual"
 
-#: ./templates/default/admin/legacytables/body.html.twig:23
+#: ./templates/default/admin/legacytables/body.html.twig:25
 msgid "Rows (approximate)"
 msgstr "Baris (anggaran)"
 
-#: ./templates/default/admin/legacytables/body.html.twig:32
+#: ./templates/default/admin/legacytables/body.html.twig:34
 msgid "These tables cannot be deleted now."
 msgstr "Jadual ini tidak boleh dipadam sekarang."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "The row counts are the database's estimates."
 msgstr "Bilangan baris ialah anggaran pangkalan data."
 
-#: ./templates/default/admin/legacytables/body.html.twig:36
+#: ./templates/default/admin/legacytables/body.html.twig:38
 msgid "Deleting these tables cannot be undone, and afterwards the upgrade can no longer be reversed. Make a backup of the database first if you might want them again. The rows that were not carried over (below) are kept."
 msgstr "Memadam jadual ini tidak boleh dibatalkan, dan selepas itu naik taraf tidak lagi boleh diundurkan. Buat sandaran pangkalan data dahulu jika anda mungkin memerlukannya semula. Baris yang tidak dibawa ke sini (di bawah) dikekalkan."
 
-#: ./templates/default/admin/legacytables/body.html.twig:39
+#: ./templates/default/admin/legacytables/body.html.twig:41
 msgid "Type delete to confirm:"
 msgstr "Taip “delete” untuk mengesahkan:"
 
-#: ./templates/default/admin/legacytables/body.html.twig:43
+#: ./templates/default/admin/legacytables/body.html.twig:45
 msgid "Delete the legacy tables"
 msgstr "Padam jadual lama"
 
-#: ./templates/default/admin/legacytables/body.html.twig:48
+#: ./templates/default/admin/legacytables/body.html.twig:50
 msgid "The upgrade from Idno 1.x is not complete, so these tables cannot be deleted yet."
 msgstr "Naik taraf daripada Idno 1.x belum lengkap, jadi jadual ini belum boleh dipadam."
 
-#: ./templates/default/admin/legacytables/body.html.twig:55
+#: ./templates/default/admin/legacytables/body.html.twig:57
 msgid "Rows that were not carried over"
 msgstr "Baris yang tidak dibawa"
 
-#: ./templates/default/admin/legacytables/body.html.twig:57
+#: ./templates/default/admin/legacytables/body.html.twig:59
 #, php-format
 msgid "%d row of the Idno 1.x database could not be carried into the new database. It is listed with the reason. Its full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgid_plural "%d rows of the Idno 1.x database could not be carried into the new database. Each is listed with the reason. Their full contents are kept in the database table idno_upgrade_rejects, which is never deleted (deleting the legacy tables does not delete it)."
 msgstr[0] "%d baris pangkalan data Idno 1.x tidak dapat dibawa ke pangkalan data baharu. Setiap satu disenaraikan bersama sebabnya. Kandungan penuhnya disimpan dalam jadual pangkalan data idno_upgrade_rejects, yang tidak pernah dipadam (memadam jadual lama tidak memadamnya)."
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
+#: ./templates/default/admin/legacytables/body.html.twig:97
 msgid "Collection"
 msgstr "Koleksi"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Address (uuid) in 1.x"
 msgstr "Alamat (uuid) dalam 1.x"
 
-#: ./templates/default/admin/legacytables/body.html.twig:61
+#: ./templates/default/admin/legacytables/body.html.twig:63
 msgid "Reason"
 msgstr "Sebab"
 
-#: ./templates/default/admin/legacytables/body.html.twig:75
+#: ./templates/default/admin/legacytables/body.html.twig:77
 #, php-format
 msgid "Showing %d to %d of %d."
 msgstr "Menunjukkan %d hingga %d daripada %d."
 
-#: ./templates/default/admin/legacytables/body.html.twig:89
+#: ./templates/default/admin/legacytables/body.html.twig:91
+msgid "References that name no record"
+msgstr "Rujukan yang tidak menamakan sebarang rekod"
+
+#: ./templates/default/admin/legacytables/body.html.twig:93
+#, php-format
+msgid "%d reference from one record to another could not be matched to a record when the site was upgraded, so it was left as it was and nothing was deleted. It is listed here with the record it is in. The database table idno_upgrade_unresolved holds the list."
+msgid_plural "%d references from one record to another could not be matched to a record when the site was upgraded, so each was left as it was and nothing was deleted. They are listed here with the record each is in. The database table idno_upgrade_unresolved holds the list."
+msgstr[0] "%d rujukan daripada satu rekod kepada rekod lain tidak dapat dipadankan dengan sebarang rekod semasa tapak ditingkatkan, jadi ia dibiarkan seperti asalnya dan tiada apa-apa dipadam. Ia disenaraikan di sini bersama rekod yang mengandunginya. Jadual pangkalan data idno_upgrade_unresolved mengandungi senarai itu."
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Record"
+msgstr "Rekod"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Field"
+msgstr "Medan"
+
+#: ./templates/default/admin/legacytables/body.html.twig:97
+msgid "Value"
+msgstr "Nilai"
+
+#: ./templates/default/admin/legacytables/body.html.twig:111
+#, php-format
+msgid "Showing the first %d of %d."
+msgstr "Menunjukkan %d yang pertama daripada %d."
+
+#: ./templates/default/admin/legacytables/body.html.twig:118
 msgid "Tables created by an old Idno process"
 msgstr "Jadual yang dibuat oleh proses Idno lama"
 
-#: ./templates/default/admin/legacytables/body.html.twig:91
+#: ./templates/default/admin/legacytables/body.html.twig:120
 msgid "These tables have the names of the Idno 1.x tables, but they were created after the upgrade, by a process still running the old version of Idno (a queue or cron service, for example). Nothing in them is part of this site, and the site never reads them. Stop that process. These tables are not deleted from here."
 msgstr "Jadual ini mempunyai nama jadual Idno 1.x, tetapi dibuat selepas naik taraf, oleh proses yang masih menjalankan versi Idno lama (contohnya perkhidmatan baris gilir atau cron). Tiada apa-apa di dalamnya yang menjadi sebahagian daripada tapak ini, dan tapak tidak pernah membacanya. Hentikan proses itu. Jadual ini tidak dipadam dari sini."
 

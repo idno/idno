@@ -65,8 +65,8 @@ final class LegacyTablesTest extends TestCase
         $catalog->tables(); // read at boot by the schema gate, in a request
         $recorder->statements = [];
         self::assertFalse($legacy->worthShowing());
-        self::assertCount(1, $recorder->statements, 'one probe of the rejects: ' . json_encode($recorder->statements));
-        self::assertMatchesRegularExpression('/^select 1 from "idno_upgrade_rejects" limit 1$/', $recorder->statements[0]['sql']);
+        self::assertCount(1, $recorder->statements, 'one probe of the rejects and the unresolved references: ' . json_encode($recorder->statements));
+        self::assertMatchesRegularExpression('/^select \(select 1 from "idno_upgrade_rejects" limit 1\), \(select 1 from "idno_upgrade_unresolved" limit 1\)$/', $recorder->statements[0]['sql']);
     }
 
     public function testTheMenuCostsNoStatementWhileLegacyTablesExist(): void

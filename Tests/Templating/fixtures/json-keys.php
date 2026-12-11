@@ -21,7 +21,7 @@ return [
     'admin /admin/email/' => ['messages', 'title'],
     'admin /admin/export/' => ['export_file_id', 'export_filename', 'export_in_progress', 'export_last_requested', 'messages', 'title', 'zip_available'],
     'admin /admin/import/' => ['messages', 'title'],
-    'admin /admin/legacytables/' => ['available', 'deletable', 'messages', 'offset', 'page_size', 'reappeared', 'reject_count', 'rejects', 'restored', 'restored_message', 'tables', 'title'],
+    'admin /admin/legacytables/' => ['available', 'deletable', 'messages', 'offset', 'page_size', 'reappeared', 'reject_count', 'rejects', 'restored', 'restored_message', 'tables', 'title', 'unresolved', 'unresolved_count'],
     'admin /admin/plugins/' => ['messages', 'plugin', 'plugins_always_on', 'plugins_barred', 'plugins_broken', 'plugins_loaded', 'plugins_on_list', 'plugins_stored', 'plugins_visible', 'title'],
     'admin /admin/standardsitesync/' => ['#status 404'],
     'admin /admin/staticpages/' => ['categories', 'messages', 'pages', 'title'],

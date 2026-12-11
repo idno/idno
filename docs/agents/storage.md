@@ -74,8 +74,9 @@ steps or `idno:upgrade`; the rig and CI run the command before the first request
   `owner_created`, `created`, `ix_access`);
   `idno_settings` (`name` and `value` `utf8mb4_bin`, `position` INT: one row per settings key, in
   order; served as the collection `config` by `SettingsRecordStore`, below); `idno_sessions` (the `session` table's columns, `session_id` `utf8mb4_bin`);
-  `idno_upgrade_progress` and `idno_upgrade_rejects` (the upgrade's bookkeeping: see "Copying a 1.x
-  database"; the rejects are indexed on `(collection, legacy_uuid)`). On MySQL/MariaDB
+  `idno_upgrade_progress`, `idno_upgrade_rejects` and `idno_upgrade_unresolved` (the upgrade's bookkeeping: see "Copying a 1.x
+  database"; the rejects are indexed on `(collection, legacy_uuid)`, the references the conversion left as they were
+  on `(record_id, field)`; the progress rows have the cursors `position`, `verify_cursor` and `convert_cursor`). On MySQL/MariaDB
   every table is InnoDB, `utf8mb4`, and every text column names its collation:
   `utf8mb4_unicode_520_ci` (`MySqlDialect::COLLATION`) except the `utf8mb4_bin` ones above.
   The second migration, `Version20261115000001`, has no SQL: it is the indexed-fields marker (see
@@ -170,7 +171,7 @@ attribute keeps its name.
 `TypeMap`, the `SchemaCatalog` of the same connection, the quote normaliser and the two search
 settings) keeps collection `c` in the table `idno_<c>` (the name reduced to `[a-zA-Z0-9_]` and
 lower-cased) when the catalog lists that table and `c` is not in `JsonRecordStore::SYSTEM_TABLES`
-(`settings`, `sessions`, `migrations`, `messages`, `upgrade_progress`, `upgrade_rejects`); any other name is no
+(`settings`, `sessions`, `migrations`, `messages`, `upgrade_progress`, `upgrade_rejects`, `upgrade_unresolved`); any other name is no
 collection, and no statement is sent for it. The catalog is read once: code that creates a table
 afterwards calls `SchemaCatalog::forget()`.
 
@@ -440,4 +441,4 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
 
 #### What a stored reference holds
 
-A reference to a record of this site is its record id (`_id`); a value other servers hold is the public id (`uuid`). Fields: `owner`, `access` (an id, or `PUBLIC`/`SITE`), a group's members, `following` (keys), `closed_account_ids` (beside `closed_accounts`, the public ids kept while records saved before may name an owner that way), `account_id` of a reserved handle, `invited_by`, `user_id` of an ActivityPub follower, `object_context_id` of a like, `attached_entity_id` of a file's metadata, the `subscribe` list of a WebSub pending list, `account_id`/`user_id` of queued events. Each reader still accepts the public id an older record holds (`// Accepts the record's public id until stored references are ids.`).
+A reference to a record of this site is its record id (`_id`); a value other servers hold is the public id (`uuid`). Fields: `owner`, `access` (an id, or `PUBLIC`/`SITE`), a group's members, `following` (keys), `closed_account_ids` (beside `closed_accounts`, the public ids kept while records saved before may name an owner that way), `account_id` of a reserved handle, `invited_by`, `user_id` of an ActivityPub follower, `object_context_id` of a like, `attached_entity_id` of a file's metadata, the `subscribe` list of a WebSub pending list, `account_id`/`user_id` of queued events. Each reader still accepts the public id an older record holds (`// Accepts the record's public id until stored references are ids.`). The upgrade from 1.x converts these fields when it copies (the Convert phase of "Copying a 1.x database"): `following` keeps its shape with its keys re-written, a Like's `object_context_uuid`, a follower's and a token's `user_uuid` and a reserved handle's `account_uuid` become `object_context_id`, `user_id` and `account_id` (the old key is removed), a stored file's metadata gains `attached_entity_id` and keeps `attached_entity`, and `closed_accounts` is kept beside `closed_account_ids`. The `owner` column is `RecordIndex::owner()` of the document, for the save path and the conversion alike.

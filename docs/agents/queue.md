@@ -34,7 +34,14 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   because `RecordStore::delete()` does not say whether it removed a row) and a `QueuedEvent` is sent; a failure
   of either rolls both back. A record whose data does not unserialise to an array, holds an object of a class
   that no longer exists (`__PHP_Incomplete_Class`, found by walking the value), or whose send fails, stays, is
-  counted in `left` and logged once with its id and event name (never its data). `drain(?\Closure
+  counted in `left` and logged once with its id and event name (never its data). 1.x queued `serialize($eventData)`
+  with public ids and entity objects inside, so the move converts them to ids: `runAsContext` (the member the
+  event runs as), `user_uuid` to `user_id` for `activitypub/deliver` and `uuid` to `account_id` for `account/remove`
+  are named by the record whose `uuid` is EXACTLY the value (`RecordStore::findByUuid()` and a byte comparison; one
+  that no record has is left, and the event handler drops an event of a member who was closed or deleted, with
+  its own line), and an entity object in the data is read again by `_id` through the optional
+  `Idno\Queue\EntityReloader` (`Idno\Legacy\LegacyEntityReloader`, so that the event sees the owner and the
+  readers as they are now). `drain(?\Closure
   $shouldStop)` asks before each record and ends there (whole records only). `removeCompleted($limit = 500)`
   deletes complete records of the class (the old garbage collector is gone, nothing else reads them), the
   command calling it once at each start (a failure of that housekeeping is one warning, never an obstacle to

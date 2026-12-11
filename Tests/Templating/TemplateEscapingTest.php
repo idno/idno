@@ -939,7 +939,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $out['plugins'] = $draw('admin/plugins', ['plugins_loaded' => [], 'plugins_visible' => [$plugin]]);
         $theme = ['Theme description' => ['name' => $hostile, 'version' => $hostile, 'author' => $hostile, 'author_url' => $hostile, 'description' => $hostile], 'shortname' => $hostile];
         $out['themes'] = $draw('admin/themes', ['themes_stored' => [$hostile => $theme], 'theme' => '']);
-        $out['legacy tables'] = $draw('admin/legacytables', ['tables' => [$hostile => 3], 'rejects' => [['collection' => $hostile, 'legacy_uuid' => $hostile, 'reason' => $hostile]], 'reject_count' => 1, 'reappeared' => [$hostile], 'restored' => true, 'restored_message' => $hostile]);
+        $out['legacy tables'] = $draw('admin/legacytables', ['tables' => [$hostile => 3], 'rejects' => [['collection' => $hostile, 'legacy_uuid' => $hostile, 'reason' => $hostile]], 'reject_count' => 1, 'unresolved' => [['collection' => $hostile, 'record_id' => $hostile, 'field' => $hostile, 'value' => $hostile]], 'unresolved_count' => 1, 'reappeared' => [$hostile], 'restored' => true, 'restored_message' => $hostile]);
         $out['diagnostics'] = $draw('admin/diagnostics', ['basics' => ['status' => 'Failure', 'report' => ['x' => ['status' => 'Warning', 'message' => 'See <a href="https://example.org/update">the update</a>']]]]);
 
         return $out;
