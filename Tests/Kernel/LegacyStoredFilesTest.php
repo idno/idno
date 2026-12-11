@@ -234,4 +234,71 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
             $this->assertSame('restricted', $this->answer($viewer, 'attached-id-private')['caching'], $viewer);
         }
     }
+
+    /** Catches: a shared cache handing a private site's or a closed account's file to visitors. */
+    public function testAFileOnlySomeMayFetchIsNeverMarkedPubliclyCacheable(): void
+    {
+        $answers = $this->runInSite(<<<'PHP'
+        $site = \Idno\Core\Idno::site();
+        $site->config()->host = (string) parse_url($site->config()->getURL(), PHP_URL_HOST);
+        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FileStore::class);
+        $make = static function (string $handle, bool $admin): \Idno\Entities\User {
+            $user = new \Idno\Entities\User();
+            $user->handle = $handle;
+            $user->email = $handle . '@example.com';
+            $user->setTitle(ucfirst($handle));
+            $user->setPassword('correct-horse-battery-9');
+            $user->setAdmin($admin);
+            $user->save(true);
+
+            return $user;
+        };
+        $ada = $make('ada', true);
+        $bob = $make('bob', false);
+        $dave = $make('dave', false);
+        $attach = static function (string $postId, string $fileId, \Idno\Entities\User $owner) use ($store): void {
+            $post = new \IdnoPlugins\Status\Status();
+            $post->_id = $postId;
+            $post->body = 'A note';
+            $post->setOwner($owner);
+            $post->setAccess('PUBLIC');
+            $post->setPublishStatus('published');
+            $post->save(true);
+            $stream = fopen('php://memory', 'w+');
+            fwrite($stream, 'ABC');
+            rewind($stream);
+            $store->storeAs($fileId, $stream, ['mime_type' => 'image/png', 'attached_entity' => $post->getUUID(), 'attached_entity_id' => $post->getID()]);
+        };
+        $attach('00000000000040008000000000000051', '00000000000040008000000000000f51', $bob);
+        $attach('00000000000040008000000000000052', '00000000000040008000000000000f52', $dave);
+        $lookup = new \Idno\Legacy\LegacyStoredFiles();
+        $caching = static fn (string $id): string => $lookup->lookUp($id)->file?->caching->value ?? 'none';
+        $out = [];
+        $out['public site, a member'] = [$site->session()->logUserOn($bob), $caching('00000000000040008000000000000f51')][1];
+        $site->session()->logUserOff();
+        $out['public site, a visitor'] = $caching('00000000000040008000000000000f51');
+
+        $site->config()->walled_garden = true;
+        $site->session()->logUserOn($bob);
+        $out['private site, a member'] = $caching('00000000000040008000000000000f51');
+        $site->session()->logUserOff();
+        $site->config()->walled_garden = false;
+
+        $dave->close();
+        // (closing saves the settings, which loads them again, and a script has no request to name the host)
+        $site->config()->host = (string) parse_url($site->config()->getURL(), PHP_URL_HOST);
+        $site->session()->logUserOn($ada);
+        $out['closed owner, an administrator'] = $caching('00000000000040008000000000000f52');
+        $site->session()->logUserOff();
+
+        return $out;
+        PHP);
+
+        $this->assertSame([
+            'public site, a member' => 'public',
+            'public site, a visitor' => 'public',
+            'private site, a member' => 'restricted',
+            'closed owner, an administrator' => 'restricted',
+        ], $answers);
+    }
 }

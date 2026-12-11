@@ -84,6 +84,10 @@ final class LegacyStoredFiles implements StoredFiles
                 }
                 $publishStatus = $parentEntity->getPublishStatus();
                 $restricted = $adminOnly || ($parentEntity->access !== 'PUBLIC') || (!empty($publishStatus) && $publishStatus != 'published');
+                // (only an administrator reads what a closed account owns: a shared cache must not keep it for visitors)
+                if (!empty($parentEntity->owner) && \Idno\Core\AccountRegistry::isClosed($parentEntity->owner)) {
+                    $restricted = true;
+                }
             } else {
                 // A file that names a post that is no record fails closed: whose it was, and whether that post was private, cannot be known, so only an
                 // administrator is given it
@@ -92,6 +96,11 @@ final class LegacyStoredFiles implements StoredFiles
                 }
                 $restricted = true;
             }
+        }
+
+        // A site that is not public gives a visitor nothing, so what a member is given is never kept for visitors by a shared cache
+        if (!Idno::site()->config()->isPublicSite()) {
+            $restricted = true;
         }
 
         // The time the file last changed: the object's `updated`, else its `created`, else the time its stored bytes were written (a file never changes
