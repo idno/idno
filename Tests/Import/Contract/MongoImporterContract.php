@@ -625,6 +625,28 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * Catches: a repeat import stopping on a file whose source metadata carries an empty `attached_entity` (the pass writes the post's address over it, as it does
+     * for a file with none).
+     */
+    public function testARepeatImportOverAFileWithAnEmptyAttachmentMarkEndsAsOneRun(): void
+    {
+        $file = ['_id' => self::id(60), 'length' => 1, 'filename' => 'a.png', 'metadata' => ['mime_type' => 'image/png', 'attached_entity' => '']];
+        $source = $this->site()
+            ->add('entities', ['_id' => self::id(8), 'uuid' => self::uuid(8), 'entity_subtype' => 'IdnoPlugins\\Photo\\Photo', 'owner' => self::uuid(1), 'created' => 1700000008, 'attachments' => [['_id' => self::id(60)]]])
+            ->addFile($file, 'a');
+        $this->import($source);
+        $first = $this->files->find(self::id(60))?->metadata;
+        $this->assertSame(self::uuid(8), $first['attached_entity'] ?? null, 'the pass named the post where the source had an empty mark');
+
+        $this->dropTarget($this->connection);
+        $this->connection = $this->target();
+        $result = $this->import($source);
+
+        $this->assertSame(1, $result['files']['skipped']);
+        $this->assertSame($first, $this->files->find(self::id(60))?->metadata);
+    }
+
+    /**
      * Catches: a site that imported before (its posts attach files kept on local disk, none in GridFS, no folder named) ending incomplete after everything else
      * was imported; and a site WITH GridFS files and no folder being told only after its records were imported.
      */

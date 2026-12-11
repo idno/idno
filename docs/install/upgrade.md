@@ -348,7 +348,7 @@ needed. Your MongoDB database is only read: nothing in it is changed. The MongoD
    `--target=sqlite:///data/idno.sqlite` (relative to Idno's directory) or
    `--target=sqlite:////var/lib/idno/idno.sqlite` (absolute). The files go into the upload directory,
    under the directory named after your site (its `file_path_host`, or its host less `www.`); give
-   another with `--file-host`. The import never prints the database password.
+   another with `--file-host`. The upload directory must be the new site's own: not one that another site is serving from, because the import writes the files and their marks into it. The import never prints the database password.
 
    For an SQLite target, the file's name must end in `.sqlite`, in lower case (the web server
    configurations refuse to serve that suffix; the import refuses any other name before it connects,

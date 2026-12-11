@@ -47,7 +47,8 @@ use Psr\Log\LoggerInterface;
  *  5. the GridFS files, in `_id` order: each stored under its own id (FileStore::storeAs()) with its
  *     metadata, streamed, and verified: its size, the SHA-256 of the stored bytes against the bytes
  *     read, and the md5 GridFS recorded, when it did. A file already in the store with the same
- *     length, the same metadata and the same bytes is skipped (not written again);
+ *     length, the same bytes and the same metadata (the marks an earlier run's reference pass wrote
+ *     set aside) is skipped, its metadata put back to the source's;
  *  6. the references (ImportedReferences): the references the records hold become record ids, as an
  *     upgraded 1.x site's are, the files the posts attach are marked with their post, and what names
  *     no record is left as it was and listed (`idno_upgrade_unresolved`). The first pass above is
@@ -208,8 +209,8 @@ final class MongoImporter
     }
 
     /**
-     * The configuration document that became the settings, once the import has reached the files
-     * (null before, or when there was none).
+     * The configuration document that became the settings, once the import has imported the configuration (the first thing it imports after the schema: null
+     * before, or when there was none). It is what the command's files folder is chosen from.
      *
      * @return array<array-key, mixed>|null
      */
@@ -607,7 +608,8 @@ final class MongoImporter
     }
 
     /**
-     * A stored file's metadata without the marks the reference pass adds: `attached_entity_id`, and `attached_entity` when the source's file has none.
+     * A stored file's metadata without the marks the reference pass adds: `attached_entity_id` and `attached_entity`, each unless the source's file names a post
+     * itself (a non-empty string); an empty mark in the source reads as none.
      *
      * @param array<string, mixed> $stored
      * @param array<string, mixed> $source
@@ -616,9 +618,18 @@ final class MongoImporter
      */
     private static function unmarked(array $stored, array $source): array
     {
-        unset($stored['attached_entity_id']);
-        if (!array_key_exists('attached_entity', $source)) {
-            unset($stored['attached_entity']);
+        foreach (['attached_entity_id', 'attached_entity'] as $key) {
+            $own = $source[$key] ?? null;
+            if (is_string($own) && $own !== '') {
+                // The source names a post itself: that is what it holds, and what the pass leaves
+                continue;
+            }
+            // The source names none (no key, or an empty one, as the pass reads it): what the pass wrote is set aside
+            if (array_key_exists($key, $source)) {
+                $stored[$key] = $source[$key];
+            } else {
+                unset($stored[$key]);
+            }
         }
 
         return $stored;
