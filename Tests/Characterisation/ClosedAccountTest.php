@@ -289,6 +289,8 @@ final class ClosedAccountTest extends PrivateSiteTestCase
 
         $this->assertTrue((bool) $this->runInSite('return \Idno\Core\AccountRegistry::isClosed(\Idno\Entities\User::getByHandle("mia")->getUUID());'), 'the job put it back');
         $this->assertSame([true, true, false], $this->runInSite('$mia = \Idno\Entities\User::getByHandle("mia"); return [\Idno\Entities\User::isClosedId($mia->getID()), \Idno\Entities\User::uuidIsClosed($mia->getUUID()), \Idno\Entities\User::isClosedId($mia->getUUID())];'), 'closed by id and by the deprecated public-id question; a public id is no id');
+        // Catches: closing an account that has no record returning as if it had worked, with no one closed.
+        $this->assertSame('RuntimeException', $this->runInSite('try { \Idno\Core\AccountRegistry::markClosed("00000000000040008000000000000999"); return "none"; } catch (\Throwable $e) { return get_class($e); }'));
         $this->assertStringNotContainsString('zebraunique', $this->site()->request('GET', '/feed.xml')->body);
     }
 

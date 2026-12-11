@@ -135,4 +135,20 @@ final class LegacyFollowsTest extends PrivateSiteTestCase
 
         $this->assertSame([true, 'AlreadyFollowing', true, true, true, false, []], $out);
     }
+
+    /**
+     * Catches: a person a 2014 to 2026 list holds as a VALUE under a number key being listed as the follow "0", or followed a second time, and a person whose
+     * record is gone being listed as someone to follow.
+     */
+    public function testAListWithPeopleAsValuesAndOneWhoIsGoneIsReadAsWhatItIs(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $ada->following = [0 => $bob->getUUID(), '0123456789abcdef0123456789abcdef' => ['name' => 'Gone']];
+        $ada->save(true);
+
+        return [$ada->getFollowingIDs() === [$bob->getID()], $ada->isFollowing($bob), $follows->follow($ada, $bob)->name, $ada->getFollowingUUIDs() === [$bob->getUUID()]];
+        PHP);
+
+        $this->assertSame([true, true, 'AlreadyFollowing', true], $out);
+    }
 }

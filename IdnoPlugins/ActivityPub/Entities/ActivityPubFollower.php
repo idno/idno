@@ -48,6 +48,12 @@ class ActivityPubFollower extends \Idno\Common\Entity
                 if (is_array($record) && is_string($record['_id'] ?? null) && $record['_id'] !== '') {
                     array_unshift($values, $record['_id']);
                 }
+            } elseif ((string) $user !== '') {
+                // A record id also names the followers stored by the record's public id
+                $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', (string) $user);
+                if (is_array($record) && is_string($record['uuid'] ?? null) && $record['uuid'] !== '') {
+                    $values[] = $record['uuid'];
+                }
             }
         }
         foreach ($values as $value) {

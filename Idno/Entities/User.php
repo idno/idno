@@ -957,6 +957,9 @@ namespace Idno\Entities {
                     // Accepts the record's public id until stored references are ids.
                     $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findByUuid('entities', $key);
                     $key    = is_array($record) && is_string($record['_id'] ?? null) ? $record['_id'] : '';
+                } elseif (!is_array(\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key))) {
+                    // (a person whose record is gone is no one to follow)
+                    $key = '';
                 }
                 if ($key !== '' && !in_array($key, $ids, true)) {
                     $ids[] = $key;
@@ -1004,11 +1007,23 @@ namespace Idno\Entities {
          */
         function getFollowingArray()
         {
-            if (!empty($this->following)) {
-                return $this->following;
-            } else {
+            if (empty($this->following) || !is_array($this->following)) {
                 return array();
             }
+            // From 2014 until stored references became ids a list could hold the public ids of the people followed as VALUES under number keys: they are the people
+            // followed, under their public id, and the number keys are no one
+            $list = array();
+            foreach ($this->following as $key => $value) {
+                if (is_int($key)) {
+                    if (is_string($value) && $value !== '' && !array_key_exists($value, $list)) {
+                        $list[$value] = array();
+                    }
+                } elseif ($key !== '') {
+                    $list[$key] = $value;
+                }
+            }
+
+            return $list;
         }
 
         /**
@@ -1461,12 +1476,12 @@ namespace Idno\Entities {
          */
         function close()
         {
-            $uuid = (string) $this->getID();
+            $id = (string) $this->getID();
             if ($this->isClosed()) {
                 // (closed already: the set is asserted again, so that a settings save from a stale copy that took the account out does not leave the posts listed)
                 try {
-                    if (!\Idno\Core\AccountRegistry::isClosedId($uuid)) {
-                        \Idno\Core\AccountRegistry::markClosed($uuid);
+                    if (!\Idno\Core\AccountRegistry::isClosedId($id)) {
+                        \Idno\Core\AccountRegistry::markClosed($id);
                     }
                 } catch (\Throwable $e) {
                     \Idno\Core\Idno::site()->logging()->error('A closed account could not be put back in the stored set of closed accounts: ' . get_class($e));
@@ -1480,7 +1495,7 @@ namespace Idno\Entities {
                 return false;
             }
             try {
-                \Idno\Core\AccountRegistry::markClosed($uuid);
+                \Idno\Core\AccountRegistry::markClosed($id);
             } catch (\Throwable $e) {
                 \Idno\Core\Idno::site()->logging()->error('A closed account could not be added to the stored set of closed accounts: ' . get_class($e));
 
@@ -1501,7 +1516,7 @@ namespace Idno\Entities {
                 $this->passwordHashChanged   = false;
                 $this->passwordMarkerChanged = false;
                 try {
-                    \Idno\Core\AccountRegistry::unmarkClosed($uuid);
+                    \Idno\Core\AccountRegistry::unmarkClosed($id);
                 } catch (\Throwable $e) {
                     \Idno\Core\Idno::site()->logging()->error('A closed set could not be put back: ' . get_class($e));
                 }

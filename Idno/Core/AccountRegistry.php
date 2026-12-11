@@ -135,6 +135,10 @@ final class AccountRegistry
         $ids = [];
         foreach ($uuids as $uuid) {
             $record = $store->findByUuid('entities', $uuid);
+            if ($record === null && $uuid !== '' && !str_contains($uuid, '/')) {
+                // (an entry that is a record id, for a record that holds no public id, is kept as it is)
+                $record = $store->findById('entities', $uuid);
+            }
             if ($record === null) {
                 continue;
             }
@@ -175,6 +179,10 @@ final class AccountRegistry
                 $closed[] = $uuid;
             }
             self::assign($config, $closed);
+            if (!in_array($uuid, self::listOf($config->closed_accounts), true)) {
+                // (the account has no record: closing it would have closed no one)
+                throw new \RuntimeException('The account to close has no record.');
+            }
         });
     }
 
