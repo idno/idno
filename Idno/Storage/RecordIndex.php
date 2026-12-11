@@ -197,10 +197,21 @@ final class RecordIndex
             '_id' => self::text($record['_id'] ?? ''),
             'siteid' => isset($record['siteid']) ? self::text($record['siteid']) : null,
             'entity_subtype' => self::text($record['entity_subtype']),
-            'owner' => self::text($record['owner'] ?? ''),
+            'owner' => self::owner($record),
             'publish_status' => self::text($record['publish_status']),
             'created' => self::text($record['created']),
         ];
+    }
+
+    /**
+     * The value of the `owner` column for a document: the document's `owner` as text, '' when it has none. The one rule a save and the upgrade's rewrite of a
+     * document's references share.
+     *
+     * @param array<int|string, mixed> $record
+     */
+    public static function owner(array $record): string
+    {
+        return self::text($record['owner'] ?? '');
     }
 
     /**

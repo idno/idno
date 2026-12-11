@@ -14,7 +14,7 @@ use Doctrine\Migrations\AbstractMigration;
  * The baseline schema: one table per collection (`idno_entities`, `idno_reader`, `idno_site`)
  * holding each document as JSON text with the columns queries use, the settings as one row per
  * key (`idno_settings`), PHP sessions (`idno_sessions`), and the bookkeeping of the upgrade from
- * the 1.x tables (`idno_upgrade_progress`, `idno_upgrade_rejects`).
+ * the 1.x tables (`idno_upgrade_progress`, `idno_upgrade_rejects`, `idno_upgrade_unresolved`).
  *
  * Every entity query filters on `access` (who may read the record), so the collection tables index
  * it themselves, with the type: on MySQL and MariaDB a STORED generated column `ix_access` (255
@@ -169,6 +169,7 @@ final class Version20261115000000 extends AbstractMigration
               rejected BIGINT NOT NULL,
               position VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               verify_cursor VARCHAR(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
+              convert_cursor VARCHAR(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               error TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               error_detail TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
               completed_at BIGINT NULL,
@@ -185,6 +186,17 @@ final class Version20261115000000 extends AbstractMigration
               contents LONGBLOB NOT NULL,
               PRIMARY KEY (n),
               KEY collection_uuid (collection, legacy_uuid)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci
+            SQL);
+        $this->addSql(<<<'SQL'
+            CREATE TABLE IF NOT EXISTS idno_upgrade_unresolved (
+              n BIGINT NOT NULL AUTO_INCREMENT,
+              collection VARCHAR(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
+              record_id VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
+              field VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
+              value TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
+              PRIMARY KEY (n),
+              KEY record_field (record_id, field)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci
             SQL);
     }
@@ -293,6 +305,7 @@ final class Version20261115000000 extends AbstractMigration
               rejected INTEGER NOT NULL,
               position TEXT NULL,
               verify_cursor TEXT NULL,
+              convert_cursor TEXT NULL,
               error TEXT NULL,
               error_detail TEXT NULL,
               completed_at INTEGER NULL,
@@ -310,5 +323,15 @@ final class Version20261115000000 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE INDEX IF NOT EXISTS idno_upgrade_rejects_collection_uuid ON idno_upgrade_rejects (collection, legacy_uuid)');
+        $this->addSql(<<<'SQL'
+            CREATE TABLE IF NOT EXISTS idno_upgrade_unresolved (
+              n INTEGER PRIMARY KEY AUTOINCREMENT,
+              collection TEXT NOT NULL,
+              record_id TEXT NOT NULL,
+              field TEXT NOT NULL,
+              value TEXT NOT NULL
+            )
+            SQL);
+        $this->addSql('CREATE INDEX IF NOT EXISTS idno_upgrade_unresolved_record_field ON idno_upgrade_unresolved (record_id, field)');
     }
 }

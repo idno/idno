@@ -38,6 +38,7 @@ final class SchemaMigratorTest extends TestCase
         'idno_site',
         'idno_upgrade_progress',
         'idno_upgrade_rejects',
+        'idno_upgrade_unresolved',
     ];
 
     private ?string $directory = null;
@@ -271,7 +272,7 @@ final class SchemaMigratorTest extends TestCase
         $columns = array_column($connection->fetchAllAssociative('PRAGMA table_info(idno_settings)'), 'name');
         $this->assertSame(['name', 'value', 'position'], $columns);
         $this->assertSame(
-            ['collection', 'source_rows', 'source_existed', 'copied', 'rejected', 'position', 'verify_cursor', 'error', 'error_detail', 'completed_at'],
+            ['collection', 'source_rows', 'source_existed', 'copied', 'rejected', 'position', 'verify_cursor', 'convert_cursor', 'error', 'error_detail', 'completed_at'],
             array_column($connection->fetchAllAssociative('PRAGMA table_info(idno_upgrade_progress)'), 'name'),
         );
         $this->assertSame(['collection', 'legacy_uuid'], array_column($connection->fetchAllAssociative('PRAGMA index_info(idno_upgrade_rejects_collection_uuid)'), 'name'));

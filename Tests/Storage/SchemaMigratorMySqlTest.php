@@ -35,6 +35,7 @@ final class SchemaMigratorMySqlTest extends TestCase
         'idno_site',
         'idno_upgrade_progress',
         'idno_upgrade_rejects',
+        'idno_upgrade_unresolved',
     ];
 
     private ?Connection $connection = null;
@@ -195,14 +196,14 @@ final class SchemaMigratorMySqlTest extends TestCase
         $this->assertSame(['session_id', 'session_value', 'session_lifetime', 'session_time'], array_keys($sessions));
         $this->assertSame('mediumblob', $sessions['session_value']['type']);
 
-        foreach (['idno_upgrade_progress', 'idno_upgrade_rejects'] as $table) {
+        foreach (['idno_upgrade_progress', 'idno_upgrade_rejects', 'idno_upgrade_unresolved'] as $table) {
             foreach ($this->columns($table) as $name => $column) {
                 $this->assertContains($column['collation'], [null, 'utf8mb4_unicode_520_ci'], $table . '.' . $name);
             }
         }
         $this->assertSame('longblob', $this->columns('idno_upgrade_rejects')['contents']['type']);
         $this->assertSame(
-            ['collection', 'source_rows', 'source_existed', 'copied', 'rejected', 'position', 'verify_cursor', 'error', 'error_detail', 'completed_at'],
+            ['collection', 'source_rows', 'source_existed', 'copied', 'rejected', 'position', 'verify_cursor', 'convert_cursor', 'error', 'error_detail', 'completed_at'],
             array_keys($this->columns('idno_upgrade_progress')),
         );
         $this->assertSame('varchar', $this->columns('idno_upgrade_progress')['verify_cursor']['type']);
