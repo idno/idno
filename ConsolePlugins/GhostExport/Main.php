@@ -73,6 +73,8 @@ use IdnoPlugins\Like\Like;
 
                 if ($body == '') continue;
 
+                $audience = self::ghostAudience($post->access, $post->getPublishStatus());
+
                 $post_object = [
                     'id' => $safe_post_id,
                     'title' => $post->getTitle(),
@@ -83,8 +85,8 @@ use IdnoPlugins\Like\Like;
 					'feature_image_caption'	=> null,
 					'featured' => 0,
 					'type' => substr_count($post->getClassName(), 'StaticPage') ? 'page' : 'post',
-					'status' => 'published',
-                    'visibility' => 'public',
+					'status' => $audience['status'],
+                    'visibility' => $audience['visibility'],
                     'locale' => null,
 					'meta_title' => $post->getTitle(),
 					'meta_description' => $short_description,
@@ -129,6 +131,26 @@ use IdnoPlugins\Like\Like;
             if ($post_count > 0) {
                 $this->writePage($page);
             }
+        }
+
+        /**
+         * How a post goes into Ghost: only a public, published post is published and public
+         * there. The query above, made with nobody signed in, finds no other kind; this holds
+         * if one ever reaches the export.
+         *
+         * @param  mixed $access         The post's access setting
+         * @param  mixed $publish_status The post's publish status (empty counts as published)
+         * @return array Ghost's 'status' and 'visibility'
+         */
+        public static function ghostAudience($access, $publish_status): array
+        {
+            $public = $access === 'PUBLIC';
+            $published = empty($publish_status) || $publish_status === 'published';
+
+            return [
+                'status' => $public && $published ? 'published' : 'draft',
+                'visibility' => $public ? 'public' : 'members',
+            ];
         }
 
         private function generateId($counter) {
