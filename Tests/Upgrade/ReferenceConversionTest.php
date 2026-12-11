@@ -38,6 +38,11 @@ use Tests\Unit\Queue\CollectingLogger;
  */
 final class ReferenceConversionTest extends TestCase
 {
+    /** The size of the large site of the stepped upgrade: its posts, and how many of them attach a file. */
+    private const CROWD = 1100;
+
+    private const CROWD_FILES = 250;
+
     private ?LegacyFixture $fixture = null;
 
     private ?ReferenceWorld $world = null;
@@ -261,6 +266,36 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame($whole, $this->dump($this->other, $connection));
     }
 
+    // Catches: an upgrade stopped between two batches of a collection (the keyset resume, the state of the files carried in the cursor, the stop at a hundred files)
+    // ending with other data than one that was not stopped, in the records or in the files' own metadata.
+    public function testAnUpgradeStoppedAfterEveryBatchOfALargeSiteEndsWithTheSameData(): void
+    {
+        $started = microtime(true);
+        $written = $this->world()->addCrowd(self::CROWD, self::CROWD_FILES);
+        $this->upgrade();
+        $whole = $this->dump($this->world(), null, $written);
+        $this->assertNotEmpty(array_filter($whole['files'], static fn (mixed $metadata): bool => is_array($metadata) && isset($metadata['attached_entity_id'])), 'the files were marked');
+
+        $this->other = $this->otherWorld();
+        $this->other->addCrowd(self::CROWD, self::CROWD_FILES);
+        $connection = $this->otherFixture->connection;
+        $this->prepare($connection);
+        $steps = 0;
+        $cursors = [];
+        do {
+            $copier = $this->copier($connection);
+            $progress = $copier->step(0.0);
+            ++$steps;
+            $cursors[(string) ($progress->cursors['entities']['convert_cursor'] ?? '')] = true;
+            $this->assertLessThan(2000, $steps);
+        } while (!$progress->complete && $progress->error === null);
+        $this->assertNull($progress->error);
+        $middle = array_filter(array_keys($cursors), static fn (string $cursor): bool => str_contains($cursor, '>'));
+        $this->assertGreaterThanOrEqual(3, count($middle), 'the conversion of the entities was stopped inside the collection, several times: ' . implode(' ', array_map(static fn (string $cursor): string => substr($cursor, 0, 3), array_keys($cursors))));
+        $this->assertSame($whole, $this->dump($this->other, $connection, $written));
+        fwrite(STDERR, sprintf("\nlarge site: %d steps, %.1f s\n", $steps, microtime(true) - $started));
+    }
+
     // Catches: a second run rewriting every record again (a write on every record each time the upgrade is run), or changing the data.
     public function testASecondRunWritesNothing(): void
     {
@@ -321,7 +356,7 @@ final class ReferenceConversionTest extends TestCase
         $this->assertTrue($progress->complete);
         $this->assertSame($world->ids['dana'], $this->document('group-post')['owner'], 'the records were converted');
         $left = $copier->unconvertedFiles();
-        $this->assertGreaterThan(0, $left, 'the files that were not converted are counted');
+        $this->assertSame(4, $left, 'the files that were not in the folder are counted');
         $this->assertSame($left, (int) json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'files_not_converted'")), 'and the count is stored');
 
         // The files come back: converting them again marks them, and what is left is none
@@ -339,6 +374,80 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame(0, $again['marked'], 'a repeated run marks nothing');
     }
 
+    // Catches: `--without-files` leaving unmarked the files that ARE in the folder (a members-only post's picture would be served to anyone with its address), or not counting the one that is not.
+    public function testGoingOnWithoutFilesStillMarksTheFilesThatArePresentAndCountsTheMissingOne(): void
+    {
+        $world = $this->world();
+        $this->fixture?->prepareNewSchema();
+        $world->files()->delete($world->ids['file-old']);
+        $copier = $this->copier($this->db());
+        $copier->withoutFiles();
+        for ($i = 0; $i < 400; ++$i) {
+            $progress = $copier->step(60.0);
+            if ($progress->complete || $progress->error !== null) {
+                break;
+            }
+        }
+        $this->assertNull($progress->error);
+        $this->assertTrue($progress->complete);
+        $files = $world->files();
+        $this->assertSame($world->ids['members-file-post'], $files->find($world->ids['file-members'])->metadata['attached_entity_id'], 'a file that is there is marked with its post');
+        $this->assertSame($world->ids['public-file-post'], $files->find($world->ids['file-public'])->metadata['attached_entity_id']);
+        $this->assertSame(1, $copier->unconvertedFiles(), 'the file that is not there is counted');
+    }
+
+    // Catches: a stored reference that the conversion forgot (one that is in no list of fields): it would stop working when records are known by id only.
+    public function testNoStoredDocumentHoldsThePublicIdOfARecordUnlessItIsOnPurpose(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+        $public = array_flip($db->fetchFirstColumn('select uuid from idno_entities'));
+        $this->assertNotEmpty($public);
+        // Addresses on purpose: the record's own, and what is converted somewhere else (the queue's events when they are drained)
+        $onPurpose = ['uuid' => 'the record\'s own public id', 'closed_accounts' => 'kept beside closed_account_ids', 'runAsContext' => 'a queued event: moved when the queue is drained', 'eventData' => 'a queued event: moved when the queue is drained'];
+        $walk = function (mixed $value, string $where) use (&$walk, $public, $world): void {
+            if (is_string($value)) {
+                $this->assertArrayNotHasKey($value, $public, $where . ' holds the public id of a record (' . $world->swapAdministrator($value) . ')');
+            } elseif (is_array($value)) {
+                foreach ($value as $key => $each) {
+                    if (is_string($key)) {
+                        $this->assertArrayNotHasKey($key, $public, $where . ' has the public id of a record as a key');
+                    }
+                    $walk($each, $where . '.' . $key);
+                }
+            }
+        };
+        $checked = 0;
+        foreach (['entities', 'reader', 'site'] as $collection) {
+            foreach ($db->fetchAllAssociative('select id, data from idno_' . $collection) as $row) {
+                $document = json_decode((string) $row['data'], true);
+                foreach ($document as $field => $value) {
+                    if (!isset($onPurpose[$field])) {
+                        $walk($value, $collection . ' ' . $row['id'] . ' ' . $field);
+                    }
+                }
+                ++$checked;
+            }
+        }
+        foreach ($db->fetchAllKeyValue('select name, `value` from idno_settings') as $name => $value) {
+            if (!isset($onPurpose[$name])) {
+                $walk(json_decode((string) $value, true), 'the setting ' . $name);
+            }
+        }
+        $this->assertGreaterThan(20, $checked);
+    }
+
+    // Catches: a convert cursor that does not fit its column once the batch ends at the longest record id: the upgrade would fail on every retry.
+    public function testTheConvertCursorHoldsTheLongestRecordIdWithItsPrefix(): void
+    {
+        $this->world();
+        $this->fixture?->prepareNewSchema();
+        $cursor = 'f>' . str_repeat('x', 255);
+        $this->db()->executeStatement("insert into idno_upgrade_progress (collection, source_rows, source_existed, copied, rejected, convert_cursor) values ('entities', 0, 0, 0, 0, ?)", [$cursor]);
+        $this->assertSame($cursor, $this->db()->fetchOne("select convert_cursor from idno_upgrade_progress where collection = 'entities'"));
+    }
+
     // Catches: the way through the wrong-folder stop being unreachable (or not said) at the console, and --convert-files not marking the files once they are back.
     public function testTheConsoleStopsOnAWrongFolderGoesOnWithoutFilesAndConvertsThemLater(): void
     {
@@ -349,7 +458,7 @@ final class ReferenceConversionTest extends TestCase
         $this->assertStringContainsString('--without-files', $err);
         [$code, $out] = $this->console('idno:upgrade', '--without-files');
         $this->assertSame(0, $code, $out);
-        $this->assertMatchesRegularExpression('/\d+ files? (that posts attach )?(was|were) not converted/', $out);
+        $this->assertMatchesRegularExpression('/\d+ files? that posts attach (was|were) not in the upload folder and (was|were) not converted/', $out);
         rename($this->uploads . 'elsewhere', $this->uploads . $world->folder());
         [$code, $out] = $this->console('idno:upgrade', '--convert-files');
         $this->assertSame(0, $code, $out);
@@ -474,10 +583,15 @@ final class ReferenceConversionTest extends TestCase
      *
      * @return array<string, mixed>
      */
-    private function dump(ReferenceWorld $world, ?Connection $connection = null): array
+    private function dump(ReferenceWorld $world, ?Connection $connection = null, array $extraFiles = []): array
     {
         $connection ??= $this->db();
-        $dump = ['entities' => [], 'settings' => [], 'unresolved' => []];
+        $dump = ['entities' => [], 'settings' => [], 'unresolved' => [], 'files' => []];
+        $files = $world->files();
+        foreach (array_merge(array_values(array_filter($world->ids, static fn (string $id): bool => preg_match('/^[0-9a-f]{32}$/', $id) === 1)), $extraFiles) as $fileId) {
+            $dump['files'][$fileId] = $files->find($fileId)?->metadata;
+        }
+        ksort($dump['files']);
         foreach ($connection->fetchAllAssociative('select id, uuid, owner, data from idno_entities order by id') as $row) {
             $dump['entities'][] = array_map(static fn (mixed $value): mixed => is_string($value) ? $world->swapAdministrator($value) : $value, $row);
         }

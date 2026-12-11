@@ -132,6 +132,44 @@ final class ReferenceWorld
     }
 
     /**
+     * Adds a crowd of small posts (owners and audiences by public id, rotating over three members and the group), of which `$withFiles` attach a file: every
+     * seventh of those files is not in the folder, the odd ones are dev-era files that name their post and the even ones are older files that name none.
+     * Enough records for the conversion to take several batches, and enough files for one batch to stop at its limit of files.
+     *
+     * @return list<string> the ids of the files that were written
+     */
+    public function addCrowd(int $posts, int $withFiles): array
+    {
+        $owners = ['bob', 'dana', 'alice'];
+        $every = max(1, intdiv($posts, max(1, $withFiles)));
+        $store = $this->files();
+        $written = [];
+        $attached = 0;
+        for ($i = 0; $i < $posts; ++$i) {
+            $name = 'crowd-' . $i;
+            $access = ['PUBLIC', 'SITE', $this->uuid('team')][$i % 3];
+            $fields = ['body' => 'Post number ' . $i];
+            $file = null;
+            if ($i % $every === 0 && $attached < $withFiles) {
+                $file = $this->fileId('crowd-' . $i);
+                $fields['attachments'] = [['_id' => $file]];
+                ++$attached;
+            }
+            $this->post($name, $owners[$i % 3], $access, $fields);
+            if ($file !== null && $attached % 7 !== 0) {
+                $stream = fopen('php://memory', 'r+');
+                fwrite($stream, 'the bytes of ' . $name);
+                rewind($stream);
+                $store->storeAs($file, $stream, ['filename' => $name . '.png', 'mime_type' => 'image/png'] + ($attached % 2 === 1 ? ['attached_entity' => $this->uuid($name)] : []));
+                fclose($stream);
+                $written[] = $file;
+            }
+        }
+
+        return $written;
+    }
+
+    /**
      * A WebSub pending list as the previous release stored it.
      *
      * @param list<string> $subscribe
