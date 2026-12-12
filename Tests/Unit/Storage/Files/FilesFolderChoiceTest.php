@@ -160,4 +160,31 @@ final class FilesFolderChoiceTest extends TestCase
         $this->assertSame(FilesFolderChoice::AMBIGUOUS, $result->kind);
         $this->assertNull($result->folder);
     }
+
+    /** Catches: a site whose own folder is right, on an upload directory shared with many others, being refused uploads because one file its records name is missing from disk. */
+    public function testTheAddressOwnFolderIsHeldWhateverElseIsInTheUploadDirectory(): void
+    {
+        $paths = [$this->file('example.com')];
+        for ($i = 0; $i <= FilesFolderChoice::MOST_FOLDERS; $i++) {
+            $paths[] = $this->file('folder' . $i, self::OTHER);
+        }
+
+        $result = (new FilesFolderChoice($this->filesystem(...$paths)))->choose(['example.com'], false, self::proofs([self::ID, 'abababababababababababababababab']));
+
+        $this->assertSame(FilesFolderChoice::HELD, $result->kind);
+        $this->assertSame('example.com', $result->folder);
+    }
+
+    /** Catches: a site whose own folder is right being refused uploads because the upload directory cannot be listed to look for a split. */
+    public function testTheAddressOwnFolderIsHeldWhenTheDirectoryCannotBeListed(): void
+    {
+        $inner = $this->filesystem($this->file('example.com'));
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->method('fileExists')->willReturnCallback(fn (string $path): bool => $inner->fileExists($path));
+        $filesystem->method('listContents')->willThrowException(UnableToListContents::atLocation('', false, new \RuntimeException('outage')));
+
+        $result = (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID, self::OTHER]));
+
+        $this->assertSame(FilesFolderChoice::HELD, $result->kind);
+    }
 }

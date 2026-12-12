@@ -17,8 +17,9 @@ use League\Flysystem\FilesystemOperator;
  *     one does, the first is used and the others are named (`others`: a split site).
  *  2. With no proofs (the site's posts attach no file the lookup can see) there is nothing to find: no folder (`NONE`). The directory is not
  *     listed.
- *  3. The first candidate when one of the proofs is found in it (`HELD`). When every proof is found there, nothing more is looked at; when
- *     some are not, the upload directory is listed and the folders that hold those are named (`others`: a split site).
+ *  3. The first candidate when one of the proofs is found in it (`HELD`), whatever else the directory holds. When every proof is found there,
+ *     nothing more is looked at; when some are not, the upload directory is listed and the folders that hold those are named (`others`: a
+ *     split site), unless it has more than `MOST_FOLDERS` folders or cannot be listed: then none are named.
  *  4. Else the one folder of the upload directory (it is listed once) in which a proof is found (`ADOPTED`). Several: none is taken
  *     (`AMBIGUOUS`, `others` names them). None: `NONE`. At most `MOST_FOLDERS` folders that are not candidates are looked into: a directory
  *     with more is `AMBIGUOUS` (at most `MOST_FOLDERS` times the number of proofs file checks).
@@ -74,26 +75,22 @@ final class FilesFolderChoice
                 if ($searched === []) {
                     return new FilesFolderResult($candidates[0], self::HELD, []);
                 }
+                // the address's own folder is proven the site's, whatever else is in the directory: looking for a split is best effort (it
+                // is skipped for a directory with many folders, and a failure of it changes nothing)
+                try {
+                    $others = $this->provedFolders($candidates, $searched);
+                } catch (FilesystemException) {
+                    $others = [];
+                }
+
+                return new FilesFolderResult($candidates[0], self::HELD, $others);
             }
 
-            $unknown = [];
-            foreach ($this->filesystem->listContents('', false) as $item) {
-                $name = basename($item->path());
-                if ($item instanceof DirectoryAttributes && !str_starts_with($name, '.') && !in_array($name, $candidates, true)) {
-                    $unknown[] = $name;
-                    if (count($unknown) > self::MOST_FOLDERS) {
-                        sort($unknown);
-
-                        return new FilesFolderResult(null, self::AMBIGUOUS, $unknown);
-                    }
-                }
+            $unknown = $this->unknownFolders($candidates);
+            if (count($unknown) > self::MOST_FOLDERS) {
+                return new FilesFolderResult(null, self::AMBIGUOUS, $unknown);
             }
             $proved = array_values(array_filter($unknown, fn (string $folder): bool => $this->hasAny($folder, $searched)));
-            if ($own) {
-                sort($proved);
-
-                return new FilesFolderResult($candidates[0], self::HELD, $proved);
-            }
         } catch (FilesystemException $e) {
             throw new FileStoreException('The upload directory could not be read to find the folder of the site\'s files.', 0, $e);
         }
@@ -104,6 +101,50 @@ final class FilesFolderChoice
             1 => new FilesFolderResult($proved[0], self::ADOPTED, []),
             default => new FilesFolderResult(null, self::AMBIGUOUS, $proved),
         };
+    }
+
+    /**
+     * The folders that are not candidates, sorted, and at most one more than the bound (a directory with more is not read to its end).
+     *
+     * @param list<string> $candidates
+     *
+     * @return list<string>
+     * @throws FilesystemException
+     */
+    private function unknownFolders(array $candidates): array
+    {
+        $unknown = [];
+        foreach ($this->filesystem->listContents('', false) as $item) {
+            $name = basename($item->path());
+            if ($item instanceof DirectoryAttributes && !str_starts_with($name, '.') && !in_array($name, $candidates, true)) {
+                $unknown[] = $name;
+                if (count($unknown) > self::MOST_FOLDERS) {
+                    break;
+                }
+            }
+        }
+        sort($unknown);
+
+        return $unknown;
+    }
+
+    /**
+     * The folders, other than the candidates, that hold one of the files: none for a directory with more than the bound.
+     *
+     * @param list<string> $candidates
+     * @param list<string> $ids
+     *
+     * @return list<string>
+     * @throws FilesystemException
+     */
+    private function provedFolders(array $candidates, array $ids): array
+    {
+        $unknown = $this->unknownFolders($candidates);
+        if (count($unknown) > self::MOST_FOLDERS) {
+            return [];
+        }
+
+        return array_values(array_filter($unknown, fn (string $folder): bool => $this->hasAny($folder, $ids)));
     }
 
     /**

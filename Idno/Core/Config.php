@@ -651,8 +651,19 @@ namespace Idno\Core {
                         $candidates[] = $previous;
                     }
                 }
-                $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)
-                    ->settle($candidates, count($candidates) > 1, fn () => $this->attachedFileIds());
+                // "nothing to find" is remembered for a few minutes in the cache pool (not as a setting), so that processes that touch the
+                // file store do not read the records each time; an upload settles the folder and forgets it
+                $pool = \Idno\Core\Idno::container()->get(\Psr\Cache\CacheItemPoolInterface::class);
+                $none = $pool->getItem('idno_files_folder_none_' . md5($own));
+                if ($none->isHit()) {
+                    $result = new \Idno\Storage\Files\FilesFolderResult(null, \Idno\Storage\Files\FilesFolderChoice::NONE, []);
+                } else {
+                    $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)
+                        ->settle($candidates, count($candidates) > 1, fn () => $this->attachedFileIds());
+                    if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::NONE) {
+                        $pool->save($none->set(true)->expiresAfter(300));
+                    }
+                }
                 $this->files_folder_kind = $result->kind;
                 $this->files_folder_moved = count($candidates) > 1;
                 $this->files_folder = $own;
@@ -666,6 +677,7 @@ namespace Idno\Core {
                 if ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::NONE && !$this->files_folder_final) {
                     // a site with no files: its first file settles the folder it makes
                     $this->rememberFilesFolder($own);
+                    \Idno\Core\Idno::container()->get(\Psr\Cache\CacheItemPoolInterface::class)->deleteItem('idno_files_folder_none_' . md5($own));
                 } elseif ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::AMBIGUOUS || ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::FAILED && $this->files_folder_moved)) {
                     // a site that has moved must not write where it cannot see its files, and one whose files are in several folders must not
                     // make one of them the winner: that is how a site splits

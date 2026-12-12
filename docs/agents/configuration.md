@@ -70,10 +70,10 @@ and kept as the setting; no later request, process, worker or folder can change 
 answers once a process:
 
 - The PROOFS are ids of files the site's records hold: the `attachments` of a record and a member's `icon` (`Config::attachedFileIds()`). The records are read newest first, 100 a time, until 20 ids are found or 2,000 records
-  have been read (at most 20 queries of 100 records, the same on every database). A file id maps to `<folder>/<id[0]>/<id[1]>/<id[2]>/<id[3]>/<id>.file` (`FileStore::pathIn()`). A site whose records hold no file has
-  nothing to find: the `url` host's folder, kept at the site's first upload (`FileStore`'s `beforeWrite`, `Config::settleFilesFolderForWrite()`). Records that cannot be read are a failed lookup, never "no files".
+  have been read (at most 20 queries of 100 records, the same on every database): a site whose files are all in records older than the newest 2,000 finds no proof and must set `file_path_host` itself. A file id maps to `<folder>/<id[0]>/<id[1]>/<id[2]>/<id[3]>/<id>.file` (`FileStore::pathIn()`). A site whose records hold no file has
+  nothing to find: the `url` host's folder, kept at the site's first upload; the answer "nothing to find" is remembered for 5 minutes in the cache pool (key `idno_files_folder_none_<md5 of the host>`, not a setting), so that processes that touch the file store do not read the records each time, and the first upload settles the folder and forgets it (`FileStore`'s `beforeWrite`, `Config::settleFilesFolderForWrite()`). Records that cannot be read are a failed lookup, never "no files".
 - A site with `previous_addresses` first looks into each candidate's folder and uses the first that holds files (the current address's first). When several do, one warning per process names the folder in use and the setting.
-- Else a proof found in the `url` host's folder settles that folder. When some proofs are not found there, the upload directory is listed and a folder that holds them is named in the same warning (a split site).
+- Else a proof found in the `url` host's folder settles that folder, whatever else the upload directory holds (more than 20 folders, a file missing from disk and a directory that cannot be listed never refuse uploads). When some proofs are not found there, the upload directory is listed and a folder that holds them is named in the same warning (a split site).
 - Else the upload directory is listed once and the one folder in which a proof is found is adopted (a web server that named the folder differently: a proxy's upstream name, a port, capitals). At most 20 folders that are not
   candidates are looked into (at most 20 times the number of proofs file checks); a directory with more is ambiguous.
 - Several folders that hold proofs, or more than 20: AMBIGUOUS. Nothing is stored, one warning names them (control characters replaced, length bounded, at most 5 names) and the setting to add, reads use the `url` host's
@@ -88,8 +88,7 @@ with `previous_addresses`: one listing of each candidate's folder (it stops at i
 Once stored nothing is looked up or listed. Pinned by `Tests/Characterisation/PublishedIdentifiersTest` (a site moved to another host name, an upload after the move, a folder for the new host appearing later, a folder with another
 name, recent posts with no files, files in several folders, a new site beside another site's folder, a store that cannot list its root, a failing lookup on a moved site, and a forged Host header),
 `Tests/Unit/Storage/Files/FilesFolderChoiceTest` and `FilesFolderSettlerTest`, and `Tests/Unit/Install/WebInstallerTest`. A site that is already split across two folders is not served from both: the owner moves the files into
-one (`docs/install/data_migration.md`). Known limit: a store that cannot list its root, a site whose files are in an unknown folder and then an upload: the upload lands in the `url` host's folder, and a later request that can
-list finds the upload there and keeps that folder, so the older files need `file_path_host` set by hand.
+one (`docs/install/data_migration.md`). Known limits: a lookup that FAILS for a site that has not moved (the storage cannot be read) lets its next write go to the `url` host's folder without keeping the choice, so a transient failure on a site whose folder is named differently can split it; and a store that cannot list its root, with files in an unknown folder, puts an upload in the `url` host's folder, which a later request that can list finds as a proof and keeps, so such a site sets `file_path_host` by hand.
 
 `path` and `host` can never be set; `uploadpath` always ends in a single `/`. The
 former per-host `configuration/{host}.ini` file is no longer read (silently: the upgrade
