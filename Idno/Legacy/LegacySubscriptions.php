@@ -10,6 +10,7 @@ use Idno\Core\Webservice;
 use Idno\Entities\User;
 use Idno\Http\Controller\WebSub\PendingList;
 use Idno\Http\Controller\WebSub\Subscriptions;
+use Idno\Http\Controller\WebSub\WebSubCallbacks;
 use Idno\Storage\RecordStore;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
@@ -66,6 +67,13 @@ final class LegacySubscriptions implements Subscriptions
         $secret = is_array($secrets) ? ($secrets[$subscription->getID()] ?? null) : null;
 
         return is_string($secret) ? $secret : '';
+    }
+
+    public function expectsSecret(User $subscription): bool
+    {
+        $hub = $subscription->pubsub_hub;
+
+        return is_string($hub) && WebSubCallbacks::secretIsSentTo($hub);
     }
 
     public function now(): int

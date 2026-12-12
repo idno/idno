@@ -28,6 +28,12 @@ interface Subscriptions
     /** The secret the site sent the hub for the subscriber's subscription to the subscription's feed, or '' when it sent none (it is never printed or logged). */
     public function secret(User $subscriber, User $subscription): string;
 
+    /**
+     * Whether the site sent the hub a secret when it made this subscription (`WebSubCallbacks::secretIsSentTo()`: the hub of the feed it subscribed to is
+     * https). The answer does not depend on whether the secret can be found: it is how a lost secret is told from one that was never made.
+     */
+    public function expectsSecret(User $subscription): bool;
+
     /** The time now, as a Unix timestamp. */
     public function now(): int;
 

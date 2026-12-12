@@ -49,8 +49,8 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
     /**
      * Makes the subscription: Ada has a feed and a hub, Bob follows her, and what the options say.
      *
-     * @param array{secret?: string|null, hub?: bool, follows?: bool, pending?: array<string, int|null>} $options
-     *     `pending` is the entries of the lists by `<mode>:<entry>` and how many seconds ago each was added (null: no time kept, as an earlier release stored it)
+     * @param array{secret?: string|null, hub?: bool|string, follows?: bool, pending?: array<string, int|null>} $options
+     *     `hub` is whether Ada has the hub `https://hub.example/`, or the address of the hub she has. `pending` is the entries of the lists by `<mode>:<entry>` and how many seconds ago each was added (null: no time kept, as an earlier release stored it)
      */
     private function configure(array $options = []): void
     {
@@ -60,7 +60,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         $ada = \Idno\Entities\User::getByHandle('ada');
         $bob = \Idno\Entities\User::getByHandle('bob');
         $ada->pubsub_self = %TOPIC%;
-        $ada->pubsub_hub = $options['hub'] ? 'https://hub.example/' : '';
+        $ada->pubsub_hub = is_string($options['hub']) ? $options['hub'] : ($options['hub'] ? 'https://hub.example/' : '');
         $ada->save(true);
         $bob->following = $options['follows'] ? [$ada->getID() => ["name" => "Ada"]] : [];
         $bob->pubsub_secrets = $options['secret'] === null ? [] : [$ada->getID() => $options['secret']];
@@ -158,12 +158,26 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         $this->assertSame([], $this->events());
     }
 
-    public function testASubscriptionWithNoSecretTakesAnUnsignedDelivery(): void
+    // Catches: a subscription at a hub that is not https (the site sent no secret) refused: no content would ever arrive from it.
+    public function testASubscriptionAtAHubThatIsNotHttpsHasNoSecretAndTakesAnUnsignedDelivery(): void
     {
-        $this->configure(['secret' => null]);
+        $this->configure(['secret' => null, 'hub' => 'http://hub.example/']);
 
         $this->assertSame(200, $this->deliver()->status);
         $this->assertCount(1, $this->events());
+    }
+
+    // Catches: a subscription the site made with a secret taking unsigned content because its secret is not found (kept under a name the site does not read, or lost).
+    public function testASubscriptionAtAnHttpsHubWhoseSecretCannotBeFoundIgnoresEveryDelivery(): void
+    {
+        $this->configure(['secret' => null]);
+
+        $unsigned = $this->deliver();
+        $this->assertSame(200, $unsigned->status, 'the sender is not told');
+        $this->assertSame('', $unsigned->body);
+        $this->assertSame([], $this->events());
+        $this->deliver(['X-Hub-Signature' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]);
+        $this->assertSame([], $this->events(), 'nor is content signed with a secret the site cannot find taken');
     }
 
     public function testADeliveryForAPairThatIsNoSubscriptionIsRefusedAndTriggersNothing(): void

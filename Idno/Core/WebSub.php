@@ -132,7 +132,7 @@ namespace Idno\Core {
                                 $kept    = is_array($user->pubsub_secrets) ? $user->pubsub_secrets : array();
                                 $secrets = $kept;
                                 $secret  = null;
-                                if (stripos($hubs[0], 'https://') === 0) {
+                                if (\Idno\Http\Controller\WebSub\WebSubCallbacks::secretIsSentTo($hubs[0])) {
                                     $secret = bin2hex(random_bytes(32));
                                     $secrets[$following->getID()] = $secret;
                                     $request['hub.secret'] = $secret;

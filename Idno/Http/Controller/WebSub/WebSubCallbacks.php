@@ -98,6 +98,13 @@ final class WebSubCallbacks
         }
 
         $secret = $this->subscriptions->secret($subscriber, $subscription);
+        if ($secret === '' && $this->subscriptions->expectsSecret($subscription)) {
+            // The subscription was made with a secret, and none can be found for it (it was lost, or kept under a name this code does not read): content that
+            // cannot be checked is not taken. Following the person again makes the subscription again, with a new secret.
+            $this->subscriptions->log('WebSub: a delivery for a subscription whose secret is not found was ignored');
+
+            return new Response('', 200);
+        }
         if ($secret !== '' && !self::signedWith($secret, $content, $page->request()->headers->get('X-Hub-Signature'))) {
             // Answered as an accepted delivery is: the sender is not told, and nothing is done with the content
             $this->subscriptions->log('WebSub: a delivery with no valid signature was ignored');
@@ -113,6 +120,15 @@ final class WebSubCallbacks
         ]);
 
         return new Response('', 200);
+    }
+
+    /**
+     * Whether a subscription at this hub is made with a secret: the hub's address is https (WebSub: a secret is never sent in the clear). The one rule, for the
+     * request the site sends and for the delivery it checks.
+     */
+    public static function secretIsSentTo(string $hub): bool
+    {
+        return stripos($hub, 'https://') === 0;
     }
 
     /** Whether the header is `<method>=<hex digest>` of one of the methods and the digest is the HMAC of the body with the secret. */

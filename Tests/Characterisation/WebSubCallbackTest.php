@@ -180,7 +180,8 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         $values = ['uuid' => $ada->getUUID(), 'id' => $ada->getID(), 'bob' => $bob->getUUID()];
         // What makes the subscription a real one: Ada's feed and hub, and Bob following her
         $ada->pubsub_self = 'https://ada.example/feed';
-        $ada->pubsub_hub = 'https://hub.example/';
+        // (a hub that is not https: the site sends it no secret, so a delivery with no signature is the one a subscription like this takes)
+        $ada->pubsub_hub = 'http://hub.example/';
         if (!$ada->save(true)) {
             throw new \RuntimeException('ada not saved');
         }

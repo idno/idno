@@ -57,6 +57,8 @@ final class WebSubCallbacksTest extends TestCase
 
     public string $secret = '';
 
+    public bool $secretExpected = false;
+
     public int $now = self::NOW;
 
     private WebSubCallbacks $callbacks;
@@ -73,6 +75,7 @@ final class WebSubCallbacksTest extends TestCase
         $this->topic = self::TOPIC;
         $this->subscribed = true;
         $this->secret = '';
+        $this->secretExpected = false;
         $this->now = self::NOW;
         $test = $this;
         $subscriptions = new class($test) implements Subscriptions {
@@ -118,6 +121,11 @@ final class WebSubCallbacksTest extends TestCase
             public function secret(User $subscriber, User $subscription): string
             {
                 return $this->test->secret;
+            }
+
+            public function expectsSecret(User $subscription): bool
+            {
+                return $this->test->secretExpected;
             }
 
             public function now(): int
@@ -546,6 +554,32 @@ final class WebSubCallbacksTest extends TestCase
         $this->assertSame(200, $response->getStatusCode(), 'the spec: do not tell whoever sent it');
         $this->assertSame('', $response->getContent());
         $this->assertSame([], $this->triggered);
+    }
+
+    // Catches: a subscription made with a secret taking unsigned content because the secret could not be found (the site cannot tell a lost secret from one that
+    // was never made, so a subscription that should have one is refused until it is made again).
+    public function testADeliveryToASubscriptionThatShouldHaveASecretButHasNoneIsIgnoredEvenWhenSigned(): void
+    {
+        $this->secret = '';
+        $this->secretExpected = true;
+
+        $unsigned = $this->deliver('<feed/>');
+        $signedWithAGuess = $this->deliver('<feed/>', ['X-Hub-Signature' => $this->signed('<feed/>', 'sha256', 'a guess')]);
+
+        $this->assertSame(200, $unsigned->getStatusCode(), 'the sender is not told');
+        $this->assertSame(200, $signedWithAGuess->getStatusCode());
+        $this->assertSame([], $this->triggered);
+        $this->assertContains('WebSub: a delivery for a subscription whose secret is not found was ignored', $this->logged);
+    }
+
+    // Catches: a subscription to a hub that is not https (no secret was ever sent) being refused: the site would take no content from it at all.
+    public function testASubscriptionThatWasNeverGivenASecretTakesAnUnsignedDelivery(): void
+    {
+        $this->secret = '';
+        $this->secretExpected = false;
+
+        $this->assertSame(200, $this->deliver('<feed/>')->getStatusCode());
+        $this->assertCount(1, $this->triggered);
     }
 
     public function testTheSecretIsNeverLogged(): void
