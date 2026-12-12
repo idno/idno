@@ -23,6 +23,7 @@ final class IdentityReferenceGuardTest extends TestCase
         'uuidProperty' => '/->\s*uuid\b(?!\s*\()|->\s*\{\s*[\'"]uuid[\'"]\s*\}|entity_value\([^)]*[\'"]uuid[\'"]/i',
         'uuidKey' => '/\[\s*[\'"]uuid[\'"]\s*\]/i',
         'publicId' => '/(?<!function )\b(?:publicId|public_id)\s*\(/i',
+        'lookUpByPublicId' => '/(?<!function )\b(?:findByUuid|getRecordByUUID)\s*\(/i',
     ];
 
     /** Kinds that only a template can hold: `entity.uuid` and `attribute(entity, \'uuid\')`. */
@@ -55,8 +56,16 @@ final class IdentityReferenceGuardTest extends TestCase
             ['file' => 'Idno/Core/Session.php', 'kinds' => ['currentUserUUID'], 'within' => ['currentUserUUID'], 'why' => 'the deprecated currentUserUUID() alias a plugin may still call'],
             ['file' => 'Idno/Core/AccountRegistry.php', 'kinds' => ['uuidKey'], 'within' => ['publicIdOf'], 'why' => 'closed_accounts, the public ids of the closed accounts, is still written beside closed_account_ids, for the way back to 1.x; it is read for no decision'],
             ['file' => 'Idno/Identity/PublicIds.php', 'kinds' => ['uuidKey'], 'within' => ['find'], 'why' => 'the resolver finds a record by the public id it was published with'],
-            ['file' => 'Idno/Storage/', 'kinds' => ['uuidCriterion', 'uuidKey'], 'why' => 'the stores keep the uuid column and index it'],
-            ['file' => 'Idno/Upgrade/', 'kinds' => ['uuidCriterion', 'uuidKey'], 'why' => 'the 1.x upgrade and the MongoDB import read the old uuid references to convert them'],
+            ['file' => 'Idno/Common/Entity.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['recordIdOfPublicId'], 'why' => 'the one place a value a plugin stored is turned into a record id when it is exactly the public id of a record of the right class'],
+            ['file' => 'Idno/Core/AccountRegistry.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['keep'], 'why' => 'closed_accounts holds public ids: they are turned into the record ids closed_account_ids holds'],
+            ['file' => 'Idno/Identity/PublicIds.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['find'], 'why' => 'the resolver finds a record by the public id it was published with'],
+            ['file' => 'Idno/Console/ConvertFieldCommand.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['ask'], 'why' => 'idno:identifiers:convert-field accepts a value only when it is exactly a record\'s stored public id'],
+            ['file' => 'Idno/Queue/LegacyQueueDrain.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['recordId'], 'why' => 'the drain finds the record that has the public id an old event names'],
+            ['file' => 'Idno/Core/DataConcierge.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['getObject'], 'why' => 'the deprecated getObject() a plugin may still call with a public id'],
+            ['file' => 'Idno/Legacy/RepositoryDataConcierge.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['getRecordByUUID'], 'why' => 'the deprecated getRecordByUUID() a plugin may still call: the store answers it'],
+            ['file' => 'IdnoPlugins/IndiePub/Service/Tokens.php', 'kinds' => ['lookUpByPublicId'], 'within' => ['ownerOf'], 'why' => 'the record that remembers the earlier tokens were indexed has a fixed public id: ' . $lock],
+            ['file' => 'Idno/Storage/', 'kinds' => ['uuidCriterion', 'uuidKey', 'lookUpByPublicId'], 'why' => 'the stores keep the uuid column and index it'],
+            ['file' => 'Idno/Upgrade/', 'kinds' => ['uuidCriterion', 'uuidKey', 'lookUpByPublicId'], 'why' => 'the 1.x upgrade and the MongoDB import read the old uuid references to convert them'],
             ['file' => 'Idno/Console/ConvertFieldCommand.php', 'kinds' => ['uuidKey'], 'within' => ['ask'], 'why' => 'idno:identifiers:convert-field turns the public ids a plugin stored into record ids: it accepts a value only when it is exactly a record\'s stored public id'],
             ['file' => 'Idno/Queue/LegacyQueueDrain.php', 'kinds' => ['uuidCriterion'], 'within' => ['converted'], 'why' => 'events queued before the upgrade name a record by its public id (user_uuid, uuid); the drain renames them to ids once'],
             ['file' => 'Idno/Queue/LegacyQueueDrain.php', 'kinds' => ['uuidKey'], 'within' => ['recordId'], 'why' => 'the drain finds the record that has the public id an old event names'],

@@ -3592,6 +3592,7 @@ namespace Idno\Common {
          */
         private static function isMadeHere($annotation, $key)
         {
+            // (a comment made here before the mark existed is told by its permalink being its key: upgraded comments rely on this)
             return array_key_exists('made_here', $annotation) ? !empty($annotation['made_here']) : (($annotation['permalink'] ?? null) === (string) $key);
         }
 
