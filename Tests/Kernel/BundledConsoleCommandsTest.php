@@ -75,6 +75,31 @@ final class BundledConsoleCommandsTest extends PrivateSiteTestCase
         $this->assertNotSame('earlier', file_get_contents($this->directory . '/export-1.json'));
     }
 
+    /** Catches: a post nobody but its owner can read (its stored audience is empty) appearing in an export that is for anyone to read. */
+    public function testAGhostExportLeavesOutAPostWhoseAudienceIsEmpty(): void
+    {
+        $this->runInSite(<<<'PHP'
+            $owner = \Idno\Entities\User::getByHandle('owner');
+            $entry = new \IdnoPlugins\Text\Entry();
+            $entry->setTitle('Empty audience');
+            $entry->body = '<p>Empty audience</p>';
+            $entry->setOwner($owner);
+            $entry->setPublishStatus('published');
+            $entry->save(true);
+            $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $record = $store->findById('entities', $entry->getID());
+            $record['access'] = '';
+            $store->save('entities', $record);
+            return true;
+            PHP);
+
+        [$exit, $stdout] = $this->console('ghost-export', $this->directory);
+        $this->assertSame(0, $exit, $stdout);
+        $titles = array_column(json_decode((string) file_get_contents($this->directory . '/export-1.json'), true, 512, JSON_THROW_ON_ERROR)['data']['posts'], 'title');
+        $this->assertNotContains('Empty audience', $titles);
+        $this->assertContains('First post', $titles, 'a public post is still exported');
+    }
+
     /** Catches: a private post or an unpublished draft going to Ghost as a published public post, and the posts of an account being deleted going at all. */
     public function testAGhostExportNeverPublishesAPrivatePostOrADraft(): void
     {

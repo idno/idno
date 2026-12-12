@@ -146,7 +146,8 @@ final class GhostExportCommand extends Command
                 $leftOutClosed++;
                 continue;
             }
-            $public = ($post->access ?? 'PUBLIC') === 'PUBLIC' || $post->access === '';
+            // (a post with an empty audience is not public: nobody but its owner can read it)
+            $public = ($post->access ?? '') === 'PUBLIC';
             if (!$public && !$includePrivate) {
                 $leftOutPrivate++;
                 continue;
