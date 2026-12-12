@@ -35,9 +35,9 @@ That is all. Do not search and replace in the database or the files.
 * Open one of your old post links, with the old domain. If the old domain still reaches the server, you get the post, and every link on the page points at the new address. If it does not, check that the address is in `previous_addresses`.
 * Look at your feed (`/feed.xml`) and post something new.
 
-Idno finds your files by itself, and then remembers where they are (the setting `file_path_host`, see [Configuration](config.md)), so they stay found whatever happens to the address. If it finds them in more than one place and none of them is named after your address, it writes a line in the site's log and looks in the folder named after your address: add `file_path_host = 'the-folder-name'` to `config.ini` to say which folder is yours.
+Idno finds your files by itself, and then remembers where they are (the setting `file_path_host`, see [Configuration](config.md)), so they stay found whatever happens to the address. If its files are in several folders and none is named after your address, it writes a line in the site's log and looks in the folder named after your address: add `file_path_host = 'the-folder-name'` to `config.ini` to say which folder is yours.
 
-If your files were already split between two folders of the upload folder (a site that was moved before and then took new uploads), Idno uses one. Put them together: move the files from one folder into the other (the folders inside are the same shape, so they merge), then set `file_path_host` to the name of the folder you kept.
+If your files were already split between two folders of the upload folder (a site that was moved before and then took new uploads), Idno uses the first of the folders named after your addresses that holds files, the current address's before the old ones, and says which in the log. Put them together: move the files from one folder into the other (the folders inside are the same shape, so they merge), then set `file_path_host` to the name of the folder you kept.
 
 ## What other sites and people see
 

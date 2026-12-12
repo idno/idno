@@ -278,27 +278,82 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame('proxy-upstream', $this->storedFilesFolder(), 'and the site keeps it as its setting');
     }
 
-    /** Catches: a lookup that fails (a storage outage) taken for "no folder yet", so that the next upload creates a folder named after the new host and the site flips to it. */
-    public function testAFailingFolderLookupDoesNotSwitchTheSiteToAnEmptyFolder(): void
+    private function skipWhenRoot(): void
     {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $this->markTestSkipped('A folder that cannot be listed cannot be made as root.');
+        }
+    }
+
+    /** Catches: a lookup that fails (a storage outage) taken for "no folder yet" on a site that has moved, so that the next upload creates a folder named after the new host and the site splits. */
+    public function testAFailingFolderLookupDoesNotSwitchAMovedSiteToAnEmptyFolder(): void
+    {
+        $this->skipWhenRoot();
         $made = $this->siteWithAnUpload();
         $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
         $moved = $this->startExtraServer(['IDNO_PREVIOUS_ADDRESSES' => $made['old']], [], 'localhost');
         $client = new HttpSiteClient($moved);
-        $directory = $this->uploadDirectory();
+        $old = $this->uploadDirectory() . '/' . parse_url($made['old'], PHP_URL_HOST);
 
-        chmod($directory, 0300); // it can be written to but not listed
+        chmod($old, 0300); // it can be written to but not listed
         try {
             $refused = $this->uploadAPhoto($client, $made['cookie']);
+        } finally {
+            chmod($old, 0755);
+        }
+
+        $this->assertNotSame(302, $refused->status, 'the upload was refused');
+        $this->assertStringContainsString('could not be found because the upload directory could not be read', (string) file_get_contents($this->extraServerLog($moved)), 'and the log says why and what to set');
+        $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $this->uploadFolders(), 'no folder is made for the new host');
+        $this->assertNull($this->storedFilesFolder(), 'nothing was decided');
+        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the next request settles it and serves the files');
+    }
+
+    /** Catches: a store that cannot list its upload root (it allows reading and writing objects only) making every upload of a site with no setting fail. */
+    public function testASiteThatCannotListItsUploadRootStillUploadsAndServes(): void
+    {
+        $this->skipWhenRoot();
+        $cookie = $this->registerUser('ada');
+        $this->runInSite('$record = new \\Idno\\Core\\Site(); $record->domain = "127.0.0.1"; $record->save(true); return true;');
+        $directory = $this->uploadDirectory();
+        // the site has a photo, kept in a folder its address does not name, so finding it needs the listing
+        $this->assertSame(302, $this->uploadAPhoto($this->site(), $cookie)->status);
+        $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
+        rename($directory . '/127.0.0.1', $directory . '/proxy-upstream');
+
+        chmod($directory, 0300); // objects can be read and written, the root cannot be listed
+        try {
+            $upload = $this->uploadAPhoto($this->site(), $cookie);
+            $this->assertSame(302, $upload->status, substr($upload->body, 0, 300) . $this->serverLog());
+            $this->assertNull($this->storedFilesFolder(), 'the failed lookup decided nothing');
+            $kept = glob($directory . '/127.0.0.1/*/*/*/*/*.file') ?: [];
+            $this->assertCount(1, $kept, 'the upload is in the folder of the site\'s address');
+            $served = $this->site()->request('GET', 'file/' . basename($kept[0], '.file') . '/tiny.png');
         } finally {
             chmod($directory, 0755);
         }
 
-        $this->assertNotSame(302, $refused->status, 'the upload was refused');
-        $this->assertStringContainsString('could not be found because the upload directory could not be read', (string) file_get_contents($this->extraServerLog($moved)), 'and the log says why');
-        $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $this->uploadFolders(), 'no folder is made for the new host');
-        $this->assertNull($this->storedFilesFolder(), 'nothing was decided');
-        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the next request settles it and serves the files');
+        $this->assertSame(200, $served->status, 'the upload is served');
+        $this->assertContains('127.0.0.1', $this->uploadFolders(), 'the upload went to the folder of the site\'s address');
+    }
+
+    /** Catches: a new site on an upload directory it shares with another site adopting that site's folder, then serving and writing into its files. */
+    public function testANewSiteBesideAnotherSitesFolderKeepsToItsOwnFolder(): void
+    {
+        $cookie = $this->registerUser('ada');
+        $this->runInSite('$record = new \\Idno\\Core\\Site(); $record->domain = "127.0.0.1"; $record->save(true); return true;');
+        $other = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+        $folder = $this->uploadDirectory() . '/other.example/a/a/a/a';
+        mkdir($folder, 0777, true);
+        file_put_contents($folder . '/' . $other . '.file', 'the other site\'s file');
+        file_put_contents($folder . '/' . $other . '.data', json_encode(['filename' => 'theirs.txt', 'mime_type' => 'text/plain']));
+
+        $this->assertSame(404, $this->site()->request('GET', 'file/' . $other . '/theirs.txt')->status, 'another site\'s file is not served');
+        $this->assertSame(302, $this->uploadAPhoto($this->site(), $cookie)->status, $this->serverLog());
+
+        $this->assertSame(['127.0.0.1', 'other.example'], $this->uploadFolders());
+        $this->assertSame('127.0.0.1', $this->storedFilesFolder(), 'the site keeps its own folder');
+        $this->assertCount(1, glob($this->uploadDirectory() . '/other.example/*/*/*/*/*.file'), 'nothing is written into the other site\'s folder');
     }
 
     /** Catches: a database with several site records (1.x made one per host a request named) using a different one from request to request. */

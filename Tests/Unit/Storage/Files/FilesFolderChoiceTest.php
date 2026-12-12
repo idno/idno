@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Storage\Files;
 
 use Idno\Storage\Files\FilesFolderChoice;
+use Idno\Storage\Files\FileStore;
 use Idno\Storage\Files\FileStoreException;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
@@ -14,7 +15,11 @@ use PHPUnit\Framework\TestCase;
 
 final class FilesFolderChoiceTest extends TestCase
 {
-    private function files(string ...$paths): Filesystem
+    private const ID = '0123456789abcdef0123456789abcdef';
+
+    private const OTHER = 'fedcba9876543210fedcba9876543210';
+
+    private function filesystem(string ...$paths): Filesystem
     {
         $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
         foreach ($paths as $path) {
@@ -24,61 +29,98 @@ final class FilesFolderChoiceTest extends TestCase
         return $filesystem;
     }
 
+    private function file(string $folder, string $id = self::ID): string
+    {
+        return (string) FileStore::pathIn($folder, $id);
+    }
+
+    /** @param list<string> $ids */
+    private static function proofs(array $ids): \Closure
+    {
+        return static fn (): array => $ids;
+    }
+
     /** Catches: a moved site whose old folder is found only while the new host has no folder at all (a folder for the new host then hides every old file). */
     public function testAFolderThatHoldsFilesBeatsOneThatIsOnlyThere(): void
     {
-        $filesystem = $this->files('old.example/a/b/c/d/one.file');
+        $filesystem = $this->filesystem($this->file('old.example'));
         $filesystem->createDirectory('new.example');
 
-        $choice = (new FilesFolderChoice($filesystem))->choose(['new.example', 'old.example']);
+        $result = (new FilesFolderChoice($filesystem))->choose(['new.example', 'old.example'], true, self::proofs([]));
 
-        $this->assertSame('old.example', $choice->folder);
-        $this->assertSame(FilesFolderChoice::HELD, $choice->kind);
+        $this->assertSame('old.example', $result->folder);
+        $this->assertSame(FilesFolderChoice::HELD, $result->kind);
     }
 
-    /** Catches: the host of the address being chosen over the folder that holds the files when both hold some (the address's own is first). */
-    public function testTheAddressOwnFolderComesFirstWhenItHoldsFiles(): void
+    /** Catches: a site that has been split by an earlier move not saying which of its folders it uses (the address's own comes first). */
+    public function testTheFirstOfSeveralFoldersOfTheSiteIsUsedAndTheOthersNamed(): void
     {
-        $choice = (new FilesFolderChoice($this->files('new.example/x.file', 'old.example/y.file')))->choose(['new.example', 'old.example']);
+        $result = (new FilesFolderChoice($this->filesystem($this->file('new.example'), $this->file('old.example', self::OTHER))))
+            ->choose(['new.example', 'old.example'], true, self::proofs([]));
 
-        $this->assertSame('new.example', $choice->folder);
+        $this->assertSame('new.example', $result->folder);
+        $this->assertSame(['old.example'], $result->others);
     }
 
-    /** Catches: a site whose web server named its folder otherwise (a proxy's upstream name, a port) losing its files at an upgrade: the one folder with files is the site's. */
-    public function testTheOnlyFolderWithFilesIsAdoptedWhenNoCandidateHoldsFiles(): void
+    /** Catches: a site whose web server named its folder otherwise (a proxy's upstream name, a port) losing its files at an upgrade: the folder that holds a file its posts attach is the site's. */
+    public function testTheOnlyFolderHoldingAFileTheSiteAttachesIsAdopted(): void
     {
-        $choice = (new FilesFolderChoice($this->files('example.com:8080/x.file')))->choose(['example.com']);
+        $result = (new FilesFolderChoice($this->filesystem($this->file('example.com:8080'))))->choose(['example.com'], false, self::proofs([self::ID]));
 
-        $this->assertSame('example.com:8080', $choice->folder);
-        $this->assertSame(FilesFolderChoice::ADOPTED, $choice->kind);
+        $this->assertSame('example.com:8080', $result->folder);
+        $this->assertSame(FilesFolderChoice::ADOPTED, $result->kind);
     }
 
-    /** Catches: a guess between several unknown folders (the site would show one of two sets of files, silently). */
-    public function testSeveralUnknownFoldersAreNotGuessed(): void
+    /** Catches: a new site on an upload directory it shares adopting another site's folder, and then serving and writing into that site's files. */
+    public function testAFolderThatHoldsNoFileOfTheSiteIsNeverAdopted(): void
     {
-        $choice = (new FilesFolderChoice($this->files('a.example/x.file', 'b.example/y.file')))->choose(['example.com']);
+        $filesystem = $this->filesystem($this->file('other.example', self::OTHER));
 
-        $this->assertNull($choice->folder);
-        $this->assertSame(FilesFolderChoice::AMBIGUOUS, $choice->kind);
-        $this->assertSame(['a.example', 'b.example'], $choice->others);
+        $this->assertSame(FilesFolderChoice::NONE, (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([]))->kind, 'a site with no files of its own');
+        $result = (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID]));
+        $this->assertNull($result->folder, 'a site whose file is in no folder');
+        $this->assertSame(FilesFolderChoice::NONE, $result->kind);
     }
 
-    /** Catches: a site with no files being given a folder that is not its address's. */
-    public function testASiteWithNoFilesHasNoFolderYet(): void
+    /** Catches: a guess between two unknown folders that each hold a file of the site. */
+    public function testSeveralFoldersHoldingTheSitesFilesAreNotGuessed(): void
     {
-        $choice = (new FilesFolderChoice($this->files('.htaccess')))->choose(['example.com']);
+        $result = (new FilesFolderChoice($this->filesystem($this->file('a.example'), $this->file('b.example'))))->choose(['example.com'], false, self::proofs([self::ID]));
 
-        $this->assertNull($choice->folder);
-        $this->assertSame(FilesFolderChoice::NONE, $choice->kind);
+        $this->assertNull($result->folder);
+        $this->assertSame(FilesFolderChoice::AMBIGUOUS, $result->kind);
+        $this->assertSame(['a.example', 'b.example'], $result->others);
+    }
+
+    /** Catches: a site that has no files being made to list its upload directory (a store that allows no listing) on every request. */
+    public function testNothingIsListedForASiteWithNoFilesToFind(): void
+    {
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->expects($this->never())->method('listContents');
+        $filesystem->expects($this->never())->method('fileExists');
+
+        $this->assertSame(FilesFolderChoice::NONE, (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([]))->kind);
+    }
+
+    /** Catches: a site whose files are in its own folder listing the whole upload directory to learn it. */
+    public function testTheAddressOwnFolderIsFoundWithoutListingTheDirectory(): void
+    {
+        $inner = $this->filesystem($this->file('example.com'));
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->expects($this->never())->method('listContents');
+        $filesystem->method('fileExists')->willReturnCallback(fn (string $path): bool => $inner->fileExists($path));
+
+        $this->assertSame('example.com', (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID]))->folder);
     }
 
     /** Catches: a lookup that fails (a storage outage) being answered "the address's folder", which an upload then creates, switching the site to an empty folder. */
     public function testAFailingLookupDecidesNothing(): void
     {
         $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->method('fileExists')->willReturn(false);
         $filesystem->method('listContents')->willThrowException(UnableToListContents::atLocation('', false, new \RuntimeException('outage')));
 
         $this->expectException(FileStoreException::class);
-        (new FilesFolderChoice($filesystem))->choose(['example.com']);
+        (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID]));
     }
 }

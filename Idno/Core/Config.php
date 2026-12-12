@@ -54,6 +54,12 @@ namespace Idno\Core {
         /** @var string|null the folder of the files, once found (see filesFolderOfThisAddress()) */
         private $files_folder = null;
 
+        /** @var string|null what the lookup found (a FilesFolderChoice kind) */
+        private $files_folder_kind = null;
+
+        /** @var bool the site has been served at other addresses */
+        private $files_folder_moved = false;
+
         /** @var bool the folder is the kept setting, not an answer for this process only */
         private $files_folder_final = false;
 
@@ -624,11 +630,12 @@ namespace Idno\Core {
         }
 
         /**
-         * The folder of the site's files when no `file_path_host` names it: the one that holds them, found from the folders of the upload
-         * directory (`FilesFolderChoice`) and then kept as the setting, so it is decided once and no later request, process or folder can
-         * change it. Nothing from the request takes part.
+         * The folder of the site's files when no `file_path_host` names it: the one that holds them, found once a process
+         * (`FilesFolderChoice`: the address's own folder or one of an old address that holds files, else the one folder in which a
+         * file that the site's posts attach is found; never a folder that cannot be shown to be the site's) and then kept as the
+         * setting, so it is decided once and no later request, process or folder can change it. Nothing from the request takes part.
          *
-         * @param bool $forWrite a file is about to be written: a site with no files yet keeps its address's folder, and a lookup that fails refuses the write
+         * @param bool $forWrite a file is about to be written
          *
          * @return string
          * @throws \Idno\Storage\Files\FileStoreException
@@ -636,57 +643,62 @@ namespace Idno\Core {
         protected function filesFolderOfThisAddress($forWrite = false)
         {
             $own = $this->pathHost();
-            if ($this->files_folder !== null && $this->files_folder_final) {
-                return $this->files_folder;
-            }
-            if ($this->files_folder !== null && !$forWrite) {
-                return $this->files_folder;
-            }
-
-            $candidates = [$own];
-            foreach (\Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all()) as $address) {
-                $previous = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
-                if ($previous !== '' && !in_array($previous, $candidates, true)) {
-                    $candidates[] = $previous;
+            if ($this->files_folder === null) {
+                $candidates = [$own];
+                foreach (\Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all()) as $address) {
+                    $previous = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
+                    if ($previous !== '' && !in_array($previous, $candidates, true)) {
+                        $candidates[] = $previous;
+                    }
                 }
-            }
-            $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)->settle($candidates);
-
-            switch ($result->kind) {
-                case \Idno\Storage\Files\FilesFolderChoice::HELD:
-                case \Idno\Storage\Files\FilesFolderChoice::ADOPTED:
+                $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)
+                    ->settle($candidates, count($candidates) > 1, fn () => $this->attachedFileIds());
+                $this->files_folder_kind = $result->kind;
+                $this->files_folder_moved = count($candidates) > 1;
+                $this->files_folder = $own;
+                if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::HELD || $result->kind === \Idno\Storage\Files\FilesFolderChoice::ADOPTED) {
                     $this->files_folder = (string)$result->folder;
                     $this->rememberFilesFolder($this->files_folder);
-                    $this->files_folder_final = true;
-                    break;
-                case \Idno\Storage\Files\FilesFolderChoice::NONE:
-                    // a site with no files: its first file settles the folder it makes
-                    $this->files_folder = $own;
-                    if ($forWrite) {
-                        $this->rememberFilesFolder($own);
-                        $this->files_folder_final = true;
-                    }
-                    break;
-                case \Idno\Storage\Files\FilesFolderChoice::AMBIGUOUS:
-                    // never guessed between: the address's folder, and the log says what to set
-                    $this->files_folder = $own;
-                    break;
-                default:
-                    // a lookup that failed decides nothing: reads use the address's folder, a write waits for the next request
-                    if ($forWrite) {
-                        throw new \Idno\Storage\Files\FileStoreException('The folder of the site\'s files could not be found, so nothing was written.');
-                    }
+                }
+            }
 
-                    return $own;
+            if ($forWrite && !in_array($this->files_folder_kind, [\Idno\Storage\Files\FilesFolderChoice::HELD, \Idno\Storage\Files\FilesFolderChoice::ADOPTED], true)) {
+                if ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::NONE && !$this->files_folder_final) {
+                    // a site with no files: its first file settles the folder it makes
+                    $this->rememberFilesFolder($own);
+                } elseif ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::FAILED && $this->files_folder_moved) {
+                    // a site that has moved must not write where it cannot see its files: that is how it splits
+                    throw new \Idno\Storage\Files\FileStoreException('Uploads are unavailable: the folder of the site\'s files could not be found.');
+                }
             }
 
             return $this->files_folder;
         }
 
         /**
+         * Ids of files that the site's newest records attach: what a folder must hold to be the site's.
+         *
+         * @return array
+         */
+        protected function attachedFileIds()
+        {
+            $ids     = [];
+            $records = \Idno\Core\Idno::site()->db()->getRecords([], [], 50, 0, 'entities') ?: [];
+            foreach ($records as $record) {
+                foreach ((is_array($record['attachments'] ?? null) ? $record['attachments'] : []) as $attachment) {
+                    if (is_array($attachment) && is_string($attachment['_id'] ?? null)) {
+                        $ids[$attachment['_id']] = $attachment['_id'];
+                    }
+                }
+            }
+
+            return array_slice(array_values($ids), 0, 20);
+        }
+
+        /**
          * Settles the folder of the site's files before a first file is written to it (called by the file store).
          *
-         * @throws \Idno\Storage\Files\FileStoreException when the folder cannot be found: nothing is written
+         * @throws \Idno\Storage\Files\FileStoreException when a site that has moved cannot find the folder of its files: nothing is written
          */
         function settleFilesFolderForWrite()
         {
@@ -704,6 +716,7 @@ namespace Idno\Core {
         protected function rememberFilesFolder($folder)
         {
             $this->config['file_path_host'] = $folder;
+            $this->files_folder_final       = true;
             try {
                 $stored = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
                 if (is_array($stored) && empty($stored['file_path_host'])) {

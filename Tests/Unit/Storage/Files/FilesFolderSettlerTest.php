@@ -6,6 +6,7 @@ namespace Tests\Unit\Storage\Files;
 
 use Idno\Storage\Files\FilesFolderChoice;
 use Idno\Storage\Files\FilesFolderSettler;
+use Idno\Storage\Files\FileStore;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
@@ -15,13 +16,11 @@ use Psr\Log\AbstractLogger;
 
 final class FilesFolderSettlerTest extends TestCase
 {
-    /** Catches: a site with several unknown folders logging the same warning on every lookup (or none, so its owner never learns which setting to add). */
-    public function testSeveralUnknownFoldersAreWarnedOfOnceNamingTheSetting(): void
+    private const ID = '0123456789abcdef0123456789abcdef';
+
+    private static function log(): object
     {
-        $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
-        $filesystem->write('a.example/x.file', 'x');
-        $filesystem->write('b.example/y.file', 'y');
-        $log = new class extends AbstractLogger {
+        return new class extends AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
@@ -30,33 +29,58 @@ final class FilesFolderSettlerTest extends TestCase
                 $this->lines[] = (string) $message;
             }
         };
-        $settler = new FilesFolderSettler(new FilesFolderChoice($filesystem), $log);
+    }
 
-        $this->assertSame(FilesFolderChoice::AMBIGUOUS, $settler->settle(['example.com'])->kind);
-        $settler->settle(['example.com']);
+    /** Catches: a site with several unknown folders logging the same warning on every lookup (or none, so its owner never learns which setting to add), or a folder name that is not printable or is very long going into the log as it is. */
+    public function testSeveralFoldersAreWarnedOfOnceNamingTheSettingAndNoControlCharacters(): void
+    {
+        $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
+        $filesystem->write((string) FileStore::pathIn("a.ex\u{e4}mple" . str_repeat('x', 200), self::ID), 'x');
+        $filesystem->write((string) FileStore::pathIn('b.example', self::ID), 'x');
+        $log = self::log();
+        $settler = new FilesFolderSettler(new FilesFolderChoice($filesystem), $log);
+        $ids = static fn (): array => [self::ID];
+
+        $this->assertSame(FilesFolderChoice::AMBIGUOUS, $settler->settle(['example.com'], false, $ids)->kind);
+        $settler->settle(['example.com'], false, $ids);
 
         $this->assertCount(1, $log->lines);
+        $this->assertStringContainsString('file_path_host', $log->lines[0]);
+        $this->assertSame(0, preg_match('/[^\x20-\x7e]/', $log->lines[0]), 'only printable characters');
+        $this->assertLessThan(500, strlen($log->lines[0]), 'a long name is cut');
+    }
+
+    /** Catches: a split site that is silently served from one of its folders, with nothing to say which. */
+    public function testASplitSiteIsWarnedOfOnceNamingTheFolderInUse(): void
+    {
+        $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
+        $filesystem->write((string) FileStore::pathIn('new.example', self::ID), 'x');
+        $filesystem->write((string) FileStore::pathIn('old.example', 'fedcba9876543210fedcba9876543210'), 'x');
+        $log = self::log();
+        $settler = new FilesFolderSettler(new FilesFolderChoice($filesystem), $log);
+
+        $settler->settle(['new.example', 'old.example'], true, static fn (): array => []);
+        $settler->settle(['new.example', 'old.example'], true, static fn (): array => []);
+
+        $this->assertCount(1, $log->lines);
+        $this->assertStringContainsString('new.example', $log->lines[0]);
         $this->assertStringContainsString('file_path_host', $log->lines[0]);
     }
 
     /** Catches: a lookup that fails being answered as a folder (the caller would keep it, or write to it). */
-    public function testAFailedLookupIsLoggedAndDecidesNothing(): void
+    public function testAFailedLookupIsLoggedOnceAndDecidesNothing(): void
     {
         $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->method('fileExists')->willReturn(false);
         $filesystem->method('listContents')->willThrowException(UnableToListContents::atLocation('', false, new \RuntimeException('outage')));
-        $log = new class extends AbstractLogger {
-            public int $count = 0;
+        $log = self::log();
+        $settler = new FilesFolderSettler(new FilesFolderChoice($filesystem), $log);
 
-            public function log($level, string|\Stringable $message, array $context = []): void
-            {
-                ++$this->count;
-            }
-        };
-
-        $result = (new FilesFolderSettler(new FilesFolderChoice($filesystem), $log))->settle(['example.com']);
+        $result = $settler->settle(['example.com'], false, static fn (): array => [self::ID]);
+        $settler->settle(['example.com'], false, static fn (): array => [self::ID]);
 
         $this->assertSame(FilesFolderChoice::FAILED, $result->kind);
         $this->assertNull($result->folder);
-        $this->assertSame(1, $log->count);
+        $this->assertCount(1, $log->lines);
     }
 }

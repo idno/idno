@@ -229,6 +229,18 @@ final class FileStore
         }
         $directory = $this->directory instanceof \Closure ? ($this->directory)() : $this->directory;
 
+        return self::pathIn($directory, $id) ?? throw new \InvalidArgumentException('Not a file id.');
+    }
+
+    /**
+     * Where a file's `.file` is within a folder of the upload directory: how a file id maps to a path (null for an id that is not one).
+     */
+    public static function pathIn(string $directory, string $id): ?string
+    {
+        if (!self::isValidId($id)) {
+            return null;
+        }
+
         return $directory . '/' . $id[0] . '/' . $id[1] . '/' . $id[2] . '/' . $id[3] . '/' . $id . '.file';
     }
 
