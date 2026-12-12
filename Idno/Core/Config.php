@@ -51,11 +51,11 @@ namespace Idno\Core {
          */
         protected $bootConfig;
 
-        /** @var string|null the folder of the files, once settled (see filesFolderOfThisAddress()) */
+        /** @var string|null the folder of the files, once found (see filesFolderOfThisAddress()) */
         private $files_folder = null;
 
-        /** @var string|null the host the folder was settled for */
-        private $files_folder_for = null;
+        /** @var bool the folder is the kept setting, not an answer for this process only */
+        private $files_folder_final = false;
 
         /**
          * @param \Idno\Config\BootConfig|null $bootConfig Boot configuration; when null it is read from the
@@ -624,40 +624,97 @@ namespace Idno\Core {
         }
 
         /**
-         * The folder of the site's files when no `file_path_host` names it: the one named after the host of the site's address, or, when
-         * there is no such folder and the site was served at another address before (`previous_addresses`), the folder of the first of
-         * those that has one. A site that has moved is then not pointed at an empty folder. Settled once a process.
+         * The folder of the site's files when no `file_path_host` names it: the one that holds them, found from the folders of the upload
+         * directory (`FilesFolderChoice`) and then kept as the setting, so it is decided once and no later request, process or folder can
+         * change it. Nothing from the request takes part.
+         *
+         * @param bool $forWrite a file is about to be written: a site with no files yet keeps its address's folder, and a lookup that fails refuses the write
          *
          * @return string
+         * @throws \Idno\Storage\Files\FileStoreException
          */
-        protected function filesFolderOfThisAddress()
+        protected function filesFolderOfThisAddress($forWrite = false)
         {
-            $folder = $this->pathHost();
-            if ($this->files_folder !== null && $this->files_folder_for === $folder) {
+            $own = $this->pathHost();
+            if ($this->files_folder !== null && $this->files_folder_final) {
                 return $this->files_folder;
             }
-            try {
-                $previous = \Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all());
-                if ($previous !== []) {
-                    $filesystem = \Idno\Core\Idno::container()->get(\League\Flysystem\FilesystemOperator::class);
-                    $hosts = [$folder];
-                    foreach ($previous as $address) {
-                        $hosts[] = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
+            if ($this->files_folder !== null && !$forWrite) {
+                return $this->files_folder;
+            }
+
+            $candidates = [$own];
+            foreach (\Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all()) as $address) {
+                $previous = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
+                if ($previous !== '' && !in_array($previous, $candidates, true)) {
+                    $candidates[] = $previous;
+                }
+            }
+            $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)->settle($candidates);
+
+            switch ($result->kind) {
+                case \Idno\Storage\Files\FilesFolderChoice::HELD:
+                case \Idno\Storage\Files\FilesFolderChoice::ADOPTED:
+                    $this->files_folder = (string)$result->folder;
+                    $this->rememberFilesFolder($this->files_folder);
+                    $this->files_folder_final = true;
+                    break;
+                case \Idno\Storage\Files\FilesFolderChoice::NONE:
+                    // a site with no files: its first file settles the folder it makes
+                    $this->files_folder = $own;
+                    if ($forWrite) {
+                        $this->rememberFilesFolder($own);
+                        $this->files_folder_final = true;
                     }
-                    foreach ($hosts as $host) {
-                        if ($host !== '' && $filesystem->directoryExists($host)) {
-                            $folder = $host;
-                            break;
-                        }
+                    break;
+                case \Idno\Storage\Files\FilesFolderChoice::AMBIGUOUS:
+                    // never guessed between: the address's folder, and the log says what to set
+                    $this->files_folder = $own;
+                    break;
+                default:
+                    // a lookup that failed decides nothing: reads use the address's folder, a write waits for the next request
+                    if ($forWrite) {
+                        throw new \Idno\Storage\Files\FileStoreException('The folder of the site\'s files could not be found, so nothing was written.');
+                    }
+
+                    return $own;
+            }
+
+            return $this->files_folder;
+        }
+
+        /**
+         * Settles the folder of the site's files before a first file is written to it (called by the file store).
+         *
+         * @throws \Idno\Storage\Files\FileStoreException when the folder cannot be found: nothing is written
+         */
+        function settleFilesFolderForWrite()
+        {
+            if (empty($this->file_path_host)) {
+                $this->filesFolderOfThisAddress(true);
+            }
+        }
+
+        /**
+         * Keeps the folder as the site setting `file_path_host`, changing nothing else of the stored settings. A site with no stored settings
+         * keeps it for this process only (no settings are made from nothing).
+         *
+         * @param string $folder
+         */
+        protected function rememberFilesFolder($folder)
+        {
+            $this->config['file_path_host'] = $folder;
+            try {
+                $stored = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+                if (is_array($stored) && empty($stored['file_path_host'])) {
+                    $stored['file_path_host'] = $folder;
+                    if (!\Idno\Core\Idno::site()->db()->saveRecord('config', $stored)) {
+                        \Idno\Core\Idno::site()->logging()->warning('The folder of the site\'s files could not be kept as the setting file_path_host.');
                     }
                 }
             } catch (\Throwable $e) {
-                // the folder of the address it has: a site that cannot look is served as it always was
+                \Idno\Core\Idno::site()->logging()->warning('The folder of the site\'s files could not be kept as the setting file_path_host: ' . get_class($e));
             }
-
-            $this->files_folder_for = $this->pathHost();
-
-            return $this->files_folder = $folder;
         }
 
         /**

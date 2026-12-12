@@ -338,6 +338,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->factory([service(LegacyFileStoreFactory::class), 'store'])
         ->args([service(\League\Flysystem\FilesystemOperator::class)])
         ->public();
+    // Which folder of the upload directory is the site's, when the setting `file_path_host` does not say (Config::getFileBaseDirName()).
+    $services->set(\Idno\Storage\Files\FilesFolderChoice::class)->args([service(\League\Flysystem\FilesystemOperator::class)]);
+    $services->set(\Idno\Storage\Files\FilesFolderSettler::class)->autowire()->public();
 
     // The copy of a 1.x database into the new schema. It runs while the legacy application is NOT
     // booted, so it cannot have the site's logger (Psr\Log\LoggerInterface is the legacy

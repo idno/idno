@@ -258,7 +258,7 @@ The container's services and the legacy filesystem:
   services built at runtime, when first fetched, by `Idno\Legacy\LegacyFileStoreFactory`
   (`FilesystemFactory::fromConfig()` of the `BootConfig`; a `FileStore` whose base directory is a
   closure returning `Idno::site()->config()->getFileBaseDirName()`, asked at each call, so the
-  `file_path_host` setting and the `file/path/host` event apply). Like the storage services they need
+  `file_path_host` setting and the `file/path/host` event apply; a `beforeWrite` closure, `Config::settleFilesFolderForWrite()`, settles and keeps the folder before a file is first written, and refuses the write when the folder cannot be found). Like the storage services they need
   the legacy application; with no `uploadpath` fetching them throws a `\LogicException`.
 - `Idno::site()->filesystem()` is `Idno\Legacy\FlysystemFileSystem` (and its files
   `Idno\Legacy\FlysystemFile`), built by `LegacyServiceFactory::filesystem()` from closures that fetch
@@ -285,7 +285,7 @@ The container's services and the legacy filesystem:
   `Tests/Pages/File/LargeRangeStreamingTest` under two nested buffers and a 32M limit).
   The cache pool (see "The cache" (docs/agents/cache.md)), the Purifier cache and the Twig cache never use an `s3://` upload path as a
   directory: the Purifier and Twig caches use the kernel's cache directory instead.
-- The base directory is `Config::getFileBaseDirName()`: `file_path_host`, else the host of the site's configured address, else (a site that moved and has no setting) the folder of the first address in `previous_addresses` that has one, and then the
+- The base directory is `Config::getFileBaseDirName()`: `file_path_host`, else the folder that holds the site's files, found once and then stored as `file_path_host` (`FilesFolderChoice`: the `url` host's, a previous address's, or the one folder of the upload directory that holds files), and then the
   `file/path/host` event: see "The site's host and its files' folder" (docs/agents/configuration.md).
 - Deliberate differences from the old local filesystem: deleting a file removes its `.data` file too;
   an SQL site with an `uploadpath` and no `filesystem` setting stores files locally (it had no

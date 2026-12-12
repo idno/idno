@@ -126,13 +126,12 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
     /**
      * A member, a post with a file attached (stored in the folder of the site's address), the site's own record and a token for Micropub.
      *
-     * @return array{file: string, address: string, token: string, old: string, site: string}
+     * @return array{file: string, address: string, token: string, old: string, site: string, cookie: string}
      */
     private function siteWithAnUpload(): array
     {
-        $this->addUser('ada');
-
-        return $this->runInSite(<<<'PHP'
+        $cookie = $this->registerUser('ada');
+        $made = $this->runInSite(<<<'PHP'
         $tmp = tempnam(sys_get_temp_dir(), 'idno-moved-');
         file_put_contents($tmp, 'a file that was uploaded before the move');
         $file = \Idno\Entities\File::createFromFile($tmp, 'before.txt', 'text/plain', true);
@@ -151,6 +150,30 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $attachments = $post->attachments;
         return ['file' => (string) $attachments[0]['_id'], 'address' => $post->getURL(), 'token' => $token, 'old' => \Idno\Core\Idno::site()->config()->getURL(), 'site' => (string) $record->getID()];
         PHP);
+        $made['cookie'] = $cookie;
+
+        return $made;
+    }
+
+    /** the PNG the upload tests send */
+    private function uploadAPhoto(SiteClient $client, string $cookie, array $headers = []): SiteResponse
+    {
+        $form = $client->request('GET', 'account/settings/', ['Cookie' => $cookie] + $headers);
+        $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $form->body, $m), 'the settings form carries the token');
+        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
+        $body = '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"__bTk\"\r\n\r\n" . $m[1] . "\r\n"
+            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nA photo\r\n"
+            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"tiny.png\"\r\nContent-Type: image/png\r\n\r\n" . $png . "\r\n--" . self::BOUNDARY . "--\r\n";
+
+        return $client->request('POST', 'photo/edit', ['Cookie' => $cookie, 'Content-Type' => 'multipart/form-data; boundary=' . self::BOUNDARY] + $headers, $body);
+    }
+
+    /** the stored file_path_host, or null */
+    private function storedFilesFolder(): ?string
+    {
+        $value = $this->siteConnection()->fetchOne('select value from idno_settings where name = ?', ['file_path_host']);
+
+        return is_string($value) ? json_decode($value, true) : null;
     }
 
     /** Catches: a moved site losing its uploads (folder named after the old host) and its old links. */
@@ -198,7 +221,103 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame([$made['site']], $siteIds, 'the site record the site had before the move is the one it keeps using');
 
         $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'), 'the moved site is still one site');
+
+        // a photo uploaded through the moved site is kept with the old files and served beside them
+        $upload = $this->uploadAPhoto($client, $made['cookie']);
+        $this->assertSame(302, $upload->status, substr($upload->body, 0, 500) . $this->serverLog());
         $this->assertSame($folders, $this->uploadFolders(), 'nothing is stored under a folder named after the new host');
+        $this->assertSame($folders[0], $this->storedFilesFolder(), 'the folder the site has is kept as its setting');
+    }
+
+    /** the id of the file of the newest photo post */
+    private function newestPhotoFile(): string
+    {
+        $id = $this->runInSite('$photos = \\IdnoPlugins\\Photo\\Photo::get([], [], 1); return (string) $photos[0]->attachments[0]["_id"];');
+        $this->assertIsString($id);
+
+        return $id;
+    }
+
+    /** Catches: a photo uploaded after the move going to a folder of its own, so that the new photo or the old ones are missing from the site. */
+    public function testAPhotoUploadedAfterTheMoveIsServedAlongsideTheOldOnes(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $client = new HttpSiteClient($this->startExtraServer(['IDNO_PREVIOUS_ADDRESSES' => $made['old']], [], 'localhost'));
+
+        $this->assertSame(302, $this->uploadAPhoto($client, $made['cookie'])->status, $this->serverLog());
+        $fresh = $this->newestPhotoFile();
+
+        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the old file');
+        $this->assertSame(200, $client->request('GET', 'file/' . $fresh . '/tiny.png')->status, 'the new file');
+        $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $this->uploadFolders());
+    }
+
+    /** Catches: a moved site that loses every older file the day a folder named after its new host appears (an upload on a server that lacked the old address, a worker). */
+    public function testAMovedSiteKeepsItsFilesWhenAFolderForTheNewHostAppears(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $client = new HttpSiteClient($this->startExtraServer(['IDNO_PREVIOUS_ADDRESSES' => $made['old']], [], 'localhost'));
+        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status);
+
+        mkdir($this->uploadDirectory() . '/localhost/0/0/0/0', 0777, true);
+        file_put_contents($this->uploadDirectory() . '/localhost/0/0/0/0/00000000000000000000000000000000.file', 'a stray file');
+
+        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the site still serves the folder it settled on');
+        $this->assertSame((string) parse_url($made['old'], PHP_URL_HOST), $this->storedFilesFolder());
+    }
+
+    /** Catches: a site whose web server named its files folder differently from its address (a proxy's upstream name, a port, capitals) losing its files. */
+    public function testASiteWhoseWebServerNamedItsFilesFolderDifferentlyKeepsItsFiles(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
+        rename($this->uploadDirectory() . '/' . parse_url($made['old'], PHP_URL_HOST), $this->uploadDirectory() . '/proxy-upstream');
+
+        $file = $this->site()->request('GET', 'file/' . $made['file'] . '/before.txt');
+        $this->assertSame(200, $file->status, 'the one folder of files is the site\'s');
+        $this->assertSame('proxy-upstream', $this->storedFilesFolder(), 'and the site keeps it as its setting');
+    }
+
+    /** Catches: a lookup that fails (a storage outage) taken for "no folder yet", so that the next upload creates a folder named after the new host and the site flips to it. */
+    public function testAFailingFolderLookupDoesNotSwitchTheSiteToAnEmptyFolder(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
+        $moved = $this->startExtraServer(['IDNO_PREVIOUS_ADDRESSES' => $made['old']], [], 'localhost');
+        $client = new HttpSiteClient($moved);
+        $directory = $this->uploadDirectory();
+
+        chmod($directory, 0300); // it can be written to but not listed
+        try {
+            $refused = $this->uploadAPhoto($client, $made['cookie']);
+        } finally {
+            chmod($directory, 0755);
+        }
+
+        $this->assertNotSame(302, $refused->status, 'the upload was refused');
+        $this->assertStringContainsString('could not be found because the upload directory could not be read', (string) file_get_contents($this->extraServerLog($moved)), 'and the log says why');
+        $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $this->uploadFolders(), 'no folder is made for the new host');
+        $this->assertNull($this->storedFilesFolder(), 'nothing was decided');
+        $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the next request settles it and serves the files');
+    }
+
+    /** Catches: a database with several site records (1.x made one per host a request named) using a different one from request to request. */
+    public function testASiteWithSeveralSiteRecordsAlwaysUsesTheSameOne(): void
+    {
+        $this->addUser('ada');
+        $oldest = $this->runInSite(<<<'PHP'
+        $ids = [];
+        foreach ([['first.example', 1000000000], ['second.example', 1000000100], ['third.example', 1000000200]] as [$domain, $created]) {
+            $record = new \Idno\Core\Site();
+            $record->domain = $domain;
+            $record->created = $created;
+            $record->save(true);
+            $ids[] = (string) $record->getID();
+        }
+        return $ids[0];
+        PHP);
+        $this->assertSame($oldest, $this->runInSite('return (string) \\Idno\\Core\\Idno::site()->site_details()->getID();'), 'none is named after the site\'s host: the oldest is the site\'s');
+        $this->assertSame(3, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'), 'and none is made');
     }
 
     /** Catches: a visitor's Host header choosing the site's files folder or giving the site a second record. */
@@ -211,29 +330,11 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
 
         $forged = ['Host' => 'forged.example'];
         $this->assertSame(200, $this->site()->request('GET', '', $forged)->status);
-        $form = $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie] + $forged);
-        $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $form->body, $m), 'the settings form carries the token');
-        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
-        $body = '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"__bTk\"\r\n\r\n" . $m[1] . "\r\n"
-            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nForged\r\n"
-            . '--' . self::BOUNDARY . "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"tiny.png\"\r\nContent-Type: image/png\r\n\r\n" . $png . "\r\n--" . self::BOUNDARY . "--\r\n";
-        $response = $this->site()->request('POST', 'photo/edit', ['Cookie' => $cookie, 'Content-Type' => 'multipart/form-data; boundary=' . self::BOUNDARY] + $forged, $body);
+        $response = $this->uploadAPhoto($this->site(), $cookie, $forged);
         $this->assertSame(302, $response->status, substr($response->body, 0, 500) . $this->serverLog());
 
         $this->assertSame(1, (int) $this->siteConnection()->fetchOne('select count(*) from idno_site'), 'no second site record');
         $this->assertSame(['127.0.0.1'], $this->uploadFolders(), 'the photo went under the folder of the site\'s own address, not the forged one');
-    }
-
-    /** Catches: a site that names the folder of its files (file_path_host) losing them when it moves with no old address listed. */
-    public function testAMovedSiteThatNamesItsFilesFolderKeepsItsFiles(): void
-    {
-        $made = $this->siteWithAnUpload();
-        $folder = (string) parse_url($made['old'], PHP_URL_HOST);
-        $moved = $this->startExtraServer(['IDNO_FILE_PATH_HOST' => $folder], [], 'localhost');
-        $client = new HttpSiteClient($moved);
-
-        $file = $client->request('GET', 'file/' . $made['file'] . '/before.txt');
-        $this->assertSame(200, $file->status, 'the upload is served from the folder the setting names');
-        $this->assertSame([$folder], $this->uploadFolders());
+        $this->assertSame('127.0.0.1', $this->storedFilesFolder(), 'a new site\'s first upload settles its folder');
     }
 }

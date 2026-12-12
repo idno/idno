@@ -422,35 +422,28 @@ namespace Idno\Core {
 
                 if (!empty($domain) && !empty($this->session())) {
 
-                    // One lookup: the site's records (a site has one; a few at most), the one named after this host first
-                    $sites = Site::get([], [], 20);
+                    // One lookup in the usual case: a site has one record. A database with several (1.x made one for every host a request
+                    // named) gives the one named after this host, else the oldest, so the same record is used every time.
+                    $sites = Site::get([], [], 2);
                     $this->site_details = null;
-                    foreach ($sites as $site) {
-                        if ($site->domain === $domain) {
-                            $this->site_details = $site;
-                            break;
+                    if (count($sites) === 1) {
+                        $this->site_details = $sites[0];
+                    } elseif (count($sites) > 1) {
+                        $this->site_details = Site::getOne(['domain' => $domain]) ?: null;
+                        if (empty($this->site_details) && !defined('IDNO_CONSOLE')) {
+                            $oldest = Site::get([], [], 1, $this->db()->countObjects(Site::class, [], 'site') - 1);
+                            $this->site_details = $oldest[0] ?? $sites[0];
                         }
                     }
 
                     // A console process (the queue's worker, a command) takes its host from the boot `url`, which
                     // may not be the host visitors use (example.com, www.example.com): it never creates a site
-                    // record. It uses the site's record when there is exactly one, else it has none.
+                    // record. It uses the site's record when it has one for this host or only one, else it has none.
                     if (empty($this->site_details) && defined('IDNO_CONSOLE')) {
-                        $this->site_details = count($sites) === 1 ? $sites[0] : null;
-
                         return $this->site_details;
                     }
 
-                    // A site is one record: the one it has, whatever address it is served at now (a site that has moved is named after its
-                    // old host). A record is made only for a site that has none, and never because a request named another host.
-                    if (empty($this->site_details)) {
-                        if (!empty($sites)) {
-                            $this->site_details = $sites[0];
-
-                            return $this->site_details;
-                        }
-                    }
-
+                    // A record is made only for a site that has none, and never because a request named another host.
                     if (empty($this->site_details)) {
 
                         $this->site_details = new Site();

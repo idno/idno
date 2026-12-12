@@ -23,11 +23,14 @@ final class FileStore
     private readonly \Closure|string $directory;
 
     /**
-     * @param \Closure|string $directory the base directory name, or a closure that returns it (asked at each call)
+     * @param \Closure|string  $directory   the base directory name, or a closure that returns it (asked at each call)
+     * @param \Closure|null    $beforeWrite called before a new file is written, to settle the directory a first file would make (it throws a
+     *                                      FileStoreException to refuse the write)
      */
     public function __construct(
         private readonly FilesystemOperator $filesystem,
         \Closure|string $directory,
+        private readonly ?\Closure $beforeWrite = null,
     )
     {
         $this->directory = $directory;
@@ -58,6 +61,7 @@ final class FileStore
      */
     public function storeAs(string $id, $stream, array $metadata): void
     {
+        $this->beforeWrite?->__invoke();
         $path = $this->path($id);
         try {
             $json = json_encode($metadata, JSON_THROW_ON_ERROR);
