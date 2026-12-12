@@ -413,7 +413,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   New code never calls `db()`: inject `EntityRepository` (entities) or `RecordStore` (records).
 - Querying entities in new code: inject `Idno\Storage\EntityRepository` and query with an
   `EntityQuery` (class names, a `Criteria`, limit, offset, collection, read groups); never call
-  `Idno::site()->db()` and never write SQL against the table names. `find()`, `findOneByUuid()`
+  `Idno::site()->db()` and never write SQL against the table names. `find()`, `findOneById()`
   and `hydrate()` build legacy entities, so they need the legacy application (without it, hydration
   fails, is logged, and `find()` returns `[]`); only `count()` and the criteria it builds can be
   unit-tested without it, with `Idno\Storage\FixedAccessContext` (constructor-set user, admin flag,
@@ -426,7 +426,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     nothing, and a class never matches its subclasses; a leading `!` excludes; with one inclusion,
     exclusions are dropped;
   - unless the user is an admin, `access` must be one of the query's `readGroups` or, when it gives
-    none, the user's (`PUBLIC`, `SITE` when logged on, the user's uuid, their access groups). Access
+    none, the user's (`PUBLIC`, `SITE` when logged on, the user's record id, their access groups). Access
     goes by the `access` value only: an owner does not find their own entity in a group they are not
     a member of;
   - the `Criteria` is merged OVER those conditions: a top-level condition on `access` or
@@ -926,7 +926,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   import grew by hundreds of kilobytes a post). A hook added to a constructor path must do the same.
   Entities are stored as JSON text, one row each, in `idno_<collection>`
   (MySQL, MariaDB, SQLite; see "Database" (docs/agents/storage.md)). Key
-  methods: `save()`, `delete()`, `getByUUID()`, `getActivityStreamsObjectType()`,
+  methods: `save()`, `delete()`, `getByID()`, `getActivityStreamsObjectType()`,
   `getFormattedContent()`.
 - **Plugin system**: Plugins extend `Idno\Common\Plugin`, register legacy routes via
   `registerPages()`, and content types via `registerContentTypes()`. They hook

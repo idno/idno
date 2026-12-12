@@ -120,7 +120,7 @@ steps or `idno:upgrade`; the rig and CI run the command before the first request
   matches as on a declared field holding the same values, on all three engines) and
   `IndexedFieldsMySqlTest::testACountByTypesAndAccessIsAnsweredFromTheIndex` (EXPLAIN: the key
   `ix_access`, `Using index`). The column holds 255 characters, as `uuid` and `owner` do (an
-  access value is `PUBLIC`, `SITE` or the uuid of a user or an access group): on MySQL and
+  access value is `PUBLIC`, `SITE` or the record id of a user or an access group): on MySQL and
   MariaDB a record whose `access` is longer is refused data (error 1406: `save()` returns false,
   the copy of a 1.x database makes the row a reject), never cut; SQLite enforces no lengths and
   stores it. That relies on the server's strict `sql_mode` (the default of MySQL 8 and MariaDB
@@ -421,7 +421,7 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
 - Core declarations (pinned by `Tests/Kernel/EntityAliasesTest`, and by `UpgradeCommandTest::CORE_INDEXES`): `Idno\Common\Entity`:
   `slug`, `shorturl`, `url`, `canonical` (not `access`: the baseline schema indexes it itself, see
   "The schema (migrations)"); `User`: `handle`, `email` (not `admin`: `AccessGroup`, in
-  the same collection, stores `admin`, `read` and `write` as lists of user uuids, and
+  the same collection, stores `admin`, `read` and `write` as lists of member record ids, and
   `User::getXAccessGroupIDs('admin')` looks groups up by them; pinned by
   `Tests/Data/AccessGroupPermissionLookupTest`); `Site`: `domain`;
   `Invitation`: `email`, `code`; `AsynchronousQueuedEvent`: `queue`; `UnfurledUrl`: `source_url`. A new declaration on a core

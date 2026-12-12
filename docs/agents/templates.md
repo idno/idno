@@ -503,7 +503,7 @@ standalone implementation, https://github.com/jevdemon/idno-markdown, was the re
   - a permalink (`markdown_entity`): the field names of an RSS 2.0 item, in this order: `title` (as an RSS item's: the
     entity's title, else five words of its description, else `New <type>`), `author` (the owner's name; left out with no owner),
     `pubDate` (`DATE_RSS` of `created`), `description` (the `short_description`, else a sample of the description with tags
-    replaced by spaces; left out when empty or equal to the title), `link` (`getURL()`), `guid` (the uuid) and `category` (a
+    replaced by spaces; left out when empty or equal to the title), `link` (`getURL()`), `guid` (the post's public id) and `category` (a
     list: `getTags()` without `#`, no duplicates; left out when empty); then the content: an `In reply to` line for each http(s)
     `inreplyto`, and the entity's own HTML, `$object->draw(true)` (the feed view: `entity/<Class>` of the `markdown` type, else the
     `classic` file a feed draws), through `sanitize_html()` and `HtmlToMarkdown`. No `# title` heading: the title is in the

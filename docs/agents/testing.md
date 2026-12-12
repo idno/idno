@@ -49,12 +49,12 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `test:up:mysql`, `test:down`) is a list whose first entry is `Composer\Config::disableProcessTimeout`:
   Composer's default 300-second process timeout would kill the whole suite on MySQL (about four
   minutes). Arguments after `--` still reach the command. Keep that entry when you change one.
-  Rough times: the unit tier about fifteen seconds (3,457 tests); the whole suite (9,024 tests) 38 minutes on SQLite, 62 minutes on MySQL 8.0 and 55 minutes on MariaDB 10.6 (all on one development machine with other work running beside it; the figures move with the machine's load: an earlier MySQL run took 88 minutes).
+  Rough times: the unit tier about fifteen seconds (3,512 tests); the whole suite (9,195 tests) 40 minutes on SQLite, 66 minutes on MySQL 8.0 and 58 minutes on MariaDB 10.6 (all on one development machine with other work running beside it; the figures move with the machine's load: an earlier MySQL run took 88 minutes).
 - Likewise run the console as `composer console -- <command>` against the rig; on a site without
   `pedantic_mode` it is `php bin/console <command>` (`idno.php` and `known.php` are aliases). See
   "Console commands" below.
 - PHPUnit config: `phpunit.xml` (bootstrap: `Tests/_bootstrap.php`; `phpunit.xml` sets `memory_limit` to 512M, because the
-  whole suite runs in one process: the peak is 271 MB on SQLite, 275 MB on MySQL 8.0 and 275 MB on MariaDB 10.6, of 9,024 tests each, well under the guard's 380 MB; the largest classes each leave about 20 MB or
+  whole suite runs in one process: the peak is 275 MB on SQLite, 283 MB on MySQL 8.0 and 283 MB on MariaDB 10.6, of 9,195 tests each, well under the guard's 380 MB; the largest classes each leave about 20 MB or
   less behind: a second kernel's container, the export archive tests), and it peaked at 455 MB when every entity a test
   built was kept alive for the rest of the run by the event listener `Entity::registerEventHooks()` added for each object
   (see below)) for `composer test`. The extension `Tests\Support\MemoryGuard` and its listener
@@ -279,7 +279,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   ActivityPub actor, KML, the JSON of each content type's permalink, its Markdown form (`markdown-<name>.md`, by the `.md` address), the Markdown of the listing pages, the login page and two error pages (`?_t=markdown`) and the password reset mail's two parts), made by
   `RenderedPagesTest` (`IDNO_THEME=Twenty26`: the name the look had as a theme, resolved to the built-in look) and
   `RenderedPagesNoThemeTest` (no theme: the variable unset; the same goldens, but `logged-in/admin-themes.html`, which says when a theme is pinned and so is drawn by this class alone) on private
-  synchronous sites (`RenderedSiteTestCase`: fixed handles, entity ids, user uuids, slugs, `created` and `updated`, a
+  synchronous sites (`RenderedSiteTestCase`: fixed handles, entity ids, user ids, slugs, `created` and `updated`, a
   fixed public key, one post of each bundled content type and enough public notes for a second page; the page's own
   ids are the only variable things). A page is compared after `Tests\Templating\PageNormaliser`, which replaces only
   the site's address, the form token and its time (only a value of the token's shape), ids made by `uniqid()`,

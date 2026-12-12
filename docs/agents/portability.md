@@ -14,7 +14,7 @@ site's address, host, temporary directory, download limit, content types, who is
 (`LegacyPostWriter`: articles and notes saved through `Entity::save()`, so slugs, tags, file links and events
 work). `Idno\Core\Migration`'s static methods are deprecated delegates for one release.
 
-- `ArchiveExporter::export($uuid)` (only for an administrator: a `\RuntimeException` otherwise) writes the
+- `ArchiveExporter::export($requestedById)` (only for an administrator: a `\RuntimeException` otherwise) writes the
   archive's files to a private working directory (`<temporary>/idno-export-<32 hex>`, mode 0700, files 0600,
   removed on success and on failure), reads entities a few at a time (keyset paging on the store's own order, `created` then `_id` descending: never an
   offset, so an entity added or removed between two pages neither repeats nor skips one) through
@@ -40,18 +40,18 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   member records (with their `indieauth_tokens`) are.
 - One entity that cannot be written (any `\Throwable`, an `\Error` too, from serialising or drawing it) never ends
   the export: it is counted (`ExportReport::$unrendered`), logged once with the exception's class and the
-  entity's uuid (never its content), and stays in `exported_data.sql`; the result mail says "N entries could not
+  entity's record id (never its content), and stays in `exported_data.sql`; the result mail says "N entries could not
   be rendered and are included as data only".
 - The archive is for administrators only, in ONE place: `Idno\Legacy\LegacyStoredFiles` (see Security (docs/agents/security.md)). The export page says so
   next to the button, and says it must be kept as a database backup.
 - A post's id in an export or a feed (the RSS `guid`, the JSON Feed `id`, a JSON `uuid`, the Markdown front matter `guid`) is `Entity::publicId()`: the stored value, byte for byte.
-- `FeedExporter::rss($hidePrivate, $userUuid, $wxr)` yields the document in chunks (the shell, then each item,
+- `FeedExporter::rss($hidePrivate, $userId, $wxr)` yields the document in chunks (the shell, then each item,
   then the rest; nothing on disk); `stream()` copies it to a `php://temp` stream (memory up to 1 MiB, then a
   file PHP removes itself) for the pages, which send `Content-Length`. `$hidePrivate` builds the criteria
   explicitly (`access` PUBLIC, `publish_status` published or empty), so an administrator's export hides private
   posts and drafts too; with private posts included the viewer's own rules apply (an administrator reads every
   member's). `Entity::rssSerialise()` writes `wp:status` `publish`, `private` or `draft` as the entity is.
-- `WordPressImporter::import($path, $ownerUuid)` and `BloggerImporter::import(...)` (Atom and RSS) return
+- `WordPressImporter::import($path, $ownerId)` and `BloggerImporter::import(...)` (Atom and RSS) return
   `['posts', 'comments', 'media', 'skipped']`; a file that cannot be read, is no XML or holds no post is zero
   posts, logged, never an exception. `SafeXml::load($path, $maxBytes)` (32 MiB for the importers) refuses a
   file that is too large, not well-formed, or has a document type declaration (looked for in the prolog only,
@@ -108,7 +108,7 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   stored (`stageUpload()`, `runExport()`) and forgotten when it is removed; a job killed between storing an
   archive and returning its id leaves a file nothing knows about),
   `stageUpload()` (the upload waits in the file store, `restricted`,
-  `purpose = import`, removed when the import ends), `runExport($uuid)` and `runImport($uuid, $fileId, $type)`.
+  `purpose = import`, removed when the import ends), `runExport($userId)` and `runImport($userId, $fileId, $type)`.
   A job never throws: any `\Throwable` is logged, the flag cleared, the failure mail sent, and the event is
   not parked in the failure transport. `runImport` reads and removes only a file whose `purpose` is `import`
   (the event names a file by id), and only for an administrator. `LegacyExportState` re-reads the stored

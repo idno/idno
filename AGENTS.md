@@ -36,10 +36,10 @@ documentation site.
 | `docs/agents/pages/admin-pages.md` | Admin information, site settings, plugins, themes, email, users, user search, home page types | `AdminController`, `ExtensionsController`, `MailSettingsController`, `UsersController`, `Idno/Http/Controller/Admin/` |
 | `docs/agents/pages/home-feeds-discovery.md` | Home page stream, feeds, search, tags, small public endpoints, `homepage/replace`, the removed feed reader | `HomepageController`, `Idno/Http/Controller/Home/`, `.../Discovery/`, `SiteFilesController` |
 | `docs/agents/pages/webmention-and-websub.md` | Webmention targets and endpoint, WebSub callback | `Idno/Http/Webmention/`, `WebmentionController`, `WebSubController`, `Idno/Core/Webmention.php`, `WebSub.php` |
-| `docs/agents/console.md` | Console commands and legacy console plugins | `Idno/Console/`, `ConsolePlugins/`, `bin/console` |
+| `docs/agents/console.md` | Console commands and legacy console plugins | `Idno/Console/` (`ConvertFieldCommand.php`: a plugin author's reference conversion), `ConsolePlugins/`, `bin/console` |
 | `docs/agents/kernel-and-services.md` | Kernel, container, legacy shims, storage services wiring, HTTP clients, `Webservice`, logging, entity and plugin patterns | `Idno/Kernel*`, `config/`, `Idno/Legacy/`, `Idno/Http/Client/`, `Idno/Core/Webservice.php` |
-| `docs/agents/storage.md` | Database support, schema migrations, record stores, indexed fields, settings store, file store | `Idno/Storage/`, `Idno/Entities/`, `Idno/Common/Entity.php` |
-| `docs/agents/upgrade.md` | Schema gate, the upgrade, copying 1.x, legacy tables, MongoDB import | `Idno/Upgrade/`, `UpgradeCommand.php`, `ImportMongoCommand.php` |
+| `docs/agents/storage.md` | Database support, schema migrations, record stores, indexed fields, settings store, file store | `Idno/Storage/` (`Files/` included), `Idno/Identity/`, `Idno/Entities/`, `Idno/Common/Entity.php` |
+| `docs/agents/upgrade.md` | Schema gate, the upgrade, copying 1.x, legacy tables, MongoDB import | `Idno/Upgrade/` (`References/` included), `UpgradeCommand.php`, `ImportMongoCommand.php` |
 | `docs/agents/queue.md` | The queue of events, the worker, webmention sending | `Idno/Queue/`, `QueueWorkCommand.php`, `Idno/Legacy/MessengerEventQueue.php` |
 | `docs/agents/mail.md` | Mail transport, `Email`, mail templates, mail tests | `Idno/Mail/`, `Idno/Core/Email.php`, `templates/email*` |
 | `docs/agents/templates.md` | Template cascade, Twig, the built-in look, Markdown output, translation | `Idno/Templating/`, `templates/`, `IdnoPlugins/*/templates/`, `Idno/Markdown/`, `Idno/Translation/`, `Themes/` |
@@ -95,7 +95,8 @@ Idno/Legacy/                    Shims between the kernel and the legacy applicat
 Idno/Core/, Common/             Legacy singletons, services and base classes (Idno, Config, Session, Entity, Plugin, ...)
 Idno/Pages/                     The three deprecated shells (and the login helpers); no legacy page handler is left
 Idno/Entities/                  Core entity types (User, File, AccessGroup, ...)
-Idno/Storage/                   Record stores, entity repository, schema migrations, file store
+Idno/Storage/                   Record stores, entity repository, schema migrations, file store (`Files/`)
+Idno/Identity/                  Record ids and published ids: what an address names (`RecordResolver`), the site's addresses
 Idno/Queue/, Mail/, Cache/      Event queue on Messenger, mail on Symfony Mailer, the cache pool
 Idno/Templating/                Template cascade and the Twig and PHP engines
 Idno/Security/, Install/        Who is making the request, passwords, sessions; the installation
@@ -105,7 +106,7 @@ Idno/Console/                   Console application and commands
 config/, var/, data/            Kernel configuration; compiled container and sessions; SQLite database
 templates/, css/, js/, frontend/   Templates (Twig and .tpl.php), shipped assets, their Vite sources
 IdnoPlugins/, ConsolePlugins/, Themes/   Bundled and third-party plugins (a plugin's `Http/`, `Service/`, `Console/`), console plugins, themes
-Tests/                          Unit, kernel, storage, upgrade, import, characterisation, acceptance tests, the rig
+Tests/                          Unit, kernel, storage, console, upgrade, import, characterisation, acceptance tests, the rig
 docs/agents/                    The area reference files this file points to
 ```
 
