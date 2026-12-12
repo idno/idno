@@ -60,9 +60,9 @@ final class ReferenceFields
 
     /**
      * The values of `access` that are no reference: the two audiences every site has, and the words 1.9 stored on the records that belong to no member (the
-     * mark of a closed account and the handle of a deleted one, and the moderation plugin's reports).
+     * mark of a closed account and the handle of a deleted one, `ACCOUNT_RECORD`, and the moderation plugin's records).
      */
-    public const ACCESS_WORDS = ['PUBLIC', 'SITE', 'ACCOUNT_RECORD', 'RESERVED_HANDLE', 'MODERATION'];
+    public const ACCESS_WORDS = ['PUBLIC', 'SITE', 'ACCOUNT_RECORD', 'MODERATION'];
 
     /**
      * The `entity_subtype`s of the records 1.9 made for the site itself, which have no member as their owner: their `owner` is an address of the site

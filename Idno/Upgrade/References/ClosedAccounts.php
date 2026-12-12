@@ -63,8 +63,9 @@ final class ClosedAccounts
         foreach ($marks as $row) {
             $claims = [...$claims, ...self::markClaims((string) $row['id'], json_decode((string) $row['data'], true))];
         }
+        // (a member record whose stored JSON is invalid is skipped here, not an error of the whole step: json_extract() fails on it on MySQL)
         $members = $db->fetchAllAssociative(
-            'select `id`, `uuid`, `data` from `idno_entities` where `type` in (' . implode(', ', array_fill(0, count(ReferenceFields::USER_TYPES), '?')) . ') and json_extract(`data`, \'$.account_closed\') is not null order by `uuid`, `id`',
+            'select `id`, `uuid`, `data` from `idno_entities` where `type` in (' . implode(', ', array_fill(0, count(ReferenceFields::USER_TYPES), '?')) . ') and (case when json_valid(`data`) then json_extract(`data`, \'$.account_closed\') end) is not null order by `uuid`, `id`',
             ReferenceFields::USER_TYPES,
         );
         foreach ($members as $row) {

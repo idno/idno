@@ -306,7 +306,7 @@ final class ReferenceWorld
      *
      * @return array<string, mixed>
      */
-    private function caseFields(): array
+    public function caseFields(): array
     {
         return [
             'target_type' => 'post',

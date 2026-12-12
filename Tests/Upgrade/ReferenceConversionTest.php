@@ -267,16 +267,17 @@ final class ReferenceConversionTest extends TestCase
     public function testWhatTheUpgradeCannotReadYetIsKeptAsItWasAndTheBanIsNamedById(): void
     {
         $world = $this->world();
-        $before = $this->document('case');
-        $portfolio = $this->document('portfolio');
+        $written = $world->caseFields();
         $this->upgrade();
 
         $this->assertSame($world->ids['alice'], $this->document('gina')['banned_by'], 'the administrator who banned the member');
         $this->assertSame(1_700_000_600, $this->document('gina')['banned'], 'and the ban is as it was');
-        $this->assertSame($before, $this->document('case'), 'a record of a class this code does not have is byte for byte what it was');
+        $case = $this->document('case');
+        $this->assertSame($written, array_intersect_key($case, $written), 'a record of a class this code does not have keeps every field the 1.x record had, as it was (the store adds its own keys)');
+        $this->assertSame([$world->url . 'moderation', 'MODERATION'], [$case['owner'], $case['access']], 'the owner and audience of a record of the site itself are no references: not converted, not listed');
         $kept = $this->document('portfolio');
         $this->assertSame($world->ids['alice'], $kept['owner'], 'a portfolio has an owner like every record');
-        $this->assertSame($portfolio['items'], $kept['items'], 'and its own list is as it was');
+        $this->assertSame([$world->uuid('public-file-post'), $world->uuid('group-post')], $kept['items'], 'and its own list is as it was');
         $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id in (?, ?)', [$world->ids['case'], $world->ids['portfolio']]), 'neither is listed');
     }
 
