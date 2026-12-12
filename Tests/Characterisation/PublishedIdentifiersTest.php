@@ -303,7 +303,7 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         }
 
         $this->assertNotSame(302, $refused->status, 'the upload was refused');
-        $this->assertStringContainsString('could not be found because the upload directory could not be read', (string) file_get_contents($this->extraServerLog($moved)), 'and the log says why and what to set');
+        $this->assertStringContainsString('could not be found because the upload directory or the site\'s records could not be read', (string) file_get_contents($this->extraServerLog($moved)), 'and the log says why and what to set');
         $this->assertSame([(string) parse_url($made['old'], PHP_URL_HOST)], $this->uploadFolders(), 'no folder is made for the new host');
         $this->assertNull($this->storedFilesFolder(), 'nothing was decided');
         $this->assertSame(200, $client->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the next request settles it and serves the files');
@@ -354,6 +354,63 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame(['127.0.0.1', 'other.example'], $this->uploadFolders());
         $this->assertSame('127.0.0.1', $this->storedFilesFolder(), 'the site keeps its own folder');
         $this->assertCount(1, glob($this->uploadDirectory() . '/other.example/*/*/*/*/*.file'), 'nothing is written into the other site\'s folder');
+    }
+
+    /** Catches: a site whose files folder is named differently and whose recent posts carry no files finding no proof, so that its first upload makes the address's folder and splits the site. */
+    public function testASiteWhoseRecentPostsCarryNoFilesStillFindsItsDifferentlyNamedFolder(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
+        rename($this->uploadDirectory() . '/' . parse_url($made['old'], PHP_URL_HOST), $this->uploadDirectory() . '/proxy-upstream');
+        $this->runInSite(<<<'PHP'
+        $ada = \Idno\Entities\User::getByHandle('ada');
+        for ($i = 0; $i < 120; $i++) {
+            $post = new \IdnoPlugins\Status\Status();
+            $post->body = 'A note without a file, number ' . $i;
+            $post->setOwner($ada);
+            $post->setAccess('PUBLIC');
+            $post->created = time() + 100 + $i;
+            $post->save(true);
+        }
+        return true;
+        PHP);
+
+        $this->assertSame(200, $this->site()->request('GET', 'file/' . $made['file'] . '/before.txt')->status, 'the folder that holds the older photo is the site\'s');
+        $this->assertSame('proxy-upstream', $this->storedFilesFolder());
+    }
+
+    /** Catches: a site whose files are in several unknown folders writing its next upload into the address's folder, and making that the folder it keeps. */
+    public function testASiteWhoseFilesAreInSeveralUnknownFoldersRefusesUploads(): void
+    {
+        $made = $this->siteWithAnUpload();
+        $second = $this->runInSite(<<<'PHP'
+        $tmp = tempnam(sys_get_temp_dir(), 'idno-moved-');
+        file_put_contents($tmp, 'a second file');
+        $file = \Idno\Entities\File::createFromFile($tmp, 'second.txt', 'text/plain', true);
+        unlink($tmp);
+        $post = new \IdnoPlugins\Status\Status();
+        $post->body = 'A second note with a file';
+        $post->setOwner(\Idno\Entities\User::getByHandle('ada'));
+        $post->setAccess('PUBLIC');
+        $post->attachFile($file);
+        $post->save(true);
+        return (string) $post->attachments[0]['_id'];
+        PHP);
+        $this->siteConnection()->executeStatement('delete from idno_settings where name = ?', ['file_path_host']);
+        $directory = $this->uploadDirectory();
+        $home = $directory . '/' . parse_url($made['old'], PHP_URL_HOST);
+        mkdir($directory . '/b-upstream/' . implode('/', str_split(substr($second, 0, 4))), 0777, true);
+        foreach (['file', 'data'] as $extension) {
+            $path = implode('/', str_split(substr($second, 0, 4))) . '/' . $second . '.' . $extension;
+            rename($home . '/' . $path, $directory . '/b-upstream/' . $path);
+        }
+        rename($home, $directory . '/a-upstream');
+
+        $refused = $this->uploadAPhoto($this->site(), $made['cookie']);
+
+        $this->assertNotSame(302, $refused->status, 'the upload is refused');
+        $this->assertSame(['a-upstream', 'b-upstream'], $this->uploadFolders(), 'no folder is made');
+        $this->assertNull($this->storedFilesFolder(), 'and nothing is decided');
     }
 
     /** Catches: a database with several site records (1.x made one per host a request named) using a different one from request to request. */

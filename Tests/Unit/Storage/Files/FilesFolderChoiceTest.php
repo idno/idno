@@ -123,4 +123,41 @@ final class FilesFolderChoiceTest extends TestCase
         $this->expectException(FileStoreException::class);
         (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID]));
     }
+
+    /** Catches: a site that has files in its address's folder AND in another one being served from one with nothing to say about the other. */
+    public function testAFileOfTheSiteInAnotherFolderAsWellIsReportedAsASplit(): void
+    {
+        $filesystem = $this->filesystem($this->file('example.com'), $this->file('proxy-upstream', self::OTHER));
+
+        $result = (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID, self::OTHER]));
+
+        $this->assertSame('example.com', $result->folder);
+        $this->assertSame(['proxy-upstream'], $result->others);
+    }
+
+    /** Catches: a site whose files are all in its address's folder listing the whole upload directory to be sure. */
+    public function testNothingIsListedWhenEveryFileIsInTheAddressOwnFolder(): void
+    {
+        $inner = $this->filesystem($this->file('example.com'), $this->file('example.com', self::OTHER));
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem->expects($this->never())->method('listContents');
+        $filesystem->method('fileExists')->willReturnCallback(fn (string $path): bool => $inner->fileExists($path));
+
+        $this->assertSame([], (new FilesFolderChoice($filesystem))->choose(['example.com'], false, self::proofs([self::ID, self::OTHER]))->others);
+    }
+
+    /** Catches: a site on a directory with hundreds of folders making hundreds of checks for every request until it has stored an answer. */
+    public function testMoreUnknownFoldersThanTheBoundAreNotChecked(): void
+    {
+        $paths = [];
+        for ($i = 0; $i <= FilesFolderChoice::MOST_FOLDERS; $i++) {
+            $paths[] = $this->file('folder' . $i, self::OTHER);
+        }
+        $paths[] = $this->file('folder-with-the-file');
+
+        $result = (new FilesFolderChoice($this->filesystem(...$paths)))->choose(['example.com'], false, self::proofs([self::ID]));
+
+        $this->assertSame(FilesFolderChoice::AMBIGUOUS, $result->kind);
+        $this->assertNull($result->folder);
+    }
 }

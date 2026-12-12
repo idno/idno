@@ -38,14 +38,14 @@ final class FilesFolderSettler
         try {
             $result = $this->choice->choose($candidates, $searchCandidates, $proofs);
         } catch (FileStoreException) {
-            $this->warnOnce('failed', 'The folder of the site\'s files could not be found because the upload directory could not be read. Add the setting file_path_host with the name of the folder that holds the site\'s files to the site\'s configuration to stop the lookup.');
+            $this->warnOnce('failed', 'The folder of the site\'s files could not be found because the upload directory or the site\'s records could not be read. Add the setting file_path_host with the name of the folder that holds the site\'s files to the site\'s configuration to stop the lookup.');
 
             return new FilesFolderResult(null, FilesFolderChoice::FAILED, []);
         }
         if ($result->kind === FilesFolderChoice::AMBIGUOUS) {
-            $this->warnOnce('several', 'Files of the site are in several folders of the upload directory (' . self::names($result->others) . ') and none is named after the site\'s address, so the address\'s own folder is used. Add the setting file_path_host with the name of the folder that holds the site\'s files to the site\'s configuration.');
+            $this->warnOnce('several', 'Files of the site are in several folders of the upload directory (' . self::names($result->others) . ') and none is named after the site\'s address, so reads use the address\'s own folder. Add the setting file_path_host with the name of the folder that holds the site\'s files to the site\'s configuration; until then uploads are refused.');
         } elseif ($result->kind === FilesFolderChoice::HELD && $result->others !== []) {
-            $this->warnOnce('split', 'The site\'s files are in several folders (' . self::names([(string) $result->folder, ...$result->others]) . '). The folder ' . self::names([(string) $result->folder]) . ' is used, the first of the addresses the site has had that has files. Move the files into one folder and set the setting file_path_host to its name.');
+            $this->warnOnce('split', 'The site\'s files are in several folders (' . self::names([(string) $result->folder, ...$result->others]) . '). The folder ' . self::names([(string) $result->folder]) . ' is used (the address\'s own first, then the addresses the site had before). Move the files into one folder and set the setting file_path_host to its name.');
         }
 
         return $result;

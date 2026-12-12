@@ -83,4 +83,16 @@ final class FilesFolderSettlerTest extends TestCase
         $this->assertNull($result->folder);
         $this->assertCount(1, $log->lines);
     }
+
+    /** Catches: records that could not be read being taken for "the site has no files", so that its first upload makes a folder of its own. */
+    public function testRecordsThatCannotBeReadAreAFailedLookup(): void
+    {
+        $log = self::log();
+        $settler = new FilesFolderSettler(new FilesFolderChoice(new Filesystem(new InMemoryFilesystemAdapter())), $log);
+
+        $result = $settler->settle(['example.com'], false, static fn (): array => throw new \Idno\Storage\Files\FileStoreException('the records could not be read'));
+
+        $this->assertSame(FilesFolderChoice::FAILED, $result->kind);
+        $this->assertCount(1, $log->lines);
+    }
 }

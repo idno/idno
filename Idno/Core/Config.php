@@ -666,9 +666,10 @@ namespace Idno\Core {
                 if ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::NONE && !$this->files_folder_final) {
                     // a site with no files: its first file settles the folder it makes
                     $this->rememberFilesFolder($own);
-                } elseif ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::FAILED && $this->files_folder_moved) {
-                    // a site that has moved must not write where it cannot see its files: that is how it splits
-                    throw new \Idno\Storage\Files\FileStoreException('Uploads are unavailable: the folder of the site\'s files could not be found.');
+                } elseif ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::AMBIGUOUS || ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::FAILED && $this->files_folder_moved)) {
+                    // a site that has moved must not write where it cannot see its files, and one whose files are in several folders must not
+                    // make one of them the winner: that is how a site splits
+                    throw new \Idno\Storage\Files\FileStoreException('Uploads are unavailable: the folder of the site\'s files could not be found or told apart.');
                 }
             }
 
@@ -676,20 +677,41 @@ namespace Idno\Core {
         }
 
         /**
-         * Ids of files that the site's newest records attach: what a folder must hold to be the site's.
+         * Ids of files that the site's own records hold: what a folder must contain to be the site's. The records are read newest first, a
+         * hundred at a time, and the ids are taken from the files a record attaches (`attachments`) and from a member's picture (`icon`),
+         * until twenty are found or 2,000 records have been read: one query of a hundred records for each page, the same on every database.
          *
          * @return array
+         * @throws \Idno\Storage\Files\FileStoreException when the records cannot be read (that is not "no files")
          */
         protected function attachedFileIds()
         {
-            $ids     = [];
-            $records = \Idno\Core\Idno::site()->db()->getRecords([], [], 50, 0, 'entities') ?: [];
-            foreach ($records as $record) {
-                foreach ((is_array($record['attachments'] ?? null) ? $record['attachments'] : []) as $attachment) {
-                    if (is_array($attachment) && is_string($attachment['_id'] ?? null)) {
-                        $ids[$attachment['_id']] = $attachment['_id'];
+            $ids = [];
+            try {
+                $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray([]);
+                for ($offset = 0; $offset < 2000 && count($ids) < 20; $offset += 100) {
+                    $records = $store->find('entities', $criteria, 100, $offset);
+                    foreach ($records as $record) {
+                        $found = [];
+                        foreach ((is_array($record['attachments'] ?? null) ? $record['attachments'] : []) as $attachment) {
+                            if (is_array($attachment) && is_string($attachment['_id'] ?? null)) {
+                                $found[] = $attachment['_id'];
+                            }
+                        }
+                        if (is_string($record['icon'] ?? null) && preg_match('/^([a-f0-9]{32}|[a-f0-9]{24})(?:\/|$)/i', $record['icon'], $match)) {
+                            $found[] = $match[1];
+                        }
+                        foreach ($found as $id) {
+                            $ids[$id] = $id;
+                        }
+                    }
+                    if (count($records) < 100) {
+                        break;
                     }
                 }
+            } catch (\Throwable $e) {
+                throw new \Idno\Storage\Files\FileStoreException('The site\'s records could not be read.', 0, $e);
             }
 
             return array_slice(array_values($ids), 0, 20);
