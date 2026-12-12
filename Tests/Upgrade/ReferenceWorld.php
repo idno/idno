@@ -9,10 +9,13 @@ use Idno\Storage\Files\FilesystemFactory;
 use Idno\Storage\Files\FileStore;
 
 /**
- * A small 1.x site, written the way 1.x stored it, with every kind of reference the upgrade turns into a record id: members (one closed, one in a group), a
- * group, posts that name their owner and their audience by public id, files the posts attach (a dev-era file that names its post, an older file that names
- * none), a like, an ActivityPub follower, an issued token, an invitation, a reserved handle, a member's follows (in the shapes of 2014 and of today), a real
- * serialized WebSub pending list, a pending `activitypub/deliver` event, and references that name no record or name one only by another spelling.
+ * A small 1.x site, written the way 1.x stored it (release 1.9 where that differs), with every kind of reference the upgrade turns into a record id: members (three
+ * closed, one in a group, one banned), a group, posts that name their owner and their audience by public id, files the posts attach (a dev-era file that names
+ * its post, an older file that names none), a like, an ActivityPub follower, an issued token, an invitation, a reserved handle, a member's follows (in the
+ * shapes of 2014 and of today), a real serialized WebSub pending list and the secrets of a verified subscription, the records 1.9 keeps about closed accounts
+ * (a mark of the closed account, the member's own closing time, a deletion that is still running with its queued `account/remove` event), records of the
+ * plugins this code does not have yet (a moderation case, a portfolio), a pending `activitypub/deliver` event, and references that name no record or name
+ * one only by another spelling.
  *
  * Every id is derived from its name, so two worlds built on two databases hold the same data apart from the administrator, whose id insertSite() chooses at
  * random (the two are told apart by swapping that id for a word: see swapAdministrator()).
@@ -20,6 +23,16 @@ use Idno\Storage\Files\FileStore;
 final class ReferenceWorld
 {
     public const PASSWORD = 'a-password-for-the-test-members';
+
+    /** The secret Dana gave a hub for her subscription to Bob's feed, and the feed and the hub. */
+    public const SECRET = 'a-secret-dana-gave-the-hub-0123456789abcdef0123456789abcdef';
+
+    public const FEED = 'https://bob.example/feed';
+
+    public const HUB = 'https://hub.example/';
+
+    /** The class of a plugin this code does not have (1.9's moderation), whose records name members by public id. */
+    public const CASE_CLASS = 'IdnoPlugins\\Moderation\\Entities\\ModerationCase';
 
     /** A hash of PASSWORD, made once so that two worlds hold the same bytes. */
     private const HASH = '$2y$04$TC7AHMEpgtJVWLXKpa/60OBYKJyuqRurQ3.pG2qw9u5AOMnoQyQai';
@@ -85,15 +98,13 @@ final class ReferenceWorld
 
     private function write(string $administratorPassword): void
     {
-        $site = $this->fixture->insertSite($this->url, 'alice', ['Status', 'Text', 'Photo'], $administratorPassword, 'Twenty26', [
-            'closed_accounts' => [$this->url . 'view/' . $this->id('carol')],
-        ]);
+        $site = $this->fixture->insertSite($this->url, 'alice', ['Status', 'Text', 'Photo'], $administratorPassword, 'Twenty26');
         $this->administrator = $site['user'];
         $this->administratorPost = $site['post'];
         $this->ids['alice'] = $site['user'];
         $this->ids['alice-post'] = $site['post'];
 
-        foreach (['bob', 'carol', 'dana'] as $handle) {
+        foreach (['bob', 'carol', 'dana', 'erin', 'frank', 'gina'] as $handle) {
             $this->member($handle);
         }
         $this->ids['team'] = $this->id('team');
@@ -109,6 +120,9 @@ final class ReferenceWorld
         $this->post('public-file-post', 'alice', 'PUBLIC', ['body' => 'A public post with a picture.', 'attachments' => [['_id' => $this->ids['file-public'], 'url' => $this->url . 'file/' . $this->ids['file-public'] . '/a.png']]]);
         $this->post('members-file-post', 'alice', 'SITE', ['body' => 'A members-only post with a picture.', 'attachments' => [['_id' => $this->ids['file-members'], 'url' => $this->url . 'file/' . $this->ids['file-members'] . '/b.png']]]);
         $this->post('closed-post', 'carol', 'PUBLIC', ['body' => 'A post of an account that was closed.']);
+        $this->post('closed-unmarked-post', 'erin', 'PUBLIC', ['body' => 'A post of an account that was closed with no mark.']);
+        $this->post('closed-unflagged-post', 'frank', 'PUBLIC', ['body' => 'A post of an account whose mark was made before its closing time was.']);
+        $this->closedAccounts();
         $this->post('photo', 'alice', 'PUBLIC', ['body' => 'A photo with a thumbnail.', 'attachments' => [['_id' => $this->ids['file-old']]], 'thumbs_small' => [['id' => $this->ids['file-thumb']]]], 'IdnoPlugins\\Photo\\Photo');
 
         // A post with a comment Bob made on the site (an address of the old layout as its key, his profile address as its author) and one a remote page sent
@@ -128,11 +142,20 @@ final class ReferenceWorld
         $this->put('follower', 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower', ['user_uuid' => $this->uuid('dana'), 'actor' => 'https://remote.example/users/a', 'inbox' => 'https://remote.example/inbox'], owner: 'dana');
         $this->put('token', 'IdnoPlugins\\IndiePub\\Entities\\IssuedToken', ['user_uuid' => $this->uuid('bob'), 'token' => 'the-token-text', 'scope' => 'create'], owner: 'bob');
         $this->put('invitation', 'Idno\\Entities\\Invitation', ['invited_by' => $this->uuid('alice'), 'email' => 'new@example.com', 'code' => 'abc'], owner: 'alice');
-        $this->put('handle', 'Idno\\Entities\\ReservedHandle', ['handle' => 'carol', 'account_uuid' => $this->uuid('carol')]);
+        $this->put('handle', 'Idno\\Entities\\ReservedHandle', ['handle' => 'carol', 'display' => 'Carol', 'account_uuid' => $this->uuid('carol'), 'slug' => 'account-record-' . md5('handle')], owner: $this->url . 'accounts', access: 'ACCOUNT_RECORD');
 
         // The follows: today's shape (public ids as keys), the 2014 one (public ids as values) and a follow of nobody
         $this->update('alice', ['following' => [$this->uuid('bob') => ['name' => 'Bob'], $this->url . 'view/' . $this->id('gone') => ['name' => 'Gone']]]);
         $this->update('dana', ['following' => [$this->uuid('bob'), $this->uuid('carol')], 'pubsub_pending' => self::pending([$this->uuid('bob')])]);
+
+        // A subscription Dana made to Bob's feed that a hub verified: the secret she gave the hub is kept under Bob's public id (the other is one of a member who is gone)
+        $this->update('bob', ['pubsub_self' => self::FEED, 'pubsub_hub' => self::HUB]);
+        $this->update('dana', ['pubsub_secrets' => [$this->uuid('bob') => self::SECRET, $this->url . 'view/' . $this->id('gone') => 'the-secret-of-a-member-who-is-gone']]);
+
+        // A member banned on 1.9 by an administrator, and the records of the plugins this code does not have yet
+        $this->update('gina', ['banned' => 1_700_000_600, 'ban_reason' => 'spam', 'banned_by' => $this->uuid('alice'), 'ban_hides_profile' => false]);
+        $this->put('case', self::CASE_CLASS, $this->caseFields(), owner: $this->url . 'moderation', access: 'MODERATION');
+        $this->put('portfolio', 'IdnoPlugins\\Portfolios\\Portfolio', ['portfolio_slug' => 'best', 'items' => [$this->uuid('public-file-post'), $this->uuid('group-post')], 'title' => 'The best'], owner: 'alice');
 
         $this->event();
         $this->writeFiles();
@@ -253,6 +276,50 @@ final class ReferenceWorld
         $this->fixture->connection->executeStatement('delete from ' . $table . ' where _id = ?', [$this->ids[$name]]);
         $this->fixture->connection->executeStatement('delete from `entities_search` where _id = ?', [$this->ids[$name]]);
         $this->fixture->insert('entities', $fields + $document);
+    }
+
+    /**
+     * What release 1.9 keeps about closed accounts. Carol's deletion is still running: she is closed (her closing time, a claim of the job that was removing
+     * her content, her mark) and the queue still holds the `account/remove` event. Erin was closed and has no mark; Frank has a mark and no closing time of
+     * his own; a third mark names no member (its account was deleted by a job that stopped before it took the mark away).
+     */
+    private function closedAccounts(): void
+    {
+        $this->update('carol', ['account_closed' => 1_700_000_500, 'account_removing_until' => 1_700_000_800, 'account_removing_by' => 'the-claim-of-a-job']);
+        $this->update('erin', ['account_closed' => 1_700_000_501]);
+        $mark = fn (string $name, string $account) => $this->put($name, 'Idno\\Entities\\ClosedAccount', ['account_uuid' => $account, 'slug' => 'account-record-' . md5($name)], owner: $this->url . 'accounts', access: 'ACCOUNT_RECORD');
+        $mark('mark-carol', $this->uuid('carol'));
+        $mark('mark-frank', $this->uuid('frank'));
+        $mark('mark-gone', $this->url . 'view/' . $this->id('deleted-account'));
+        $this->put('removal', 'Idno\\Entities\\AsynchronousQueuedEvent', [
+            'queue' => 'default',
+            'event' => 'account/remove',
+            'eventData' => serialize(['uuid' => $this->uuid('carol')]),
+            'runAsContext' => '',
+            'complete' => false,
+            'queuedTs' => 1_700_000_600,
+        ]);
+    }
+
+    /**
+     * A moderation case as 1.9 stored it: the post it is about, the member it is about, who resolved it and who wrote a note.
+     *
+     * @return array<string, mixed>
+     */
+    private function caseFields(): array
+    {
+        return [
+            'target_type' => 'post',
+            'target_uuid' => $this->uuid('public-file-post'),
+            'target_key' => sha1("post\n" . $this->uuid('public-file-post') . "\n"),
+            'subject_uuid' => $this->uuid('bob'),
+            'status' => 'resolved',
+            'outcome' => 'dismissed',
+            'resolved_by' => $this->uuid('alice'),
+            'notes' => [['time' => 1_700_000_700, 'by' => $this->uuid('alice'), 'by_name' => 'Alice', 'text' => 'Nothing to do.']],
+            'reviewed_mailed' => [sha1($this->uuid('dana')) => 'none'],
+            'slug' => 'moderation-' . md5('case'),
+        ];
     }
 
     /**

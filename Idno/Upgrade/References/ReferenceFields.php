@@ -8,11 +8,16 @@ namespace Idno\Upgrade\References;
  * The fields of a stored record that name another record by its public id (`uuid`) in a site made by Idno 1.x, and what the upgrade turns each into: the
  * record id (`_id`). One list, read by DocumentReferences (the conversion of a document) and by the docs and tests that say what is converted.
  *
+ * It lists the fields of the classes this code has, as release 1.9 stored them, and no more. A class this code does not have (the moderation and portfolio
+ * plugins of 1.9) is not here: its records are kept as they are, apart from the `owner` and `access` every record has, and `docs/agents/upgrade.md` lists what
+ * each of those plugins must add when it arrives. The stored sets of closed accounts are not fields of a record: ClosedAccounts builds them.
+ *
  * An entry holds:
  *  - `class`: the `entity_subtype` the field belongs to, or null for a field every record can have;
  *  - `field`: the key in the document;
  *  - `shape`: `scalar` (one value), `list` (an array of values; the keys stay), `keys` (a map whose KEYS are the references, and whose values stay with
- *    them; an integer key whose VALUE is a reference, as members followed since 2014 were stored, has its value converted), or `serialized-list` (text a
+ *    them; an integer key whose VALUE is a reference, as members followed since 2014 were stored, has its value converted), `keys-only` (a map whose
+ *    keys are the references and whose values are never one: a secret; the values are neither looked up nor listed), or `serialized-list` (text a
  *    member's WebSub subscriptions are kept in: it is cleared, not converted: every entry expires after a day);
  *  - `rename`: the key the converted value is written under when it is not the same key (the old key is then removed: the 1.x tables, which stay untouched, hold it), or null;
  *  - `kind`: what the record named must be, so that a value naming a record of another kind is left alone and listed: `user` (a member, local or remote),
@@ -41,6 +46,9 @@ final class ReferenceFields
 
     public const SERIALIZED_LIST = 'serialized-list';
 
+    /** Like KEYS, but no value in the map is ever a reference (a value is a secret: it is kept as it is, never looked up and never listed). */
+    public const KEYS_ONLY = 'keys-only';
+
     /** The `type` column values of a member's record (an alias and the class name, for a record the type map had no alias for). */
     public const USER_TYPES = ['user', 'remote_user', 'Idno\Entities\User', 'Idno\Entities\RemoteUser'];
 
@@ -50,8 +58,23 @@ final class ReferenceFields
     /** The `entity_subtype`s of a member: the record of one is its own owner and names no one by `owner`. */
     public const USER_CLASSES = ['Idno\Entities\User', 'Idno\Entities\RemoteUser'];
 
-    /** The values of `access` that are no reference. */
-    public const ACCESS_WORDS = ['PUBLIC', 'SITE'];
+    /**
+     * The values of `access` that are no reference: the two audiences every site has, and the words 1.9 stored on the records that belong to no member (the
+     * mark of a closed account and the handle of a deleted one, and the moderation plugin's reports).
+     */
+    public const ACCESS_WORDS = ['PUBLIC', 'SITE', 'ACCOUNT_RECORD', 'RESERVED_HANDLE', 'MODERATION'];
+
+    /**
+     * The `entity_subtype`s of the records 1.9 made for the site itself, which have no member as their owner: their `owner` is an address of the site
+     * (`<site>accounts`, `<site>moderation`), not a reference, so it is neither converted nor listed.
+     */
+    public const SITE_RECORD_CLASSES = [
+        'Idno\\Entities\\ReservedHandle',
+        'Idno\\Entities\\ClosedAccount',
+        'IdnoPlugins\\Moderation\\Entities\\ModerationCase',
+        'IdnoPlugins\\Moderation\\Entities\\Report',
+        'IdnoPlugins\\Moderation\\Entities\\LogEntry',
+    ];
 
     /**
      * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}>
@@ -59,13 +82,15 @@ final class ReferenceFields
     public static function all(): array
     {
         return [
-            self::entry(null, 'owner', self::SCALAR, null, self::USER, self::USER_CLASSES),
+            self::entry(null, 'owner', self::SCALAR, null, self::USER, [...self::USER_CLASSES, ...self::SITE_RECORD_CLASSES]),
             self::entry(null, 'access', self::SCALAR, null, self::USER_OR_GROUP),
             self::entry('Idno\Entities\AccessGroup', 'read', self::LIST, null, self::USER),
             self::entry('Idno\Entities\AccessGroup', 'write', self::LIST, null, self::USER),
             self::entry('Idno\Entities\AccessGroup', 'admin', self::LIST, null, self::USER),
             self::entry('Idno\Entities\User', 'following', self::KEYS, null, self::USER),
             self::entry('Idno\Entities\User', 'pubsub_pending', self::SERIALIZED_LIST, null, self::USER),
+            self::entry('Idno\Entities\User', 'pubsub_secrets', self::KEYS_ONLY, null, self::USER),
+            self::entry('Idno\Entities\User', 'banned_by', self::SCALAR, null, self::USER, [], true),
             self::entry('Idno\Entities\Invitation', 'invited_by', self::SCALAR, null, self::USER),
             self::entry('IdnoPlugins\Like\Like', 'object_context_uuid', self::SCALAR, 'object_context_id', self::ANY),
             self::entry('IdnoPlugins\ActivityPub\Entities\ActivityPubFollower', 'user_uuid', self::SCALAR, 'user_id', self::USER),

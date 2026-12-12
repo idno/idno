@@ -164,7 +164,7 @@ final class ReferenceConversionTest extends TestCase
 
         // The closed set: ids are written (the public ids stay, for what closes and opens an account)
         $closed = json_decode((string) $db->fetchOne("select `value` from idno_settings where name = 'closed_account_ids'"), true);
-        $this->assertSame([$world->ids['carol']], $closed);
+        $this->assertEqualsCanonicalizing([$world->ids['carol'], $world->ids['erin'], $world->ids['frank']], $closed);
 
         // The other kinds
         $this->assertSame($world->ids['dana'], $this->document('follower')['user_id']);
@@ -185,13 +185,99 @@ final class ReferenceConversionTest extends TestCase
         $bus = $this->bus();
         $logger = new CollectingLogger();
         $drain = new LegacyQueueDrain($this->db(), $store, $bus, $logger);
-        $this->assertSame(['moved' => 1, 'left' => 0], $drain->drain());
-        $this->assertCount(1, $bus->sent);
-        $this->assertSame('activitypub/deliver', $bus->sent[0]->event);
-        $this->assertSame($world->ids['dana'], $bus->sent[0]->runAs);
-        $this->assertSame($world->ids['dana'], $bus->sent[0]->data['user_id']);
-        $this->assertArrayNotHasKey('user_uuid', $bus->sent[0]->data);
+        $this->assertSame(['moved' => 2, 'left' => 0], $drain->drain());
+        $this->assertCount(2, $bus->sent);
+        $events = [];
+        foreach ($bus->sent as $sent) {
+            $events[$sent->event] = $sent;
+        }
+        $this->assertSame($world->ids['dana'], $events['activitypub/deliver']->runAs);
+        $this->assertSame($world->ids['dana'], $events['activitypub/deliver']->data['user_id']);
+        $this->assertArrayNotHasKey('user_uuid', $events['activitypub/deliver']->data);
+        $this->assertSame($world->ids['carol'], $events['account/remove']->data['account_id'], 'the deletion that was running carries on for the same account');
         $this->assertSame(['moved' => 0, 'left' => 0], $drain->drain(), 'a second drain delivers nothing again');
+    }
+
+    // Catches: a member whose deletion was still running on Idno 1.9 coming back to life after the upgrade: their posts readable by visitors and by other members again.
+    public function testPostsOfAMemberWhoseDeletionWasStillRunningAreHiddenFromVisitorsAndOtherMembersAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+        $db = $this->db();
+
+        // Stored: every account closed on 1.9 is in the set by id, with its public id beside it; the marks are as 1.9 left them
+        $this->assertEqualsCanonicalizing([$world->ids['carol'], $world->ids['erin'], $world->ids['frank']], json_decode((string) $db->fetchOne("select `value` from idno_settings where name = 'closed_account_ids'"), true), 'closed by the job that was running, closed with no mark, marked with no closing time');
+        $this->assertEqualsCanonicalizing([$world->uuid('carol'), $world->uuid('erin'), $world->uuid('frank')], json_decode((string) $db->fetchOne("select `value` from idno_settings where name = 'closed_accounts'"), true));
+        $this->assertSame($world->url . 'accounts', $this->document('mark-carol')['owner'], 'a mark is left as it was');
+        $this->assertSame($world->uuid('carol'), $this->document('mark-carol')['account_uuid']);
+        $this->assertSame($world->url . 'view/' . $this->idOf('deleted-account'), $this->document('mark-gone')['account_uuid']);
+        $listed = $db->fetchAllAssociative('select record_id, field, value from ' . UnresolvedReferences::TABLE . ' where record_id in (?, ?, ?, ?)', [$world->ids['mark-carol'], $world->ids['mark-frank'], $world->ids['mark-gone'], $world->ids['handle']]);
+        $this->assertSame([['record_id' => $world->ids['mark-gone'], 'field' => 'account_uuid', 'value' => $world->url . 'view/' . $this->idOf('deleted-account')]], $listed, 'a mark of no member is listed, and nothing else about the marks and the reserved handle is');
+
+        // Behaviour: a visitor and another member are told the posts are not there; the administrator still reads them; an open account's post is read by all
+        $this->startServer();
+        $bob = $this->logIn('bob');
+        $alice = $this->logIn('alice');
+        foreach (['closed-post' => 'A post of an account that was closed.', 'closed-unmarked-post' => 'A post of an account that was closed with no mark.', 'closed-unflagged-post' => 'A post of an account whose mark was made before its closing time was.'] as $name => $text) {
+            $view = '/view/' . $world->ids[$name];
+            $this->assertNotSame(200, $this->get($view)['status'], $name . ' is hidden from a visitor');
+            $visitor = $this->get($view);
+            $this->assertStringNotContainsString($text, $visitor['body']);
+            $this->assertNotSame(200, $this->get($view, $bob)['status'], $name . ' is hidden from another member');
+            $this->assertStringNotContainsString($text, $this->get($view, $bob)['body']);
+            $this->assertSame(200, $this->get($view, $alice)['status'], $name . ' is still read by an administrator: ' . $this->log());
+        }
+        $home = $this->get('/', $bob)['body'];
+        $this->assertStringNotContainsString('A post of an account that was closed.', $home, 'and it is in no listing');
+        $this->assertSame(200, $this->get('/view/' . $world->ids['public-file-post'])['status'], 'a post of an open account is read as before');
+    }
+
+    // Catches: a WebSub subscription made on Idno 1.9 with a secret taking an unsigned delivery after the upgrade, because the secret was kept under the followed
+    // member's public id and is looked up by id.
+    public function testASubscriptionMadeOnRelease19WithASecretStillIgnoresUnsignedDeliveriesAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        // Stored: the secret is under Bob's id, the one of a member who is gone is where it was, and nothing about a secret is listed
+        $secrets = $this->document('dana')['pubsub_secrets'];
+        $this->assertSame([$world->ids['bob'] => ReferenceWorld::SECRET, $world->url . 'view/' . $this->idOf('gone') => 'the-secret-of-a-member-who-is-gone'], $secrets);
+        foreach ($this->db()->fetchAllAssociative('select value from ' . UnresolvedReferences::TABLE . " where field = 'pubsub_secrets'") as $row) {
+            $this->assertSame($world->url . 'view/' . $this->idOf('gone'), $row['value']);
+        }
+
+        // Behaviour: the hub's signed delivery is handed on and an unsigned one is not
+        $events = $this->directory . '/websub-events.json';
+        file_put_contents($events, '');
+        $this->startServer();
+        $address = '/pubsub/callback/' . $world->ids['dana'] . '/' . $world->ids['bob'];
+        $body = '<feed xmlns="http://www.w3.org/2005/Atom"><title>Bob</title></feed>';
+        $unsigned = $this->send('POST', $address, ['Content-Type: application/atom+xml'], $body);
+        $this->assertSame(200, $unsigned['status'], 'the hub is not told: ' . $this->log());
+        $this->assertSame('', trim((string) file_get_contents($events)), 'an unsigned delivery is not handed on');
+        $signed = $this->send('POST', $address, ['Content-Type: application/atom+xml', 'X-Hub-Signature: sha256=' . hash_hmac('sha256', $body, ReferenceWorld::SECRET)], $body);
+        $this->assertSame(200, $signed['status']);
+        $lines = array_values(array_filter(explode("\n", (string) file_get_contents($events))));
+        $this->assertCount(1, $lines, 'the delivery signed with the secret is handed on once');
+        $this->assertSame(['event' => 'websub/received', 'subscriber' => 'dana', 'subscription' => 'bob'], array_intersect_key(json_decode($lines[0], true), array_flip(['event', 'subscriber', 'subscription'])));
+    }
+
+    // Catches: the fields 1.9 stored that this code reads by id (the administrator who banned a member) or will read when its plugin arrives (a moderation case, a
+    // portfolio) being lost, rewritten or listed as a failure by the upgrade.
+    public function testWhatTheUpgradeCannotReadYetIsKeptAsItWasAndTheBanIsNamedById(): void
+    {
+        $world = $this->world();
+        $before = $this->document('case');
+        $portfolio = $this->document('portfolio');
+        $this->upgrade();
+
+        $this->assertSame($world->ids['alice'], $this->document('gina')['banned_by'], 'the administrator who banned the member');
+        $this->assertSame(1_700_000_600, $this->document('gina')['banned'], 'and the ban is as it was');
+        $this->assertSame($before, $this->document('case'), 'a record of a class this code does not have is byte for byte what it was');
+        $kept = $this->document('portfolio');
+        $this->assertSame($world->ids['alice'], $kept['owner'], 'a portfolio has an owner like every record');
+        $this->assertSame($portfolio['items'], $kept['items'], 'and its own list is as it was');
+        $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id in (?, ?)', [$world->ids['case'], $world->ids['portfolio']]), 'neither is listed');
     }
 
     // Catches: a reference to no record rewritten, dropped or guessed (a wrong member given a post), or the administrator never told which ones were left.
@@ -210,6 +296,8 @@ final class ReferenceConversionTest extends TestCase
             ['scheme-post', 'access', $this->document('scheme-post')['access']],
             ['control-post', 'access', "https://elsewhere.example/view/x\nINJECTED"],
             ['dana', 'following', null],
+            ['dana', 'pubsub_secrets', $world->url . 'view/' . $this->idOf('gone')],
+            ['mark-gone', 'account_uuid', $world->url . 'view/' . $this->idOf('deleted-account')],
         ];
         $found = [];
         foreach ($listed as $row) {
@@ -222,7 +310,7 @@ final class ReferenceConversionTest extends TestCase
             }
             $this->assertSame($value, $found[$world->ids[$name] . ' ' . $field] ?? null, $name . ' ' . $field);
         }
-        $this->assertCount(5, $listed, 'nothing else is listed: ' . json_encode($listed));
+        $this->assertCount(7, $listed, 'nothing else is listed: ' . json_encode($listed));
         // ...and each is left exactly as it was
         $this->assertSame(strtoupper($world->uuid('bob')), $this->document('case-post')['owner'], 'a value that differs only in case is not matched');
         $this->assertSame($this->document('orphan-post')['owner'], $world->url . 'view/' . $this->idOf('nobody') . '<b>x</b>');
@@ -239,7 +327,7 @@ final class ReferenceConversionTest extends TestCase
         $this->server = null;
         [$code, $out] = $this->console('idno:upgrade');
         $this->assertSame(0, $code);
-        $this->assertStringContainsString('5 references', $out);
+        $this->assertStringContainsString('7 references', $out);
         $this->assertDoesNotMatchRegularExpression('/^INJECTED/m', $out, 'a line break inside a value does not start a line of its own');
     }
 
@@ -421,6 +509,12 @@ final class ReferenceConversionTest extends TestCase
         $this->assertNotEmpty($public);
         // Addresses on purpose: the record's own, the setting kept beside its ids, and a queued event's member (moved when the queue is drained)
         $onPurpose = ['uuid' => 'the record\'s own public id', 'closed_accounts' => 'kept beside closed_account_ids', 'runAsContext' => 'a queued event: moved when the queue is drained'];
+        // The fields of the classes this code does not have yet (docs/agents/upgrade.md lists them): the upgrade leaves them as they are for the day each plugin arrives
+        $notHereYet = [
+            'Idno\\Entities\\ClosedAccount' => ['account_uuid'],
+            'IdnoPlugins\\Moderation\\Entities\\ModerationCase' => ['target_uuid', 'subject_uuid', 'resolved_by', 'notes'],
+            'IdnoPlugins\\Portfolios\\Portfolio' => ['items'],
+        ];
         $walk = function (mixed $value, string $where) use (&$walk, $public, $world): void {
             if (is_string($value)) {
                 $this->assertArrayNotHasKey($value, $public, $where . ' holds the public id of a record (' . $world->swapAdministrator($value) . ')');
@@ -438,7 +532,7 @@ final class ReferenceConversionTest extends TestCase
             foreach ($db->fetchAllAssociative('select id, data from idno_' . $collection) as $row) {
                 $document = json_decode((string) $row['data'], true);
                 foreach ($document as $field => $value) {
-                    if (!isset($onPurpose[$field])) {
+                    if (!isset($onPurpose[$field]) && !in_array($field, $notHereYet[$document['entity_subtype'] ?? ''] ?? [], true)) {
                         $walk($value, $collection . ' ' . $row['id'] . ' ' . $field);
                     }
                 }
@@ -498,7 +592,8 @@ final class ReferenceConversionTest extends TestCase
             $this->assertFalse(str_starts_with((string) $row['owner'], $local) && !isset($listed[$row['id'] . ' owner']), 'the owner column of ' . $row['id']);
             $document = json_decode((string) $row['data'], true);
             foreach ($fields as $field) {
-                if (!array_key_exists($field, $document)) {
+                if (!array_key_exists($field, $document) || ($field === 'account_uuid' && ($document['entity_subtype'] ?? '') === 'Idno\\Entities\\ClosedAccount')) {
+                    // (1.9's mark of a closed account is left as it was: its account is in the stored set of closed accounts)
                     continue;
                 }
                 $values = is_array($document[$field]) ? array_merge(array_keys($document[$field]), array_values(array_filter($document[$field], 'is_string'))) : [$document[$field]];
@@ -691,6 +786,7 @@ final class ReferenceConversionTest extends TestCase
             'IDNO_DBNAME' => $this->dbname,
             'IDNO_URL' => $this->url,
             'IDNO_UPLOADPATH' => $this->uploads,
+            'IDNO_TEST_RECORD_WEBSUB' => $this->directory . '/websub-events.json',
             'IDNO_PROXY_STRING' => '127.0.0.1:9',
             'TMPDIR' => sys_get_temp_dir(),
             'PATH' => (string) getenv('PATH'),

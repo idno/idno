@@ -199,4 +199,56 @@ final class DocumentReferencesTest extends TestCase
         self::assertSame(['http://old.example/profile/bo', 'http://old.example/profile/gone', 'http://old.example/profile/late', 'http://old.example/profile/shut'], $unresolved, 'a made-here author on the site\'s own host who is no one member (gone, two with that handle, closed, or made after the comment) is listed; a remote one or a webmention is not');
         self::assertFalse(DocumentReferences::convert($converted->document, $map, $addresses)->changed, 'converting again changes nothing');
     }
+
+    // Catches: a member's WebSub secrets left under the followed member's public id after the upgrade, so that the secret is not found and a delivery is no
+    // longer checked against its signature; and a secret ever being treated as a reference (looked up or listed).
+    public function testAWebSubSecretIsKeptForTheMemberItWasMadeForAndNeverListed(): void
+    {
+        $member = DocumentReferences::convert([
+            'entity_subtype' => 'Idno\Entities\User',
+            'pubsub_secrets' => [self::BO_URL => 'bo-secret-0123', 'https://example.test/profile/gone' => 'gone-secret-4567', 7 => self::ADA_URL],
+        ], $this->map());
+
+        self::assertSame([self::BO => 'bo-secret-0123', 'https://example.test/profile/gone' => 'gone-secret-4567', 7 => self::ADA_URL], $member->document['pubsub_secrets'], 'the keys of members are ids, every value is what it was, in the same order');
+        self::assertSame([['field' => 'pubsub_secrets', 'value' => 'https://example.test/profile/gone']], $member->unresolved, 'only the key of a member that is gone is listed: never a secret');
+        self::assertNotContains(self::ADA_URL, DocumentReferences::valuesIn(['entity_subtype' => 'Idno\Entities\User', 'pubsub_secrets' => [7 => self::ADA_URL]]), 'a value is not looked up');
+        self::assertFalse(DocumentReferences::convert($member->document, $this->map())->changed);
+    }
+
+    // Catches: the administrator who banned a member (stored on the member by 1.9) being named by public id after the upgrade, when the ban is read by id.
+    public function testTheAdministratorWhoBannedAMemberIsNamedByIdAndADeletedOneIsNotListed(): void
+    {
+        $banned = DocumentReferences::convert(['entity_subtype' => 'Idno\Entities\User', 'banned' => 1_700_000_000, 'ban_reason' => 'spam', 'banned_by' => self::ADA_URL], $this->map());
+        self::assertSame(self::ADA, $banned->document['banned_by']);
+        self::assertSame(['entity_subtype' => 'Idno\Entities\User', 'banned' => 1_700_000_000, 'ban_reason' => 'spam', 'banned_by' => self::ADA], $banned->document);
+
+        $gone = DocumentReferences::convert(['entity_subtype' => 'Idno\Entities\User', 'banned_by' => 'https://example.test/profile/deleted-admin'], $this->map());
+        self::assertSame('https://example.test/profile/deleted-admin', $gone->document['banned_by']);
+        self::assertSame([], $gone->unresolved, 'an administrator who has since been deleted is the expected state');
+    }
+
+    // Catches: a record of a plugin that is not part of this code (1.9's moderation reports, a portfolio) being dropped, rewritten or reported as unresolved
+    // by the upgrade: the plugin finds it as it was when it arrives.
+    public function testARecordOfAClassThisCodeDoesNotHaveIsKeptByteForByteApartFromTheFieldsEveryRecordHas(): void
+    {
+        $case = [
+            'entity_subtype' => 'IdnoPlugins\\Moderation\\Entities\\ModerationCase',
+            'target_uuid' => self::ADA_URL,
+            'subject_uuid' => self::BO_URL,
+            'resolved_by' => self::ADA_URL,
+            'notes' => [['time' => 1, 'by' => self::ADA_URL, 'text' => 'a note']],
+            'reviewed_mailed' => [sha1(self::BO_URL) => 'action'],
+            'owner' => 'https://example.test/moderation',
+            'access' => 'MODERATION',
+        ];
+        $kept = DocumentReferences::convert($case, $this->map());
+        self::assertFalse($kept->changed);
+        self::assertSame($case, $kept->document);
+        self::assertSame([], $kept->unresolved, 'the owner and the audience of a record that belongs to the site are no references');
+
+        $portfolio = ['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA_URL, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'];
+        $converted = DocumentReferences::convert($portfolio, $this->map());
+        self::assertSame(['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'], $converted->document, 'the owner every record has is converted and the plugin\'s own fields are exactly as they were');
+        self::assertSame([], $converted->unresolved);
+    }
 }

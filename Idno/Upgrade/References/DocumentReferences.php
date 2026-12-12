@@ -43,9 +43,14 @@ final class DocumentReferences
                     }
                     break;
                 case ReferenceFields::KEYS:
+                case ReferenceFields::KEYS_ONLY:
                     if (is_array($value)) {
                         foreach ($value as $key => $item) {
-                            $values[] = is_int($key) ? $item : (string) $key;
+                            if (!is_int($key)) {
+                                $values[] = (string) $key;
+                            } elseif ($entry['shape'] === ReferenceFields::KEYS) {
+                                $values[] = $item;
+                            }
                         }
                     }
                     break;
@@ -83,6 +88,7 @@ final class DocumentReferences
                     $changed = self::items($document, $entry, $map, $report) || $changed;
                     break;
                 case ReferenceFields::KEYS:
+                case ReferenceFields::KEYS_ONLY:
                     $changed = self::keys($document, $entry, $map, $report) || $changed;
                     break;
                 case ReferenceFields::SERIALIZED_LIST:
@@ -185,7 +191,7 @@ final class DocumentReferences
         $result = [];
         foreach ($stored as $key => $item) {
             if (is_int($key)) {
-                if (self::isReference($item)) {
+                if ($entry['shape'] === ReferenceFields::KEYS && self::isReference($item)) {
                     $id = $map->idOf($item, $entry['kind']);
                     if ($id === null) {
                         $report($item);

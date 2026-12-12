@@ -486,6 +486,38 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * Catches: an account that was closed (its deletion still running) on Idno 1.9 coming back to life: its posts readable by everyone again after the import,
+     * because the set of closed accounts is read from the mark records and the member's own closing time, which the import did not look at.
+     */
+    public function testAccountsClosedOnRelease19AreStillClosedAfterTheImport(): void
+    {
+        $mark = static fn (int $n, string $account): array => ['_id' => self::id($n), 'uuid' => self::uuid($n), 'entity_subtype' => 'Idno\\Entities\\ClosedAccount', 'account_uuid' => $account, 'owner' => 'http://example.com/accounts', 'access' => 'ACCOUNT_RECORD', 'publish_status' => 'published', 'slug' => 'account-record-' . $n, 'created' => 1700000100 + $n, 'updated' => 1700000100 + $n];
+        $member = static fn (int $n, string $handle, array $more = []): array => ['_id' => self::id($n), 'uuid' => self::uuid($n), 'entity_subtype' => 'Idno\\Entities\\User', 'handle' => $handle, 'owner' => false, 'access' => 'PUBLIC', 'created' => 1700000000 + $n, 'updated' => 1700000000 + $n] + $more;
+        $source = (new ArrayMongoSource())
+            ->add('entities', $member(1, 'alice'))
+            ->add('entities', $member(2, 'carol', ['account_closed' => 1700000500, 'account_removing_until' => 1700000800, 'account_removing_by' => 'a-claim']))
+            ->add('entities', $member(3, 'erin', ['account_closed' => 1700000501]))
+            ->add('entities', $member(4, 'frank'))
+            ->add('entities', $mark(10, self::uuid(2)))
+            ->add('entities', $mark(11, self::uuid(4)))
+            ->add('entities', $mark(12, self::uuid(95)))
+            ->add('entities', ['_id' => self::id(20), 'uuid' => self::uuid(20), 'entity_subtype' => 'IdnoPlugins\\Status\\Status', 'body' => 'a closed account\'s post', 'owner' => self::uuid(2), 'access' => 'PUBLIC', 'created' => 1700000900, 'updated' => 1700000900])
+            ->add('config', ['_id' => self::id(99), 'title' => 'Example']);
+
+        $this->import($source);
+
+        $store = PrivateDatabase::recordStore($this->connection);
+        $settings = $store->findLatest('config');
+        $this->assertEqualsCanonicalizing([self::id(2), self::id(3), self::id(4)], $settings['closed_account_ids'] ?? [], 'the member whose deletion was running, the one closed with no mark and the one marked without a closing time');
+        $this->assertEqualsCanonicalizing([self::uuid(2), self::uuid(3), self::uuid(4)], $settings['closed_accounts'] ?? [], 'the public ids stay beside them: the site rebuilds the set from them when an account is closed or opened');
+        $this->assertSame(self::id(2), $store->findById('entities', self::id(20))['owner']);
+        $this->assertSame($mark(10, self::uuid(2)) + ['siteid' => null], $store->findById('entities', self::id(10)), 'the marks are left exactly as they were');
+        $this->assertSame($mark(12, self::uuid(95)) + ['siteid' => null], $store->findById('entities', self::id(12)), 'also the one that names no member');
+        $listed = array_map(static fn (array $row): array => [$row['record_id'], $row['field'], $row['value']], $this->connection->fetchAllAssociative('select record_id, field, value from idno_upgrade_unresolved order by n'));
+        $this->assertSame([[self::id(12), 'account_uuid', self::uuid(95)]], $listed, 'a mark that names no member is listed, and the marks hold nothing else the pass lists');
+    }
+
+    /**
      * Catches: an imported reference that matches nothing being guessed at (a capital, a slash, a missing record) or dropped: the owner would change silently.
      */
     public function testAReferenceThatMatchesNoRecordIsLeftExactlyAsItWasAndListed(): void

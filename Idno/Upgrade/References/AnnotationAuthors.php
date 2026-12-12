@@ -71,6 +71,7 @@ final class AnnotationAuthors
      */
     private static function madeHere(array $annotation, string $key): bool
     {
+        // (the same test the site's readers make: a comment made here before the mark existed is told by its permalink being its key)
         return array_key_exists('made_here', $annotation) ? !empty($annotation['made_here']) : ($annotation['permalink'] ?? null) === $key;
     }
 }

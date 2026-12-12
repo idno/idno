@@ -320,8 +320,8 @@ failure: an exception's class and message; null for an impossible state), `compl
 
    | field | shape | becomes | old key | not matched |
    |---|---|---|---|---|
-   | `owner` (every class but User and RemoteUser) | scalar | the member's id (and the `owner` column, by `RecordIndex::owner()`, the code the save path uses) | the same key | kept, listed |
-   | `access` | scalar | the member's or group's id; `PUBLIC` and `SITE` stay | the same key | kept, listed |
+   | `owner` (every class but User and RemoteUser, and the records 1.9 keeps for the site itself: closed-account marks, reserved handles, moderation records, whose owner is an address of the site) | scalar | the member's id (and the `owner` column, by `RecordIndex::owner()`, the code the save path uses) | the same key | kept, listed |
+   | `access` | scalar | the member's or group's id; `PUBLIC`, `SITE` and the words 1.9 stored on the records it keeps for the site itself (`ACCOUNT_RECORD`, `RESERVED_HANDLE`, `MODERATION`) stay | the same key | kept, listed |
    | `read`, `write`, `admin` of an access group | list | ids, in order | the same key | the entry kept, listed |
    | `following` of a member | map | the keys by id, same order and shape (the 2014 list of public ids has its values converted) | the same key | the entry kept under its public id, listed |
    | `invited_by` of an invitation | scalar | the member's id | the same key | kept, listed |
@@ -329,9 +329,29 @@ failure: an exception's class and message; null for an impossible state), `compl
    | `user_uuid` of an ActivityPub follower, of an IndiePub issued token | scalar | `user_id` | removed, as above | kept, listed |
    | `account_uuid` of a reserved handle | scalar | `account_id` | removed, as above | kept, NOT listed: the account was deleted, which is what a reserved handle is for |
    | `annotations[*].owner_url` of a comment the site made (`made_here`, or, on an older record, a `permalink` equal to its key), where the address is a member's profile address (`/profile/<handle>`) under the site's address or a previous one, `http` or `https` | map | `owner_id` (the member's id); the stored `owner_url` and `owner_image` are removed, `owner_name`, the key and `permalink` stay | the same key | kept as it was, listed under `annotations.owner_url`: the handle names no open account, more than one (case-folded) or an account made after the comment, or the address is not a profile address. The host is compared as written (case-sensitively, `www.` is not folded) and nothing is guessed; a comment with no time is matched as if it were made after the account |
-   | `closed_accounts` (a setting) | list | `closed_account_ids` gains each id, BEFORE any owner is rewritten, so a closed account's posts are never readable in between | kept: closing and reopening an account rebuild the ids from it | listed |
+   | `banned_by` of a member | scalar | the id of the administrator who banned the member | the same key | kept, NOT listed: the administrator may have been deleted since |
+   | `pubsub_secrets` of a member (keys only) | map | the keys, the public ids of the members followed, become ids; every value (the secret) is kept as it was | the same key | the entry kept under its public id, listed (the key, never the secret) |
+   | the closed accounts: the setting `closed_accounts`, the 1.9 marks (records of `Idno\Entities\ClosedAccount`, `account_uuid`), and the members whose own `account_closed` is set (`ClosedAccounts`) | | `closed_account_ids` gains the id of each, and `closed_accounts` the public id, BEFORE any owner is rewritten, so a closed account's posts (also those of an account whose deletion was still running) are never readable in between; nothing is removed from either | `closed_accounts` is kept: closing and reopening an account rebuild the ids from it. The marks are LEFT AS THEY WERE (nothing reads them: their class is not part of this code) | a public id that names no member is listed |
    | `pubsub_pending` of a member | serialized | cleared: a wait for a hub expires in a day | removed | |
    | a stored file's `attached_entity` | | `attached_entity_id`, the id of the post that attaches it, written in the file's `.data` through `FileStore::updateMetadata()` | KEPT (the way back to 1.x reads it) | see below |
+
+   **A record of a class this code does not have is kept as it is.** The upgrade converts `owner` and `access` on every record (they are what every record has) and the fields above on the classes they name; a record of any other class (a plugin that is not part of this code, or one a site no longer has) keeps every other field byte for byte, is never dropped and is never listed for a field it has. Its fields that name members or posts by public id are NOT converted. The marks of 1.9's closed accounts are such records: nothing reads them, and the stored sets above hold what they meant. A deletion that was still running carries on: the member keeps `account_removing_until` and `account_removing_by` (same names), the queued `account/remove` event is moved to `account_id` by the queue drain, and the account is in the closed sets meanwhile.
+
+   **Fields of plugins this code does not have yet.** Each of these held public ids in 1.9 and must get an entry in `ReferenceFields` (and a case in the upgrade test's 1.9-shaped fixture) when its plugin arrives on this code. Until then a site that has them keeps the records as they were, and the plugin cannot find the records it names by id:
+
+   | class (1.9) | field | shape | names |
+   |---|---|---|---|
+   | `IdnoPlugins\Moderation\Entities\ModerationCase` | `target_uuid` | scalar | a post, a comment's post or a member (kind `any`) |
+   | | `subject_uuid` | scalar | a member |
+   | | `resolved_by` | scalar | an administrator |
+   | | `notes[*].by` | a list of maps | an administrator (needs a nested shape) |
+   | | `target_key` | scalar | a hash of the type and `target_uuid`: must be computed again after `target_uuid` is converted, or a report of the same target is no longer matched to the case |
+   | | `reviewed_mailed` | map | keys are a hash of the reporter's public id: compute again, or the administrator is mailed once more for what was already reviewed |
+   | `IdnoPlugins\Moderation\Entities\Report` | `reporter_uuid` | scalar | a member |
+   | `IdnoPlugins\Moderation\Entities\LogEntry` | `actor_uuid`, `subject_uuid` | scalar | a member |
+   | `IdnoPlugins\Portfolios\Portfolio` | `items` | list | posts (the field is also indexed) |
+
+   The same records have `owner` an address of the site (`<site>moderation`) and `access` `MODERATION`, which the upgrade leaves as they are. Video and Atmosphere hold no reference to a local record (Atmosphere's are `at://` addresses and an id already). What this code does not read at all is the ban: `banned`, `ban_reason`, `ban_hides_profile` and `banned_by` are kept, but no code here refuses a banned member.
 
    A comment's author is matched by `ReferenceMap::memberIdForProfileUrl()` (both factories: `lookUp()` for the SQL copy and `lookUpInStore()` for the import; `DocumentReferences::convert()` takes the `SiteAddresses`, built without the legacy application by `KnownAddresses` from the boot `url`, `previous_addresses` and the stored `url` setting): the address must be EXACTLY `<an address of the site, http or https>profile/<handle>` and the handle (`MemberDirectory`, read once a run from the members) must be one account's, compared case-folded, open (not in `closed_account_ids`) and made before the comment. Only a record that has comments pays for the directory.
 
@@ -636,8 +656,8 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   forked), and the files the posts attach are marked. The first pass is unchanged (save, read back,
   compare with the source): conversion is a pass of its own so that comparison stays exact. It uses the
   `RecordStore` and the connection only, so it runs on SQLite as on MySQL and MariaDB. In order: (a)
-  `closed_account_ids` gains the id of each account in the setting `closed_accounts` BEFORE any owner is
-  rewritten (an address that names no member is listed; `closed_accounts` stays, as in the upgrade); (b)
+  `closed_account_ids` gains the id of each closed account (the setting `closed_accounts`, the 1.9 marks and the members' own `account_closed`, `ClosedAccounts`) and `closed_accounts` its public id, BEFORE any owner is
+  rewritten (an address that names no member is listed; the marks are left as they were, as in the upgrade); (b)
   for `entities`, `reader` and `site`, each in the source's `_id` order (the source is read again, a page
   at a time, and only the ids are used: no collection is held in memory), a record is loaded by id from
   the store, converted over a `ReferenceMap::lookUpInStore()` map, saved only when something changed (so

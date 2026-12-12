@@ -11,6 +11,7 @@ use Idno\Storage\JsonRecordStore;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\RecordStore;
 use Idno\Upgrade\References\AttachedFiles;
+use Idno\Upgrade\References\ClosedAccounts;
 use Idno\Upgrade\References\ConversionTally;
 use Idno\Upgrade\References\DocumentReferences;
 use Idno\Upgrade\References\FileMetadataConverter;
@@ -26,8 +27,8 @@ use Idno\Upgrade\References\UnresolvedReferences;
  * post, the readers of a group, the members a member follows, ...: ReferenceFields, the list the upgrade of a 1.x SQL site converts) become record ids, and the
  * files the records attach are marked with their post, so that the imported site ends in the shape an upgraded one has.
  *
- *  - The accounts in the setting `closed_accounts` are added to `closed_account_ids` FIRST, before any owner is rewritten, so that a closed account's posts are
- *    never readable in between.
+ *  - The accounts that were closed (ClosedAccounts: the setting `closed_accounts`, the marks Idno 1.9 made, the members' own `account_closed`) are added to
+ *    `closed_account_ids` FIRST, before any owner is rewritten, so that a closed account's posts are never readable in between.
  *  - Then each of `entities`, `reader` and `site`, in the source's `_id` order, a record at a time (never a collection in memory): the record is loaded by id from
  *    the store, converted by DocumentReferences over a ReferenceMap answered by the store itself (StoreLookups keeps the answers, bounded), saved only when
  *    something changed, and read back and compared. `created` and `updated` are not touched. A value that names no record, or one of the wrong kind, or two,
@@ -109,32 +110,34 @@ final class ImportedReferences
     }
 
     /**
-     * `closed_account_ids` gains the id of each account `closed_accounts` names (public ids), and the list is kept: closing and opening an account rebuild the ids
-     * from it. An address that names no member is listed.
+     * The accounts that were closed when the source site was last used are added to the stored set: `closed_account_ids` gains their record ids and
+     * `closed_accounts` their public ids (the site rebuilds the ids from them when an account is closed or opened). They are the accounts the setting
+     * `closed_accounts` names, the accounts Idno 1.9 marked (a record of the class `Idno\Entities\ClosedAccount`, left exactly as it is) and the members whose own
+     * `account_closed` is set (ClosedAccounts). An address that names no member is listed.
      */
     private function closedAccounts(): void
     {
-        $closed = $this->settings->get('closed_accounts');
-        if (!is_array($closed) || $closed === []) {
-            return;
-        }
-        $closed = array_values(array_filter($closed, 'is_string'));
+        $accounts = $this->settings->get('closed_accounts');
+        $accounts = is_array($accounts) ? array_values(array_filter($accounts, 'is_string')) : [];
         $ids = $this->settings->get('closed_account_ids');
         $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
-        $map = ReferenceMap::lookUpInStore($this->store, $closed, $this->lookups);
-        $now = $ids;
+        $claims = [...ClosedAccounts::named($accounts), ...ClosedAccounts::fromStore($this->store)];
+        if ($claims === []) {
+            return;
+        }
+        $map = ReferenceMap::lookUpInStore($this->store, array_values(array_filter(array_column($claims, 'value'), 'is_string')), $this->lookups);
+        $merged = ClosedAccounts::merge($accounts, $ids, $claims, fn (string $value): ?string => $map->idOf($value, ReferenceFields::USER));
         $this->target->beginTransaction();
         try {
-            foreach ($closed as $value) {
-                $id = $map->idOf($value, ReferenceFields::USER);
-                if ($id === null) {
-                    $this->list('config', 'closed_accounts', 'closed_accounts', $value);
-                } elseif (!in_array($id, $now, true)) {
-                    $now[] = $id;
-                }
+            foreach ($merged['unresolved'] as $claim) {
+                $this->list($claim['collection'], $claim['record'], $claim['field'], $claim['value']);
             }
-            if ($now !== $ids) {
-                $this->settings->put('closed_account_ids', $now);
+            if ($merged['accounts'] !== $accounts) {
+                $this->settings->put('closed_accounts', $merged['accounts']);
+                ++$this->tally->settings;
+            }
+            if ($merged['ids'] !== $ids) {
+                $this->settings->put('closed_account_ids', $merged['ids']);
                 ++$this->tally->settings;
             }
             $this->target->commit();

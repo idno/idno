@@ -125,32 +125,33 @@ final class ReferenceConverter
     }
 
     /**
-     * Writes `closed_account_ids` for every account in `closed_accounts` (the public ids), before any record's owner is rewritten: a closed account's posts are
-     * hidden because their owner is in that set, so the set must hold the id of each closed account by the time a post names its owner by id. Ids are added;
-     * nothing is removed (`closed_accounts` is read by what closes and opens an account until the public ids are no longer accepted). A public id that names no
-     * account is listed.
+     * Writes the stored set of closed accounts before any record's owner is rewritten: a closed account's posts are hidden because their owner is in
+     * `closed_account_ids`, so the set must hold the id of each closed account by the time a post names its owner by id. The accounts are the ones that were closed
+     * when the 1.x site was last used (ClosedAccounts: the marks of Idno 1.9, the members' own `account_closed`, and the setting `closed_accounts`, which this code
+     * writes): each is added with its record id to `closed_account_ids` and its public id to `closed_accounts`, the list the site rebuilds the ids from when an
+     * account is closed or opened. Ids are added and nothing is removed. The marks (records of the class `Idno\Entities\ClosedAccount`) are left as they are. A
+     * public id that names no member is listed.
      */
     public function settings(): void
     {
-        $closed = $this->setting('closed_accounts');
+        $accounts = $this->setting('closed_accounts');
         $ids = $this->setting('closed_account_ids');
-        $closed = is_array($closed) ? array_values(array_filter($closed, 'is_string')) : [];
+        $accounts = is_array($accounts) ? array_values(array_filter($accounts, 'is_string')) : [];
         $ids = is_array($ids) ? array_values(array_filter($ids, 'is_string')) : [];
-        if ($closed === []) {
+        $claims = [...ClosedAccounts::named($accounts), ...ClosedAccounts::fromDatabase($this->db)];
+        if ($claims === []) {
             return;
         }
-        $map = ReferenceMap::lookUp($this->db, $closed);
-        $now = $ids;
-        foreach ($closed as $value) {
-            $id = $map->idOf($value, ReferenceFields::USER);
-            if ($id === null) {
-                $this->list('config', 'closed_accounts', 'closed_accounts', $value);
-            } elseif (!in_array($id, $now, true)) {
-                $now[] = $id;
-            }
+        $map = ReferenceMap::lookUp($this->db, array_values(array_unique(array_column($claims, 'value'))));
+        $merged = ClosedAccounts::merge($accounts, $ids, $claims, static fn (string $value): ?string => $map->idOf($value, ReferenceFields::USER));
+        foreach ($merged['unresolved'] as $claim) {
+            $this->list($claim['collection'], $claim['record'], $claim['field'], $claim['value']);
         }
-        if ($now !== $ids) {
-            $this->writeSetting('closed_account_ids', $now);
+        if ($merged['accounts'] !== $accounts) {
+            $this->writeSetting('closed_accounts', $merged['accounts']);
+        }
+        if ($merged['ids'] !== $ids) {
+            $this->writeSetting('closed_account_ids', $merged['ids']);
         }
     }
 
