@@ -1393,6 +1393,17 @@ namespace Idno\Entities {
         }
 
         /**
+         * Whether this member was banned (the stored `banned` is set: a ban made on Idno 1.x). A banned member cannot sign in, and no session, API key or token
+         * of theirs is accepted; what they published is not hidden by it. Nothing here sets or lifts a ban.
+         *
+         * @return bool
+         */
+        function isBanned()
+        {
+            return !empty($this->banned);
+        }
+
+        /**
          * Whether the account with this record id is closed: the stored set of closed accounts (AccountRegistry), read with the settings, so it costs no statement and
          * does not depend on the cache.
          *

@@ -120,7 +120,7 @@ final class Tokens
             return null;
         }
         foreach ((array) User::get(['admin' => true], [], 20) as $candidate) {
-            if ($candidate instanceof User && !$candidate->isClosed()) {
+            if ($candidate instanceof User && !$candidate->isClosed() && !$candidate->isBanned()) {
                 return hash_equals((string) $candidate->getAPIkey(), $key) ? $candidate : null;
             }
         }
@@ -200,7 +200,7 @@ final class Tokens
 
             return $record === null || \Idno\Core\AccountRegistry::isClosed($named) ? false : null;
         }
-        if ($member->isClosed()) {
+        if ($member->isClosed() || $member->isBanned()) {
             return false;
         }
         $tokens = $this->tokensOf($member);
@@ -291,7 +291,7 @@ final class Tokens
                 break;
             }
             foreach ($members as $member) {
-                if (!$member instanceof User || $member->isClosed()) {
+                if (!$member instanceof User || $member->isClosed() || $member->isBanned()) {
                     continue;
                 }
                 foreach ($this->tokensOf($member) as $token => $data) {

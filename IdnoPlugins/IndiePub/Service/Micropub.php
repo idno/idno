@@ -716,7 +716,7 @@ final class Micropub
         }
         $user = User::getByHandle($login) ?: User::getByEmail($login);
         // An account that is being deleted has no key: it is as if nobody has the name
-        if (!$user instanceof User || $user->isClosed()) {
+        if (!$user instanceof User || $user->isClosed() || $user->isBanned()) {
             return null;
         }
 

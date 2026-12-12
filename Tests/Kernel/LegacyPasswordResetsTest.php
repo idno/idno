@@ -124,6 +124,25 @@ final class LegacyPasswordResetsTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: a member banned on Idno 1.x getting a reset link, or using one asked for before the ban, to get back in.
+     */
+    public function testABannedMemberIsGivenNoCodeAndTheirCodeIsRefused(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $u = \Idno\Entities\User::getByEmail('bob@example.com');
+        $code = $u->addPasswordRecoveryCode();
+        $u->save(true);
+        $before = $resets->memberFor('bob@example.com', $code)?->getHandle();
+        $u->banned = time();
+        $u->save(true);
+
+        return [$before, $resets->accountForRequest('bob@example.com')?->getHandle(), $resets->memberFor('bob@example.com', $code)?->getHandle()];
+        PHP);
+
+        $this->assertSame(['bob', null, null], $out);
+    }
+
+    /**
      * Catches: the new password not being stored as the legacy page stored it (the old one still signing in, the code not used up, the other sessions of the
      * account not ended).
      */

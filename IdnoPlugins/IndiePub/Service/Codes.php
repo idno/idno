@@ -185,7 +185,7 @@ final class Codes
             return null;
         }
         $member = User::getByID(substr($code, 0, $dot));
-        if (!$member instanceof User || $member->isClosed()) {
+        if (!$member instanceof User || $member->isClosed() || $member->isBanned()) {
             return null;
         }
 

@@ -41,7 +41,7 @@ final class LegacySignIn implements SignIn
 
     public function mayLogOn(User $user): bool
     {
-        return !Idno::site()->config()->emailIsBlocked($user->email) && !$user->isClosed();
+        return !Idno::site()->config()->emailIsBlocked($user->email) && !$user->isClosed() && !$user->isBanned();
     }
 
     public function logOn(User $user): void

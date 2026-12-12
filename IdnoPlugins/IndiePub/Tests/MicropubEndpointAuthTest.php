@@ -248,6 +248,31 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertTrue($this->statusExists($marker), 'the post is the signer\'s');
         }
 
+        // A member banned on Idno 1.x is refused at the endpoint, with a key that signs, and makes nothing
+        public function testASignedPostOfABannedMemberIsRefused()
+        {
+            $banned = new User();
+            $banned->handle = 'micropubbanned' . substr(md5(rand() . microtime(true)), 0, 8);
+            $banned->email = $banned->handle . '@example.com';
+            $banned->setPassword(bin2hex(random_bytes(12)));
+            $banned->save(true);
+            $headers = $this->signedHeaders($banned);
+            $marker = $this->marker();
+            try {
+                $banned->banned = time();
+                $banned->save(true);
+
+                $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $headers, false);
+
+                $this->assertEquals(401, $result['status']);
+                Idno::site()->db()->setIgnoreAccess(true);
+                $this->assertFalse(\IdnoPlugins\Status\Status::getOne(['body' => $marker]));
+                Idno::site()->db()->setIgnoreAccess(false);
+            } finally {
+                $banned->delete();
+            }
+        }
+
         // An account being deleted keeps nothing that signs: its signed POST must be refused, and make nothing
         public function testASignedPostOfAClosedAccountIsRefused()
         {

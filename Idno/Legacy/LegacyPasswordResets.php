@@ -24,7 +24,7 @@ final class LegacyPasswordResets implements PasswordResets
     {
         $user = User::getByEmail($email);
 
-        return $user instanceof User && !$user->isClosed() && !Idno::site()->config()->emailIsBlocked($user->email) ? $user : null;
+        return $user instanceof User && !$user->isClosed() && !$user->isBanned() && !Idno::site()->config()->emailIsBlocked($user->email) ? $user : null;
     }
 
     public function issueCode(User $account): ?string
@@ -52,7 +52,7 @@ final class LegacyPasswordResets implements PasswordResets
             return null;
         }
         $user = User::getByEmail($email);
-        if (!$user instanceof User || $user->isClosed() || Idno::site()->config()->emailIsBlocked($user->email)) {
+        if (!$user instanceof User || $user->isClosed() || $user->isBanned() || Idno::site()->config()->emailIsBlocked($user->email)) {
             return null;
         }
 

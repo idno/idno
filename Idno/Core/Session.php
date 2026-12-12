@@ -697,7 +697,7 @@ namespace Idno\Core {
                 if (empty($user)) {
                     $user = \Idno\Entities\User::getByEmail($apiUsername);
                 }
-                if (!empty($user) && $user->isClosed()) {
+                if (!empty($user) && ($user->isClosed() || $user->isBanned())) {
                     $user = null; // an account that is being deleted has no key: it is as if nobody has the name
                 }
                 if (!empty($user)) {
@@ -782,7 +782,7 @@ namespace Idno\Core {
 
         function logUserOn(\Idno\Entities\User $user)
         {
-            if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email) || $user->isClosed()) {
+            if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email) || $user->isClosed() || $user->isBanned()) {
                 $this->logUserOff();
 
                 return false;
@@ -828,7 +828,7 @@ namespace Idno\Core {
             if ($user instanceof User) {
                 User::rememberById($user);
 
-                if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email) || $user->isClosed()) {
+                if (\Idno\Core\Idno::site()->config()->emailIsBlocked($user->email) || $user->isClosed() || $user->isBanned()) {
                     // (an address that has been blocked, or an account that is being deleted: neither is let in by any road, a login, a signature, a token, a queued event)
                     $this->logUserOff();
 
@@ -897,7 +897,7 @@ namespace Idno\Core {
                 }
                 if ($this->user) {
                     User::rememberById($this->user);
-                    if (\Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email) || $this->user->isClosed()) {
+                    if (\Idno\Core\Idno::site()->config()->emailIsBlocked($this->user->email) || $this->user->isClosed() || $this->user->isBanned()) {
                         $this->logUserOff();
                         $this->startNewSession(); // a session of the visitor's own, with a form token that later requests accept
                     } else if (!$this->checkPasswordFingerprint($this->user)) {
