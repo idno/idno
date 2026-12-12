@@ -30,6 +30,9 @@ final class ConvertFieldCommandTest extends TestCase
     /** @var list<\Idno\Common\Entity> */
     private array $made = [];
 
+    /** @var list<string> hand-made records of the store, removed in tearDown */
+    private array $rawIds = [];
+
     private User $ada;
 
     private User $bea;
@@ -46,10 +49,48 @@ final class ConvertFieldCommandTest extends TestCase
 
     protected function tearDown(): void
     {
+        $members = [];
         foreach (array_reverse($this->made) as $entity) {
+            if ($entity instanceof User) {
+                $members[] = [(string) $entity->getID(), (string) $entity->handle];
+            }
             $entity->delete();
         }
+        foreach ($this->rawIds as $id) {
+            $this->store()->delete('entities', $id);
+        }
+        // Deleting a member reserves their handle: the shared site is left as it was found, as IdnoTestCase leaves it
+        foreach ($members as [$id, $handle]) {
+            \Idno\Core\AccountRegistry::releaseHandle($handle);
+            $this->assertFalse(\Idno\Core\AccountRegistry::isClosedId($id), 'no closed account is left behind');
+            $this->assertFalse(\Idno\Entities\ReservedHandle::forKey(\Idno\Core\AccountRegistry::normaliseHandle($handle)), 'no reserved handle is left behind');
+            $this->assertFalse(\Idno\Entities\ReservedHandle::hasDeletedAccount($id));
+            $this->assertNull($this->store()->findById('entities', $id), 'the member is gone');
+        }
         parent::tearDown();
+    }
+
+    /**
+     * A record made by hand in the store (no entity, no events): a plugin's record as an earlier release stored it.
+     *
+     * @param array<string, mixed> $extra
+     */
+    private function raw(array $extra): string
+    {
+        $id = $this->store()->save('entities', $extra + ['entity_subtype' => self::CLASS_NAME, 'owner' => $this->ada->getID(), 'access' => 'PUBLIC', 'created' => time()]);
+        $this->assertIsString($id);
+        $this->rawIds[] = $id;
+
+        return $id;
+    }
+
+    private function command(?RecordStore $store = null): ConvertFieldCommand
+    {
+        $store ??= $this->store();
+        $resolver = $this->resolver();
+        $connection = Idno::container()->get('database_connection');
+
+        return new ConvertFieldCommand(static fn (): RecordStore => $store, static fn (): RecordResolver => $resolver, static fn () => $connection);
     }
 
     private function member(string $name): User
@@ -111,11 +152,9 @@ final class ConvertFieldCommandTest extends TestCase
      *
      * @return array{0: int, 1: string, 2: string}
      */
-    private function convert(array $options = [], string $field = 'fav'): array
+    private function convert(array $options = [], string $field = 'fav', ?RecordStore $store = null): array
     {
-        $store = $this->store();
-        $resolver = $this->resolver();
-        $tester = new CommandTester(new ConvertFieldCommand(static fn (): RecordStore => $store, static fn (): RecordResolver => $resolver));
+        $tester = new CommandTester($this->command($store));
         $exit = $tester->execute(['class' => self::CLASS_NAME, 'field' => $field] + $options, ['capture_stderr_separately' => true]);
 
         return [$exit, $tester->getDisplay(), $tester->getErrorOutput()];
@@ -214,12 +253,156 @@ final class ConvertFieldCommandTest extends TestCase
             $this->assertSame(2, $exit, $field);
             $this->assertNotSame('', $errors, $field);
         }
-        $store = $this->store();
-        $resolver = $this->resolver();
-        $tester = new CommandTester(new ConvertFieldCommand(static fn (): RecordStore => $store, static fn (): RecordResolver => $resolver));
+        $tester = new CommandTester($this->command());
         $this->assertSame(2, $tester->execute(['class' => 'No\\Such\\Class', 'field' => 'fav']));
         $this->assertSame(2, $tester->execute(['class' => \stdClass::class, 'field' => 'fav']));
         $this->assertSame(2, $tester->execute(['class' => self::CLASS_NAME, 'field' => 'fav', '--refers-to' => 'everyone']));
         $this->assertSame(2, $tester->execute(['class' => User::class, 'field' => 'following']), 'a field the upgrade owns');
+        $this->assertSame(2, $tester->execute(['class' => User::class, 'field' => 'email']), 'a core record is never read: its fields hold what must not be printed');
+        $this->assertSame(2, $tester->execute(['class' => \Idno\Core\Config::class, 'field' => 'fav']));
+    }
+
+    /** Catches: a collection of more than one batch being converted in part, or a second run converting (and rewriting) records again. */
+    public function testMoreRecordsThanOneBatchAreAllConvertedAndASecondRunConvertsNone(): void
+    {
+        $count = ConvertFieldCommand::BATCH * 2 + 5;
+        $ids = [];
+        for ($i = 0; $i < $count; $i++) {
+            $ids[] = $this->raw(['fav' => $this->ada->publicId()]);
+        }
+
+        [$exit, $display] = $this->convert();
+        $this->assertSame(0, $exit, $display);
+        $this->assertStringContainsString('Values converted to ids: ' . $count . ' ', $display);
+        foreach ($ids as $id) {
+            $this->assertSame($this->ada->getID(), $this->store()->findById('entities', $id)['fav']);
+        }
+
+        [, $display] = $this->convert();
+        $this->assertStringContainsString('Values converted to ids: 0 ', $display);
+    }
+
+    /** Catches: a map in which two keys name one member losing an entry (or its value), or the second key being passed over without a word. */
+    public function testWithKeysTwoKeysThatNameOneMemberAreBothKeptAndOneIsListed(): void
+    {
+        $address = $this->base() . 'profile/' . $this->ada->handle;
+        $note = $this->note('twin keys', null);
+        $note->fav = [$address => 'by address', $this->ada->getID() => 'by id'];
+        $note->save(true);
+
+        [$exit, $display] = $this->convert(['--keys' => true]);
+
+        $this->assertSame(0, $exit, $display);
+        $this->assertSame([$address => 'by address', $this->ada->getID() => 'by id'], $this->stored($note));
+        $this->assertStringContainsString('Values left as they are: 1', $display);
+        $this->assertStringContainsString($address, $display);
+    }
+
+    /** Catches: a record edited by a member while the command ran being overwritten with the old copy, and a refused write being counted as converted. */
+    public function testARecordChangedMeanwhileOrRefusedIsLeftAndNotCounted(): void
+    {
+        $id = $this->raw(['fav' => $this->ada->publicId()]);
+
+        $changing = new DelegatingStore($this->store());
+        $changing->beforeFind = function (string $found) use ($id, $changing): void {
+            if ($found === $id) {
+                $changing->beforeFind = null;
+                $record = $this->store()->findById('entities', $id);
+                $record['fav'] = 'edited by someone else';
+                $this->store()->save('entities', $record);
+            }
+        };
+        [$exit, $display, $errors] = $this->convert([], 'fav', $changing);
+        $this->assertSame(1, $exit);
+        $this->assertSame('edited by someone else', $this->store()->findById('entities', $id)['fav'], 'the edit is not overwritten');
+        $this->assertStringContainsString('Values converted to ids: 0 ', $display);
+        $this->assertStringContainsString('Run the command again', $errors);
+
+        $refusing = new DelegatingStore($this->store());
+        $refusing->refuseSave = true;
+        $record = $this->store()->findById('entities', $id);
+        $record['fav'] = $this->ada->publicId();
+        $this->store()->save('entities', $record);
+        [$exit, $display] = $this->convert([], 'fav', $refusing);
+        $this->assertSame(1, $exit);
+        $this->assertSame($this->ada->publicId(), $this->store()->findById('entities', $id)['fav']);
+        $this->assertStringContainsString('Values converted to ids: 0 ', $display);
+    }
+
+    /** Catches: a record with no stored creation time being given the time of the conversion, which would move it in every list ordered by it. */
+    public function testARecordWithNoCreatedKeepsItsCreationTime(): void
+    {
+        $id = $this->raw(['fav' => $this->ada->publicId(), 'created' => null]);
+        $connection = Idno::container()->get('database_connection');
+        $connection->executeStatement('update idno_entities set created = ? where id = ?', ['1234567', $id]);
+
+        $this->assertSame(0, $this->convert()[0]);
+
+        $this->assertSame($this->ada->getID(), $this->store()->findById('entities', $id)['fav']);
+        $this->assertSame('1234567', (string) $connection->fetchOne('select created from idno_entities where id = ?', [$id]));
+    }
+}
+
+/** A record store that asks a hook before a read by id and can refuse every write. */
+final class DelegatingStore implements RecordStore
+{
+    public ?\Closure $beforeFind = null;
+
+    public bool $refuseSave = false;
+
+    public function __construct(private readonly RecordStore $inner)
+    {
+    }
+
+    public function save(string $collection, array $record): string|false
+    {
+        return $this->refuseSave ? false : $this->inner->save($collection, $record);
+    }
+
+    public function findById(string $collection, string $id): ?array
+    {
+        $found = $this->inner->findById($collection, $id);
+        if ($this->beforeFind !== null) {
+            // after the first read of the record (the command's own read of the batch is by find()), the second is the command's check before writing
+            ($this->beforeFind)($id);
+            return $this->inner->findById($collection, $id);
+        }
+
+        return $found;
+    }
+
+    public function findByUuid(string $collection, string $uuid): ?array
+    {
+        return $this->inner->findByUuid($collection, $uuid);
+    }
+
+    public function findLatest(string $collection): ?array
+    {
+        return $this->inner->findLatest($collection);
+    }
+
+    public function find(string $collection, \Idno\Storage\Criteria $criteria, int $limit, int $offset): array
+    {
+        return $this->inner->find($collection, $criteria, $limit, $offset);
+    }
+
+    public function count(string $collection, \Idno\Storage\Criteria $criteria): int
+    {
+        return $this->inner->count($collection, $criteria);
+    }
+
+    public function delete(string $collection, string $id): bool
+    {
+        return $this->inner->delete($collection, $id);
+    }
+
+    public function claim(string $collection, string $id): bool
+    {
+        return $this->inner->claim($collection, $id);
+    }
+
+    public function deleteAll(string $collection): bool
+    {
+        return $this->inner->deleteAll($collection);
     }
 }

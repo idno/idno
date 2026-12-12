@@ -9,6 +9,7 @@ use Idno\Identity\RecordResolver;
 use Idno\Identity\ReferenceFieldConverter;
 use Idno\Identity\ResolvedRecord;
 use Idno\Storage\Criteria;
+use Idno\Storage\JsonRecordStore;
 use Idno\Storage\RecordStore;
 use Idno\Upgrade\References\ReferenceFields;
 use Idno\Upgrade\References\ReferenceMap;
@@ -76,12 +77,15 @@ final class ConvertFieldCommand extends Command
     /**
      * @param \Closure(): RecordStore $store
      * @param \Closure(): RecordResolver $resolver
+     * @param \Closure(): \Doctrine\DBAL\Connection $connection the site's database, to keep the `created` column of a record whose document has no `created`
      */
     public function __construct(
         #[AutowireServiceClosure(RecordStore::class)]
         private readonly \Closure $store,
         #[AutowireServiceClosure(RecordResolver::class)]
         private readonly \Closure $resolver,
+        #[AutowireServiceClosure('database_connection')]
+        private readonly \Closure $connection,
     )
     {
         parent::__construct();
@@ -146,6 +150,14 @@ final class ConvertFieldCommand extends Command
                 }
                 ++$holding;
                 $result = $converter->convert($record[$field]);
+                if ($result['converted'] > 0 && !$dryRun) {
+                    $outcome = $this->write($store, $id, $field, $record[$field], $result['value']);
+                    if ($outcome !== true) {
+                        // Nothing of this record is counted: it was not converted
+                        $outcome === null ? ++$meanwhile : ++$failed;
+                        continue;
+                    }
+                }
                 $already += $result['already'];
                 $left += count($result['left']);
                 foreach ($result['left'] as $item) {
@@ -153,31 +165,23 @@ final class ConvertFieldCommand extends Command
                         $listed[] = [$id, $item['value'], $item['reason']];
                     }
                 }
-                if ($result['converted'] === 0) {
-                    continue;
-                }
-                ++$recordsChanged;
-                if ($dryRun) {
+                if ($result['converted'] > 0) {
+                    ++$recordsChanged;
                     $converted += $result['converted'];
-                    continue;
-                }
-                $outcome = $this->write($store, $id, $field, $record[$field], $result['value']);
-                if ($outcome === true) {
-                    $converted += $result['converted'];
-                } elseif ($outcome === null) {
-                    ++$meanwhile;
-                } else {
-                    ++$failed;
                 }
             }
-            $offset += count($batch);
+            // A row whose document cannot be read is not in the page, so the page is counted in rows asked for, and the run ends on an empty page
+            $offset += self::BATCH;
             if ($output->isVerbose()) {
                 $output->writeln('Looked at ' . $looked . ' records so far.');
             }
-        } while (count($batch) === self::BATCH);
+        } while ($batch !== []);
 
         $output->writeln(($dryRun ? 'Dry run: nothing was changed. ' : '') . 'Field "' . $field . '" of ' . $class . ' (references to: ' . $refersTo . ')', OutputInterface::OUTPUT_PLAIN);
         $output->writeln('Records looked at: ' . $looked);
+        if ($looked === 0) {
+            $output->writeln('No record of the class ' . $class . ' was found: only records of exactly that class are read, not those of its subclasses.', OutputInterface::OUTPUT_PLAIN);
+        }
         $output->writeln('Records holding the field: ' . $holding);
         $output->writeln(($dryRun ? 'Values that would be converted to ids: ' : 'Values converted to ids: ') . $converted . ' (in ' . $recordsChanged . ' records)');
         $output->writeln('Values that are ids already: ' . $already);
@@ -205,6 +209,9 @@ final class ConvertFieldCommand extends Command
     {
         if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $class) !== 1 || !class_exists($class) || !is_subclass_of($class, Entity::class) || (new \ReflectionClass($class))->isAbstract()) {
             return 'The class "' . UnresolvedReferences::printable($class, 200) . '" is not an entity class of this site. Give its full name, and turn its plugin on so that it loads.';
+        }
+        if (str_starts_with($class, 'Idno\\Entities\\') || str_starts_with($class, 'Idno\\Core\\')) {
+            return 'The class "' . $class . '" is one of Idno\'s own records (members, groups, files, settings): its references are converted by the upgrade, and this command would print what its fields hold. It is for the entity classes of your own plugin.';
         }
         if (preg_match('/^[A-Za-z_][A-Za-z0-9_-]{0,99}$/', $field) !== 1) {
             return 'The field "' . UnresolvedReferences::printable($field, 100) . '" is not a field name: it is letters, digits, "_" and "-", and starts with a letter or "_".';
@@ -235,8 +242,15 @@ final class ConvertFieldCommand extends Command
             return null;
         }
         $current[$field] = $after;
+        // A record whose document has no `created` is saved with the time of the save: its column is put back as it was (as the MongoDB import's conversion does)
+        $table = JsonRecordStore::tableName('entities');
+        $connection = ($this->connection)();
+        $created = empty($current['created']) && $table !== null ? $connection->fetchOne('select created from ' . $table . ' where id = ?', [$id]) : false;
         if ($store->save('entities', $current) !== $id) {
             return false;
+        }
+        if ($created !== false) {
+            $connection->executeStatement('update ' . $table . ' set created = ? where id = ? and created <> ?', [(string) $created, $id, (string) $created]);
         }
         $stored = $store->findById('entities', $id);
 

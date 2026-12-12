@@ -751,17 +751,17 @@ These are deprecated aliases. Each logs one deprecation line (a warning) a proce
 * `Entity::getByUUID($value)` finds a record by an id, a public id or an address.
 * `Entity::isLocalUUID($address)` is `Entity::isLocalAddress($address)`.
 * `Session::currentUserUUID()` returns the member's record id, not the public id it used to. Code that compares it with `owner` keeps working; code that compares it with `getUUID()` does not.
-* `setOwner()`, `setAccess()` and `AccessGroup::addMember()` take a public id of a member or a group and store its record id. A value that is not an id stays as given and names nobody.
+* `setOwner()` and `AccessGroup::addMember()` take the public id of a member, and `setAccess()` the public id of a member or a group, and store the record id. A value that is not an id stays as given and names nobody.
 * `User::getFollowingUUIDs()` gives public ids, and `User::uuidIsClosed()` still answers.
 
 ### Converting the references your plugin stored
 
-Idno's upgrade converts what core and the bundled plugins stored. A plugin of yours that kept `getUUID()` values (or addresses) of members or posts in its own records must convert them too, once, on each site that has your plugin. The command does it for one field at a time:
+Idno's upgrade converts what core and the bundled plugins stored. Back up the database first, and run the command while the site is quiet: it rewrites each record whole, so an edit a member makes to the same record in the few milliseconds between its read and its write could otherwise be lost (the command checks, and leaves the record and says so when it sees the change). A plugin of yours that kept `getUUID()` values (or addresses) of members or posts in its own records must convert them too, once, on each site that has your plugin. The command does it for one field at a time:
 
     php bin/console idno:identifiers:convert-field 'IdnoPlugins\Example\Note' favourite_member --dry-run
     php bin/console idno:identifiers:convert-field 'IdnoPlugins\Example\Note' favourite_member
 
-* `class` is the full name of your entity class, as stored, and your plugin must be enabled so that the class loads. Records of that exact class are converted, not those of its subclasses.
+* `class` is the full name of your entity class, as stored, and it must load, so turn your plugin on first. Only records of exactly that class are read, not those of its subclasses (run the command for each class), and the command says so when it finds none. Idno's own classes (`Idno\Entities\` and `Idno\Core\`) are refused: the upgrade converts those.
 * `field` is the field of the record that holds the references: one value, or a list of values. With `--keys`, the field is a map whose keys are the references (a list of followers with the details of each, say); the keys are converted and the values stay where they are.
 * `--refers-to` says what the references name, and a value that names another kind of record is left alone: `member` (the default), `member-or-group`, `post` (any record that is not a member or a group) or `any`. A field meant to hold members never turns into the id of a post.
 * `--dry-run` reads, counts and lists, and writes nothing. Run it first.
