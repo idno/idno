@@ -3477,13 +3477,18 @@ namespace Idno\Common {
 
         /**
          * Rationalize a subsection of an annotations array (eg for replies, likes, etc) so internal user names,
-         * icons, etc are up to date
+         * icons, etc are up to date. Only for annotations that were made on this site: one that arrived
+         * from elsewhere says itself who wrote it, and is drawn with the name and picture stored with it,
+         * whatever address it gives for its author.
          * @param $annotations_sub_array
          * @return mixed
          */
         static function rationalizeAnnotationSubArray($annotations_sub_array)
         {
             foreach ($annotations_sub_array as $annotations_sub_array_key => $annotation) {
+                if (!self::isLocalAnnotation($annotations_sub_array_key, $annotation)) {
+                    continue;
+                }
                 if (self::isLocalUUID($annotation['owner_url'])) {
                     if ($owner = self::getByUUID($annotation['owner_url'])) {
                         $annotations_sub_array[$annotations_sub_array_key]['owner_name'] = $owner->getTitle();

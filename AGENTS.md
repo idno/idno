@@ -1596,6 +1596,19 @@ lower case) in `registerTranslations()`.
   `removeAnnotation()` with an address from another site: use
   `removeWebmentionAnnotations($source)`. `Tests/Pages/Webmentions/AnnotationIdentityTest.php`
   checks this.
+- Who an annotation's author is: a like or reply made through the Micropub endpoint
+  (`h=annotation`) names its author itself (`username`, `userurl`, `userphoto`). An address on
+  this site (`Entity::isAddressOnThisSite()`, judged as it will be stored) is accepted only when
+  it is the profile or id of the member the request is authenticated as, and is stored as that
+  member's `getURL()`; any other is refused, 400 `invalid_request`, because the stored address
+  is what `canEditAnnotation()`, `hasAnnotated()`, the like button and the Moderation plugin
+  read as the member. An address on another host is stored as given. Anything new that stores
+  an annotation for a request takes a local author from who is signed in, never from the
+  request. `Entity::rationalizeAnnotationSubArray()` gives a member's name and picture of today
+  only to an annotation made on this site (`isLocalAnnotation()`); one that arrived from
+  elsewhere is drawn with what is stored with it.
+  `IdnoPlugins/IndiePub/Tests/MicropubAnnotationAuthorTest.php` (over HTTP) and
+  `Tests/Common/AnnotationAuthorTest.php` check this.
 - "Is this a permalink": `Page::isPermalink()` says only that the page is the permalink of
   something. The profile is the permalink of a member (`User\View` sets the member as the page's
   entity) and draws that member's posts as a list, so a template that draws one entity asks
