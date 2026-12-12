@@ -60,7 +60,7 @@ The StaticPages plugin's webmention receiver does this. [Console commands](conso
 
 ## The signed-in member
 
-A page gated with `#[IsGranted('ROLE_USER')]` is never reached by a visitor, and an action that needs to know which member is asking asks Symfony's `Security` service. Its `getUser()` is the member as a `SessionUser`, or null for a visitor. `SessionUser` is not the `User` entity: its `getUserIdentifier()` is the member's record id, its roles are `ROLE_USER` for every member and `ROLE_ADMIN` for an administrator whose session made the request. To get the entity, look the id up with `User::getByID()` and check the result is a `User`.
+A page gated with `#[IsGranted('ROLE_USER')]` is never reached by a visitor, and an action that needs to know which member is asking asks Symfony's `Security` service. Its `getUser()` is the member as a `SessionUser`, or null for a visitor. `SessionUser` is not the `User` entity: its `getUserIdentifier()` is the member's record id (the `getID()` of the `User`, not the public id other sites know them by), its roles are `ROLE_USER` for every member and `ROLE_ADMIN` for an administrator whose session made the request. To get the entity, look the id up with `User::getByID()` and check the result is a `User`. To ask whether a stored value (a post's `owner`, say) is that member, use `$member->refersTo($value)`.
 
 The IndiePub plugin's account and approval pages share one small service that does this, `IdnoPlugins\IndiePub\Service\Members`:
 

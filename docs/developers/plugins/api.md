@@ -34,6 +34,10 @@ curl -s \
     http://yoursite.com/path/to/page
 ```
 
+## Ids in a response
+
+A record in a JSON answer has two ids. `id` is its record id, the one every reference between records holds and that `Entity::getByID()` takes. `uuid` is its public id, the address other servers and feed readers know the record by; it is for matching what a site published, not for looking a record up in Idno. A client that sends an id back (the post a comment is for, the access of a new post) sends the record id.
+
 ## Authenticated requests
 
 Almost all requests that you make will require some sort of access credentials, and so must be signed. 

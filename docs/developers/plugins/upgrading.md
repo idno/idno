@@ -708,9 +708,69 @@ A content type that announces a post to the pages its text links to calls `\Idno
 
 ## References are ids
 
-A record that refers to another one (a post's owner and access, a group's members, a follower, an invitation) holds that record's `_id`. `Entity::getByUUID()` and `getUUID()` are deprecated aliases: `getUUID()` returns the public id (the address other servers know the record by) and `getByUUID()` finds a record by an id or an address, and each logs one line a process. Use `getByID($id)` for an id, `getID()` to store a reference, and `publicId()` only for what you send to other servers.
+Inside the site, a record is known by its record id (`getID()`, the `_id` of its stored document). Everything that points at a record holds that id:
 
-To find the record an address names, call `Entity::getByURL($address)`: it goes through `RecordResolver`, which knows the site's permalinks, short links, profile addresses, the ids posts were published with and the addresses the site used to have. Do not match an address against a stored field.
+* a post's `owner` and `access`, an access group's members, a member's `following`, a follower, an invitation, a like;
+* the signed-in member: `Idno::site()->session()->currentUserId()`, and the `user_id` of the `canEdit`, `canRead` and `canWrite/site` events;
+* `Security::getUser()->getUserIdentifier()` and the member a queued event runs as.
+
+A record also has a public id, `publicId()`: the address other servers, feed readers and ActivityPub clients know it by. It is made when the record is made and kept for good, even when the site moves to another address. Print it where you publish a record's identity (a feed's guid, an ActivityPub object, the `uuid` of a JSON page) and nowhere else. Never store it as a reference, and never compare it with a stored `owner` or `access`.
+
+| Before | Now |
+|---|---|
+| `$post->owner == $user->getUUID()` | `$user->refersTo($post->getOwnerID())` |
+| `$post->setOwner($user->getUUID())` | `$post->setOwner($user)`, or `$post->setOwner($user->getID())` |
+| `['owner' => $user->getUUID()]` in a search | `['owner' => $user->getID()]` |
+| `$session->currentUserUUID()` | `$session->currentUserId()` |
+| `Entity::getByUUID($value)` | `Entity::getByID($id)` for an id, `Entity::getByURL($address)` for an address |
+| `$user->getFollowingUUIDs()` | `$user->getFollowingIDs()` |
+| `User::uuidIsClosed($uuid)` | `User::isClosedId($user->getID())` |
+| `Idno::site()->db()->getObject($uuid)` | `Entity::getByID($id)`, or `db()->getObject($id)` with the record id; it no longer takes a public id or an address |
+| a `canEdit` or `canRead` listener that compares `$event->data()['user_id']` with `getUUID()` | compare it with the member's `getID()` (`$member->refersTo($userId)`) |
+
+A comparison with `getUUID()` fails closed: a stored `owner` that is not an id names nobody, so a member who is no longer recognised as the owner cannot edit through your plugin until you update it.
+
+### Looking up an address
+
+To find the record an address names, call `Entity::getByURL($address)`. It goes through `Idno\Identity\RecordResolver`, which knows a post's permalink and `/view/` address, short links, a member's profile and actor addresses, the public id a record was published with, and the addresses the site used to have (the `previous_addresses` setting). An address on another site never matches. A service of your plugin that needs more than the record can ask for the resolver in its constructor; `resolve()` gives the id and kind of the record, and says nothing about whether the asker may read it, so load the record with `Entity::getByID()`:
+
+    use Idno\Common\Entity;
+    use Idno\Identity\RecordResolver;
+    use Idno\Identity\ResolvedRecord;
+
+    $named = $resolver->resolve($address);
+    if ($named !== null && $named->kind === ResolvedRecord::ENTITY) {
+        $record = Entity::getByID($named->id);
+    }
+
+### The old calls still work
+
+These are deprecated aliases. Each logs one deprecation line (a warning) a process, so the log tells you where your code still uses them:
+
+* `Entity::getUUID()` returns the public id. `$entity->uuid` reads the same stored value.
+* `Entity::getByUUID($value)` finds a record by an id, a public id or an address.
+* `Entity::isLocalUUID($address)` is `Entity::isLocalAddress($address)`.
+* `Session::currentUserUUID()` returns the member's record id, not the public id it used to. Code that compares it with `owner` keeps working; code that compares it with `getUUID()` does not.
+* `setOwner()`, `setAccess()` and `AccessGroup::addMember()` take a public id of a member or a group and store its record id. A value that is not an id stays as given and names nobody.
+* `User::getFollowingUUIDs()` gives public ids, and `User::uuidIsClosed()` still answers.
+
+### Converting the references your plugin stored
+
+Idno's upgrade converts what core and the bundled plugins stored. A plugin of yours that kept `getUUID()` values (or addresses) of members or posts in its own records must convert them too, once, on each site that has your plugin. The command does it for one field at a time:
+
+    php bin/console idno:identifiers:convert-field 'IdnoPlugins\Example\Note' favourite_member --dry-run
+    php bin/console idno:identifiers:convert-field 'IdnoPlugins\Example\Note' favourite_member
+
+* `class` is the full name of your entity class, as stored, and your plugin must be enabled so that the class loads. Records of that exact class are converted, not those of its subclasses.
+* `field` is the field of the record that holds the references: one value, or a list of values. With `--keys`, the field is a map whose keys are the references (a list of followers with the details of each, say); the keys are converted and the values stay where they are.
+* `--refers-to` says what the references name, and a value that names another kind of record is left alone: `member` (the default), `member-or-group`, `post` (any record that is not a member or a group) or `any`. A field meant to hold members never turns into the id of a post.
+* `--dry-run` reads, counts and lists, and writes nothing. Run it first.
+
+A value is converted when it is a public id the site published, or an address of the record on the site's address or on one of its `previous_addresses`. A value that is already the id of a record of the right kind is left and counted, so running the command again changes nothing, and an interrupted run is finished by running it again. It reads 200 records at a time, so a large collection never loads into memory, and it writes each record on its own, straight to the record store: no `canEdit()` check, no events, and the record's `updated` time is kept. A record that changed while the command was reading it is left (the command says how many, and exits 1: run it again).
+
+It prints how many records it looked at, how many values it converted, how many were ids already, and the values it left as they are with the reason (the record, then the value: control characters replaced and long values cut; the first 50, then "and N more"). A value is left when it names no record of the site (a member who was deleted, another site's address, a stored file), names a record of another kind, or is not text. That is not a failure: the command exits 0 when it finished, 1 when a record could not be written or changed meanwhile, and 2 for arguments it refuses. It refuses `owner`, `access`, `uuid` and `_id`, which the site and the upgrade own, and the fields the upgrade converts for core's and the bundled plugins' classes; a class that is not an entity class is refused as well.
+
+After it has run, read the field as an id: `Entity::getByID($value)`, or `$user->refersTo($value)`. If the field is an [indexed field](indexed-fields.md), its index follows the new values without anything more to do.
 
 ## Finding a record by its address
 

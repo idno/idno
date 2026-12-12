@@ -209,7 +209,7 @@ Themes/                        Third-party themes only (a directory of template 
                                IdnoPlugins/ of the directory the boot-only `external_plugin_path` names, and in the folders the
                                boot-only `directloadplugins` names, in that order: Idno\Kernel\InstalledPlugins)
                                (no per-host directories)
-Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), Support (Tests/Support: PrivateSiteTestCase),
+Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), console commands (Tests/Console), Support (Tests/Support: PrivateSiteTestCase),
                                Templating (Tests/Templating: the golden pages), storage (Tests/Storage,
                                with the contracts in Tests/Storage/Contract), upgrade (Tests/Upgrade, on
                                private 1.x databases), the MongoDB import (Tests/Import, with its fixture captured

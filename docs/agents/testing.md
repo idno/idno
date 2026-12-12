@@ -83,7 +83,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   allowed: the storage contract runs on one in the unit tier. It must not depend on which
   bootstrap ran: `Tests/Unit/` is also part of `composer test` (it falls under the `Idno Basic
   Unit Tests` suite's `Tests/` directory, once), where it runs after the full bootstrap.
-  **Everything else** (`composer test`) needs the rig, in either mode (see below): kernel tests (`Tests/Kernel`),
+  **Everything else** (`composer test`) needs the rig, in either mode (see below): kernel tests (`Tests/Kernel`), console command tests (`Tests/Console`: a command built with the rig's store and run in process, `ConvertFieldCommandTest`),
   the storage contract bound to a private MySQL or MariaDB database of the rig's server
   (`Tests/Storage/JsonMySqlRecordStoreTest`: `JsonRecordStore` with `MySqlDialect`, which skips on
   SQLite; the contract itself, `Tests/Storage/Contract/RecordStoreContract`, is dependency-free and

@@ -87,7 +87,7 @@ Work that should not hold up a page goes on the queue as an event. `enqueue()` t
         // the data the listener needs
     ]);
 
-The queue's worker triggers the event by name, so both kinds of listener hear it. The member is the signed-in one unless you pass another member's uuid, or `false` for nobody. Put in the data only what the listener needs to find its work again, such as a member's uuid: the data is stored. The ActivityPub plugin listens in `Main`:
+The queue's worker triggers the event by name, so both kinds of listener hear it. The member is the signed-in one unless you pass another member's record id (`$member->getID()`), or `false` for nobody. Put in the data only what the listener needs to find its work again, such as a member's record id: the data is stored. Never queue a public id (`getUUID()`) as the member: it names nobody, and the event runs as no one. The ActivityPub plugin listens in `Main`:
 
     \Idno\Core\Idno::site()->events()->addListener('activitypub/deliver', function (\Idno\Core\Event $event) {
         $data = $event->data();

@@ -93,7 +93,7 @@ promises. Where a record breaks it, queries on that field find the record only u
 exists, and two copies of the same data, one with the index and one without, answer differently.
 Only declare fields that hold a single value, and check every class that stores records in the same
 collection: Idno itself does not index `admin`, because users store it as a boolean but access
-groups, in the same collection, store it as a list of user addresses.
+groups, in the same collection, store it as a list of member ids.
 
 Conversely, a field you look up that is NOT declared is served by no index: the lookup reads the
 documents of the types it asks for (about 0.7 seconds per 100,000 entities on MySQL 8). Declare the
@@ -118,3 +118,7 @@ You do not need this to use indexed fields, but it helps when you look at the da
 * SQLite: an index named `idno_<collection>_ix_<field>` on an expression over the document.
 
 Never query these columns or tables yourself: query entities through their classes.
+
+## A field that holds references
+
+A field that names another record (a member, a post) holds that record's id (`getID()`), never its public id or its address: an id is what a search compares and what `Entity::getByID()` takes. Records your plugin stored with public ids or addresses before Idno 2.0 are converted with `php bin/console idno:identifiers:convert-field`; see [Converting the references your plugin stored](upgrading.md#converting-the-references-your-plugin-stored). The command writes through the record store, so the field's index follows the new values.

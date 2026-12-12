@@ -58,7 +58,11 @@ A command can be built when the console only lists the commands, and at that tim
 * Do not ask for Idno's older services in a command's constructor. Ask for a closure and call it when the command runs; see [Services](services.md#needing-idnos-older-application-later).
 * Translate with `Idno\Console\CommandTranslator`, as the example does. `register($domain, $directory)` adds your plugin's translations, and `translate($text, $substitutions)` returns the text in the site's language, or as written when the site is not running.
 
-The `export`, `ghost-export` and `build-lang` commands need the site's database, and refuse to run while it needs creating or upgrading. A plugin's commands need no such check: they are not offered at all while the database needs creating or upgrading, as the plugin is not running then.
+The `export`, `ghost-export`, `build-lang` and `idno:identifiers:convert-field` commands need the site's database, and refuse to run while it needs creating or upgrading. A plugin's commands need no such check: they are not offered at all while the database needs creating or upgrading, as the plugin is not running then.
+
+## Commands for plugin authors
+
+`idno:identifiers:convert-field <class> <field>` converts the references your plugin stored in one field of its own records (public ids and addresses of members or posts) to record ids, in batches, safely to run again, with `--dry-run` to see first. It needs the site's database, so it refuses to run while the database needs creating or upgrading. [Upgrading](upgrading.md#converting-the-references-your-plugin-stored) says how to use it.
 
 ## Commands that ship with Idno
 
