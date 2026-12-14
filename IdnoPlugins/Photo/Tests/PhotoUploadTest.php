@@ -183,16 +183,18 @@ namespace IdnoPlugins\Photo\Tests {
 
             $attachments = $photo->getAttachments();
             $this->assertCount(1, $attachments, 'The file is attached to the post.');
-            $this->assertSame('baby.jpg', $attachments[0]['filename']);
-            $this->assertNotEmpty($photo->thumbs_large['baby.jpg']['url'] ?? '', 'A JPEG gets a thumbnail.');
+            $storedName = $attachments[0]['filename'];
+            $this->assertNotSame('baby.jpg', $storedName, 'The uploaded filename is randomized.');
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{32}\.jpg$/', $storedName, 'The stored filename is a 32-char hex string with a canonical .jpg extension.');
+            $this->assertNotEmpty($photo->thumbs_large[$storedName]['url'] ?? '', 'A JPEG gets a thumbnail.');
 
             // The permalink shows the picture, and the picture is served
             $page = $this->get($this->path($photo->getURL()));
             $this->assertSame(200, $page['status']);
             $this->assertSame(1, preg_match('~<img[^>]+src="([^"]*/file/[0-9a-f]+/[^"]*)"[^>]*class="u-photo"~', $page['body'], $shown), 'The permalink shows a picture.');
-            $this->assertSame($this->path($photo->thumbs_large['baby.jpg']['url']), $this->path(html_entity_decode($shown[1])), 'The picture shown is the thumbnail of the uploaded file.');
+            $this->assertSame($this->path($photo->thumbs_large[$storedName]['url']), $this->path(html_entity_decode($shown[1])), 'The picture shown is the thumbnail of the uploaded file.');
             $this->assertStringContainsString($this->path($attachments[0]['url']), $page['body'], 'It links to the file itself.');
-            foreach ([$attachments[0]['url'], $photo->thumbs_large['baby.jpg']['url']] as $address) {
+            foreach ([$attachments[0]['url'], $photo->thumbs_large[$storedName]['url']] as $address) {
                 $file = $this->get($this->path($address));
                 $this->assertSame(200, $file['status'], 'The stored file is served: ' . $address);
                 $this->assertNotFalse(@imagecreatefromstring($file['body']), 'What is served is the picture.');
