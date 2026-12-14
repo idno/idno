@@ -4,9 +4,19 @@ namespace IdnoPlugins\Photo {
 
     use Idno\Entities\File;
 
-    class Photo extends \Idno\Common\Entity
-        implements \Idno\Common\JSONLDSerialisable
+    class Photo extends \Idno\Common\Entity implements \Idno\Common\JSONLDSerialisable
     {
+        /**
+         * Canonical file extensions for the image MIME types accepted by Upload::IMAGE_TYPES.
+         */
+        private const IMAGE_EXTENSIONS = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'image/avif' => 'avif',
+            'image/svg+xml' => 'svg',
+        ];
 
         function getTitle()
         {
@@ -72,7 +82,7 @@ namespace IdnoPlugins\Photo {
             ]));
             $eventdata = $sizes->data();
             foreach ($eventdata['sizes'] as $label => $size) {
-                $varname                      = "thumbs_{$label}";
+                $varname = "thumbs_{$label}";
                 if (!empty($this->$varname) && is_array($this->$varname)) {
                     foreach ($this->$varname as $filename => $data) {
                         $object['thumbnails'][$label][$filename] = [
@@ -133,6 +143,52 @@ namespace IdnoPlugins\Photo {
         }
 
         /**
+         * Generate a randomized filename using cryptographically secure random bytes,
+         * preserving only a canonical extension derived from verified image content
+         * rather than the uploaded filename.
+         * random_bytes(16)
+         *
+         * @param  string $path             Path to the uploaded temporary file
+         * @param  string $originalName     Original client filename (used only for SVG detection)
+         * @param  int    $bytes            Number of random bytes (default 16 = 32 hex characters) if by choice
+         * @return string
+         */
+        public static function randomizedFilename(string $path, string $originalName = '', int $bytes = 16): string
+        {
+            $hex = bin2hex(random_bytes(max(16, $bytes))); // equivalent to UUIDv4
+            $extension = static::verifiedImageExtension($path, $originalName);
+
+            return $extension !== '' ? $hex . '.' . $extension : $hex;
+        }
+
+        /**
+         * Resolve a canonical file extension from verified image content.
+         *
+         * @param  string $path
+         * @param  string $originalName
+         * @return string
+         */
+
+        private static function verifiedImageExtension(string $path, string $originalName = ''): string
+        {
+            if ($path === '' || !is_file($path)) {
+                return '';
+            }
+
+            if (\Idno\Entities\File::isSVG($path, $originalName)) {
+                return self::IMAGE_EXTENSIONS['image/svg+xml'];
+            }
+
+            $information = @getimagesize($path);
+
+            if (is_array($information) && isset($information['mime'], self::IMAGE_EXTENSIONS[$information['mime']])) {
+                return self::IMAGE_EXTENSIONS[$information['mime']];
+            }
+
+            return '';
+        }
+
+        /**
          * Saves changes to this object based on user input
          * @return bool
          */
@@ -152,8 +208,8 @@ namespace IdnoPlugins\Photo {
             }
 
             $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-            $this->body  = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getInput('body'));
-            $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
+            $this->body = \Idno\Core\Idno::site()->template()->sanitize_html(\Idno\Core\Idno::site()->currentPage()->getInput('body'));
+            $this->tags = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $this->setAccess($access);
 
@@ -195,6 +251,8 @@ namespace IdnoPlugins\Photo {
                     return false;
                 }
 
+                $_file['original_name'] = $name;
+                $_file['name'] = static::randomizedFilename($_file['tmp_name'], $name);
                 $chosen[] = $_file;
             }
 
@@ -232,21 +290,21 @@ namespace IdnoPlugins\Photo {
                         if ($_file['type'] != 'image/gif') {
                             if ($thumbnail = \Idno\Entities\File::createThumbnailFromFile($_file['tmp_name'], "{$filename}_{$label}", $size, false)) {
                                 // New style thumbnails
-                                $varname        =   "thumbs_{$label}";
+                                $varname = "thumbs_{$label}";
                                 if (empty($this->$varname)) {
                                     $this->$varname = [];
                                 }
 
                                 $this->$varname[$filename] = [
-                                    'id'    => substr($thumbnail, 0, strpos($thumbnail, '/')),
-                                    'url'   => \Idno\Core\Idno::site()->config()->url . 'file/' . $thumbnail,
+                                    'id' => substr($thumbnail, 0, strpos($thumbnail, '/')),
+                                    'url' => \Idno\Core\Idno::site()->config()->url . 'file/' . $thumbnail,
                                 ];
                             }
                         }
                     }
 
                 } else {
-                    $session->addErrorMessage($language->esc_('This site could not store "%s", so nothing was saved. Please try again.', [$_file['name']]));
+                    $session->addErrorMessage($language->esc_('This site could not store "%s", so nothing was saved. Please try again.', [$_file['original_name'] ?? $_file['name']]));
                     return false;
                 }
             }
