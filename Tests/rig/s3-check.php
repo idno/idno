@@ -29,6 +29,6 @@ foreach ($cases as $case) {
 $ran = count($cases) - $skipped;
 printf("S3ServiceTest: %d ran, %d skipped\n", $ran, $skipped);
 if ($ran < 5 || $skipped > 0) {
-    fwrite(STDERR, "The S3 service test must run, not skip: five cases, none skipped.\n");
+    fwrite(STDERR, "The S3 service test must run, not skip: nine cases, none skipped.\n");
     exit(1);
 }

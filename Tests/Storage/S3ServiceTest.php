@@ -17,7 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\HttpClient;
 
 /**
- * The file store on a REAL S3-compatible service, MinIO (https://min.io), reached the way a site's boot configuration
+ * The file store on a REAL S3-compatible service (Tests/rig/s3.sh names it), reached the way a site's boot configuration
  * reaches one: `uploadpath = s3://<bucket>/<prefix>/` with `aws_endpoint`, `aws_path_style`, `aws_key` and `aws_secret`
  * (and no ACL, the default). What the in-memory and mock-client tests cannot show: that the service accepts what the
  * site sends (a write with no ACL header), that the bytes and the metadata come back as they went in, that a file of
@@ -29,7 +29,7 @@ use Symfony\Component\HttpClient\HttpClient;
  * on any store, and `Tests/Characterisation/FileServingTest` proves it; running a whole site on the service would test
  * the page again, not the service.
  *
- * It runs only in `composer test:s3` (Tests/rig/s3.sh, in Docker, where MinIO is on a network of its own), and in the CI
+ * It runs only in `composer test:s3` (Tests/rig/s3.sh, in Docker, where the service is on a network of its own), and in the CI
  * job `s3`. It skips without IDNO_TEST_S3_ENDPOINT, IDNO_TEST_S3_KEY and IDNO_TEST_S3_SECRET, and the runner
  * (Tests/rig/s3-check.php) fails a run in which it skipped. The bucket is made for the run and removed at its end.
  */
@@ -277,5 +277,13 @@ final class S3ServiceTest extends TestCase
                 rmdir($base);
             }
         }
+    }
+
+    public function testASiteConfiguredToSendTheOldPrivateAclStillStoresItsFiles(): void
+    {
+        $store = $this->store(['aws_acl' => 'private']);
+        $store->storeAs(self::ID, $this->stream('x'), []);
+
+        $this->assertSame('x', stream_get_contents($store->readStream(self::ID)));
     }
 }

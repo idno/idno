@@ -2,10 +2,10 @@
 # Runs the file store's test against a real S3-compatible service (composer test:s3).
 #
 #   s3.sh              Tests/Storage/S3ServiceTest: files stored, read, streamed (a few megabytes, never held in
-#                      memory), deleted and given metadata on MinIO, reached by `aws_endpoint` with path-style
+#                      memory), deleted and given metadata on an S3-compatible service, reached by `aws_endpoint` with path-style
 #                      addressing, the site's default of sending no ACL, and the file unreadable without credentials
 #
-# Everything runs in Docker: a MinIO container and a PHP 8.4 container, built from Tests/rig/mail.Dockerfile
+# Everything runs in Docker: an S3 service container and a PHP 8.4 container, built from Tests/rig/mail.Dockerfile
 # (PHP 8.4 and the extensions composer.json requires) around a COPY of this checkout, never the checkout itself.
 # No port is published on the host: the containers share a network of their own. The service's login is a throwaway
 # one made for the run and given to the PHP container only. The PHP container runs Tests/rig/s3-container.sh on the
@@ -24,10 +24,14 @@ if [ "$#" -ne 0 ]; then
 fi
 
 IMAGE=idno-s3:local
-MINIO_IMAGE=minio/minio:RELEASE.2025-04-22T22-12-26Z
+# The service under test: the image and the command that serves a directory on port 9000 with the root login the
+# environment gives (swap these two lines, the readiness check in s3-container.sh and nothing else, to test another).
+# Versity S3 Gateway (https://github.com/versity/versitygw), its POSIX backend, which refuses unsigned requests.
+SERVICE_IMAGE=versity/versitygw:v1.12.0
+SERVICE_COMMAND=(--port :9000 posix /data)
 NAME="idno-s3-$$-$RANDOM"
 NETWORK="$NAME"
-MINIO="$NAME-minio"
+SERVICE="$NAME-service"
 PHP_CONTAINER="$NAME-php"
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/idno-s3.XXXXXX")"
 # The service's login: made for this run, known to the two containers it starts and nothing else.
@@ -38,7 +42,7 @@ S3_SECRET="$(openssl rand -hex 16)"
 # this run, so nothing else is touched. It runs on every exit, an interrupted one included.
 cleanup() {
     local status=$?
-    docker rm -f -v "$PHP_CONTAINER" "$MINIO" >/dev/null 2>&1 || true
+    docker rm -f -v "$PHP_CONTAINER" "$SERVICE" >/dev/null 2>&1 || true
     docker network rm "$NETWORK" >/dev/null 2>&1 || true
     if [ -n "$(docker ps -aq --filter "name=^$NAME-")" ] || [ -n "$(docker network ls -q --filter "name=^$NETWORK\$")" ]; then
         echo "Warning: could not remove everything named $NAME (docker ps -a, docker network ls)." >&2
@@ -73,13 +77,13 @@ fi
 
 docker network create "$NETWORK" >/dev/null
 
-docker run -d --name "$MINIO" --network "$NETWORK" --network-alias minio \
-    -e MINIO_ROOT_USER="$S3_KEY" -e MINIO_ROOT_PASSWORD="$S3_SECRET" \
-    "$MINIO_IMAGE" server /data --address :9000 >/dev/null
+docker run -d --name "$SERVICE" --network "$NETWORK" --network-alias s3service -v /data \
+    -e ROOT_ACCESS_KEY_ID="$S3_KEY" -e ROOT_SECRET_ACCESS_KEY="$S3_SECRET" \
+    "$SERVICE_IMAGE" "${SERVICE_COMMAND[@]}" >/dev/null
 
 # The PHP container waits for the service itself (Tests/rig/s3-container.sh), so the wait is the same wherever this runs.
 docker create --name "$PHP_CONTAINER" --network "$NETWORK" \
-    -e IDNO_TEST_S3_ENDPOINT="http://minio:9000" \
+    -e IDNO_TEST_S3_ENDPOINT="http://s3service:9000" \
     -e IDNO_TEST_S3_KEY="$S3_KEY" \
     -e IDNO_TEST_S3_SECRET="$S3_SECRET" \
     "$IMAGE" bash Tests/rig/s3-container.sh >/dev/null

@@ -135,7 +135,7 @@ final class FilesystemFactory
     /**
      * Whether the client sends `ACL: private` with every write (`aws_acl = private`). The default is that it
      * sends none: a bucket with ACLs disabled, which is what AWS gives a new bucket, refuses the header, and
-     * the service MinIO and others accept a write without it. Nothing is lost: an object with no ACL is the
+     * other S3-compatible services accept a write without it. Nothing is lost: an object with no ACL is the
      * bucket's own, and the site never serves from the bucket, only through its file page, which checks who
      * may read the file. The only other value is `private`, the earlier behaviour; a public ACL is not one.
      * `none` is the word for the default, and an empty value is it too (config.ini reads `none` as empty).

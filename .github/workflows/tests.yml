@@ -222,7 +222,7 @@ jobs:
         run: Tests/rig/mail.sh
 
   s3:
-    # The file store's test (Tests/Storage/S3ServiceTest) against a real S3-compatible service, MinIO: the same
+    # The file store's test (Tests/Storage/S3ServiceTest) against a real S3-compatible service: the same
     # script a developer runs with composer test:s3. The script starts the service and the PHP container itself,
     # in Docker, on a network of its own. It fails when the test was skipped.
     name: S3 file storage (PHP 8.4)
