@@ -11,6 +11,7 @@ nav:
 - Home: 'index.md'
 - Installing and Upgrading Idno:
   - 'install/index.md'
+  - Keeping files in object storage: 'install/object_storage.md'
   - Choosing your site's language: 'install/site-language.md'
 - Plugins: 'plugins/index.md'
 - Idno for Developers:

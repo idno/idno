@@ -276,7 +276,7 @@ prints them (on a `Detail:` line). After you have dealt with the cause, load the
 
 ### Files in a bucket
 
-If your 1.x site keeps its files in an S3-compatible bucket, the upgrade reads them where they are and moves nothing. Your access key and secret were once saved in the database; the upgrade removes them there. Put `aws_key` and `aws_secret` in `config.ini` or the environment (`IDNO_AWS_KEY`, `IDNO_AWS_SECRET`) if they are not there already: the upgrade tells you when it removed them and they are missing. If the bucket cannot be reached, the upgrade stops and says why; fix the setting and run it again, or use `--without-files`.
+If your 1.x site keeps its files in an S3-compatible bucket, the upgrade reads them where they are and moves nothing. Your access key and secret were once saved in the database; the upgrade removes them there. Put `aws_key` and `aws_secret` in `config.ini` or the environment (`IDNO_AWS_KEY`, `IDNO_AWS_SECRET`) if they are not there already: the upgrade tells you when it removed them and they are missing. A site set up with the old `IDNO_AWS_S3_*` or `CLOUDCUBE_*` variables keeps working as it is. The key needs the rights listed in [Keeping files in object storage](object_storage.md#what-you-need). If the bucket cannot be reached, the upgrade stops and says why; fix the setting and run it again, or use `--without-files`.
 ## Undoing the upgrade
 
 **Before the upgrade has finished** (the site has not opened yet), restoring the Idno 1.x files is

@@ -56,10 +56,23 @@ uploads fail until an `uploadpath` is set.
 
 **uploadpath**<br>
 The full path used by Idno to upload files. This path must be writeable by the web server. A path of the form
-`s3://<bucket>/<prefix>/` stores files in Amazon S3 (set `aws_region`, and `aws_key` and `aws_secret` unless the server
-has credentials of its own); no plugin is needed. The web server must never serve this folder itself: keep it outside
+`s3://<bucket>/<prefix>/` stores files in Amazon S3 or an S3-compatible service (see below and
+[Keeping files in object storage](object_storage.md)); no plugin is needed. The web server must never serve this folder itself: keep it outside
 the document root, or refuse it in the server's configuration (see
 [Where uploaded files go](instructions.md#where-uploaded-files-go)).
+
+**aws_region**, **aws_key**, **aws_secret**<br>
+For an `s3://` `uploadpath`: the bucket's region, and the access key and secret. Set the key and the secret together, or
+neither (on AWS itself the server's own role is then used). They can only be set in `config.ini` or the environment
+(`IDNO_AWS_REGION`, `IDNO_AWS_KEY`, `IDNO_AWS_SECRET`), never in the Site Settings.
+
+**aws_endpoint**, **aws_path_style**<br>
+For a service other than AWS: its address (`https://host` or `https://host:port`; plain `http://` only for a service on
+the same machine or network), and `aws_path_style = true` if the bucket must go in the path instead of the host name.
+A service at another address needs `aws_key` and `aws_secret`. Environment: `IDNO_AWS_ENDPOINT`, `IDNO_AWS_PATH_STYLE`.
+
+**aws_acl**<br>
+Leave it out: Idno then sends no access-control header with a file it stores. `private` sends one, for a service that insists. Environment: `IDNO_AWS_ACL`.
 
 **file_path_host**<br>
 The name of the folder, inside `uploadpath`, that holds this site's files. A site set up with the installer has it written in `config.ini`: the host of the address it was installed at (`www.` left out), so the files stay found when the address changes. It can also be set with `IDNO_FILE_PATH_HOST`, or be a site setting. A site that has none works it out the first time it needs its files, and then keeps the answer as a site setting, so it never changes by itself. It uses a folder only when it can tell the folder is its own: the folder named after the host of its `url` or, after a move, the folder of an address in `previous_addresses` that holds files (the `url` host's first, and if files are in more than one, the log says which is used), or the folder in which a file one of its posts attaches, or a member's picture, is found, whatever the folder's name (a web server that named it differently; Idno looks through the newest 2,000 records for such files, so a site whose files are all older than that should set this itself). It never takes another site's folder from an upload folder the two share. A site that has no files yet keeps the folder named after its address, at its first upload. If its files are in several folders and none is named after the site, Idno does not guess: it says so in the log once, refuses uploads until you set this to the folder that is yours, and meanwhile shows the files of the folder named after the `url`. If the upload folder cannot be read, a site that has not moved carries on in the folder named after its `url`, and a site that has moved refuses uploads until it can (otherwise its files would be split); both say so in the log. Until the folder has been kept, a request that needs it may look into the upload folder (on S3, a request each); once kept, nothing is looked up. Set this yourself to put the files in a folder of your choice: rename the folder, and give its new name. It is the folder's name only, never a path.
