@@ -58,7 +58,7 @@ Idno/
                                WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md))
   Console/                     Idno\Console\Application, the CLI application (see Entry points), and the
                                commands: UpgradeCommand, ImportMongoCommand, QueueWorkCommand, InstallCommand,
-                               AdminCreateCommand, SetupLinkCommand; PluginCommandLoader (the commands of the plugins that
+                               AdminCreateCommand, SetupLinkCommand, ConvertFieldCommand, FilesMoveCommand; PluginCommandLoader (the commands of the plugins that
                                are on, registered by PluginCommandPass) and CommandTranslator (what a command says, translated
                                when the site is there)
   Config/                      BootConfig, LegacyConfigLoader, SiteSettings (modern style, Symfony-wired)
@@ -108,7 +108,9 @@ Idno/
                                filesystem, in the 1.x layout), StoredFile, FileStoreException and
                                FilesystemFactory (the filesystem from the boot configuration),
                                S3Filesystem and ObjectReader (the reads object storage takes one
-                               request each: size and date, a range)
+                               request each: size and date, a range), and the move of a site's
+                               files to another store (FilesMover, FilesMoveResult, FilesMoveTarget,
+                               FilesPlace: `idno:files:move`)
   Queue/                       The queue of events on Symfony Messenger (modern style): the message
                                (QueuedEvent), its handler, the worker middleware (WorkerHygiene), the two
                                small interfaces they depend on (EventTrigger, UserContext), the decorator of

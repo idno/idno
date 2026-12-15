@@ -34,6 +34,9 @@ final class FakeS3
     /** @var (\Closure(string, string): void)|null called with (method, key) when a PUT is about to be stored */
     public ?\Closure $beforePut = null;
 
+    /** How many keys a listing answers at a time (a longer one is cut and carries a continuation token) */
+    public int $pageSize = 1000;
+
     public function client(): S3Client
     {
         $http = new MockHttpClient(fn (string $method, string $url, array $options) => $this->answer($method, $url, $options));
@@ -102,6 +105,9 @@ final class FakeS3
 
                 return new MockResponse('', ['http_code' => 200, 'response_headers' => array_merge($headers, ['content-length: ' . strlen($this->objects[$key])])]);
             default:
+                if ($key === '' && str_contains((string) parse_url($url, PHP_URL_QUERY), 'list-type=2')) {
+                    return $this->listing($url);
+                }
                 if (!isset($this->objects[$key])) {
                     return new MockResponse('<Error><Code>NoSuchKey</Code></Error>', ['http_code' => 404]);
                 }
@@ -116,5 +122,46 @@ final class FakeS3
 
                 return new MockResponse($bytes, ['http_code' => 200, 'response_headers' => $headers]);
         }
+    }
+    /**
+     * The answer to a ListObjectsV2 request: the keys with the prefix, in order, a page of them, and with a delimiter the "folders" under it.
+     */
+    private function listing(string $url): MockResponse
+    {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $prefix    = (string) ($query['prefix'] ?? '');
+        $delimiter = (string) ($query['delimiter'] ?? '');
+        $after     = (string) ($query['continuation-token'] ?? '');
+        $keys      = array_keys($this->objects);
+        sort($keys, SORT_STRING);
+        $contents = [];
+        $folders  = [];
+        $truncated = false;
+        $count = 0;
+        foreach ($keys as $key) {
+            if (!str_starts_with($key, $prefix) || ($after !== '' && strcmp($key, $after) <= 0)) {
+                continue;
+            }
+            if ($count >= $this->pageSize) {
+                $truncated = true;
+                break;
+            }
+            $rest = substr($key, strlen($prefix));
+            if ($delimiter !== '' && ($cut = strpos($rest, $delimiter)) !== false) {
+                $folders[$prefix . substr($rest, 0, $cut + 1)] = true;
+            } else {
+                $contents[] = '<Contents><Key>' . htmlspecialchars($key) . '</Key><LastModified>' . gmdate('Y-m-d\TH:i:s', self::MODIFIED) . '.000Z</LastModified><ETag>"x"</ETag><Size>' . strlen($this->objects[$key]) . '</Size><StorageClass>STANDARD</StorageClass></Contents>';
+            }
+            ++$count;
+            $last = $key;
+        }
+        $xml = '<?xml version="1.0" encoding="UTF-8"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Name>' . self::BUCKET . '</Name><Prefix>' . htmlspecialchars($prefix) . '</Prefix>'
+            . '<KeyCount>' . $count . '</KeyCount><MaxKeys>' . $this->pageSize . '</MaxKeys><IsTruncated>' . ($truncated ? 'true' : 'false') . '</IsTruncated>'
+            . ($truncated ? '<NextContinuationToken>' . htmlspecialchars($last) . '</NextContinuationToken>' : '')
+            . implode('', $contents)
+            . implode('', array_map(static fn (string $f): string => '<CommonPrefixes><Prefix>' . htmlspecialchars($f) . '</Prefix></CommonPrefixes>', array_keys($folders)))
+            . '</ListBucketResult>';
+
+        return new MockResponse($xml, ['http_code' => 200, 'response_headers' => ['content-type: application/xml']]);
     }
 }

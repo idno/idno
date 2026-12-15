@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Tests\Storage;
 
 use AsyncAws\S3\S3Client;
+use Idno\Config\BootConfig;
+use Idno\Console\FilesMoveCommand;
 use Idno\Storage\Files\FilesystemFactory;
 use Idno\Storage\Files\FileStore;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\HttpClient;
 
 /**
@@ -221,5 +227,55 @@ final class S3ServiceTest extends TestCase
         $filesystem->setVisibility('v.file', 'public');
 
         $this->assertSame('private', $filesystem->visibility('v.file'));
+    }
+    /**
+     * A site moves its files from a directory to the service and back with `idno:files:move`: the bytes and the metadata of every file, one of
+     * several megabytes among them, come back as they went, and a second run finds everything already there.
+     */
+    public function testAFolderOfFilesMovesToTheServiceAndBackByteForByte(): void
+    {
+        $base = sys_get_temp_dir() . '/idno-s3-move-' . bin2hex(random_bytes(5));
+        $from = $base . '/from';
+        $back = $base . '/back';
+        mkdir($from, 0777, true);
+        try {
+            $local = new Filesystem(new LocalFilesystemAdapter($from));
+            $store = new FileStore($local, 'example.com');
+            $ids   = [];
+            foreach ([1 => 'small', 2 => random_bytes(6 * 1024 * 1024), 3 => ''] as $n => $bytes) {
+                $ids[$n] = substr(md5('moved' . $n), 0, 32);
+                $store->storeAs($ids[$n], $this->stream($bytes), ['filename' => 'caf' . "\u{e9}" . $n . '.bin', 'access' => 'PUBLIC']);
+            }
+            $siteConfig = new class {
+                public function getFileBaseDirName(): string
+                {
+                    return 'example.com';
+                }
+            };
+            $aws = ['aws_region' => 'us-east-1', 'aws_endpoint' => $this->endpoint, 'aws_path_style' => '1', 'aws_key' => $this->key, 'aws_secret' => $this->secret];
+
+            // The site is on the directory; the service is the target (the site's own aws_* settings reach it)
+            $out = new CommandTester(new FilesMoveCommand(static fn () => $local, static fn () => $siteConfig, static fn () => new NullLogger(), new BootConfig(['uploadpath' => $from . '/'] + $aws, false), []));
+            $this->assertSame(0, $out->execute(['--to' => 's3://' . $this->bucket . '/moved/']), $out->getDisplay());
+            $this->assertSame(0, $out->execute(['--to' => 's3://' . $this->bucket . '/moved/']), 'a second run is a run that finds everything there');
+
+            // The site is on the service; the directory is the target
+            $service = FilesystemFactory::fromConfig(['uploadpath' => 's3://' . $this->bucket . '/moved/'] + $aws);
+            $in      = new CommandTester(new FilesMoveCommand(static fn () => $service, static fn () => $siteConfig, static fn () => new NullLogger(), new BootConfig(['uploadpath' => 's3://' . $this->bucket . '/moved/'] + $aws, false), []));
+            $this->assertSame(0, $in->execute(['--to' => $back]), $in->getDisplay());
+
+            $copy = new FileStore(new Filesystem(new LocalFilesystemAdapter($back)), 'example.com');
+            foreach ($ids as $n => $id) {
+                $this->assertSame(stream_get_contents($store->readStream($id)), stream_get_contents($copy->readStream($id)), 'file ' . $n . ' came back byte for byte');
+                $this->assertSame($store->find($id)?->metadata, $copy->find($id)?->metadata, 'and its metadata');
+            }
+        } finally {
+            if (is_dir($base)) {
+                foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+                    $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+                }
+                rmdir($base);
+            }
+        }
     }
 }

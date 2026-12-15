@@ -55,6 +55,7 @@ final class Application extends FrameworkApplication
         'ghost-export' => 'Nothing was exported.',
         'build-lang' => 'Nothing was written.',
         'idno:identifiers:convert-field' => 'Nothing was converted.',
+        'idno:files:move' => 'Nothing was copied.',
     ];
 
     /** What every other command says, and exits 1, on a site that has no configuration. */
