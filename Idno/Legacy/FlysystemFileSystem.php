@@ -46,6 +46,25 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
      */
     public function findOne($id)
     {
+        try {
+            return $this->findOneOrThrow($id);
+        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
+            ($this->logger)()->error('Could not find a file', ['error' => $e]);
+
+            return false;
+        }
+    }
+
+    /**
+     * Find a file, and say when the store could not be asked: false is a file that is not there, and an exception is a store that cannot be read (down,
+     * credentials refused), which is not the same answer. The file page asks this way; every other caller uses findOne(), which never throws.
+     *
+     * @param  string|array<string, mixed> $id the id, or an array holding it as `_id`
+     * @return FlysystemFile|false
+     * @throws FileStoreException|FilesystemException|\LogicException|TechnicalException
+     */
+    public function findOneOrThrow($id)
+    {
         if (is_array($id)) {
             $id = $id['_id'] ?? '';
         }
@@ -54,20 +73,14 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
         }
         $id = (string) $id;
 
-        try {
-            $store  = ($this->store)();
-            $stored = $store->find($id);
-            if ($stored === null) {
-                return false;
-            }
-            $internal = $this->uploadRoot === '' ? '' : rtrim($this->uploadRoot, ' /') . '/' . $store->path($id);
-
-            return new FlysystemFile($store, $stored, $internal, $this->logger);
-        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
-            ($this->logger)()->error('Could not find a file', ['error' => $e]);
-
+        $store  = ($this->store)();
+        $stored = $store->find($id);
+        if ($stored === null) {
             return false;
         }
+        $internal = $this->uploadRoot === '' ? '' : rtrim($this->uploadRoot, ' /') . '/' . $store->path($id);
+
+        return new FlysystemFile($store, $stored, $internal, $this->logger);
     }
 
     /**

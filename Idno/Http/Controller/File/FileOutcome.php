@@ -15,6 +15,9 @@ enum FileOutcome: string
     /** The file is for administrators and the viewer is not one */
     case AdministratorsOnly = 'administrators-only';
 
+    /** The store of the files could not be read (it is down, or refuses the site's credentials): the file may well be there */
+    case Unavailable = 'unavailable';
+
     /** The viewer may have it */
     case Served = 'served';
 }

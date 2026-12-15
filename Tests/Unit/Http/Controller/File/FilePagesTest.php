@@ -148,6 +148,20 @@ final class FilePagesTest extends TestCase
         return implode('', $this->written);
     }
 
+    /** A store that is down is not a file that is not there: a 404 is kept by a shared cache, and a visitor is told the file is gone. */
+    public function testAStoreThatCannotBeReadIsAServiceUnavailablePageNoCacheMayKeep(): void
+    {
+        $this->files->lookup = new FileLookup(FileOutcome::Unavailable);
+        $page = $this->context();
+
+        $response = $this->pages->serve($page, 'abc', '');
+
+        $this->assertSame(503, $response->getStatusCode());
+        $this->assertSame(['pages/500'], array_column($this->drawer->templates, 0));
+        $this->assertSame(['Cache-Control' => 'private, no-store'], $page->caching());
+        $this->assertFalse($this->files->released, 'nothing of a file was read');
+    }
+
     public function testAFileThatIsNotThereIsTheMissingPage(): void
     {
         $this->files->lookup = new FileLookup(FileOutcome::Missing);

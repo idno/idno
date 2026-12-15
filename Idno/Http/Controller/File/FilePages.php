@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller\File;
 
+use Idno\Exceptions\TechnicalException;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Psr\Log\LoggerInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * The page of a stored file (`/file/<id>` and `/file/<id>/<name>`): the file's bytes, or the part of them a `Range` asks for, streamed to the client
  * a piece at a time so that a file of any size is never held in memory. `FileController` answers the requests the router gives it.
  *
- * Who may have the file is the site's rule (`StoredFiles`, applied before anything of the file is read): a file that does not exist, or that is attached to a post the viewer may not read, is the missing page (the same answer, so that an address does not tell which files exist); an
+ * Who may have the file is the site's rule (`StoredFiles`, applied before anything of the file is read): a file that does not exist, or that is attached to a post the viewer may not read, is the missing page (the same answer, so that an address does not tell which files exist); a store that cannot be read (it is down, or refuses the site's credentials) is a 503 page that no cache may keep, never the missing page; an
  * administrators-only file (an archive of the site) is a 403 with no body that no cache may keep, to anyone else. A file the viewer may have is answered with the session let go of first, the conditional request judged when the file's age is known (a copy
  * that is current is a 304 that carries the file's caching lines and date, before any range), one of the three sets of caching lines, and its `Last-Modified` (the stored file's own modification time: none when that is unknown), `Content-Type`
  * (a shown file's canonical type; a download's stored type if it is well formed, else `application/octet-stream`), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox` (not for a PDF, which a sandbox stops the browser showing) and `Accept-Ranges`. A type a browser could run (HTML, SVG, scripts) and
@@ -59,6 +60,12 @@ final class FilePages
         $lookup = $this->files->lookUp($id);
         if ($lookup->outcome === FileOutcome::Missing || ($lookup->outcome === FileOutcome::Served && $lookup->file === null)) {
             return $this->renderer->notFound($page);
+        }
+        if ($lookup->outcome === FileOutcome::Unavailable) {
+            // Not "not found": the file may be there, and no cache may keep this answer
+            $page->setCaching(['Cache-Control' => 'private, no-store']);
+
+            return $this->renderer->error($page, new TechnicalException('The files could not be read.'), 503);
         }
         if ($lookup->outcome === FileOutcome::AdministratorsOnly) {
             $page->setStatus(403);

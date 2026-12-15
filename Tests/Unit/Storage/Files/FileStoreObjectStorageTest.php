@@ -298,6 +298,87 @@ final class FileStoreObjectStorageTest extends TestCase
         $this->assertSame(65, $store->find(self::ID)?->size);
     }
 
+    /** The MongoDB import hands the store a stream from a wrapper that says it can seek and cannot: on object storage that was a failed import. */
+    public function testAStreamFromAWrapperThatCannotReallySeekIsStoredOnObjectStorage(): void
+    {
+        [$fake, $store] = $this->s3();
+        $stream = OneWayWrapper::open(self::BYTES);
+        $this->assertTrue(stream_get_meta_data($stream)['seekable'], 'the wrapper says it can seek');
+
+        $store->storeAs(self::ID, $stream, ['filename' => 'a']);
+
+        $this->assertSame(self::BYTES, $fake->objects[self::FILE]);
+        $this->assertSame(65, $store->find(self::ID)?->size);
+    }
+
+    /** A file that goes to the site's own disk is written from the stream as it is: the bytes are not copied first. */
+    public function testAWriteToALocalDirectoryIsNotCopiedFirst(): void
+    {
+        $this->tmp = sys_get_temp_dir() . '/idno-filestore-spool-' . bin2hex(random_bytes(6));
+        mkdir($this->tmp);
+        $received = [];
+        $filesystem = new class(new LocalFilesystemAdapter($this->tmp), $received) extends Filesystem {
+            /** @param list<mixed> $received */
+            public function __construct(LocalFilesystemAdapter $adapter, private array &$received)
+            {
+                parent::__construct($adapter);
+            }
+
+            public function writeStream(string $location, $contents, array $config = []): void
+            {
+                $this->received[] = $contents;
+                parent::writeStream($location, $contents, $config);
+            }
+        };
+        $stream = OneWayWrapper::open(self::BYTES);
+
+        (new FileStore($filesystem, 'example.com'))->storeAs(self::ID, $stream, []);
+
+        $this->assertSame($stream, $received[0]);
+    }
+
+    /** A service that ignores the Range header sends the whole object: a video must not get bytes from the start of the file under the range it asked for. */
+    public function testAServiceThatIgnoresTheRangeStillGivesTheBytesFromThePosition(): void
+    {
+        [$fake, $store] = $this->s3();
+        $store->storeAs(self::ID, $this->stream(self::BYTES), []);
+        $fake->ignoresRange = true;
+
+        $this->assertSame(substr(self::BYTES, 10, 10), stream_get_contents($store->readRange(self::ID, 10, 19), 10));
+        $this->assertSame(substr(self::BYTES, 60), stream_get_contents($store->readRange(self::ID, 60, null)));
+        $this->assertSame(self::BYTES, stream_get_contents($store->readRange(self::ID, 0, null)));
+    }
+
+    /** A site owner whose metadata was cut off sees 404s: the log says which file, once. */
+    public function testMetadataThatCannotBeReadIsLoggedOncePerFile(): void
+    {
+        $logged = [];
+        $logger = new class($logged) extends \Psr\Log\AbstractLogger {
+            /** @param list<array{string, string}> $logged */
+            public function __construct(private array &$logged)
+            {
+            }
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->logged[] = [(string) $level, (string) $message];
+            }
+        };
+        $fake  = new FakeS3();
+        $store = new FileStore(FilesystemFactory::fromConfig(['uploadpath' => 's3://' . FakeS3::BUCKET . '/up/', 'aws_region' => 'us-east-1', 'aws_endpoint' => 'http://s3.test', 'aws_path_style' => '1', 'aws_key' => 'k', 'aws_secret' => 's'], $fake->client()), 'example.com', null, static fn () => $logger);
+        $fake->objects[self::FILE] = self::BYTES;
+        $fake->objects[self::DATA] = '{not json';
+
+        $this->assertNull($store->find(self::ID));
+        $this->assertNull($store->find(self::ID));
+        $this->assertNull($store->find('0123456789abcdef0123456789abcdef'));
+
+        $this->assertCount(1, $logged);
+        $this->assertSame('warning', $logged[0][0]);
+        $this->assertStringContainsString(self::ID, $logged[0][1]);
+        $this->assertStringNotContainsString('not json', $logged[0][1]);
+    }
+
     /** A download that fills the server's memory: a file of many megabytes is read, and a range of it, a piece at a time. */
     public function testALargeFileIsReadAsAStreamAndNotLoadedIntoMemory(): void
     {
@@ -332,5 +413,53 @@ final class FileStoreObjectStorageTest extends TestCase
         $this->assertSame($expected, hash_final($hash));
         $this->assertSame(1048576, $last);
         $this->assertLessThan(4 * 1048576, memory_get_peak_usage() - $before, 'a 32 MiB file was held in memory');
+    }
+}
+
+/**
+ * A stream from a wrapper written in PHP that reads forward only. PHP says such a stream is seekable until a seek is tried and fails.
+ */
+final class OneWayWrapper
+{
+    /** @var resource|null */
+    public $context;
+
+    private static string $bytes = '';
+
+    private int $position = 0;
+
+    /** @return resource */
+    public static function open(string $bytes)
+    {
+        if (!in_array('idno-oneway', stream_get_wrappers(), true)) {
+            stream_wrapper_register('idno-oneway', self::class);
+        }
+        self::$bytes = $bytes;
+
+        return fopen('idno-oneway://file', 'rb');
+    }
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_read(int $count): string
+    {
+        $piece = substr(self::$bytes, $this->position, $count);
+        $this->position += strlen($piece);
+
+        return $piece;
+    }
+
+    public function stream_eof(): bool
+    {
+        return $this->position >= strlen(self::$bytes);
+    }
+
+    /** @return array<string, int> */
+    public function stream_stat(): array
+    {
+        return ['size' => strlen(self::$bytes)];
     }
 }

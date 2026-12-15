@@ -69,7 +69,25 @@ final class S3Filesystem extends Filesystem implements ObjectReader
     {
         $range = 'bytes=' . $from . '-' . ($to === null ? '' : (string) $to);
         try {
-            return $this->client->getObject(['Bucket' => $this->bucket, 'Key' => $this->prefixer->prefixPath($path), 'Range' => $range])->getBody()->getContentAsResource();
+            $object = $this->client->getObject(['Bucket' => $this->bucket, 'Key' => $this->prefixer->prefixPath($path), 'Range' => $range]);
+            $body   = $object->getBody()->getContentAsResource();
+            // A service that does not do ranges answers 200 with the whole object and no Content-Range: the bytes before the position are then read and
+            // dropped here, so that what is returned starts at `$from` whatever the service did. A range that starts elsewhere than asked is an error.
+            $given = $object->getContentRange();
+            if ($given === null || $given === '') {
+                $skipped = 0;
+                while ($skipped < $from && !feof($body)) {
+                    $piece = fread($body, min(8192, $from - $skipped));
+                    if ($piece === false || $piece === '') {
+                        break;
+                    }
+                    $skipped += strlen($piece);
+                }
+            } elseif (preg_match('/^bytes (\d+)-/', $given, $matches) !== 1 || (int) $matches[1] !== $from) {
+                throw new \RuntimeException('The service answered another range than the one asked for.');
+            }
+
+            return $body;
         } catch (\Throwable $e) {
             throw UnableToReadFile::fromLocation($path, $e->getMessage(), $e);
         }

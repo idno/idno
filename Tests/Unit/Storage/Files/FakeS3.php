@@ -25,6 +25,9 @@ final class FakeS3
     /** @var list<array{method: string, key: string, range: ?string, body: ?string}> every request, in order */
     public array $requests = [];
 
+    /** A service that does not do ranges: it answers a ranged GET with the whole object and a 200 */
+    public bool $ignoresRange = false;
+
     /** @var (\Closure(string, string): ?int)|null asked before a request is answered: an HTTP status to answer it with instead (method, key) */
     public ?\Closure $failWith = null;
 
@@ -103,7 +106,7 @@ final class FakeS3
                     return new MockResponse('<Error><Code>NoSuchKey</Code></Error>', ['http_code' => 404]);
                 }
                 $bytes = $this->objects[$key];
-                if ($range !== null && preg_match('/^bytes=(\d+)-(\d*)$/', $range, $m) === 1) {
+                if (!$this->ignoresRange && $range !== null && preg_match('/^bytes=(\d+)-(\d*)$/', $range, $m) === 1) {
                     $from  = (int) $m[1];
                     $to    = $m[2] === '' ? strlen($bytes) - 1 : min((int) $m[2], strlen($bytes) - 1);
                     $slice = (string) substr($bytes, $from, $to - $from + 1);

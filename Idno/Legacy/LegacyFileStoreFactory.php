@@ -36,6 +36,7 @@ final class LegacyFileStoreFactory
             $filesystem,
             static fn (): string => (string) Idno::site()->config()->getFileBaseDirName(),
             static fn () => Idno::site()->config()->settleFilesFolderForWrite(),
+            static fn () => Idno::site()->logging(),
         );
     }
 }

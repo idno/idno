@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 use Idno\Core\Idno;
+use Idno\Exceptions\TechnicalException;
 use Idno\Http\Controller\File\FileCaching;
 use Idno\Http\Controller\File\FileLookup;
 use Idno\Http\Controller\File\FileOutcome;
 use Idno\Http\Controller\File\FileStream;
 use Idno\Http\Controller\File\ServedFile;
 use Idno\Http\Controller\File\StoredFiles;
+use Idno\Storage\Files\FileStoreException;
+use League\Flysystem\FilesystemException;
 
 /**
  * The stored files over the legacy application: the file page's rules of who may have a file, as the legacy page held them.
@@ -42,7 +45,22 @@ final class LegacyStoredFiles implements StoredFiles
         }
 
         // (an id of '0' is no id, as the legacy page took it)
-        $object = in_array($id, ['', '0'], true) ? false : \Idno\Entities\File::getByID($id);
+        $object = false;
+        if (!in_array($id, ['', '0'], true)) {
+            $filesystem = Idno::site()->filesystem();
+            if ($filesystem instanceof FlysystemFileSystem) {
+                // (a store that cannot be read is told apart from a file that is not there: the page answers 503 to one and 404 to the other)
+                try {
+                    $object = $filesystem->findOneOrThrow(Idno::site()->db()->processID($id));
+                } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
+                    Idno::site()->logging()->error('The files could not be read for the file page: ' . $e::class . ($e->getPrevious() !== null ? ' (' . $e->getPrevious()::class . ')' : ''));
+
+                    return new FileLookup(FileOutcome::Unavailable);
+                }
+            } else {
+                $object = \Idno\Entities\File::getByID($id);
+            }
+        }
         if (empty($object)) {
             return new FileLookup(FileOutcome::Missing);
         }

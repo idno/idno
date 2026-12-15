@@ -32,15 +32,20 @@ final class FileStore
 
     private readonly \Closure|string $directory;
 
+    /** @var array<string, true> the ids whose unreadable metadata has been logged: once each */
+    private array $loggedBroken = [];
+
     /**
      * @param \Closure|string  $directory   the base directory name, or a closure that returns it (asked at each call)
      * @param \Closure|null    $beforeWrite called before a new file is written, to settle the directory a first file would make (it throws a
      *                                      FileStoreException to refuse the write)
+     * @param \Closure|null    $logger      returns the logger, asked only when something is logged (the site's logger needs the legacy application)
      */
     public function __construct(
         private readonly FilesystemOperator $filesystem,
         \Closure|string $directory,
         private readonly ?\Closure $beforeWrite = null,
+        private readonly ?\Closure $logger = null,
     )
     {
         $this->directory = $directory;
@@ -79,10 +84,11 @@ final class FileStore
             throw new FileStoreException('The file metadata cannot be encoded as JSON.', 0, $e);
         }
 
-        // The bytes first and the metadata last: the file is there when its metadata is, and until then a reader finds nothing. A stream that cannot
-        // seek (a pipe, a download) is spooled to a temporary file first: the service's client reads a body twice, once to sign it.
+        // The bytes first and the metadata last: the file is there when its metadata is, and until then a reader finds nothing. On object storage a
+        // stream that cannot seek is spooled to a temporary file first: the service's client reads a body twice (to sign it, then to send it) and
+        // seeks back. A stream from a wrapper written in PHP says it can seek until a seek is tried, so it is tried. A local write needs no copy.
         $spool = null;
-        if (!(stream_get_meta_data($stream)['seekable'] ?? false)) {
+        if ($this->filesystem instanceof ObjectReader && !self::canSeek($stream)) {
             $spool = fopen('php://temp/maxmemory:' . self::SPOOL_MEMORY, 'w+b');
             if ($spool === false || stream_copy_to_stream($stream, $spool) === false || !rewind($spool)) {
                 throw new FileStoreException('The file could not be stored.');
@@ -121,7 +127,7 @@ final class FileStore
         }
         $path = $this->path($id);
         try {
-            $metadata = $this->readMetadata($path);
+            $metadata = $this->readMetadata($path, $id);
             if ($metadata === null) {
                 return null;
             }
@@ -315,6 +321,16 @@ final class FileStore
         return $directory . '/' . $id[0] . '/' . $id[1] . '/' . $id[2] . '/' . $id[3] . '/' . $id . '.file';
     }
 
+    /**
+     * Whether a stream can be seeked, tried and not taken from its flag (a stream from a wrapper written in PHP reports it can until a seek fails).
+     *
+     * @param resource $stream
+     */
+    private static function canSeek($stream): bool
+    {
+        return (stream_get_meta_data($stream)['seekable'] ?? false) && @fseek($stream, 0, SEEK_CUR) === 0;
+    }
+
     private static function isValidId(string $id): bool
     {
         return preg_match(self::ID_PATTERN, $id) === 1;
@@ -332,7 +348,7 @@ final class FileStore
      * @return array<string, mixed>|null
      * @throws FilesystemException when the metadata is there and cannot be read
      */
-    private function readMetadata(string $path): ?array
+    private function readMetadata(string $path, ?string $logId = null): ?array
     {
         $dataPath = $this->dataPath($path);
         if ($this->filesystem instanceof ObjectReader) {
@@ -352,6 +368,11 @@ final class FileStore
             return null;
         }
         $decoded = json_decode($contents, true);
+        if (!is_array($decoded) && $logId !== null && $this->logger !== null && !isset($this->loggedBroken[$logId])) {
+            // The metadata is there and is not metadata: the file is not served. The id is all the log says.
+            $this->loggedBroken[$logId] = true;
+            ($this->logger)()->warning('The metadata of the stored file ' . $logId . ' cannot be read, so the file is not served.');
+        }
 
         return is_array($decoded) ? $decoded : null;
     }
