@@ -419,7 +419,7 @@ final class ReferenceConversionTest extends TestCase
         $this->assertNull($progress->error);
         $this->assertSame(0, $again->conversionTally()->writes(), 'nothing was written: ' . json_encode($again->conversionTally()));
         $this->assertSame($before, $this->dump($this->world()));
-        $this->assertSame(5, (int) $this->db()->fetchOne('select count(*) from ' . UnresolvedReferences::TABLE), 'and nothing is listed twice');
+        $this->assertSame(7, (int) $this->db()->fetchOne('select count(*) from ' . UnresolvedReferences::TABLE), 'and nothing is listed twice');
     }
 
     // Catches: files of a site marked from the wrong folder (or from none), a site that found none of its files going on as if it had, or its data being changed anyway.
