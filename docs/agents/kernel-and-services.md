@@ -570,6 +570,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     (`socks4://`, `socks5://`, `socks5h://` for `socks5-hostname`, else `http://`). The transport is
     curl when the extension is loaded (`HttpClient::create()`). `HttpClientFactory::options()` is the
     pure mapping, unit-tested with arrays.
+  - A third client talks to the file store's object storage service (`HttpClientFactory::createForStorage()`, see "The file store" in docs/agents/storage.md): the same proxy and certificate settings, so `disable_ssl_verify` also turns certificate checking off for the storage traffic (signed requests and file bytes); no total-time limit, a 60 s idle timeout, no redirects. Its address is the administrator's, so it is neither the remote client nor refused private addresses. The SDK's own lookup of a server role's credentials (no `aws_key`) uses a plain client, not this one.
   - `Idno\Http\Client\BoundedBody::read($client, $response, $limit)` streams a body and cuts it at
     `$limit` bytes, cancelling the response once the limit is passed, whether or not the server declared
     a length; never more than one chunk beyond the limit is in memory.

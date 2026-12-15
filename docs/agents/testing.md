@@ -26,7 +26,7 @@ composer test:mongo-import
 composer test:mail
 
 # The file store's test (Tests/Storage/S3ServiceTest) against MinIO, an S3-compatible service, in Docker (see "The file store" (docs/agents/storage.md))
-composer test:s3
+composer test:s3                   # with Docker absent or not answering it prints "Docker is not running: the S3 service test needs it." and exits 1, as test:mail does (it does not skip)
 
 # Run one directory or file (a plugin's tests, the kernel tests, ...)
 composer test -- IdnoPlugins/ActivityPub/Tests/

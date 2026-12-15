@@ -6,6 +6,8 @@ namespace Idno\Storage\Files;
 
 use AsyncAws\S3\S3Client;
 use AsyncAws\Core\AwsError\XmlAwsErrorFactory;
+use AsyncAws\Core\Credentials\CacheProvider;
+use AsyncAws\Core\Credentials\ChainProvider;
 use AsyncAws\Core\HttpClient\AwsRetryStrategy;
 use Idno\Exceptions\TechnicalException;
 use Idno\Http\Client\HttpClientFactory;
@@ -15,6 +17,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\RetryableHttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -30,10 +33,11 @@ final class FilesystemFactory
      * @param array<string, mixed> $config
      * @param S3Client|null        $s3     replaces the client built from the configuration (tests pass one on a mock HTTP client)
      * @param HttpClientInterface|null $http the client the site's outbound settings are applied to, for the S3 client (null: the default client; tests pass a mock)
+     * @param HttpClientInterface|null $credentialsHttp the client the SDK's default credential lookup (instance or container role) uses when no key pair is set (null: a plain client; tests pass a mock)
      * @throws \LogicException when there is no upload path
      * @throws TechnicalException when the S3 settings are wrong (an endpoint that is not allowed, half a credential, an ACL that is not allowed)
      */
-    public static function fromConfig(array $config, ?S3Client $s3 = null, ?HttpClientInterface $http = null): FilesystemOperator
+    public static function fromConfig(array $config, ?S3Client $s3 = null, ?HttpClientInterface $http = null, ?HttpClientInterface $credentialsHttp = null): FilesystemOperator
     {
         $uploadPath = self::uploadPath($config);
         if (trim($uploadPath, ' /') === '') {
@@ -49,7 +53,7 @@ final class FilesystemFactory
                 throw new \LogicException('The S3 upload path names no bucket.');
             }
 
-            $client = $s3 ?? self::s3Client($config, $http);
+            $client = $s3 ?? self::s3Client($config, $http, $credentialsHttp);
 
             return new S3Filesystem(self::sendsAcl($config) ? new AsyncAwsS3Adapter($client, $bucket, $prefix) : new NoAclS3Adapter($client, $bucket, $prefix), $client, $bucket, $prefix);
         }
@@ -176,7 +180,10 @@ final class FilesystemFactory
         ) {
             throw new TechnicalException('The setting aws_endpoint must be an https address of the form https://host or https://host:port (no user name, password or path).');
         }
-        if ($scheme === 'http' && !self::isLocalHost($host)) {
+        if ($scheme === 'http' && ($local = self::isLocalHost($host)) !== true) {
+            if ($local === null) {
+                throw new TechnicalException('The host name in aws_endpoint could not be resolved, so it cannot be checked to be a local address: check the name server, or use the address itself.');
+            }
             throw new TechnicalException('The setting aws_endpoint may be plain http only for localhost or a loopback or private address: use https.');
         }
 
@@ -185,14 +192,15 @@ final class FilesystemFactory
         return isset($parts['port']) ? $url . ':' . $parts['port'] : $url;
     }
 
-    private static function isLocalHost(string $host): bool
+    /** @return bool|null null when the name could not be resolved */
+    private static function isLocalHost(string $host): ?bool
     {
         if ($host === 'localhost' || str_ends_with($host, '.localhost')) {
             return true;
         }
         $addresses = filter_var($host, FILTER_VALIDATE_IP) !== false ? [$host] : (gethostbynamel($host) ?: []);
         if ($addresses === []) {
-            return false;
+            return null;
         }
         foreach ($addresses as $address) {
             // False for a private range (10/8, 172.16/12, 192.168/16, fc00::/7) and a reserved one (loopback, 169.254/16, ...).
@@ -211,7 +219,7 @@ final class FilesystemFactory
      *
      * @param array<string, mixed> $config
      */
-    private static function s3Client(array $config, ?HttpClientInterface $base = null): S3Client
+    private static function s3Client(array $config, ?HttpClientInterface $base = null, ?HttpClientInterface $credentialsHttp = null): S3Client
     {
         $options = self::s3Options($config);
         $http    = new RetryableHttpClient(
@@ -220,6 +228,10 @@ final class FilesystemFactory
             3
         );
 
-        return self::sendsAcl($config) ? new S3Client($options, null, $http) : new NoAclS3Client($options, null, $http);
+        // With no key pair the SDK finds its credentials (a role of the server) with the client it is given, which
+        // is the site's: through its proxy, which cannot reach the role's link-local address. The lookup gets a plain client.
+        $credentials = isset($options['accessKeyId']) ? null : new CacheProvider(ChainProvider::createDefaultChain($credentialsHttp ?? HttpClient::create()));
+
+        return self::sendsAcl($config) ? new S3Client($options, $credentials, $http) : new NoAclS3Client($options, $credentials, $http);
     }
 }

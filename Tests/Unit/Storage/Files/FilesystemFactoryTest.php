@@ -323,4 +323,41 @@ final class FilesystemFactoryTest extends TestCase
         $this->assertSame('private', $filesystem->visibility('x/y.file'));
         $this->assertCount(0, $requests);
     }
+
+    public function testCredentialsFoundByTheDefaultLookupDoNotGoThroughTheSitesProxy(): void
+    {
+        // An AWS site with an instance role behind a proxy: the role's address is link-local and the proxy cannot reach it.
+        $lookups = new \ArrayObject();
+        $lookup  = new MockHttpClient(function (string $method, string $url, array $options) use ($lookups) {
+            $lookups[] = $options;
+
+            return new MockResponse('', ['http_code' => 404]);
+        });
+        $site = new MockHttpClient(new MockResponse('', ['http_code' => 200]));
+        $config = ['uploadpath' => 's3://bkt/up/', 'aws_region' => 'us-east-1', 'proxy_string' => 'proxy.internal:3128', 'disable_ssl_verify' => '1'];
+
+        $filesystem = FilesystemFactory::fromConfig($config, null, $site, $lookup);
+        try {
+            (new FileStore($filesystem, 'example.com'))->storeAs(self::ID, $this->stream('hi'), []);
+        } catch (\Throwable) {
+            // No role answers in the test.
+        }
+
+        $this->assertNotEmpty($lookups->getArrayCopy());
+        foreach ($lookups as $options) {
+            $this->assertNull($options['proxy'] ?? null);
+            $this->assertNotFalse($options['verify_peer'] ?? true);
+        }
+    }
+
+    public function testAHostNameThatDoesNotResolveIsNotReportedAsAPublicAddress(): void
+    {
+        try {
+            FilesystemFactory::s3Options($this->s3Config(['aws_endpoint' => 'http://no-such-host.invalid:9000']));
+            $this->fail('The endpoint should have been refused.');
+        } catch (TechnicalException $e) {
+            $this->assertStringContainsString('could not be resolved', $e->getMessage());
+            $this->assertStringNotContainsString('no-such-host', $e->getMessage());
+        }
+    }
 }
