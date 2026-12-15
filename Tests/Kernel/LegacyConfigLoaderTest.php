@@ -216,6 +216,26 @@ final class LegacyConfigLoaderTest extends TestCase
         $this->assertSame('eu-west-1', $config->get('aws_region'));
     }
 
+    public function testTheObjectStorageServiceSettingsComeFromTheEnvironment(): void
+    {
+        $config = $this->load($this->project(), [
+            'IDNO_AWS_ENDPOINT' => 'https://objects.example.net', 'IDNO_AWS_PATH_STYLE' => 'true', 'IDNO_AWS_ACL' => 'none',
+        ]);
+        $this->assertSame('https://objects.example.net', $config->get('aws_endpoint'));
+        $this->assertSame('1', $config->get('aws_path_style'));
+        $this->assertSame('none', $config->get('aws_acl'));
+
+        // "false" is text that is not empty: unless it is read as off, a site told not to address buckets by path would.
+        $this->assertEmpty($this->load($this->project(), ['IDNO_AWS_PATH_STYLE' => 'false'])->get('aws_path_style'));
+
+        $config = $this->load($this->project(), [], [
+            'IDNO_AWS_S3_BUCKET' => 'b', 'IDNO_AWS_S3_ENDPOINT' => 'https://objects.example.net', 'IDNO_AWS_S3_PATH_STYLE' => 'yes', 'IDNO_AWS_S3_ACL' => 'private',
+        ]);
+        $this->assertSame('https://objects.example.net', $config->get('aws_endpoint'));
+        $this->assertSame('1', $config->get('aws_path_style'));
+        $this->assertSame('private', $config->get('aws_acl'));
+    }
+
     public function testUploadPathEnvOverridesS3AndFiles(): void
     {
         $dir = $this->project(['configuration/config.ini' => "uploadpath = '/from/ini'\n"]);

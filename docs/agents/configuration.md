@@ -30,7 +30,7 @@ Boot config precedence, highest first (pinned by `Tests/Kernel/LegacyConfigLoade
    (text and lists such as `trusted_proxies`, `http_allow_private`, `hub`, a title, a password), stays as written and reaches its own validation. A new boolean setting is added to the list.
 2. Special variables from `$_ENV`: `IDNO_DATABASE_URL`, `CLOUDCUBE_URL`,
    `IDNO_AWS_S3_*`, `IDNO_UPLOAD_PATH` (each with a `KNOWN_` fallback; `IDNO_` wins).
-   Within this group `IDNO_UPLOAD_PATH` beats the S3-derived `uploadpath`.
+   Within this group `IDNO_UPLOAD_PATH` beats the S3-derived `uploadpath`. The group also reads `IDNO_AWS_S3_ENDPOINT`, `IDNO_AWS_S3_PATH_STYLE` and `IDNO_AWS_S3_ACL` (`aws_endpoint`, `aws_path_style`, `aws_acl`; the generic `IDNO_AWS_ENDPOINT` etc. mean the same). `aws_path_style` is in `BOOLEAN_SETTINGS`. The S3 settings are boot-only: see "The file store" (docs/agents/storage.md).
 3. `configuration/config.json`
 4. root `config.json`
 5. root `config.ini`

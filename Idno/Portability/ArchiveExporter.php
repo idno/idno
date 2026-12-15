@@ -63,6 +63,7 @@ final class ArchiveExporter
         'cookie_jar', 'proxy_string', 'proxy_type', 'disable_ssl_verify', 'http_allow_private',
         'antiplugins', 'alwaysplugins', 'prerequisiteplugins', 'bypass_fulltext_search',
         'external_plugin_path', 'directloadplugins', 'trusted_proxies', 'previous_addresses',
+        'aws_key', 'aws_secret', 'aws_region', 'aws_bucket', 'aws_endpoint', 'aws_path_style', 'aws_acl',
     ];
 
     public function __construct(

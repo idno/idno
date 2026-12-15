@@ -25,6 +25,9 @@ composer test:mongo-import
 # The mail delivery test (Tests/Mail/MailpitDeliveryTest) against real Mailpit servers, in Docker (see "Mail" (docs/agents/mail.md))
 composer test:mail
 
+# The file store's test (Tests/Storage/S3ServiceTest) against MinIO, an S3-compatible service, in Docker (see "The file store" (docs/agents/storage.md))
+composer test:s3
+
 # Run one directory or file (a plugin's tests, the kernel tests, ...)
 composer test -- IdnoPlugins/ActivityPub/Tests/
 composer test -- Tests/Kernel
@@ -360,7 +363,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `vendor/bin/phpunit`; and, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
   SQLite rig: `composer test -- Tests/Import` with `IDNO_TEST_MONGO_URL`, the one test that needs a
   MongoDB server; then the same on a `mysql:8.0` service, set up as the MySQL job is, each run checked
-  with `Tests/rig/mongo-import-check.php` that the end-to-end test ran). Tests must not assume a
+  with `Tests/rig/mongo-import-check.php` that the end-to-end test ran), the `mail` job and the `s3` job (`Tests/rig/s3.sh`, the script `composer test:s3` runs: a MinIO container and a PHP container on a network of their own, no host port; `Tests/rig/s3-check.php` fails a run in which `S3ServiceTest` skipped; it covers the store, not a whole site on the bucket: the file page's access check is the same on any store). Tests must not assume a
   particular site URL (use the site's configured URL, e.g. `$this->site()->baseUrl()`), plugin list
   or stored content beyond what both the rig's and CI's configurations provide; derive expectations
   from the configuration or the filesystem. Both load the same plugins: keep `alwaysplugins[]` in

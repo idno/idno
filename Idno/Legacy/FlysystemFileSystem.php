@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 use Idno\Core\Idno;
+use Idno\Exceptions\TechnicalException;
 use Idno\Storage\Files\FileStore;
 use Idno\Storage\Files\FileStoreException;
 use League\Flysystem\FilesystemException;
@@ -16,7 +17,7 @@ use League\Flysystem\FilesystemException;
  * session messages the old local filesystem added. So that no failure of the store reaches a visitor
  * as the 500 page (whose message can hold a server path), what is caught is everything the store can
  * throw: its own exception, Flysystem's (an upload directory that does not exist and cannot be
- * created, say) and the factory's \LogicException (no upload path).
+ * created, say) and the factory's \LogicException (no upload path) and TechnicalException (S3 settings that are wrong).
  *
  * Everything it needs is a closure fetched at first use: the filesystem is built while the legacy
  * services are, before the logger, the session and the language exist.
@@ -62,7 +63,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
             $internal = $this->uploadRoot === '' ? '' : rtrim($this->uploadRoot, ' /') . '/' . $store->path($id);
 
             return new FlysystemFile($store, $stored, $internal, $this->logger);
-        } catch (FileStoreException | FilesystemException | \LogicException $e) {
+        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
             ($this->logger)()->error('Could not find a file', ['error' => $e]);
 
             return false;
@@ -80,7 +81,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     {
         try {
             return ($this->store)()->updateMetadata((string) $id, $metadata);
-        } catch (FileStoreException | FilesystemException | \LogicException $e) {
+        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
             ($this->logger)()->error('Could not update a file\'s metadata', ['error' => $e]);
 
             return false;
@@ -108,7 +109,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
         }
         try {
             return ($this->store)()->store($stream, (array) $metadata);
-        } catch (FileStoreException | FilesystemException | \LogicException $e) {
+        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
             $this->storeFailed($e);
 
             return false;
@@ -139,7 +140,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
             rewind($stream);
 
             return ($this->store)()->store($stream, (array) $metadata);
-        } catch (FileStoreException | FilesystemException | \LogicException $e) {
+        } catch (FileStoreException | FilesystemException | \LogicException | TechnicalException $e) {
             $this->storeFailed($e);
 
             return false;

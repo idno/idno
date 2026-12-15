@@ -66,6 +66,35 @@ final class HttpClientFactory
     }
 
     /**
+     * The options of a client that talks to the file store's object storage service, an address the
+     * administrator chose in the boot configuration (not one a remote party supplied): the site's own
+     * proxy and certificate settings (options() itself), without the limit on a request's total time,
+     * which would cut off the upload or the download of a large file (the idle timeout stays, a minute
+     * here: a service takes a moment to answer after a large body), and without redirects, which the
+     * service's own answer names (a bucket in another region) and which would carry the signed request
+     * to another host.
+     *
+     * @param array<string, mixed> $config the boot configuration's values
+     *
+     * @return array<string, mixed>
+     */
+    public static function storageOptions(array $config): array
+    {
+        return array_replace(self::options($config), ['timeout' => 60.0, 'max_duration' => 0, 'max_redirects' => 0]);
+    }
+
+    /**
+     * The client of the object storage service (see storageOptions()). $base is the client the options
+     * are applied to (null: the default client; tests pass a mock).
+     *
+     * @param array<string, mixed> $config the boot configuration's values
+     */
+    public static function createForStorage(array $config, ?HttpClientInterface $base = null): HttpClientInterface
+    {
+        return ($base ?? HttpClient::create())->withOptions(self::storageOptions($config));
+    }
+
+    /**
      * The site's client, from the boot configuration (the container's factory: nothing from the
      * configuration is compiled into the container).
      */

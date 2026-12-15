@@ -104,7 +104,7 @@ final class LegacyConfigLoader
      * anything but the text given, so `none` or `no` there reaches its own validation as written.
      */
     private const BOOLEAN_SETTINGS = [
-        'boolean_search', 'bypass_fulltext_search', 'debug', 'disable_cleartext_warning', 'disable_ssl_verify',
+        'aws_path_style', 'boolean_search', 'bypass_fulltext_search', 'debug', 'disable_cleartext_warning', 'disable_ssl_verify',
         'experimental', 'forward_trace', 'indieweb_citation', 'indieweb_reference', 'lang_debug', 'multi_syndication',
         'open_registration', 'pedantic_mode', 'sessions_database', 'show_privacy', 'single_user', 'standardsitesync_enabled',
         'unique_urls', 'user_avatar_favicons', 'walled_garden',
@@ -167,6 +167,13 @@ final class LegacyConfigLoader
             $config['aws_bucket'] = $bucket;
             $config['aws_region'] = $env['IDNO_AWS_S3_REGION'] ?? $env['KNOWN_AWS_S3_REGION'] ?? null;
             $s3Path               = str_replace('//', '/', '/' . ($env['IDNO_AWS_S3_PATH_PREFIX'] ?? $env['KNOWN_AWS_S3_PATH_PREFIX'] ?? ''));
+            // A service other than AWS, in the same group (IDNO_AWS_ENDPOINT, IDNO_AWS_PATH_STYLE and IDNO_AWS_ACL mean the same).
+            foreach (['endpoint' => 'ENDPOINT', 'path_style' => 'PATH_STYLE', 'acl' => 'ACL'] as $key => $name) {
+                $value = $env['IDNO_AWS_S3_' . $name] ?? $env['KNOWN_AWS_S3_' . $name] ?? null;
+                if ($value !== null) {
+                    $config['aws_' . $key] = self::environmentValue('aws_' . $key, $value);
+                }
+            }
         }
 
         if (($cloudcube || $awsS3) && !empty($bucket)) {

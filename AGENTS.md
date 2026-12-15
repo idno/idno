@@ -61,6 +61,7 @@ composer test:unit      # the dependency-free unit tier (Tests/Unit/): no rig, n
 composer test -- Tests/Kernel      # one directory or file (one path per command)
 composer test:mongo-import         # the MongoDB import test, in Docker
 composer test:mail                 # the mail delivery test against Mailpit, in Docker
+composer test:s3                   # the file store against MinIO (S3), in Docker
 vendor/bin/phpcs -n                # coding standard
 php -l path/to/File.php            # syntax check
 composer console -- list           # bin/console against the rig (idno:upgrade, idno:import:mongo, ...)

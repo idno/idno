@@ -6,6 +6,7 @@ namespace Tests\Unit\Storage\Files;
 
 use AsyncAws\S3\S3Client;
 use Idno\Config\LegacyConfigLoader;
+use Idno\Exceptions\TechnicalException;
 use Idno\Storage\Files\FileStore;
 use Idno\Storage\Files\FilesystemFactory;
 use PHPUnit\Framework\TestCase;
@@ -168,6 +169,158 @@ final class FilesystemFactoryTest extends TestCase
     {
         $config = $this->configFor(['IDNO_AWS_S3_BUCKET' => 'b', 'IDNO_AWS_S3_REGION' => 'eu-west-1']);
         $this->assertSame(['region' => 'eu-west-1'], FilesystemFactory::s3Options($config));
-        $this->assertSame([], FilesystemFactory::s3Options(['aws_key' => 'k']));
+    }
+
+    /**
+     * A store built by the factory itself (so that the client it makes is the one under test) on a mock HTTP client.
+     *
+     * @param array<string, mixed> $config
+     * @return array{0: \ArrayObject<int, array{method: string, url: string, options: array<string, mixed>}>, 1: FileStore, 2: \League\Flysystem\FilesystemOperator}
+     */
+    private function factoryStore(array $config): array
+    {
+        $requests = new \ArrayObject();
+        $base     = new MockHttpClient(function (string $method, string $url, array $options) use ($requests) {
+            $requests[] = ['method' => $method, 'url' => $url, 'options' => $options];
+
+            return new MockResponse('', ['http_code' => 200]);
+        });
+        $filesystem = FilesystemFactory::fromConfig($config, null, $base);
+
+        return [$requests, new FileStore($filesystem, 'example.com'), $filesystem];
+    }
+
+    /** @return array<string, mixed> */
+    private function s3Config(array $extra = []): array
+    {
+        return $extra + ['uploadpath' => 's3://bkt/up/', 'aws_region' => 'us-east-1', 'aws_key' => 'k', 'aws_secret' => 'sekrit-value'];
+    }
+
+    public function testAnEndpointAndPathStyleReachTheClient(): void
+    {
+        [$requests, $store] = $this->factoryStore($this->s3Config(['aws_endpoint' => 'https://objects.example.net', 'aws_path_style' => '1']));
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+        $this->assertStringStartsWith('https://objects.example.net/bkt/up/example.com/a/b/c/d/' . self::ID . '.file', $requests[0]['url']);
+
+        [$requests, $store] = $this->factoryStore($this->s3Config(['aws_endpoint' => 'https://objects.example.net']));
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+        $this->assertStringStartsWith('https://bkt.objects.example.net/up/', $requests[0]['url']);
+    }
+
+    public function testTheSitesProxyAndCertificateSettingsReachTheClient(): void
+    {
+        [$requests, $store] = $this->factoryStore($this->s3Config([
+            'proxy_string' => 'proxyuser:proxypass@proxy.internal:3128', 'disable_ssl_verify' => '1',
+        ]));
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+        $options = $requests[0]['options'];
+        $this->assertSame('http://proxyuser:proxypass@proxy.internal:3128', $options['proxy']);
+        $this->assertFalse($options['verify_peer']);
+        $this->assertFalse($options['verify_host']);
+
+        [$requests, $store] = $this->factoryStore($this->s3Config());
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+        $this->assertNull($requests[0]['options']['proxy'] ?? null);
+        $this->assertTrue($requests[0]['options']['verify_peer']);
+    }
+
+    public function testALargeUploadIsNotCutOffByTheSitesRequestTimeLimit(): void
+    {
+        [$requests, $store] = $this->factoryStore($this->s3Config());
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+        $this->assertEquals(0, $requests[0]['options']['max_duration']);
+    }
+
+    /** @return iterable<string, array{0: string, 1: bool}> */
+    public static function endpoints(): iterable
+    {
+        yield 'https on a public host' => ['https://objects.example.net', true];
+        yield 'https with a port' => ['https://objects.example.net:9000', true];
+        yield 'http on loopback' => ['http://127.0.0.1:9000', true];
+        yield 'http on localhost' => ['http://localhost:9000', true];
+        yield 'http on IPv6 loopback' => ['http://[::1]:9000', true];
+        yield 'http on a private address' => ['http://10.1.2.3:9000', true];
+        yield 'http on a public address' => ['http://203.0.113.9:9000', false];
+        yield 'a user name and password in the address' => ['https://user:topsecret@objects.example.net', false];
+        yield 'a path' => ['https://objects.example.net/bucket', false];
+        yield 'a query' => ['https://objects.example.net/?a=b', false];
+        yield 'another scheme' => ['ftp://objects.example.net', false];
+        yield 'no scheme' => ['objects.example.net', false];
+        yield 'text that is no address' => ['not a url', false];
+    }
+
+    /**
+     * @dataProvider endpoints
+     */
+    public function testAPlainHttpEndpointIsRefusedUnlessItIsALocalTestAddress(string $endpoint, bool $accepted): void
+    {
+        $config = $this->s3Config(['aws_endpoint' => $endpoint]);
+        if ($accepted) {
+            $this->assertNotEmpty(FilesystemFactory::s3Options($config)['endpoint']);
+
+            return;
+        }
+        try {
+            FilesystemFactory::s3Options($config);
+            $this->fail('The endpoint should have been refused.');
+        } catch (TechnicalException $e) {
+            $this->assertStringContainsString('aws_endpoint', $e->getMessage());
+            $this->assertStringNotContainsString('topsecret', $e->getMessage());
+        }
+    }
+
+    public function testAnUploadPathNamingABucketWithoutCredentialsSaysWhatIsMissing(): void
+    {
+        // A custom service has no instance role to fall back on.
+        try {
+            FilesystemFactory::s3Options(['uploadpath' => 's3://b/', 'aws_endpoint' => 'https://objects.example.net']);
+            $this->fail('An endpoint without credentials should have been refused.');
+        } catch (TechnicalException $e) {
+            $this->assertStringContainsString('aws_key', $e->getMessage());
+            $this->assertStringContainsString('aws_secret', $e->getMessage());
+        }
+
+        // Half a key is a mistake, not a request for the default chain; the message names the missing half and never the one given.
+        try {
+            FilesystemFactory::s3Options(['uploadpath' => 's3://b/', 'aws_secret' => 'sekrit-value']);
+            $this->fail('A secret without a key should have been refused.');
+        } catch (TechnicalException $e) {
+            $this->assertStringContainsString('aws_key', $e->getMessage());
+            $this->assertStringNotContainsString('sekrit-value', $e->getMessage());
+        }
+    }
+
+    public function testAnUploadWorksOnABucketThatRefusesAclsBecauseNoAclIsSentByDefault(): void
+    {
+        [$requests, $store] = $this->factoryStore($this->s3Config());
+        $store->storeAs(self::ID, $this->stream('hi'), ['a' => 1]);
+
+        $this->assertCount(2, $requests);
+        foreach ($requests as $request) {
+            $this->assertSame([], preg_grep('/^x-amz-acl:/i', $request['options']['headers']));
+        }
+    }
+
+    public function testTheOldPrivateAclCanBeTurnedOn(): void
+    {
+        [$requests, $store] = $this->factoryStore($this->s3Config(['aws_acl' => 'private']));
+        $store->storeAs(self::ID, $this->stream('hi'), []);
+
+        $this->assertNotEmpty(preg_grep('/^x-amz-acl:\s*private$/i', $requests[0]['options']['headers']));
+    }
+
+    public function testAPublicAclCannotBeConfigured(): void
+    {
+        $this->expectException(TechnicalException::class);
+        FilesystemFactory::s3Options($this->s3Config(['aws_acl' => 'public-read']));
+    }
+
+    public function testChangingVisibilityOnABucketWithoutAclsNeitherThrowsNorAsksTheService(): void
+    {
+        [$requests, , $filesystem] = $this->factoryStore($this->s3Config());
+        $filesystem->setVisibility('x/y.file', 'private');
+
+        $this->assertSame('private', $filesystem->visibility('x/y.file'));
+        $this->assertCount(0, $requests);
     }
 }

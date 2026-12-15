@@ -245,12 +245,19 @@ tests). It is built with new (the `Files/` directory is excluded from the contai
 - `updateMetadata()` merges with `array_merge`, returns false when the file is not there and true,
   writing nothing, when the merge changes nothing. Failures of the filesystem are thrown as
   `FileStoreException` (previous: Flysystem's).
-- `FilesystemFactory::fromConfig(BootConfig::all())`: an `uploadpath` of `s3://<bucket>/<prefix>/` is the S3
-  adapter (`FilesystemFactory::s3Options()` maps `aws_region`, `aws_key`, `aws_secret` to the client's options; no credentials means the SDK's default chain), any
+- `FilesystemFactory::fromConfig(BootConfig::all())`: an `uploadpath` of `s3://<bucket>/<prefix>/` is the S3 adapter, any
   other non-empty path the local adapter rooted there (files 0644, directories 0755; the root is
   created when something is first written, not when the adapter is built, so a root that cannot be
   made fails that write and never building the service), none throws a `\LogicException`. Tests give it an `S3Client` on a Symfony `MockHttpClient`, never the network.
-- Tests: `Tests/Unit/Storage/Files/`.
+- The S3 settings are BOOT settings only (`config.ini`, `config.json`, environment; never stored, never a form; `Config::load()`/`save()` drop them from the stored record, `ArchiveExporter::SERVER_SETTINGS` hides them):
+  `aws_region`, `aws_key`, `aws_secret` (redacted by name; never logged, never in an exception message), `aws_endpoint`, `aws_path_style`, `aws_acl`. Environment: `IDNO_AWS_ENDPOINT`, `IDNO_AWS_PATH_STYLE`, `IDNO_AWS_ACL`
+  (and `IDNO_AWS_S3_ENDPOINT|PATH_STYLE|ACL` in the `IDNO_AWS_S3_*` group); the old `IDNO_AWS_S3_*` and `CLOUDCUBE_*` names keep working. `FilesystemFactory::s3Options()` validates and maps them; it throws `TechnicalException` (the message names the setting, never a value):
+  - `aws_endpoint` (a service other than AWS) is `https://host[:port]` with no user name, password, path, query or fragment; plain `http://` only when the host is `localhost`, a loopback or private IP address, or a name that resolves to nothing else (a service on the same machine or network). Only the administrator's boot configuration reaches it.
+  - `aws_path_style` puts the bucket in the path (`https://host/bucket/key`); services reached by an address with no wildcard name need it.
+  - `aws_key` and `aws_secret` are set together or not at all; with no pair, AWS itself uses the SDK's default credential chain, but a custom endpoint has none, so it refuses to build.
+  - ACL: by default NO ACL is sent. The adapter sends `ACL: private` with every write; a bucket with ACLs disabled (AWS's default since 2023) and some compatible services refuse it. `NoAclS3Client` removes it from `putObject` and `copyObject`, and `NoAclS3Adapter` answers `visibility()` with private and makes `setVisibility()` do nothing, so Flysystem's visibility calls neither throw nor ask the service. The bucket must not be public: the site never serves from it, only through the file page. `aws_acl = private` sends the old header; `none` (or empty: config.ini reads `none` as empty) is the default; any other value (a public ACL included) throws.
+  - The client's HTTP client is `HttpClientFactory::createForStorage()`: the site's proxy (with its credentials) and certificate verification (`options()`, not a second copy), with no total-time limit (`max_duration` 0, so a large file is not cut off), a 60 s idle timeout and no redirects, wrapped in the SDK's own retry strategy. It is not the remote client: the address is the administrator's, so a private address needs no `http_allow_private`.
+- Tests: `Tests/Unit/Storage/Files/`; against a real service (MinIO in Docker), `Tests/Storage/S3ServiceTest` (`composer test:s3`, see docs/agents/testing.md).
 
 The container's services and the legacy filesystem:
 
