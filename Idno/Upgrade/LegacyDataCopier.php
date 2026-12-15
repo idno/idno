@@ -1040,11 +1040,11 @@ final class LegacyDataCopier
     }
 
     /**
-     * What the check of the object storage found, as a maintainer reads it: a fixed word for the reason, the failed step, and for a wrong setting its name.
+     * What the check of the object storage found, as a maintainer reads it: a fixed word for the reason, the failed step, and the name of a wrong setting or the service's HTTP status and error code.
      */
     private static function storeDetail(FilesCheck $problem): string
     {
-        return 'The object storage check found: ' . $problem->kind . ($problem->step === '' ? '' : ' (' . $problem->step . ')') . ($problem->detail === '' ? '' : ' - ' . $problem->detail) . '.';
+        return 'The object storage check found: ' . $problem->forLog() . '.';
     }
 
     /**

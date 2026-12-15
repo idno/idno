@@ -34,10 +34,11 @@ final class FilesystemFactory
      * @param S3Client|null        $s3     replaces the client built from the configuration (tests pass one on a mock HTTP client)
      * @param HttpClientInterface|null $http the client the site's outbound settings are applied to, for the S3 client (null: the default client; tests pass a mock)
      * @param HttpClientInterface|null $credentialsHttp the client the SDK's default credential lookup (instance or container role) uses when no key pair is set (null: a plain client; tests pass a mock)
+     * @param bool $quick a client for a check that someone waits for: a few seconds for a request and no retry (the site's own client waits a minute and retries)
      * @throws \LogicException when there is no upload path
      * @throws TechnicalException when the S3 settings are wrong (an endpoint that is not allowed, half a credential, an ACL that is not allowed)
      */
-    public static function fromConfig(array $config, ?S3Client $s3 = null, ?HttpClientInterface $http = null, ?HttpClientInterface $credentialsHttp = null): FilesystemOperator
+    public static function fromConfig(array $config, ?S3Client $s3 = null, ?HttpClientInterface $http = null, ?HttpClientInterface $credentialsHttp = null, bool $quick = false): FilesystemOperator
     {
         $uploadPath = self::uploadPath($config);
         if (trim($uploadPath, ' /') === '') {
@@ -53,7 +54,7 @@ final class FilesystemFactory
                 throw new \LogicException('The S3 upload path names no bucket.');
             }
 
-            $client = $s3 ?? self::s3Client($config, $http, $credentialsHttp);
+            $client = $s3 ?? self::s3Client($config, $http, $credentialsHttp, $quick);
 
             return new S3Filesystem(self::sendsAcl($config) ? new AsyncAwsS3Adapter($client, $bucket, $prefix) : new NoAclS3Adapter($client, $bucket, $prefix), $client, $bucket, $prefix);
         }
@@ -219,14 +220,17 @@ final class FilesystemFactory
      *
      * @param array<string, mixed> $config
      */
-    private static function s3Client(array $config, ?HttpClientInterface $base = null, ?HttpClientInterface $credentialsHttp = null): S3Client
+    private static function s3Client(array $config, ?HttpClientInterface $base = null, ?HttpClientInterface $credentialsHttp = null, bool $quick = false): S3Client
     {
         $options = self::s3Options($config);
-        $http    = new RetryableHttpClient(
-            HttpClientFactory::createForStorage($config, $base),
-            new AwsRetryStrategy(AwsRetryStrategy::DEFAULT_RETRY_STATUS_CODES, 1000, 2.0, 0, 0.1, new XmlAwsErrorFactory()),
-            3
-        );
+        $http    = HttpClientFactory::createForStorage($config, $base);
+        $http    = $quick
+            ? $http->withOptions(['timeout' => 3.0, 'max_duration' => 4.0])
+            : new RetryableHttpClient(
+                $http,
+                new AwsRetryStrategy(AwsRetryStrategy::DEFAULT_RETRY_STATUS_CODES, 1000, 2.0, 0, 0.1, new XmlAwsErrorFactory()),
+                3
+            );
 
         // With no key pair the SDK finds its credentials (a role of the server) with the client it is given, which
         // is the site's: through its proxy, which cannot reach the role's link-local address. The lookup gets a plain client.

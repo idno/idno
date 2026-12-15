@@ -61,6 +61,9 @@ final class ReferenceConversionTest extends TestCase
 
     private ?WebServer $server = null;
 
+    /** @var array<string, mixed> settings the 1.x configuration holds besides the usual ones */
+    private array $worldSettings = [];
+
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-references-' . bin2hex(random_bytes(6));
@@ -609,6 +612,145 @@ final class ReferenceConversionTest extends TestCase
         $this->assertGreaterThan(20, $checked);
     }
 
+    // Catches: a site whose files are in a bucket being told its files are not in the folder, or having them copied or moved, or its access key and secret
+    // (saved in the database by 1.x) surviving the upgrade; and the line that tells the upgrader about the credentials being missing, repeated or untrue
+    public function testA1xSiteWithItsFilesInABucketUpgradesWithItsFilesInPlace(): void
+    {
+        $this->worldSettings = ['aws_key' => 'AKIAEXAMPLEKEY', 'aws_secret' => 'wJalrEXAMPLESECRET', 'aws_region' => 'us-east-1'];
+        $world = $this->world();
+        // A superseded configuration row that holds the old credentials too: the upgrade keeps it in its rejects
+        $this->fixture?->insert('config', ['title' => 'Older', 'url' => $this->url, 'created' => 1_600_000_000] + $this->worldSettings);
+        $this->fixture?->prepareNewSchema();
+        $bucket = $this->bucketOfTheFiles();
+        $before = array_keys($bucket->objects);
+        $configBefore = $this->checksum('config');
+
+        $reports = $this->stepToTheEnd($this->bucketCopier($bucket), $progress);
+
+        $this->assertNull($progress->error);
+        $this->assertTrue($progress->complete);
+        $this->assertSame($world->ids['public-file-post'], json_decode($bucket->objects['up/' . $world->folder() . '/' . $this->keyOf($world->ids['file-public']) . '.data'], true)['attached_entity_id'], 'the file is marked where it is');
+        $this->assertSame($before, array_keys($bucket->objects), 'no object was copied, moved or removed');
+        foreach ($bucket->requests as $request) {
+            $this->assertFalse($request['method'] === 'PUT' && str_ends_with($request['key'], '.file'), 'the bytes of a file are never written');
+            $this->assertFalse($request['method'] === 'DELETE' && !str_contains($request['key'], '.idno-files-check-'), 'the only object deleted is the check\'s own');
+        }
+        $this->assertSame($configBefore, $this->checksum('legacy_config'), 'the 1.x configuration table is untouched');
+        $this->assertSame([], $this->db()->fetchFirstColumn("select name from idno_settings where name in ('aws_key', 'aws_secret')"), 'the stored key and secret are removed');
+        $this->assertSame([], array_filter($this->db()->fetchFirstColumn('select contents from ' . \Idno\Upgrade\RowWriter::REJECTS . " where collection = 'config'"), static fn (string $contents): bool => str_contains($contents, 'AKIAEXAMPLEKEY') || str_contains($contents, 'wJalrEXAMPLESECRET')), 'nor does a copy of an older configuration keep them');
+        $lines = array_values(array_filter($reports, static fn (string $line): bool => str_contains($line, 'access key and secret')));
+        $this->assertCount(1, $lines, 'said once');
+        $this->assertStringContainsString('in object storage', $lines[0]);
+        $this->assertStringNotContainsString('AKIAEXAMPLEKEY', implode("\n", $reports));
+
+        // Run again: nothing is left to remove, and nothing is said
+        $this->db()->executeStatement('update idno_upgrade_progress set completed_at = null, convert_cursor = ?', ['']);
+        $again = $this->stepToTheEnd($this->bucketCopier($bucket), $progress);
+        $this->assertTrue($progress->complete);
+        $this->assertSame([], array_values(array_filter($again, static fn (string $line): bool => str_contains($line, 'access key and secret'))), 'not said again');
+    }
+
+    // Catches: the upgrade saying nothing about credentials it removed when the configuration holds its own (it would send the upgrader looking for a problem
+    // there is not)
+    public function testTheUpgradeDoesNotMentionRemovedCredentialsWhenTheConfigurationHoldsThem(): void
+    {
+        $this->worldSettings = ['aws_key' => 'AKIAEXAMPLEKEY', 'aws_secret' => 'wJalrEXAMPLESECRET'];
+        $this->world();
+        $this->fixture?->prepareNewSchema();
+
+        $reports = $this->stepToTheEnd($this->bucketCopier($this->bucketOfTheFiles(), ['aws_key' => 'k', 'aws_secret' => 's']), $progress);
+
+        $this->assertTrue($progress->complete);
+        $this->assertSame([], array_values(array_filter($reports, static fn (string $line): bool => str_contains($line, 'access key and secret'))));
+        $this->assertSame([], $this->db()->fetchFirstColumn("select name from idno_settings where name in ('aws_key', 'aws_secret')"), 'they are removed all the same');
+    }
+
+    // Catches: a bucket that cannot be reached sending the upgrader to `file_path_host` ("files not found"), or the upgrade changing records before it said so, or
+    // `--without-files` not being the way through
+    public function testABucketThatCannotBeReachedStopsTheUpgradeWithTheReasonAndWithoutFilesGoesOn(): void
+    {
+        $world = $this->world();
+        $this->fixture?->prepareNewSchema();
+        $bucket = $this->bucketOfTheFiles();
+        $bucket->failWith = static fn (): string => 'Connection refused';
+
+        $this->stepToTheEnd($this->bucketCopier($bucket), $progress);
+
+        $this->assertFalse($progress->complete);
+        $this->assertSame(\Idno\Upgrade\PublicMessage::uploadsUnreachable()->text, $progress->error);
+        $this->assertStringContainsString('unreachable', (string) $progress->errorDetail);
+        $this->assertSame([], $this->db()->fetchFirstColumn('select collection from idno_upgrade_progress where convert_cursor is not null'), 'nothing was converted');
+
+        $without = $this->bucketCopier($bucket);
+        $without->withoutFiles();
+        $this->stepToTheEnd($without, $progress);
+        $this->assertNull($progress->error);
+        $this->assertTrue($progress->complete);
+        $this->assertSame($world->ids['dana'], $this->document('group-post')['owner'], 'the records were converted');
+        $this->assertGreaterThan(0, $without->unconvertedFiles(), 'the files that could not be marked are counted');
+    }
+
+    /**
+     * The world's files, copied into an object service in memory (the layout a 1.x site keeps in a bucket: `up/<host>/a/b/c/d/<id>.file`).
+     */
+    private function bucketOfTheFiles(): \Tests\Unit\Storage\Files\FakeS3
+    {
+        $bucket = new \Tests\Unit\Storage\Files\FakeS3();
+        $root = rtrim($this->uploads, '/');
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            if ($file->isFile()) {
+                $bucket->objects['up/' . substr($file->getPathname(), strlen($root) + 1)] = (string) file_get_contents($file->getPathname());
+            }
+        }
+        $this->assertNotSame([], $bucket->objects);
+
+        return $bucket;
+    }
+
+    /** `a/b/c/d/<id>`: where the layout keeps a file's id */
+    private function keyOf(string $id): string
+    {
+        return $id[0] . '/' . $id[1] . '/' . $id[2] . '/' . $id[3] . '/' . $id;
+    }
+
+    /**
+     * @param array<string, mixed> $boot more of the boot configuration
+     */
+    private function bucketCopier(\Tests\Unit\Storage\Files\FakeS3 $bucket, array $boot = []): LegacyDataCopier
+    {
+        $connection = $this->db();
+
+        return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection), new NullLogger(), null, new UploadedFiles(new BootConfig($boot + ['uploadpath' => 's3://bucket/up/', 'aws_region' => 'us-east-1'], false), $bucket->client()), new \Idno\Upgrade\References\KnownAddresses(new BootConfig([], false)));
+    }
+
+    /**
+     * Steps the copier until it is complete or stopped.
+     *
+     * @return list<string> every line the steps reported
+     */
+    private function stepToTheEnd(LegacyDataCopier $copier, ?UpgradeProgress &$progress): array
+    {
+        $reports = [];
+        for ($i = 0; $i < 400; ++$i) {
+            $progress = $copier->step(60.0);
+            $reports = [...$reports, ...$progress->reports];
+            if ($progress->complete || $progress->error !== null) {
+                break;
+            }
+        }
+
+        return $reports;
+    }
+
+    private function checksum(string $table): string
+    {
+        $row = $this->db()->fetchNumeric('checksum table ' . $table . ' extended');
+        $this->assertIsArray($row);
+
+        return (string) $row[1];
+    }
+
     // ------------------------------------------------------------------ the 1.x site and the upgrade
 
     private function world(): ReferenceWorld
@@ -616,7 +758,7 @@ final class ReferenceConversionTest extends TestCase
         if ($this->world === null) {
             $this->fixture = LegacyFixture::create('refs');
             $this->dbname = (string) $this->fixture->connection->getDatabase();
-            $this->world = ReferenceWorld::build($this->fixture, $this->url, $this->uploads);
+            $this->world = ReferenceWorld::build($this->fixture, $this->url, $this->uploads, ReferenceWorld::PASSWORD, $this->worldSettings);
         }
 
         return $this->world;

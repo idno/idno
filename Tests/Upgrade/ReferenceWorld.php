@@ -55,11 +55,12 @@ final class ReferenceWorld
     /**
      * @param string $url     the site's address (with its trailing slash): the public ids start with it
      * @param string $uploads the upload directory the files are written to, in the folder named after the site
+     * @param array<string, mixed> $settings more settings of the 1.x configuration
      */
-    public static function build(LegacyFixture $fixture, string $url, string $uploads, string $administratorPassword = self::PASSWORD): self
+    public static function build(LegacyFixture $fixture, string $url, string $uploads, string $administratorPassword = self::PASSWORD, array $settings = []): self
     {
         $world = new self($fixture, $url, $uploads);
-        $world->write($administratorPassword);
+        $world->write($administratorPassword, $settings);
 
         return $world;
     }
@@ -96,9 +97,9 @@ final class ReferenceWorld
         return str_replace([$this->administrator, $this->administratorPost], ['ADMINISTRATOR', 'ADMINISTRATOR-POST'], $text);
     }
 
-    private function write(string $administratorPassword): void
+    private function write(string $administratorPassword, array $settings = []): void
     {
-        $site = $this->fixture->insertSite($this->url, 'alice', ['Status', 'Text', 'Photo'], $administratorPassword, 'Twenty26');
+        $site = $this->fixture->insertSite($this->url, 'alice', ['Status', 'Text', 'Photo'], $administratorPassword, 'Twenty26', $settings);
         $this->administrator = $site['user'];
         $this->administratorPost = $site['post'];
         $this->ids['alice'] = $site['user'];

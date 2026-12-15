@@ -448,6 +448,24 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         self::assertSame([], array_values(array_diff(scandir($this->root . '/data') ?: [], ['.', '..'])));
     }
 
+    // Catches: any visitor of an uninstalled site making this server write, read and delete an object in the owner's bucket by posting the form, before the
+    // proof that the visitor may set the site up
+    public function testAVisitorWhoHasNotShownTheCodeNeverMakesTheServerReachTheObjectStorage(): void
+    {
+        [$directory, $environment] = $this->objectStore();
+        [$file, $content] = array_values(self::earlierSites())[0];
+        is_dir(dirname($this->root . '/' . $file)) || mkdir(dirname($this->root . '/' . $file), 0755, true);
+        file_put_contents($this->root . '/' . $file, $content);
+        $this->siteEnvironment = $environment + ['IDNO_UPLOADPATH' => 's3://site-files/web'];
+        $this->startServer();
+        $first = $this->request('/');
+
+        $asked = $this->request('/', ['step' => 'database', 'token' => self::token($first['body']), 'title' => 'Mine now', 'domain' => substr($this->base, strlen('http://')), 'database' => 'sqlite'], $first['cookies']);
+
+        self::assertStringContainsString('earlier Idno site', $asked['body'], $this->serverLog());
+        self::assertFileDoesNotExist($directory . '/requests.log', 'the store was not asked');
+    }
+
     private function objectStoreLog(): string
     {
         return is_file($this->root . '/object-store.log') ? "\n" . (string) file_get_contents($this->root . '/object-store.log') : '';

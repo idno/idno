@@ -135,7 +135,7 @@ final class LegacySiteAdministration implements SiteAdministration
         $check = FilesCheck::of($boot);
         if (!$check->ok()) {
             // The service's own words are not kept in the answer (they name the bucket): the log of the server has what the maintainer needs
-            Idno::site()->logging()->warning('The check of the files in object storage failed: ' . $check->kind . ($check->step === '' ? '' : ' (' . $check->step . ')') . ($check->detail === '' ? '' : ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $check->detail), 0, 300)));
+            Idno::site()->logging()->warning('The check of the files in object storage failed: ' . $check->forLog());
         }
 
         return $check;

@@ -24,6 +24,21 @@ final class StoredStorageCredentials
     }
 
     /**
+     * A 1.x configuration document without the credentials (for the copy kept in the upgrade's rejects, which is the upgrade's own table: the 1.x table is
+     * never written). A document that is not a JSON object is returned as it is.
+     */
+    public static function without(string $contents): string
+    {
+        $document = json_decode($contents, true);
+        if (!is_array($document) || array_is_list($document) || array_intersect_key($document, array_flip(self::NAMES)) === []) {
+            return $contents;
+        }
+        $encoded = json_encode(array_diff_key($document, array_flip(self::NAMES)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+        return $encoded === false ? $contents : $encoded;
+    }
+
+    /**
      * Removes the stored credentials.
      *
      * @return array{rows: int, values: int} the settings removed, and how many of them held a value (an empty one is removed too, and says nothing)

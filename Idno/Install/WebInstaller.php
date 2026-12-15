@@ -231,17 +231,6 @@ final class WebInstaller
             }
         }
 
-        // Files in object storage: the store is asked before anything is created (the site would come up unable to save a file). What the visitor is told
-        // names nothing of the store; the reason is logged.
-        if ($objectStorage !== null) {
-            $store = ObjectStorageChoice::check($objectStorage, $this->config?->all() ?? []);
-            if (!$store->ok()) {
-                $this->logger->warning('The installer could not use the object storage of the upload path: ' . $store->kind . ($store->step === '' ? '' : ' (' . $store->step . ')') . ($store->detail === '' ? '' : ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $store->detail), 0, 300)));
-
-                return ['storage' => ObjectStorageChoice::visitorsMessage()];
-            }
-        }
-
         // What an earlier site left on this server is read from the folders before anything is created, never from the request:
         // where there is any sign of one, setting up a site here (a new one on a database of the visitor's choosing too) needs the
         // code from the server, and nothing but that code is written until it is given.
@@ -277,6 +266,18 @@ final class WebInstaller
             if ($finding->holdsASite() && !($form->text('use_existing') === '1' && $proven)) {
                 // Taking over a site's data, and giving it an address, needs the same proof.
                 return $this->askForCode($code, $form, $request, Message::of('That database already holds an Idno site. To use it, show that you can reach this server\'s files.'), true);
+            }
+            // Files in object storage: the store is asked last, once everything that proves this visitor may set the site up has passed (so a request that
+            // proves nothing never makes this server reach the store), and before the configuration is written (the site would come up unable to save a file).
+            // What the visitor is told names nothing of the store; the reason is logged.
+            if ($objectStorage !== null) {
+                $store = ObjectStorageChoice::check($objectStorage, $this->config?->all() ?? []);
+                if (!$store->ok()) {
+                    $cleanUp();
+                    $this->logger->warning('The installer could not use the object storage of the upload path: ' . $store->forLog());
+
+                    return ['storage' => ObjectStorageChoice::visitorsMessage()];
+                }
             }
             // A new site names the folder of its files after its first address; a site that is taken over keeps the folder it has (its stored settings or its files say which)
             $text = $config->build($params + ['uploadpath' => $upload, 'url' => $url] + ($finding->holdsASite() ? [] : ['file_path_host' => SiteAddress::filesFolder($url)]));

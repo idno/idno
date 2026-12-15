@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SettingsRecordStore;
+use Idno\Upgrade\References\StoredStorageCredentials;
 
 /**
  * Computes the settings (`idno_settings`) and the config rejects from a 1.x config table that is
@@ -95,7 +96,7 @@ final class ConfigCopier
                 $reason = 'superseded configuration';
             }
             if ($reason !== null) {
-                $this->writer->reject('config', $row['uuid'], $row['id'], $reason, $row['contents']);
+                $this->writer->reject('config', $row['uuid'], $row['id'], $reason, StoredStorageCredentials::without($row['contents']));
                 ++$rejected;
             }
         }

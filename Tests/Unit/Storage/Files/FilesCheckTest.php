@@ -141,4 +141,47 @@ final class FilesCheckTest extends TestCase
             }
         }
     }
+
+    // Catches: the Diagnostics page (or the web installer) hanging for minutes on a service that takes connections and never answers, until the web server
+    // kills the request before it can say "unreachable"
+    public function testAServiceThatNeverAnswersIsReportedUnreachableWithinSeconds(): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
+        $this->assertNotFalse($server, (string) $error);
+        $port = (int) substr((string) strrchr((string) stream_socket_get_name($server, false), ':'), 1);
+        $config = ['aws_endpoint' => 'http://127.0.0.1:' . $port] + self::CONFIG;
+
+        $started = microtime(true);
+        $check  = FilesCheck::of($config);
+        $took   = microtime(true) - $started;
+        fclose($server);
+
+        $this->assertSame(FilesCheck::UNREACHABLE, $check->kind);
+        $this->assertSame('write', $check->step, 'the first request fails and nothing else is tried');
+        $this->assertLessThan(10.0, $took, 'one request is given a few seconds, with no retry');
+    }
+
+    // Catches: a failure of kind "other" that leaves the maintainer nothing to go on in the log: the HTTP status and the service's error code are kept (and
+    // only those: the service's own text names the bucket)
+    public function testTheStatusAndErrorCodeOfAnUnknownAnswerAreKeptForTheLog(): void
+    {
+        $fake = new FakeS3();
+        $fake->failWith = fn (): array => [409, 'OperationAborted'];
+
+        $check = FilesCheck::of(self::CONFIG, $fake->client());
+
+        $this->assertSame(FilesCheck::OTHER, $check->kind);
+        $this->assertSame('other (write): HTTP 409 OperationAborted', $check->forLog());
+    }
+
+    // Catches: an error code from a hostile or odd service (markup, control characters, a very long text) reaching the log
+    public function testAnErrorCodeThatIsNotAPlainWordIsNotKept(): void
+    {
+        foreach (["Bad\nCode", str_repeat('A', 65), 'a b', '<x>'] as $code) {
+            $fake = new FakeS3();
+            $fake->failWith = fn (): array => [409, $code];
+
+            $this->assertSame('other (write): HTTP 409', FilesCheck::of(self::CONFIG, $fake->client())->forLog(), $code);
+        }
+    }
 }

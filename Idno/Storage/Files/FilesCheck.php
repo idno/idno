@@ -49,13 +49,15 @@ final class FilesCheck
     /** The bucket is in another region than `aws_region`. */
     public const REGION = 'region';
 
-    /** Something else (the log of the web server has the service's answer). */
+    /** Something else (the log of the web server has its HTTP status and error code). */
     public const OTHER = 'other';
 
     private function __construct(
         public readonly string $kind,
         public readonly string $step = '',
         public readonly string $detail = '',
+        public readonly int $status = 0,
+        public readonly string $code = '',
     )
     {
     }
@@ -68,7 +70,7 @@ final class FilesCheck
     public static function of(array $config, ?S3Client $s3 = null, ?HttpClientInterface $http = null): self
     {
         try {
-            $filesystem = FilesystemFactory::fromConfig($config, $s3, $http);
+            $filesystem = FilesystemFactory::fromConfig($config, $s3, $http, null, true);
         } catch (TechnicalException | \LogicException $e) {
             // The message names the setting, never a value
             return new self(self::SETTING, '', $e->getMessage());
@@ -108,6 +110,18 @@ final class FilesCheck
         return new self(self::OK);
     }
 
+    /**
+     * What the log of the server holds about a failure: the reason, the step, the name of the wrong setting, or the HTTP status and the service's error code
+     * (a plain word of at most 64 letters and digits; nothing else of the answer, which names the bucket).
+     */
+    public function forLog(): string
+    {
+        $answer = $this->status === 0 ? '' : 'HTTP ' . $this->status . ($this->code === '' ? '' : ' ' . $this->code);
+        $more   = $this->detail !== '' ? substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $this->detail), 0, 300) : $answer;
+
+        return $this->kind . ($this->step === '' ? '' : ' (' . $this->step . ')') . ($more === '' ? '' : ': ' . $more);
+    }
+
     public function ok(): bool
     {
         return $this->kind === self::OK;
@@ -130,23 +144,24 @@ final class FilesCheck
             if ($e instanceof HttpException) {
                 $status = $e->getResponse()->getStatusCode();
                 $code   = (string) $e->getAwsCode();
+                $safe   = preg_match('/\A[A-Za-z0-9]{1,64}\z/', $code) === 1 ? $code : '';
                 if ($e instanceof RedirectionException || in_array($code, ['PermanentRedirect', 'AuthorizationHeaderMalformed', 'IllegalLocationConstraintException'], true)) {
-                    return new self(self::REGION, $step);
+                    return new self(self::REGION, $step, '', $status, $safe);
                 }
                 if ($code === 'NoSuchBucket' || ($status === 404 && $step === 'write')) {
-                    return new self(self::BUCKET, $step);
+                    return new self(self::BUCKET, $step, '', $status, $safe);
                 }
                 if (in_array($code, ['InvalidAccessKeyId', 'SignatureDoesNotMatch', 'ExpiredToken', 'InvalidToken', 'TokenRefreshRequired', 'InvalidSecurity'], true) || $status === 401) {
-                    return new self(self::CREDENTIALS, $step);
+                    return new self(self::CREDENTIALS, $step, '', $status, $safe);
                 }
                 if ($status === 403) {
-                    return new self($keyGiven ? self::PERMISSION : self::CREDENTIALS, $step);
+                    return new self($keyGiven ? self::PERMISSION : self::CREDENTIALS, $step, '', $status, $safe);
                 }
                 if ($e instanceof ServerException) {
-                    return new self(self::UNREACHABLE, $step);
+                    return new self(self::UNREACHABLE, $step, '', $status, $safe);
                 }
 
-                return new self(self::OTHER, $step);
+                return new self(self::OTHER, $step, '', $status, $safe);
             }
             if ($e instanceof TransportExceptionInterface) {
                 return new self(self::UNREACHABLE, $step);
