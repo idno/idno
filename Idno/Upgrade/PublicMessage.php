@@ -58,6 +58,15 @@ final class PublicMessage
         return new self('The upgrade could not find the site\'s uploaded files: none of the files the posts attach is in the upload folder it looked in. Nothing in the files was changed. Set file_path_host in configuration/config.ini (or IDNO_FILE_PATH_HOST) to the name of the folder inside the upload directory that holds your files, check that uploadpath is the upload directory, and run the upgrade again. If this site has no files in its upload directory (they were lost, or are kept somewhere else), run idno:upgrade --without-files: it goes on, marks every file that is in the folder and counts the ones that are not. A file that is not marked is served to anyone who has its address, as on 1.x, so a file put in the folder later is public until idno:upgrade --convert-files has run.');
     }
 
+    /**
+     * The posts attach files, the upload directory is object storage (`uploadpath = s3://...`), and the storage cannot be used from this server: the files were not read
+     * and nothing in them was changed. The reason (a fixed word, never a value) is the detail.
+     */
+    public static function uploadsUnreachable(): self
+    {
+        return new self('The upgrade could not use the object storage that holds the site\'s uploaded files (the upload path is s3://...). Nothing in the files was changed. Check the storage settings in configuration/config.ini or the environment (aws_key, aws_secret, aws_region and, for a service other than AWS, aws_endpoint and aws_path_style) and that this server can reach the service, then run the upgrade again; idno:upgrade --status shows the reason. If the files are not in that storage any more (they were lost, or are kept somewhere else), run idno:upgrade --without-files: it goes on, marks every file it can read and counts the ones it cannot. A file that is not marked is served to anyone who has its address, as on 1.x, so a file put in the storage later is public until idno:upgrade --convert-files has run.');
+    }
+
     public static function tooOld(): self
     {
         return new self('This site\'s database is from a version of Idno older than 1.6.4, which this version cannot upgrade directly. Upgrade the site to Idno 1.6.4 first and load it once in a browser; then install this version again. Nothing was changed.');

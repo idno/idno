@@ -22,8 +22,9 @@ final class ServerChecks
     public const DATABASE_EXTENSIONS = ['pdo_sqlite', 'pdo_mysql'];
 
     /**
-     * @param array{php?: string, extension?: callable(string): bool, writable?: callable(string): bool, secure?: bool, host?: string, basePath?: string, cacheInTemp?: bool, web?: bool} $facts
-     *        `web` false leaves out what only a browser install needs (a secure connection, the base path)
+     * @param array{php?: string, extension?: callable(string): bool, writable?: callable(string): bool, secure?: bool, host?: string, basePath?: string, cacheInTemp?: bool, web?: bool, objectStorage?: bool} $facts
+     *        `web` false leaves out what only a browser install needs (a secure connection, the base path); `objectStorage` true means the upload path is
+     *        object storage, so the upload folder of this server is not needed
      * @return list<CheckResult>
      */
     public static function run(InstallPaths $paths, array $facts = []): array
@@ -67,8 +68,13 @@ final class ServerChecks
 
         $folders = [
             'configuration' => [$paths->configDir(), Message::of('Idno saves its settings in this folder')],
-            'uploads' => [$paths->uploadDir(), Message::of('Idno saves uploaded pictures and files in this folder')],
         ];
+        // Files kept in object storage are in no folder of this server: the store is checked when the site is saved, not here
+        if (empty($facts['objectStorage'])) {
+            $folders['uploads'] = [$paths->uploadDir(), Message::of('Idno saves uploaded pictures and files in this folder')];
+        } else {
+            $results[] = new CheckResult('uploads', CheckResult::OK, Message::of('Uploaded files are kept in object storage'));
+        }
         foreach ($folders as $id => [$path, $why]) {
             $results[] = $writable($path)
                 ? new CheckResult($id, CheckResult::OK, Message::of('The folder %s can be written to', basename($path)))

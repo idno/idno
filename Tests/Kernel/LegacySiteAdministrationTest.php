@@ -129,6 +129,20 @@ final class LegacySiteAdministrationTest extends PrivateSiteTestCase
         $this->assertSame($out['installed'][1], $out['installed'][0]);
     }
 
+    /** Catches: the files check of a site whose files are in a folder asking a service that is not there, and an `s3://` upload path passed to the folder checks as if it were a directory. */
+    public function testAnObjectStoreUploadPathIsNoFolderAndAFolderHasNoStoreToCheck(): void
+    {
+        $out = $this->runInSite(self::SEED . <<<'PHP'
+        $folderStore = $admin->objectStorageCheck();
+        $site->config()->uploadpath = 's3://a-bucket/prefix/';
+
+        return ['store' => $folderStore, 'folder' => $admin->uploadFolder()];
+        PHP);
+
+        $this->assertNull($out['store']);
+        $this->assertSame(['configured' => true, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false], $out['folder']);
+    }
+
     /** Catches: a plugin's check or report text never reaching the page, and a listener that answers nonsense taking the whole page down. */
     public function testTheListenersOfTheChecksAndTheReportAreHeard(): void
     {

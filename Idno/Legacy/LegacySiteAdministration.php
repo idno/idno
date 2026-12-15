@@ -6,11 +6,14 @@ namespace Idno\Legacy;
 
 use Idno\Common\ContentType;
 use Idno\Common\Page;
+use Idno\Config\BootConfig;
 use Idno\Config\SiteSettings;
 use Idno\Core\Idno;
 use Idno\Core\Statistics;
 use Idno\Core\Version;
 use Idno\Http\Controller\Admin\SiteAdministration;
+use Idno\Storage\Files\FilesCheck;
+use Idno\Storage\Files\FilesystemFactory;
 
 /**
  * What the administration pages ask the site, over the legacy application: facts only (what the site holds and what the server says), never a rule about
@@ -102,6 +105,10 @@ final class LegacySiteAdministration implements SiteAdministration
         if (empty($configured)) {
             return $none;
         }
+        if (FilesystemFactory::isS3(['uploadpath' => $configured])) {
+            // Not a folder of this server: objectStorageCheck() says whether it can be used
+            return ['configured' => true] + $none;
+        }
         $resolved = realpath($configured);
         if (!$resolved) {
             return ['configured' => true] + $none;
@@ -117,6 +124,21 @@ final class LegacySiteAdministration implements SiteAdministration
             'readable' => is_readable($resolved),
             'writable' => is_writable($resolved),
         ];
+    }
+
+    public function objectStorageCheck(): ?FilesCheck
+    {
+        $boot = Idno::container()->get(BootConfig::class)->all();
+        if (!FilesystemFactory::isS3($boot)) {
+            return null;
+        }
+        $check = FilesCheck::of($boot);
+        if (!$check->ok()) {
+            // The service's own words are not kept in the answer (they name the bucket): the log of the server has what the maintainer needs
+            Idno::site()->logging()->warning('The check of the files in object storage failed: ' . $check->kind . ($check->step === '' ? '' : ' (' . $check->step . ')') . ($check->detail === '' ? '' : ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $check->detail), 0, 300)));
+        }
+
+        return $check;
     }
 
     public function filterBasics(array $basics): array

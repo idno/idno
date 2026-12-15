@@ -28,7 +28,10 @@ final class FakeS3
     /** A service that does not do ranges: it answers a ranged GET with the whole object and a 200 */
     public bool $ignoresRange = false;
 
-    /** @var (\Closure(string, string): ?int)|null asked before a request is answered: an HTTP status to answer it with instead (method, key) */
+    /**
+     * @var (\Closure(string, string): int|string|array{0: int, 1: string}|null)|null asked before a request is answered (method, key): an HTTP status to answer it
+     *      with instead (an error body of `AccessDenied`), or `[status, error code]`, or a string, which is a connection that fails with that message
+     */
     public ?\Closure $failWith = null;
 
     /** @var (\Closure(string, string): void)|null called with (method, key) when a PUT is about to be stored */
@@ -81,8 +84,13 @@ final class FakeS3
         $this->requests[] = ['method' => $method, 'key' => $key, 'range' => $range, 'body' => $body];
 
         $status = $this->failWith !== null ? ($this->failWith)($method, $key) : null;
+        if (is_string($status)) {
+            return new MockResponse('', ['error' => $status]);
+        }
         if ($status !== null) {
-            return new MockResponse('<Error><Code>AccessDenied</Code></Error>', ['http_code' => $status]);
+            [$code, $error] = is_array($status) ? $status : [$status, 'AccessDenied'];
+
+            return new MockResponse('<Error><Code>' . $error . '</Code><Message>The service said no.</Message></Error>', ['http_code' => $code]);
         }
 
         $headers = ['last-modified: ' . gmdate('D, d M Y H:i:s', self::MODIFIED) . ' GMT'];

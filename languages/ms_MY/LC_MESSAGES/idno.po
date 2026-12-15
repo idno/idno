@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11 01:47+0000\n"
+"POT-Creation-Date: 2026-12-15 23:07+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,7 +22,7 @@ msgstr "%s baharu"
 msgid "Edit %s"
 msgstr "Sunting %s"
 
-#: ./Idno/Common/Entity.php:1124
+#: ./Idno/Common/Entity.php:1130
 msgid "There was a problem syndicating."
 msgstr "Terdapat masalah semasa menyebarkan ke perkhidmatan lain."
 
@@ -70,11 +70,11 @@ msgstr "%s telah dipadam."
 msgid "Plugin %s doesn't have a version"
 msgstr "Pemalam %s tidak mempunyai versi"
 
-#: ./Idno/Console/Application.php:314
+#: ./Idno/Console/Application.php:316
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Memulangkan versi Idno semasa seperti yang ditakrifkan dalam version.idno"
 
-#: ./Idno/Console/Application.php:323
+#: ./Idno/Console/Application.php:325
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -170,7 +170,7 @@ msgstr "Pangkalan data sedang sibuk."
 msgid "Oh no! Something went wrong."
 msgstr "Alamak! Ada yang tidak kena."
 
-#: ./Idno/Core/Idno.php:442
+#: ./Idno/Core/Idno.php:454
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "Entiti tapak untuk “%s” tidak dapat dibuat"
@@ -316,53 +316,53 @@ msgstr "Kelas GenericDataItem mesti mempunyai label jenis data ditetapkan."
 msgid "%s is not a parent or child of %s"
 msgstr "%s bukan induk atau anak kepada %s"
 
-#: ./Idno/Entities/User.php:1363
+#: ./Idno/Entities/User.php:1322
 msgid "Your picture was not changed."
 msgstr "Gambar anda tidak ditukar."
 
-#: ./Idno/Entities/User.php:1366
+#: ./Idno/Entities/User.php:1325
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Gambar anda tidak ditukar: gambar profil boleh berupa JPEG, PNG atau GIF."
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1555
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Terlalu banyak akaun sedang dipadam serentak. Tunggu sehingga sebahagiannya selesai, kemudian cuba lagi."
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1560
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s tidak dapat ditutup, jadi tiada apa-apa dipadam. Sila cuba lagi."
 
-#: ./Idno/Entities/User.php:1587
+#: ./Idno/Entities/User.php:1566
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s telah ditutup, tetapi pemadaman akaun tidak dapat dimulakan. Padam sekali lagi untuk meneruskan."
 
-#: ./Idno/Entities/User.php:1589
+#: ./Idno/Entities/User.php:1568
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s telah ditutup dan sedang dipadam: kandungannya dibuang di latar belakang, dan akaun itu dipadam apabila tiada lagi kandungannya yang tinggal."
 
-#: ./Idno/Entities/User.php:1612
+#: ./Idno/Entities/User.php:1591
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s telah ditutup dan sedang dipadam: baki kandungannya sedang dipadam sekarang."
 
-#: ./Idno/Entities/User.php:1614
+#: ./Idno/Entities/User.php:1593
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s sedang dipadam oleh tugas lain."
 
-#: ./Idno/Entities/User.php:1616
+#: ./Idno/Entities/User.php:1595
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s telah ditutup dan sedang dipadam, tetapi sesuatu yang dimilikinya tidak dapat dipadam (mungkin pemalam enggan). Senarai pengguna menyatakan apa yang tinggal. Padam sekali lagi untuk mencuba semula."
 
-#: ./Idno/Entities/User.php:1888
+#: ./Idno/Entities/User.php:1865
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Anda tidak boleh membuang hak pentadbiran sendiri atau memadam akaun sendiri di sini. Pentadbir lain boleh melakukannya."
 
-#: ./Idno/Entities/User.php:1890
+#: ./Idno/Entities/User.php:1867
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ialah satu-satunya pentadbir, jadi tiada apa-apa diubah."
@@ -636,47 +636,84 @@ msgstr "Statistik"
 msgid "Diagnostics"
 msgstr "Diagnostik"
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:44
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:45
 msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
 msgstr "Anda nampaknya menjalankan Idno terus daripada checkout git. Walaupun tidak mengapa, anda mungkin mendapati versi Idno yang telah dipakejkan lebih stabil."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:52
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:53
 msgid "Your site doesn't seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy."
 msgstr "Tapak anda nampaknya tidak dimuatkan melalui HTTPS. Kami sangat mengesyorkan penggunaan HTTPS untuk memastikan tapak anda selamat dan melindungi privasi anda."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:62
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:63
 #, php-format
 msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
 msgstr "Anda menjalankan PHP versi %s, yang tidak dapat menjalankan Idno. Anda mungkin perlu meminta pentadbir pelayan anda menaik taraf PHP."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:75
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:76
 #, php-format
 msgid "PHP Extension(s): %s missing."
 msgstr "Sambungan PHP: %s tiada."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:82
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:83
 #, php-format
 msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
 msgstr "%d entri Config ditemui dalam pangkalan data, sepatutnya hanya ada satu. Ini hampir pasti bukan sebab untuk bimbang."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:130
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
 msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
 msgstr "Sistem fail anda ditetapkan kepada 'local' tetapi anda belum menyatakan laluan muat naik (uploadpath = ...;) dalam config.ini anda"
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:137
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:149
 #, php-format
 msgid "The upload path %s either doesn't exist or isn't a directory."
 msgstr "Laluan muat naik %s sama ada tidak wujud atau bukan folder."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:154
 #, php-format
 msgid "We can't read data from %s - please check permissions and try again."
 msgstr "Kami tidak dapat membaca data daripada %s - sila semak kebenaran dan cuba lagi."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:145
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:157
 #, php-format
 msgid "We can't write data to %s - please check it is writable by your web server user."
 msgstr "Kami tidak dapat menulis data ke %s - sila semak bahawa ia boleh ditulis oleh pengguna pelayan web anda."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:168
+#, php-format
+msgid "Your files are kept in object storage, but its settings in config.ini or the environment are wrong: %s"
+msgstr "Fail anda disimpan dalam storan objek, tetapi tetapannya dalam config.ini atau persekitaran adalah salah: %s"
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:169
+msgid "Your files are kept in object storage, and this server could not reach the service. Check that the server may connect to it, and the address in aws_endpoint if there is one."
+msgstr "Fail anda disimpan dalam storan objek, dan pelayan ini tidak dapat menghubungi perkhidmatan itu. Semak sama ada pelayan dibenarkan menyambung kepadanya, dan alamat dalam aws_endpoint jika ada."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:170
+msgid "Your files are kept in object storage, and the service refused the access key. Check aws_key and aws_secret in config.ini or the environment."
+msgstr "Fail anda disimpan dalam storan objek, dan perkhidmatan menolak kunci akses. Semak aws_key dan aws_secret dalam config.ini atau persekitaran."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:172
+msgid "Your files are kept in object storage, and the service does not let the access key read files. Check what the key is allowed to do with the bucket."
+msgstr "Fail anda disimpan dalam storan objek, dan perkhidmatan tidak membenarkan kunci akses membaca fail. Semak apa yang dibenarkan kepada kunci itu pada bucket."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:173
+msgid "Your files are kept in object storage, and the service does not let the access key delete files. Check what the key is allowed to do with the bucket."
+msgstr "Fail anda disimpan dalam storan objek, dan perkhidmatan tidak membenarkan kunci akses memadam fail. Semak apa yang dibenarkan kepada kunci itu pada bucket."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:174
+msgid "Your files are kept in object storage, and the service does not let the access key write files. Check what the key is allowed to do with the bucket."
+msgstr "Fail anda disimpan dalam storan objek, dan perkhidmatan tidak membenarkan kunci akses menulis fail. Semak apa yang dibenarkan kepada kunci itu pada bucket."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:176
+msgid "Your files are kept in object storage, and the service has no bucket with the name in uploadpath. Check the name."
+msgstr "Fail anda disimpan dalam storan objek, dan perkhidmatan tidak mempunyai bucket dengan nama dalam uploadpath. Semak nama itu."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:177
+msgid "Your files are kept in object storage, and the bucket is in another region than the one in aws_region. Check the region."
+msgstr "Fail anda disimpan dalam storan objek, dan bucket berada di wilayah lain daripada yang dalam aws_region. Semak wilayah itu."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:178
+msgid "Your files are kept in object storage, and it could not be used for a reason Idno does not know. The server's error log has what the service answered."
+msgstr "Fail anda disimpan dalam storan objek, dan ia tidak dapat digunakan atas sebab yang tidak diketahui Idno. Log ralat pelayan mengandungi jawapan perkhidmatan."
 
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
 #: ./templates/classic/admin/menu.tpl.php:3
@@ -899,7 +936,7 @@ msgid "Drafts"
 msgstr "Draf"
 
 #: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:64
+#: ./templates/classic/content/end.tpl.php:55
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
@@ -1043,20 +1080,20 @@ msgstr "Kata laluan itu terlalu panjang."
 msgid "The two passwords are not the same. Type the password again."
 msgstr "Kedua-dua kata laluan tidak sama. Taip semula kata laluan."
 
-#: ./Idno/Install/ConfigFile.php:46
+#: ./Idno/Install/ConfigFile.php:47
 msgid "Configuration template could not be loaded."
 msgstr "Templat konfigurasi tidak dapat dimuatkan."
 
-#: ./Idno/Install/ConfigFile.php:79
+#: ./Idno/Install/ConfigFile.php:80
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "Pemasang tidak dapat menulis nilai tetapan %s ke dalam fail konfigurasi: nilai itu mengandungi tanda petikan, pemisah baris atau aksara kawalan lain, atau berakhir dengan garis condong terbalik. Letakkan nilai itu dalam configuration/config.ini secara manual."
 
-#: ./Idno/Install/ConfigFile.php:102
+#: ./Idno/Install/ConfigFile.php:103
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "Fail konfigurasi tidak dapat dibuat: pelayan web tidak dapat menulis ke folder configuration."
 
-#: ./Idno/Install/ConfigFile.php:108
+#: ./Idno/Install/ConfigFile.php:109
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "Fail konfigurasi tidak dapat ditulis: cakera mungkin penuh."
 
@@ -1093,7 +1130,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "Nama pangkalan data tidak boleh mengandungi ruang kosong, koma bertitik atau tanda sama dengan."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:253
+#: ./Idno/Install/WebInstaller.php:275
 msgid "Idno cannot use this database."
 msgstr "Idno tidak dapat menggunakan pangkalan data ini."
 
@@ -1438,113 +1475,121 @@ msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "Perkara berikut perlu disemak semula:"
 
-#: ./Idno/Install/ServerChecks.php:38
-#: ./Idno/Install/ServerChecks.php:42
+#: ./Idno/Install/ObjectStorageChoice.php:89
+msgid "Idno could not use the object storage that its settings name for the uploaded files. The reason is in the web server's error log; php bin/console idno:install says it on the command line."
+msgstr "Idno tidak dapat menggunakan storan objek yang dinamakan oleh tetapannya untuk fail yang dimuat naik. Sebabnya ada dalam log ralat pelayan web; php bin/console idno:install menyatakannya pada baris arahan."
+
+#: ./Idno/Install/ServerChecks.php:39
+#: ./Idno/Install/ServerChecks.php:43
 #, php-format
 msgid "PHP %s"
 msgstr "PHP %s"
 
-#: ./Idno/Install/ServerChecks.php:43
+#: ./Idno/Install/ServerChecks.php:44
 #, php-format
 msgid "Idno needs PHP %s or later, and this server runs PHP %s."
 msgstr "Idno memerlukan PHP %s atau lebih baharu, dan pelayan ini menjalankan PHP %s."
 
-#: ./Idno/Install/ServerChecks.php:44
+#: ./Idno/Install/ServerChecks.php:45
 #, php-format
 msgid "In your hosting control panel, look for \"PHP version\" (sometimes \"Select PHP version\" or \"MultiPHP\") and choose %s or later for this domain. If there is no such choice, ask your host to upgrade PHP."
 msgstr "Dalam panel kawalan pengehosan anda, cari “PHP version” (kadangkala “Select PHP version” atau “MultiPHP”) dan pilih %s atau lebih baharu untuk domain ini. Jika tiada pilihan seperti itu, minta hos anda menaik taraf PHP."
 
-#: ./Idno/Install/ServerChecks.php:50
-#: ./Idno/Install/ServerChecks.php:61
+#: ./Idno/Install/ServerChecks.php:51
+#: ./Idno/Install/ServerChecks.php:62
 msgid "PHP extensions"
 msgstr "Sambungan PHP"
 
-#: ./Idno/Install/ServerChecks.php:56
+#: ./Idno/Install/ServerChecks.php:57
 msgid "pdo_sqlite (or pdo_mysql)"
 msgstr "pdo_sqlite (atau pdo_mysql)"
 
-#: ./Idno/Install/ServerChecks.php:62
+#: ./Idno/Install/ServerChecks.php:63
 #, php-format
 msgid "Idno needs these PHP extensions, which are not switched on: %s."
 msgstr "Idno memerlukan sambungan PHP ini, yang belum dihidupkan: %s."
 
-#: ./Idno/Install/ServerChecks.php:63
+#: ./Idno/Install/ServerChecks.php:64
 msgid "In your hosting control panel, look for \"PHP extensions\" and tick them. On your own server, install the packages for your PHP version, then restart the web server. For example:"
 msgstr "Dalam panel kawalan pengehosan anda, cari “PHP extensions” dan tandakannya. Pada pelayan anda sendiri, pasang pakej untuk versi PHP anda, kemudian mulakan semula pelayan web. Contohnya:"
 
-#: ./Idno/Install/ServerChecks.php:69
+#: ./Idno/Install/ServerChecks.php:70
 msgid "Idno saves its settings in this folder"
 msgstr "Idno menyimpan tetapannya dalam folder ini"
 
-#: ./Idno/Install/ServerChecks.php:70
+#: ./Idno/Install/ServerChecks.php:74
 msgid "Idno saves uploaded pictures and files in this folder"
 msgstr "Idno menyimpan gambar dan fail yang dimuat naik dalam folder ini"
 
-#: ./Idno/Install/ServerChecks.php:74
-#: ./Idno/Install/ServerChecks.php:79
-#: ./Idno/Install/ServerChecks.php:163
+#: ./Idno/Install/ServerChecks.php:76
+msgid "Uploaded files are kept in object storage"
+msgstr "Fail yang dimuat naik disimpan dalam storan objek"
+
+#: ./Idno/Install/ServerChecks.php:80
+#: ./Idno/Install/ServerChecks.php:85
+#: ./Idno/Install/ServerChecks.php:169
 #, php-format
 msgid "The folder %s can be written to"
 msgstr "Folder %s boleh ditulis"
 
-#: ./Idno/Install/ServerChecks.php:85
+#: ./Idno/Install/ServerChecks.php:91
 msgid "Idno keeps its database in this folder when the database is a file on this server (you can still use a MySQL or MariaDB database)"
 msgstr "Idno menyimpan pangkalan datanya dalam folder ini apabila pangkalan data ialah fail pada pelayan ini (anda masih boleh menggunakan pangkalan data MySQL atau MariaDB)"
 
-#: ./Idno/Install/ServerChecks.php:86
+#: ./Idno/Install/ServerChecks.php:92
 msgid "Idno keeps its database in this folder when the database is a file on this server"
 msgstr "Idno menyimpan pangkalan datanya dalam folder ini apabila pangkalan data ialah fail pada pelayan ini"
 
-#: ./Idno/Install/ServerChecks.php:93
+#: ./Idno/Install/ServerChecks.php:99
 msgid "Idno keeps prepared files in this folder to be fast; it is using a temporary folder instead, which is slower after each restart"
 msgstr "Idno menyimpan fail yang telah disediakan dalam folder ini supaya pantas; kini ia menggunakan folder sementara, yang lebih perlahan selepas setiap kali dimulakan semula"
 
-#: ./Idno/Install/ServerChecks.php:102
+#: ./Idno/Install/ServerChecks.php:108
 msgid "Idno at the top of its domain"
 msgstr "Idno di bahagian paling atas domainnya"
 
-#: ./Idno/Install/ServerChecks.php:103
+#: ./Idno/Install/ServerChecks.php:109
 msgid "Idno is in a folder of this domain, and it has to be at the top of a domain or subdomain (for example notes.example.com)."
 msgstr "Idno berada dalam folder bagi domain ini, sedangkan ia mesti berada di bahagian paling atas domain atau subdomain (contohnya notes.example.com)."
 
-#: ./Idno/Install/ServerChecks.php:104
+#: ./Idno/Install/ServerChecks.php:110
 msgid "In your hosting control panel, create a subdomain and point it at the folder Idno is in, then open that subdomain."
 msgstr "Dalam panel kawalan pengehosan anda, buat subdomain dan halakan ke folder tempat Idno berada, kemudian buka subdomain itu."
 
-#: ./Idno/Install/ServerChecks.php:108
-#: ./Idno/Install/ServerChecks.php:110
-#: ./Idno/Install/ServerChecks.php:115
+#: ./Idno/Install/ServerChecks.php:114
+#: ./Idno/Install/ServerChecks.php:116
+#: ./Idno/Install/ServerChecks.php:121
 msgid "Secure connection (HTTPS)"
 msgstr "Sambungan selamat (HTTPS)"
 
-#: ./Idno/Install/ServerChecks.php:110
+#: ./Idno/Install/ServerChecks.php:116
 msgid "This page was loaded without HTTPS. That is fine for trying Idno on your own computer; a site on the internet needs HTTPS."
 msgstr "Halaman ini dimuatkan tanpa HTTPS. Itu tidak mengapa untuk mencuba Idno pada komputer anda sendiri; tapak di internet memerlukan HTTPS."
 
-#: ./Idno/Install/ServerChecks.php:116
+#: ./Idno/Install/ServerChecks.php:122
 msgid "This page was loaded without HTTPS, and Idno needs it: without it, passwords can be read on the network."
 msgstr "Halaman ini dimuatkan tanpa HTTPS, dan Idno memerlukannya: tanpa HTTPS, kata laluan boleh dibaca pada rangkaian."
 
-#: ./Idno/Install/ServerChecks.php:117
+#: ./Idno/Install/ServerChecks.php:123
 msgid "In your hosting control panel, switch on the free certificate for this domain (often called \"SSL\" or \"Let's Encrypt\"), then open this page again with https:// at the start of its address. If the address already starts with https://, the server in front of Idno is not saying so: it must send the header X-Forwarded-Proto: https."
 msgstr "Dalam panel kawalan pengehosan anda, hidupkan sijil percuma untuk domain ini (selalunya dipanggil “SSL” atau “Let's Encrypt”), kemudian buka halaman ini sekali lagi dengan https:// di permulaan alamatnya. Jika alamat itu sudah bermula dengan https://, pelayan di hadapan Idno tidak memaklumkannya: ia mesti menghantar pengepala X-Forwarded-Proto: https."
 
-#: ./Idno/Install/ServerChecks.php:165
+#: ./Idno/Install/ServerChecks.php:171
 #, php-format
 msgid "%s, and the web server is not allowed to write to it."
 msgstr "%s, tetapi pelayan web tidak dibenarkan menulis ke dalamnya."
 
-#: ./Idno/Install/ServerChecks.php:166
+#: ./Idno/Install/ServerChecks.php:172
 #, php-format
 msgid "%s, and the web server is not allowed to write to it (it does not exist)."
 msgstr "%s, tetapi pelayan web tidak dibenarkan menulis ke dalamnya (ia tidak wujud)."
 
-#: ./Idno/Install/ServerChecks.php:168
+#: ./Idno/Install/ServerChecks.php:174
 #, php-format
 msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Dalam pengurus fail pengehosan anda, buka kebenaran folder %s dan benarkan pemilik dan kumpulan menulis (selalunya ditunjukkan sebagai 775). Atau, daripada terminal dalam folder tempat Idno berada, jalankan arahan ini dengan www-data digantikan oleh pengguna yang menjalankan pelayan web anda:"
 
-#: ./Idno/Install/ServerChecks.php:169
+#: ./Idno/Install/ServerChecks.php:175
 #, php-format
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Dalam pengurus fail pengehosan anda, buat folder %s, buka kebenarannya dan benarkan pemilik dan kumpulan menulis (selalunya ditunjukkan sebagai 775). Atau, daripada terminal dalam folder tempat Idno berada, jalankan arahan ini dengan www-data digantikan oleh pengguna yang menjalankan pelayan web anda:"
@@ -1569,56 +1614,56 @@ msgstr "Idno tidak dapat menyambung ke pangkalan data itu dengan tetapan ini. Se
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "Borang itu telah dibuka terlalu lama, atau dalam pelayar lain. Sila mulakan semula dari sini."
 
-#: ./Idno/Install/WebInstaller.php:203
+#: ./Idno/Install/WebInstaller.php:213
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "Pilihan itu tidak tersedia pada pelayan ini. Pilih yang satu lagi."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:224
 msgid "Enter the name of the database."
 msgstr "Masukkan nama pangkalan data."
 
-#: ./Idno/Install/WebInstaller.php:216
+#: ./Idno/Install/WebInstaller.php:227
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Masukkan pelayan pangkalan data. Biasanya localhost."
 
-#: ./Idno/Install/WebInstaller.php:230
+#: ./Idno/Install/WebInstaller.php:252
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno menemui apa yang ditinggalkan oleh tapak Idno terdahulu pada pelayan ini (%s), dan tiada fail konfigurasi. Selagi tapak belum disediakan, pemasang ini melayan sesiapa yang mula-mula sampai ke alamat ini; maka menyediakan tapak di sini memerlukan bukti bahawa anda boleh mencapai fail pelayan ini."
 
-#: ./Idno/Install/WebInstaller.php:257
+#: ./Idno/Install/WebInstaller.php:279
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Pangkalan data itu sudah mengandungi tapak Idno. Untuk menggunakannya, tunjukkan bahawa anda boleh mencapai fail pelayan ini."
 
-#: ./Idno/Install/WebInstaller.php:281
+#: ./Idno/Install/WebInstaller.php:304
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno tidak dapat membaca pangkalan data itu. Semak tetapannya dan cuba lagi."
 
-#: ./Idno/Install/WebInstaller.php:314
+#: ./Idno/Install/WebInstaller.php:337
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno tidak dapat menulis kod itu: folder configuration tidak boleh ditulis. Pulihkan fail konfigurasi tapak, atau pasang daripada baris perintah: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:318
+#: ./Idno/Install/WebInstaller.php:341
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno telah menulis satu kod ke dalam fail %s dalam folder Idno. Baca kod itu pada pelayan (contohnya, daripada folder Idno: sudo cat %s), taipkannya di bawah dan semak alamat tapak; untuk mengekalkan tapak yang ada dalam pangkalan data, tandakan juga kotak itu. Kod ini sah selama satu jam. Tiada apa-apa dalam pangkalan data diganti. Jika tapak terdahulu itu milik anda, memulihkan configuration/config.ini miliknya lebih mudah."
 
-#: ./Idno/Install/WebInstaller.php:319
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno telah menulis satu kod ke dalam fail %s dalam folder Idno. Baca kod itu pada pelayan (contohnya, daripada folder Idno: sudo cat %s), taipkannya di bawah dan semak alamat tapak. Kod ini sah selama satu jam. Tiada apa-apa dalam pangkalan data diganti. Jika tapak terdahulu itu milik anda, memulihkan configuration/config.ini miliknya lebih mudah."
 
-#: ./Idno/Install/WebInstaller.php:321
+#: ./Idno/Install/WebInstaller.php:344
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Itu bukan kod dalam %s, atau ia telah tamat tempoh (jika begitu, kod baharu telah ditulis di situ). Baca fail itu sekali lagi."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:156
+#: ./Idno/Legacy/FlysystemFileSystem.php:170
 msgid "Something went wrong saving your file."
 msgstr "Sesuatu tidak kena semasa menyimpan fail anda."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:158
+#: ./Idno/Legacy/FlysystemFileSystem.php:172
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Semak bahawa folder muat naik anda boleh ditulis oleh pelayan web dan cuba lagi."
 
@@ -1752,7 +1797,7 @@ msgstr "Sertakan siaran peribadi?"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
 msgid "Yes"
 msgstr "Ya"
 
@@ -2611,7 +2656,7 @@ msgid "Remove block"
 msgstr "Nyahsekat"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
@@ -2637,7 +2682,7 @@ msgstr "Ahli sahaja"
 msgid "Private"
 msgstr "Peribadi"
 
-#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/classic/content/access.tpl.php:72
 #: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
@@ -2645,7 +2690,7 @@ msgstr "Orang yang saya ikuti..."
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2667,16 +2712,16 @@ msgid "Are you sure you want to permanently delete this entry?"
 msgstr "Adakah anda pasti mahu memadam siaran ini secara kekal?"
 
 #. %1$s is a link with the name of the person who published the post, %2$s a link showing the date: "Ben published this on 5 January 2026"
-#: ./templates/classic/content/end.tpl.php:28
+#: ./templates/classic/content/end.tpl.php:19
 #, php-format
 msgid "%1$s published this on %2$s"
 msgstr "%1$s menerbitkan ini pada %2$s"
 
-#: ./templates/classic/content/end.tpl.php:59
+#: ./templates/classic/content/end.tpl.php:50
 msgid "Star this!"
 msgstr "Suka ini!"
 
-#: ./templates/classic/content/end.tpl.php:92
+#: ./templates/classic/content/end.tpl.php:83
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -2821,17 +2866,17 @@ msgstr "Tarikh menyertai"
 msgid "Last update posted"
 msgstr "Kemas kini terakhir disiarkan"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "Tidak pernah"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "Ahli dari tapak lain"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2839,34 +2884,34 @@ msgstr "Ahli dari tapak lain"
 msgid "Administrator"
 msgstr "Pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
 msgid "Remove rights"
 msgstr "Buang hak pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
 msgid "Standard member"
 msgstr "Ahli biasa"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "Jadikan pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
 msgstr "Nyahsekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "Sekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "Adakah anda pasti? Pengguna ini akan dilog keluar dan tidak lagi boleh log masuk atau menyiarkan apa-apa."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "Adakah anda pasti? Ini akan memadam pengguna ini dan semua kandungannya."

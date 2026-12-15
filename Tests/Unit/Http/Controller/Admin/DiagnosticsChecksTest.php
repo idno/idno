@@ -7,6 +7,8 @@ namespace Tests\Unit\Http\Controller\Admin;
 use Idno\Http\Controller\Admin\DiagnosticsChecks;
 use Idno\Http\Controller\Admin\SiteAdministration;
 use Idno\Install\ServerChecks;
+use Idno\Storage\Files\FilesCheck;
+use Tests\Unit\Storage\Files\FakeS3;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
 
@@ -96,6 +98,70 @@ final class DiagnosticsChecksTest extends TestCase
         $this->assertStringContainsString('doesn\'t exist or isn\'t a directory', $message);
         $this->assertStringContainsString('&lt;b&gt;', $message);
         $this->assertStringNotContainsString('<b>', $message);
+    }
+
+    private const BUCKET_SETTINGS = ['uploadpath' => 's3://' . FakeS3::BUCKET . '/up/', 'aws_region' => 'us-east-1', 'aws_endpoint' => 'http://s3.test', 'aws_path_style' => '1', 'aws_key' => 'AKIAEXAMPLEKEY', 'aws_secret' => 'wJalrEXAMPLESECRET'];
+
+    /** The site whose files are in a bucket: what the adapter says of an `s3://` upload path (no folder), and what the check of the bucket found. */
+    private function bucketSite(?\Closure $failWith = null): ChecksSite
+    {
+        $fake = new FakeS3();
+        $fake->failWith = $failWith;
+        $site = $this->site();
+        $site->folder = ['configured' => true, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
+        $site->store = FilesCheck::of(self::BUCKET_SETTINGS, $fake->client());
+
+        return $site;
+    }
+
+    // A site whose files are in a bucket that works was told "the upload path doesn't exist or isn't a directory" on every visit to the page
+    public function testAnObjectStoreUploadPathIsReportedAsWorkingWhenItIs(): void
+    {
+        $basics = self::basics($this->bucketSite());
+
+        $this->assertSame('Ok', $basics['status']);
+        $this->assertSame('Ok', $basics['report']['upload-path']['status']);
+        $this->assertSame('', $basics['report']['upload-path']['message']);
+    }
+
+    // A bucket that cannot be used must say why (a different thing to fix each time), and say nothing a person who is not the maintainer could use: no key, no secret, no address of the bucket
+    public function testABucketThatCannotBeUsedIsReportedWithTheReasonAndNoSecret(): void
+    {
+        $failures = [
+            'unreachable' => fn (): string => 'Connection refused',
+            'credentials' => fn (): array => [403, 'InvalidAccessKeyId'],
+            'bucket' => fn (): array => [404, 'NoSuchBucket'],
+            'region' => fn (): array => [400, 'AuthorizationHeaderMalformed'],
+            'write' => fn (string $method): ?int => $method === 'PUT' ? 403 : null,
+            'delete' => fn (string $method): ?int => $method === 'DELETE' ? 403 : null,
+        ];
+        $messages = [];
+        foreach ($failures as $reason => $failure) {
+            $basics = self::basics($this->bucketSite($failure));
+
+            $this->assertSame('Failure', $basics['status'], $reason);
+            $this->assertSame('Failure', $basics['report']['upload-path']['status'], $reason);
+            $message = $basics['report']['upload-path']['message'];
+            $this->assertNotSame('', $message, $reason);
+            foreach (['AKIAEXAMPLEKEY', 'wJalrEXAMPLESECRET', 's3://', 's3.test', '/up/'] as $private) {
+                $this->assertStringNotContainsString($private, $message, $reason);
+            }
+            $messages[$reason] = $message;
+        }
+        $this->assertCount(count($failures), array_unique($messages), 'each reason is told apart: they are fixed in different places');
+    }
+
+    // A wrong setting (half a key pair, an endpoint the rule refuses) was only logged by the factory: the page must show it, by the setting's name
+    public function testAWrongObjectStorageSettingIsShownOnThePage(): void
+    {
+        $site = $this->site();
+        $site->folder = ['configured' => true, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
+        $site->store = FilesCheck::of(['aws_secret' => '', 'aws_endpoint' => ''] + self::BUCKET_SETTINGS);
+
+        $message = self::basics($site)['report']['upload-path']['message'];
+
+        $this->assertStringContainsString('aws_secret', $message);
+        $this->assertStringNotContainsString('AKIAEXAMPLEKEY', $message);
     }
 
     // A site that keeps its files locally with no upload path configured must be told to set one; one that does not keep them locally must not
@@ -214,6 +280,9 @@ final class ChecksSite implements SiteAdministration
     /** @var array<string, mixed>|null what a listener makes of the checks */
     public ?array $add = null;
 
+    /** What the check of object storage says (null: the files are in a folder) */
+    public ?FilesCheck $store = null;
+
     public function storedHub(): string
     {
         return $this->hub;
@@ -306,6 +375,11 @@ final class ChecksSite implements SiteAdministration
     public function uploadFolder(): array
     {
         return $this->folder;
+    }
+
+    public function objectStorageCheck(): ?FilesCheck
+    {
+        return $this->store;
     }
 
     public function filterBasics(array $basics): array

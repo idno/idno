@@ -274,6 +274,9 @@ prints them (on a `Detail:` line). After you have dealt with the cause, load the
   page, then run the command again) and **"The upgrade made no progress in 5 steps in a row."** (run
   `--status` and look at the error log).
 
+### Files in a bucket
+
+If your 1.x site keeps its files in an S3-compatible bucket, the upgrade reads them where they are and moves nothing. Your access key and secret were once saved in the database; the upgrade removes them there. Put `aws_key` and `aws_secret` in `config.ini` or the environment (`IDNO_AWS_KEY`, `IDNO_AWS_SECRET`) if they are not there already: the upgrade tells you when it removed them and they are missing. If the bucket cannot be reached, the upgrade stops and says why; fix the setting and run it again, or use `--without-files`.
 ## Undoing the upgrade
 
 **Before the upgrade has finished** (the site has not opened yet), restoring the Idno 1.x files is
@@ -578,6 +581,7 @@ Differences from the old local filesystem:
 * **A site with an `uploadpath` and no `filesystem` setting stores files locally.** An SQL site used to have no filesystem and its uploads failed.
 * **`file_path_host` and the `file/path/host` event work for new uploads.** The old code made the directories under the site's host and wrote under the configured name, so the write failed when they differed.
 * **A file id that is not 24 or 32 hex digits is not found**, whatever is on disk under that name.
+
 
 ### Entity type aliases
 

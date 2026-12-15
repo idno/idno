@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Upgrade\References;
+
+use Doctrine\DBAL\Connection;
+use Idno\Storage\SettingsRecordStore;
+
+/**
+ * The access key and secret of object storage (`aws_key`, `aws_secret`) a 1.x site may have saved with its settings. They are boot settings now (config.ini
+ * or the environment): nothing reads them from the stored settings, and a secret has no business in the database, in its backups or in an export. The upgrade
+ * removes them from the stored settings. It never reads one back to anyone: what it reports is how many there were.
+ *
+ * A plain helper of the upgrade, built with new.
+ */
+final class StoredStorageCredentials
+{
+    /** The settings that hold a credential of the storage service. */
+    public const NAMES = ['aws_key', 'aws_secret'];
+
+    public function __construct(private readonly Connection $db)
+    {
+    }
+
+    /**
+     * Removes the stored credentials.
+     *
+     * @return array{rows: int, values: int} the settings removed, and how many of them held a value (an empty one is removed too, and says nothing)
+     */
+    public function remove(): array
+    {
+        $table  = '`' . SettingsRecordStore::TABLE . '`';
+        $marks  = implode(', ', array_fill(0, count(self::NAMES), '?'));
+        $stored = $this->db->fetchAllKeyValue('select `name`, `value` from ' . $table . ' where `name` in (' . $marks . ')', self::NAMES);
+        if ($stored === []) {
+            return ['rows' => 0, 'values' => 0];
+        }
+        $values = 0;
+        foreach ($stored as $json) {
+            $value = json_decode((string) $json, true);
+            if (is_string($value) && trim($value) !== '') {
+                ++$values;
+            }
+        }
+        $this->db->executeStatement('delete from ' . $table . ' where `name` in (' . $marks . ')', self::NAMES);
+
+        return ['rows' => count($stored), 'values' => $values];
+    }
+}

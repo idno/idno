@@ -633,6 +633,11 @@ final class FakeAdministration implements SiteAdministration
         return ['configured' => false, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
     }
 
+    public function objectStorageCheck(): ?\Idno\Storage\Files\FilesCheck
+    {
+        return null;
+    }
+
     public function filterBasics(array $basics): array
     {
         return $basics;

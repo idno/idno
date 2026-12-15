@@ -6,6 +6,7 @@ namespace Idno\Upgrade;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Idno\Storage\Files\FilesCheck;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SettingsRecordStore;
 use Idno\Storage\TypeMap;
@@ -205,8 +206,9 @@ final class LegacyDataCopier
      * nothing else is written but what a repeated conversion would (a record already converted is left as it is). It can be repeated, and stops where it
      * is stopped. The count of files not converted is brought up to date.
      *
-     * @return array{marked: int, missing: int, claimed: int, folder: ?string, found: bool}|null null when the lock is held by another process
-     *                       ($found is false when posts attach files and none is in the folder: nothing was marked)
+     * @return array{marked: int, missing: int, claimed: int, folder: ?string, found: bool, unreachable: ?string}|null null when the lock is held by another process
+     *                       ($found is false when posts attach files and none is in the folder: nothing was marked; `unreachable` says why when the files are in
+     *                       object storage that cannot be used: nothing was read or marked then)
      */
     public function convertFiles(): ?array
     {
@@ -215,6 +217,10 @@ final class LegacyDataCopier
             return null;
         }
         try {
+            $problem = $this->converter->storeProblem();
+            if ($problem !== null) {
+                return ['marked' => 0, 'missing' => 0, 'claimed' => 0, 'folder' => null, 'found' => false, 'unreachable' => self::storeDetail($problem)];
+            }
             $this->converter->writeRecords(false);
             $tally = $this->converter->tally;
             $before = [$tally->filesMarked, $tally->filesMissing, $tally->filesClaimed];
@@ -247,7 +253,7 @@ final class LegacyDataCopier
             $found = $state !== ReferenceConverter::NONE_FOUND;
             $this->converter->recordUnconvertedFiles($missing);
 
-            return ['marked' => $tally->filesMarked - $before[0], 'missing' => $missing, 'claimed' => $tally->filesClaimed - $before[2], 'folder' => $this->converter->directory(), 'found' => $found];
+            return ['marked' => $tally->filesMarked - $before[0], 'missing' => $missing, 'claimed' => $tally->filesClaimed - $before[2], 'folder' => $this->converter->directory(), 'found' => $found, 'unreachable' => null];
         } catch (\Throwable $e) {
             $this->logger->error('Converting the files failed: ' . self::clean($e::class . ': ' . $e->getMessage()));
 
@@ -1018,11 +1024,27 @@ final class LegacyDataCopier
                 }
             }
         }
-        if ($ids === [] || $this->converter->filesPresent(array_values($ids))) {
+        if ($ids === []) {
+            return null;
+        }
+        // Files in object storage that cannot be used are not "not found": the reason is told, and no folder is blamed
+        $problem = $this->converter->storeProblem();
+        if ($problem !== null) {
+            return $this->stoppedWithDetail(PublicMessage::uploadsUnreachable(), self::storeDetail($problem) . ' Nothing was converted.');
+        }
+        if ($this->converter->filesPresent(array_values($ids))) {
             return null;
         }
 
         return $this->stoppedWithDetail(PublicMessage::uploadsNotFound(), 'The upload folder read was ' . ($this->converter->directory() ?? 'none (no folder could be named)') . '. Nothing was converted.');
+    }
+
+    /**
+     * What the check of the object storage found, as a maintainer reads it: a fixed word for the reason, the failed step, and for a wrong setting its name.
+     */
+    private static function storeDetail(FilesCheck $problem): string
+    {
+        return 'The object storage check found: ' . $problem->kind . ($problem->step === '' ? '' : ' (' . $problem->step . ')') . ($problem->detail === '' ? '' : ' - ' . $problem->detail) . '.';
     }
 
     /**

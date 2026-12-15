@@ -160,7 +160,17 @@ final class WebInstaller
             'host' => (string) $request->headers->get('Host', ''),
             'basePath' => $request->getBasePath(),
             'cacheInTemp' => $this->cacheDir !== '' && $temporary !== false && str_starts_with($this->cacheDir, $temporary . '/') && !str_starts_with($this->cacheDir, $this->paths->root() . '/'),
+            'objectStorage' => $this->objectStoragePath() !== null,
         ]);
+    }
+
+    /**
+     * The `s3://` upload path the environment (or the boot configuration) names, or null: the installer never takes a path from a request, and an
+     * upload path that is object storage is only ever the administrator's own setting.
+     */
+    private function objectStoragePath(): ?string
+    {
+        return $this->config === null ? null : ObjectStorageChoice::bootPath($this->config->all());
     }
 
     /**
@@ -203,7 +213,8 @@ final class WebInstaller
             return ['database' => Message::of('That choice is not available on this server. Choose the other one.')];
         }
         $url = SiteAddress::url($form->text('domain'));
-        $upload = $this->paths->uploadDir() . '/';
+        $objectStorage = $this->objectStoragePath();
+        $upload = $objectStorage ?? $this->paths->uploadDir() . '/';
         $input = $type === 'sqlite'
             ? ['path' => '']
             : ['name' => $form->text('mysql_name'), 'user' => $form->text('mysql_user'), 'pass' => $form->raw('mysql_pass'), 'host' => $form->text('mysql_host')];
@@ -217,6 +228,17 @@ final class WebInstaller
             }
             if ($missing !== []) {
                 return $missing;
+            }
+        }
+
+        // Files in object storage: the store is asked before anything is created (the site would come up unable to save a file). What the visitor is told
+        // names nothing of the store; the reason is logged.
+        if ($objectStorage !== null) {
+            $store = ObjectStorageChoice::check($objectStorage, $this->config?->all() ?? []);
+            if (!$store->ok()) {
+                $this->logger->warning('The installer could not use the object storage of the upload path: ' . $store->kind . ($store->step === '' ? '' : ' (' . $store->step . ')') . ($store->detail === '' ? '' : ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $store->detail), 0, 300)));
+
+                return ['storage' => ObjectStorageChoice::visitorsMessage()];
             }
         }
 
@@ -283,7 +305,7 @@ final class WebInstaller
         }
 
         // The upload folder refuses everything itself on Apache, beside the rules of every shipped configuration.
-        if (!UploadFolder::protect($this->paths->uploadDir())) {
+        if ($objectStorage === null && !UploadFolder::protect($this->paths->uploadDir())) {
             $this->logger->warning('The installer could not write Uploads/.htaccess: the web server\'s own configuration must refuse the folder Uploads.');
         }
 

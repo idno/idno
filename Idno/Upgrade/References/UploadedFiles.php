@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Idno\Upgrade\References;
 
+use AsyncAws\S3\S3Client;
 use Doctrine\DBAL\Connection;
 use Idno\Config\BootConfig;
+use Idno\Storage\Files\FilesCheck;
 use Idno\Storage\Files\FilesystemFactory;
 use Idno\Storage\Files\FileStore;
 use Idno\Storage\SettingsRecordStore;
@@ -13,7 +15,7 @@ use Idno\Storage\SettingsRecordStore;
 /**
  * Where the site's uploaded files are, for the upgrade, which runs without the legacy application and so cannot ask the site's configuration.
  *
- * The uploads are under the upload directory (`uploadpath` of the boot configuration), in a folder named after the site: `file_path_host`, else the host of the
+ * The uploads are under the upload directory (`uploadpath` of the boot configuration: a directory, or object storage), in a folder named after the site: `file_path_host`, else the host of the
  * site's `url` with `www.` taken out. The folder is chosen, in this order, from the boot configuration's `file_path_host`, the stored `file_path_host`, the
  * host of the boot configuration's `url`, the host of the stored `url`: the first that is set. A name that is not a plain directory name is no folder
  * (nothing is guessed).
@@ -22,8 +24,45 @@ use Idno\Storage\SettingsRecordStore;
  */
 final class UploadedFiles
 {
-    public function __construct(private readonly BootConfig $boot)
+    private ?FilesCheck $checked = null;
+
+    /**
+     * @param S3Client|null $s3 replaces the client built from the boot configuration (tests pass one on a fake service)
+     */
+    public function __construct(private readonly BootConfig $boot, private readonly ?S3Client $s3 = null)
     {
+    }
+
+    /**
+     * Whether the upload directory is object storage (`uploadpath = s3://bucket/prefix/`): the files are read and marked where they are, in the bucket, and
+     * nothing is copied. The storage settings (`aws_*`, including the old `IDNO_AWS_S3_*` and `CLOUDCUBE_*` variables) are the boot configuration's.
+     */
+    public function isObjectStorage(): bool
+    {
+        return FilesystemFactory::isS3($this->boot->all());
+    }
+
+    /**
+     * Whether the object storage cannot be used (a setting wrong, the service not reachable, the key refused, no such bucket: `FilesCheck`); null when it can,
+     * and for a directory. Asked once for each helper, with a real write, read and delete of one small object: a site whose files are in a bucket that
+     * cannot be used would otherwise be told its files were not found.
+     */
+    public function problem(): ?FilesCheck
+    {
+        if (!$this->isObjectStorage()) {
+            return null;
+        }
+        $this->checked ??= FilesCheck::of($this->boot->all(), $this->s3);
+
+        return $this->checked->ok() ? null : $this->checked;
+    }
+
+    /**
+     * Whether the boot configuration holds the key and secret of the storage (`aws_key` and `aws_secret`: they are read from there only).
+     */
+    public function suppliesCredentials(): bool
+    {
+        return self::text($this->boot->get('aws_key')) !== null && self::text($this->boot->get('aws_secret')) !== null;
     }
 
     /**
@@ -76,7 +115,7 @@ final class UploadedFiles
      */
     public function store(string $directory): FileStore
     {
-        return new FileStore(FilesystemFactory::fromConfig($this->boot->all()), $directory);
+        return new FileStore(FilesystemFactory::fromConfig($this->boot->all(), $this->s3), $directory);
     }
 
     private static function stored(Connection $db, string $name): mixed

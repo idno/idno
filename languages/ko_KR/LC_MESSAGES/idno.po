@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11 01:47+0000\n"
+"POT-Creation-Date: 2026-12-15 23:07+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,7 +22,7 @@ msgstr "새 %s"
 msgid "Edit %s"
 msgstr "%s 수정"
 
-#: ./Idno/Common/Entity.php:1124
+#: ./Idno/Common/Entity.php:1130
 msgid "There was a problem syndicating."
 msgstr "동시 게시 중에 문제가 생겼어요."
 
@@ -70,11 +70,11 @@ msgstr "삭제했어요: %s"
 msgid "Plugin %s doesn't have a version"
 msgstr "플러그인에 버전이 없어요: %s"
 
-#: ./Idno/Console/Application.php:314
+#: ./Idno/Console/Application.php:316
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "version.idno에 정의된 현재 Idno 버전을 알려 줘요."
 
-#: ./Idno/Console/Application.php:323
+#: ./Idno/Console/Application.php:325
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -170,7 +170,7 @@ msgstr "데이터베이스가 사용 중이었어요."
 msgid "Oh no! Something went wrong."
 msgstr "이런! 문제가 생겼어요."
 
-#: ./Idno/Core/Idno.php:442
+#: ./Idno/Core/Idno.php:454
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "\"%s\"의 사이트 항목을 만들 수 없었어요."
@@ -316,53 +316,53 @@ msgstr "GenericDataItem 클래스에는 데이터 유형 레이블을 지정해�
 msgid "%s is not a parent or child of %s"
 msgstr "부모와 자식 관계가 아니에요: %s, %s"
 
-#: ./Idno/Entities/User.php:1363
+#: ./Idno/Entities/User.php:1322
 msgid "Your picture was not changed."
 msgstr "사진이 변경되지 않았어요."
 
-#: ./Idno/Entities/User.php:1366
+#: ./Idno/Entities/User.php:1325
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "사진이 변경되지 않았어요. 프로필 사진은 JPEG, PNG, GIF 형식만 쓸 수 있어요."
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1555
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 삭제될 때까지 기다린 뒤 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1560
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1587
+#: ./Idno/Entities/User.php:1566
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
-#: ./Idno/Entities/User.php:1589
+#: ./Idno/Entities/User.php:1568
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
-#: ./Idno/Entities/User.php:1612
+#: ./Idno/Entities/User.php:1591
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
-#: ./Idno/Entities/User.php:1614
+#: ./Idno/Entities/User.php:1593
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 
-#: ./Idno/Entities/User.php:1616
+#: ./Idno/Entities/User.php:1595
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
-#: ./Idno/Entities/User.php:1888
+#: ./Idno/Entities/User.php:1865
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "여기서는 내 관리자 권한을 해제하거나 내 계정을 삭제할 수 없어요. 다른 관리자는 할 수 있어요."
 
-#: ./Idno/Entities/User.php:1890
+#: ./Idno/Entities/User.php:1867
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s님이 유일한 관리자라서 아무것도 변경하지 않았어요."
@@ -636,47 +636,84 @@ msgstr "통계"
 msgid "Diagnostics"
 msgstr "진단"
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:44
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:45
 msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
 msgstr "git 체크아웃에서 직접 실행하고 있는 것 같아요. 문제는 없지만, 미리 패키징된 Idno 버전이 더 안정적일 수 있어요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:52
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:53
 msgid "Your site doesn't seem to be loaded over HTTPS. We strongly recommend using HTTPS to make your site secure and protect your privacy."
 msgstr "사이트가 HTTPS로 열리고 있지 않은 것 같아요. 사이트를 안전하게 지키고 개인정보를 보호하려면 HTTPS를 사용하길 강력히 권장해요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:62
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:63
 #, php-format
 msgid "You are running PHP version %s, which cannot run Idno. You may need to ask your server administrator to upgrade PHP for you."
 msgstr "실행 중인 PHP 버전으로는 Idno를 실행할 수 없어요: %s. 서버 관리자에게 PHP 업그레이드를 요청해야 할 수 있어요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:75
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:76
 #, php-format
 msgid "PHP Extension(s): %s missing."
 msgstr "없는 PHP 확장 모듈: %s"
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:82
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:83
 #, php-format
 msgid "%d Config entries found in database, there should be only one. This is almost certainly not a cause for concern."
 msgstr "데이터베이스에서 설정 항목이 %d개 발견됐어요. 하나만 있어야 해요. 걱정할 필요는 거의 없어요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:130
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
 msgid "Your file system is set to 'local' but you have not specified an upload path (uploadpath = ...;) in your config.ini"
 msgstr "파일 시스템이 'local'로 설정되어 있지만 config.ini에 업로드 경로(uploadpath = ...;)를 지정하지 않았어요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:137
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:149
 #, php-format
 msgid "The upload path %s either doesn't exist or isn't a directory."
 msgstr "업로드 경로가 없거나 디렉터리가 아니에요: %s"
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:142
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:154
 #, php-format
 msgid "We can't read data from %s - please check permissions and try again."
 msgstr "%s에서 데이터를 읽을 수 없어요. 권한을 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:145
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:157
 #, php-format
 msgid "We can't write data to %s - please check it is writable by your web server user."
 msgstr "%s에 데이터를 쓸 수 없어요. 웹 서버 사용자가 쓸 수 있는지 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:168
+#, php-format
+msgid "Your files are kept in object storage, but its settings in config.ini or the environment are wrong: %s"
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, config.ini 또는 환경의 설정이 잘못되었습니다: %s"
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:169
+msgid "Your files are kept in object storage, and this server could not reach the service. Check that the server may connect to it, and the address in aws_endpoint if there is one."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 이 서버가 서비스에 연결하지 못했습니다. 서버가 연결할 수 있는지, 그리고 aws_endpoint에 주소가 있다면 그 주소를 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:170
+msgid "Your files are kept in object storage, and the service refused the access key. Check aws_key and aws_secret in config.ini or the environment."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 서비스가 액세스 키를 거부했습니다. config.ini 또는 환경의 aws_key와 aws_secret을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:172
+msgid "Your files are kept in object storage, and the service does not let the access key read files. Check what the key is allowed to do with the bucket."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 서비스가 액세스 키로 파일을 읽는 것을 허용하지 않습니다. 키가 버킷에서 할 수 있는 일을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:173
+msgid "Your files are kept in object storage, and the service does not let the access key delete files. Check what the key is allowed to do with the bucket."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 서비스가 액세스 키로 파일을 삭제하는 것을 허용하지 않습니다. 키가 버킷에서 할 수 있는 일을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:174
+msgid "Your files are kept in object storage, and the service does not let the access key write files. Check what the key is allowed to do with the bucket."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 서비스가 액세스 키로 파일을 쓰는 것을 허용하지 않습니다. 키가 버킷에서 할 수 있는 일을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:176
+msgid "Your files are kept in object storage, and the service has no bucket with the name in uploadpath. Check the name."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 서비스에 uploadpath에 있는 이름의 버킷이 없습니다. 이름을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:177
+msgid "Your files are kept in object storage, and the bucket is in another region than the one in aws_region. Check the region."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, 버킷이 aws_region의 리전과 다른 리전에 있습니다. 리전을 확인하세요."
+
+#: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:178
+msgid "Your files are kept in object storage, and it could not be used for a reason Idno does not know. The server's error log has what the service answered."
+msgstr "파일이 오브젝트 스토리지에 저장되어 있지만, Idno가 알지 못하는 이유로 사용할 수 없었습니다. 서비스의 응답은 서버의 오류 로그에 있습니다."
 
 #: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
 #: ./templates/classic/admin/menu.tpl.php:3
@@ -899,7 +936,7 @@ msgid "Drafts"
 msgstr "임시 저장 글"
 
 #: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:64
+#: ./templates/classic/content/end.tpl.php:55
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
@@ -1043,20 +1080,20 @@ msgstr "비밀번호가 너무 길어요."
 msgid "The two passwords are not the same. Type the password again."
 msgstr "두 비밀번호가 같지 않아요. 비밀번호를 다시 입력하세요."
 
-#: ./Idno/Install/ConfigFile.php:46
+#: ./Idno/Install/ConfigFile.php:47
 msgid "Configuration template could not be loaded."
 msgstr "설정 템플릿을 불러올 수 없어요."
 
-#: ./Idno/Install/ConfigFile.php:79
+#: ./Idno/Install/ConfigFile.php:80
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "설치 프로그램이 설정 %s의 값을 설정 파일에 쓸 수 없어요. 값에 따옴표, 줄바꿈 또는 다른 제어 문자가 들어 있거나 백슬래시로 끝나요. 그 값을 configuration/config.ini에 직접 입력하세요."
 
-#: ./Idno/Install/ConfigFile.php:102
+#: ./Idno/Install/ConfigFile.php:103
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "설정 파일을 만들 수 없어요. 웹 서버가 configuration 폴더에 쓸 수 없어요."
 
-#: ./Idno/Install/ConfigFile.php:108
+#: ./Idno/Install/ConfigFile.php:109
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "설정 파일을 쓸 수 없어요. 디스크가 가득 찼을 수 있어요."
 
@@ -1093,7 +1130,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "데이터베이스 이름에는 공백, 세미콜론, 등호를 쓸 수 없어요."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:253
+#: ./Idno/Install/WebInstaller.php:275
 msgid "Idno cannot use this database."
 msgstr "이 데이터베이스는 사용할 수 없어요."
 
@@ -1438,113 +1475,121 @@ msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "다시 확인해야 할 항목이 있어요:"
 
-#: ./Idno/Install/ServerChecks.php:38
-#: ./Idno/Install/ServerChecks.php:42
+#: ./Idno/Install/ObjectStorageChoice.php:89
+msgid "Idno could not use the object storage that its settings name for the uploaded files. The reason is in the web server's error log; php bin/console idno:install says it on the command line."
+msgstr "Idno가 설정에 지정된 업로드 파일용 오브젝트 스토리지를 사용할 수 없었습니다. 이유는 웹 서버의 오류 로그에 있으며, 명령줄에서는 php bin/console idno:install이 알려 줍니다."
+
+#: ./Idno/Install/ServerChecks.php:39
+#: ./Idno/Install/ServerChecks.php:43
 #, php-format
 msgid "PHP %s"
 msgstr "PHP %s"
 
-#: ./Idno/Install/ServerChecks.php:43
+#: ./Idno/Install/ServerChecks.php:44
 #, php-format
 msgid "Idno needs PHP %s or later, and this server runs PHP %s."
 msgstr "필요한 PHP 버전: %s 이상. 이 서버의 PHP 버전: %s"
 
-#: ./Idno/Install/ServerChecks.php:44
+#: ./Idno/Install/ServerChecks.php:45
 #, php-format
 msgid "In your hosting control panel, look for \"PHP version\" (sometimes \"Select PHP version\" or \"MultiPHP\") and choose %s or later for this domain. If there is no such choice, ask your host to upgrade PHP."
 msgstr "호스팅 관리 화면에서 \"PHP 버전\"(또는 \"PHP 버전 선택\"이나 \"MultiPHP\")을 찾아 이 도메인에 %s 이상을 선택하세요. 그런 선택지가 없다면 호스팅 업체에 PHP 업그레이드를 요청하세요."
 
-#: ./Idno/Install/ServerChecks.php:50
-#: ./Idno/Install/ServerChecks.php:61
+#: ./Idno/Install/ServerChecks.php:51
+#: ./Idno/Install/ServerChecks.php:62
 msgid "PHP extensions"
 msgstr "PHP 확장 모듈"
 
-#: ./Idno/Install/ServerChecks.php:56
+#: ./Idno/Install/ServerChecks.php:57
 msgid "pdo_sqlite (or pdo_mysql)"
 msgstr "pdo_sqlite(또는 pdo_mysql)"
 
-#: ./Idno/Install/ServerChecks.php:62
+#: ./Idno/Install/ServerChecks.php:63
 #, php-format
 msgid "Idno needs these PHP extensions, which are not switched on: %s."
 msgstr "다음 PHP 확장 모듈이 필요한데 켜져 있지 않아요: %s."
 
-#: ./Idno/Install/ServerChecks.php:63
+#: ./Idno/Install/ServerChecks.php:64
 msgid "In your hosting control panel, look for \"PHP extensions\" and tick them. On your own server, install the packages for your PHP version, then restart the web server. For example:"
 msgstr "호스팅 관리 화면에서 \"PHP 확장 모듈\"을 찾아 선택하세요. 직접 운영하는 서버라면 PHP 버전에 맞는 패키지를 설치한 다음 웹 서버를 다시 시작하세요. 예:"
 
-#: ./Idno/Install/ServerChecks.php:69
+#: ./Idno/Install/ServerChecks.php:70
 msgid "Idno saves its settings in this folder"
 msgstr "이 폴더에는 사이트 설정이 저장돼요"
 
-#: ./Idno/Install/ServerChecks.php:70
+#: ./Idno/Install/ServerChecks.php:74
 msgid "Idno saves uploaded pictures and files in this folder"
 msgstr "이 폴더에는 업로드한 사진과 파일이 저장돼요"
 
-#: ./Idno/Install/ServerChecks.php:74
-#: ./Idno/Install/ServerChecks.php:79
-#: ./Idno/Install/ServerChecks.php:163
+#: ./Idno/Install/ServerChecks.php:76
+msgid "Uploaded files are kept in object storage"
+msgstr "업로드된 파일은 오브젝트 스토리지에 저장됩니다"
+
+#: ./Idno/Install/ServerChecks.php:80
+#: ./Idno/Install/ServerChecks.php:85
+#: ./Idno/Install/ServerChecks.php:169
 #, php-format
 msgid "The folder %s can be written to"
 msgstr "%s 폴더에 쓸 수 있어요"
 
-#: ./Idno/Install/ServerChecks.php:85
+#: ./Idno/Install/ServerChecks.php:91
 msgid "Idno keeps its database in this folder when the database is a file on this server (you can still use a MySQL or MariaDB database)"
 msgstr "데이터베이스를 이 서버의 파일로 쓸 때 이 폴더에 데이터베이스를 보관해요(MySQL이나 MariaDB 데이터베이스도 쓸 수 있어요)"
 
-#: ./Idno/Install/ServerChecks.php:86
+#: ./Idno/Install/ServerChecks.php:92
 msgid "Idno keeps its database in this folder when the database is a file on this server"
 msgstr "데이터베이스를 이 서버의 파일로 쓸 때 이 폴더에 데이터베이스를 보관해요"
 
-#: ./Idno/Install/ServerChecks.php:93
+#: ./Idno/Install/ServerChecks.php:99
 msgid "Idno keeps prepared files in this folder to be fast; it is using a temporary folder instead, which is slower after each restart"
 msgstr "속도를 높이려고 미리 만든 파일을 이 폴더에 보관해요. 지금은 대신 임시 폴더를 쓰고 있어서 다시 시작할 때마다 느려져요"
 
-#: ./Idno/Install/ServerChecks.php:102
+#: ./Idno/Install/ServerChecks.php:108
 msgid "Idno at the top of its domain"
 msgstr "도메인 최상위에 설치"
 
-#: ./Idno/Install/ServerChecks.php:103
+#: ./Idno/Install/ServerChecks.php:109
 msgid "Idno is in a folder of this domain, and it has to be at the top of a domain or subdomain (for example notes.example.com)."
 msgstr "지금은 이 도메인의 하위 폴더에 설치되어 있는데, 도메인이나 서브도메인(예: notes.example.com)의 최상위에 있어야 해요."
 
-#: ./Idno/Install/ServerChecks.php:104
+#: ./Idno/Install/ServerChecks.php:110
 msgid "In your hosting control panel, create a subdomain and point it at the folder Idno is in, then open that subdomain."
 msgstr "호스팅 관리 화면에서 서브도메인을 만들어 Idno 폴더를 가리키게 한 다음, 그 서브도메인을 여세요."
 
-#: ./Idno/Install/ServerChecks.php:108
-#: ./Idno/Install/ServerChecks.php:110
-#: ./Idno/Install/ServerChecks.php:115
+#: ./Idno/Install/ServerChecks.php:114
+#: ./Idno/Install/ServerChecks.php:116
+#: ./Idno/Install/ServerChecks.php:121
 msgid "Secure connection (HTTPS)"
 msgstr "보안 연결(HTTPS)"
 
-#: ./Idno/Install/ServerChecks.php:110
+#: ./Idno/Install/ServerChecks.php:116
 msgid "This page was loaded without HTTPS. That is fine for trying Idno on your own computer; a site on the internet needs HTTPS."
 msgstr "이 페이지는 HTTPS 없이 열렸어요. 내 컴퓨터에서 시험해 볼 때는 괜찮지만, 인터넷에 공개하는 사이트에는 HTTPS가 필요해요."
 
-#: ./Idno/Install/ServerChecks.php:116
+#: ./Idno/Install/ServerChecks.php:122
 msgid "This page was loaded without HTTPS, and Idno needs it: without it, passwords can be read on the network."
 msgstr "이 페이지는 HTTPS 없이 열렸는데 HTTPS가 필요해요. HTTPS가 없으면 비밀번호가 네트워크에서 노출될 수 있어요."
 
-#: ./Idno/Install/ServerChecks.php:117
+#: ./Idno/Install/ServerChecks.php:123
 msgid "In your hosting control panel, switch on the free certificate for this domain (often called \"SSL\" or \"Let's Encrypt\"), then open this page again with https:// at the start of its address. If the address already starts with https://, the server in front of Idno is not saying so: it must send the header X-Forwarded-Proto: https."
 msgstr "호스팅 관리 화면에서 이 도메인의 무료 인증서를 켠 다음(보통 \"SSL\" 또는 \"Let's Encrypt\"라고 불러요) 주소 맨 앞에 https://를 붙여 이 페이지를 다시 여세요. 주소가 이미 https://로 시작한다면 앞단의 서버가 그 사실을 알려 주지 않는 거예요. 그 서버가 X-Forwarded-Proto: https 헤더를 보내야 해요."
 
-#: ./Idno/Install/ServerChecks.php:165
+#: ./Idno/Install/ServerChecks.php:171
 #, php-format
 msgid "%s, and the web server is not allowed to write to it."
 msgstr "%s. 그런데 웹 서버에 이 폴더의 쓰기 권한이 없어요."
 
-#: ./Idno/Install/ServerChecks.php:166
+#: ./Idno/Install/ServerChecks.php:172
 #, php-format
 msgid "%s, and the web server is not allowed to write to it (it does not exist)."
 msgstr "%s. 그런데 이 폴더가 없어서 웹 서버가 쓸 수 없어요."
 
-#: ./Idno/Install/ServerChecks.php:168
+#: ./Idno/Install/ServerChecks.php:174
 #, php-format
 msgid "In your hosting file manager, open the permissions of the folder %s and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 %s 폴더의 권한을 열고 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
-#: ./Idno/Install/ServerChecks.php:169
+#: ./Idno/Install/ServerChecks.php:175
 #, php-format
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 %s 폴더를 만들고, 권한을 열어 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
@@ -1569,56 +1614,56 @@ msgstr "이 설정으로는 데이터베이스에 연결할 수 없어요. 데�
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "양식을 연 지 너무 오래됐거나 다른 브라우저에서 열었어요. 여기서부터 다시 시작하세요."
 
-#: ./Idno/Install/WebInstaller.php:203
+#: ./Idno/Install/WebInstaller.php:213
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "이 서버에서는 사용할 수 없는 선택이에요. 다른 쪽을 선택하세요."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:224
 msgid "Enter the name of the database."
 msgstr "데이터베이스 이름을 입력하세요."
 
-#: ./Idno/Install/WebInstaller.php:216
+#: ./Idno/Install/WebInstaller.php:227
 msgid "Enter the database server. It is almost always localhost."
 msgstr "데이터베이스 서버를 입력하세요. 거의 항상 localhost예요."
 
-#: ./Idno/Install/WebInstaller.php:230
+#: ./Idno/Install/WebInstaller.php:252
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "이전 Idno 사이트가 이 서버에 남긴 것(%s)을 찾았지만 설정 파일은 없어요. 사이트를 설정하기 전에는 이 주소에 가장 먼저 접속한 사람이 설치 프로그램을 쓸 수 있어요. 그래서 여기서 사이트를 설정하려면 이 서버의 파일에 접근할 수 있다는 증거가 필요해요."
 
-#: ./Idno/Install/WebInstaller.php:257
+#: ./Idno/Install/WebInstaller.php:279
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "이 데이터베이스에는 이미 Idno 사이트가 있어요. 사용하려면 이 서버의 파일에 접근할 수 있다는 것을 증명하세요."
 
-#: ./Idno/Install/WebInstaller.php:281
+#: ./Idno/Install/WebInstaller.php:304
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "데이터베이스를 읽을 수 없어요. 설정을 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Install/WebInstaller.php:314
+#: ./Idno/Install/WebInstaller.php:337
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s 코드를 기록할 수 없어요. configuration 폴더에 쓸 수 없어요. 사이트의 설정 파일을 복원하거나 명령줄에서 설치하세요: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:318
+#: ./Idno/Install/WebInstaller.php:341
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 데이터베이스에 있는 사이트를 그대로 쓰려면 체크 상자도 선택하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:319
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:321
+#: ./Idno/Install/WebInstaller.php:344
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "%s에 있는 코드가 아니거나 만료됐어요(그럴 때는 새 코드가 기록돼요). 파일을 다시 읽어 보세요."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:156
+#: ./Idno/Legacy/FlysystemFileSystem.php:170
 msgid "Something went wrong saving your file."
 msgstr "파일을 저장하는 중에 문제가 생겼어요."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:158
+#: ./Idno/Legacy/FlysystemFileSystem.php:172
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "웹 서버가 업로드 폴더에 쓸 수 있는지 확인한 뒤 다시 시도하세요."
 
@@ -1752,7 +1797,7 @@ msgstr "비공개 게시물을 포함할까요?"
 #: ./templates/classic/admin/home.tpl.php:166
 #: ./templates/classic/admin/home.tpl.php:219
 #: ./templates/classic/admin/home.tpl.php:254
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:68
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:67
 msgid "Yes"
 msgstr "예"
 
@@ -2611,7 +2656,7 @@ msgid "Remove block"
 msgstr "차단 해제"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 #: ./templates/default/admin/users.html.twig:74
 #: ./templates/default/forms/components/usersearch/user.html.twig:50
 msgid "Are you sure? The user will be able to log in and post again."
@@ -2637,7 +2682,7 @@ msgstr "회원 전용"
 msgid "Private"
 msgstr "비공개"
 
-#: ./templates/classic/content/access.tpl.php:73
+#: ./templates/classic/content/access.tpl.php:72
 #: ./templates/default/content/access.html.twig:5
 #: ./templates/default/content/access.html.twig:5
 msgid "People I follow..."
@@ -2645,7 +2690,7 @@ msgstr "내가 팔로우하는 사람…"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
 #: ./templates/default/content/annotation/edit.html.twig:2
 #: ./templates/default/content/edit.html.twig:11
 #: ./templates/default/content/edit.html.twig:12
@@ -2667,16 +2712,16 @@ msgid "Are you sure you want to permanently delete this entry?"
 msgstr "정말 이 항목을 영구적으로 삭제할까요?"
 
 #. %1$s is a link with the name of the person who published the post, %2$s a link showing the date: "Ben published this on 5 January 2026"
-#: ./templates/classic/content/end.tpl.php:28
+#: ./templates/classic/content/end.tpl.php:19
 #, php-format
 msgid "%1$s published this on %2$s"
 msgstr "%1$s님이 %2$s에 게시했어요"
 
-#: ./templates/classic/content/end.tpl.php:59
+#: ./templates/classic/content/end.tpl.php:50
 msgid "Star this!"
 msgstr "별표 표시"
 
-#: ./templates/classic/content/end.tpl.php:92
+#: ./templates/classic/content/end.tpl.php:83
 #, php-format
 msgid "%d comment"
 msgid_plural "%d comments"
@@ -2821,17 +2866,17 @@ msgstr "가입일"
 msgid "Last update posted"
 msgstr "마지막 게시일"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:46
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:45
 #: ./templates/default/forms/components/usersearch/user.html.twig:23
 msgid "Never"
 msgstr "없음"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:58
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:57
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 msgid "Remote member"
 msgstr "외부 회원"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:63
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:62
 #: ./templates/default/admin/users/invitations.html.twig:12
 #: ./templates/default/forms/components/usersearch/user.html.twig:27
 #: ./templates/email-text/account/invite.txt.twig:24
@@ -2839,34 +2884,34 @@ msgstr "외부 회원"
 msgid "Administrator"
 msgstr "관리자"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:66
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:65
 msgid "Remove rights"
 msgstr "관리자 권한 해제"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:71
 msgid "Standard member"
 msgstr "일반 회원"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:73
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:72
 #: ./templates/default/forms/components/usersearch/user.html.twig:46
 msgid "Make admin"
 msgstr "관리자로 지정"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:87
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
 msgid "Clear"
 msgstr "차단 해제"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Block"
 msgstr "차단"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:89
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/forms/components/usersearch/user.html.twig:52
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "정말 진행할까요? 이 회원은 로그아웃되며 더 이상 로그인하거나 게시할 수 없어요."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:91
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
 #: ./templates/default/forms/components/usersearch/user.html.twig:54
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "정말 진행할까요? 이 회원과 모든 콘텐츠가 삭제돼요."

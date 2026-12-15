@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller\Admin;
 
+use Idno\Storage\Files\FilesCheck;
+
 /**
  * What the administration pages ask the site: the legacy application implements it (`Idno\Legacy\LegacySiteAdministration`), so the pages' service
  * is built and tested without it.
@@ -59,6 +61,13 @@ interface SiteAdministration
      * @return array{configured: bool, resolved: ?string, directory: bool, readable: bool, writable: bool}
      */
     public function uploadFolder(): array;
+
+    /**
+     * Whether the site's files are in object storage (the upload path is `s3://...`), and if so whether it can be used: a real check, three requests to the
+     * service (write, read, delete one small object). Null when the files are in a folder of this server. Only the diagnostics page asks it: a request that
+     * serves a visitor never does.
+     */
+    public function objectStorageCheck(): ?FilesCheck;
 
     /**
      * The quick checks with the listeners of `diagnostics/basics` given the chance to add theirs. A listener that answers anything but a list changes nothing.

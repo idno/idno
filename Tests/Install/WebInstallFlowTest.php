@@ -14,6 +14,16 @@ use Idno\Install\WebInstaller;
  */
 final class WebInstallFlowTest extends UninstalledSiteTestCase
 {
+    private ?\Tests\Support\WebServer $objectStore = null;
+
+    /** @var array<string, string> variables the site's web server has besides the test's own */
+    private array $siteEnvironment = [];
+
+    protected function environment(): array
+    {
+        return $this->siteEnvironment + parent::environment();
+    }
+
     private const ACCOUNT = ['name' => 'Ada Lovelace', 'handle' => 'Ada', 'email' => 'ada@example.com', 'password' => 'correct horse battery', 'password2' => 'correct horse battery'];
 
     /**
@@ -339,6 +349,108 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         self::assertSame(200, $home['status'], $this->serverLog());
         self::assertStringContainsString('Ada&#039;s notes', $home['body']);
         self::assertSame(404, $this->request('/_setup/')['status']);
+    }
+
+    /**
+     * @return array{string, array<string, string>} the directory the service keeps its objects in, and the environment that points the site at it
+     */
+    private function objectStore(): array
+    {
+        $directory = $this->root . '/object-store';
+        mkdir($directory, 0700);
+        $checkout = dirname(__DIR__, 2);
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($socket);
+        $name = (string) stream_socket_get_name($socket, false);
+        fclose($socket);
+        $port = (int) substr($name, strrpos($name, ':') + 1);
+        $this->objectStore = \Tests\Support\WebServer::launch($checkout . '/Tests/Support/fake-object-store-router.php', $port, ['FAKE_S3_DIR' => $directory], [], $checkout, $this->root . '/object-store.log', $this->root . '/object-store-sessions', 1);
+
+        return [$directory, ['IDNO_AWS_ENDPOINT' => 'http://127.0.0.1:' . $port, 'IDNO_AWS_PATH_STYLE' => '1', 'IDNO_AWS_KEY' => 'AKIAEXAMPLEKEY', 'IDNO_AWS_SECRET' => 'wJalrEXAMPLESECRET', 'IDNO_AWS_REGION' => 'us-east-1']];
+    }
+
+    protected function tearDown(): void
+    {
+        $this->objectStore?->stop();
+        parent::tearDown();
+    }
+
+    // Catches: an install on object storage refused because s3://... is "not a folder that exists", and one that goes through without ever asking the store, so that the site
+    // starts with files that cannot be saved
+    public function testTheConsoleInstallsASiteOnObjectStorageAfterTheStoreHasWorked(): void
+    {
+        [$directory, $environment] = $this->objectStore();
+
+        [$exit, $out, $err] = $this->console(['idno:install', '--no-interaction', '--url=https://example.com/', '--no-admin', '--upload-path=s3://site-files/blog'], '', $environment);
+
+        self::assertSame(0, $exit, $out . $err . $this->objectStoreLog());
+        $config = parse_ini_file($this->root . '/configuration/config.ini');
+        self::assertIsArray($config);
+        self::assertSame('s3://site-files/blog/', $config['uploadpath']);
+        $written = (string) file_get_contents($this->root . '/configuration/config.ini');
+        self::assertStringNotContainsString('wJalrEXAMPLESECRET', $written, 'the storage settings are the environment\'s: the installer never writes them');
+        self::assertStringNotContainsString('AKIAEXAMPLEKEY', $written);
+        self::assertStringNotContainsString('wJalrEXAMPLESECRET', $out . $err);
+        self::assertSame([], glob($directory . '/object-*'), 'the check leaves no object behind');
+        $requests = array_values(array_unique(array_map(static fn (string $line): string => explode(' ', $line)[0], file($directory . '/requests.log', FILE_IGNORE_NEW_LINES) ?: [])));
+        self::assertSame(['PUT', 'GET', 'DELETE'], array_slice($requests, 0, 3), 'a file was written, read and deleted before the configuration was written');
+        self::assertFileDoesNotExist($this->root . '/Uploads/.htaccess', 'no folder of this server is the upload folder');
+        self::assertStringContainsString('s3://site-files/blog/', $out);
+    }
+
+    // Catches: an install that writes a configuration for a store that cannot be used: the site would come up unable to save a single upload
+    public function testTheConsoleWritesNothingWhenTheObjectStorageCannotBeUsed(): void
+    {
+        [$exit, , $err] = $this->console(['idno:install', '--no-interaction', '--url=https://example.com/', '--no-admin', '--upload-path=s3://site-files/'], '', ['IDNO_AWS_ENDPOINT' => 'https://objects.example.com']);
+
+        self::assertSame(1, $exit);
+        self::assertStringContainsString('aws_key', $err, 'the setting that is missing is named');
+        self::assertStringContainsString('was not installed', $err);
+        self::assertSame([], array_values(array_diff(scandir($this->root . '/configuration') ?: [], ['.', '..'])), 'nothing is written');
+        self::assertSame([], array_values(array_diff(scandir($this->root . '/data') ?: [], ['.', '..'])));
+    }
+
+    // Catches: a server whose environment says the files are in a bucket being sent to the installer's "Uploads is not writable" check and then having a local upload folder
+    // written to its configuration, so that the settings of the bucket are ignored on the first request
+    public function testTheWebInstallerKeepsTheObjectStorageUploadPathTheEnvironmentNamesAndChecksTheStore(): void
+    {
+        [$directory, $environment] = $this->objectStore();
+        $this->siteEnvironment = $environment + ['IDNO_UPLOADPATH' => 's3://site-files/web'];
+        $this->startServer();
+
+        $this->installTheSite();
+
+        $config = parse_ini_file($this->root . '/configuration/config.ini');
+        self::assertIsArray($config);
+        self::assertSame('s3://site-files/web/', $config['uploadpath']);
+        self::assertStringNotContainsString('wJalrEXAMPLESECRET', (string) file_get_contents($this->root . '/configuration/config.ini'));
+        self::assertSame([], glob($directory . '/object-*'), 'the check leaves no object behind');
+        self::assertContains('PUT', array_map(static fn (string $line): string => explode(' ', $line)[0], file($directory . '/requests.log', FILE_IGNORE_NEW_LINES) ?: []), 'the store was asked before the configuration was written');
+        self::assertFileDoesNotExist($this->root . '/Uploads/.htaccess');
+    }
+
+    // Catches: a site installed on a store its settings cannot reach (the first upload would fail), and a visitor of an uninstalled site shown the setting or the service address
+    public function testTheWebInstallerWritesNothingWhenTheObjectStorageCannotBeUsedAndTellsTheVisitorNothingOfIt(): void
+    {
+        $this->siteEnvironment = ['IDNO_UPLOADPATH' => 's3://site-files/web', 'IDNO_AWS_ENDPOINT' => 'https://objects.example.com'];
+        $this->startServer();
+        $first = $this->request('/');
+        $token = self::token($first['body']);
+        $cookies = $first['cookies'];
+
+        $saved = $this->request('/', ['step' => 'database', 'token' => $token, 'title' => 'Ada\'s notes', 'domain' => substr($this->base, strlen('http://')), 'database' => 'sqlite'], $cookies);
+
+        self::assertSame(200, $saved['status'], $this->serverLog());
+        self::assertStringContainsString('<h1>Where should Idno keep your site?</h1>', $saved['body']);
+        self::assertStringNotContainsString('objects.example.com', $saved['body']);
+        self::assertStringNotContainsString('aws_', $saved['body']);
+        self::assertSame([], array_values(array_diff(scandir($this->root . '/configuration') ?: [], ['.', '..'])), 'nothing is written');
+        self::assertSame([], array_values(array_diff(scandir($this->root . '/data') ?: [], ['.', '..'])));
+    }
+
+    private function objectStoreLog(): string
+    {
+        return is_file($this->root . '/object-store.log') ? "\n" . (string) file_get_contents($this->root . '/object-store.log') : '';
     }
 
     public function testTheConsoleNeverTakesOverADatabaseThatHoldsASiteUnlessTold(): void

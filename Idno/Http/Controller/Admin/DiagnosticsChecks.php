@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Http\Controller\Admin;
 
 use Idno\Install\ServerChecks;
+use Idno\Storage\Files\FilesCheck;
 use Idno\Templating\TemplateTranslation;
 use Idno\Translation\TranslatedText;
 
@@ -117,12 +118,23 @@ final class DiagnosticsChecks
      */
     private function uploadPath(array &$basics, bool $inEnglish): void
     {
-        $folder = $this->site->uploadFolder();
         $fail = static function (string $message) use (&$basics): void {
             $basics['status'] = 'Failure';
             $basics['report']['upload-path']['message'] .= $message;
             $basics['report']['upload-path']['status'] = 'Failure';
         };
+
+        // Files in object storage are no folder of this server: the store is asked, and the reason it cannot be used is given as it is known
+        $store = $this->site->objectStorageCheck();
+        if ($store !== null) {
+            if (!$store->ok()) {
+                $fail($this->objectStorageProblem($store, $inEnglish));
+            }
+
+            return;
+        }
+
+        $folder = $this->site->uploadFolder();
 
         if (!$folder['configured']) {
             // No upload path is set: a site whose files are local needs one
@@ -144,6 +156,27 @@ final class DiagnosticsChecks
         if (!$folder['writable']) {
             $fail($this->say($inEnglish, 'We can\'t write data to %s - please check it is writable by your web server user.', [$path]));
         }
+    }
+
+    /**
+     * What is wrong with the object storage, by reason. It holds no bucket and no credential: the maintainer knows which they are, and a report is pasted to
+     * whoever helps with the site. The words of a wrong setting are the ones the settings check wrote (they name the setting and never its value).
+     */
+    private function objectStorageProblem(FilesCheck $check, bool $inEnglish): string
+    {
+        return match ($check->kind) {
+            FilesCheck::SETTING => $this->say($inEnglish, 'Your files are kept in object storage, but its settings in config.ini or the environment are wrong: %s', [htmlspecialchars($check->detail)]),
+            FilesCheck::UNREACHABLE => $this->say($inEnglish, 'Your files are kept in object storage, and this server could not reach the service. Check that the server may connect to it, and the address in aws_endpoint if there is one.'),
+            FilesCheck::CREDENTIALS => $this->say($inEnglish, 'Your files are kept in object storage, and the service refused the access key. Check aws_key and aws_secret in config.ini or the environment.'),
+            FilesCheck::PERMISSION => match ($check->step) {
+                'read' => $this->say($inEnglish, 'Your files are kept in object storage, and the service does not let the access key read files. Check what the key is allowed to do with the bucket.'),
+                'delete' => $this->say($inEnglish, 'Your files are kept in object storage, and the service does not let the access key delete files. Check what the key is allowed to do with the bucket.'),
+                default => $this->say($inEnglish, 'Your files are kept in object storage, and the service does not let the access key write files. Check what the key is allowed to do with the bucket.'),
+            },
+            FilesCheck::BUCKET => $this->say($inEnglish, 'Your files are kept in object storage, and the service has no bucket with the name in uploadpath. Check the name.'),
+            FilesCheck::REGION => $this->say($inEnglish, 'Your files are kept in object storage, and the bucket is in another region than the one in aws_region. Check the region.'),
+            default => $this->say($inEnglish, 'Your files are kept in object storage, and it could not be used for a reason Idno does not know. The server\'s error log has what the service answered.'),
+        };
     }
 
     /**

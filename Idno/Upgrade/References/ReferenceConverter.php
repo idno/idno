@@ -48,6 +48,8 @@ final class ReferenceConverter
 
     private ?string $directory = null;
 
+    private ?\Idno\Storage\Files\FilesCheck $storeProblem = null;
+
     private bool $withoutFiles = false;
 
     private bool $recordsWritten = true;
@@ -134,6 +136,7 @@ final class ReferenceConverter
      */
     public function settings(): void
     {
+        $this->removeStoredStorageCredentials();
         $accounts = $this->setting('closed_accounts');
         $ids = $this->setting('closed_account_ids');
         $accounts = is_array($accounts) ? array_values(array_filter($accounts, 'is_string')) : [];
@@ -152,6 +155,23 @@ final class ReferenceConverter
         }
         if ($merged['ids'] !== $ids) {
             $this->writeSetting('closed_account_ids', $merged['ids']);
+        }
+    }
+
+    /**
+     * The access key and secret of object storage that the stored settings hold are removed: they are read from config.ini or the environment only. The line
+     * that says so (and never what was removed) is for an upgrader whose boot configuration holds no key yet: files in object storage need one.
+     */
+    private function removeStoredStorageCredentials(): void
+    {
+        $removed = (new StoredStorageCredentials($this->db))->remove();
+        if ($removed['rows'] === 0) {
+            return;
+        }
+        $this->tally->settings += $removed['rows'];
+        if ($removed['values'] > 0 && !($this->uploaded?->suppliesCredentials() ?? false)) {
+            $this->reports[] = 'The access key and secret for object storage that were saved with this site\'s settings were removed: they are read from configuration/config.ini or the environment only (aws_key and aws_secret, or IDNO_AWS_KEY and IDNO_AWS_SECRET).'
+                . ($this->uploaded?->isObjectStorage() ? ' This site\'s files are in object storage, and they will not be reachable until aws_key and aws_secret are set there (unless the server has credentials of its own).' : '');
         }
     }
 
@@ -324,6 +344,11 @@ final class ReferenceConverter
         if ($this->uploaded === null || !$this->uploaded->configured()) {
             return null;
         }
+        // Files in object storage that cannot be used are not read at all (every file would be "not there"): the caller says why
+        $this->storeProblem = $this->uploaded->problem();
+        if ($this->storeProblem !== null) {
+            return null;
+        }
         $directory = $this->uploaded->directory($this->db);
         if ($directory === null) {
             return null;
@@ -332,6 +357,16 @@ final class ReferenceConverter
         $this->reports[] = 'The uploaded files are read from the folder ' . $directory . ' of the upload directory.';
 
         return $this->files = new FileMetadataConverter($this->uploaded->store($directory));
+    }
+
+    /**
+     * Why the files cannot be read, when they are in object storage that cannot be used (null: they can be read, or there is no folder to read).
+     */
+    public function storeProblem(): ?\Idno\Storage\Files\FilesCheck
+    {
+        $this->converter();
+
+        return $this->storeProblem;
     }
 
     /**

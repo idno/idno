@@ -12,6 +12,7 @@ use Idno\Install\ConfigFile;
 use Idno\Install\DatabaseChoice;
 use Idno\Install\DatabaseFinding;
 use Idno\Install\InstallPaths;
+use Idno\Install\ObjectStorageChoice;
 use Idno\Install\ServerChecks;
 use Idno\Install\SiteAddress;
 use Idno\Install\UploadFolder;
@@ -77,7 +78,7 @@ final class InstallCommand extends Command
             ->addOption('db-user', null, InputOption::VALUE_REQUIRED, 'For MySQL: the user')
             ->addOption('db-host', null, InputOption::VALUE_REQUIRED, 'For MySQL: the server, optionally with :port (default localhost)')
             ->addOption('db-password-file', null, InputOption::VALUE_REQUIRED, 'For MySQL: a file whose first line is the password')
-            ->addOption('upload-path', null, InputOption::VALUE_REQUIRED, 'The folder uploaded files are kept in (default Uploads)')
+            ->addOption('upload-path', null, InputOption::VALUE_REQUIRED, 'The folder uploaded files are kept in (default Uploads), or s3://bucket/prefix/ to keep them in object storage (its aws_* settings are read from the environment, and checked)')
             ->addOption('admin-name', null, InputOption::VALUE_REQUIRED, 'The administrator\'s name')
             ->addOption('admin-handle', null, InputOption::VALUE_REQUIRED, 'The administrator\'s username')
             ->addOption('admin-email', null, InputOption::VALUE_REQUIRED, 'The administrator\'s email address')
@@ -178,12 +179,23 @@ final class InstallCommand extends Command
                 ];
                 $written = ['dbname' => $databaseInput['name'], 'dbuser' => $databaseInput['user'], 'dbpass' => $databaseInput['pass'], 'dbhost' => $databaseInput['host']];
             }
-            $upload = $ask('upload_path', 'The folder for uploaded files', $this->paths->uploadDir());
-            $real = realpath($upload);
-            if ($real === false || !is_dir($real) || !is_writable($real)) {
-                throw new ConfigurationException('The upload folder ' . $upload . ' does not exist or cannot be written to. Create it, and make it writable for the web server.');
+            $upload = $ask('upload_path', 'The folder for uploaded files, or s3://bucket/prefix/ for object storage', ObjectStorageChoice::bootPath($this->config->all()) ?? $this->paths->uploadDir());
+            $objectStorage = str_starts_with($upload, 's3://');
+            if ($objectStorage) {
+                // Not a folder of this server: the store is asked, with the storage settings of this command's environment, before anything is written
+                $upload = ObjectStorageChoice::normalised($upload);
+                $store = ObjectStorageChoice::check($upload, $this->config->all());
+                if (!$store->ok()) {
+                    throw new ConfigurationException(ObjectStorageChoice::problem($store));
+                }
+                $output->writeln('The object storage for uploaded files works: a file could be written to it, read and deleted.');
+            } else {
+                $real = realpath($upload);
+                if ($real === false || !is_dir($real) || !is_writable($real)) {
+                    throw new ConfigurationException('The upload folder ' . $upload . ' does not exist or cannot be written to. Create it, and make it writable for the web server.');
+                }
+                $upload = rtrim($real, '/\\') . '/';
             }
-            $upload = rtrim($real, '/\\') . '/';
 
             $config = new ConfigFile($this->paths);
             $config->assertWritable($written + ['uploadpath' => $upload, 'url' => $url]);
@@ -208,7 +220,7 @@ final class InstallCommand extends Command
 
         $output->writeln('');
         $output->writeln('Wrote ' . $this->paths->configFile() . '.');
-        if (UploadFolder::isUnderRoot($upload, $this->paths->root())) {
+        if (!$objectStorage && UploadFolder::isUnderRoot($upload, $this->paths->root())) {
             UploadFolder::protect($upload);
             $output->writeln('The upload folder is inside Idno\'s folder: the web server must refuse it (the shipped configurations do; see docs/install/instructions.md).');
         }
@@ -236,7 +248,11 @@ final class InstallCommand extends Command
         }
 
         $output->writeln('');
-        $output->writeln('The site\'s files are owned by the user who ran this command. The web server must be able to read ' . $this->paths->configFile() . ' and to write to ' . rtrim($upload, '/') . '.');
+        if ($objectStorage) {
+            $output->writeln('The site\'s files are owned by the user who ran this command. The web server must be able to read ' . $this->paths->configFile() . '. Uploaded files are kept in ' . $upload . ': the web server needs the storage settings this command read from its environment (aws_key, aws_secret, aws_region and, for a service other than AWS, aws_endpoint), in configuration/config.ini or in its own environment. Idno never writes them to the configuration.');
+        } else {
+            $output->writeln('The site\'s files are owned by the user who ran this command. The web server must be able to read ' . $this->paths->configFile() . ' and to write to ' . rtrim($upload, '/') . '.');
+        }
         if ($type === 'sqlite') {
             foreach (DatabaseChoice::sqliteOwnershipNotes($params['dbname']) as $line) {
                 $output->writeln($line);

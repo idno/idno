@@ -215,6 +215,11 @@ final class UpgradeCommand extends Command
 
             return Command::FAILURE;
         }
+        if ($result['unreachable'] !== null) {
+            $errors->writeln(PublicMessage::uploadsUnreachable()->text . ' ' . $result['unreachable'], OutputInterface::OUTPUT_PLAIN);
+
+            return Command::FAILURE;
+        }
         if (!$result['found']) {
             $errors->writeln(PublicMessage::uploadsNotFound()->text . ' The upload folder read was ' . ($result['folder'] ?? 'none (no folder could be named)') . '.', OutputInterface::OUTPUT_PLAIN);
 
