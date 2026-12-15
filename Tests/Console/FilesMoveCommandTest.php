@@ -66,14 +66,23 @@ final class FilesMoveCommandTest extends TestCase
             (new FileStore($source, self::FOLDER))->storeAs(substr(md5('file' . $n), 0, 32), TamperedFilesystem::stream(random_bytes(500 * $n)), ['filename' => 'f' . $n . '.bin', 'access' => 'PUBLIC']);
         }
         $config  = new class {
+            public bool $settled = false;
+
             public function getFileBaseDirName(): string
+            {
+                $this->settled = true;
+
+                return 'example.com';
+            }
+
+            public function getFileBaseDirNameWithoutSettling(): string
             {
                 return 'example.com';
             }
         };
         $command = new FilesMoveCommand(static fn () => $source, static fn () => $config, static fn () => new NullLogger(), new BootConfig(['uploadpath' => $root . '/'], false), $environment);
 
-        return [new CommandTester($command), $root, $source];
+        return [new CommandTester($command), $root, $source, $config];
     }
 
     /**
@@ -214,13 +223,14 @@ final class FilesMoveCommandTest extends TestCase
 
     public function testADryRunWritesAndRemovesNothing(): void
     {
-        [$tester, $root] = $this->site(2);
+        [$tester, $root, , $config] = $this->site(2);
         $before = $this->tree($root);
         $target = $this->directory(false);
 
         [$exit] = $this->invoke($tester, ['--to' => $target, '--dry-run' => true, '--delete-source' => true]);
 
         $this->assertSame(0, $exit);
+        $this->assertFalse($config->settled, 'the dry run did not make the site decide and keep its files folder');
         $this->assertSame($before, $this->tree($root));
         $this->assertDirectoryDoesNotExist($target, 'the target was not even made');
     }
@@ -231,7 +241,7 @@ final class FilesMoveCommandTest extends TestCase
 
         [$exit, $output, $errors] = $this->invoke($tester, ['--to' => 's3://new-bucket/files/', '--dry-run' => true], true);
 
-        $this->assertSame(0, $exit);
+        $this->assertSame(1, $exit, 'a folder with nothing in it is not a clean run');
         foreach (['AKIATARGETKEY123', 'target-secret-value-456'] as $secret) {
             $this->assertStringNotContainsString($secret, $output . $errors);
         }
@@ -266,7 +276,36 @@ final class FilesMoveCommandTest extends TestCase
         $tester = new ApplicationTester($application);
         $exit   = $tester->run(['command' => 'idno:files:move', '--to' => $target, '--dry-run' => true]);
 
-        $this->assertSame(0, $exit, $tester->getDisplay());
+        $this->assertContains($exit, [0, 1], $tester->getDisplay() . ' (1 when the rig\'s folder holds no file)');
         $this->assertDirectoryDoesNotExist($target, 'a dry run on the site\'s own store writes nothing');
+    }
+    public function testARunOverAFolderThatHoldsNothingIsNotASuccessAndDoesNotTellTheOwnerToSwitch(): void
+    {
+        [$tester] = $this->site(0);
+        $target = $this->directory(false);
+
+        [$exit, $output] = $this->invoke($tester, ['--to' => $target]);
+
+        $this->assertSame(1, $exit);
+        $this->assertStringNotContainsString('uploadpath =', $output, 'the switch is not offered after a run that moved nothing');
+    }
+
+    public function testADryRunDoesNotSettleTheFilesFolderOfTheSiteAsItsOwnBookkeeping(): void
+    {
+        $pool   = Idno::container()->get(\Psr\Cache\CacheItemPoolInterface::class);
+        $config = new \Idno\Core\Config(new BootConfig(['url' => 'https://dry-run-folder.example/'], false));
+        $key    = 'idno_files_folder_none_' . md5($config->pathHost());
+        $pool->deleteItem($key);
+        $stored = Idno::site()->db()->getAnyRecord('config');
+
+        try {
+            $folder = $config->getFileBaseDirNameWithoutSettling();
+
+            $this->assertNotSame('', (string) $folder);
+            $this->assertFalse($pool->hasItem($key), 'no cache item was written');
+            $this->assertEquals($stored, Idno::site()->db()->getAnyRecord('config'), 'no setting was stored');
+        } finally {
+            $pool->deleteItem($key);
+        }
     }
 }

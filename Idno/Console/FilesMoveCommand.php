@@ -125,9 +125,11 @@ final class FilesMoveCommand extends Command
         }
 
         try {
-            $folder = trim((string) ($this->config)()->getFileBaseDirName(), '/');
+            // A dry run writes nothing at all, not even the site's own decision about its files folder
+            $config = ($this->config)();
+            $folder = trim((string) ($dryRun ? $config->getFileBaseDirNameWithoutSettling() : $config->getFileBaseDirName()), '/');
         } catch (\Throwable $e) {
-            $error->writeln('<error>The folder of the site\'s files could not be found (' . FilesMover::describe($e) . ').</error> Nothing was done.');
+            $error->writeln('<error>The folder of the site\'s files could not be found (' . OutputFormatter::escape(FilesMover::describe($e)) . ').</error> Nothing was done.');
 
             return Command::FAILURE;
         }
@@ -140,7 +142,7 @@ final class FilesMoveCommand extends Command
         try {
             $from = ($this->source)();
         } catch (\Throwable $e) {
-            $error->writeln('<error>The store the site uses could not be opened (' . FilesMover::describe($e) . ').</error> Nothing was done.');
+            $error->writeln('<error>The store the site uses could not be opened (' . OutputFormatter::escape(FilesMover::describe($e)) . ').</error> Nothing was done.');
 
             return Command::FAILURE;
         }
@@ -151,7 +153,7 @@ final class FilesMoveCommand extends Command
 
             return Command::INVALID;
         } catch (\Throwable $e) {
-            $error->writeln('<error>The target could not be opened (' . FilesMover::describe($e) . ').</error> Nothing was done.');
+            $error->writeln('<error>The target could not be opened (' . OutputFormatter::escape(FilesMover::describe($e)) . ').</error> Nothing was done.');
 
             return Command::FAILURE;
         }
@@ -180,8 +182,10 @@ final class FilesMoveCommand extends Command
         if ($others !== []) {
             $this->line($output, 'Other folders in the upload directory, not touched: ' . implode(', ', array_map(static fn (string $name): string => UnresolvedReferences::printable($name, 80), array_slice($others, 0, self::OTHER_FOLDERS))) . (count($others) > self::OTHER_FOLDERS ? ', ...' : ''));
         }
-        if (!$result->ok()) {
-            $error->writeln('<error>The move did not finish cleanly.</error> Nothing on the source was removed that was not verified on the target. Fix what is listed above and run the command again: it carries on where it stopped.', OutputInterface::OUTPUT_PLAIN);
+        if ($result->sameStore) {
+            $error->writeln('<error>The target is the store the site uses, under another name</error> (a marker written to the target was found on the source). Nothing was removed. Give a place that is not the one the site uses.', OutputInterface::OUTPUT_PLAIN);
+        } elseif (!$result->ok()) {
+            $error->writeln('<error>The move did not finish cleanly.</error> Nothing on the source was removed that was not verified on the target. ' . ($result->objects === 0 ? 'Nothing was found to move: check the folder (file_path_host) and run the command again. ' : '') . ($result->keptChanged > 0 ? 'Files changed while they were moved, so the target does not hold their latest version: run the command again before changing config.ini. ' : '') . 'Fix what is listed above and run the command again: it carries on where it stopped.', OutputInterface::OUTPUT_PLAIN);
         } elseif (!$dryRun) {
             $this->nextSteps($output, $target, $folder, $delete);
         }
@@ -211,7 +215,7 @@ final class FilesMoveCommand extends Command
     private function summary(OutputInterface $output, OutputInterface $error, FilesMoveResult $result, string $folder, bool $dryRun, bool $delete): void
     {
         $this->line($output, 'Looked at ' . $result->objects . ' objects (' . self::size($result->bytesSeen) . '): ' . $result->pairs . ' files (bytes and metadata), ' . $result->orphanFiles . ' bytes with no metadata, ' . $result->orphanData . ' metadata with no bytes, ' . $result->others . ' objects that are not stored files.');
-        if ($result->objects === 0 && $result->listingFailed === null) {
+        if ($result->objects === 0 && $result->listingFailed === null && !$result->sameStore) {
             $this->line($output, 'The store holds nothing in the folder "' . UnresolvedReferences::printable($folder, 200) . '". If the site\'s files are in another folder of the upload directory, set file_path_host to its name.');
         }
         if ($dryRun) {

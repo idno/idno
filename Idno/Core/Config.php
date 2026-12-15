@@ -63,6 +63,9 @@ namespace Idno\Core {
         /** @var bool the folder is the kept setting, not an answer for this process only */
         private $files_folder_final = false;
 
+        /** @var bool the folder is being read for a caller that must write nothing (see getFileBaseDirNameWithoutSettling()) */
+        private $files_folder_readonly = false;
+
         /**
          * @param \Idno\Config\BootConfig|null $bootConfig Boot configuration; when null it is read from the
          *                                                  project directory, $_SERVER and $_ENV.
@@ -644,6 +647,22 @@ namespace Idno\Core {
         }
 
         /**
+         * The folder of the site's files, as getFileBaseDirName() says, without keeping the decision: no setting is stored and no cache item is
+         * written, so a caller that promised to write nothing (a dry run) keeps it. The folder is looked for as usual (it only reads).
+         *
+         * @return mixed|string
+         */
+        function getFileBaseDirNameWithoutSettling()
+        {
+            $this->files_folder_readonly = true;
+            try {
+                return $this->getFileBaseDirName();
+            } finally {
+                $this->files_folder_readonly = false;
+            }
+        }
+
+        /**
          * The folder of the site's files when no `file_path_host` names it: the one that holds them, found once a process
          * (`FilesFolderChoice`: the address's own folder or one of an old address that holds files, else the one folder in which a
          * file that the site's posts attach is found; never a folder that cannot be shown to be the site's) and then kept as the
@@ -675,7 +694,9 @@ namespace Idno\Core {
                     $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)
                         ->settle($candidates, count($candidates) > 1, fn () => $this->attachedFileIds());
                     if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::NONE) {
-                        $pool->save($none->set(true)->expiresAfter(300));
+                        if (!$this->files_folder_readonly) {
+                            $pool->save($none->set(true)->expiresAfter(300));
+                        }
                     }
                 }
                 $this->files_folder_kind = $result->kind;
@@ -683,7 +704,11 @@ namespace Idno\Core {
                 $this->files_folder = $own;
                 if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::HELD || $result->kind === \Idno\Storage\Files\FilesFolderChoice::ADOPTED) {
                     $this->files_folder = (string)$result->folder;
-                    $this->rememberFilesFolder($this->files_folder);
+                    if ($this->files_folder_readonly) {
+                        $this->files_folder_kind = null;
+                    } else {
+                        $this->rememberFilesFolder($this->files_folder);
+                    }
                 }
             }
 

@@ -45,9 +45,9 @@ final class FilesMoverTest extends TestCase
         return $this->directories[] = $directory;
     }
 
-    private function disk(?\Closure $onWrite = null, ?\Closure $onRead = null, ?\Closure $onList = null): TamperedFilesystem
+    private function disk(?\Closure $onWrite = null, ?\Closure $onRead = null, ?\Closure $onList = null, ?\Closure $onDelete = null): TamperedFilesystem
     {
-        return new TamperedFilesystem(new LocalFilesystemAdapter($this->directory()), $onWrite, $onRead, $onList);
+        return new TamperedFilesystem(new LocalFilesystemAdapter($this->directory()), $onWrite, $onRead, $onList, $onDelete);
     }
 
     private static function id(int $n): string
@@ -273,6 +273,7 @@ final class FilesMoverTest extends TestCase
         $this->store($from, 2, str_repeat('b', 2000));
         // One of the objects is on the target already
         $to->write(self::path(self::id(1), 'file'), str_repeat('a', 1000));
+        $to->writes = [];
 
         $result = $this->move($from, $to, dryRun: true, delete: true);
 
@@ -410,5 +411,192 @@ final class FilesMoverTest extends TestCase
         $this->assertTrue($result->ok());
         $this->assertSame($size, $to->fileSize(self::path($id, 'file')));
         $this->assertLessThan(12 * 1024 * 1024, memory_get_peak_usage() - $before, 'a 40 MB file did not pass through memory');
+    }
+    public function testAnObjectOfTheSameSizeButOtherBytesOnTheTargetIsReplacedNotSkipped(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        $id   = $this->store($from, 1, 'the real bytes');
+        $to->write(self::path($id, 'file'), 'XXXXXXXXXXXXXX');
+        $to->write(self::path($id, 'data'), $from->read(self::path($id, 'data')));
+
+        $result = $this->move($from, $to);
+
+        $this->assertTrue($result->ok());
+        $this->assertSame(1, $result->replaced);
+        $this->assertSame($this->contents($from), $this->contents($to), 'the target holds the source\'s bytes, not what happened to be there');
+    }
+
+    public function testASourceFileIsRemovedOnlyAfterTheOtherBytesOnTheTargetAreReplacedAndVerified(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        $id   = $this->store($from, 1, 'the real bytes');
+        $to->write(self::path($id, 'file'), 'XXXXXXXXXXXXXX');
+        $to->write(self::path($id, 'data'), $from->read(self::path($id, 'data')));
+        $kept = $this->contents($from);
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertTrue($result->ok());
+        $this->assertSame(1, $result->deleted);
+        $this->assertSame('the real bytes', $to->read(self::path($id, 'file')), 'what the source had is what the target has when the source goes');
+        $this->assertSame($kept, $this->contents($to));
+        $this->assertSame([], $this->contents($from));
+    }
+
+    public function testASourceFileIsKeptWhenTheReplacementOfOtherBytesDoesNotVerify(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk(static fn (string $path, $stream) => str_ends_with($path, '.file') ? TamperedFilesystem::stream('YYYYYYYYYYYYYY') : null);
+        $id   = $this->store($from, 1, 'the real bytes');
+        $to->write(self::path($id, 'file'), 'XXXXXXXXXXXXXX');
+        $to->write(self::path($id, 'data'), $from->read(self::path($id, 'data')));
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertFalse($result->ok());
+        $this->assertSame(0, $result->deleted);
+        $this->assertSame([], $from->deletes);
+        $this->assertTrue($from->fileExists(self::path($id, 'file')));
+    }
+
+    public function testDeletingAfterAResumedRunRemovesTheFilesThatWereAlreadyThere(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        foreach ([1, 2, 3] as $n) {
+            $this->store($from, $n, 'file number ' . $n);
+        }
+        $kept = $this->contents($from);
+        $this->move($from, $to);
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertTrue($result->ok());
+        $this->assertSame(6, $result->alreadyThere);
+        $this->assertSame(3, $result->deleted);
+        $this->assertSame([], $this->contents($from));
+        $this->assertSame($kept, $this->contents($to), 'everything that left the source is on the target');
+    }
+
+    public function testAStrandedFileWhoseMetadataWasRemovedIsFinishedByTheNextRunNotLeftForever(): void
+    {
+        $failing = true;
+        $from = $this->disk(null, null, null, static function (string $path) use (&$failing): void {
+            if ($failing && str_ends_with($path, '.file')) {
+                throw new \RuntimeException('permission denied');
+            }
+        });
+        $to = $this->disk();
+        $id = $this->store($from, 1, 'bytes');
+
+        $first = $this->move($from, $to, delete: true);
+
+        $this->assertFalse($first->ok(), 'the half removal is a failure');
+        $this->assertSame(1, $first->deleteFailed);
+        $this->assertFalse($from->fileExists(self::path($id, 'data')));
+        $this->assertTrue($from->fileExists(self::path($id, 'file')), 'the bytes without metadata are all that is left of it');
+
+        $failing = false;
+        $second  = $this->move($from, $to, delete: true);
+
+        $this->assertTrue($second->ok());
+        $this->assertSame([], $this->contents($from), 'the stranded bytes are removed, the file having been verified on the target');
+        $this->assertCount(2, $this->contents($to));
+    }
+
+    public function testStrandedBytesAreKeptWhenTheTargetDoesNotHoldTheWholeFile(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        $id   = self::id(1);
+        $from->write(self::path($id, 'file'), 'an upload under way');
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertSame(1, $result->orphanFiles);
+        $this->assertTrue($from->fileExists(self::path($id, 'file')), 'bytes with no metadata anywhere are never removed');
+    }
+
+    public function testAFileWhoseBytesChangedDuringTheMoveIsKeptAndTheRunIsNotASuccess(): void
+    {
+        $id   = null;
+        $from = $this->disk(null, function (string $path, int $read, TamperedFilesystem $self) use (&$id) {
+            // After the bytes were read for the check, the site replaces them with a longer file
+            if ($id !== null && $path === self::path($id, 'file') && $read === 2) {
+                $old = $self->read($path);
+                $self->write($path, $old . ' and more');
+
+                return TamperedFilesystem::stream($old);
+            }
+
+            return null;
+        });
+        $to = $this->disk();
+        $id = $this->store($from, 1, 'the first version');
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertSame(0, $result->deleted);
+        $this->assertSame(1, $result->keptChanged);
+        $this->assertFalse($result->ok(), 'a file that still has to be moved is not a clean run');
+        $this->assertSame('the first version and more', $from->read(self::path($id, 'file')));
+    }
+
+    public function testARunThatLooksAtNoObjectIsNotASuccess(): void
+    {
+        $result = $this->move($this->disk(), $this->disk());
+
+        $this->assertSame(0, $result->objects);
+        $this->assertFalse($result->ok(), 'a folder that holds nothing may be the wrong folder');
+    }
+
+    public function testASecondNameForTheSameStoreNeverLeadsToTheOnlyCopyBeingRemoved(): void
+    {
+        $root  = $this->directory();
+        $from  = new TamperedFilesystem(new LocalFilesystemAdapter($root));
+        $alias = new TamperedFilesystem(new LocalFilesystemAdapter($root));
+        $this->store($from, 1, 'the only copy');
+        $kept = $this->contents($from);
+
+        $result = $this->move($from, $alias, delete: true);
+
+        $this->assertTrue($result->sameStore);
+        $this->assertFalse($result->ok());
+        $this->assertSame([], $from->deletes);
+        $this->assertSame($kept, $this->contents($from), 'the files are all there, and the probe left nothing');
+    }
+
+    public function testTheProbeThatTellsTwoStoresApartLeavesNothingInEitherAndIsAskedOnlyWhenRemoving(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        $this->store($from, 1, 'bytes');
+
+        $plain = $this->move($from, $to);
+        $this->assertSame(2, count($to->writes), 'a plain run writes the two objects of the file and no probe');
+
+        $removing = $this->move($from, $to, delete: true);
+
+        $this->assertTrue($removing->ok());
+        $this->assertFalse($removing->sameStore);
+        $this->assertCount(3, $to->writes, 'one object more, the probe');
+        $this->assertSame([self::path(self::id(1), 'data'), self::path(self::id(1), 'file')], array_slice($from->deletes, 0, 2));
+        $this->assertCount(2, $this->contents($to), 'the probe is gone from the target');
+    }
+
+    public function testAnUnexpectedErrorOnOneObjectIsCountedAndTheRunStillEndsWithASummary(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk(static function (string $path, $stream): void {
+            throw new \TypeError('something the code did not expect');
+        });
+        $this->store($from, 1, 'bytes');
+
+        $result = $this->move($from, $to);
+
+        $this->assertSame(1, $result->failed);
+        $this->assertFalse($result->ok());
     }
 }

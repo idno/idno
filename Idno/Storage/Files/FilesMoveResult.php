@@ -67,6 +67,12 @@ final class FilesMoveResult
     /** Files that are on the target in full and verified (a pair): what `--delete-source` may remove */
     public int $pairsDone = 0;
 
+    /** Bytes left on the source with no metadata, whose file had been verified on the target by an earlier run, that were removed now */
+    public int $strandedRemoved = 0;
+
+    /** The target turned out to be the very store the files are in, under another name: nothing was removed */
+    public bool $sameStore = false;
+
     /** The move stopped because object after object failed */
     public bool $aborted = false;
 
@@ -92,10 +98,12 @@ final class FilesMoveResult
     }
 
     /**
-     * Whether everything that was done was done and verified: no failure, no copy that did not match, no listing that stopped.
+     * Whether the run is finished and clean: nothing failed, nothing did not match, the listing did not stop, no file was kept on the source because it
+     * changed (it still has to be moved), at least one object was looked at (a folder with nothing in it may be the wrong folder), and the target is
+     * not the source.
      */
     public function ok(): bool
     {
-        return $this->failed === 0 && $this->mismatched === 0 && $this->deleteFailed === 0 && !$this->aborted && $this->listingFailed === null;
+        return $this->failed === 0 && $this->mismatched === 0 && $this->deleteFailed === 0 && $this->keptChanged === 0 && $this->objects > 0 && !$this->sameStore && !$this->aborted && $this->listingFailed === null;
     }
 }

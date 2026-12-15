@@ -80,6 +80,9 @@ final class FilesMover
     {
         $result = new FilesMoveResult();
         $prefix = rtrim($this->folder, '/') . '/';
+        if ($this->deleteSource && !$this->dryRun && !$this->probeDistinct($result)) {
+            return $result;
+        }
         try {
             foreach ($this->source->listContents(rtrim($this->folder, '/'), true) as $item) {
                 if (!$item instanceof FileAttributes || !str_starts_with($item->path(), $prefix)) {
@@ -137,7 +140,7 @@ final class FilesMover
 
         try {
             $other = self::stat($this->source, $sibling);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->fail($result, $path, 'the object next to it could not be looked at', $e);
             $this->track(true, $result);
 
@@ -153,6 +156,9 @@ final class FilesMover
 
             return;
         }
+        if ($other === null && $this->deleteSource && !$this->dryRun && $this->finishStranded($path, $stem, $size, $result)) {
+            return;
+        }
         if ($other === null) {
             ++$result->orphanFiles;
             $result->note('bytes with no metadata', $path);
@@ -166,7 +172,7 @@ final class FilesMover
         if ($this->deleteSource && !$this->dryRun) {
             try {
                 $before = [self::stat($this->source, $path), $other];
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 $this->fail($result, $path, 'the file could not be looked at', $e);
                 $this->track(true, $result);
 
@@ -183,6 +189,86 @@ final class FilesMover
                 }
             }
         }
+    }
+
+    /**
+     * Before anything is removed, proves by effect that the target is not the store the files are in under another name (an endpoint spelled
+     * another way, a second mount of one directory): a marker with a random name is written to the target, and the source is asked whether it
+     * can see it. The marker is removed either way. Two requests and a delete on object storage.
+     *
+     * @return bool false when nothing may be removed (the result says why)
+     */
+    private function probeDistinct(FilesMoveResult $result): bool
+    {
+        $marker = rtrim($this->folder, '/') . '/.idno-move-' . bin2hex(random_bytes(16));
+        $seen   = true;
+        try {
+            $this->target->write($marker, bin2hex(random_bytes(8)));
+            try {
+                $seen = $this->source->fileExists($marker);
+            } finally {
+                try {
+                    $this->target->delete($marker);
+                } catch (\Throwable) {
+                    $result->note('could not be removed from the target', $marker);
+                }
+            }
+        } catch (\Throwable $e) {
+            ++$result->failed;
+            $result->aborted = true;
+            $result->note('failed', 'the target could not be shown to be another store than the source (' . self::describe($e) . ')');
+
+            return false;
+        }
+        if ($seen) {
+            $result->sameStore = true;
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Bytes on the source with no metadata, whose metadata is on the target: an earlier run removed the metadata and then could not remove the bytes.
+     * When the bytes are on the target and the same, they are removed now, so a rerun finishes the job. Bytes whose metadata is nowhere are not this:
+     * they may be an upload under way.
+     *
+     * @return bool whether the object was dealt with here
+     */
+    private function finishStranded(string $path, string $stem, int $size, FilesMoveResult $result): bool
+    {
+        try {
+            if (self::stat($this->target, $stem . '.data') === null) {
+                return false;
+            }
+            $before = self::stat($this->source, $path);
+        } catch (\Throwable $e) {
+            $this->fail($result, $path, 'the object could not be looked at', $e);
+            $this->track(true, $result);
+
+            return true;
+        }
+        $outcome = $this->copyObject($path, $size, $result);
+        if ($before === null || ($outcome !== self::OK && $outcome !== self::THERE)) {
+            return true;
+        }
+        try {
+            if (self::stat($this->source, $path) != $before) {
+                ++$result->keptChanged;
+                $result->note('kept: changed during the move', $path);
+
+                return true;
+            }
+            $this->source->delete($path);
+            ++$result->strandedRemoved;
+            $this->say('deleted    ' . $path . ' (its metadata was removed by an earlier run)');
+        } catch (\Throwable $e) {
+            ++$result->deleteFailed;
+            $result->note('could not be deleted from the source', $path . ' (' . self::describe($e) . ')');
+        }
+
+        return true;
     }
 
     /**
@@ -228,7 +314,7 @@ final class FilesMover
                 if ($there['size'] === $size) {
                     [$sourceHash, $sourceBytes] = $this->hash($this->source, $path);
                     [$targetHash, $targetBytes] = $this->hash($this->target, $path);
-                    if ($sourceHash === $targetHash && $sourceBytes === $targetBytes) {
+                    if ($sourceHash === $targetHash && $sourceBytes === $targetBytes && $sourceBytes === $size) {
                         ++$result->alreadyThere;
                         $result->bytesThere += $sourceBytes;
                         $this->say('there      ' . $path);
@@ -253,7 +339,7 @@ final class FilesMover
             [$sourceHash, $sourceBytes] = $this->hash($this->source, $path);
             $written = self::stat($this->target, $path);
             [$targetHash, $targetBytes] = $this->hash($this->target, $path);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             try {
                 if (self::stat($this->source, $path) === null) {
                     ++$result->vanished;
@@ -261,7 +347,7 @@ final class FilesMover
 
                     return self::GONE;
                 }
-            } catch (\Exception) {
+            } catch (\Throwable) {
                 // The source cannot be asked either: it is a failure
             }
             $this->fail($result, $path, $this->dryRun ? 'it could not be compared with the target' : 'it could not be copied', $e);
@@ -275,7 +361,7 @@ final class FilesMover
             $this->say('MISMATCH   ' . $path);
             try {
                 $this->target->delete($path);
-            } catch (\Exception) {
+            } catch (\Throwable) {
                 $result->note('could not be removed from the target', $path);
             }
 
@@ -309,7 +395,7 @@ final class FilesMover
             $this->source->delete($filePath);
             ++$result->deleted;
             $this->say('deleted    ' . $filePath);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             ++$result->deleteFailed;
             $result->note('could not be deleted from the source', $filePath . ' (' . self::describe($e) . ')');
         }
