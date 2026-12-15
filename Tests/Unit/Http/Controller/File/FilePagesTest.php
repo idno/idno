@@ -115,12 +115,20 @@ final class FilePagesTest extends TestCase
 
             return $stream;
         };
+        $openRange = function (int $from, int $to) use ($bytes) {
+            $this->files->rangesOpened[] = [$from, $to];
+            $stream = fopen('php://memory', 'w+');
+            fwrite($stream, substr($bytes, $from, $to - $from + 1));
+            rewind($stream);
+
+            return $stream;
+        };
         $through = $passThrough ? function () use ($bytes): void {
             $this->files->passedThrough++;
             $this->written[] = $bytes;
         } : null;
 
-        return new ServedFile(strlen($bytes), $mime, self::CHANGED, $caching, $open, $through);
+        return new ServedFile(strlen($bytes), $mime, self::CHANGED, $caching, $open, $openRange, $through);
     }
 
     private function serve(ServedFile $file, string $rest = '', string $method = 'GET', array $headers = []): Response
@@ -181,7 +189,7 @@ final class FilePagesTest extends TestCase
 
     public function testAFileWhoseAgeIsUnknownHasNoDateAndAnswersNoConditionalRequest(): void
     {
-        $file = new ServedFile(65, 'image/png', null, FileCaching::Public, fn () => $this->served()->open(), null);
+        $file = new ServedFile(65, 'image/png', null, FileCaching::Public, fn () => $this->served()->open(), static fn (): mixed => false, null);
         $this->files->lookup = new FileLookup(FileOutcome::Served, $file);
         $page = $this->context('GET', ['If-Modified-Since' => HttpDate::format(self::NOW + 86400)]);
 
@@ -414,8 +422,21 @@ final class FilePagesTest extends TestCase
         $this->assertSame('bytes 5-14/65', $response->headers->get('Content-Range'));
         $this->assertSame('bytes', $response->headers->get('Accept-Ranges'));
         $this->assertSame(substr(self::BYTES, 5, 10), $this->sent($response));
-        $this->assertSame(1, $this->files->opened);
         $this->assertTrue($this->files->released);
+    }
+
+    /** A video that cannot be seeked without downloading it all behind the position: a range is asked of the store as that range, and the whole file is never opened. */
+    public function testARangeOpensThoseBytesOfTheStoreAndNotTheWholeFile(): void
+    {
+        foreach (['bytes=5-14' => [5, 14], 'bytes=60-' => [60, 64], 'bytes=-5' => [60, 64], 'bytes=0-999' => [0, 64]] as $header => $positions) {
+            $this->files->rangesOpened = [];
+            $response = $this->serve($this->served(), '', 'GET', ['Range' => $header]);
+
+            $this->sent($response);
+
+            $this->assertSame([$positions], $this->files->rangesOpened, $header);
+            $this->assertSame(0, $this->files->opened, $header);
+        }
     }
 
     public function testTheLastBytesOfAFileAreTheEndOfIt(): void
@@ -455,7 +476,7 @@ final class FilePagesTest extends TestCase
 
     public function testAStreamThatCannotBeOpenedForARangeIsLoggedAndSendsNothing(): void
     {
-        $file = new ServedFile(65, 'image/png', self::CHANGED, FileCaching::Public, static fn (): mixed => false, null);
+        $file = new ServedFile(65, 'image/png', self::CHANGED, FileCaching::Public, static fn (): mixed => false, static fn (): mixed => false, null);
 
         $response = $this->serve($file, '', 'GET', ['Range' => 'bytes=0-9']);
 
@@ -473,6 +494,9 @@ final class FilePagesTest extends TestCase
             FileCaching::Public,
             static function (): never {
                 self::fail('a HEAD must not open the file');
+            },
+            static function (): never {
+                self::fail('a HEAD must not open a range of the file');
             },
             static function (): never {
                 self::fail('a HEAD must not pass the file through');
@@ -565,6 +589,9 @@ final class FileStoreDouble implements StoredFiles
     public bool $released = false;
 
     public int $opened = 0;
+
+    /** @var list<array{int, int}> the ranges the page asked the store for */
+    public array $rangesOpened = [];
 
     public int $passedThrough = 0;
 

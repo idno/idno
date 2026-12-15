@@ -134,17 +134,22 @@ final class FileStoreTest extends TestCase
         $this->assertSame(12, $file->size);
     }
 
-    public function testAMissingOrBrokenDataFileIsEmptyMetadata(): void
+    /** Bytes with no readable metadata say nothing of who may read them: they are not served as a public file. */
+    public function testAFileWithMissingOrBrokenMetadataIsNotFound(): void
     {
         $fs   = $this->memory();
         $base = 'd/0/1/2/3/' . self::LEGACY_ID;
         $fs->write($base . '.file', 'abc');
         $store = new FileStore($fs, 'd');
-        $this->assertSame([], $store->find(self::LEGACY_ID)->metadata);
+        $this->assertNull($store->find(self::LEGACY_ID));
 
         $fs->write($base . '.data', '{not json');
-        $this->assertSame([], $store->find(self::LEGACY_ID)->metadata);
-        $this->assertSame(3, $store->find(self::LEGACY_ID)->size);
+        $this->assertNull($store->find(self::LEGACY_ID));
+
+        $fs->write($base . '.data', '{}');
+        $found = $store->find(self::LEGACY_ID);
+        $this->assertSame([], $found->metadata);
+        $this->assertSame(3, $found->size);
     }
 
     public function testA24DigitIdIsStoredAndFound(): void

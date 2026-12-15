@@ -156,9 +156,48 @@ final class S3ServiceTest extends TestCase
         $downloadPeak = memory_get_peak_usage() - $base;
 
         $this->assertSame($expected, hash_final($hash));
+
+        // The last megabyte, asked of the service as a range: its bytes, and a few buffers of memory again
+        $base = memory_get_usage();
+        memory_reset_peak_usage();
+        $tail = $store->readRange(self::ID, ($megabytes - 1) * 1048576, null);
+        $hash = hash_init('sha256');
+        hash_update_stream($hash, $tail);
+        $this->assertSame(hash('sha256', $chunk), hash_final($hash));
+        $rangePeak = memory_get_peak_usage() - $base;
+        $this->assertLessThan(16 * 1048576, $rangePeak, 'The range held the file in memory.');
+
         // A body held in memory would take the 24 MiB (and a copy of it); streamed, it takes a few buffers.
         $this->assertLessThan(16 * 1048576, $uploadPeak, 'The upload held the file in memory.');
         $this->assertLessThan(16 * 1048576, $downloadPeak, 'The download held the file in memory.');
+    }
+
+    public function testARangeIsReadFromTheServiceAsThoseBytesOnly(): void
+    {
+        $store = $this->store();
+        $bytes = '';
+        for ($i = 0; $i < 1000; ++$i) {
+            $bytes .= sprintf('%08d', $i);
+        }
+        $store->storeAs(self::ID, $this->stream($bytes), ['mime_type' => 'video/mp4']);
+
+        $this->assertSame(substr($bytes, 4000, 100), stream_get_contents($store->readRange(self::ID, 4000, 4099)));
+        $this->assertSame(substr($bytes, 7990), stream_get_contents($store->readRange(self::ID, 7990, null)));
+        $this->assertSame($bytes, stream_get_contents($store->readRange(self::ID, 0, null)));
+        $this->assertSame(strlen($bytes), $store->find(self::ID)?->size);
+    }
+
+    public function testBytesWrittenWithNoMetadataAreNotAFileOnTheService(): void
+    {
+        $filesystem = FilesystemFactory::fromConfig([
+            'uploadpath' => 's3://' . $this->bucket . '/up/', 'aws_region' => 'us-east-1',
+            'aws_endpoint' => $this->endpoint, 'aws_path_style' => '1', 'aws_key' => $this->key, 'aws_secret' => $this->secret,
+        ]);
+        $filesystem->write('example.com/a/b/c/d/' . self::ID . '.file', 'private bytes');
+
+        $store = new FileStore($filesystem, 'example.com');
+        $this->assertNull($store->find(self::ID));
+        $this->assertFalse($store->has(self::ID));
     }
 
     public function testTheServiceAcceptsTheWriteTheSiteSendsAndLeavesTheFileUnreadableWithoutCredentials(): void

@@ -8,6 +8,7 @@ use Idno\Core\Idno;
 use Idno\Http\Controller\File\FileCaching;
 use Idno\Http\Controller\File\FileLookup;
 use Idno\Http\Controller\File\FileOutcome;
+use Idno\Http\Controller\File\FileStream;
 use Idno\Http\Controller\File\ServedFile;
 use Idno\Http\Controller\File\StoredFiles;
 
@@ -118,6 +119,18 @@ final class LegacyStoredFiles implements StoredFiles
             $changed,
             $adminOnly ? FileCaching::AdministratorsOnly : ($restricted ? FileCaching::Restricted : FileCaching::Public),
             static fn (): mixed => $object->getResource(),
+            static function (int $from, int $to) use ($object): mixed {
+                if (is_callable([$object, 'getRangeResource'])) {
+                    return $object->getRangeResource($from, $to);
+                }
+                // (a file that cannot read a range is read to the position)
+                $stream = $object->getResource();
+                if (is_resource($stream)) {
+                    FileStream::seekTo($stream, $from);
+                }
+
+                return $stream;
+            },
             is_callable([$object, 'passThroughBytes']) ? static function () use ($object): void {
                 $object->passThroughBytes();
             } : null

@@ -91,6 +91,23 @@ final class FlysystemFile extends \Idno\Files\File
     }
 
     /**
+     * A stream of the bytes from position `$from` to position `$to` (both inclusive, counted from 0), or false: on object storage one request
+     * for that range.
+     *
+     * @return resource|false
+     */
+    public function getRangeResource(int $from, int $to)
+    {
+        try {
+            return $this->store->readRange($this->_id, $from, $to);
+        } catch (FileStoreException $e) {
+            ($this->logger)()->error('Could not read a file', ['error' => $e]);
+
+            return false;
+        }
+    }
+
+    /**
      * Delete the file and its metadata.
      */
     public function delete()

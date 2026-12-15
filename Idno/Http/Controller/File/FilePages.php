@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * that is current is a 304 that carries the file's caching lines and date, before any range), one of the three sets of caching lines, and its `Last-Modified` (the stored file's own modification time: none when that is unknown), `Content-Type`
  * (a shown file's canonical type; a download's stored type if it is well formed, else `application/octet-stream`), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox` (not for a PDF, which a sandbox stops the browser showing) and `Accept-Ranges`. A type a browser could run (HTML, SVG, scripts) and
  * every type that is not a picture, a PDF, audio or video is a download, named after the last segment of the address. A satisfiable `Range` is a 206 with
- * exactly the bytes its `Content-Length` and `Content-Range` name; one that no byte of the file satisfies is a 416 whose `Content-Range` names the size
+ * exactly the bytes its `Content-Length` and `Content-Range` name (the store is asked for those bytes alone, so that a video is seeked without the file being read up to the position); one that no byte of the file satisfies is a 416 whose `Content-Range` names the size
  * of the file, with no body; a header that is not one range of bytes is ignored. A HEAD sends the headers and reads nothing.
  */
 final class FilePages
@@ -112,13 +112,12 @@ final class FilePages
             [$start, $end] = $range;
             ($this->logger)()->debug("Partial content request for $start - $end bytes from {$file->size} available bytes");
             $response = new StreamedResponse(function () use ($file, $start, $end): void {
-                $stream = $file->open();
+                $stream = $file->openRange($start, $end);
                 if (!is_resource($stream)) {
                     ($this->logger)()->error('Could not open stream.');
 
                     return;
                 }
-                FileStream::seekTo($stream, $start);
                 FileStream::streamRange($stream, $start, $end, $this->write);
                 fclose($stream);
             }, 206);

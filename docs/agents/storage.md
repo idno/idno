@@ -236,8 +236,18 @@ tests). It is built with new (the `Files/` directory is excluded from the contai
 
 - Layout, unchanged since 1.x: a file with id `<id>` is `<directory>/<id[0]>/<id[1]>/<id[2]>/<id[3]>/<id>.file`
   (the bytes) with `<same>/<id>.data` beside it (the metadata, `json_encode($metadata)`, no flags).
-  `FileStore::path($id)` is the `.file` path. A file exists when its `.file` does; a missing or
-  undecodable `.data` is metadata `[]`; any other failure to read it is thrown, never read as `[]`.
+  `FileStore::path($id)` is the `.file` path. A file exists when BOTH are there and the `.data` decodes to an array (`{}` and `[]` are metadata with nothing in it): the
+  metadata says who may read the bytes, so a `.file` with no `.data`, or with one that is empty, cut off or not an array, is NO file (`find()` is null, `has()` false, `updateMetadata()` false), never one served as if it had
+  `[]`; and a `.data` with no `.file` is no file either. A `.data` that is there and cannot be read is an error (`FileStoreException`), never "no file".
+- What a file costs on object storage (the filesystem is `S3Filesystem`, an `ObjectReader`: `stat()` is one HEAD for size and date, `readIfExists()` one GET that tells a missing object by its 404, `readRange()` one ranged GET): `find()` is
+  two requests (`GET .data`, `HEAD .file`; a missing file is one), a whole file after it is one more (`readStream()`), a range after it is one (`readRange($id, $from, $to)`, exactly those bytes, sending nothing before or after), and a 304
+  or a HEAD is the two of `find()`. A local directory (and any filesystem that is not an `ObjectReader`) uses Flysystem's own calls and, for a range, `fseek()` (a stream that cannot seek is read up to the position). Nothing is cached
+  between requests: `find()` is asked at each request, so a file's access is judged on current data. `readStream()` and `readRange()` read whoever asks; `find()` is where a file is judged.
+- Writes: `storeAs()` writes the bytes first and the metadata last, so a file appears when its metadata does. States a reader can meet: bytes only (between the writes, or a crash there) and metadata only (a delete that stopped half way) are both
+  no file; a failed second write deletes both objects (best effort), so a failed store leaves nothing of the id, a replacement that fails included; a retry writes both again and succeeds (a PUT or a local write replaces what is there). A
+  stream that cannot seek (a pipe, a download) is first copied to `php://temp` (2 MiB in memory, then a temporary file), because the S3 client reads a body twice (to sign it and to send it). On S3 a write is one `PutObject` of the stream, in
+  chunks (memory is bounded; the Flysystem adapter uploads in several parts only with `SimpleS3Client`, which is not installed, so there is no multipart upload, and a file over 5 GB cannot be stored there); `NoAclS3Client::putObject()` is
+  that single write, so the no-ACL rule covers every write.
 - An id is exactly 32 hex digits (a local file) or exactly 24 (a GridFS file), nothing after them (`/^[a-f0-9]{24}(?:[a-f0-9]{8})?\z/i`: a trailing newline is not an id). It is validated before any path is built
   from it: `find()`, `has()`, `updateMetadata()` and `delete()` treat anything else as no file,
   `storeAs()` and `path()` throw `\InvalidArgumentException`, `readStream()` throws `FileStoreException`.
@@ -282,8 +292,8 @@ The container's services and the legacy filesystem:
   `FlysystemFile::$internal_filename` is the upload root joined with `FileStore::path()` on a local
   directory and `''` on S3. `Idno\Files\LocalFileSystem`, `LocalFile` and `CDNStorable` are gone;
   `Idno\Files\FileSystem` and `File` remain the bases.
-- The file page (`Idno\Http\Controller\File\FilePages`, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)) positions a stream for a range request with
-  `FileStream::seekTo()`, which reads and discards up to the offset when the stream cannot seek (S3), and
+- The file page (`Idno\Http\Controller\File\FilePages`, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)) opens a range request's bytes with `ServedFile::openRange($from, $to)`
+  (`FlysystemFile::getRangeResource()`, `FileStore::readRange()`: one ranged read on S3, a positioned stream on disk; `FileStream::seekTo()` stays for a file that cannot read a range), and
   streams the range's bytes (both positions inclusive) to the output 8 KiB at a time with `FileStream::streamRange()` (a range of any size is never held in memory: `Tests/Pages/File/LargeRangeStreamingTest`, 64 MiB under `memory_limit=32M`, and `Tests/Characterisation/FileStreamingTest` through the page), which stops at the end of the stream or on an empty or
   failed read (a stream shorter than the stored size never makes the page wait). Both it and `streamAll()` (the
   whole file), when they echo, first end every active output buffer with `FileStream::endOutputBuffers()` (flushing

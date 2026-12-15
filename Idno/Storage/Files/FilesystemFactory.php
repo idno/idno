@@ -51,7 +51,7 @@ final class FilesystemFactory
 
             $client = $s3 ?? self::s3Client($config, $http);
 
-            return new Filesystem(self::sendsAcl($config) ? new AsyncAwsS3Adapter($client, $bucket, $prefix) : new NoAclS3Adapter($client, $bucket, $prefix));
+            return new S3Filesystem(self::sendsAcl($config) ? new AsyncAwsS3Adapter($client, $bucket, $prefix) : new NoAclS3Adapter($client, $bucket, $prefix), $client, $bucket, $prefix);
         }
 
         $visibility = PortableVisibilityConverter::fromArray([

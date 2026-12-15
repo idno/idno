@@ -32,7 +32,7 @@ final class FileStream
     }
 
     /**
-     * Write the bytes of a range from a stream positioned at its first byte (seekTo()) to the output,
+     * Write the bytes of a range from a stream positioned at its first byte (openRange(), or seekTo()) to the output,
      * 8 KiB at a time, so that a range of any size is never held in memory: the bytes from $start to
      * $end, both positions inclusive, so exactly as many as the response's Content-Length announces;
      * fewer when the stream ends first, or a read returns nothing or fails: it never waits for bytes

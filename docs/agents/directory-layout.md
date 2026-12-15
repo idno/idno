@@ -106,7 +106,9 @@ Idno/
                                (the container's RecordStore is one, over a JsonRecordStore);
                                Files/ holds the file store: FileStore (uploads on a Flysystem
                                filesystem, in the 1.x layout), StoredFile, FileStoreException and
-                               FilesystemFactory (the filesystem from the boot configuration)
+                               FilesystemFactory (the filesystem from the boot configuration),
+                               S3Filesystem and ObjectReader (the reads object storage takes one
+                               request each: size and date, a range)
   Queue/                       The queue of events on Symfony Messenger (modern style): the message
                                (QueuedEvent), its handler, the worker middleware (WorkerHygiene), the two
                                small interfaces they depend on (EventTrigger, UserContext), the decorator of
