@@ -141,6 +141,26 @@ namespace Idno\Common {
         }
 
         /**
+         * The key of the kept map of names (see namesInEveryLanguage()): a digest of the registered types and their names and of every catalogue
+         * file, so a change makes a new key. Null when a registered translation cannot tell what it holds: nothing is then kept.
+         *
+         * @return string|null
+         */
+        public static function namesCacheKey()
+        {
+            $part = \Idno\Core\Idno::site()->language()->catalogueFingerprint();
+            if ($part === null) {
+                return null;
+            }
+            $descriptors = array();
+            foreach (self::getRegistered() as $contentType) {
+                $descriptors[] = $contentType instanceof ContentType ? array(get_class($contentType), $contentType->categoryTitleSource(), array_values((array) $contentType->categoryTitleAliases)) : null;
+            }
+
+            return 'contenttype_names_' . sha1(json_encode(array($descriptors, $part)));
+        }
+
+        /**
          * Every registered content type's names (and aliases) in each language a catalogue ships, normalised, to the type (the first
          * in registration order, then in locale order, keeps a name two types share). Built once for the process.
          *
@@ -153,14 +173,8 @@ namespace Idno\Common {
                 $language = \Idno\Core\Idno::site()->language();
                 // Kept in the cache pool, so that a request for an address that names no type does not read every language's catalogues: under
                 // a key made of what the map is built from (the types and their names, every catalogue file), so that a change makes a new one.
-                $key  = null;
-                $part = $language->catalogueFingerprint();
-                if ($part !== null) {
-                    $descriptors = array();
-                    foreach ($registered as $contentType) {
-                        $descriptors[] = $contentType instanceof ContentType ? array(get_class($contentType), $contentType->categoryTitleSource(), array_values((array) $contentType->categoryTitleAliases)) : null;
-                    }
-                    $key = 'contenttype_names_' . sha1(json_encode(array($descriptors, $part)));
+                $key = self::namesCacheKey();
+                if ($key !== null) {
                     $kept = \Idno\Core\Idno::site()->cache()->load($key);
                     if (is_array($kept)) {
                         $map = array();
@@ -191,9 +205,12 @@ namespace Idno\Common {
                 if ($key !== null) {
                     $positions = array();
                     foreach ($map as $name => $contentType) {
-                        $positions[$name] = array_search($contentType, array_values($registered), true);
+                        $position = array_search($contentType, array_values($registered), true);
+                        if (is_int($position)) {
+                            $positions[$name] = $position;
+                        }
                     }
-                    \Idno\Core\Idno::site()->cache()->store($key, $positions);
+                    \Idno\Core\Idno::site()->cache()->store($key, $positions, 86400);
                 }
             }
 

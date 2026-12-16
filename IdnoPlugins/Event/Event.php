@@ -71,7 +71,7 @@ namespace IdnoPlugins\Event {
             $this->endtime = \Idno\Core\Idno::site()->currentPage()->getTextInput('endtime');
             $timezone = \Idno\Core\Idno::site()->currentPage()->getTextInput('timezone');
             // Only a time zone that exists is kept
-            $this->timezone = in_array($timezone, timezone_identifiers_list(), true) ? $timezone : '';
+            $this->timezone = in_array($timezone, timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true) ? $timezone : '';
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $this->setAccessFromRequest($access);
 

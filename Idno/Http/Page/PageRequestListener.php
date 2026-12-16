@@ -206,15 +206,16 @@ final class PageRequestListener
         foreach ($own as $line) {
             $response->headers->set('Vary', $line, false);
         }
-        // (one `Vary: Accept`, whichever of the page's own and the permalink rule above said it)
+        // (one `Vary: Accept` and one `Vary: Accept-Language`, whichever of the page's own and the rules above said it)
         $kept = [];
-        $said = false;
+        $said = [];
         foreach ($response->headers->all('Vary') as $line) {
-            if (strcasecmp(trim($line), 'Accept') === 0) {
-                if ($said) {
+            $name = strtolower(trim($line));
+            if ($name === 'accept' || $name === 'accept-language') {
+                if (isset($said[$name])) {
                     continue;
                 }
-                $said = true;
+                $said[$name] = true;
             }
             $kept[] = $line;
         }

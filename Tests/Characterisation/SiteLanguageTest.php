@@ -100,6 +100,20 @@ final class SiteLanguageTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: every request for an address that names no content type reading all nine languages' catalogues again, because the map of names is
+     * never kept in the cache pool (or is kept under a key that changes with each request).
+     */
+    public function testTheMapOfTypeNamesInEveryLanguageIsKeptInThePoolAfterTheFirstMiss(): void
+    {
+        $this->assertSame([], $this->runInSite('return \Idno\Common\ContentType::categoryTitleToClasses("nothing-has-this-name");'));
+
+        $kept = 'return [\Idno\Common\ContentType::namesCacheKey(), \Idno\Core\Idno::site()->cache()->load(\Idno\Common\ContentType::namesCacheKey()) !== null];';
+        [$key, $isKept] = $this->runInSite($kept);
+        $this->assertTrue($isKept, 'the first miss stored the map, for the next request to read');
+        $this->assertSame($key, $this->runInSite($kept)[0], 'the key does not change from one request to the next');
+    }
+
+    /**
      * Catches: a language field that does nothing (not stored, or stored and not used by the next page), or one that leaves the other settings unsaved.
      */
     public function testTheAdministratorSetsTheSiteLanguage(): void

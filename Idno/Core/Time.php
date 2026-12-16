@@ -78,6 +78,14 @@ namespace Idno\Core {
                 return false;
             }
 
+            foreach (array($timezone1, $timezone2) as $zone) {
+                try {
+                    new \DateTimeZone((string) $zone);
+                } catch (\Exception $e) {
+                    return false;
+                }
+            }
+
             $offset1 = self::timezoneToGMTOffset($timezone1);
             $offset2 = self::timezoneToGMTOffset($timezone2);
 
