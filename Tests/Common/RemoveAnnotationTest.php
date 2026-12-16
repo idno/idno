@@ -119,4 +119,18 @@ final class RemoveAnnotationTest extends \Tests\IdnoTestCase
         $this->assertFalse($this->post->removeAnnotationByKey('dup', 'like'), 'the like is gone, and the share is not taken in its place');
         $this->assertCount(1, $this->post->annotations['share']);
     }
+
+    /** Catches: an author deleting their own like when an older release stored another kind under the same key, and being told it failed with nothing removed. */
+    public function testAnAuthorsDeleteRemovesTheKindTheyAreTheAuthorOfWhenAKeyIsHeldByTwoKinds(): void
+    {
+        $mine = $this->annotation('like') + ['owner_id' => (string) $this->admin()->getID()];
+        $mine['made_here'] = true;
+        $this->post->annotations = ['like' => ['dup' => $mine], 'share' => ['dup' => $this->annotation('share')]];
+
+        $this->assertTrue((new \Idno\Legacy\LegacyAnnotations())->removeAsAuthor($this->post, 'dup'));
+
+        $fresh = Entity::getByID($this->post->getID());
+        $this->assertSame([], $fresh->annotations['like']);
+        $this->assertCount(1, $fresh->annotations['share'], 'the other kind stays');
+    }
 }

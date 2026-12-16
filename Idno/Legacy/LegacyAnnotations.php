@@ -115,10 +115,11 @@ final class LegacyAnnotations implements Annotations
 
     public function removeAsAuthor(Entity $entity, string $permalink): bool
     {
-        $key = $entity->authoredAnnotationKey($permalink);
+        $kind = null;
+        $key  = $entity->authoredAnnotationKey($permalink, $kind);
 
-        // exactly the key the author is the author of
-        return $key !== null && $entity->removeAnnotationByKey($key) && (bool) $entity->saveAnnotations(true);
+        // exactly the annotation the author is the author of: that key, in that kind
+        return $key !== null && $entity->removeAnnotationByKey($key, $kind) && (bool) $entity->saveAnnotations(true);
     }
 
     public function byId(string $id): ?Entity

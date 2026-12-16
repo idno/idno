@@ -3726,9 +3726,10 @@ namespace Idno\Common {
          * what such a forged record allows is only that the member whose profile it names may delete it.
          *
          * @param array|string $annotation The key the annotation is stored under (or its address as shown), or the annotation
+         * @param string|null  $kind       Set to the kind (`like`, `reply`...) the annotation was judged in, which matters when an older release stored one key under two kinds
          * @return string|null
          */
-        function authoredAnnotationKey($annotation)
+        function authoredAnnotationKey($annotation, &$kind = null)
         {
             $user = \Idno\Core\Idno::site()->session()->currentUser();
             if (empty($user)) {
@@ -3741,10 +3742,11 @@ namespace Idno\Common {
             if ($key === null) {
                 return null;
             }
-            foreach ($this->annotations as $list) {
+            foreach ($this->annotations as $heldKind => $list) {
                 if (!is_array($list) || !is_array($list[$key] ?? null)) {
                     continue;
                 }
+                $kind   = (string) $heldKind;
                 $stored = $list[$key];
                 if (!self::isMadeHere($stored, $key)) {
                     return null;
