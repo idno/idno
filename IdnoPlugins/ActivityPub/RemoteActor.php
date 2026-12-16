@@ -270,7 +270,7 @@ class RemoteActor
     }
 
     /**
-     * Get any local user with a keypair for signing outbound requests.
+     * Get a local user whose key signs outbound requests that are made for the site: never one who is banned, or whose account is closed.
      *
      * @return User|null
      */
@@ -281,16 +281,23 @@ class RemoteActor
             return \Idno\Core\Idno::site()->session()->currentUser();
         }
 
-        // Fall back to the newest account that is not being deleted and has keys: the actor of a closed account answers 410, so a server could not get the
-        // key a fetch signed with it names. (Closed accounts are few; a page of the newest is enough to find an open one.)
-        $users = User::get([], [], 50);
-        if (!empty($users) && is_array($users)) {
+        // Fall back to the newest member who has an actor and keys: the actor of a closed or banned account answers 410, so a server could not get the
+        // key a fetch signed with it names. Every page of members is looked through, as many accounts as there are may be closed or banned.
+        $offset = 0;
+        while ($users = User::get([], [], 50, $offset)) {
+            if (!is_array($users)) {
+                break;
+            }
             foreach ($users as $user) {
+                if (!($user instanceof User) || $user->isBanned() || $user->isClosed()) {
+                    continue;
+                }
                 // Ensure the user has a keypair (generates one if needed)
-                if ($user instanceof User && !$user->isClosed() && $user->getPrivateKey()) {
+                if ($user->getPrivateKey()) {
                     return $user;
                 }
             }
+            $offset += 50;
         }
 
         return null;
