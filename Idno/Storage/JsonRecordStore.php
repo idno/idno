@@ -606,9 +606,6 @@ final class JsonRecordStore implements RecordStore
     }
 
     /**
-     * The operand as the old store bound it: as a string (PDO's conversion), null as NULL.
-     */
-    /**
      * The nesting of a decoded document in objects and arrays (the document itself is 1; a scalar 0).
      */
     private static function levels(mixed $value): int
@@ -626,6 +623,9 @@ final class JsonRecordStore implements RecordStore
         return 1 + $deepest;
     }
 
+    /**
+     * The operand as the old store bound it: as a string (PDO's conversion), null as NULL.
+     */
     private static function bind(string|int|float|bool|null $operand): ?string
     {
         return match (true) {

@@ -39,13 +39,13 @@ final class SettingsRedactor
 
     private const WEBHOOK = '/webhook/i';
 
-    /** A key that names how long something lasts: with a number as its value it is no secret (`form_token_expiry`). */
     /** An OAuth client's identifier (`oauth_client_id`) is public: it names the application, it does not sign in. */
     private const PUBLIC_IDENTIFIER = '/client[_\-]?id$/i';
 
     /** A value that is a payment provider's secret key, whatever key it is stored under (`sk_live_...`, `rk_test_...`). */
     private const SECRET_VALUE = '/^(?:sk|rk)_(?:live|test)_/';
 
+    /** A key that names how long something lasts: with a number as its value it is no secret (`form_token_expiry`). */
     private const DURATION = '/(?:expiry|expires?|lifetime|ttl|timeout|duration)$/i';
 
     /**

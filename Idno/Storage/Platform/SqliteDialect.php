@@ -255,12 +255,6 @@ final class SqliteDialect implements Dialect
     }
 
     /**
-     * A constraint (a duplicate uuid or _id, a missing parent row, a NOT NULL) or a lock that was
-     * not released within the busy timeout ("database is locked"), as MySQL's dialect treats a
-     * lock wait timeout. Everything else (a missing table, a read-only or corrupt database, disk
-     * full) propagates.
-     */
-    /**
      * SQLite's JSON functions accept 1000 levels (observed on 3.51), more than json_encode() writes (512).
      */
     public function jsonDepthLimit(Connection $connection): ?int
@@ -276,6 +270,12 @@ final class SqliteDialect implements Dialect
      */
     public const TAKE_THE_WRITE_LOCK = 'delete from idno_settings where 1 = 0';
 
+    /**
+     * A constraint (a duplicate uuid or _id, a missing parent row, a NOT NULL) or a lock that was
+     * not released within the busy timeout ("database is locked"), as MySQL's dialect treats a
+     * lock wait timeout. Everything else (a missing table, a read-only or corrupt database, disk
+     * full) propagates.
+     */
     public function isRefusedData(DriverException $exception): bool
     {
         return $exception instanceof ConstraintViolationException

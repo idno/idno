@@ -240,10 +240,6 @@ final class MySqlDialect implements Dialect
     }
 
     /**
-     * A constraint, a lock wait or deadlock, a value the column cannot hold (1292, 1366, 1406), or a
-     * document the server's JSON functions refuse (MYSQL_JSON_REFUSALS, MARIADB_JSON_REFUSALS).
-     */
-    /**
      * MySQL 8 accepts 100 nested objects and arrays (ER_JSON_DOCUMENT_TOO_DEEP beyond), MariaDB 10.6
      * 31 (ER_JSON_DEPTH, "Limit of 32", from 32): observed, and pinned by JsonMySqlRecordStoreTest.
      */
@@ -252,6 +248,10 @@ final class MySqlDialect implements Dialect
         return $connection->getDatabasePlatform() instanceof MariaDBPlatform ? 31 : 100;
     }
 
+    /**
+     * A constraint, a lock wait or deadlock, a value the column cannot hold (1292, 1366, 1406), or a
+     * document the server's JSON functions refuse (MYSQL_JSON_REFUSALS, MARIADB_JSON_REFUSALS).
+     */
     public function isRefusedData(DriverException $exception): bool
     {
         $code = $exception->getCode();
