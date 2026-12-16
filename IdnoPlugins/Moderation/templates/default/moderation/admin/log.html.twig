@@ -1,0 +1,24 @@
+{#- Lines of the moderation log: `entries` (time, action, actor, subject, detail, case_url). Administrators only: the lines name who acted. -#}
+<ol class="mod-log">
+{%- for entry in entries %}
+{%- set actor = entry.actor ?: t('Someone') %}
+    <li>
+        <time datetime="{{ entry.time|date('c') }}">{{ entry.time|local_date('j M Y, H:i') }}</time>
+        <span>
+            {%- if entry.action == 'report' %}{{ t('%s reported this', [actor]) }}
+            {%- elseif entry.action == 'dismiss' %}{{ t('%s dismissed the report', [actor]) }}
+            {%- elseif entry.action == 'remove' %}{{ t('%s removed the content', [actor]) }}
+            {%- elseif entry.action == 'ban' %}{{ t('%s banned the member', [actor]) }}
+            {%- elseif entry.action == 'reopen' %}{{ t('%s reopened the report', [actor]) }}
+            {%- elseif entry.action == 'restore' %}{{ t('%s restored the content', [actor]) }}
+            {%- elseif entry.action == 'delete' %}{{ t('%s deleted the content permanently', [actor]) }}
+            {%- elseif entry.action == 'unban' %}{{ t('%s lifted the ban', [actor]) }}
+            {%- elseif entry.action == 'note' %}{{ t('%s added a note', [actor]) }}
+            {%- else %}{{ actor }}{% endif %}
+            {%- if entry.subject %} · {{ entry.subject }}{% endif %}
+            {%- if entry.detail %} <span class="mod-muted">({{ entry.detail }})</span>{% endif %}
+            {%- if entry.case_url %} <a href="{{ entry.case_url|http_url }}">{{ t('View report') }}</a>{% endif %}
+        </span>
+    </li>
+{%- endfor %}
+</ol>

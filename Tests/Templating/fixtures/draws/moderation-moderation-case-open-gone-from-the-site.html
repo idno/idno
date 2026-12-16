@@ -1,0 +1,136 @@
+<div class="mod-header">
+<h1 class="idno-admin-page-title mod-title">Moderation</h1>
+<nav class="mod-tabs" aria-label="Moderation sections">
+<a class="mod-tab mod-tab-active" href="{site}/admin/moderation/" aria-current="page">Unresolved<span class="mod-count">2</span></a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=resolved">Resolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=banned">Banned members<span class="mod-count">1</span></a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=log">Activity log</a>
+<a class="mod-tab" href="{site}/admin/moderation/settings">Settings</a>
+</nav>
+</div>
+<div class="mod-queue mod-queue-has-case">
+<section class="mod-list" aria-label="Unresolved reports">
+<div class="mod-empty">
+<strong>Nothing waiting.</strong><span>New reports from members will show up here.</span>
+</div>
+</section>
+<section class="mod-detail" id="case">
+<a class="mod-back" href="{site}/admin/moderation/">&larr; Unresolved reports</a>
+<article class="mod-case" aria-labelledby="mod-case-title">
+<header class="mod-case-head">
+<div>
+<h2 class="mod-case-title" id="mod-case-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</h2>
+<p class="mod-case-meta">
+<span class="mod-pill">Spam</span>
+<span class="mod-pill mod-pill-urgent">Violence × 2</span>
+<span class="mod-muted">First reported 8 Mar 2026, 20:00</span>
+</p>
+</div>
+<span class="mod-status mod-status-open">Unresolved</span>
+</header>
+<h3 class="mod-section">What was reported</h3>
+<div class="mod-card mod-snapshot">
+<p class="mod-snapshot-author"><a href="https://example.com/a"><strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong></a>
+<span class="mod-muted">8 Mar 2026, 20:00</span>
+</p>
+<p class="mod-snapshot-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</p>
+<div class="mod-snapshot-text">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</div>
+<p class="mod-snapshot-foot">
+Saved copy from when it was first reported.
+<strong>It no longer exists on the site.</strong>
+</p>
+</div>
+<div class="mod-columns">
+<div>
+<h3 class="mod-section">Reports (2)</h3>
+<div class="mod-card">
+<ul class="mod-reports">
+<li class="mod-report-entry">
+<p class="mod-report-who"><a href="https://example.com/m"><strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong></a>
+<span class="mod-muted">Reports filed: 3 · dismissed: 1</span>
+</p>
+<div class="mod-report-said">
+<span class="mod-pill">Spam</span>
+<span class="mod-muted">8 Mar 2026, 20:00</span>
+<blockquote>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</blockquote>
+</div>
+<div class="mod-report-said">
+<span class="mod-pill mod-pill-urgent">Violence</span>
+<span class="mod-muted">8 Mar 2026, 20:00</span>
+<p class="mod-muted">No context given.</p>
+</div>
+</li>
+<li class="mod-report-entry">
+<p class="mod-report-who"><strong>Gone</strong>
+<span class="mod-muted">(account deleted)</span>
+<span class="mod-muted">Reports filed: 0 · dismissed: 0</span>
+</p>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<h3 class="mod-section">About &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</h3>
+<div class="mod-card mod-about">
+<p>Member since 14 Nov 2023 ·
+<a href="https://example.com/m">Moderation record</a></p>
+<p>Reported before: 2 · Content removed: 1</p>
+</div>
+<h3 class="mod-section">Moderator notes
+<span class="mod-muted">(private)</span></h3>
+<div class="mod-card">
+<div class="mod-note">
+<p class="mod-muted">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; · 8 Mar 2026, 20:00</p>
+<p>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</p>
+</div>
+<form method="post" action="https://example.com/admin/moderation/case/1/action" class="mod-note-form">
+<label class="mod-sr" for="mod-note">Add a note for other moderators</label>
+<textarea id="mod-note" class="mod-textarea" name="note" rows="2" maxlength="2000" placeholder="Add a note for other moderators" required></textarea>
+<input type="hidden" name="action" value="note"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
+<button type="submit" class="mod-btn mod-btn-sm">Add note</button>
+</form>
+</div>
+</div>
+</div>
+<div class="mod-actions" role="group" aria-label="Actions">
+<form method="post" action="https://example.com/admin/moderation/case/1/action"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
+<button type="submit" class="mod-btn">Dismiss</button></form>
+<details class="mod-ban">
+<summary class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;…</summary>
+<form method="post" action="https://example.com/admin/moderation/case/1/action" class="mod-card mod-ban-form">
+<h3>Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;?</h3>
+<p>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers.</p>
+<label class="mod-check"><input type="checkbox" name="hide_all" value="1">
+<span><strong>Also hide everything they have posted</strong><small>Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back.</small></span></label>
+<label class="mod-label" for="mod-ban-reason">Reason
+<span class="mod-muted">(only moderators see this)</span></label>
+<textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
+<label class="mod-check"><input type="checkbox" name="notify" value="1" checked>
+<span>Email them to say their account was banned, with the reason category</span></label>
+<input type="hidden" name="action" value="ban"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
+<div class="mod-ban-buttons"><button type="submit" class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</button></div>
+</form>
+</details>
+<p class="mod-actions-hint">Reporters get an email saying their report was reviewed, without your name and without the details.</p>
+</div>
+<h3 class="mod-section">History</h3>
+<ol class="mod-log">
+<li>
+<time datetime="2026-03-08T20:00:00+00:00">8 Mar 2026, 20:00</time>
+<span>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; banned the member · &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
+<span class="mod-muted">(&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;)</span>
+<a href="https://example.com/admin/moderation/case/1">View report</a>
+</span>
+</li></ol>
+</article>
+</section>
+</div>

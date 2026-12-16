@@ -1,0 +1,47 @@
+<div class="mod-header">
+<h1 class="idno-admin-page-title mod-title">Moderation</h1>
+<nav class="mod-tabs" aria-label="Moderation sections">
+<a class="mod-tab mod-tab-active" href="{site}/admin/moderation/" aria-current="page">Unresolved<span class="mod-count">2</span></a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=resolved">Resolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=banned">Banned members<span class="mod-count">1</span></a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=log">Activity log</a>
+<a class="mod-tab" href="{site}/admin/moderation/settings">Settings</a>
+</nav>
+</div>
+<div class="mod-queue">
+<section class="mod-list" aria-label="Unresolved reports">
+<ul class="mod-items">
+<li>
+<a class="mod-item" href="https://example.com/admin/moderation/case/1">
+<span class="mod-item-top">
+<span class="mod-item-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</span>
+<span class="mod-item-age">8 Mar 2026</span>
+</span>
+<span class="mod-item-excerpt">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</span>
+<span class="mod-item-pills"><span class="mod-pill">Spam</span><span class="mod-pill mod-pill-urgent">Violence</span>
+<span class="mod-pill mod-pill-quiet">3 reports</span>
+</span>
+</a>
+</li>
+<li>
+<a class="mod-item mod-item-current" href="https://example.com/admin/moderation/case/1" aria-current="true">
+<span class="mod-item-top">
+<span class="mod-item-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</span>
+<span class="mod-item-age">8 Mar 2026</span>
+</span>
+<span class="mod-item-excerpt">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</span>
+<span class="mod-item-pills"><span class="mod-pill">Spam</span><span class="mod-pill mod-pill-urgent">Violence</span>
+<span class="mod-pill mod-pill-quiet">3 reports</span>
+<span class="mod-pill mod-pill-outcome">Removed</span>
+</span>
+</a>
+</li>
+</ul>
+<nav class="mod-pager" aria-label="Pages">
+<span class="mod-muted">1–30 of 40</span>
+<a class="mod-btn mod-btn-sm" href="{site}/admin/moderation/?tab=unresolved&offset=30">Older</a></nav>
+</section>
+<section class="mod-detail">
+<div class="mod-empty mod-empty-detail"><strong>Choose a report</strong><span>Pick one from the list to see what was reported and decide what to do.</span></div>
+</section>
+</div>

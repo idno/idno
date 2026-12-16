@@ -1,0 +1,8 @@
+{#- Older and newer links for a list: `base` (an address with a query string), `offset`, `per_page`, `total`. -#}
+{% if total > per_page %}
+<nav class="mod-pager" aria-label="{{ t('Pages') }}">
+    {% if offset > 0 %}<a class="mod-btn mod-btn-sm" href="{{ base }}&offset={{ max(0, offset - per_page) }}">{{ t('Newer') }}</a>{% endif %}
+    <span class="mod-muted">{{ t('%d–%d of %d', [offset + 1, min(total, offset + per_page), total]) }}</span>
+    {% if offset + per_page < total %}<a class="mod-btn mod-btn-sm" href="{{ base }}&offset={{ offset + per_page }}">{{ t('Older') }}</a>{% endif %}
+</nav>
+{% endif %}

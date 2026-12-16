@@ -1,0 +1,78 @@
+<div class="mod-header">
+<h1 class="idno-admin-page-title mod-title">Moderation</h1>
+<nav class="mod-tabs" aria-label="Moderation sections">
+<a class="mod-tab" href="{site}/admin/moderation/">Unresolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=resolved">Resolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=banned">Banned members</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=log">Activity log</a>
+<a class="mod-tab" href="{site}/admin/moderation/settings">Settings</a>
+</nav>
+</div>
+<div class="mod-wide mod-member-page">
+<div class="mod-card mod-member-head">
+<img class="mod-avatar mod-avatar-lg" src="https://example.com/i.png" alt="">
+<div>
+<h2 class="mod-case-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</h2>
+<p class="mod-muted">@x · Member since 14 Nov 2023 ·
+<a href="https://example.com/x">Profile</a></p>
+<p>
+<span class="mod-pill">Administrator</span>
+<span class="mod-muted">Reports filed: 2 · dismissed: 1</span>
+</p>
+</div>
+</div>
+<details class="mod-ban">
+<summary class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;…</summary>
+<form method="post" action="https://example.com/admin/moderation/member/1" class="mod-card mod-ban-form">
+<h3>Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;?</h3>
+<p>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers.</p>
+<label class="mod-check"><input type="checkbox" name="hide_all" value="1">
+<span><strong>Also hide everything they have posted</strong><small>Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back.</small></span></label>
+<label class="mod-label" for="mod-ban-reason">Reason
+<span class="mod-muted">(only moderators see this)</span></label>
+<textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
+<label class="mod-check"><input type="checkbox" name="notify" value="1" checked>
+<span>Email them to say their account was banned</span></label>
+<input type="hidden" name="action" value="ban">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/member/1" />
+<div class="mod-ban-buttons"><button type="submit" class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</button></div>
+</form>
+</details>
+<h3 class="mod-section">Reports about &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; (2)</h3>
+<div class="mod-card mod-table-card">
+<table class="mod-table">
+<thead><tr><th scope="col">What</th><th scope="col">Reasons</th><th scope="col">Reported</th><th scope="col">Outcome</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="https://example.com/admin/moderation/case/1"><strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong></a><small>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</small></td>
+<td><span class="mod-pill">Spam</span>
+<span class="mod-pill mod-pill-urgent">Violence</span>
+</td>
+<td>8 Mar 2026</td>
+<td>Unresolved</td>
+</tr>
+<tr>
+<td><a href="https://example.com/admin/moderation/case/1"><strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong></a><small>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</small></td>
+<td><span class="mod-pill">Spam</span>
+<span class="mod-pill mod-pill-urgent">Violence</span>
+</td>
+<td>8 Mar 2026</td>
+<td>Removed</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 class="mod-section">History</h3>
+<div class="mod-card"><ol class="mod-log">
+<li>
+<time datetime="2026-03-08T20:00:00+00:00">8 Mar 2026, 20:00</time>
+<span>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; banned the member · &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
+<span class="mod-muted">(&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;)</span>
+<a href="https://example.com/admin/moderation/case/1">View report</a>
+</span>
+</li></ol>
+</div>
+</div>

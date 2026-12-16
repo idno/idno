@@ -358,6 +358,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->drawAccountCases();
         $this->drawAdminCases();
         $this->drawPluginPageCases();
+        $this->drawModerationCases();
         if (self::DRAWS === []) {
             return;
         }
@@ -1342,6 +1343,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site->plugins()->enable('Styles');
         $site->plugins()->enable('StandardSiteSync');
         $site->plugins()->enable('HomepageTypes');
+        $site->plugins()->enable('Moderation');
 
         return true;
         PHP;
@@ -1461,6 +1463,86 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->assertDrawn($out);
         $this->assertStringContainsString('hooks.example\/services\/T000\/B000\/secret', (string) $out['webhooks, some']);
         $this->assertStringContainsString('tok-aaaa', (string) $out['micropub accounts, two']);
+    }
+
+    /**
+     * The Moderation plugin's templates: the report form (open, for oneself, with a hostile excerpt), the queue in each tab with and without cases, a
+     * case in each state, a member's record, the settings, the menu items and each mail it sends.
+     */
+    private function drawModerationCases(): void
+    {
+        $code = $this->siteDrawPrelude('/admin/moderation/') . <<<'PHP'
+        $hostile = '"><script>alert(1)</script>\'';
+        $reasons = ['spam' => ['label' => 'Spam', 'hint' => 'Unwanted promotion'], 'violence' => ['label' => 'Violence', 'hint' => $hostile]];
+        $form = ['heading' => 'Report this post', 'error' => '', 'own' => false, 'type' => 'post', 'id' => 'abc', 'comment' => '', 'name' => $hostile, 'excerpt' => "A <b>post</b>\nin two lines", 'back' => 'https://example.com/post', 'reasons' => $reasons, 'reason' => 'spam', 'description' => $hostile, 'limit' => 1000];
+        $out['moderation report, open'] = $draw('moderation/report', $form);
+        $out['moderation report, with an error and no way back'] = $draw('moderation/report', ['error' => $hostile, 'back' => 'javascript:alert(1)', 'reason' => ''] + $form);
+        $out['moderation report, about oneself'] = $draw('moderation/report', ['own' => true] + $form);
+
+        $counts = ['open_count' => 2, 'banned_count' => 1, 'offset' => 0, 'per_page' => 30, 'total' => 2, 'cases' => [], 'banned' => [], 'entries' => [], 'case' => null];
+        $item = ['url' => 'https://example.com/admin/moderation/case/1', 'title' => $hostile, 'when' => 1773000000, 'excerpt' => $hostile, 'current' => false, 'reasons' => [['label' => 'Spam', 'urgent' => false, 'count' => 1], ['label' => 'Violence', 'urgent' => true, 'count' => 2]], 'report_count' => 3, 'open' => true, 'outcome' => ''];
+        $line = ['time' => 1773000000, 'action' => 'ban', 'actor' => $hostile, 'subject' => $hostile, 'detail' => $hostile, 'case_url' => 'https://example.com/admin/moderation/case/1'];
+        $banned = ['url' => 'https://example.com/admin/moderation/member/1', 'icon' => 'https://example.com/i.png', 'name' => $hostile, 'handle' => 'x', 'hidden' => true, 'time' => 1773000000, 'by' => $hostile, 'reason' => $hostile];
+        $out['moderation queue, empty'] = $draw('moderation/admin/queue', ['tab' => 'unresolved'] + $counts);
+        $out['moderation queue, resolved and empty'] = $draw('moderation/admin/queue', ['tab' => 'resolved'] + $counts);
+        $out['moderation queue, some cases'] = $draw('moderation/admin/queue', ['tab' => 'unresolved', 'cases' => [$item, ['current' => true, 'open' => false, 'outcome' => 'Removed'] + $item], 'total' => 40] + $counts);
+        $out['moderation queue, banned'] = $draw('moderation/admin/queue', ['tab' => 'banned', 'banned' => [$banned, ['icon' => '', 'hidden' => false, 'by' => '', 'reason' => ''] + $banned]] + $counts);
+        $out['moderation queue, banned and empty'] = $draw('moderation/admin/queue', ['tab' => 'banned'] + $counts);
+        $out['moderation queue, log'] = $draw('moderation/admin/queue', ['tab' => 'log', 'entries' => [$line, ['action' => 'report', 'case_url' => '', 'subject' => '', 'detail' => '', 'actor' => ''] + $line, ['action' => 'something else'] + $line]] + $counts);
+        $out['moderation queue, log and empty'] = $draw('moderation/admin/queue', ['tab' => 'log'] + $counts);
+
+        $base = ['id' => '1', 'action_url' => 'https://example.com/admin/moderation/case/1/action', 'revision' => 2, 'type' => 'post', 'title' => $hostile, 'who' => $hostile, 'open' => true, 'status' => 'Unresolved', 'outcome' => '', 'outcome_label' => 'Resolved', 'resolved_by' => '', 'resolved_at' => 0, 'first_reported' => 1773000000, 'reasons' => $item['reasons'], 'about_self' => false,
+            'snapshot' => ['title' => $hostile, 'text' => $hostile, 'time' => 1773000000, 'url' => 'https://example.com/p', 'author_url' => 'https://example.com/a'], 'edited' => false, 'content_removed' => false, 'content_deleted' => false, 'banned_here' => false, 'is_content' => true,
+            'reports' => [['name' => $hostile, 'url' => 'https://example.com/m', 'filed' => 3, 'dismissed' => 1, 'entries' => [['reason' => 'Spam', 'urgent' => false, 'time' => 1773000000, 'description' => $hostile], ['reason' => 'Violence', 'urgent' => true, 'time' => 1773000001, 'description' => '']]], ['name' => 'Gone', 'url' => '', 'filed' => 0, 'dismissed' => 0, 'entries' => []]],
+            'notes' => [['by' => $hostile, 'time' => 1773000000, 'text' => $hostile]],
+            'subject' => ['url' => 'https://example.com/m', 'since' => 1700000000, 'banned' => false, 'banned_at' => 0, 'admin' => false, 'is_self' => false], 'subject_gone' => false, 'earlier' => 2, 'earlier_removed' => 1, 'log' => [$line]];
+        foreach ([
+            'open post' => $base,
+            'open comment, edited, banned member' => ['type' => 'comment', 'edited' => true, 'subject' => ['banned' => true, 'banned_at' => 1773000000, 'admin' => true] + $base['subject']] + $base,
+            'open, gone from the site' => ['edited' => null] + $base,
+            'open profile, about oneself' => ['type' => 'profile', 'is_content' => false, 'about_self' => true, 'subject' => ['is_self' => true] + $base['subject']] + $base,
+            'open, not a member' => ['subject' => null, 'subject_gone' => false] + $base,
+            'open, account gone' => ['subject' => null, 'subject_gone' => true] + $base,
+            'dismissed' => ['open' => false, 'status' => 'Dismissed', 'outcome' => 'dismissed', 'outcome_label' => 'Dismissed', 'resolved_by' => $hostile, 'resolved_at' => 1773000000] + $base,
+            'removed, banned' => ['open' => false, 'outcome' => 'banned', 'content_removed' => true, 'banned_here' => true, 'resolved_by' => 'Ada', 'resolved_at' => 1773000000, 'subject' => ['banned' => true] + $base['subject']] + $base,
+            'deleted' => ['open' => false, 'outcome' => 'removed', 'content_removed' => true, 'content_deleted' => true, 'resolved_at' => 1773000000] + $base,
+        ] as $label => $case) {
+            $out['moderation case, ' . $label] = $draw('moderation/admin/queue', ['tab' => 'unresolved', 'case' => $case] + $counts);
+        }
+
+        $record = ['tab' => 'member', 'open_count' => 0, 'banned_count' => 0, 'url' => 'https://example.com/admin/moderation/member/1', 'name' => $hostile, 'handle' => 'x', 'icon' => 'https://example.com/i.png', 'profile' => 'https://example.com/x', 'since' => 1700000000, 'is_admin' => true, 'is_self' => false, 'banned' => false, 'ban' => null, 'hidden' => false, 'record' => ['filed' => 2, 'dismissed' => 1], 'cases' => [], 'log' => []];
+        $out['moderation member, nothing'] = $draw('moderation/admin/member', $record);
+        $out['moderation member, with reports'] = $draw('moderation/admin/member', ['cases' => [$item, ['open' => false, 'outcome' => 'Removed'] + $item], 'log' => [$line]] + $record);
+        $out['moderation member, banned'] = $draw('moderation/admin/member', ['banned' => true, 'ban' => $banned, 'hidden' => true] + $record);
+        $out['moderation member, oneself'] = $draw('moderation/admin/member', ['is_self' => true, 'icon' => ''] + $record);
+
+        $settings = ['tab' => 'settings', 'open_count' => 0, 'banned_count' => 0, 'url' => 'https://example.com/admin/moderation/settings', 'contact' => '', 'effective_contact' => 'site@example.com', 'notify' => true, 'fixed' => false];
+        $out['moderation settings, defaults'] = $draw('moderation/admin/settings', $settings);
+        $out['moderation settings, set, notifications off'] = $draw('moderation/admin/settings', ['contact' => $hostile, 'notify' => false] + $settings);
+        $out['moderation settings, no address anywhere, and fixed'] = $draw('moderation/admin/settings', ['effective_contact' => '', 'fixed' => true] + $settings);
+
+        $site->session()->logUserOn($ada);
+        $out['moderation menus'] = $draw('moderation/menu/post', ['object' => $status ?? null]) . $draw('moderation/menu/comment', ['object' => $status ?? null, 'annotation' => [], 'annotation_permalink' => 'x']) . $draw('moderation/menu/profile', ['user' => $bob])
+            . $draw('moderation/admin/menu') . $draw('moderation/admin/useraction', ['user' => $bob]) . $draw('moderation/shell/head');
+        $out['moderation menu links'] = $draw('moderation/menu/_links', ['links' => [['label' => $hostile, 'url' => 'https://example.com/moderation/report?type=post', 'danger' => true, 'report' => true], ['label' => 'Plain', 'url' => 'javascript:alert(1)', 'danger' => false, 'report' => false]]]);
+        $site->session()->logUserOff();
+
+        $case = ['target_type' => 'post'];
+        foreach (['received', 'reviewed', 'content-removed', 'restored', 'banned', 'ban-lifted', 'new-report'] as $kind) {
+            foreach (['post', 'comment', 'profile'] as $type) {
+                if (($type === 'comment' && !in_array($kind, ['received', 'content-removed'], true)) || ($type === 'profile' && $kind !== 'received')) {
+                    continue;
+                }
+                $vars = ['kind' => $kind, 'type' => $type, 'who' => $hostile, 'excerpt' => $hostile, 'contact' => $type === 'comment' ? '' : 'appeals@example.com', 'category' => 'Spam', 'reason' => 'Spam', 'urgent' => $kind === 'new-report', 'description' => $hostile, 'action_taken' => $type === 'post', 'link' => 'https://example.com/p', 'case_path' => 'admin/moderation/case/1'];
+                $out['moderation mail, ' . $kind . ', ' . $type] = $draw('moderation/mail', $vars, 'email') . $draw('moderation/mail', $vars, 'email-text');
+            }
+        }
+
+        return $out;
+        PHP;
+        $out = $this->runInSite($code);
+        $this->assertDrawn($out);
+        $this->assertStringNotContainsString('<script>alert(1)', (string) $out['moderation case, open post'], 'what a member typed is escaped');
     }
 
     /**

@@ -1,0 +1,153 @@
+{#- One case: what was reported, who reported it and why, the member's record, private notes, the actions and the log. Administrators only. `case` is Service\CaseViews::detail(). Everything printed here was typed by a person and is escaped. -#}
+{%- set thing = case.type == 'comment' ? t('comment') : t('post') -%}
+{%- macro hidden(case, action) -%}
+<input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="revision" value="{{ case.revision }}">{{ form_token(case.action_url) }}
+{%- endmacro -%}
+{%- import _self as m -%}
+<article class="mod-case" aria-labelledby="mod-case-title">
+    <header class="mod-case-head">
+        <div>
+            <h2 class="mod-case-title" id="mod-case-title">{{ case.title }}</h2>
+            <p class="mod-case-meta">
+                {%- for pill in case.reasons %}
+                <span class="mod-pill{% if pill.urgent %} mod-pill-urgent{% endif %}">{{ pill.label }}{% if pill.count > 1 %} × {{ pill.count }}{% endif %}</span>
+                {%- endfor %}
+                <span class="mod-muted">{{ t('First reported %s', [case.first_reported|local_date('j M Y, H:i')]) }}</span>
+            </p>
+        </div>
+        <span class="mod-status{% if case.open %} mod-status-open{% endif %}">{{ case.status }}</span>
+    </header>
+
+    {% if not case.open %}
+    <p class="mod-resolution">
+        {{ t('%s by %s on %s.', [case.outcome_label, case.resolved_by ?: t('a moderator'), case.resolved_at|local_date('j M Y, H:i')]) }}
+        <span class="mod-muted">{{ t('Only moderators see who acted.') }}</span>
+    </p>
+    {% endif %}
+    {% if case.about_self %}<p class="mod-alert" role="note">{{ t('This report is about you. You are seeing it because you are the only administrator.') }}</p>{% endif %}
+
+    <h3 class="mod-section">{{ t('What was reported') }}</h3>
+    <div class="mod-card mod-snapshot">
+        <p class="mod-snapshot-author">
+            {%- if case.snapshot.author_url %}<a href="{{ case.snapshot.author_url|http_url }}"><strong>{{ case.who }}</strong></a>{% else %}<strong>{{ case.who }}</strong>{% endif %}
+            {%- if case.snapshot.time %} <span class="mod-muted">{{ case.snapshot.time|local_date('j M Y, H:i') }}</span>{% endif %}
+        </p>
+        {% if case.snapshot.title %}<p class="mod-snapshot-title">{{ case.snapshot.title }}</p>{% endif %}
+        {% if case.snapshot.text %}<div class="mod-snapshot-text">{{ case.snapshot.text|nl2br }}</div>
+        {% elseif case.is_content %}<p class="mod-muted">{{ t('No text. Open the post to see what it holds.') }}</p>{% endif %}
+        <p class="mod-snapshot-foot">
+            {{ t('Saved copy from when it was first reported.') }}
+            {% if case.edited is null %}<strong>{{ t('It no longer exists on the site.') }}</strong>
+            {% else %}{% if case.edited %}<strong>{{ t('It has been edited since.') }}</strong>{% endif %}
+            {% if case.snapshot.url %}<a href="{{ case.snapshot.url|http_url }}">{{ case.type == 'profile' ? t('Open the profile') : t('Open it on the site') }}</a>{% endif %}{% endif %}
+            {% if case.content_deleted %}<span class="mod-pill mod-pill-urgent">{{ t('Deleted permanently') }}</span>
+            {% elseif case.content_removed %}<span class="mod-pill mod-pill-urgent">{{ t('Removed') }}</span>{% endif %}
+        </p>
+    </div>
+
+    <div class="mod-columns">
+        <div>
+            <h3 class="mod-section">{{ t('Reports (%d)', [case.reports|length]) }}</h3>
+            <div class="mod-card">
+                <ul class="mod-reports">
+                    {%- for report in case.reports %}
+                    <li class="mod-report-entry">
+                        <p class="mod-report-who">
+                            {%- if report.url %}<a href="{{ report.url|http_url }}"><strong>{{ report.name }}</strong></a>{% else %}<strong>{{ report.name }}</strong> <span class="mod-muted">{{ t('(account deleted)') }}</span>{% endif %}
+                            <span class="mod-muted">{{ t('Reports filed: %d · dismissed: %d', [report.filed, report.dismissed]) }}</span>
+                        </p>
+                        {%- for entry in report.entries %}
+                        <div class="mod-report-said">
+                            <span class="mod-pill{% if entry.urgent %} mod-pill-urgent{% endif %}">{{ entry.reason }}</span>
+                            <span class="mod-muted">{{ entry.time|local_date('j M Y, H:i') }}</span>
+                            {% if entry.description %}<blockquote>{{ entry.description|nl2br }}</blockquote>{% else %}<p class="mod-muted">{{ t('No context given.') }}</p>{% endif %}
+                        </div>
+                        {%- endfor %}
+                    </li>
+                    {%- endfor %}
+                </ul>
+            </div>
+        </div>
+        <div>
+            <h3 class="mod-section">{{ t('About %s', [case.who]) }}</h3>
+            <div class="mod-card mod-about">
+                {% if case.subject %}
+                <p>{{ t('Member since %s', [case.subject.since|local_date('j M Y')]) }} · <a href="{{ case.subject.url|http_url }}">{{ t('Moderation record') }}</a></p>
+                <p>{{ t('Reported before: %d · Content removed: %d', [case.earlier, case.earlier_removed]) }}</p>
+                {% if case.subject.banned %}<p><span class="mod-pill mod-pill-urgent">{{ t('Banned') }}</span> {{ t('since %s', [case.subject.banned_at|local_date('j M Y')]) }}</p>{% endif %}
+                {% if case.subject.admin %}<p><span class="mod-pill">{{ t('Administrator') }}</span></p>{% endif %}
+                {% elseif case.subject_gone %}<p class="mod-muted">{{ t('This account no longer exists.') }}</p>
+                {% else %}<p class="mod-muted">{{ t('Not a member of this site: the comment came from another site, so there is no account to ban.') }}</p>{% endif %}
+            </div>
+
+            <h3 class="mod-section">{{ t('Moderator notes') }} <span class="mod-muted">{{ t('(private)') }}</span></h3>
+            <div class="mod-card">
+                {%- for note in case.notes %}
+                <div class="mod-note">
+                    <p class="mod-muted">{{ note.by }} · {{ note.time|local_date('j M Y, H:i') }}</p>
+                    <p>{{ note.text|nl2br }}</p>
+                </div>
+                {%- endfor %}
+                <form method="post" action="{{ case.action_url|http_url }}" class="mod-note-form">
+                    <label class="mod-sr" for="mod-note">{{ t('Add a note for other moderators') }}</label>
+                    <textarea id="mod-note" class="mod-textarea" name="note" rows="2" maxlength="2000" placeholder="{{ t('Add a note for other moderators') }}" required></textarea>
+                    {{ m.hidden(case, 'note') }}
+                    <button type="submit" class="mod-btn mod-btn-sm">{{ t('Add note') }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="mod-actions" role="group" aria-label="{{ t('Actions') }}">
+        {% if case.open %}
+            <form method="post" action="{{ case.action_url|http_url }}">{{ m.hidden(case, 'dismiss') }}<button type="submit" class="mod-btn">{{ t('Dismiss') }}</button></form>
+            {% if case.is_content and case.edited is not null %}
+            <form method="post" action="{{ case.action_url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
+                  data-mod-confirm-title="{{ t('Remove this %s?', [thing]) }}"
+                  data-mod-confirm-text="{{ case.type == 'post' ? t('It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again.', [case.who]) : t('It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later.', [case.who]) }}"
+                  data-mod-confirm-button="{{ t('Remove %s', [thing]) }}">
+                {{ m.hidden(case, 'remove') }}<button type="submit" class="mod-btn">{{ t('Remove %s', [thing]) }}</button>
+            </form>
+            {% endif %}
+            {% if case.subject and not case.subject.banned and not case.subject.is_self %}
+            <details class="mod-ban">
+                <summary class="mod-btn mod-btn-danger">{{ t('Ban %s…', [case.who]) }}</summary>
+                <form method="post" action="{{ case.action_url|http_url }}" class="mod-card mod-ban-form">
+                    <h3>{{ t('Ban %s?', [case.who]) }}</h3>
+                    <p>{{ t('%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers.', [case.who]) }}</p>
+                    {% if case.is_content and case.edited is not null %}<label class="mod-check"><input type="checkbox" name="remove_content" value="1" checked> <span><strong>{{ t('Also remove this %s', [thing]) }}</strong></span></label>{% endif %}
+                    <label class="mod-check"><input type="checkbox" name="hide_all" value="1"> <span><strong>{{ t('Also hide everything they have posted') }}</strong><small>{{ t('Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back.') }}</small></span></label>
+                    <label class="mod-label" for="mod-ban-reason">{{ t('Reason') }} <span class="mod-muted">{{ t('(only moderators see this)') }}</span></label>
+                    <textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
+                    <label class="mod-check"><input type="checkbox" name="notify" value="1" checked> <span>{{ t('Email them to say their account was banned, with the reason category') }}</span></label>
+                    {{ m.hidden(case, 'ban') }}
+                    <div class="mod-ban-buttons"><button type="submit" class="mod-btn mod-btn-danger">{{ t('Ban %s', [case.who]) }}</button></div>
+                </form>
+            </details>
+            {% endif %}
+            <p class="mod-actions-hint">{{ t('Reporters get an email saying their report was reviewed, without your name and without the details.') }}</p>
+        {% else %}
+            {% if case.outcome == 'dismissed' %}<form method="post" action="{{ case.action_url|http_url }}">{{ m.hidden(case, 'reopen') }}<button type="submit" class="mod-btn">{{ t('Reopen') }}</button></form>{% endif %}
+            {% if case.content_removed and not case.content_deleted %}
+            <form method="post" action="{{ case.action_url|http_url }}">{{ m.hidden(case, 'restore') }}<button type="submit" class="mod-btn">{{ t('Restore %s', [thing]) }}</button></form>
+            <form method="post" action="{{ case.action_url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
+                  data-mod-confirm-title="{{ t('Delete this %s permanently?', [thing]) }}"
+                  data-mod-confirm-text="{{ t("It will be gone for good and can't be restored. The saved copy stays with this report.") }}"
+                  data-mod-confirm-button="{{ t('Delete permanently') }}">
+                {{ m.hidden(case, 'delete') }}<button type="submit" class="mod-btn mod-btn-danger-quiet">{{ t('Delete permanently') }}</button>
+            </form>
+            {% endif %}
+            {% if case.subject and case.subject.banned and case.banned_here %}
+            <form method="post" action="{{ case.action_url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
+                  data-mod-confirm-title="{{ t('Lift the ban on %s?', [case.who]) }}"
+                  data-mod-confirm-text="{{ t('They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so.') }}"
+                  data-mod-confirm-button="{{ t('Lift ban') }}">
+                {{ m.hidden(case, 'unban') }}<button type="submit" class="mod-btn">{{ t('Lift ban') }}</button>
+            </form>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <h3 class="mod-section">{{ t('History') }}</h3>
+    {{ idno_include('moderation/admin/log', {entries: case.log|reverse}) }}
+</article>

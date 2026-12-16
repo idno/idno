@@ -1,0 +1,96 @@
+{#- The moderation queue and one case (administrators only): `tab`, `cases` (CaseViews::item), `banned`, `entries`, `case` (CaseViews::detail, or null), counts and the paging values. Everything is drawn on a copy of the page's template, so no report is a variable of the page. -#}
+{%- set base = site_url() ~ 'admin/moderation/' -%}
+{{ idno_include('moderation/admin/header', {tab: tab, open_count: open_count, banned_count: banned_count}) }}
+<div class="mod-queue{% if case %} mod-queue-has-case{% endif %}">
+
+{% if tab == 'unresolved' or tab == 'resolved' %}
+    <section class="mod-list" aria-label="{{ tab == 'unresolved' ? t('Unresolved reports') : t('Resolved reports') }}">
+        {% if cases is empty %}
+        <div class="mod-empty">
+            {% if tab == 'unresolved' %}<strong>{{ t('Nothing waiting.') }}</strong><span>{{ t('New reports from members will show up here.') }}</span>
+            {% else %}<strong>{{ t('Nothing resolved yet.') }}</strong><span>{{ t('Reports you dismiss or act on move here.') }}</span>{% endif %}
+        </div>
+        {% else %}
+        <ul class="mod-items">
+            {%- for item in cases %}
+            <li>
+                <a class="mod-item{% if item.current %} mod-item-current{% endif %}" href="{{ item.url|http_url }}"{% if item.current %} aria-current="true"{% endif %}>
+                    <span class="mod-item-top">
+                        <span class="mod-item-title">{{ item.title }}</span>
+                        <span class="mod-item-age">{{ item.when|local_date('j M Y') }}</span>
+                    </span>
+                    {% if item.excerpt %}<span class="mod-item-excerpt">{{ item.excerpt }}</span>{% endif %}
+                    <span class="mod-item-pills">
+                        {%- for pill in item.reasons %}<span class="mod-pill{% if pill.urgent %} mod-pill-urgent{% endif %}">{{ pill.label }}</span>{% endfor %}
+                        <span class="mod-pill mod-pill-quiet">{{ t_plural('%d report', '%d reports', item.report_count) }}</span>
+                        {% if not item.open %}<span class="mod-pill mod-pill-outcome">{{ item.outcome }}</span>{% endif %}
+                    </span>
+                </a>
+            </li>
+            {%- endfor %}
+        </ul>
+        {{ idno_include('moderation/admin/pager', {base: base ~ '?tab=' ~ tab, offset: offset, per_page: per_page, total: total}) }}
+        {% endif %}
+    </section>
+
+    <section class="mod-detail"{% if case %} id="case"{% endif %}>
+        {% if case %}
+        <a class="mod-back" href="{{ base ~ (tab == 'resolved' ? '?tab=resolved' : '') }}">&larr; {{ tab == 'resolved' ? t('Resolved reports') : t('Unresolved reports') }}</a>
+        {{ idno_include('moderation/admin/_case', {case: case}) }}
+        {% elseif cases is not empty %}
+        <div class="mod-empty mod-empty-detail"><strong>{{ t('Choose a report') }}</strong><span>{{ t('Pick one from the list to see what was reported and decide what to do.') }}</span></div>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if tab == 'banned' %}
+    <section class="mod-wide">
+        {% if banned is empty %}
+        <div class="mod-empty"><strong>{{ t('Nobody is banned.') }}</strong><span>{{ t('Members you ban will be listed here, and you can lift a ban at any time.') }}</span></div>
+        {% else %}
+        <div class="mod-card mod-table-card">
+        <table class="mod-table">
+            <thead><tr><th scope="col">{{ t('Member') }}</th><th scope="col">{{ t('Banned') }}</th><th scope="col">{{ t('Reason') }}</th><th scope="col"><span class="mod-sr">{{ t('Actions') }}</span></th></tr></thead>
+            <tbody>
+            {%- for member in banned %}
+                <tr>
+                    <td>
+                        <a class="mod-member" href="{{ member.url|http_url }}">
+                            {% if member.icon %}<img class="mod-avatar" src="{{ member.icon|http_url }}" alt="">{% endif %}
+                            <span><strong>{{ member.name }}</strong><small>@{{ member.handle }}{% if member.hidden %} · {{ t('posts hidden') }}{% endif %}</small></span>
+                        </a>
+                    </td>
+                    <td>{{ member.time|local_date('j M Y') }}{% if member.by %}<small>{{ t('by %s', [member.by]) }}</small>{% endif %}</td>
+                    <td>{% if member.reason %}{{ member.reason|nl2br }}{% else %}<span class="mod-muted">{{ t('No reason recorded') }}</span>{% endif %}</td>
+                    <td class="mod-table-actions">
+                        <form method="post" action="{{ member.url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
+                              data-mod-confirm-title="{{ t('Lift the ban on %s?', [member.name]) }}"
+                              data-mod-confirm-text="{{ t('They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so.') }}"
+                              data-mod-confirm-button="{{ t('Lift ban') }}">
+                            <input type="hidden" name="action" value="unban">
+                            <input type="hidden" name="back" value="banned">
+                            {{ form_token(member.url) }}
+                            <button type="submit" class="mod-btn mod-btn-sm">{{ t('Lift ban') }}</button>
+                        </form>
+                    </td>
+                </tr>
+            {%- endfor %}
+            </tbody>
+        </table>
+        </div>
+        {{ idno_include('moderation/admin/pager', {base: base ~ '?tab=banned', offset: offset, per_page: per_page, total: total}) }}
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if tab == 'log' %}
+    <section class="mod-wide">
+        {% if entries is empty %}
+        <div class="mod-empty"><strong>{{ t('Nothing has happened yet.') }}</strong><span>{{ t('Every report and every moderator action is recorded here. Only administrators can see it.') }}</span></div>
+        {% else %}
+        <div class="mod-card">{{ idno_include('moderation/admin/log', {entries: entries}) }}</div>
+        {{ idno_include('moderation/admin/pager', {base: base ~ '?tab=log', offset: offset, per_page: per_page, total: total}) }}
+        {% endif %}
+    </section>
+{% endif %}
+</div>

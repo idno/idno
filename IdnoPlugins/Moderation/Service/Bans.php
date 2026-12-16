@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Moderation\Service;
+
+use Idno\Entities\User;
+use IdnoPlugins\Moderation\Entities\ModerationCase;
+use Idno\Templating\TemplateTranslation;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+
+/**
+ * Banning a member and lifting the ban, through `User::ban()` and `unban()`, which hold every rule (who may ban whom, the last administrator), and what
+ * goes with them: the posts a ban hides, the log and the mail.
+ */
+#[Autoconfigure(public: true)]
+final class Bans
+{
+    public function __construct(
+        private readonly Records $records,
+        private readonly Takedowns $takedowns,
+        private readonly Notices $notices,
+        private readonly TemplateTranslation $translation,
+    )
+    {
+    }
+
+    /**
+     * Bans a member.
+     *
+     * @param array{reason?: string, hide_all?: bool, notify?: bool, category?: string} $options reason (for administrators), hide_all (hide every post of theirs), notify (mail them), category (a reason's label, named in the mail)
+     * @return array{ok: bool, message: string, already?: bool}
+     */
+    public function ban(User $member, User $admin, array $options = [], ?ModerationCase $case = null): array
+    {
+        $found = Members::find((string) $member->getID());
+        if ($found === null) {
+            return ['ok' => false, 'message' => $this->translation->translate("That member doesn't exist any more.")];
+        }
+        $member = $found;
+        if ($member->isBanned()) {
+            return ['ok' => true, 'message' => $this->translation->translate('That member is already banned.'), 'already' => true];
+        }
+        $hide = !empty($options['hide_all']);
+        if (!$member->ban(Text::clean($options['reason'] ?? '', Text::NOTE_LENGTH), (string) $admin->getID(), $hide)) {
+            if ((string) $member->getID() === (string) $admin->getID()) {
+                return ['ok' => false, 'message' => $this->translation->translate("You can't ban yourself.")];
+            }
+
+            return ['ok' => false, 'message' => $this->translation->translate("The last administrator can't be banned.")];
+        }
+        $member->save(true);
+        if ($hide) {
+            $this->takedowns->hideAllBy($member);
+        }
+        $this->records->log($admin, 'ban', $case, $hide ? 'Posts hidden' : '', $member);
+        if (!empty($options['notify']) && !empty($member->email)) {
+            $this->notices->deliver('banned', (string) $member->email, ['category' => (string) ($options['category'] ?? '')]);
+        }
+
+        return ['ok' => true, 'message' => $this->translation->translate('%s has been banned.', [$member->getTitle()])];
+    }
+
+    /**
+     * Lifts a member's ban, and puts back the posts the ban hid.
+     *
+     * @return array{ok: bool, message: string, already?: bool}
+     */
+    public function lift(User $member, User $admin, ?ModerationCase $case = null): array
+    {
+        $found = Members::find((string) $member->getID());
+        if ($found === null) {
+            return ['ok' => false, 'message' => $this->translation->translate("That member doesn't exist any more.")];
+        }
+        $member = $found;
+        if (!$member->isBanned()) {
+            return ['ok' => true, 'message' => $this->translation->translate("That member isn't banned."), 'already' => true];
+        }
+        $member->unban();
+        $member->save(true);
+        $this->takedowns->unhideAllBy($member);
+        $this->records->log($admin, 'unban', $case, '', $member);
+        if (!empty($member->email)) {
+            $this->notices->deliver('ban-lifted', (string) $member->email);
+        }
+
+        return ['ok' => true, 'message' => $this->translation->translate("%s's ban has been lifted.", [$member->getTitle()])];
+    }
+}

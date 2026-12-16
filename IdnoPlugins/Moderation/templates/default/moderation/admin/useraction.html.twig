@@ -1,0 +1,3 @@
+{% if is_admin() and user is defined and user.getEntityTypeName() != 'RemoteUser' %}
+<a class="idno-user-action-link" href="{{ site_url() }}admin/moderation/member/{{ user.getID()|url_encode }}">{{ t('Moderation record') }}</a>
+{% endif %}

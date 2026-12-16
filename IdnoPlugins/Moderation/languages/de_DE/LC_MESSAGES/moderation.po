@@ -1,0 +1,1255 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: moderation\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-16 17:24+0000\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/MemberController.php:70
+#: ./Http/QueueController.php:126
+#: ./templates/default/moderation/admin/header.html.twig:11
+#: ./templates/default/moderation/admin/menu.html.twig:5
+msgid "Moderation"
+msgstr "Moderierung"
+
+#: ./Http/MemberController.php:102
+msgid "That isn't something you can do here."
+msgstr "Das können Sie hier nicht tun."
+
+#: ./Http/ReportController.php:72
+msgid "A moderator will review it, and we'll email you when it has been looked at."
+msgstr "Ein Moderator prüft die Meldung, und wir schreiben Ihnen, wenn das geschehen ist."
+
+#: ./Http/ReportController.php:97
+#: ./Service/Reporting.php:50
+msgid "You can't report yourself or something you posted."
+msgstr "Sie können sich selbst oder etwas, das Sie veröffentlicht haben, nicht melden."
+
+#: ./Http/ReportController.php:99
+msgid "This person"
+msgstr "Diese Person"
+
+#: ./Http/ReportController.php:101
+msgid "Report this comment"
+msgstr "Diesen Kommentar melden"
+
+#: ./Http/ReportController.php:102
+#: ./Service/ModerationTwigExtension.php:71
+#: ./Service/ModerationTwigExtension.php:116
+#, php-format
+msgid "Report %s"
+msgstr "%s melden"
+
+#: ./Http/ReportController.php:103
+msgid "Report this post"
+msgstr "Diesen Beitrag melden"
+
+#: ./Http/SettingsController.php:53
+#: ./templates/default/moderation/admin/settings.html.twig:3
+msgid "These settings are fixed by the site's configuration."
+msgstr "Diese Einstellungen sind durch die Konfiguration der Website festgelegt."
+
+#: ./Http/SettingsController.php:55
+msgid "That doesn't look like an email address."
+msgstr "Das sieht nicht nach einer E-Mail-Adresse aus."
+
+#: ./Http/SettingsController.php:58
+msgid "Your moderation settings were saved."
+msgstr "Ihre Moderationseinstellungen wurden gespeichert."
+
+#: ./Http/SettingsController.php:65
+msgid "Moderation settings"
+msgstr "Moderationseinstellungen"
+
+#: ./Service/Bans.php:38
+#: ./Service/Bans.php:73
+msgid "That member doesn't exist any more."
+msgstr "Dieses Mitglied gibt es nicht mehr."
+
+#: ./Service/Bans.php:42
+msgid "That member is already banned."
+msgstr "Dieses Mitglied ist bereits gesperrt."
+
+#: ./Service/Bans.php:47
+msgid "You can't ban yourself."
+msgstr "Sie können sich nicht selbst sperren."
+
+#: ./Service/Bans.php:50
+msgid "The last administrator can't be banned."
+msgstr "Der letzte Administrator kann nicht gesperrt werden."
+
+#: ./Service/Bans.php:61
+#, php-format
+msgid "%s has been banned."
+msgstr "%s wurde gesperrt."
+
+#: ./Service/Bans.php:77
+msgid "That member isn't banned."
+msgstr "Dieses Mitglied ist nicht gesperrt."
+
+#: ./Service/Bans.php:87
+#, php-format
+msgid "%s's ban has been lifted."
+msgstr "Die Sperre von %s wurde aufgehoben."
+
+#: ./Service/CaseViews.php:67
+#: ./Service/CaseViews.php:200
+#: ./templates/email-text/moderation/mail.txt.twig:3
+#: ./templates/email/moderation/mail.html.twig:6
+msgid "someone"
+msgstr "jemand"
+
+#: ./Service/CaseViews.php:104
+#: ./templates/default/moderation/admin/header.html.twig:4
+#: ./templates/default/moderation/admin/member.html.twig:61
+msgid "Unresolved"
+msgstr "Unerledigt"
+
+#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:106
+#: ./templates/default/moderation/admin/header.html.twig:5
+msgid "Resolved"
+msgstr "Erledigt"
+
+#: ./Service/CaseViews.php:203
+#, php-format
+msgid "Comment by %s"
+msgstr "Kommentar von %s"
+
+#: ./Service/CaseViews.php:204
+#, php-format
+msgid "Profile: %s"
+msgstr "Profil: %s"
+
+#: ./Service/CaseViews.php:205
+#, php-format
+msgid "Post by %s"
+msgstr "Beitrag von %s"
+
+#: ./Service/Decisions.php:51
+msgid "You can't act on a report."
+msgstr "Sie können eine Meldung nicht bearbeiten."
+
+#: ./Service/Decisions.php:56
+msgid "That report doesn't exist any more."
+msgstr "Diese Meldung gibt es nicht mehr."
+
+#: ./Service/Decisions.php:59
+msgid "You can't act on a report about yourself."
+msgstr "Sie können eine Meldung über sich selbst nicht bearbeiten."
+
+#: ./Service/Decisions.php:65
+msgid "Please write a note first."
+msgstr "Bitte schreiben Sie zuerst eine Notiz."
+
+#: ./Service/Decisions.php:74
+msgid "Your note was added."
+msgstr "Ihre Notiz wurde hinzugefügt."
+
+#: ./Service/Decisions.php:78
+msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
+msgstr "Ein anderer Moderator hat diese Meldung bereits bearbeitet, oder sie hat sich geändert. Sehen Sie sie sich noch einmal an, bevor Sie handeln."
+
+#: ./Service/Decisions.php:86
+#: ./Service/Decisions.php:96
+#: ./Service/Decisions.php:113
+msgid "This report is already resolved."
+msgstr "Diese Meldung ist bereits erledigt."
+
+#: ./Service/Decisions.php:92
+msgid "The report was dismissed."
+msgstr "Die Meldung wurde abgelehnt."
+
+#: ./Service/Decisions.php:99
+msgid "A profile can't be removed. You can ban the member instead."
+msgstr "Ein Profil kann nicht entfernt werden. Sie können stattdessen das Mitglied sperren."
+
+#: ./Service/Decisions.php:109
+msgid "The content was removed."
+msgstr "Der Inhalt wurde entfernt."
+
+#: ./Service/Decisions.php:109
+msgid "The content was already gone. The report is resolved."
+msgstr "Der Inhalt war schon weg. Die Meldung ist erledigt."
+
+#: ./Service/Decisions.php:117
+msgid "There is no member of this site to ban here."
+msgstr "Hier gibt es kein Mitglied dieser Website zu sperren."
+
+#: ./Service/Decisions.php:146
+msgid "Only a dismissed report can be reopened."
+msgstr "Nur eine abgelehnte Meldung kann wieder geöffnet werden."
+
+#: ./Service/Decisions.php:149
+msgid "There is a newer open report about the same thing. Handle that one instead."
+msgstr "Es gibt eine neuere offene Meldung zur selben Sache. Bearbeiten Sie stattdessen diese."
+
+#: ./Service/Decisions.php:158
+msgid "The report is back in the unresolved queue."
+msgstr "Die Meldung ist zurück in der Warteschlange der unerledigten Meldungen."
+
+#: ./Service/Decisions.php:162
+msgid "There is nothing to restore here."
+msgstr "Hier gibt es nichts wiederherzustellen."
+
+#: ./Service/Decisions.php:165
+msgid "The content couldn't be restored: its post no longer exists."
+msgstr "Der Inhalt konnte nicht wiederhergestellt werden: Der zugehörige Beitrag existiert nicht mehr."
+
+#: ./Service/Decisions.php:175
+msgid "The content was restored."
+msgstr "Der Inhalt wurde wiederhergestellt."
+
+#: ./Service/Decisions.php:179
+msgid "There is nothing to delete here."
+msgstr "Hier gibt es nichts zu löschen."
+
+#: ./Service/Decisions.php:182
+msgid "The post couldn't be deleted."
+msgstr "Der Beitrag konnte nicht gelöscht werden."
+
+#: ./Service/Decisions.php:189
+msgid "The content was deleted permanently."
+msgstr "Der Inhalt wurde endgültig gelöscht."
+
+#: ./Service/Decisions.php:194
+msgid "There is no ban to lift here."
+msgstr "Hier gibt es keine Sperre aufzuheben."
+
+#: ./Service/Decisions.php:205
+msgid "That isn't something you can do with a report."
+msgstr "Das können Sie mit einer Meldung nicht tun."
+
+#: ./Service/ModerationTwigExtension.php:64
+#: ./Service/ModerationTwigExtension.php:92
+msgid "View in moderation queue"
+msgstr "In der Moderationswarteschlange ansehen"
+
+#: ./Service/ModerationTwigExtension.php:68
+msgid "Report post"
+msgstr "Beitrag melden"
+
+#: ./Service/ModerationTwigExtension.php:97
+msgid "Report comment"
+msgstr "Kommentar melden"
+
+#: ./Service/ModerationTwigExtension.php:114
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/useraction.html.twig:2
+msgid "Moderation record"
+msgstr "Moderationsakte"
+
+#: ./Service/Reasons.php:34
+msgid "Spam"
+msgstr "Spam und Werbemüll"
+
+#: ./Service/Reasons.php:34
+msgid "Ads, scams, repeated or misleading links"
+msgstr "Werbung, Betrug, wiederholte oder irreführende Links"
+
+#: ./Service/Reasons.php:35
+msgid "Harassment or bullying"
+msgstr "Belästigung oder Mobbing"
+
+#: ./Service/Reasons.php:35
+msgid "Targeting, insults, pile-ons"
+msgstr "Anfeindungen, Beleidigungen, Hetzjagden"
+
+#: ./Service/Reasons.php:36
+msgid "Hate speech"
+msgstr "Hassrede"
+
+#: ./Service/Reasons.php:36
+msgid "Attacks on people for who they are"
+msgstr "Angriffe auf Menschen wegen dessen, wer sie sind"
+
+#: ./Service/Reasons.php:37
+msgid "Violence or threats"
+msgstr "Gewalt oder Drohungen"
+
+#: ./Service/Reasons.php:37
+msgid "Threats, incitement, graphic violence"
+msgstr "Drohungen, Aufrufe, drastische Gewalt"
+
+#: ./Service/Reasons.php:38
+msgid "Sexual content or nudity"
+msgstr "Sexuelle Inhalte oder Nacktheit"
+
+#: ./Service/Reasons.php:38
+msgid "Explicit or unwanted sexual material"
+msgstr "Explizites oder unerwünschtes sexuelles Material"
+
+#: ./Service/Reasons.php:39
+msgid "Child safety"
+msgstr "Kinderschutz"
+
+#: ./Service/Reasons.php:39
+msgid "Anything that puts a child at risk"
+msgstr "Alles, was ein Kind gefährdet"
+
+#: ./Service/Reasons.php:40
+msgid "Self-harm or suicide"
+msgstr "Selbstverletzung oder Suizid"
+
+#: ./Service/Reasons.php:40
+msgid "Someone may be in danger, or it is encouraged"
+msgstr "Jemand ist möglicherweise in Gefahr, oder es wird dazu ermutigt"
+
+#: ./Service/Reasons.php:41
+msgid "Impersonation"
+msgstr "Identitätsvortäuschung"
+
+#: ./Service/Reasons.php:41
+msgid "Pretending to be someone else"
+msgstr "Sich als jemand anderes ausgeben"
+
+#: ./Service/Reasons.php:42
+msgid "Privacy or personal information"
+msgstr "Privatsphäre oder persönliche Informationen"
+
+#: ./Service/Reasons.php:42
+msgid "Private details shared without consent"
+msgstr "Private Angaben ohne Einwilligung weitergegeben"
+
+#: ./Service/Reasons.php:43
+msgid "False or misleading information"
+msgstr "Falsche oder irreführende Informationen"
+
+#: ./Service/Reasons.php:43
+msgid "Claims that are untrue and could cause harm"
+msgstr "Falsche Behauptungen, die Schaden anrichten könnten"
+
+#: ./Service/Reasons.php:44
+msgid "Copyright or trademark"
+msgstr "Urheberrecht oder Marke"
+
+#: ./Service/Reasons.php:44
+msgid "Someone's work used without permission"
+msgstr "Das Werk eines anderen ohne Erlaubnis verwendet"
+
+#: ./Service/Reasons.php:45
+msgid "Something else"
+msgstr "Etwas anderes"
+
+#: ./Service/Reasons.php:45
+msgid "Tell the moderators in your own words"
+msgstr "Schildern Sie es den Moderatoren in Ihren eigenen Worten"
+
+#: ./Service/Reasons.php:77
+msgid "Dismissed"
+msgstr "Abgelehnt"
+
+#: ./Service/Reasons.php:78
+msgid "Content removed"
+msgstr "Inhalt entfernt"
+
+#: ./Service/Reasons.php:79
+msgid "Content restored"
+msgstr "Inhalt wiederhergestellt"
+
+#: ./Service/Reasons.php:80
+msgid "Member banned"
+msgstr "Mitglied gesperrt"
+
+#: ./Service/Reasons.php:81
+msgid "Ban lifted"
+msgstr "Sperre aufgehoben"
+
+#: ./Service/Reporting.php:42
+msgid "Please choose a reason for your report."
+msgstr "Bitte wählen Sie einen Grund für Ihre Meldung."
+
+#: ./Service/Reporting.php:46
+msgid "We couldn't find what you're reporting. It may have been removed already."
+msgstr "Wir konnten nicht finden, was Sie melden. Es wurde möglicherweise schon entfernt."
+
+#: ./Service/Reporting.php:70
+msgid "You've sent a lot of reports in the last hour. Please try again later."
+msgstr "Sie haben in der letzten Stunde viele Meldungen gesendet. Bitte versuchen Sie es später erneut."
+
+#: ./Service/Reporting.php:73
+msgid "You've already reported this. A moderator will review it."
+msgstr "Das haben Sie bereits gemeldet. Ein Moderator prüft es."
+
+#: ./Service/Reporting.php:150
+msgid "Thanks. We've got your report."
+msgstr "Danke. Wir haben Ihre Meldung erhalten."
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "comment"
+msgstr "Kommentar"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "post"
+msgstr "Beitrag"
+
+#: ./templates/default/moderation/admin/_case.html.twig:15
+#, php-format
+msgid "First reported %s"
+msgstr "Erstmals gemeldet: %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+#, php-format
+msgid "%s by %s on %s."
+msgstr "%s von %s am %s."
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+msgid "a moderator"
+msgstr "ein Moderator"
+
+#: ./templates/default/moderation/admin/_case.html.twig:24
+msgid "Only moderators see who acted."
+msgstr "Nur Moderatoren sehen, wer gehandelt hat."
+
+#: ./templates/default/moderation/admin/_case.html.twig:27
+msgid "This report is about you. You are seeing it because you are the only administrator."
+msgstr "Diese Meldung betrifft Sie. Sie sehen sie, weil Sie der einzige Administrator sind."
+
+#: ./templates/default/moderation/admin/_case.html.twig:29
+msgid "What was reported"
+msgstr "Was gemeldet wurde"
+
+#: ./templates/default/moderation/admin/_case.html.twig:37
+msgid "No text. Open the post to see what it holds."
+msgstr "Kein Text. Öffnen Sie den Beitrag, um zu sehen, was er enthält."
+
+#: ./templates/default/moderation/admin/_case.html.twig:39
+msgid "Saved copy from when it was first reported."
+msgstr "Beim ersten Melden gespeicherte Kopie."
+
+#: ./templates/default/moderation/admin/_case.html.twig:40
+msgid "It no longer exists on the site."
+msgstr "Er existiert auf der Website nicht mehr."
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "It has been edited since."
+msgstr "Er wurde seitdem bearbeitet."
+
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Open the profile"
+msgstr "Das Profil öffnen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Open it on the site"
+msgstr "Auf der Website öffnen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:43
+msgid "Deleted permanently"
+msgstr "Endgültig gelöscht"
+
+#: ./templates/default/moderation/admin/_case.html.twig:44
+msgid "Removed"
+msgstr "Entfernt"
+
+#: ./templates/default/moderation/admin/_case.html.twig:50
+#, php-format
+msgid "Reports (%d)"
+msgstr "Meldungen (%d)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:56
+msgid "(account deleted)"
+msgstr "(Konto gelöscht)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:57
+#: ./templates/default/moderation/admin/member.html.twig:12
+#, php-format
+msgid "Reports filed: %d · dismissed: %d"
+msgstr "Gemeldet: %d · abgelehnt: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:63
+msgid "No context given."
+msgstr "Kein Kontext angegeben."
+
+#: ./templates/default/moderation/admin/_case.html.twig:72
+#, php-format
+msgid "About %s"
+msgstr "Über %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/member.html.twig:8
+#, php-format
+msgid "Member since %s"
+msgstr "Mitglied seit %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#, php-format
+msgid "Reported before: %d · Content removed: %d"
+msgstr "Schon gemeldet: %d · Inhalte entfernt: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/member.html.twig:10
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Banned"
+msgstr "Gesperrt"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#, php-format
+msgid "since %s"
+msgstr "seit %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:78
+#: ./templates/default/moderation/admin/member.html.twig:11
+msgid "Administrator"
+msgstr "Administratorin oder Administrator"
+
+#: ./templates/default/moderation/admin/_case.html.twig:79
+msgid "This account no longer exists."
+msgstr "Dieses Konto existiert nicht mehr."
+
+#: ./templates/default/moderation/admin/_case.html.twig:80
+msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
+msgstr "Kein Mitglied dieser Website: Der Kommentar stammt von einer anderen Website, daher gibt es kein Konto zu sperren."
+
+#: ./templates/default/moderation/admin/_case.html.twig:83
+msgid "Moderator notes"
+msgstr "Notizen der Moderatoren"
+
+#: ./templates/default/moderation/admin/_case.html.twig:83
+msgid "(private)"
+msgstr "(privat)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:92
+#: ./templates/default/moderation/admin/_case.html.twig:93
+msgid "Add a note for other moderators"
+msgstr "Notiz für andere Moderatoren hinzufügen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:95
+msgid "Add note"
+msgstr "Notiz hinzufügen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:101
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Actions"
+msgstr "Aktionen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:103
+msgid "Dismiss"
+msgstr "Ablehnen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:10
+msgid "Close"
+msgstr "Schließen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:11
+#: ./templates/default/moderation/report.html.twig:61
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "Remove this %s?"
+msgstr "Diesen Inhalt (%s) entfernen?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#, php-format
+msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
+msgstr "Er wird für alle außer der Autorin oder dem Autor und den Moderatoren ausgeblendet und auf anderen Servern, die ihn erhalten haben, gelöscht. %s bekommt eine E-Mail mit dem Grund. Sie können ihn später wiederherstellen, aber andere Server zeigen ihn eventuell nicht wieder an."
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#, php-format
+msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
+msgstr "Er verschwindet aus dem Beitrag. %s bekommt eine E-Mail mit dem Grund, wenn sie oder er hier Mitglied ist. Sie können ihn später wiederherstellen."
+
+#: ./templates/default/moderation/admin/_case.html.twig:108
+#: ./templates/default/moderation/admin/_case.html.twig:109
+#, php-format
+msgid "Remove %s"
+msgstr "Diesen Inhalt entfernen (%s)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:114
+#: ./templates/default/moderation/admin/member.html.twig:33
+#, php-format
+msgid "Ban %s…"
+msgstr "%s sperren…"
+
+#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/member.html.twig:35
+#, php-format
+msgid "Ban %s?"
+msgstr "%s sperren?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:117
+#: ./templates/default/moderation/admin/member.html.twig:36
+#, php-format
+msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
+msgstr "%s wird sofort überall abgemeldet und kann sich nicht mehr anmelden oder veröffentlichen. Der API-Schlüssel und die verbundenen Apps funktionieren nicht mehr, und das Profil wird nicht mehr an andere Server ausgeliefert."
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#, php-format
+msgid "Also remove this %s"
+msgstr "Auch diesen Inhalt entfernen (%s)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Also hide everything they have posted"
+msgstr "Auch alles ausblenden, was das Mitglied veröffentlicht hat"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
+msgstr "Profil und Beiträge verschwinden für alle außer den Moderatoren. Wird die Sperre aufgehoben, kommen sie zurück."
+
+#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/member.html.twig:38
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Reason"
+msgstr "Grund"
+
+#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/member.html.twig:38
+msgid "(only moderators see this)"
+msgstr "(nur Moderatoren sehen dies)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:122
+msgid "Email them to say their account was banned, with the reason category"
+msgstr "Per E-Mail mitteilen, dass das Konto gesperrt wurde, mit der Kategorie des Grundes"
+
+#: ./templates/default/moderation/admin/_case.html.twig:124
+#: ./templates/default/moderation/admin/member.html.twig:43
+#, php-format
+msgid "Ban %s"
+msgstr "%s sperren"
+
+#: ./templates/default/moderation/admin/_case.html.twig:128
+msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
+msgstr "Melderinnen und Melder bekommen eine E-Mail, dass ihre Meldung geprüft wurde, ohne Ihren Namen und ohne Einzelheiten."
+
+#: ./templates/default/moderation/admin/_case.html.twig:130
+msgid "Reopen"
+msgstr "Wieder öffnen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#, php-format
+msgid "Restore %s"
+msgstr "Diesen Inhalt wiederherstellen (%s)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:134
+#, php-format
+msgid "Delete this %s permanently?"
+msgstr "Diesen Inhalt (%s) endgültig löschen?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:135
+msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
+msgstr "Er wird endgültig gelöscht und kann nicht wiederhergestellt werden. Die gespeicherte Kopie bleibt bei dieser Meldung."
+
+#: ./templates/default/moderation/admin/_case.html.twig:136
+#: ./templates/default/moderation/admin/_case.html.twig:137
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/member.html.twig:23
+#: ./templates/default/moderation/admin/queue.html.twig:67
+#, php-format
+msgid "Lift the ban on %s?"
+msgstr "Sperre von %s aufheben?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/member.html.twig:24
+#: ./templates/default/moderation/admin/queue.html.twig:68
+msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
+msgstr "Das Mitglied kann sich wieder anmelden und veröffentlichen, und Beiträge, die durch die Sperre ausgeblendet wurden, kommen zurück. Es bekommt dazu eine E-Mail."
+
+#: ./templates/default/moderation/admin/_case.html.twig:144
+#: ./templates/default/moderation/admin/_case.html.twig:145
+#: ./templates/default/moderation/admin/member.html.twig:25
+#: ./templates/default/moderation/admin/member.html.twig:28
+#: ./templates/default/moderation/admin/queue.html.twig:69
+#: ./templates/default/moderation/admin/queue.html.twig:73
+msgid "Lift ban"
+msgstr "Sperre aufheben"
+
+#: ./templates/default/moderation/admin/_case.html.twig:151
+#: ./templates/default/moderation/admin/member.html.twig:69
+msgid "History"
+msgstr "Verlauf"
+
+#: ./templates/default/moderation/admin/header.html.twig:6
+msgid "Banned members"
+msgstr "Gesperrte Mitglieder"
+
+#: ./templates/default/moderation/admin/header.html.twig:7
+msgid "Activity log"
+msgstr "Aktivitätsprotokoll"
+
+#: ./templates/default/moderation/admin/header.html.twig:8
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: ./templates/default/moderation/admin/header.html.twig:12
+msgid "Moderation sections"
+msgstr "Bereiche der Moderation"
+
+#: ./templates/default/moderation/admin/log.html.twig:4
+msgid "Someone"
+msgstr "Jemand"
+
+#: ./templates/default/moderation/admin/log.html.twig:8
+#, php-format
+msgid "%s reported this"
+msgstr "%s hat dies gemeldet"
+
+#: ./templates/default/moderation/admin/log.html.twig:9
+#, php-format
+msgid "%s dismissed the report"
+msgstr "%s hat die Meldung abgelehnt"
+
+#: ./templates/default/moderation/admin/log.html.twig:10
+#, php-format
+msgid "%s removed the content"
+msgstr "%s hat den Inhalt entfernt"
+
+#: ./templates/default/moderation/admin/log.html.twig:11
+#, php-format
+msgid "%s banned the member"
+msgstr "%s hat das Mitglied gesperrt"
+
+#: ./templates/default/moderation/admin/log.html.twig:12
+#, php-format
+msgid "%s reopened the report"
+msgstr "%s hat die Meldung wieder geöffnet"
+
+#: ./templates/default/moderation/admin/log.html.twig:13
+#, php-format
+msgid "%s restored the content"
+msgstr "%s hat den Inhalt wiederhergestellt"
+
+#: ./templates/default/moderation/admin/log.html.twig:14
+#, php-format
+msgid "%s deleted the content permanently"
+msgstr "%s hat den Inhalt endgültig gelöscht"
+
+#: ./templates/default/moderation/admin/log.html.twig:15
+#, php-format
+msgid "%s lifted the ban"
+msgstr "%s hat die Sperre aufgehoben"
+
+#: ./templates/default/moderation/admin/log.html.twig:16
+#, php-format
+msgid "%s added a note"
+msgstr "%s hat eine Notiz hinzugefügt"
+
+#: ./templates/default/moderation/admin/log.html.twig:20
+msgid "View report"
+msgstr "Meldung ansehen"
+
+#: ./templates/default/moderation/admin/member.html.twig:8
+msgid "Profile"
+msgstr "Profil"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#, php-format
+msgid "Banned on %s"
+msgstr "Gesperrt am %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#: ./templates/default/moderation/admin/queue.html.twig:63
+#, php-format
+msgid "by %s"
+msgstr "von %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:20
+#: ./templates/default/moderation/admin/queue.html.twig:64
+msgid "No reason recorded"
+msgstr "Kein Grund festgehalten"
+
+#: ./templates/default/moderation/admin/member.html.twig:21
+msgid "Their profile and posts are hidden."
+msgstr "Profil und Beiträge sind ausgeblendet."
+
+#: ./templates/default/moderation/admin/member.html.twig:40
+msgid "Email them to say their account was banned"
+msgstr "Per E-Mail mitteilen, dass das Konto gesperrt wurde"
+
+#: ./templates/default/moderation/admin/member.html.twig:48
+#, php-format
+msgid "Reports about %s (%d)"
+msgstr "Meldungen über %s (%d)"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "No reports."
+msgstr "Keine Meldungen."
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "Nobody has reported this member or anything they posted."
+msgstr "Niemand hat dieses Mitglied oder etwas von dessen Beiträgen gemeldet."
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "What"
+msgstr "Was"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reasons"
+msgstr "Gründe"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reported"
+msgstr "Gemeldet"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Outcome"
+msgstr "Ergebnis"
+
+#: ./templates/default/moderation/admin/menu.html.twig:5
+#, php-format
+msgid "%d report waiting"
+msgid_plural "%d reports waiting"
+msgstr[0] "%d Meldung wartet"
+msgstr[1] "%d Meldungen warten"
+
+#: ./templates/default/moderation/admin/pager.html.twig:3
+msgid "Pages"
+msgstr "Seiten"
+
+#: ./templates/default/moderation/admin/pager.html.twig:4
+msgid "Newer"
+msgstr "Neuere"
+
+#: ./templates/default/moderation/admin/pager.html.twig:5
+#, php-format
+msgid "%d–%d of %d"
+msgstr "%d–%d von %d"
+
+#: ./templates/default/moderation/admin/pager.html.twig:6
+msgid "Older"
+msgstr "Ältere"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Unresolved reports"
+msgstr "Unerledigte Meldungen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Resolved reports"
+msgstr "Erledigte Meldungen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "Nothing waiting."
+msgstr "Nichts wartet."
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "New reports from members will show up here."
+msgstr "Neue Meldungen von Mitgliedern erscheinen hier."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Nothing resolved yet."
+msgstr "Noch nichts erledigt."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Reports you dismiss or act on move here."
+msgstr "Meldungen, die Sie ablehnen oder bearbeiten, wandern hierher."
+
+#: ./templates/default/moderation/admin/queue.html.twig:25
+#, php-format
+msgid "%d report"
+msgid_plural "%d reports"
+msgstr[0] "%d Meldung"
+msgstr[1] "%d Meldungen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Choose a report"
+msgstr "Wählen Sie eine Meldung"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Pick one from the list to see what was reported and decide what to do."
+msgstr "Wählen Sie eine Meldung aus der Liste, um zu sehen, was gemeldet wurde, und zu entscheiden, was zu tun ist."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Nobody is banned."
+msgstr "Niemand ist gesperrt."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Members you ban will be listed here, and you can lift a ban at any time."
+msgstr "Mitglieder, die Sie sperren, werden hier aufgelistet, und Sie können eine Sperre jederzeit aufheben."
+
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Member"
+msgstr "Mitglied"
+
+#: ./templates/default/moderation/admin/queue.html.twig:60
+msgid "posts hidden"
+msgstr "Beiträge ausgeblendet"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Nothing has happened yet."
+msgstr "Es ist noch nichts geschehen."
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Every report and every moderator action is recorded here. Only administrators can see it."
+msgstr "Hier wird jede Meldung und jede Moderationsaktion festgehalten. Nur Administratoren können es sehen."
+
+#: ./templates/default/moderation/admin/settings.html.twig:4
+msgid "Contact address for appeals"
+msgstr "Kontaktadresse für Einsprüche"
+
+#: ./templates/default/moderation/admin/settings.html.twig:5
+msgid "A member whose post was removed, or who was banned, is told they can write to this address."
+msgstr "Ein Mitglied, dessen Beitrag entfernt wurde oder das gesperrt wurde, erfährt, dass es an diese Adresse schreiben kann."
+
+#: ./templates/default/moderation/admin/settings.html.twig:6
+#, php-format
+msgid "Left empty, it is %s."
+msgstr "Leer gelassen, ist es %s."
+
+#: ./templates/default/moderation/admin/settings.html.twig:7
+msgid "No address is set, and the site has no sending address either: the mails will not name one."
+msgstr "Es ist keine Adresse festgelegt, und die Website hat auch keine Absenderadresse: Die E-Mails nennen keine."
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Email administrators about each new report"
+msgstr "Administratoren über jede neue Meldung per E-Mail informieren"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Reports about child safety, threats or self-harm are marked urgent in the subject."
+msgstr "Meldungen zu Kinderschutz, Drohungen oder Selbstverletzung sind im Betreff als dringend markiert."
+
+#: ./templates/default/moderation/admin/settings.html.twig:11
+msgid "Save settings"
+msgstr "Einstellungen speichern"
+
+#: ./templates/default/moderation/admin/settings.html.twig:14
+msgid "What this cannot do for you"
+msgstr "Was dies für Sie nicht leisten kann"
+
+#: ./templates/default/moderation/admin/settings.html.twig:15
+msgid "Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting."
+msgstr "Manche Meldungen bringen rechtliche Pflichten für die Betreiber der Website mit sich: vor allem alles, was die Sicherheit eines Kindes betrifft, und vielerorts glaubhafte Drohungen, Urheberrechtsmitteilungen und Anfragen zu personenbezogenen Daten. Einen Beitrag zu entfernen oder ein Mitglied hier zu sperren, meldet nichts an irgendjemanden, und das endgültige Löschen von Inhalten kann Beweise vernichten, die Sie aufbewahren müssen. Wenn Sie unsicher sind, nehmen Sie den Inhalt vom Netz (das bewahrt ihn auf) und holen Sie Rat ein, bevor Sie löschen."
+
+#: ./templates/default/moderation/report.html.twig:5
+msgid "Thanks. We've got it."
+msgstr "Danke. Wir haben sie erhalten."
+
+#: ./templates/default/moderation/report.html.twig:6
+msgid "A moderator will review your report. We'll email you when it has been looked at. We won't share your name with the person you reported."
+msgstr "Ein Moderator prüft Ihre Meldung. Wir schreiben Ihnen, wenn das geschehen ist. Ihren Namen geben wir nicht an die gemeldete Person weiter."
+
+#: ./templates/default/moderation/report.html.twig:7
+msgid "If someone is in immediate danger, contact your local emergency services."
+msgstr "Wenn jemand in unmittelbarer Gefahr ist, wenden Sie sich an den Notruf Ihrer Region."
+
+#: ./templates/default/moderation/report.html.twig:8
+msgid "Done"
+msgstr "Fertig"
+
+#: ./templates/default/moderation/report.html.twig:9
+#: ./templates/default/moderation/report.html.twig:66
+msgid "Back"
+msgstr "Zurück"
+
+#: ./templates/default/moderation/report.html.twig:12
+msgid "Something went wrong and your report wasn't sent. Please try again."
+msgstr "Etwas ist schiefgelaufen, und Ihre Meldung wurde nicht gesendet. Bitte versuchen Sie es erneut."
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "Step 1 of 2"
+msgstr "Schritt 1 von 2"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "What's going on?"
+msgstr "Worum geht es?"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Step 2 of 2"
+msgstr "Schritt 2 von 2"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Add context"
+msgstr "Kontext hinzufügen"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "Anything the moderators should know?"
+msgstr "Gibt es etwas, das die Moderatoren wissen sollten?"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "(optional)"
+msgstr "(freiwillig)"
+
+#: ./templates/default/moderation/report.html.twig:46
+msgid "What happened, and where to look."
+msgstr "Was geschehen ist und wo man nachsehen soll."
+
+#: ./templates/default/moderation/report.html.twig:50
+msgid "Your report goes to this site's moderators."
+msgstr "Ihre Meldung geht an die Moderatoren dieser Website."
+
+#: ./templates/default/moderation/report.html.twig:51
+#, php-format
+msgid "%s won't be told who reported them."
+msgstr "%s erfährt nicht, wer sie oder ihn gemeldet hat."
+
+#: ./templates/default/moderation/report.html.twig:62
+msgid "Send report"
+msgstr "Meldung senden"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a comment by %s"
+msgstr "ein Kommentar von %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "the profile of %s"
+msgstr "das Profil von %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a post by %s"
+msgstr "ein Beitrag von %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+#, php-format
+msgid "If you think this is a mistake, you can write to %s."
+msgstr "Wenn Sie glauben, dass das ein Irrtum ist, können Sie an %s schreiben."
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+msgid "If you think this is a mistake, you can contact the site's administrators."
+msgstr "Wenn Sie glauben, dass das ein Irrtum ist, können Sie sich an die Administratoren der Website wenden."
+
+#: ./templates/email-text/moderation/mail.txt.twig:7
+#: ./templates/email/moderation/mail.html.twig:10
+#, php-format
+msgid "You got this email because you reported something on %s."
+msgstr "Sie erhalten diese E-Mail, weil Sie etwas auf %s gemeldet haben."
+
+#: ./templates/email-text/moderation/mail.txt.twig:8
+#: ./templates/email/moderation/mail.html.twig:11
+#, php-format
+msgid "You got this email because it is about your account on %s."
+msgstr "Sie erhalten diese E-Mail, weil es um Ihr Konto auf %s geht."
+
+#: ./templates/email-text/moderation/mail.txt.twig:10
+#: ./templates/email/moderation/mail.html.twig:14
+msgid "Thanks for your report"
+msgstr "Danke für Ihre Meldung"
+
+#: ./templates/email-text/moderation/mail.txt.twig:11
+#: ./templates/email-text/moderation/mail.txt.twig:16
+#: ./templates/email/moderation/mail.html.twig:13
+#: ./templates/email/moderation/mail.html.twig:15
+#: ./templates/email/moderation/mail.html.twig:19
+#: ./templates/email/moderation/mail.html.twig:21
+#, php-format
+msgid "You reported %s on %s."
+msgstr "Sie haben %s auf %s gemeldet."
+
+#: ./templates/email-text/moderation/mail.txt.twig:12
+#: ./templates/email/moderation/mail.html.twig:16
+msgid "A moderator will review it. We'll email you when it has been looked at."
+msgstr "Ein Moderator prüft die Meldung. Wir schreiben Ihnen, wenn das geschehen ist."
+
+#: ./templates/email-text/moderation/mail.txt.twig:13
+#: ./templates/email/moderation/mail.html.twig:17
+msgid "We won't share your name with the person you reported."
+msgstr "Wir geben Ihren Namen nicht an die gemeldete Person weiter."
+
+#: ./templates/email-text/moderation/mail.txt.twig:15
+#: ./templates/email/moderation/mail.html.twig:20
+msgid "Your report has been reviewed"
+msgstr "Ihre Meldung wurde geprüft"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and have taken action."
+msgstr "Unsere Moderatoren haben sie geprüft und gehandelt."
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken."
+msgstr "Unsere Moderatoren haben sie geprüft und keinen Verstoß gegen die Regeln dieser Website gefunden, daher wurde nichts unternommen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:18
+#: ./templates/email/moderation/mail.html.twig:23
+#, php-format
+msgid "Thank you for helping to keep %s safe."
+msgstr "Danke, dass Sie helfen, %s sicher zu halten."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a comment of yours."
+msgstr "Die Moderatoren von %s haben einen Kommentar von Ihnen entfernt."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can."
+msgstr "Die Moderatoren von %s haben einen Beitrag von Ihnen entfernt. Sie sehen ihn noch, wenn Sie angemeldet sind; sonst niemand."
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your comment was removed"
+msgstr "Ihr Kommentar wurde entfernt"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your post was removed"
+msgstr "Ihr Beitrag wurde entfernt"
+
+#: ./templates/email-text/moderation/mail.txt.twig:24
+#: ./templates/email-text/moderation/mail.txt.twig:41
+#: ./templates/email-text/moderation/mail.txt.twig:53
+#: ./templates/email/moderation/mail.html.twig:30
+#: ./templates/email/moderation/mail.html.twig:49
+#: ./templates/email/moderation/mail.html.twig:63
+#, php-format
+msgid "Reason: %s."
+msgstr "Grund: %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a comment of yours that had been removed."
+msgstr "Die Moderatoren von %s haben einen entfernten Kommentar von Ihnen wiederhergestellt."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a post of yours that had been removed."
+msgstr "Die Moderatoren von %s haben einen entfernten Beitrag von Ihnen wiederhergestellt."
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your comment was restored"
+msgstr "Ihr Kommentar wurde wiederhergestellt"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your post was restored"
+msgstr "Ihr Beitrag wurde wiederhergestellt"
+
+#: ./templates/email-text/moderation/mail.txt.twig:34
+#: ./templates/email/moderation/mail.html.twig:41
+msgid "See it"
+msgstr "Ansehen"
+
+#: ./templates/email-text/moderation/mail.txt.twig:37
+#: ./templates/email/moderation/mail.html.twig:44
+#, php-format
+msgid "The moderators of %s have banned your account. You can no longer sign in or post."
+msgstr "Die Moderatoren von %s haben Ihr Konto gesperrt. Sie können sich nicht mehr anmelden oder veröffentlichen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:38
+#: ./templates/email/moderation/mail.html.twig:46
+msgid "Your account has been banned"
+msgstr "Ihr Konto wurde gesperrt"
+
+#: ./templates/email-text/moderation/mail.txt.twig:45
+#: ./templates/email/moderation/mail.html.twig:53
+#, php-format
+msgid "The moderators of %s have lifted the ban on your account. You can sign in again."
+msgstr "Die Moderatoren von %s haben die Sperre Ihres Kontos aufgehoben. Sie können sich wieder anmelden."
+
+#: ./templates/email-text/moderation/mail.txt.twig:46
+#: ./templates/email/moderation/mail.html.twig:55
+msgid "Your ban has been lifted"
+msgstr "Ihre Sperre wurde aufgehoben"
+
+#: ./templates/email-text/moderation/mail.txt.twig:48
+#: ./templates/email/moderation/mail.html.twig:57
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: ./templates/email-text/moderation/mail.txt.twig:50
+#: ./templates/email/moderation/mail.html.twig:59
+#, php-format
+msgid "A member reported %s."
+msgstr "Ein Mitglied hat %s gemeldet."
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "An urgent report needs review"
+msgstr "Eine dringende Meldung muss geprüft werden"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "A new report needs review"
+msgstr "Eine neue Meldung muss geprüft werden"
+
+#: ./templates/email-text/moderation/mail.txt.twig:55
+#: ./templates/email/moderation/mail.html.twig:65
+msgid "What they told us:"
+msgstr "Das wurde uns mitgeteilt:"
+
+#: ./templates/email-text/moderation/mail.txt.twig:59
+#: ./templates/email/moderation/mail.html.twig:69
+msgid "Open in the moderation queue"
+msgstr "In der Moderationswarteschlange öffnen"
+
+#: ./templates/email/moderation/mail.html.twig:13
+#, php-format
+msgid "We received your report to %s"
+msgstr "Wir haben Ihre Meldung auf %s erhalten"
+
+#: ./templates/email/moderation/mail.html.twig:19
+#, php-format
+msgid "Your report to %s has been reviewed"
+msgstr "Ihre Meldung auf %s wurde geprüft"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your comment on %s was removed"
+msgstr "Ihr Kommentar auf %s wurde entfernt"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your post on %s was removed"
+msgstr "Ihr Beitrag auf %s wurde entfernt"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your comment on %s was restored"
+msgstr "Ihr Kommentar auf %s wurde wiederhergestellt"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your post on %s was restored"
+msgstr "Ihr Beitrag auf %s wurde wiederhergestellt"
+
+#: ./templates/email/moderation/mail.html.twig:45
+#, php-format
+msgid "Your account on %s has been banned"
+msgstr "Ihr Konto auf %s wurde gesperrt"
+
+#: ./templates/email/moderation/mail.html.twig:54
+#, php-format
+msgid "Your account on %s is no longer banned"
+msgstr "Ihr Konto auf %s ist nicht mehr gesperrt"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "Urgent: new report on %s: %s"
+msgstr "Dringend: neue Meldung auf %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "New report on %s: %s"
+msgstr "Neue Meldung auf %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports."
+msgstr "Sie erhalten diese E-Mail, weil Sie Administrator von %s sind. Die Moderationseinstellungen legen fest, ob Administratoren über neue Meldungen per E-Mail informiert werden."
+

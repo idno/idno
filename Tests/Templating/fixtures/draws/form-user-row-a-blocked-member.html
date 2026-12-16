@@ -22,6 +22,7 @@
 </div>
 </div>
 <div class="idno-user-actions">
+<a class="idno-user-action-link" href="{site}/admin/moderation/member/00000000-0000-4000-8000-000000000002">Moderation record</a>
 <a data-form-id="{form-1}"  class="idno-user-action-link"   href="{site}/admin/users" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; ">Make admin</a>
 <a data-form-id="{form-2}"  class="idno-user-action-link"   href="{site}/admin/users" onclick="if (confirm('Are you sure? The user will be able to log in and post again.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } ">Unblock</a>
 <a data-form-id="{form-3}"  class="idno-user-action-link idno-user-action-danger"   href="{site}/admin/users" onclick="if (confirm('Are you sure? This will delete this user and all their content.')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>

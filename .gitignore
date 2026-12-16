@@ -72,6 +72,7 @@ IdnoPlugins/*
 !IdnoPlugins/Webhooks
 !IdnoPlugins/ActivityPub
 !IdnoPlugins/StandardSiteSync
+!IdnoPlugins/Moderation
 
 ConsolePlugins/*
 !ConsolePlugins/BuildLanguage

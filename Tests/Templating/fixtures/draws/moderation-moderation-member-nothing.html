@@ -1,0 +1,46 @@
+<div class="mod-header">
+<h1 class="idno-admin-page-title mod-title">Moderation</h1>
+<nav class="mod-tabs" aria-label="Moderation sections">
+<a class="mod-tab" href="{site}/admin/moderation/">Unresolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=resolved">Resolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=banned">Banned members</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=log">Activity log</a>
+<a class="mod-tab" href="{site}/admin/moderation/settings">Settings</a>
+</nav>
+</div>
+<div class="mod-wide mod-member-page">
+<div class="mod-card mod-member-head">
+<img class="mod-avatar mod-avatar-lg" src="https://example.com/i.png" alt="">
+<div>
+<h2 class="mod-case-title">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</h2>
+<p class="mod-muted">@x · Member since 14 Nov 2023 ·
+<a href="https://example.com/x">Profile</a></p>
+<p>
+<span class="mod-pill">Administrator</span>
+<span class="mod-muted">Reports filed: 2 · dismissed: 1</span>
+</p>
+</div>
+</div>
+<details class="mod-ban">
+<summary class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;…</summary>
+<form method="post" action="https://example.com/admin/moderation/member/1" class="mod-card mod-ban-form">
+<h3>Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;?</h3>
+<p>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers.</p>
+<label class="mod-check"><input type="checkbox" name="hide_all" value="1">
+<span><strong>Also hide everything they have posted</strong><small>Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back.</small></span></label>
+<label class="mod-label" for="mod-ban-reason">Reason
+<span class="mod-muted">(only moderators see this)</span></label>
+<textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
+<label class="mod-check"><input type="checkbox" name="notify" value="1" checked>
+<span>Email them to say their account was banned</span></label>
+<input type="hidden" name="action" value="ban">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/member/1" />
+<div class="mod-ban-buttons"><button type="submit" class="mod-btn mod-btn-danger">Ban &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</button></div>
+</form>
+</details>
+<h3 class="mod-section">Reports about &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; (0)</h3>
+<div class="mod-empty"><strong>No reports.</strong><span>Nobody has reported this member or anything they posted.</span></div>
+</div>
