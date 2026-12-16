@@ -124,6 +124,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('action_link', $this->actionLink(...), $html),
             new TwigFunction('form_data', $this->formData(...), $html),
             new TwigFunction('js_string', self::jsString(...), $html),
+            new TwigFunction('link_method', \Idno\Core\Actions::linkMethod(...)),
             new TwigFunction('forget_variables', $this->forgetVariables(...), ['needs_context' => true]),
             new TwigFunction('next_input_id', $this->nextInputId(...)),
             new TwigFunction('upload_limits', $this->uploadLimits(...)),

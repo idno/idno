@@ -46,7 +46,7 @@ The first argument is the address, the second the label (a `{% set %}` block, so
 * `title`: a title attribute for the link
 * `confirm`: if true, asks the person to confirm before submitting
 * `confirm-text`: a custom text for `confirm`
-* `method`: the HTTP method to use (`GET`, `POST`, `PUT` or `DELETE`; `POST` by default)
+* `method`: `POST` by default; leave it as it is. The link sends a form with the form token, and a browser sends a form only as GET or POST (it sends any other method as a GET, with the token in the address), so `PUT`, `DELETE` and any other value are sent as a POST, and a warning is logged. `GET` draws a plain link instead, with no token and without `$data`. To send a PUT or DELETE, make the request from a script.
 
 `action_link()` gives nothing for an address that is not on the site or a web address. In a PHP template, `\Idno\Core\Idno::site()->actions()->createLink($url, $label, $data, $options)` takes the same arguments.
 

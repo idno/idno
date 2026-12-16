@@ -382,7 +382,7 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
 - `Actions::createLink()` (`forms/link`, the Idno 2026 template and the `classic` one a feed or JSON would draw; `action_link()` in Twig follows the same rule) prints the address (only if
   `UrlValidator::httpUrl()` accepts it), class, title and confirmation text escaped; the
   confirmation text goes into the handler as one JSON string. The label is markup by design and is
-  printed as given, so a caller must escape any text it puts in the label.
+  printed as given, so a caller must escape any text it puts in the label. The hidden form holds the form token and the data, and a browser sends a form as GET or POST only (any other method goes out as a GET with every field in the address), so the form is always `method="post"`: `Actions::linkMethod()` (`link_method()` in Twig) reads the `method` option as `POST` for anything but `GET` (and logs a `PUT`, `DELETE` or unknown one once), and a `GET` link is a plain link with no form, no token and no data. Never print a caller's method on a form that holds a token.
   `Tests/Core/CreateLinkOutputTest.php` checks this.
 - File access control: `Entity::save()` records the entity on each of its stored
   files (`attached_entity_id`, the record id, and `attached_entity`, the public id, in file metadata, via `FileSystem::updateMetadata()`), and

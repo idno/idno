@@ -58,6 +58,64 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The hidden form of a link that was just drawn: forms/link hands it to the shell
+     * (shell/form-data), and the link names it in data-form-id.
+     */
+    private function formOf(string $html): ?\DOMElement
+    {
+        $a = $this->parse($html)->getElementsByTagName('a')->item(0);
+        $id = $a ? $a->getAttribute('data-form-id') : '';
+        if ($id === '') {
+            return null;
+        }
+        foreach ($this->parse((string) Idno::site()->template()->draw('shell/form-data'))->getElementsByTagName('form') as $form) {
+            if ($form->getAttribute('id') === $id) {
+                return $form;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * A browser sends a form whose method is PUT or DELETE as a GET, with the form token and the
+     * data in the address: the page would not act and the token would leak into logs. Whatever
+     * method a caller names, the form that holds the token is a POST.
+     *
+     * @dataProvider lookProvider
+     */
+    public function testFormWithTheTokenIsSentAsPostWhateverMethodIsAskedFor($look)
+    {
+        foreach (['POST', 'PUT', 'DELETE', 'put', 'PATCH', 'nonsense', ''] as $method) {
+            $form = $this->formOf($this->link($look, 'https://example.com/thing/1', 'Go', ['method' => $method]));
+
+            $this->assertNotNull($form, "No form was drawn for the method '$method'.");
+            $this->assertSame('post', strtolower($form->getAttribute('method')), "Method asked for: '$method'.");
+        }
+    }
+
+    /**
+     * A link asked for as GET changes nothing, so it is a plain link: no form, no form token,
+     * and no data that a GET form would put into the address.
+     *
+     * @dataProvider lookProvider
+     */
+    public function testGetLinkIsAPlainLinkThatCarriesNoToken($look)
+    {
+        $before = (string) Idno::site()->template()->draw('shell/form-data');
+        $html = $this->link($look, 'https://example.com/thing/1?a=1', 'Go', ['method' => 'get', 'class' => 'plain']);
+
+        $this->assertSame($before, (string) Idno::site()->template()->draw('shell/form-data'), 'A GET link adds no form to the page.');
+        $a = $this->parse($html)->getElementsByTagName('a')->item(0);
+        $this->assertSame('https://example.com/thing/1?a=1', $a->getAttribute('href'));
+        $this->assertFalse($a->hasAttribute('data-form-id'));
+        $this->assertFalse($a->hasAttribute('onclick'), 'Nothing stops the browser from following the link.');
+
+        $a = $this->parse($this->link($look, 'https://example.com/thing/1', 'Go', ['method' => 'GET', 'confirm' => true, 'confirm-text' => 'Sure?']))->getElementsByTagName('a')->item(0);
+        $this->assertMatchesRegularExpression('/^return confirm\(["\']Sure\?["\']\);$/', trim($a->getAttribute('onclick')));
+    }
+
+    /**
      * @dataProvider lookProvider
      */
     public function testHostileClassTitleAndConfirmationTextStayInTheirAttributes($look)
