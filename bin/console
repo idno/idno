@@ -39,7 +39,7 @@ if (!defined('STDERR')) {
 if (file_exists(dirname(__DIR__) . '/vendor/autoload.php')) {
     include_once dirname(__DIR__) . '/vendor/autoload.php';
 } else {
-    die('Could not find autoload.php, did you run "composer install" ..?');
+    exit('Could not find autoload.php, did you run "composer install" ..?');
 }
 
 // Boot Idno: the Symfony kernel boots the legacy application (see \Idno\Legacy\LegacyBootstrap),

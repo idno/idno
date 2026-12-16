@@ -31,7 +31,8 @@ final class BuildLanguageCommand extends Command
         private readonly CommandTranslator $translator,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -107,7 +108,8 @@ final class BuildLanguageCommand extends Command
         string $basePath,
         string $name,
         OutputInterface $output
-    ): void {
+    ): void
+    {
 
         $pluginDir = $basePath . '/IdnoPlugins/' . $name;
         if (!is_dir($pluginDir)) {
@@ -150,7 +152,8 @@ final class BuildLanguageCommand extends Command
         string $basePath,
         string $name,
         OutputInterface $output
-    ): void {
+    ): void
+    {
 
         $themeDir = $basePath . '/Themes/' . $name;
         if (!is_dir($themeDir)) {

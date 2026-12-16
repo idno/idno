@@ -60,7 +60,8 @@ final class GhostExportCommand extends Command
         private readonly \Closure $database,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

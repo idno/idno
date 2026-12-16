@@ -8,6 +8,13 @@
     <file>Idno/</file>
     <file>IdnoPlugins/</file>
     <file>Tests/</file>
+    <file>ConsolePlugins/</file>
+    <file>Themes/</file>
+    <file>config/</file>
+    <file>bin/console</file>
+    <file>index.php</file>
+    <file>idno.php</file>
+    <file>known.php</file>
 
     <rule ref="Zend">
         <exclude name="Generic.Files.LineLength.TooLong"/>
