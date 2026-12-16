@@ -214,6 +214,19 @@ final class HttpClientFactory
     }
 
     /**
+     * Refuses a bad `http_allow_private` once, at boot (as `TrustedProxies::apply()` does for its setting), so it
+     * does not fail every later request to another site.
+     *
+     * @param array<string, mixed> $config the boot configuration's values
+     *
+     * @throws \LogicException for an entry that is none of an IP address, a CIDR range or `*`
+     */
+    public static function assertBootConfig(array $config): void
+    {
+        self::allowedPrivate($config['http_allow_private'] ?? null);
+    }
+
+    /**
      * The entries of `http_allow_private`: a list, or a comma-separated string. Each is an IP address,
      * a CIDR range or `*`.
      *

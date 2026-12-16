@@ -191,16 +191,12 @@ final class HttpClientServicesTest extends TestCase
     public function testNoConfigurationValueIsCompiledIntoTheContainer(): void
     {
         $_SERVER['IDNO_PROXY_STRING'] = 'proxy-sentinel.example:3128';
-        $_SERVER['IDNO_HTTP_ALLOW_PRIVATE'] = '10.9.8.0/24,allow-sentinel-not-an-address';
+        $_SERVER['IDNO_HTTP_ALLOW_PRIVATE'] = '10.9.8.0/24,10.7.7.7';
         $kernel = $this->boot();
         $container = $kernel->getContainer();
         $this->assertSame('proxy-sentinel.example:3128', $container->get(BootConfig::class)->get('proxy_string'));
         $container->get('idno.http_client');
-        try {
-            $container->get('idno.http_client.remote');
-        } catch (\LogicException $e) {
-            $this->assertStringContainsString('http_allow_private', $e->getMessage(), 'the invalid entry is read at runtime');
-        }
+        $container->get('idno.http_client.remote');
 
         $compiled = 0;
         $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($kernel->getCacheDir(), \FilesystemIterator::SKIP_DOTS));
@@ -209,7 +205,7 @@ final class HttpClientServicesTest extends TestCase
                 $compiled++;
                 $this->assertStringNotContainsString('proxy-sentinel.example', (string) file_get_contents($file->getPathname()));
                 $this->assertStringNotContainsString('10.9.8.0', (string) file_get_contents($file->getPathname()));
-                $this->assertStringNotContainsString('allow-sentinel', (string) file_get_contents($file->getPathname()));
+                $this->assertStringNotContainsString('10.7.7.7', (string) file_get_contents($file->getPathname()));
             }
         }
         $this->assertGreaterThan(0, $compiled);
@@ -281,14 +277,15 @@ final class HttpClientServicesTest extends TestCase
         $this->assertSame($container->get('idno.http_client'), $container->get('idno.http_client.remote'));
     }
 
-    public function testAnInvalidAllowListEntryIsAnErrorWhenTheRemoteClientIsFetched(): void
+    // A mistyped http_allow_private stops the boot once, with a message naming the setting, instead of failing every
+    // later request to another site (broken pages, queue events that never go out).
+    public function testAnInvalidAllowListEntryStopsTheBootOnce(): void
     {
         $_SERVER['IDNO_HTTP_ALLOW_PRIVATE'] = '192.168.1.0/24, intranet';
-        $container = $this->boot('prod')->getContainer();
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('http_allow_private');
-        $container->get('idno.http_client.remote');
+        $this->boot('prod');
     }
 
     public function testAnAllowedRangeIsHonouredByTheProductionRemoteClient(): void

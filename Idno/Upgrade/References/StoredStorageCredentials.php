@@ -17,7 +17,10 @@ use Idno\Storage\SettingsRecordStore;
 final class StoredStorageCredentials
 {
     /** The settings that hold a credential of the storage service. */
-    public const NAMES = ['aws_key', 'aws_secret', 'aws_s3_access_key_id', 'aws_s3_secret_access_key', 'target_aws_key', 'target_aws_secret'];
+    public const NAMES = ['aws_key', 'aws_secret', 'aws_s3_access_key_id', 'aws_s3_secret_access_key', 'target_aws_key', 'target_aws_secret', 'aws_session_token'];
+
+    /** The prefix of the settings of a Cloudcube service (any name starting with it, in any letter case, is a credential or an address of one). */
+    private const CLOUDCUBE_PREFIX = 'cloudcube_';
 
     public function __construct(private readonly Connection $db)
     {
@@ -30,10 +33,14 @@ final class StoredStorageCredentials
     public static function without(string $contents): string
     {
         $document = json_decode($contents, true);
-        if (!is_array($document) || array_is_list($document) || array_intersect_key($document, array_flip(self::NAMES)) === []) {
+        if (!is_array($document) || array_is_list($document)) {
             return $contents;
         }
-        $encoded = json_encode(array_diff_key($document, array_flip(self::NAMES)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+        $kept = array_filter($document, static fn (int|string $name): bool => !self::isCredential((string) $name), ARRAY_FILTER_USE_KEY);
+        if (count($kept) === count($document)) {
+            return $contents;
+        }
+        $encoded = json_encode($kept, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
 
         return $encoded === false ? $contents : $encoded;
     }
@@ -47,7 +54,9 @@ final class StoredStorageCredentials
     {
         $table  = '`' . SettingsRecordStore::TABLE . '`';
         $marks  = implode(', ', array_fill(0, count(self::NAMES), '?'));
-        $stored = $this->db->fetchAllKeyValue('select `name`, `value` from ' . $table . ' where `name` in (' . $marks . ')', self::NAMES);
+        // `like` matches any letter case and takes `_` for any character: the prefix is checked again in PHP
+        $found  = $this->db->fetchAllKeyValue('select `name`, `value` from ' . $table . ' where `name` in (' . $marks . ') or `name` like ?', [...self::NAMES, 'cloudcube%']);
+        $stored = array_filter($found, static fn (int|string $name): bool => self::isCredential((string) $name), ARRAY_FILTER_USE_KEY);
         if ($stored === []) {
             return ['rows' => 0, 'values' => 0];
         }
@@ -58,8 +67,14 @@ final class StoredStorageCredentials
                 ++$values;
             }
         }
-        $this->db->executeStatement('delete from ' . $table . ' where `name` in (' . $marks . ')', self::NAMES);
+        $names = array_map('strval', array_keys($stored));
+        $this->db->executeStatement('delete from ' . $table . ' where `name` in (' . implode(', ', array_fill(0, count($names), '?')) . ')', $names);
 
         return ['rows' => count($stored), 'values' => $values];
+    }
+
+    private static function isCredential(string $name): bool
+    {
+        return in_array($name, self::NAMES, true) || stripos($name, self::CLOUDCUBE_PREFIX) === 0;
     }
 }

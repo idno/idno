@@ -202,7 +202,7 @@ webmentions to their own posts, feeds, sharing and hub discovery that way, list 
 addresses or CIDR ranges, IPv4 or IPv6, as a list in `config.ini`, or comma-separated in the environment variable
 `IDNO_HTTP_ALLOW_PRIVATE`. The single entry `*` turns the refusal off altogether: use it only when every member of the
 site is trusted, because it lets a remote party or a member steer the server at its own network. An entry that is not an
-address, a range (with a prefix length of 1 or more) or `*` is an error when the first such request is made. Like `proxy_string`, it is read from
+address, a range (with a prefix length of 1 or more) or `*` stops Idno from starting, with a message naming the setting and the entry. Like `proxy_string`, it is read from
 `config.ini` or the environment only, never from the settings saved in the database.
 
     http_allow_private[] = '192.168.1.0/24'

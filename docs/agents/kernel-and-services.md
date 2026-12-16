@@ -525,8 +525,9 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     webmentions to their own posts, feeds, sharing and hub discovery under the refusal. It is built on
     `NoPrivateNetworkHttpClient`'s own allow-list argument (an address that is private is let through
     when it is in the list; a public one never needs it). An entry that is not an IP address, a CIDR
-    range or `*` makes the factory throw a `\LogicException` naming the setting and the entry when
-    the service is fetched (a mistyped list never silently allows or refuses); a prefix length of 0
+    range or `*` makes the boot throw a `\LogicException` naming the setting and the entry
+    (`HttpClientFactory::assertBootConfig()`, called by `Kernel::boot()` beside `TrustedProxies::apply()`; a mistyped list never
+    silently allows or refuses, and does not fail every later request instead); a prefix length of 0
     (`0.0.0.0/0`, `::/0`, each of which opens every private address of its family) is refused the same way,
     the message saying to use `*`, which is the one way to switch the refusal off. A proxy is recognised
     from `proxy_string` or, when that is empty, from the environment variables the HTTP client itself reads

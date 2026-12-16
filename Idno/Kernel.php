@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno;
 
 use Idno\Config\BootConfig;
+use Idno\Http\Client\HttpClientFactory;
 use Idno\Http\TrustedProxies;
 use Idno\Identity\SiteAddresses;
 use Idno\Kernel\CacheDirResolver;
@@ -155,6 +156,7 @@ class Kernel extends BaseKernel
         // A bad setting stops the boot here, whichever entry point built the kernel.
         $boot = $this->getContainer()->get(BootConfig::class)->all();
         TrustedProxies::apply($boot);
+        HttpClientFactory::assertBootConfig($boot);
         // (the same for the addresses the site had before: an entry that is no address is refused here, not found out when a link to it fails)
         SiteAddresses::previousFromConfig($boot);
 

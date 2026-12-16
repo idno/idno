@@ -164,13 +164,12 @@ namespace Idno\Core {
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
                 unset($config['bypass_fulltext_search']);
-                unset($config['aws_key']);
-                unset($config['aws_secret']);
-                unset($config['aws_region']);
-                unset($config['aws_bucket']);
-                unset($config['aws_endpoint']);
-                unset($config['aws_path_style']);
-                unset($config['aws_acl']);
+                // The storage service's settings are the boot configuration's, whatever they are called (the pattern save() refuses)
+                foreach (array_keys($config) as $key) {
+                    if (is_string($key) && preg_match('/^(?:target_)?aws_|^cloudcube_/i', $key) === 1) {
+                        unset($config[$key]);
+                    }
+                }
                 $this->config = array_replace_recursive($this->config, $config);
 
                 // Crufty hack to allow plugins to be toggled - loaded plugins ALWAYS take precidence (#1427)
