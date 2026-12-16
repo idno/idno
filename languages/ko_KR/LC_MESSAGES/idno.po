@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15 23:07+0000\n"
+"POT-Creation-Date: 2026-12-16 00:05+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -1130,7 +1130,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "데이터베이스 이름에는 공백, 세미콜론, 등호를 쓸 수 없어요."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:275
+#: ./Idno/Install/WebInstaller.php:264
 msgid "Idno cannot use this database."
 msgstr "이 데이터베이스는 사용할 수 없어요."
 
@@ -1626,35 +1626,35 @@ msgstr "데이터베이스 이름을 입력하세요."
 msgid "Enter the database server. It is almost always localhost."
 msgstr "데이터베이스 서버를 입력하세요. 거의 항상 localhost예요."
 
-#: ./Idno/Install/WebInstaller.php:252
+#: ./Idno/Install/WebInstaller.php:241
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "이전 Idno 사이트가 이 서버에 남긴 것(%s)을 찾았지만 설정 파일은 없어요. 사이트를 설정하기 전에는 이 주소에 가장 먼저 접속한 사람이 설치 프로그램을 쓸 수 있어요. 그래서 여기서 사이트를 설정하려면 이 서버의 파일에 접근할 수 있다는 증거가 필요해요."
 
-#: ./Idno/Install/WebInstaller.php:279
+#: ./Idno/Install/WebInstaller.php:268
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "이 데이터베이스에는 이미 Idno 사이트가 있어요. 사용하려면 이 서버의 파일에 접근할 수 있다는 것을 증명하세요."
 
-#: ./Idno/Install/WebInstaller.php:304
+#: ./Idno/Install/WebInstaller.php:305
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "데이터베이스를 읽을 수 없어요. 설정을 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Install/WebInstaller.php:337
+#: ./Idno/Install/WebInstaller.php:338
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s 코드를 기록할 수 없어요. configuration 폴더에 쓸 수 없어요. 사이트의 설정 파일을 복원하거나 명령줄에서 설치하세요: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:341
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 데이터베이스에 있는 사이트를 그대로 쓰려면 체크 상자도 선택하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:343
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:344
+#: ./Idno/Install/WebInstaller.php:345
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "%s에 있는 코드가 아니거나 만료됐어요(그럴 때는 새 코드가 기록돼요). 파일을 다시 읽어 보세요."
@@ -4400,13 +4400,20 @@ msgid "%d entry could not be rendered and is included as data only."
 msgid_plural "%d entries could not be rendered and are included as data only."
 msgstr[0] "항목 %d개는 표시할 수 없어 데이터로만 포함되었어요."
 
-#: ./templates/email-text/admin/export.txt.twig:8
-#: ./templates/email/admin/export.html.twig:13
+#: ./templates/email-text/admin/export.txt.twig:9
+#: ./templates/email/admin/export.html.twig:14
+#, php-format
+msgid "%d file could not be read from the file store and is not in the archive. Check the file store, then export again."
+msgid_plural "%d files could not be read from the file store and are not in the archive. Check the file store, then export again."
+msgstr[0] "파일 저장소에서 읽지 못한 파일이 %d개 있어 아카이브에 들어 있지 않아요. 파일 저장소를 확인한 뒤 다시 내보내세요."
+
+#: ./templates/email-text/admin/export.txt.twig:11
+#: ./templates/email/admin/export.html.twig:16
 msgid "Get your export"
 msgstr "내보내기 받기"
 
-#: ./templates/email-text/admin/export.txt.twig:9
-#: ./templates/email/admin/export.html.twig:14
+#: ./templates/email-text/admin/export.txt.twig:12
+#: ./templates/email/admin/export.html.twig:17
 msgid "The archive is a full copy of the site, so keep it somewhere safe."
 msgstr "이 아카이브는 사이트의 전체 사본이니 안전한 곳에 보관하세요."
 

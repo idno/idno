@@ -60,6 +60,17 @@ final class FilesMover
     private int $failuresInARow = 0;
 
     /**
+     * The stems of the pairs this run has met at their bytes, in the directory being listed (a file's objects share one): a directory lists its
+     * entries in any order, so the metadata of a pair that was moved and removed can be listed after it. Emptied when the listing moves to another
+     * directory, so it holds at most the pairs of one directory.
+     *
+     * @var array<string, true>
+     */
+    private array $metPairs = [];
+
+    private string $metIn = '';
+
+    /**
      * @param string                          $folder   the folder of the site's files in both stores
      * @param \Closure(FilesMoveResult): void|null $progress called every `PROGRESS_EVERY` objects
      * @param \Closure(string): void|null     $trace    called with a line for each object (the path is raw: the caller makes it printable)
@@ -136,6 +147,10 @@ final class FilesMover
         }
         [$id, $extension] = $layout;
         $stem    = substr($path, 0, -strlen($extension) - 1);
+        if (dirname($path) !== $this->metIn) {
+            $this->metIn    = dirname($path);
+            $this->metPairs = [];
+        }
         $sibling = $stem . '.' . ($extension === 'file' ? 'data' : 'file');
 
         try {
@@ -148,7 +163,7 @@ final class FilesMover
         }
         if ($extension === 'data') {
             // A pair is met at its bytes. Metadata with no bytes is copied, and no file.
-            if ($other === null) {
+            if ($other === null && !isset($this->metPairs[$stem])) {
                 ++$result->orphanData;
                 $result->note('metadata with no bytes', $path);
                 $this->copyObject($path, $size, $result);
@@ -168,6 +183,7 @@ final class FilesMover
         }
 
         ++$result->pairs;
+        $this->metPairs[$stem] = true;
         $before = null;
         if ($this->deleteSource && !$this->dryRun) {
             try {

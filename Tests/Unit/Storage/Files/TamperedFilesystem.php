@@ -28,6 +28,7 @@ final class TamperedFilesystem extends Filesystem
      * @param \Closure(string, int, self): (resource|null)|null           $onRead  called with the path, the number of this read and the filesystem: it may do things to the store, throw, or return a stream to read instead
      * @param \Closure(): void|null                                       $onList  called when a listing is asked for: it may throw
      * @param \Closure(string): void|null                                $onDelete called with the path about to be deleted: it may throw
+     * @param \Closure(list<\League\Flysystem\StorageAttributes>): list<\League\Flysystem\StorageAttributes>|null $order a listing is made whole first and put in the order this gives (a directory's entries come in any order)
      */
     public function __construct(
         FilesystemAdapter $adapter,
@@ -35,6 +36,7 @@ final class TamperedFilesystem extends Filesystem
         public ?\Closure $onRead = null,
         public ?\Closure $onList = null,
         public ?\Closure $onDelete = null,
+        public ?\Closure $order = null,
     )
     {
         parent::__construct($adapter);
@@ -81,6 +83,10 @@ final class TamperedFilesystem extends Filesystem
     {
         if ($this->onList !== null) {
             ($this->onList)();
+        }
+
+        if ($this->order !== null) {
+            return new DirectoryListing(($this->order)(parent::listContents($location, $deep)->toArray()));
         }
 
         return parent::listContents($location, $deep);

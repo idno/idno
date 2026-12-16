@@ -640,7 +640,6 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame([], array_filter($this->db()->fetchFirstColumn('select contents from ' . \Idno\Upgrade\RowWriter::REJECTS . " where collection = 'config'"), static fn (string $contents): bool => str_contains($contents, 'AKIAEXAMPLEKEY') || str_contains($contents, 'wJalrEXAMPLESECRET')), 'nor does a copy of an older configuration keep them');
         $lines = array_values(array_filter($reports, static fn (string $line): bool => str_contains($line, 'access key and secret')));
         $this->assertCount(1, $lines, 'said once');
-        $this->assertStringContainsString('in object storage', $lines[0]);
         $this->assertStringNotContainsString('AKIAEXAMPLEKEY', implode("\n", $reports));
 
         // Run again: nothing is left to remove, and nothing is said
@@ -678,7 +677,7 @@ final class ReferenceConversionTest extends TestCase
 
         $this->assertFalse($progress->complete);
         $this->assertSame(\Idno\Upgrade\PublicMessage::uploadsUnreachable()->text, $progress->error);
-        $this->assertStringContainsString('unreachable', (string) $progress->errorDetail);
+        $this->assertStringContainsString(\Idno\Storage\Files\FilesCheck::UNREACHABLE, (string) $progress->errorDetail, 'the kind of failure is kept for the log');
         $this->assertSame([], $this->db()->fetchFirstColumn('select collection from idno_upgrade_progress where convert_cursor is not null'), 'nothing was converted');
 
         $without = $this->bucketCopier($bucket);

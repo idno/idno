@@ -303,7 +303,7 @@ final class PortabilityJobs
                 $this->logger->error('The export\'s state could not be cleared: ' . $this->describe($again));
             }
         }
-        $this->notifier->exportFinished($userId, $succeeded, $report->unrendered);
+        $this->notifier->exportFinished($userId, $succeeded, $report->unrendered, $report->filesUnread);
 
         return $succeeded;
     }

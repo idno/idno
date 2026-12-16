@@ -30,6 +30,13 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final class FilesystemFactory
 {
     /**
+     * The answers the site's own client tries again (the service's busy answers, as AwsRetryStrategy's default), and a request that could not reach the
+     * service only when it writes: a read made while a visitor waits fails at once, so that a store that is down is a quick 503 and not a worker held
+     * for every file on the page.
+     */
+    private const RETRY_STATUS_CODES = [0 => ['PUT', 'POST', 'DELETE'], 423, 425, 429, 500, 502, 503, 504, 507, 510];
+
+    /**
      * @param array<string, mixed> $config
      * @param S3Client|null        $s3     replaces the client built from the configuration (tests pass one on a mock HTTP client)
      * @param HttpClientInterface|null $http the client the site's outbound settings are applied to, for the S3 client (null: the default client; tests pass a mock)
@@ -228,7 +235,7 @@ final class FilesystemFactory
             ? $http->withOptions(['timeout' => 3.0, 'max_duration' => 4.0])
             : new RetryableHttpClient(
                 $http,
-                new AwsRetryStrategy(AwsRetryStrategy::DEFAULT_RETRY_STATUS_CODES, 1000, 2.0, 0, 0.1, new XmlAwsErrorFactory()),
+                new AwsRetryStrategy(self::RETRY_STATUS_CODES, 1000, 2.0, 0, 0.1, new XmlAwsErrorFactory()),
                 3
             );
 

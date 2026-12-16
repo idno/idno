@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15 23:07+0000\n"
+"POT-Creation-Date: 2026-12-16 00:05+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1136,7 +1136,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "Jina la database haliwezi kuwa na nafasi, semikoloni wala alama ya sawa."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:275
+#: ./Idno/Install/WebInstaller.php:264
 msgid "Idno cannot use this database."
 msgstr "Idno haiwezi kutumia database hii."
 
@@ -1634,35 +1634,35 @@ msgstr "Andika jina la database."
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Andika seva ya database. Karibu kila mara ni localhost."
 
-#: ./Idno/Install/WebInstaller.php:252
+#: ./Idno/Install/WebInstaller.php:241
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno imepata vitu vilivyoachwa na tovuti ya awali ya Idno kwenye seva hii (%s), lakini hakuna faili la usanidi. Hadi tovuti isanidiwe, kisakinishi hiki kinamjibu yeyote atakayefika kwenye anwani hii kwanza; kwa hiyo kusanidi tovuti hapa kunahitaji uthibitisho kwamba unaweza kufikia mafaili ya seva hii."
 
-#: ./Idno/Install/WebInstaller.php:279
+#: ./Idno/Install/WebInstaller.php:268
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Database hiyo tayari ina tovuti ya Idno. Ili uitumie, thibitisha kwamba unaweza kufikia mafaili ya seva hii."
 
-#: ./Idno/Install/WebInstaller.php:304
+#: ./Idno/Install/WebInstaller.php:305
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno haikuweza kusoma database hiyo. Angalia mipangilio yake kisha ujaribu tena."
 
-#: ./Idno/Install/WebInstaller.php:337
+#: ./Idno/Install/WebInstaller.php:338
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno haiwezi kuandika msimbo huo: folda configuration haiwezi kuandikiwa. Rudisha faili la usanidi la tovuti, au sakinisha kutoka kwenye terminal: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:341
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno imeandika msimbo kwenye faili %s ndani ya folda ya Idno. Usome kwenye seva (kwa mfano, kutoka kwenye folda ya Idno: sudo cat %s), uuandike hapa chini na uhakikishe anwani ya tovuti; ili kubakiza tovuti iliyo kwenye database, weka pia alama kwenye kisanduku. Msimbo unadumu kwa saa moja. Hakuna kitu kwenye database kitakachobadilishwa. Kama tovuti ya awali ni yako, ni rahisi zaidi kurudisha configuration/config.ini yake."
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:343
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno imeandika msimbo kwenye faili %s ndani ya folda ya Idno. Usome kwenye seva (kwa mfano, kutoka kwenye folda ya Idno: sudo cat %s), uuandike hapa chini na uhakikishe anwani ya tovuti. Msimbo unadumu kwa saa moja. Hakuna kitu kwenye database kitakachobadilishwa. Kama tovuti ya awali ni yako, ni rahisi zaidi kurudisha configuration/config.ini yake."
 
-#: ./Idno/Install/WebInstaller.php:344
+#: ./Idno/Install/WebInstaller.php:345
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Huo si msimbo ulio kwenye %s, au muda wake umeisha (basi msimbo mpya umeandikwa humo). Soma faili tena."
@@ -4415,13 +4415,21 @@ msgid_plural "%d entries could not be rendered and are included as data only."
 msgstr[0] "Posti %d haikuweza kuonyeshwa na imewekwa kama data tu."
 msgstr[1] "Posti %d hazikuweza kuonyeshwa na zimewekwa kama data tu."
 
-#: ./templates/email-text/admin/export.txt.twig:8
-#: ./templates/email/admin/export.html.twig:13
+#: ./templates/email-text/admin/export.txt.twig:9
+#: ./templates/email/admin/export.html.twig:14
+#, php-format
+msgid "%d file could not be read from the file store and is not in the archive. Check the file store, then export again."
+msgid_plural "%d files could not be read from the file store and are not in the archive. Check the file store, then export again."
+msgstr[0] "Faili %d haikuweza kusomwa kutoka kwenye hifadhi ya faili na haimo kwenye kumbukumbu. Angalia hifadhi ya faili, kisha hamisha tena."
+msgstr[1] "Faili %d hazikuweza kusomwa kutoka kwenye hifadhi ya faili na hazimo kwenye kumbukumbu. Angalia hifadhi ya faili, kisha hamisha tena."
+
+#: ./templates/email-text/admin/export.txt.twig:11
+#: ./templates/email/admin/export.html.twig:16
 msgid "Get your export"
 msgstr "Pata kumbukumbu yako"
 
-#: ./templates/email-text/admin/export.txt.twig:9
-#: ./templates/email/admin/export.html.twig:14
+#: ./templates/email-text/admin/export.txt.twig:12
+#: ./templates/email/admin/export.html.twig:17
 msgid "The archive is a full copy of the site, so keep it somewhere safe."
 msgstr "Kumbukumbu hii ni nakala kamili ya tovuti, kwa hiyo iweke mahali salama."
 

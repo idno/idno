@@ -209,6 +209,37 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->assertStringNotContainsString('could not be rendered', (string) $drawn->__(['unrendered' => 0])->draw('admin/export'));
     }
 
+    // Catches: an administrator keeping an archive that lacks every file, because the store was failing during the export, with nothing in the mail to say so
+    public function testTheMailSaysHowManyFilesTheStoreCouldNotRead(): void
+    {
+        $down = new class() extends InMemoryFilesystemAdapter {
+            public function read(string $path): string
+            {
+                throw \League\Flysystem\UnableToReadFile::fromLocation($path, 'the service does not answer');
+            }
+
+            public function fileExists(string $path): bool
+            {
+                throw \League\Flysystem\UnableToCheckExistence::forLocation($path);
+            }
+        };
+        $id = bin2hex(random_bytes(12));
+        $post = new Entry();
+        $post->title = 'A picture';
+        $post->body = '<p>x</p>';
+        $post->attachments = [['url' => Idno::site()->config()->getURL() . 'file/' . $id . '/p.png', '_id' => $id, 'mime-type' => 'image/png']];
+        $this->store($post, $this->admin());
+
+        $this->jobs(new FileStore(new Filesystem($down), 'uploads'))->runExport($this->admin()->getID());
+
+        $this->assertSame([1], $this->notifier->filesUnread);
+        $drawn = clone Idno::site()->template();
+        $drawn->setTemplateType('email-text');
+        $sentence = Idno::site()->language()->plural('%d file could not be read from the file store and is not in the archive. Check the file store, then export again.', '%d files could not be read from the file store and are not in the archive. Check the file store, then export again.', 3);
+        $this->assertStringContainsString($sentence, preg_replace('/\s+/', ' ', (string) $drawn->__(['files_unread' => 3])->draw('admin/export')), 'the text mail wraps its lines');
+        $this->assertStringNotContainsString('not in the archive', (string) $drawn->__(['files_unread' => 0])->draw('admin/export'));
+    }
+
     public function testAnErrorIsAFailureToo(): void
     {
         $this->state->finishFails = new \TypeError('a bug in something that is not an exception');

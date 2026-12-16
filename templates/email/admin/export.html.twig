@@ -1,4 +1,4 @@
-{#- Tells the administrator who asked for an export that the archive is ready: `unrendered` (how many entries are in it as data only). The plain-text twin is templates/email-text/admin/export. -#}
+{#- Tells the administrator who asked for an export that the archive is ready: `unrendered` (how many entries are in it as data only), `files_unread` (how many files the file store could not read: they are not in it). The plain-text twin is templates/email-text/admin/export. -#}
 {%- set site = mail_site_name() -%}
 {%- do mail_describe({
     subject: t('Your export of %s is ready', [site]),
@@ -9,6 +9,9 @@
 {{ idno_include('parts/paragraph', {format: t_format('Everything on %s has been gathered into one archive. Sign in as an administrator to download it.'), values: [site]}) }}
 {% if unrendered|default(0)|to_int %}
 {{ idno_include('parts/paragraph', {text: t_plural('%d entry could not be rendered and is included as data only.', '%d entries could not be rendered and are included as data only.', unrendered|to_int)}) }}
+{% endif %}
+{% if files_unread|default(0)|to_int %}
+{{ idno_include('parts/paragraph', {text: t_plural('%d file could not be read from the file store and is not in the archive. Check the file store, then export again.', '%d files could not be read from the file store and are not in the archive. Check the file store, then export again.', files_unread|to_int)}) }}
 {% endif %}
 {{ idno_include('parts/button', {label: t('Get your export'), url: mail_url() ~ 'admin/export/'}) }}
 {{ idno_include('parts/paragraph', {muted: true, text: t('The archive is a full copy of the site, so keep it somewhere safe.')}) }}

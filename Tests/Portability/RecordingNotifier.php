@@ -20,6 +20,9 @@ final class RecordingNotifier implements ResultNotifier
     /** @var list<int> the number of entries that could not be rendered, for each export */
     public array $unrendered = [];
 
+    /** @var list<int> the number of files the file store failed to read, for each export */
+    public array $filesUnread = [];
+
     /** @var list<array{imported: int, skipped: int, startedBefore: bool, stopped: bool}> the counts told for each import */
     public array $importDetails = [];
 
@@ -29,9 +32,10 @@ final class RecordingNotifier implements ResultNotifier
         $this->importDetails[] = ['imported' => $imported, 'skipped' => $skipped, 'startedBefore' => $startedBefore, 'stopped' => $stopped];
     }
 
-    public function exportFinished(string $userUuid, bool $succeeded, int $unrendered = 0): void
+    public function exportFinished(string $userUuid, bool $succeeded, int $unrendered = 0, int $filesUnread = 0): void
     {
         $this->exports[] = [$userUuid, $succeeded];
         $this->unrendered[] = $unrendered;
+        $this->filesUnread[] = $filesUnread;
     }
 }

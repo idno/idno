@@ -20,6 +20,7 @@ interface ResultNotifier
 
     /**
      * @param int $unrendered entries that could not be rendered and are in the archive as data only
+     * @param int $filesUnread files the file store failed to read: they are not in the archive
      */
-    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0): void;
+    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0, int $filesUnread = 0): void;
 }

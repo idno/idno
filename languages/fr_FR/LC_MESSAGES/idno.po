@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15 23:07+0000\n"
+"POT-Creation-Date: 2026-12-16 00:05+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -1136,7 +1136,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "Le nom de la base de données ne peut pas contenir d’espace, de point-virgule ni de signe égal."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:275
+#: ./Idno/Install/WebInstaller.php:264
 msgid "Idno cannot use this database."
 msgstr "Idno ne peut pas utiliser cette base de données."
 
@@ -1634,35 +1634,35 @@ msgstr "Saisissez le nom de la base de données."
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Saisissez le serveur de base de données. C’est presque toujours localhost."
 
-#: ./Idno/Install/WebInstaller.php:252
+#: ./Idno/Install/WebInstaller.php:241
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno a trouvé ce qu’un ancien site Idno a laissé sur ce serveur (%s), mais aucun fichier de configuration. Tant qu’aucun site n’est configuré, ce programme d’installation répond à la première personne qui atteint cette adresse : en configurer un ici exige donc de prouver que vous avez accès aux fichiers de ce serveur."
 
-#: ./Idno/Install/WebInstaller.php:279
+#: ./Idno/Install/WebInstaller.php:268
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Cette base de données contient déjà un site Idno. Pour l’utiliser, prouvez que vous avez accès aux fichiers de ce serveur."
 
-#: ./Idno/Install/WebInstaller.php:304
+#: ./Idno/Install/WebInstaller.php:305
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno n’a pas pu lire cette base de données. Vérifiez ses paramètres, puis réessayez."
 
-#: ./Idno/Install/WebInstaller.php:337
+#: ./Idno/Install/WebInstaller.php:338
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno ne peut pas écrire ce code : le dossier configuration n’est pas accessible en écriture. Rétablissez le fichier de configuration du site, ou installez depuis la ligne de commande : php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:341
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno a écrit un code dans le fichier %s, dans le dossier d’Idno. Lisez-le sur le serveur (par exemple, depuis le dossier d’Idno : sudo cat %s), saisissez-le ci-dessous et vérifiez l’adresse du site ; pour conserver le site présent dans la base de données, cochez aussi la case. Le code est valable une heure. Rien n’est remplacé dans une base de données. Si l’ancien site est le vôtre, il est plus simple de remettre en place son fichier configuration/config.ini."
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:343
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno a écrit un code dans le fichier %s, dans le dossier d’Idno. Lisez-le sur le serveur (par exemple, depuis le dossier d’Idno : sudo cat %s), saisissez-le ci-dessous et vérifiez l’adresse du site. Le code est valable une heure. Rien n’est remplacé dans une base de données. Si l’ancien site est le vôtre, il est plus simple de remettre en place son fichier configuration/config.ini."
 
-#: ./Idno/Install/WebInstaller.php:344
+#: ./Idno/Install/WebInstaller.php:345
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Ce n’est pas le code du fichier %s, ou il a expiré (un nouveau y a alors été écrit). Lisez de nouveau le fichier."
@@ -4415,13 +4415,21 @@ msgid_plural "%d entries could not be rendered and are included as data only."
 msgstr[0] "%d élément n’a pas pu être mis en forme et est inclus sous forme de données uniquement."
 msgstr[1] "%d éléments n’ont pas pu être mis en forme et sont inclus sous forme de données uniquement."
 
-#: ./templates/email-text/admin/export.txt.twig:8
-#: ./templates/email/admin/export.html.twig:13
+#: ./templates/email-text/admin/export.txt.twig:9
+#: ./templates/email/admin/export.html.twig:14
+#, php-format
+msgid "%d file could not be read from the file store and is not in the archive. Check the file store, then export again."
+msgid_plural "%d files could not be read from the file store and are not in the archive. Check the file store, then export again."
+msgstr[0] "%d fichier n’a pas pu être lu dans le stockage des fichiers et n’est pas dans l’archive. Vérifiez le stockage des fichiers, puis exportez à nouveau."
+msgstr[1] "%d fichiers n’ont pas pu être lus dans le stockage des fichiers et ne sont pas dans l’archive. Vérifiez le stockage des fichiers, puis exportez à nouveau."
+
+#: ./templates/email-text/admin/export.txt.twig:11
+#: ./templates/email/admin/export.html.twig:16
 msgid "Get your export"
 msgstr "Récupérer votre exportation"
 
-#: ./templates/email-text/admin/export.txt.twig:9
-#: ./templates/email/admin/export.html.twig:14
+#: ./templates/email-text/admin/export.txt.twig:12
+#: ./templates/email/admin/export.html.twig:17
 msgid "The archive is a full copy of the site, so keep it somewhere safe."
 msgstr "L’archive est une copie complète du site : conservez-la en lieu sûr."
 

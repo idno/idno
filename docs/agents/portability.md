@@ -42,6 +42,10 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   the export: it is counted (`ExportReport::$unrendered`), logged once with the exception's class and the
   entity's record id (never its content), and stays in `exported_data.sql`; the result mail says "N entries could not
   be rendered and are included as data only".
+- A file the file store FAILED to read (not "does not have": the store threw, `FileStoreException`, in `ArchiveExporter::copyAttachment()`) is not in the
+  archive and the export goes on: it is counted once per file id (`ExportReport::fileUnread()`, `$filesUnread`), logged by exception class, and the result
+  mail says "N files could not be read from the file store and are not in the archive. Check the file store, then export again." (an export is a backup:
+  it must not look complete when it is not). The job does not fail for it: the archive is made, and a retry would meet the same store.
 - The archive is for administrators only, in ONE place: `Idno\Legacy\LegacyStoredFiles` (see Security (docs/agents/security.md)). The export page says so
   next to the button, and says it must be kept as a database backup.
 - A post's id in an export or a feed (the RSS `guid`, the JSON Feed `id`, a JSON `uuid`, the Markdown front matter `guid`) is `Entity::publicId()`: the stored value, byte for byte.

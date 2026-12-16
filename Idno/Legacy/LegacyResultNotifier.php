@@ -27,12 +27,12 @@ final class LegacyResultNotifier implements ResultNotifier
         );
     }
 
-    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0): void
+    public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0, int $filesUnread = 0): void
     {
         $this->send(
             $userId,
             $succeeded ? 'admin/export' : 'admin/export_failure',
-            ['unrendered' => $unrendered]
+            ['unrendered' => $unrendered, 'files_unread' => $filesUnread]
         );
     }
 

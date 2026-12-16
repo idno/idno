@@ -221,6 +221,32 @@ final class FilesMoverTest extends TestCase
         $this->assertCount(2, $this->contents($to));
     }
 
+    // Catches: a move from a local disk with --delete-source reporting files it moved as "metadata with no bytes" and as vanished, because the disk lists
+    // a directory in any order and a file's metadata can be listed after its pair was moved and removed
+    public function testTheOrderOfTheListingDoesNotMakeMovedFilesLookLikeOrphans(): void
+    {
+        $from = $this->disk();
+        $to   = $this->disk();
+        foreach ([1, 2, 3] as $n) {
+            $this->store($from, $n, 'bytes ' . $n);
+        }
+        $from->order = static function (array $items): array {
+            usort($items, static fn ($a, $b): int => [dirname($a->path()), substr($a->path(), -4) === 'file' ? 0 : 1] <=> [dirname($b->path()), substr($b->path(), -4) === 'file' ? 0 : 1]);
+
+            return $items;
+        };
+
+        $result = $this->move($from, $to, delete: true);
+
+        $this->assertTrue($result->ok());
+        $this->assertSame(3, $result->pairsDone);
+        $this->assertSame(3, $result->deleted);
+        $this->assertSame(0, $result->orphanData);
+        $this->assertSame(0, $result->vanished);
+        $this->assertSame([], $this->contents($from));
+        $this->assertCount(6, $this->contents($to));
+    }
+
     public function testACopyThatDoesNotMatchIsRemovedFromTheTargetAndTheSourceKept(): void
     {
         $from = $this->disk();

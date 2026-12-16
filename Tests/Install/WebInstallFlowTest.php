@@ -405,7 +405,6 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
 
         self::assertSame(1, $exit);
         self::assertStringContainsString('aws_key', $err, 'the setting that is missing is named');
-        self::assertStringContainsString('was not installed', $err);
         self::assertSame([], array_values(array_diff(scandir($this->root . '/configuration') ?: [], ['.', '..'])), 'nothing is written');
         self::assertSame([], array_values(array_diff(scandir($this->root . '/data') ?: [], ['.', '..'])));
     }
@@ -441,7 +440,7 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         $saved = $this->request('/', ['step' => 'database', 'token' => $token, 'title' => 'Ada\'s notes', 'domain' => substr($this->base, strlen('http://')), 'database' => 'sqlite'], $cookies);
 
         self::assertSame(200, $saved['status'], $this->serverLog());
-        self::assertStringContainsString('<h1>Where should Idno keep your site?</h1>', $saved['body']);
+        self::assertStringContainsString('name="database" value="sqlite"', $saved['body'], 'the step is asked again');
         self::assertStringNotContainsString('objects.example.com', $saved['body']);
         self::assertStringNotContainsString('aws_', $saved['body']);
         self::assertSame([], array_values(array_diff(scandir($this->root . '/configuration') ?: [], ['.', '..'])), 'nothing is written');

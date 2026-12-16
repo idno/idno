@@ -16,6 +16,8 @@ use Idno\Storage\RecordStore;
 use IdnoPlugins\Text\Entry;
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
+use League\Flysystem\UnableToCheckExistence;
+use League\Flysystem\UnableToReadFile;
 use League\Flysystem\UnableToWriteFile;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -328,6 +330,38 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $this->assertStringNotContainsString('Does not render', $joined, 'a title is not a log line');
         $sql = (string) file_get_contents($folder . '/exported_data.sql');
         $this->assertStringContainsString($bad->getUUID(), $sql, 'it is still in the records');
+    }
+
+    // Catches: an export made while the file store is failing looking complete, with the administrator keeping it as their backup and never told that
+    // none of the files are in it
+    public function testFilesTheStoreCouldNotReadAreCountedOnceEachAndTheExportGoesOn(): void
+    {
+        $down = new class() extends InMemoryFilesystemAdapter {
+            public function read(string $path): string
+            {
+                throw UnableToReadFile::fromLocation($path, 'the service does not answer');
+            }
+
+            public function fileExists(string $path): bool
+            {
+                throw UnableToCheckExistence::forLocation($path);
+            }
+        };
+        $first = bin2hex(random_bytes(12));
+        $second = bin2hex(random_bytes(12));
+        foreach ([[$first, 'a'], [$first, 'b'], [$second, 'c']] as [$id, $title]) {
+            $post = new Entry();
+            $post->title = 'Picture ' . $title;
+            $post->body = '<p>x</p>';
+            $post->attachments = [['url' => Idno::site()->config()->getURL() . 'file/' . $id . '/p.png', '_id' => $id, 'mime-type' => 'image/png']];
+            $this->store($post, $this->admin());
+        }
+        $report = new ExportReport();
+
+        [$folder, $entities] = $this->exportAndRead($this->exporter(new FileStore(new Filesystem($down), 'uploads'), null, new MockHttpClient(new MockResponse('', ['http_code' => 404])), null, null), $report);
+
+        $this->assertSame(2, $report->filesUnread, 'each file is counted once, however many entries use it');
+        $this->assertFileExists($folder . '/known.json', 'the export still finishes');
     }
 
     public function testAnAttachmentOnAnotherOriginIsFetchedByTheRemoteClientWithTheSizeLimit(): void

@@ -207,6 +207,39 @@ final class FilesystemFactoryTest extends TestCase
         $this->assertStringStartsWith('https://bkt.objects.example.net/up/', $requests[0]['url']);
     }
 
+    // Catches: a store that cannot be reached holding a PHP worker for minutes per file (a page with ten pictures taking the site down): the connection is
+    // given a few seconds, and a read that could not reach the service is not tried again (the retry of the service's own busy answers stays)
+    public function testAReadThatCannotReachTheServiceFailsAfterOneShortAttempt(): void
+    {
+        $attempts = new \ArrayObject();
+        $base     = new MockHttpClient(function (string $method, string $url, array $options) use ($attempts) {
+            $attempts[] = $options['max_connect_duration'] ?? 0;
+
+            return new MockResponse([], ['error' => 'Connection timed out']);
+        });
+        $filesystem = FilesystemFactory::fromConfig($this->s3Config(), null, $base);
+
+        try {
+            $filesystem->fileExists('example.com/a/b/c/d/' . self::ID . '.file');
+            $this->fail('an unreachable service is an error, never "not found"');
+        } catch (\Throwable) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->assertCount(1, $attempts, 'no second try of a read');
+        $this->assertGreaterThan(0, $attempts[0], 'the connection has a bound');
+        $this->assertLessThanOrEqual(5, $attempts[0], 'a few seconds');
+    }
+
+    // Catches: a long upload or a move being cut off by the connect bound: the request's total time stays unlimited, only the idle timeout applies once connected
+    public function testTheConnectBoundDoesNotLimitALongTransfer(): void
+    {
+        $options = \Idno\Http\Client\HttpClientFactory::storageOptions([]);
+
+        $this->assertSame(0, $options['max_duration']);
+        $this->assertGreaterThanOrEqual(60.0, $options['timeout']);
+    }
+
     public function testTheSitesProxyAndCertificateSettingsReachTheClient(): void
     {
         [$requests, $store] = $this->factoryStore($this->s3Config([
@@ -356,7 +389,7 @@ final class FilesystemFactoryTest extends TestCase
             FilesystemFactory::s3Options($this->s3Config(['aws_endpoint' => 'http://no-such-host.invalid:9000']));
             $this->fail('The endpoint should have been refused.');
         } catch (TechnicalException $e) {
-            $this->assertStringContainsString('could not be resolved', $e->getMessage());
+            $this->assertStringContainsString('aws_endpoint', $e->getMessage(), 'the setting to change is named');
             $this->assertStringNotContainsString('no-such-host', $e->getMessage());
         }
     }

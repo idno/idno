@@ -339,7 +339,7 @@ final class ArchiveExporter
         }
         if ($attachments !== []) {
             foreach ($attachments as $key => $attachment) {
-                $attachments[$key]['url'] = $this->archiveAttachment($folder, $attachment, $copied) ?? ($attachment['url'] ?? '');
+                $attachments[$key]['url'] = $this->archiveAttachment($folder, $attachment, $copied, $report) ?? ($attachment['url'] ?? '');
             }
             $entity->attachments = $attachments;
         }
@@ -384,7 +384,7 @@ final class ArchiveExporter
      * @param array<string, mixed>  $attachment
      * @param array<string, string> $copied
      */
-    private function archiveAttachment(string $folder, array $attachment, array &$copied): ?string
+    private function archiveAttachment(string $folder, array $attachment, array &$copied, ExportReport $report): ?string
     {
         $id = (string) ($attachment['_id'] ?? '');
         if (preg_match('/^[a-f0-9]{24}(?:[a-f0-9]{8})?$/i', $id) !== 1) {
@@ -399,7 +399,7 @@ final class ArchiveExporter
 
         if (!isset($copied[$id])) {
             $readable = $folder . '/files/readable/' . $filename;
-            if (!$this->copyAttachment($id, (string) ($attachment['url'] ?? ''), $readable)) {
+            if (!$this->copyAttachment($id, (string) ($attachment['url'] ?? ''), $readable, $report)) {
                 return null;
             }
             $this->makeDirectories($folder . '/' . $directory);
@@ -421,7 +421,7 @@ final class ArchiveExporter
      * The file's bytes into $target: streamed from the file store, else (an attachment the store does not
      * have) fetched from its address with the site's size limit.
      */
-    private function copyAttachment(string $id, string $url, string $target): bool
+    private function copyAttachment(string $id, string $url, string $target, ExportReport $report): bool
     {
         $source = null;
         try {
@@ -430,6 +430,7 @@ final class ArchiveExporter
             }
         } catch (\Throwable $e) {
             $this->logger->warning('An attached file could not be read for the export: ' . $e::class);
+            $report->fileUnread($id);
 
             return false;
         }

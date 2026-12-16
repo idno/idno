@@ -26,6 +26,9 @@ final class HttpClientFactory
 
     public const MAX_REDIRECTS = 5;
 
+    /** Seconds the object storage client gives to reach the service (name lookup and connection). */
+    public const STORAGE_CONNECT_DURATION = 3.0;
+
     /**
      * @param array<string, mixed> $config the boot configuration's values
      *
@@ -70,7 +73,8 @@ final class HttpClientFactory
      * administrator chose in the boot configuration (not one a remote party supplied): the site's own
      * proxy and certificate settings (options() itself), without the limit on a request's total time,
      * which would cut off the upload or the download of a large file (the idle timeout stays, a minute
-     * here: a service takes a moment to answer after a large body), and without redirects, which the
+     * here: a service takes a moment to answer after a large body), with the connection itself bound to a few seconds (a service that cannot
+     * be reached must not hold a visitor's request for a minute), and without redirects, which the
      * service's own answer names (a bucket in another region) and which would carry the signed request
      * to another host.
      *
@@ -80,7 +84,7 @@ final class HttpClientFactory
      */
     public static function storageOptions(array $config): array
     {
-        return array_replace(self::options($config), ['timeout' => 60.0, 'max_duration' => 0, 'max_redirects' => 0]);
+        return array_replace(self::options($config), ['timeout' => 60.0, 'max_connect_duration' => self::STORAGE_CONNECT_DURATION, 'max_duration' => 0, 'max_redirects' => 0]);
     }
 
     /**
