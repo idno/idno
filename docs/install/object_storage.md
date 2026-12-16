@@ -59,16 +59,25 @@ Everything is set in `configuration/config.ini` (see [Using config.ini](config.m
 
 ### A new site on Amazon S3
 
-Add these lines to `configuration/config.ini` before you run the installer, or set the matching environment variables:
+The installer will not run once `configuration/config.ini` exists, so the storage settings reach it through the environment, not through that file. Set them for the installer, then add them to `config.ini` when it has finished.
 
-    uploadpath = 's3://example-bucket/idno/'
-    aws_region = 'eu-west-1'
-    aws_key = 'AKIAEXAMPLEEXAMPLE'
-    aws_secret = 'example-secret-do-not-use'
+1. **Give the installer the settings in its environment.** For the command line:
 
-The installer (and `php bin/console idno:install --upload-path='s3://example-bucket/idno/'`) tries the bucket before it writes anything, and stops with the reason if it cannot be used. It never writes your key or secret into `config.ini` for you: they stay where you put them.
+        IDNO_AWS_REGION='eu-west-1' IDNO_AWS_KEY='AKIAEXAMPLEEXAMPLE' IDNO_AWS_SECRET='example-secret-do-not-use' \
+          php bin/console idno:install --upload-path='s3://example-bucket/idno/' --url=https://example.com/ ...
+
+   (Put the key and secret in the environment as your shell or deployment tool does, rather than typing them on a line that is kept in your shell's history.) For the web installer, set `IDNO_UPLOAD_PATH=s3://example-bucket/idno/`, `IDNO_AWS_REGION`, `IDNO_AWS_KEY` and `IDNO_AWS_SECRET` in the web server's or PHP's environment before you open the installer.
+2. **The installer tries the bucket before it writes anything**, and stops with the reason if it cannot be used. When it works, it writes `uploadpath = 's3://example-bucket/idno/'` into `config.ini`. It never writes your key or secret, or any other `aws_*` setting.
+3. **Add the settings to `config.ini`** (unless the web server's own environment already holds them, as it does if you set the web installer up that way), so that the site, which runs without the installer's environment, can reach the bucket:
+
+        aws_region = 'eu-west-1'
+        aws_key = 'AKIAEXAMPLEEXAMPLE'
+        aws_secret = 'example-secret-do-not-use'
+4. **Check the Diagnostics page** (see below).
 
 ### A new site on an S3-compatible service
+
+Follow the same steps. The settings for your service are:
 
     uploadpath = 's3://example-bucket/idno/'
     aws_endpoint = 'https://objects.example.com'
@@ -79,7 +88,7 @@ The installer (and `php bin/console idno:install --upload-path='s3://example-buc
 
 Your service's documentation says which region name to use (some accept anything, some want a particular word such as `auto` or `us-east-1`) and whether it needs `aws_path_style`.
 
-The same settings as environment variables, for a site set up that way:
+The same settings as environment variables, which is how you give them to the installer, and how a site set up that way keeps them:
 
     IDNO_UPLOAD_PATH=s3://example-bucket/idno/
     IDNO_AWS_ENDPOINT=https://objects.example.com
@@ -110,7 +119,7 @@ The report never shows your key, your secret or the bucket's address, so it is s
 
 ## Moving the files you already have
 
-`idno:files:move` copies every uploaded file from where the site keeps them now to another place, and reads each copy back to check it matches. It changes no setting; at the end it prints the lines to put in `config.ini`. It is safe to run again, and to run while the site is in use.
+`idno:files:move` copies every uploaded file from where the site keeps them now to another place, and reads each copy back to check it matches. It changes no setting; at the end it prints the lines to put in `config.ini`. It is safe to run again, and the first copy can run while the site is in use. **The last run cannot**: Idno has no maintenance mode, so you stop the site yourself for it (step 4), and that is a required step.
 
 Run it from Idno's folder, as the same user as the web server (for example `sudo -u www-data php bin/console ...`).
 
@@ -120,26 +129,31 @@ Run it from Idno's folder, as the same user as the web server (for example `sudo
         php bin/console idno:files:move --to=s3://example-bucket/idno/ --dry-run
 
    It reads both places and says how many files it would copy and how big they are. It writes and removes nothing. If it says the folder holds nothing, see "If it finds nothing" below.
-3. **Copy.**
+3. **Copy, with the site running.**
 
         php bin/console idno:files:move --to=s3://example-bucket/idno/
 
-   The site can stay up while this runs. It prints how many objects it has looked at as it goes, and at the end the totals. It exits with `0` when everything is copied and checked, `1` when something failed, did not match or could not be opened, and `2` when it refused what you typed (nothing was done). A file that is already there and identical is left alone, so if it stops (a dropped connection, a Ctrl-C), run the same command again and it carries on.
-4. **Run it again to catch up.** People may have uploaded files since the copy began. Stop uploads if you can (or put the site in maintenance), and run the same command once more; it copies only what is new. Do this just before you switch.
-5. **Switch.** Put these lines in `configuration/config.ini`, as the command prints them at the end (your key and secret stay where they are, if the target is on the same account and service):
+   It prints how many objects it has looked at as it goes, and at the end the totals. It exits with `0` when everything is copied and checked, `1` when something failed, did not match or could not be opened, and `2` when it refused what you typed (nothing was done). A file that is already there and identical is left alone, so if it stops (a dropped connection, a Ctrl-C), run the same command again and it carries on.
+4. **Stop the site, and copy again.** People may have uploaded files since the copy began, and anyone who uploads between the last copy and the switch would have a file that exists only in the old place. So stop the site: have the web server answer `503` for it (a maintenance page, or a rule that refuses every request), or stop PHP (for example PHP-FPM). The command line is not affected by either. Then run the same command once more; it copies only what is new:
+
+        php bin/console idno:files:move --to=s3://example-bucket/idno/
+
+   **It must exit with `0`.** If it does not, fix what it names and run it again, still with the site stopped. Do not go on until a run ends with `0`.
+5. **Switch.** Put these lines in `configuration/config.ini`, as the command prints them at the end (your key and secret stay where they are, if the target is on the same account and service). A site configured with the environment changes `IDNO_UPLOAD_PATH` (and drops the older `IDNO_AWS_S3_*` group) instead:
 
         uploadpath = 's3://example-bucket/idno/'
         aws_region = 'eu-west-1'
 
    Leave `file_path_host` alone. It is the name of the folder inside the store, and it is the same in the new one. Nothing in your posts says where the files are, so nothing else needs to change.
-6. **Look at a post with a picture**, and check the Diagnostics page.
-7. **Remove the old copies, if you want to.** Nothing needs to go: the old folder is a free backup for as long as you keep it. When you are sure the new store is right, delete the old folder by hand.
+6. **Start the site.**
+7. **Check it.** Open the Diagnostics page, and look at a few posts with pictures, one of them a private post if you have one.
+8. **Only then remove the old copies, if you want to.** Nothing needs to go: the old folder is a free backup for as long as you keep it. When you are sure the new store is right, delete the old folder by hand.
 
-   The command can remove them too, but it removes them from the store the site uses at that moment, and a site cannot show a file that has been removed from the store it uses. So the site has to be switched straight after. Do it only in step 4, with uploads stopped, adding `--delete-source --yes` to the last run and changing `config.ini` as soon as it finishes:
+   As another way, the command can remove the old copies itself in the last run of step 4, with the site stopped: add `--delete-source --yes`, and change `config.ini` before you start the site.
 
         php bin/console idno:files:move --to=s3://example-bucket/idno/ --delete-source --yes
 
-   It removes a file only after both of its copies are checked, and keeps any file that changed while it ran (run it again for those). It refuses to run without `--yes`, and it cannot be undone. If you have already switched `config.ini`, the site's store is the new one and there is nothing for it to remove; delete the old folder by hand.
+   It removes a file only after both of its copies are checked, and keeps any file that changed while it ran (run it again for those). It refuses to run without `--yes`, and it cannot be undone. The site uses the old store until `config.ini` is changed, so it must not be started before then.
 
 If the target is on another account or service than the one in `config.ini`, give it its own settings in the environment, never on the command line (a secret there is visible to everyone on the machine): `IDNO_TARGET_AWS_KEY`, `IDNO_TARGET_AWS_SECRET`, `IDNO_TARGET_AWS_ENDPOINT`, `IDNO_TARGET_AWS_REGION`, `IDNO_TARGET_AWS_PATH_STYLE` and `IDNO_TARGET_AWS_ACL`. If any of the key, secret or endpoint is set, none of the site's own `aws_*` settings is used for the target. At the end the command tells you which settings to give `config.ini`.
 
@@ -167,5 +181,5 @@ The web server's user must be able to write to the folder (and it should not be 
 * **The largest file is 5 GB.** Idno stores each file in a single request, which S3 limits to 5 GB.
 * **Moving needs temporary disk.** While `idno:files:move` reads from the store (when you go from object storage to a folder, or from one bucket to another), it keeps one file at a time in the server's temporary folder, so it needs free space equal to your largest file.
 * **Certificate checking applies to storage too.** If you turn off certificate checking for the site (`disable_ssl_verify = true`), it is off for traffic to the store as well. Leave it on. The site's proxy settings apply to storage traffic.
-* **An outage looks like an outage.** If the service cannot be reached or refuses the site's key, a visitor asking for a file gets an error page (HTTP 503, which no cache keeps), not "not found". Nothing is deleted because of it, and the files appear again when the service does.
-* **Your key is yours to keep safe.** It lives in `configuration/config.ini` or the environment, never in the database, the Site Settings page, the logs or the diagnostics. Do not commit `config.ini` to a repository.
+* **An outage looks like an outage.** If the service cannot be reached or refuses the site's key, a visitor asking for a file gets an error page (HTTP 503, which no cache keeps), not "not found". A service that cannot be reached is given three seconds and no second try, so the page comes quickly; one that accepts the connection and then says nothing is waited for up to a minute. Nothing is deleted because of it, and the files appear again when the service does.
+* **Your key is yours to keep safe.** It lives in `configuration/config.ini` or the environment, never in the database (a setting that comes from `config.ini` or the environment is never saved with the site's settings), the Site Settings page, the logs or the diagnostics. Do not commit `config.ini` to a repository.

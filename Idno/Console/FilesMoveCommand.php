@@ -272,9 +272,9 @@ final class FilesMoveCommand extends Command
         $this->line($output, '');
         $this->line($output, 'Every object written was read back and matches. To use the new store:');
         if ($deleted) {
-            $this->line($output, '  The files that were verified are gone from the old store, which the site still uses: change config.ini now (step 2), before anyone uses the site.');
+            $this->line($output, '  1. The files that were verified are gone from the old store, which the site still uses. Keep the site stopped (the web server answering 503 for it, or PHP stopped) until step 2 is done.');
         } else {
-            $this->line($output, '  1. Stop uploads (or put the site in maintenance), and run this command once more: it copies what was uploaded since, and nothing else.');
+            $this->line($output, '  1. Stop the site, so that nothing is uploaded or changed from here on: have the web server answer 503 for it, or stop PHP (for example PHP-FPM). Then run this command again. It copies what was uploaded since, and it must end with exit status 0 before you go on.');
         }
         $this->line($output, '  2. In configuration/config.ini (or, if the site is set up with environment variables, in the environment: IDNO_UPLOAD_PATH, which takes the place of the IDNO_AWS_S3_* group), set:');
         foreach ($target->iniLines() as $line) {
@@ -289,7 +289,9 @@ final class FilesMoveCommand extends Command
             $this->line($output, '     and remove the aws_* settings: a directory does not use them.');
         }
         $this->line($output, '  3. Leave file_path_host alone: it is the name of the folder inside the store ("' . UnresolvedReferences::printable($folder, 200) . '"), which is the same in the new one. Nothing else refers to where the files are: the site finds a file by its id.');
-        $this->line($output, '  4. Look at a post with a picture' . ($deleted ? '.' : ', then remove the old files when you are sure (run this command with --delete-source --yes before step 2, or by hand).'));
+        $this->line($output, '  4. Start the site again.');
+        $this->line($output, '  5. Open the Diagnostics page (Site Configuration, then Diagnostics) and look at a few posts with pictures.');
+        $this->line($output, $deleted ? '  Nothing is left to remove: this run removed the old files.' : '  6. Only then, if you want to, delete the old files by hand. (As another way, with the site stopped, the last run of this command can remove them itself: add --delete-source --yes to it, and change config.ini before you start the site.)');
     }
 
     /**
