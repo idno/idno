@@ -48,12 +48,6 @@ interface PageLifecycle
     public function standardHeaders(): array;
 
     /**
-     * Whether the browser's `Accept-Language` chose the language of the page (neither the member nor the site names one), so that the answer
-     * depends on that header.
-     */
-    public function choosesLanguageFromBrowser(): bool;
-
-    /**
      * Reports an exception a page did not handle as a legacy page did: the log, the statistic and the alert to the administrator.
      * Never throws.
      */

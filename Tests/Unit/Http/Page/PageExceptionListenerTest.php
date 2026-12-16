@@ -134,11 +134,6 @@ final class ExceptionTestLifecycle implements PageLifecycle
     {
     }
 
-    public function choosesLanguageFromBrowser(): bool
-    {
-        return false;
-    }
-
     public function standardHeaders(): array
     {
         return [];

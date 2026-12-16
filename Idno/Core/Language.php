@@ -35,13 +35,6 @@ namespace Idno\Core {
         private $language;
 
         /**
-         * Whether the browser's header chose the language (see choosesFromBrowser())
-         *
-         * @var bool
-         */
-        private $fromBrowser = false;
-
-        /**
          * Construct a language object
          *
          * @param type $language
@@ -63,7 +56,6 @@ namespace Idno\Core {
                     $settings = \Idno\Core\Idno::site()->config()->config;
                     $site     = is_array($settings) && is_string($settings['language'] ?? null) ? $settings['language'] : null;
                     $header   = !empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : null;
-                    $this->fromBrowser = LocaleChoice::leavesItToTheBrowser($member, $site);
                     $language = LocaleChoice::forRequest($member, $site, $header, LocaleChoice::servedBy(rtrim((string) \Idno\Core\Idno::site()->config()->getPath(), '/') . '/languages'));
                 }
             }
@@ -73,14 +65,6 @@ namespace Idno\Core {
 
             // The process locale is left alone: translation reads its own catalogues, not the C library's.
             parent::__construct();
-        }
-
-        /**
-         * Whether the browser's `Accept-Language` chose this request's language: no explicit locale, no member's and no site's.
-         */
-        public function choosesFromBrowser(): bool
-        {
-            return $this->fromBrowser;
         }
 
         /**

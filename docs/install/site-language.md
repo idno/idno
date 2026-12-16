@@ -13,6 +13,8 @@ Sign in as an administrator, open **Admin**, and on the **Site Settings** page (
 
 To keep the whole site in English, choose **English**.
 
+If your site lets each browser choose and sits behind a shared cache or a CDN, set that cache to vary on the `Accept-Language` header, or choose one language for the whole site. Otherwise the cache may show one visitor's language to another.
+
 When each visitor's browser chooses, a visitor who reads Traditional Chinese is not shown Simplified Chinese: Idno does not have a Traditional translation yet, so that visitor gets the next language in their browser's list that Idno has, or English.
 
 ## The nine languages
