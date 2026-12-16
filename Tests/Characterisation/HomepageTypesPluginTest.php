@@ -238,6 +238,20 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: the kept map of type names in every language answering a later request wrongly (an address in another language that found its type
+     * when the map was built, and nothing, or another type, when it was read back).
+     */
+    public function testAnAddressInAnotherLanguageStillFindsItsTypeWhenTheNamesAreKept(): void
+    {
+        $this->publishANoteAndAnEvent();
+        for ($request = 0; $request < 3; $request++) {
+            $events = $this->site()->request('GET', '/content/' . $this->frenchSlug() . '/')->body;
+            $this->assertStringContainsString(self::EVENT, $events, 'request ' . $request);
+            $this->assertStringNotContainsString(self::NOTE, $events, 'request ' . $request);
+        }
+    }
+
+    /**
      * Catches: a type name that starts with an accented capital (the French name of Events) not being found by the same name written in lower case, as a
      * person types an address.
      */

@@ -44,6 +44,7 @@ worker as the web server's user.
   limit, so a key that is not 1 to 64 of `[A-Za-z0-9_.-]` (or starts `_h_`) is replaced by `_h_` + its SHA-256. The
   pool is a closure, fetched at first use: `cache()` runs in `Idno::init()`, before the logger, the session and the
   language exist, and the order the legacy services are built in is pinned.
+- The map of every content type's names in every language (`ContentType::namesInEveryLanguage()`) is kept in the pool under `contenttype_names_<sha1>`, a digest of the registered types and their names and of every catalogue file (`Language::catalogueFingerprint()`: locale, size and modification time), so a plugin switched on or off or a catalogue edited makes a new key; the old entries are left to the pool's own pruning. It is built, and stored, only when a name matches no type in the reader's language.
 - The old `Idno\Caching\FilesystemCache`, `APCuCache`, `ArrayCache`, `StaticArrayCache` and `EphemeralCache` and the
   `cache` setting are gone. A site that still has a `cache` setting gets ONE warning, written the first time the
   cache is used (the logger does not exist when the adapter is built), and the setting is ignored. Entries the old

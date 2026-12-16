@@ -168,6 +168,22 @@ final class CatalogueLoader
     }
 
     /**
+     * A digest of the catalogue files of a domain (each locale's file, its size and its modification time): it changes when a catalogue is added, removed or edited.
+     * Reads no file, only their stat.
+     */
+    public function fingerprint(string $directory, string $domain): string
+    {
+        $parts = [];
+        foreach ($this->locales($directory, $domain) as $locale) {
+            $file = $this->locate($directory, $domain, $locale);
+            $stat = $file === null ? false : @stat($file);
+            $parts[] = $locale . '|' . ($stat === false ? '' : $stat['size'] . '|' . $stat['mtime']);
+        }
+
+        return sha1(implode("\n", $parts));
+    }
+
+    /**
      * @return array{array<string, string>, array<string, list<string>>}
      */
     private function catalogue(string $directory, string $domain, string $locale): array

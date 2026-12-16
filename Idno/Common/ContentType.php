@@ -100,7 +100,8 @@ namespace Idno\Common {
          * then the reader's translated names, and only when neither fits, the translated names in every language a
          * catalogue ships (so an address saved or shared from a page in another language still finds its type).
          * That last step reads every language's catalogues once for the process, into one map of names to types
-         * (nothing is kept by the value asked for), and lets the catalogues go; a later miss is answered from the map.
+         * (nothing is kept by the value asked for), and lets the catalogues go; a later miss is answered from the map, which the cache pool keeps
+         * (under a key made of the content types and the catalogue files, so a request for a name that is not one reads no catalogue).
          *
          * @param  mixed $name
          * @return ContentType|null
@@ -150,6 +151,28 @@ namespace Idno\Common {
         {
             if (self::$namesInEveryLanguage === null) {
                 $language = \Idno\Core\Idno::site()->language();
+                // Kept in the cache pool, so that a request for an address that names no type does not read every language's catalogues: under
+                // a key made of what the map is built from (the types and their names, every catalogue file), so that a change makes a new one.
+                $key  = null;
+                $part = $language->catalogueFingerprint();
+                if ($part !== null) {
+                    $descriptors = array();
+                    foreach ($registered as $contentType) {
+                        $descriptors[] = $contentType instanceof ContentType ? array(get_class($contentType), $contentType->categoryTitleSource(), array_values((array) $contentType->categoryTitleAliases)) : null;
+                    }
+                    $key = 'contenttype_names_' . sha1(json_encode(array($descriptors, $part)));
+                    $kept = \Idno\Core\Idno::site()->cache()->load($key);
+                    if (is_array($kept)) {
+                        $map = array();
+                        foreach ($kept as $name => $position) {
+                            if (isset($registered[$position]) && $registered[$position] instanceof ContentType) {
+                                $map[(string) $name] = $registered[$position];
+                            }
+                        }
+
+                        return self::$namesInEveryLanguage = $map;
+                    }
+                }
                 $map      = array();
                 foreach ($language->knownLocales() as $locale) {
                     $language->inLocale($locale, static function () use ($registered, $normalise, &$map) {
@@ -165,6 +188,13 @@ namespace Idno\Common {
                 unset($map['']);
                 self::$namesInEveryLanguage = $map;
                 \Idno\Translation\CatalogueLoader::keepOnly((string) $language->getLanguage());
+                if ($key !== null) {
+                    $positions = array();
+                    foreach ($map as $name => $contentType) {
+                        $positions[$name] = array_search($contentType, array_values($registered), true);
+                    }
+                    \Idno\Core\Idno::site()->cache()->store($key, $positions);
+                }
             }
 
             return self::$namesInEveryLanguage;

@@ -94,6 +94,14 @@ namespace Idno\Core {
         }
 
         /**
+         * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
+         */
+        public function fingerprint(): ?string
+        {
+            return sha1($this->path . '|' . $this->domain . '|' . (new CatalogueLoader())->fingerprint($this->path, $this->domain));
+        }
+
+        /**
          * The domain of this catalogue: 'idno' for core.
          */
         public function domain()
