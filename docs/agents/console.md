@@ -11,6 +11,8 @@ there prints them, one becomes a warning ("headers already sent") and the consol
 `php -d error_reporting=22527 bin/console <command>`), for the same reason tests run through
 `composer test`. Sites without `pedantic_mode` are not affected.
 
+`composer console` stops a command after 300 seconds (Composer's process timeout). Start a long-running command, such as the queue worker (`service-event-queue`), with `php bin/console` (or `php -d error_reporting=22527 bin/console` on the rig), never through `composer console`.
+
 The console's environment and debug flag come from the `APP_ENV` and `APP_DEBUG` environment
 variables, through `Kernel::fromGlobals()`, e.g. `APP_ENV=test APP_DEBUG=1 php bin/console ...`.
 Symfony's `--env`/`-e`, `--no-debug` and `--profile` options are listed by `--help` but have no

@@ -316,10 +316,12 @@ too.
 
 **Upgrading again later.** If you went back to Idno 1.x and want to upgrade again, first delete ALL
 the new tables, whose names begin with `idno_` (or restore the backup you made before the first
-upgrade). If you miss one that holds rows, the new upgrade does not start: it stops with "The 1.x
-tables cannot be copied: ... already hold data" and names it, and changes nothing. If you do not, the new version finds both a finished upgrade and your 1.x tables, and stops
-with the message "This database holds a site already upgraded to this version of Idno and, again,
-the tables of an Idno 1.x site ..." instead of opening the old copy (see "If the upgrade stops").
+upgrade). If you miss `idno_entities`, `idno_reader`, `idno_site`, `idno_settings` or `idno_upgrade_rejects` and
+it holds rows, the new upgrade does not start: it stops with "The 1.x tables cannot be copied: ... already hold
+data" and names the table, and changes nothing. A missed table of any other name is not checked, so the new
+version may find both a finished upgrade and your 1.x tables: it then stops with the message "This database holds
+a site already upgraded to this version of Idno and, again, the tables of an Idno 1.x site ..." instead of
+opening the old copy (see "If the upgrade stops").
 If you went back before the upgrade had finished, delete all the `idno_` tables too: otherwise the
 upgrade carries on from where it stopped and misses changes made in 1.x to rows it had already copied.
 
@@ -492,6 +494,7 @@ Idno 2.0 comes with nine translations (Kiswahili, Español, Français, Deutsch, 
 * **`language` in `config.ini` (or `IDNO_LANGUAGE`) now sets the language of everything.** Earlier versions did not use it. Now it is the language of every page, every feed, every JSON answer and what the site sends to other servers, for every visitor, whatever their browser asks for. If your site sets it and you want each visitor's browser to choose again, remove the line (or the variable) and, if the Site Settings page still shows a language, choose "Each visitor's own language" there and save. No save stores a language that `config.ini` or the environment sets, so removing the line takes the language away. If the site keeps its language after you remove it, a language was stored earlier by choosing it in the Site Settings: choose "Each visitor's own language" there and save.
 * **`lang` is no longer read.** It only set the `lang` attribute of the page, and nothing set it by default. The attribute is now the language the page is shown in (`en`, `sw-KE`, ...). To set the language, use `language`.
 * **Pages may appear in a visitor's language where they were English.** A site with no language set shows each visitor the first language in their browser's list that Idno has translated, or English when there is none or English comes first. To keep the whole site in English, choose English in the Site Settings (or set `language = 'en_US'`).
+* **Your own translation of a language Idno ships now loses to Idno's.** If your site added a catalogue for one of the nine languages (a `languages/fr_FR/LC_MESSAGES/idno.mo`, say), Idno reads its own `.po` file first and ignores a `.mo` beside it; a catalogue for another region of the same language (`fr_CA`) is still read first for visitors who ask for that region. Compare yours with Idno's: if a sentence of yours is better, send it to us so every site gets it, and if you need wording of your own, edit Idno's `.po` file and keep a copy, because an upgrade replaces it.
 * **Install PHP's `intl` extension to have dates in the site's language.** Without it every date is written in English. Nothing breaks; the Site Settings page says so under the language field. See [System requirements](requirements.md).
 * **A content type's address is the same in every language.** `/content/<type>/` is built from the English name, and an address that was made in another language (a link shared from a French page, say) still leads to the type. One thing changes: if an administrator saved the home page settings while the page was shown in French, the saved choice (for the Event plugin, `evenements`) used to apply only to French visitors and now applies to every visitor; saving the home page settings again stores the English address. A WebSub subscription made to a French topic address stops receiving pings for that address, because pings go to the English one.
 

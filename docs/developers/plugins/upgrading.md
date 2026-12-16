@@ -255,6 +255,8 @@ What changed is the object a PHP template gets when a core **Twig** template dra
 * what you set with `$this->__([...])` is not left on the template for the templates drawn after yours (pass the value explicitly, or draw the template that needs it from yours);
 * what you register with `extendTemplate()` and the other methods on `$this` inside such a file is lost with the copy: register in your plugin's `registerPages()` (or your theme's `theme.ini`), as the documentation always said.
 
+A theme or plugin that overrides a core template with its own copy keeps drawing that copy, which may use sentences Idno has since made whole or words it has since translated. Copy the current core template again and re-apply your changes to it; compare the two files to see what moved.
+
 Code that `include`s a core template by its file path no longer finds a `.tpl.php` file there: draw it by name.
 
 ### Converting a `.tpl.php` template to Twig
