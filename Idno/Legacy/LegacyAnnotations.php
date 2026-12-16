@@ -145,7 +145,7 @@ final class LegacyAnnotations implements Annotations
                 // annotation-only save made once (an unlike is no change of the post, whoever owns it).
                 $authored = $post->authoredAnnotationKey((string) $key);
                 if ($authored !== null) {
-                    if ($post->removeAnnotationByKey($authored)) {
+                    if ($post->removeAnnotationByKey($authored, 'like')) {
                         $post->saveAnnotations(true);
                     }
                     $hasLiked = true;

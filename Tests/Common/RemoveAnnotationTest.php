@@ -79,4 +79,44 @@ final class RemoveAnnotationTest extends \Tests\IdnoTestCase
         $this->assertTrue($post->removeAnnotationByKey($likeKey));
         $this->assertCount(1, $post->annotations['share']);
     }
+
+    public function testAnnotationKeysCannotBeWorkedOutFromTheWordsAndTheTime(): void
+    {
+        $other = new Status();
+        $other->body = 'Another post';
+        $other->setAccess('PUBLIC');
+        $other->save();
+        try {
+            $this->post->addAnnotation('like', 'A', 'https://example.org/a', '', 'same words', null, 1700000000, '', [], true, true, false, $first);
+            $other->addAnnotation('like', 'A', 'https://example.org/a', '', 'same words', null, 1700000000, '', [], true, true, false, $second);
+
+            $this->assertNotSame($first, $second, 'the same words in the same second on two posts are two different keys');
+        } finally {
+            $other->delete();
+        }
+    }
+
+    public function testAKeyStoredBeforeKeysWereRandomIsStillFoundAndRemoved(): void
+    {
+        $key = md5('1700000000earlier words');
+        $this->post->annotations = ['like' => [$key => $this->annotation('earlier words')]];
+
+        $this->assertNotFalse($this->post->getAnnotation($key));
+        $this->assertTrue($this->post->removeAnnotationByKey($key));
+        $this->assertSame([], $this->post->annotations['like']);
+    }
+
+    public function testRemovingByKeyAndKindNeverRemovesAnAnnotationOfAnotherKind(): void
+    {
+        // a like and a share stored under one key (an earlier release could make that): unliking must leave the share
+        $this->post->annotations = ['like' => ['dup' => $this->annotation('like')], 'share' => ['dup' => $this->annotation('share')]];
+
+        $this->assertFalse($this->post->removeAnnotationByKey('dup'), 'a key held by two kinds names no one annotation: nothing is removed without the kind');
+        $this->assertCount(1, $this->post->annotations['share']);
+        $this->assertTrue($this->post->removeAnnotationByKey('dup', 'like'));
+        $this->assertSame([], $this->post->annotations['like']);
+        $this->assertCount(1, $this->post->annotations['share']);
+        $this->assertFalse($this->post->removeAnnotationByKey('dup', 'like'), 'the like is gone, and the share is not taken in its place');
+        $this->assertCount(1, $this->post->annotations['share']);
+    }
 }

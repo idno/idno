@@ -2243,18 +2243,21 @@ namespace Idno\Common {
         function canEdit($user_id = '')
         {
 
-            if (!empty($user_id) || !\Idno\Core\Idno::site()->session()->isLoggedOn()) return false;
-            if (!\Idno\Core\Idno::site()->canWrite($user_id)) return false;
+            if (!\Idno\Core\Idno::site()->session()->isLoggedOn()) return false;
 
-            if (empty($user_id)) {
+            // No argument: the signed-in member. An id is a non-empty string naming a member; anything else answers no (never the signed-in member in its place)
+            if ($user_id === '' || $user_id === null) {
                 $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
+            if (!is_string($user_id) || $user_id === '') return false;
+            if (!\Idno\Core\Idno::site()->canWrite($user_id)) return false;
 
-            if ($user_id = \Idno\Core\Idno::site()->session()->currentUserId()) {
+            if ($user_id === \Idno\Core\Idno::site()->session()->currentUserId()) {
                 $user = \Idno\Core\Idno::site()->session()->currentUser();
             } else {
                 $user = User::getByIdCached($user_id);
             }
+            if (!$user instanceof User) return false;
 
             if ($user->isAdmin()) {
                 return true;
@@ -3140,22 +3143,28 @@ namespace Idno\Common {
         }
 
         /**
-         * Removes the annotation stored under exactly this key, and no other.
+         * Removes the annotation stored under exactly this key, and no other. A key is held by one annotation among all the kinds (a new annotation never takes
+         * one); a key an earlier release stored under two kinds names no one annotation, so nothing is removed unless the kind is given.
          *
          * @param string $key
+         * @param string|null $subtype The kind the annotation is of (`like`, `reply`, ...): only that kind is looked in
          * @return bool
          */
-        function removeAnnotationByKey($key)
+        function removeAnnotationByKey($key, $subtype = null)
         {
             if (!empty($this->annotations) && is_array($this->annotations)) {
                 $annotations = $this->annotations;
-                foreach ($annotations as $subtype => $list) {
-                    if (is_array($list) && array_key_exists($key, $list)) {
-                        unset($annotations[$subtype][$key]);
-                        $this->annotations = $annotations;
-
-                        return true;
+                $held = [];
+                foreach ($annotations as $kind => $list) {
+                    if (($subtype === null || (string) $kind === (string) $subtype) && is_array($list) && array_key_exists($key, $list)) {
+                        $held[] = $kind;
                     }
+                }
+                if (count($held) === 1) {
+                    unset($annotations[$held[0]][$key]);
+                    $this->annotations = $annotations;
+
+                    return true;
                 }
             }
 
@@ -3423,12 +3432,11 @@ namespace Idno\Common {
             }
             if (empty($local_url)) {
                 // The key of an annotation is its own id, not an address: the address it has is made from the post's when it is drawn, so it follows the post
-                // when the site moves (two annotations with the same words made in one second are two annotations, of one kind or of two: a key names one
+                // when the site moves (a key is random, so two annotations with the same words made in one second are two annotations, of one kind or of two: a key names one
                 // annotation among all the kinds, because a key is looked up in every kind, so the second never takes the first's key)
-                $local_url = md5(time() . $content);
-                for ($n = 1; $this->getAnnotation($local_url) !== false; $n++) {
-                    $local_url = md5(time() . $content . $n);
-                }
+                do {
+                    $local_url = bin2hex(random_bytes(16));
+                } while ($this->getAnnotation($local_url) !== false);
             }
             if (empty($time)) {
                 $time = time();
