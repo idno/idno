@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Idno\Http;
 
 use Idno\Config\BootConfig;
+use Idno\Http\Page\LogText;
 use Idno\Http\Page\SitePage;
 use Idno\Kernel\BrokenPlugins;
 use Idno\Kernel\InstalledPlugins;
@@ -146,7 +147,7 @@ final class PluginRouteLoader extends Loader
     /** A message for the log: control characters replaced, at most 300 bytes. */
     private static function bounded(string $text): string
     {
-        $text = (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $text);
+        $text = LogText::clean($text, PHP_INT_MAX);
 
         return strlen($text) > 300 ? mb_strcut($text, 0, 297, 'UTF-8') . '...' : $text;
     }

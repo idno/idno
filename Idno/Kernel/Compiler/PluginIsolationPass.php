@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Kernel\Compiler;
 
+use Idno\Http\Page\LogText;
 use Symfony\Component\DependencyInjection\Argument\ArgumentInterface;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -424,7 +425,7 @@ final class PluginIsolationPass implements CompilerPassInterface
      */
     public static function boundedReason(string $reason): string
     {
-        $reason = (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $reason);
+        $reason = LogText::clean($reason, PHP_INT_MAX);
 
         return strlen($reason) > self::MAX_REASON ? mb_strcut($reason, 0, self::MAX_REASON - 3, 'UTF-8') . '...' : $reason;
     }

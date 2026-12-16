@@ -234,14 +234,8 @@ final class Application extends FrameworkApplication
         }
         $loader = $container->get(PluginCommandLoader::class);
         \assert($loader instanceof PluginCommandLoader);
-        foreach ($loader->enabledCommands() as $command) {
-            $taken = false;
-            foreach ([(string) $command->getName(), ...$command->getAliases()] as $name) {
-                $taken = $taken || $this->has($name);
-            }
-            if (!$taken) {
-                $this->addCommand($command);
-            }
+        foreach ($loader->enabledCommands(fn (string $name): bool => $this->has($name)) as $command) {
+            $this->addCommand($command);
         }
     }
 

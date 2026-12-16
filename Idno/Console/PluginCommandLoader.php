@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Idno\Console;
 
+use Idno\Http\Page\LogText;
 use Idno\Kernel\PluginGate;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LazyCommand;
 
@@ -24,25 +26,48 @@ final class PluginCommandLoader
         private readonly ContainerInterface $commands,
         private readonly array $map,
         private readonly PluginGate $gate,
+        private readonly LoggerInterface $logger,
     )
     {
     }
 
     /**
+     * @param (callable(string): bool)|null $isTaken whether the application already has a command of that name (core's), which a plugin's never replaces
+     *
      * @return list<LazyCommand>
      */
-    public function enabledCommands(): array
+    public function enabledCommands(?callable $isTaken = null): array
     {
         $enabled = [];
         $taken = [];
+        $owners = [];
         foreach ($this->map as $command) {
             if (!$this->gate->isEnabled($command['plugin'])) {
                 continue;
             }
-            // Two plugins offering one name: the first of those that are on has it.
+            // Two plugins offering one name (or one plugin offering it twice): the first of those that are on has it. The site's own commands keep theirs.
             $names = [$command['name'], ...$command['aliases']];
-            if (array_intersect($names, $taken) !== []) {
+            $clash = array_values(array_intersect($names, $taken))[0] ?? null;
+            if ($clash === null && $isTaken !== null) {
+                foreach ($names as $name) {
+                    if ($isTaken((string) $name)) {
+                        $clash = $name;
+                        break;
+                    }
+                }
+            }
+            if ($clash !== null) {
+                // Said once for each command left out; the names are a plugin author's text.
+                $this->logger->warning(sprintf(
+                    'The command "%s" of the plugin %s is not offered: the name is already taken by %s.',
+                    LogText::clean((string) $clash, 100),
+                    LogText::clean($command['plugin'], 100),
+                    isset($owners[$clash]) ? 'a command of the plugin ' . LogText::clean($owners[$clash], 100) : 'a command of the site'
+                ));
                 continue;
+            }
+            foreach ($names as $name) {
+                $owners[$name] = $command['plugin'];
             }
             array_push($taken, ...$names);
             $name = $command['name'];

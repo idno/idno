@@ -455,7 +455,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   were: `siteHasUsers()` (`User::get()`), `singleUserOwner()` (the one administrator of a `single_user` site, else null, with the warning logged when there is not
   exactly one), `isSingleUser()`, `firstAdministrator()` (`User::getOne(['admin' => true])`: what a webmention of the root is passed on to, which does not insist on
   exactly one), `types($friendly, $query, $requested)` (the friendly path's
-  types, each part a category title or alias naming every class its content type lists (`ContentType::categoryTitleToClasses()`: `statusupdates` and `replies` are status updates, stored replies among them), `all` for every one; without a path and without a query the home page's types, `Config::getHomepageContentTypes()`: every registered type unless a listener of `homepage/types` narrows them (see "Which content types the home page lists" (docs/agents/pages/admin-pages.md)); without a path and with a query the request's `types` that are registered content types (any other class is dropped);
+  types, each part a category title or alias naming every class its content type lists (`ContentType::categoryTitleToClasses()`: `statusupdates` and `replies` are status updates, stored replies among them), `all` for every one (a name that no type has in the reader's language is looked up in a map of every type's names in every language, built from all the catalogues once and then kept in the cache pool under a key made of the types, their names and the catalogue files: `ContentType::namesInEveryLanguage()`, `Language::catalogueFingerprint()`; measured on the rig, an unknown `/content/<name>/` cost about 21 to 37 ms and 2 MB when it built the map and about 1 ms and 0.1 MB when it read it back); without a path and without a query the home page's types, `Config::getHomepageContentTypes()`: every registered type unless a listener of `homepage/types` narrows them (see "Which content types the home page lists" (docs/agents/pages/admin-pages.md)); without a path and with a query the request's `types` that are registered content types (any other class is dropped);
   empty, or naming only unregistered classes, is every registered content type; the friendly names come back as `array_filter()` left them, keys kept, because the page prints them as `content`),
   `page($types, $query, $offset)` (published posts only, by the viewer's read groups: `Entity::countFromX()` then `getFromX()` with `items_per_page`; `items` is
   what the finder returned, false included), `creatableTypes()` (the logged-in member's content types, each with `editUrl` set; false for a visitor), `titles()`,
@@ -799,7 +799,12 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        `PluginContributionsPass::ALLOWED_TAGS`. The reason names the decorated service or the tag, and the service. The pass clears
        the decoration of every service of that plugin and takes the refused tags off them, so no collector and no `DecoratorServicePass`
        ever sees them; the isolation pass then removes the plugin as any broken one. Its reasons are `%`-escaped, as `config/services.php`'s
-       are (it runs before Symfony resolves the parameters). The tags, decided against the autoconfiguration of this kernel:
+       are (it runs before Symfony resolves the parameters). A webmention receiver of a plugin may be registered only under a page of
+       the plugin's own (`IdnoPlugins\<Name>\`), since the site's pages ask for theirs by name whether or not the plugin is on; one under
+       a core page's name leaves the plugin out. An alias a plugin's class asks for (`#[AsAlias]`, or an interface only one of its classes
+       implements) to an id outside its own namespace would replace the site's service of that id: `config/services.php` undoes it after
+       the last folder has loaded (`Idno\Kernel\Compiler\PluginAliasGuard`, which also puts back the definition the alias dropped; Symfony
+       sets a plugin's aliases again with every later `load()`, so a pass could not) and leaves the plugin out. The tags, decided against the autoconfiguration of this kernel:
 
        | Tag | Comes from | Decision |
        |---|---|---|

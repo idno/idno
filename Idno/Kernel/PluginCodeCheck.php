@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Idno\Kernel;
 
+use Idno\Http\Page\LogText;
+
 /**
  * Whether a plugin's controllers, services and commands load, checked before the container is built from them, so that a plugin
  * whose code does not load is left out (with the reason) instead of failing the build of the whole site.
@@ -317,7 +319,7 @@ final class PluginCodeCheck
 
     private static function bounded(string $reason): string
     {
-        $reason = (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $reason);
+        $reason = LogText::clean($reason, PHP_INT_MAX);
 
         return strlen($reason) > self::MAX_REASON ? mb_strcut($reason, 0, self::MAX_REASON - 3, 'UTF-8') . '...' : $reason;
     }

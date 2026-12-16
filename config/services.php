@@ -6,7 +6,9 @@ use Idno\Config\BootConfig;
 use Idno\Config\LegacyConfigLoader;
 use Idno\Config\SiteSettings;
 use Idno\Http\Client\HttpClientFactory;
+use Idno\Http\Page\LogText;
 use Idno\Kernel\CodeFingerprint;
+use Idno\Kernel\Compiler\PluginAliasGuard;
 use Idno\Kernel\Compiler\PluginIsolationPass;
 use Idno\Kernel\InstalledPlugins;
 use Idno\Kernel\PluginAutoloader;
@@ -118,6 +120,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     PluginAutoloader::register($plugins);
     $pluginCheckRecords = $builder->getParameter('kernel.cache_dir') . '/plugin-check';
     $brokenPlugins = [];
+    $beforePlugins = PluginAliasGuard::begin($builder);
     foreach ($plugins as $plugin) {
         $reason = PluginCodeCheck::check($plugin, $pluginCheckRecords);
         if ($reason === null) {
@@ -130,7 +133,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                     }
                 }
             } catch (\Throwable $e) {
-                $reason = 'Its services could not be loaded: ' . (string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', mb_strcut($e->getMessage(), 0, 250, 'UTF-8'));
+                $reason = 'Its services could not be loaded: ' . LogText::clean(mb_strcut($e->getMessage(), 0, 250, 'UTF-8'), 250);
             }
         }
         if ($reason !== null) {
@@ -138,7 +141,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             $brokenPlugins[$plugin->name] = str_replace('%', '%%', $reason);
         }
     }
-    $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
     // The commands of the four bundled console plugins (ConsolePlugins/<Name>/Console/): services of their own, not tagged as a plugin's:
     // they are always offered, as the console plugins always were. Only these folders: a class of a third-party folder that does not load
@@ -149,6 +151,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             $services->load('ConsolePlugins\\' . $consolePlugin . '\\Console\\', $path . '/');
         }
     }
+
+    // Symfony sets a plugin's aliases again with every later load, so the aliases to other ids than the plugin's own are undone, and the plugin
+    // left out, once the last folder has loaded.
+    foreach (PluginAliasGuard::refuse($builder, $beforePlugins) as $name => $reason) {
+        $brokenPlugins[$name] ??= str_replace('%', '%%', $reason);
+    }
+    $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
     // Whether a plugin is on, for its routes, listeners, commands and webmention targets: the legacy application's loaded plugins, less the broken ones.
     // Public: the legacy plugin loader (Idno\Core\Plugins::init()) loads none of them.

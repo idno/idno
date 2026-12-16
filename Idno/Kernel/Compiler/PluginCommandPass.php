@@ -6,6 +6,7 @@ namespace Idno\Kernel\Compiler;
 
 use Idno\Console\PluginCommandLoader;
 use Idno\Kernel\PluginGate;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\DependencyInjection\AddConsoleCommandPass;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
@@ -75,13 +76,21 @@ final class PluginCommandPass implements CompilerPassInterface
         $container->setParameter(self::PARAMETER, $map);
 
         // The gate's own id: Symfony has already resolved the references to aliases, and removes a private alias next.
-        $gate = PluginGate::class;
-        while ($container->hasAlias($gate)) {
-            $gate = (string) $container->getAlias($gate);
-        }
+        $gate = self::resolved($container, PluginGate::class);
+        // The site's logger, which the legacy application backs: the loader is built when the console offers commands, after legacy has booted.
+        $logger = self::resolved($container, LoggerInterface::class);
         $container->register(PluginCommandLoader::class, PluginCommandLoader::class)
             ->setPublic(true)
-            ->setArguments([ServiceLocatorTagPass::register($container, $references), '%' . self::PARAMETER . '%', new Reference($gate)]);
+            ->setArguments([ServiceLocatorTagPass::register($container, $references), '%' . self::PARAMETER . '%', new Reference($gate), new Reference($logger)]);
+    }
+
+    private static function resolved(ContainerBuilder $container, string $id): string
+    {
+        while ($container->hasAlias($id)) {
+            $id = (string) $container->getAlias($id);
+        }
+
+        return $id;
     }
 
     /**

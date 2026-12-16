@@ -247,7 +247,7 @@ namespace Idno\Core {
          */
         private static function forLog($value)
         {
-            return substr((string)preg_replace('/[\x00-\x1F\x7F]/', '?', (string)$value), 0, 200);
+            return \Idno\Http\Page\LogText::clean((string)$value);
         }
 
         /**

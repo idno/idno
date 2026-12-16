@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Idno\Kernel\Compiler;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 
 /**
  * Leaves out a plugin whose services would change the site whether or not the plugin is enabled.
@@ -17,6 +19,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * `container.decorator` tag) or carries a tag not in ALLOWED_TAGS is named in the parameter `idno.broken_plugins` with a reason that
  * names the tag or the decorated service; its decorations are not applied and the refused tags are taken off its services, so nothing
  * collects them. PluginIsolationPass then removes its services as it removes any broken plugin's.
+ *
+ * A webmention receiver is registered under the name of a page; a plugin's may only be under a page of its own (`IdnoPlugins\<Name>\`),
+ * since the site's pages ask for theirs by name whether or not the plugin is on.
  *
  * Twig extensions are allowed: a plugin's Twig function exists whether or not the plugin is on, and does nothing until a template calls it.
  *
@@ -93,6 +98,7 @@ final class PluginContributionsPass implements CompilerPassInterface
     private function refusal(string $id, ContainerBuilder $container): ?string
     {
         $definition = $container->getDefinition($id);
+        $plugin = (string) ($definition->getTag(PluginIsolationPass::TAG)[0]['name'] ?? '');
         $decorated = $definition->getDecoratedService();
         if ($decorated !== null) {
             return sprintf(
@@ -110,7 +116,47 @@ final class PluginContributionsPass implements CompilerPassInterface
                 );
             }
         }
+        foreach ($this->receiverIndexes($definition) as $index) {
+            if (!str_starts_with($index, 'IdnoPlugins\\' . $plugin . '\\')) {
+                return sprintf(
+                    'It receives webmentions for the page "%s" (%s), which is not one of its own: a plugin cannot take the webmentions of the site\'s pages. Remove the plugin, or ask its author for a version without this.',
+                    $index,
+                    $id
+                );
+            }
+        }
 
         return null;
+    }
+
+    /**
+     * The page names a webmention receiver is registered under: in its tag, and in the `#[AsTaggedItem]` of its class.
+     *
+     * @return list<string>
+     */
+    private function receiverIndexes(Definition $definition): array
+    {
+        if (!$definition->hasTag('idno.webmention_receiver')) {
+            return [];
+        }
+        $indexes = [];
+        foreach ($definition->getTag('idno.webmention_receiver') as $attributes) {
+            foreach (['index', 'key'] as $name) {
+                if (isset($attributes[$name])) {
+                    $indexes[] = (string) $attributes[$name];
+                }
+            }
+        }
+        $class = $definition->getClass();
+        if ($class !== null && class_exists($class)) {
+            foreach ((new \ReflectionClass($class))->getAttributes(AsTaggedItem::class) as $attribute) {
+                $index = $attribute->newInstance()->index;
+                if ($index !== null) {
+                    $indexes[] = $index;
+                }
+            }
+        }
+
+        return $indexes;
     }
 }
