@@ -133,6 +133,36 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * The scripts reached through a path-info suffix (`/idno.php/x`), the dependency manifests and configuration files
+         * are refused, whether or not the file exists: a site must not hand out its dependency list or its configuration.
+         */
+        public function testScriptsWithPathInfoAndConfigurationFilesAreRefused(): void
+        {
+            foreach (['idno.php/x', 'known.php/x', 'IDNO.php/x', 'composer.json', 'composer.lock', 'package.json', 'config.ini', 'sub/settings.ini', 'ci.yml', 'old.bak', 'htaccess.dist'] as $path) {
+                $r = $this->site()->request('GET', $path);
+
+                $this->assertSame(403, $r->status, $path);
+            }
+        }
+
+        /**
+         * The web server configurations the project ships (read, not run) and both routers refuse the path-info form of the
+         * two scripts, and the Caddy and nginx samples refuse the same configuration files and manifests as `.htaccess`.
+         */
+        public function testEveryShippedConfigurationRefusesScriptPathInfoAndConfigurationFiles(): void
+        {
+            $root = dirname(__DIR__, 2);
+            foreach (['docker/caddy/Caddyfile', 'warmup/webserver-configs/nginx.conf', 'Tests/rig/router.php', 'Tests/build/router.php'] as $file) {
+                $this->assertStringContainsString('(idno|known)\.php(/|$)', (string) file_get_contents($root . '/' . $file), $file);
+            }
+            $caddy = (string) file_get_contents($root . '/docker/caddy/Caddyfile');
+            $this->assertMatchesRegularExpression('/path_regexp [^\n]*\bini\b[^\n]*\n/', $caddy, 'Caddyfile: ini files');
+            $this->assertMatchesRegularExpression('/path_regexp [^\n]*composer[^\n]*lock/', $caddy, 'Caddyfile: composer files');
+            $nginx = (string) file_get_contents($root . '/warmup/webserver-configs/nginx.conf');
+            $this->assertMatchesRegularExpression('/location ~\* \\\.\([^)]*\bini\b[^)]*\)\$/', $nginx, 'nginx: ini files');
+        }
+
+        /**
          * A GET of a path exactly as written, `.` segments and repeated slashes included.
          *
          * @return array{0: int, 1: string} the status and the body

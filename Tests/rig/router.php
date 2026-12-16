@@ -42,8 +42,9 @@ $file = realpath($root . $path);
 
 // Mirror the deny rules in .htaccess and warmup/webserver-configs: never serve these
 // directories (the site's configuration and the uploaded files among them), the command-line scripts or a database file (case-insensitive, as on a case-insensitive filesystem).
-if (preg_match('#^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php$)#i', $path)
-    || preg_match('#\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock)$#i', $path)) {
+if (preg_match('#^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php(/|$))#i', $path)
+    || preg_match('#\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist)$#i', $path)
+    || preg_match('#/(composer\.(json|lock)|package\.json)$#i', $path)) {
     http_response_code(403);
     return true;
 }

@@ -41,8 +41,8 @@ $path = '/' . implode('/', $segments);
 // Never expose things the .htaccess file denies (directories case-insensitively, as on a
 // case-insensitive filesystem)
 if (preg_match('#^/(\.git|\.github)(/|$)#', $path)
-    || preg_match('#^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php$)#i', $path)
-    || preg_match('#\.(dist|ini|yml|bak|lock)$#', $path)
+    || preg_match('#^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php(/|$))#i', $path)
+    || preg_match('#\.(dist|ini|yml|bak|lock)$#i', $path)
     || preg_match('#\.(sqlite|sqlite-wal|sqlite-shm)$#i', $path)
     || (preg_match('#(\.xml|/composer\.json|/package\.json)$#', $path) && is_file($root . $path))
 ) {

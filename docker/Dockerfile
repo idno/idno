@@ -43,7 +43,6 @@ ENV PHP_OPCACHE_ENABLE=1 \
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php/* "$PHP_INI_DIR/conf.d"
-COPY docker/php-fpm/* /usr/local/etc/php-fpm.d
 
 RUN curl -sS https://getcomposer.org/installer | php \
         && mv composer.phar /usr/local/bin/ \

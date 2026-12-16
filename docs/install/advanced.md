@@ -29,15 +29,6 @@ The worker needs the site's address: an explicit `url = "https://your.domain/"` 
 
 The queue is carried by Symfony Messenger (the `idno_messages` table of your database). `service-event-queue` is the only worker to run: it stops itself after an hour (`--time-limit`, 0 for no limit) so that a supervisor starts it with the current settings and plugins, and `messenger:stop-workers` stops it after its current message. `messenger:failed:show`, `messenger:failed:retry` and `messenger:failed:remove` look after the events that failed (a failed event is kept once, with its error, and runs again only when you retry it by id: `messenger:failed:retry <id>`; without an id the command is refused, and it needs the same `url` as the worker). See the README for the details.
 
-!!! note "Per-domain configuration"
-    If you’re using per-domain configuration you’ll need to set an environment variable in order for everything to work as expected:
-
-    ```
-    export IDNO_DOMAIN='your.domain.name'
-    ```
-
-    If your site is not on port 80, also set `IDNO_PORT`. The older `KNOWN_DOMAIN` and `KNOWN_PORT` variables still work.
-
 ## Behind a reverse proxy
 
 If a proxy (a load balancer, nginx, Caddy, a CDN) terminates TLS and talks to Idno over plain http, it must send
