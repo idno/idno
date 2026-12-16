@@ -13,7 +13,7 @@
 
 	# A database file, its write-ahead log and shared memory, the upgrade's lock file, and configuration, dependency and backup
 	# files (the same as .htaccess), wherever they are.
-	@denied_files path_regexp denied_files (?i)(\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist)|/(composer\.(json|lock)|package\.json))$
+	@denied_files path_regexp denied_files (?i)(\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist|known)|/(composer\.(json|lock)|package\.json|Gruntfile\.js))$
 	respond @denied_files 403
 
         # Rewrites

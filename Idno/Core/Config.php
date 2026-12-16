@@ -262,13 +262,6 @@ namespace Idno\Core {
             unset($array['directloadplugins']);
             unset($array['bypass_fulltext_search']);
             unset($array['filter_shell']);
-            unset($array['aws_key']);
-            unset($array['aws_secret']);
-            unset($array['aws_region']);
-            unset($array['aws_bucket']);
-            unset($array['aws_endpoint']);
-            unset($array['aws_path_style']);
-            unset($array['aws_acl']);
             $array = $this->withoutBootSettings($array);
 
             /* $array['_id'] = 'config'; // Hardcode configuration ID */ // MP: Removed as it is not compatible with every backend. If hard coded IDs are absolutely necessary, another way needs to be found.

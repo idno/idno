@@ -155,8 +155,8 @@ class Kernel extends BaseKernel
         parent::boot();
         // A bad setting stops the boot here, whichever entry point built the kernel.
         $boot = $this->getContainer()->get(BootConfig::class)->all();
-        TrustedProxies::apply($boot);
         HttpClientFactory::assertBootConfig($boot);
+        TrustedProxies::apply($boot);
         // (the same for the addresses the site had before: an entry that is no address is refused here, not found out when a link to it fails)
         SiteAddresses::previousFromConfig($boot);
 

@@ -80,7 +80,7 @@ final class FilesInABucketTest extends TestCase
     // Catches: the old key and secret surviving in the upgrade's copy of a superseded 1.x configuration (kept in its rejects), after the upgrade said it removed them
     public function testAKeptCopyOfAnOldConfigurationHasNoCredentialsAndKeepsEverythingElse(): void
     {
-        $old = json_encode(['title' => 'Notes', 'aws_key' => 'AKIAEXAMPLEKEY', 'aws_secret' => 'wJalrEXAMPLESECRET', 'aws_region' => 'us-east-1', 'url' => 'https://example.org/']);
+        $old = json_encode(['title' => 'Notes', 'aws_key' => 'AKIAEXAMPLEKEY', 'aws_secret' => 'wJalrEXAMPLESECRET', 'target_aws_session_token' => 'EXAMPLETOKEN', 'Cloudcube_secret' => 'EXAMPLECUBE', 'aws_region' => 'us-east-1', 'url' => 'https://example.org/']);
 
         $kept = StoredStorageCredentials::without((string) $old);
 

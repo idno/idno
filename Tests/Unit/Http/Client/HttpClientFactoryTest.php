@@ -448,6 +448,18 @@ final class HttpClientFactoryTest extends TestCase
         HttpClientFactory::createRemote(new MockHttpClient(new MockResponse('')), ['http_allow_private' => $value]);
     }
 
+    // Catches: a boot error quoting a control character or a very long entry from config.ini into the log and the error page
+    public function testTheEntryQuotedInTheErrorIsCleanedAndShortened(): void
+    {
+        try {
+            HttpClientFactory::assertBootConfig(['http_allow_private' => ["bad\nentry" . str_repeat('x', 500)]]);
+            $this->fail('an invalid entry must be refused');
+        } catch (\LogicException $e) {
+            $this->assertStringNotContainsString("\n", $e->getMessage());
+            $this->assertLessThan(300, strlen($e->getMessage()));
+        }
+    }
+
     public function testAZeroPrefixIsRefusedAndTheMessageNamesTheStar(): void
     {
         $this->expectException(\LogicException::class);

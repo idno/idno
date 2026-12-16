@@ -17,7 +17,7 @@ use Idno\Storage\SettingsRecordStore;
 final class StoredStorageCredentials
 {
     /** The settings that hold a credential of the storage service. */
-    public const NAMES = ['aws_key', 'aws_secret', 'aws_s3_access_key_id', 'aws_s3_secret_access_key', 'target_aws_key', 'target_aws_secret', 'aws_session_token'];
+    public const NAMES = ['aws_key', 'aws_secret', 'aws_s3_access_key_id', 'aws_s3_secret_access_key', 'target_aws_key', 'target_aws_secret', 'aws_session_token', 'target_aws_session_token'];
 
     /** The prefix of the settings of a Cloudcube service (any name starting with it, in any letter case, is a credential or an address of one). */
     private const CLOUDCUBE_PREFIX = 'cloudcube_';
