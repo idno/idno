@@ -322,7 +322,7 @@ class ActivityHandler
         }
 
         if (!empty($targetActorId)) {
-            $user = self::resolveLocalUser($targetActorId);
+            $user = self::resolveLocalUser($targetActorId, true);
             if ($user) {
                 $follower = ActivityPubFollower::getByActorAndUser($actorUri, $user);
                 if ($follower) {
@@ -467,7 +467,7 @@ class ActivityHandler
      * @param string $actorId ActivityPub actor ID (e.g., https://example.com/actor/username)
      * @return User|false
      */
-    private static function resolveLocalUser(string $actorId)
+    private static function resolveLocalUser(string $actorId, bool $forUndo = false)
     {
         $container = \Idno\Core\Idno::container();
         // An actor address of this site, on any address it has had: no other address names a member here (a profile address, a post's, another site's)
@@ -479,6 +479,11 @@ class ActivityHandler
         $named = $container->get(\Idno\Identity\RecordResolver::class)->resolve($actorId);
         $user = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? \Idno\Common\Entity::getByID($named->id) : false;
 
-        return $user instanceof User && !$user->isClosed() ? $user : false; // an account that is being deleted takes no follow
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        // an account that is being deleted, or a banned member, takes no follow; an Undo of one only removes a record, so it is taken for them too
+        return $forUndo || (!$user->isClosed() && !$user->isBanned()) ? $user : false;
     }
 }

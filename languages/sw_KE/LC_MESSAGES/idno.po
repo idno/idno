@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 11:09+0000\n"
+"POT-Creation-Date: 2026-12-16 14:27+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Ongeza %s"
 msgid "Edit %s"
 msgstr "Hariri %s"
 
-#: ./Idno/Common/Entity.php:1145
+#: ./Idno/Common/Entity.php:1211
 msgid "There was a problem syndicating."
 msgstr "Kulikuwa na tatizo la kusambaza."
 
-#: ./Idno/Common/Entity.php:1450
+#: ./Idno/Common/Entity.php:1516
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Tovuti hii haikuweza kuunganisha faili zako na chapisho, kwa hivyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
 
@@ -330,45 +330,45 @@ msgstr "Picha yako haikubadilishwa."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Picha yako haikubadilishwa: picha ya wasifu inaweza kuwa JPEG, PNG au GIF."
 
-#: ./Idno/Entities/User.php:1541
+#: ./Idno/Entities/User.php:1637
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Akaunti nyingi mno zinafutwa kwa wakati mmoja. Subiri hadi baadhi yake ziishe, kisha ujaribu tena."
 
-#: ./Idno/Entities/User.php:1546
+#: ./Idno/Entities/User.php:1642
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "Akaunti ya %s haikuweza kufungwa, kwa hiyo hakuna kilichofutwa. Tafadhali jaribu tena."
 
-#: ./Idno/Entities/User.php:1552
+#: ./Idno/Entities/User.php:1648
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "Akaunti ya %s imefungwa, lakini kuiondoa hakukuweza kuanzishwa. Ifute tena ili kuendelea."
 
-#: ./Idno/Entities/User.php:1554
+#: ./Idno/Entities/User.php:1650
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yanaondolewa chinichini, na akaunti yenyewe itaondolewa yasipobaki maudhui yoyote."
 
-#: ./Idno/Entities/User.php:1577
+#: ./Idno/Entities/User.php:1673
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yaliyobaki yanafutwa sasa."
 
-#: ./Idno/Entities/User.php:1579
+#: ./Idno/Entities/User.php:1675
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "Akaunti ya %s tayari inafutwa na kazi nyingine."
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1677
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "Akaunti ya %s imefungwa na inafutwa, lakini kitu fulani chake hakikuweza kufutwa (huenda plugin imekataa). Orodha ya watumiaji inaonyesha kilichobaki. Ifute tena ili kujaribu tena."
 
-#: ./Idno/Entities/User.php:2092
+#: ./Idno/Entities/User.php:2188
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Huwezi kujiondolea haki zako za usimamizi wala kufuta akaunti yako mwenyewe hapa. Msimamizi mwingine anaweza."
 
-#: ./Idno/Entities/User.php:2094
+#: ./Idno/Entities/User.php:2190
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ndiye msimamizi pekee, kwa hiyo hakuna kilichobadilishwa."
@@ -596,8 +596,8 @@ msgstr "Usimamizi"
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
 #: ./Idno/Http/Controller/Admin/AdminPages.php:79
 #: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
@@ -1027,7 +1027,7 @@ msgstr "Hatukuweza kuanza kuleta data yako. Tafadhali jaribu tena."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Tumeanza kuleta data yako. Tutakutumia barua pepe tukimaliza."
 
-#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:40
 msgid "All"
 msgstr "Zote"
 
@@ -2861,16 +2861,31 @@ msgstr "Majibu mengine"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">ameshiriki tena posti hii</a>"
 
+#: ./templates/classic/entity/moderated.tpl.php:14
+#: ./templates/default/entity/moderated.html.twig:6
+msgid "Hidden because this account is banned. Only moderators can see this."
+msgstr "Imefichwa kwa sababu akaunti hii imezuiwa. Wasimamizi pekee wanaweza kuiona."
+
+#: ./templates/classic/entity/moderated.tpl.php:16
+#: ./templates/default/entity/moderated.html.twig:8
+msgid "Removed by the moderators. Only you can see this."
+msgstr "Imeondolewa na wasimamizi. Ni wewe pekee unayeweza kuiona."
+
+#: ./templates/classic/entity/moderated.tpl.php:18
+#: ./templates/default/entity/moderated.html.twig:10
+msgid "Removed by the moderators. Only its author and moderators can see this."
+msgstr "Imeondolewa na wasimamizi. Mwandishi wake na wasimamizi pekee wanaweza kuiona."
+
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
-#: ./templates/classic/entity/shell.tpl.php:61
-#: ./templates/default/entity/shell.html.twig:37
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:39
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s na %2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
-#: ./templates/classic/entity/shell.tpl.php:68
-#: ./templates/default/entity/shell.html.twig:44
+#: ./templates/classic/entity/shell.tpl.php:69
+#: ./templates/default/entity/shell.html.twig:46
 #, php-format
 msgid "Replied to %s"
 msgstr "Jibu kwa %s"
@@ -4058,11 +4073,11 @@ msgstr "Anwani hiyo ni ndefu mno kushirikiwa."
 msgid "This content can't be shared right now."
 msgstr "Maudhui haya hayawezi kushirikiwa kwa sasa."
 
-#: ./templates/default/entity/shell.html.twig:8
+#: ./templates/default/entity/shell.html.twig:10
 msgid "Draft"
 msgstr "Rasimu"
 
-#: ./templates/default/entity/shell.html.twig:9
+#: ./templates/default/entity/shell.html.twig:11
 msgid "only visible to you"
 msgstr "unaiona wewe tu"
 

@@ -66,8 +66,8 @@ final class InboxController
             if (!$user instanceof User) {
                 return $this->renderer->notFound($page);
             }
-            if ($user->isClosed()) {
-                // The account is being deleted: the actor is gone
+            if ($user->isClosed() || $user->isBanned()) {
+                // The account is being deleted, or the member is banned: the actor is gone
                 return $this->renderer->gone($page);
             }
             $id = $user->getActivityPubActorID() . '/inbox';
@@ -84,8 +84,8 @@ final class InboxController
     }
 
     /**
-     * A delivery. The member named in a member's inbox address is not looked up here: the activity names whom it is for, and `ActivityHandler`
-     * compares the two only once the signature is verified. Before that it looks up only the member the activity's object names, by handle and
+     * A delivery. The member named in a member's inbox address is looked up here only to refuse a banned member's inbox (410, as its GET): the activity
+     * names whom it is for, and `ActivityHandler` compares the two only once the signature is verified. Before that it looks up only the member the activity's object names, by handle and
      * only for an address under the site's `actor/`, to sign the fetch of the sender's key.
      * A PUT or DELETE is the site's 404 page (or the private site's 404, as for every federation address).
      */
@@ -97,6 +97,14 @@ final class InboxController
         $refusal = $this->federation->refusal($page, ['POST']);
         if ($refusal !== null) {
             return $refusal;
+        }
+
+        // A banned or closed member has no actor and takes no delivery: other servers are told it is gone (nothing else is looked up before the signature is)
+        if ($handle !== '') {
+            $member = User::getByHandle($handle);
+            if ($member instanceof User && ($member->isBanned() || $member->isClosed())) {
+                return $this->renderer->gone($page);
+            }
         }
 
         $request = $page->request();

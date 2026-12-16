@@ -1,0 +1,13 @@
+{# The notice on a post the moderators have taken down. Only its author and the administrators can open such a post at all (Entity::isModerated()); it is drawn in the draft notice's place. #}
+{% if object and object.isModerated() %}
+<div class="idno-draft-banner idno-moderated-banner" role="note">
+    {{ idno_include('shell/icon', {icon: 'file-edit', class: 'idno-draft-banner-icon'}) }}
+    {% if object.getModerationStatus() == 'hidden' %}
+        {{ t('Hidden because this account is banned. Only moderators can see this.') }}
+    {% elseif current_user() and current_user().getID() == object.getOwnerID() %}
+        {{ t('Removed by the moderators. Only you can see this.') }}
+    {% else %}
+        {{ t('Removed by the moderators. Only its author and moderators can see this.') }}
+    {% endif %}
+</div>
+{% endif %}

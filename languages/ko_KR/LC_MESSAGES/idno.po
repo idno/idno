@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 11:09+0000\n"
+"POT-Creation-Date: 2026-12-16 14:27+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,11 +22,11 @@ msgstr "새 %s"
 msgid "Edit %s"
 msgstr "%s 수정"
 
-#: ./Idno/Common/Entity.php:1145
+#: ./Idno/Common/Entity.php:1211
 msgid "There was a problem syndicating."
 msgstr "동시 게시 중에 문제가 생겼어요."
 
-#: ./Idno/Common/Entity.php:1450
+#: ./Idno/Common/Entity.php:1516
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "이 사이트가 파일을 게시물에 연결하지 못해 아무것도 저장되지 않았습니다. 다시 시도해 주세요."
 
@@ -328,45 +328,45 @@ msgstr "사진이 변경되지 않았어요."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "사진이 변경되지 않았어요. 프로필 사진은 JPEG, PNG, GIF 형식만 쓸 수 있어요."
 
-#: ./Idno/Entities/User.php:1541
+#: ./Idno/Entities/User.php:1637
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 삭제될 때까지 기다린 뒤 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1546
+#: ./Idno/Entities/User.php:1642
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1552
+#: ./Idno/Entities/User.php:1648
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
-#: ./Idno/Entities/User.php:1554
+#: ./Idno/Entities/User.php:1650
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
-#: ./Idno/Entities/User.php:1577
+#: ./Idno/Entities/User.php:1673
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
-#: ./Idno/Entities/User.php:1579
+#: ./Idno/Entities/User.php:1675
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1677
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
-#: ./Idno/Entities/User.php:2092
+#: ./Idno/Entities/User.php:2188
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "여기서는 내 관리자 권한을 해제하거나 내 계정을 삭제할 수 없어요. 다른 관리자는 할 수 있어요."
 
-#: ./Idno/Entities/User.php:2094
+#: ./Idno/Entities/User.php:2190
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s님이 유일한 관리자라서 아무것도 변경하지 않았어요."
@@ -594,8 +594,8 @@ msgstr "관리"
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
 #: ./Idno/Http/Controller/Admin/AdminPages.php:79
 #: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
@@ -1021,7 +1021,7 @@ msgstr "가져오기를 시작하지 못했어요. 다시 시도하세요."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "가져오기를 시작했어요. 끝나면 이메일로 알려 드릴게요."
 
-#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:40
 msgid "All"
 msgstr "전체"
 
@@ -2851,16 +2851,31 @@ msgstr "기타 응답"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$s님이 <a href=\"%2$s\" rel=\"nofollow\">이 게시물을 리포스트했어요</a>"
 
+#: ./templates/classic/entity/moderated.tpl.php:14
+#: ./templates/default/entity/moderated.html.twig:6
+msgid "Hidden because this account is banned. Only moderators can see this."
+msgstr "이 계정이 정지되어 숨겨졌습니다. 운영자만 볼 수 있습니다."
+
+#: ./templates/classic/entity/moderated.tpl.php:16
+#: ./templates/default/entity/moderated.html.twig:8
+msgid "Removed by the moderators. Only you can see this."
+msgstr "운영자가 삭제했습니다. 나만 볼 수 있습니다."
+
+#: ./templates/classic/entity/moderated.tpl.php:18
+#: ./templates/default/entity/moderated.html.twig:10
+msgid "Removed by the moderators. Only its author and moderators can see this."
+msgstr "운영자가 삭제했습니다. 작성자와 운영자만 볼 수 있습니다."
+
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
-#: ./templates/classic/entity/shell.tpl.php:61
-#: ./templates/default/entity/shell.html.twig:37
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:39
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s 및 %2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
-#: ./templates/classic/entity/shell.tpl.php:68
-#: ./templates/default/entity/shell.html.twig:44
+#: ./templates/classic/entity/shell.tpl.php:69
+#: ./templates/default/entity/shell.html.twig:46
 #, php-format
 msgid "Replied to %s"
 msgstr "%s에 답글"
@@ -4044,11 +4059,11 @@ msgstr "주소가 너무 길어서 공유할 수 없어요."
 msgid "This content can't be shared right now."
 msgstr "지금은 이 콘텐츠를 공유할 수 없어요."
 
-#: ./templates/default/entity/shell.html.twig:8
+#: ./templates/default/entity/shell.html.twig:10
 msgid "Draft"
 msgstr "임시 저장 글"
 
-#: ./templates/default/entity/shell.html.twig:9
+#: ./templates/default/entity/shell.html.twig:11
 msgid "only visible to you"
 msgstr "나에게만 보여요"
 

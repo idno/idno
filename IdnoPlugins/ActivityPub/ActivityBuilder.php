@@ -100,7 +100,10 @@ class ActivityBuilder
             return false;
         }
 
-        return $entity->getOwner() instanceof User;
+        // A banned member's posts, and those of an account that is being deleted, are not served: their actor is gone
+        $owner = $entity->getOwner();
+
+        return $owner instanceof User && !$owner->isBanned() && !$owner->isClosed();
     }
 
     /**

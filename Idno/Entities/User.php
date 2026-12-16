@@ -612,7 +612,7 @@ namespace Idno\Entities {
 
         /**
          * How many administrators the site has. The one place the count is made: administrators who cannot sign in
-         * (an account that is being deleted, see isClosed()) are not counted.
+         * (an account that is being deleted, see isClosed(), or that is banned) are not counted.
          *
          * @return int
          */
@@ -620,7 +620,7 @@ namespace Idno\Entities {
         {
             $count = 0;
             foreach (static::get(['admin' => true], [], 10000) ?: [] as $user) {
-                if (!empty($user->admin) && !$user->isClosed()) {
+                if (!empty($user->admin) && !$user->isClosed() && !$user->isBanned()) {
                     $count++;
                 }
             }
@@ -1379,14 +1379,116 @@ namespace Idno\Entities {
         }
 
         /**
-         * Whether this member was banned (the stored `banned` is set: a ban made on Idno 1.x). A banned member cannot sign in, and no session, API key or token
-         * of theirs is accepted; what they published is not hidden by it. Nothing here sets or lifts a ban.
+         * Whether this member is banned (the stored `banned` is set: by ban() here, or by Idno 1.x). A banned member cannot sign in, and no session, API key
+         * or token of theirs is accepted, from the very next request (`Session` refuses them wherever it refuses a closed account); nothing is delivered in their
+         * name to other servers, and their actor is gone. What they published stays where it was unless it is taken down (`Entity::moderate()`).
          *
          * @return bool
          */
         function isBanned()
         {
             return !empty($this->banned);
+        }
+
+        /**
+         * Ban this member. The caller saves the member. Every rule is checked here, so no page, route or plugin can skip one (canBeBannedBy()).
+         *
+         * Banning an administrator takes the administrator right away; lifting the ban does not give it back.
+         *
+         * @param  string $reason       Why, for the administrators. Never shown to anyone else.
+         * @param  string $by_id        The record id of the administrator who is banning
+         * @param  bool   $hide_profile Whether the member's profile is hidden too (see isHiddenByBan())
+         * @return bool False (and nothing changed) if this member must not be banned by that administrator
+         */
+        function ban($reason, $by_id, $hide_profile = false)
+        {
+            if (!$this->canBeBannedBy($by_id)) {
+                return false;
+            }
+            // The rule is asked of the stored member too, read just now: a ban another request saved since this member was loaded is seen (the window
+            // between this read and the caller's save remains: docs/agents/security.md, "Bans and takedowns")
+            $stored = static::getByID((string) $this->getID());
+            if ($stored instanceof User && $stored !== $this && !$stored->canBeBannedBy($by_id)) {
+                return false;
+            }
+
+            $this->banned = time();
+            $this->ban_reason = trim(mb_substr(strip_tags((string) $reason), 0, 2000));
+            $this->banned_by = (string) $by_id;
+            $this->ban_hides_profile = (bool) $hide_profile;
+            $this->setAdmin(false);
+
+            return true;
+        }
+
+        /**
+         * May this member be banned by the member with a given record id? Only by an administrator who can act (not banned, not being deleted); nobody can
+         * ban themselves, and the last administrator who can sign in cannot be banned (a site always keeps somebody who can administer it). A member of no
+         * kind a ban means anything for (a member of another site) is never banned.
+         *
+         * @param  string $by_id The record id of the administrator who would ban
+         * @return bool
+         */
+        function canBeBannedBy($by_id)
+        {
+            if (!is_string($by_id) || $by_id === '' || $this instanceof RemoteUser || $this->refersTo($by_id)) {
+                return false;
+            }
+            $by = static::getByID($by_id);
+            if (!$by instanceof User || $by instanceof RemoteUser || empty($by->admin) || $by->isBanned() || $by->isClosed()) {
+                return false;
+            }
+            if (!empty($this->admin) && !$this->isBanned() && !$this->isClosed() && static::countUnbannedAdmins() <= 1) {
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * Lift this member's ban. The caller saves the member. An administrator's right, taken when the ban was made, is not given back.
+         */
+        function unban()
+        {
+            $this->banned = false;
+            $this->ban_reason = '';
+            $this->banned_by = '';
+            $this->ban_hides_profile = false;
+        }
+
+        /**
+         * Is this member banned in a way that hides their profile from everyone but the administrators? The profile page then answers as if there were no
+         * such member.
+         *
+         * @return bool
+         */
+        function isHiddenByBan()
+        {
+            return $this->isBanned() && !empty($this->ban_hides_profile);
+        }
+
+        /**
+         * When, why and by whom this member was banned. For administrators' pages only.
+         *
+         * @return array|null 'time', 'reason' and 'by' (the record id of the administrator), or null if the member is not banned
+         */
+        function getBan()
+        {
+            if (!$this->isBanned()) {
+                return null;
+            }
+
+            return ['time' => (int) $this->banned, 'reason' => (string) $this->ban_reason, 'by' => (string) $this->banned_by];
+        }
+
+        /**
+         * How many administrators the site has who can sign in: not banned, and their account not being deleted (the one place the count is made).
+         *
+         * @return int
+         */
+        static function countUnbannedAdmins()
+        {
+            return static::countAdministrators();
         }
 
         /**

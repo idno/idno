@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 11:09+0000\n"
+"POT-Creation-Date: 2026-12-16 14:27+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,11 +22,11 @@ msgstr "%sの新規作成"
 msgid "Edit %s"
 msgstr "%sの編集"
 
-#: ./Idno/Common/Entity.php:1145
+#: ./Idno/Common/Entity.php:1211
 msgid "There was a problem syndicating."
 msgstr "他のサービスへの配信中に問題が発生しました。"
 
-#: ./Idno/Common/Entity.php:1450
+#: ./Idno/Common/Entity.php:1516
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "このサイトはファイルを投稿に関連付けられなかったため、何も保存されませんでした。もう一度お試しください。"
 
@@ -328,45 +328,45 @@ msgstr "プロフィール写真は変更されませんでした。"
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "プロフィール写真は変更されませんでした。使えるのはJPEG、PNG、GIFです。"
 
-#: ./Idno/Entities/User.php:1541
+#: ./Idno/Entities/User.php:1637
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "一度に削除されているアカウントが多すぎます。いくつか削除が終わるまで待ってから、もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1546
+#: ./Idno/Entities/User.php:1642
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%sを閉鎖できなかったため、何も削除されませんでした。もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1552
+#: ./Idno/Entities/User.php:1648
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%sは閉鎖されましたが、アカウントの削除を開始できませんでした。続けるには、もう一度削除してください。"
 
-#: ./Idno/Entities/User.php:1554
+#: ./Idno/Entities/User.php:1650
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%sは閉鎖され、削除中です。コンテンツはバックグラウンドで削除され、何も残らなくなった時点でアカウントも削除されます。"
 
-#: ./Idno/Entities/User.php:1577
+#: ./Idno/Entities/User.php:1673
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%sは閉鎖され、削除中です。残りのコンテンツを今削除しています。"
 
-#: ./Idno/Entities/User.php:1579
+#: ./Idno/Entities/User.php:1675
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%sは、すでに別のジョブによって削除中です。"
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1677
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%sは閉鎖され削除中ですが、それに属するものの一部を削除できませんでした（プラグインが拒否した可能性があります）。何が残っているかは、メンバーの一覧で確認できます。もう一度削除すると、再試行します。"
 
-#: ./Idno/Entities/User.php:2092
+#: ./Idno/Entities/User.php:2188
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "自分自身の管理者権限を外したり、自分のアカウントを削除したりすることは、ここではできません。別の管理者なら可能です。"
 
-#: ./Idno/Entities/User.php:2094
+#: ./Idno/Entities/User.php:2190
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%sは唯一の管理者のため、何も変更されませんでした。"
@@ -594,8 +594,8 @@ msgstr "管理"
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
 #: ./Idno/Http/Controller/Admin/AdminPages.php:79
 #: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s、%2$s"
@@ -1021,7 +1021,7 @@ msgstr "インポートを開始できませんでした。もう一度お試し
 msgid "Your import has started. We'll email you when it's done."
 msgstr "インポートを開始しました。完了したらメールでお知らせします。"
 
-#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:40
 msgid "All"
 msgstr "すべて"
 
@@ -2851,16 +2851,31 @@ msgstr "その他の返答"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$sが<a href=\"%2$s\" rel=\"nofollow\">この投稿をリポストしました</a>"
 
+#: ./templates/classic/entity/moderated.tpl.php:14
+#: ./templates/default/entity/moderated.html.twig:6
+msgid "Hidden because this account is banned. Only moderators can see this."
+msgstr "このアカウントは停止されているため非表示です。モデレーターのみ閲覧できます。"
+
+#: ./templates/classic/entity/moderated.tpl.php:16
+#: ./templates/default/entity/moderated.html.twig:8
+msgid "Removed by the moderators. Only you can see this."
+msgstr "モデレーターによって削除されました。あなただけが閲覧できます。"
+
+#: ./templates/classic/entity/moderated.tpl.php:18
+#: ./templates/default/entity/moderated.html.twig:10
+msgid "Removed by the moderators. Only its author and moderators can see this."
+msgstr "モデレーターによって削除されました。投稿者とモデレーターのみ閲覧できます。"
+
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
-#: ./templates/classic/entity/shell.tpl.php:61
-#: ./templates/default/entity/shell.html.twig:37
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:39
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$sと%2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
-#: ./templates/classic/entity/shell.tpl.php:68
-#: ./templates/default/entity/shell.html.twig:44
+#: ./templates/classic/entity/shell.tpl.php:69
+#: ./templates/default/entity/shell.html.twig:46
 #, php-format
 msgid "Replied to %s"
 msgstr "返信先：%s"
@@ -4044,11 +4059,11 @@ msgstr "このアドレスは長すぎて共有できません。"
 msgid "This content can't be shared right now."
 msgstr "このコンテンツは今は共有できません。"
 
-#: ./templates/default/entity/shell.html.twig:8
+#: ./templates/default/entity/shell.html.twig:10
 msgid "Draft"
 msgstr "下書き"
 
-#: ./templates/default/entity/shell.html.twig:9
+#: ./templates/default/entity/shell.html.twig:11
 msgid "only visible to you"
 msgstr "自分だけに表示されます"
 

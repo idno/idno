@@ -2,6 +2,8 @@
         <article class="idno-entry {{ object.getMicroformats2ObjectType() }} idno-{{ object.getContentTypeCategorySlug() }}"
             >
 
+            {{ idno_include('entity/moderated') }}
+
             {% if object.getPublishStatus() == 'draft' %}
             <div class="idno-draft-banner">
                 {{ idno_include('shell/icon', {icon: 'file-edit', class: 'idno-draft-banner-icon'}) }}

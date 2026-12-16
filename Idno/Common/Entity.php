@@ -901,6 +901,85 @@ namespace Idno\Common {
             return $this->getAccess() == 'PUBLIC' && (empty($status) || $status == 'published');
         }
 
+        /// Publish status of a post the moderators took down
+        const MODERATION_REMOVED = 'removed';
+
+        /// Publish status of a post hidden because its author was banned with everything they posted
+        const MODERATION_HIDDEN = 'hidden';
+
+        /// Put back from a takedown and not saved since (kept in memory only: it is not a stored field)
+        private $restoredNotSaved = false;
+
+        /**
+         * Have the moderators taken this entity down? It is then hidden like any unpublished entity (see isHiddenByPublishStatus()), its author can no
+         * longer edit or delete it (see canEdit() and delete()), and saving it cannot change its publish status.
+         *
+         * @return bool
+         */
+        public function isModerated()
+        {
+            return in_array($this->moderation_status, [self::MODERATION_REMOVED, self::MODERATION_HIDDEN], true);
+        }
+
+        /**
+         * Why this entity is taken down: MODERATION_REMOVED, MODERATION_HIDDEN, or an empty string when it is not.
+         *
+         * @return string
+         */
+        public function getModerationStatus()
+        {
+            return $this->isModerated() ? $this->moderation_status : '';
+        }
+
+        /**
+         * Take this entity down. The publish status it had is kept for unmoderate(); taking it down again keeps the status from before the first time.
+         * The caller saves the entity (with $overrideAccess, or as an administrator who is not its author).
+         *
+         * @param string $status MODERATION_REMOVED or MODERATION_HIDDEN
+         */
+        public function moderate($status = self::MODERATION_REMOVED)
+        {
+            if (!in_array($status, [self::MODERATION_REMOVED, self::MODERATION_HIDDEN], true)) {
+                throw new \InvalidArgumentException('Unknown moderation status.');
+            }
+            if (!$this->isModerated()) {
+                $prior = $this->getPublishStatus();
+                // (a status that is itself a takedown is never the one to go back to)
+                $this->moderation_prior_status = empty($prior) || in_array($prior, [self::MODERATION_REMOVED, self::MODERATION_HIDDEN], true) ? 'published' : $prior;
+            }
+            $this->moderation_status = $status;
+            $this->publish_status = $status;
+        }
+
+        /**
+         * Undo moderate(): the entity gets the publish status it had. Its access was never changed. The caller saves it.
+         */
+        public function unmoderate()
+        {
+            if (!$this->isModerated()) {
+                return;
+            }
+            $prior = $this->moderation_prior_status;
+            $this->moderation_status = '';
+            $this->moderation_prior_status = '';
+            $this->publish_status = empty($prior) ? 'published' : $prior;
+            $this->restoredNotSaved = true;
+        }
+
+        /**
+         * Was this entity put back from a takedown (unmoderate()) and not saved since? The save that stores the restoration reports it once, so a listener
+         * of that save (ActivityPub's Update) can leave it to the restoration's own announcement.
+         *
+         * @return bool
+         */
+        public function takeRestoredNotSaved()
+        {
+            $restored = $this->restoredNotSaved;
+            $this->restoredNotSaved = false;
+
+            return $restored;
+        }
+
         /**
          * Is this entity unpublished (a draft, for example) and so hidden from a given user?
          * An entity whose publish status is set and is not "published" can only be seen by its
@@ -984,6 +1063,11 @@ namespace Idno\Common {
 
             // If you're not allowed to edit this entity, you shouldn't be able to save it
             if (!$overrideAccess && !$this->canEdit()) return false;
+
+            // An entity the moderators have taken down stays hidden whatever a form, a request or a plugin set
+            if ($this->isModerated()) {
+                $this->publish_status = $this->moderation_status;
+            }
 
             $this->storeReferencesAsIds();
 
@@ -1616,6 +1700,17 @@ namespace Idno\Common {
          */
         function delete()
         {
+            // What the moderators have taken down is evidence: only an administrator who is not its author (or code that has set the database to ignore
+            // access: the removal of an account) deletes it, whichever page or protocol the request came through, so no route that deletes without asking
+            // canEdit() can be used by its author
+            if ($this->isModerated()) {
+                $session = \Idno\Core\Idno::site()->session();
+                $administrator = $session && $session->isAdmin() && (string) $this->getOwnerID() !== (string) $session->currentUserId();
+                if (!$administrator && !\Idno\Core\Idno::site()->db()->getIgnoreAccess()) {
+                    return false;
+                }
+            }
+
             $event = new \Idno\Core\Event(array('object' => $this));
             $event->setResponse(true);
             if (\Idno\Core\Idno::site()->events()->triggerEvent('delete', array('object' => $this))) {
@@ -2308,6 +2403,10 @@ namespace Idno\Common {
             }
             if (!$user instanceof User || $user->isBanned() || $user->isClosed()) return false;
 
+            // What the moderators have taken down can only be changed by an administrator, and not by its author even if they are one (no group, no plugin's
+            // canEdit listener is asked)
+            if ($this->isModerated() && (!$user->isAdmin() || (string) $this->getOwnerID() === (string) $user_id)) return false;
+
             if ($user->isAdmin()) {
                 return true;
             }
@@ -2352,6 +2451,12 @@ namespace Idno\Common {
 
             // Unpublished entities are for their owner and admins only, whatever their access setting
             if ($this->isHiddenByPublishStatus($user_id)) return false;
+
+            // A member whose ban hides the profile is for administrators alone, at whatever address the member is asked for
+            if ($this instanceof User && $this->isHiddenByBan()) {
+                $viewer = $user_id ? User::getByIdCached($user_id) : false;
+                if (!($viewer instanceof User && $viewer->isAdmin())) return false;
+            }
 
             // What an account that is being deleted owns is for administrators alone (see User::isClosed())
             // (not what the site keeps, a static page an administrator wrote: AccountContent)
@@ -3574,6 +3679,40 @@ namespace Idno\Common {
         static function annotationAnchor($local_url)
         {
             return 'annotation-' . preg_replace('/[^A-Za-z0-9_-]/', '', basename((string) parse_url((string) $local_url, PHP_URL_PATH)));
+        }
+
+        /**
+         * Put back an annotation that was taken out with removeAnnotation(), under the key it had and with the data it had. Nothing is announced: no event
+         * is triggered and nobody is notified. The caller saves the entity.
+         *
+         * @param  string $subtype    The kind of annotation, eg 'reply'
+         * @param  string $key        The key the annotation was stored under (annotationKeyFor() gives it before the annotation is removed): its id, or an address ending in `/annotations/<id>`
+         * @param  array  $annotation The annotation as getAnnotation() returned it
+         * @return bool False if the key is not an annotation's, or the annotation is there
+         */
+        function restoreAnnotation($subtype, $key, array $annotation)
+        {
+            if (!is_string($subtype) || $subtype === '' || !is_string($key) || $key === '' || self::annotationIdOf($key) === null) {
+                return false;
+            }
+            if (preg_match('#^(?:[A-Za-z0-9_-]+|https?://[^\s"<>]+/annotations/[A-Za-z0-9-]+)$#', $key) !== 1) {
+                return false;
+            }
+            // (an address is kept as it is: an annotation made while the post had another address is stored under that one)
+            if ($this->getAnnotation($key) || $this->annotationKeyFor($key) !== null) {
+                return false;
+            }
+            $annotations = $this->annotations;
+            if (empty($annotations) || !is_array($annotations)) {
+                $annotations = [];
+            }
+            if (empty($annotations[$subtype]) || !is_array($annotations[$subtype])) {
+                $annotations[$subtype] = [];
+            }
+            $annotations[$subtype][$key] = $annotation;
+            $this->annotations = $annotations;
+
+            return true;
         }
 
         /**

@@ -124,6 +124,43 @@ namespace IdnoPlugins\ActivityPub\Tests {
             }
         }
 
+        /// Catches a banned member taking a Follow (shared inbox or their own), so a remote server is told it follows someone whose actor is gone; an Undo of an earlier follow still removes the record
+        public function testABannedMemberTakesNoFollowAndStillTakesAnUndo()
+        {
+            $user = $this->user();
+            $target = $user->getActivityPubActorID();
+            $by = $this->admin();
+            try {
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(202, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status'], 'control: a member who is not banned takes the follow');
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]));
+                ActivityPubFollower::removeByActor(self::$actor);
+
+                $this->assertTrue($user->ban('test', $by->getID()));
+                $user->save(true);
+
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(404, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status'], 'the shared inbox');
+                [$body, $headers] = $this->signedActivity('/actor/' . $user->getHandle() . '/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(404, ActivityHandler::handle(self::inboxRequest('POST', '/actor/' . $user->getHandle() . '/inbox', $headers, $body), $user->getHandle())['status'], 'their own inbox');
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'nobody follows a banned member');
+
+                // a follower who followed before the ban, and unfollows during it
+                $follower = new ActivityPubFollower();
+                $follower->user_id = $user->getID();
+                $follower->actor_uri = self::$actor;
+                $follower->actor_inbox = 'http://203.0.113.10/inbox';
+                $follower->save(true);
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Undo', 'object' => ['type' => 'Follow', 'actor' => self::$actor, 'object' => $target]]);
+                $this->assertEquals(200, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status']);
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'the Undo removes the record, so nothing is delivered to them when the ban is lifted');
+            } finally {
+                $user->unban();
+                $user->save(true);
+                ActivityPubFollower::removeByActor(self::$actor);
+            }
+        }
+
         /// Catches a follower stored under an identity its server's actor document only claimed: the document must be the one at its own address
         public function testAFollowWhoseActorDocumentClaimsAnotherIdentityIsRefusedAndNothingIsStored()
         {

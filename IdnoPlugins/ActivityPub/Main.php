@@ -138,6 +138,9 @@ class Main extends Plugin
             if (!$object->isPublic()) return;
             if ($object->getPublishStatus() !== 'published') return;
 
+            // The save that puts a post back from a takedown is announced by the restoration's Create (moderation/restore below), not by an Update of a post the servers deleted
+            if ($object->takeRestoredNotSaved()) return;
+
             $type = $object->getActivityStreamsObjectType();
             if (empty($type) || $type === 'entity') return;
 
@@ -184,6 +187,35 @@ class Main extends Plugin
                 \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building Delete activity: ' . $e->getMessage());
             }
         });
+
+        // -------------------------------------------------------
+        // Moderation: a post the moderators take down is deleted on other servers, and announced again when it is put back (the Moderation plugin
+        // triggers moderation/takedown and moderation/restore with the post as `object`). Saving a post that is taken down delivers nothing: the
+        // 'updated' listener above sends only what is published. The save that restores a post sends no Update; its Create is the announcement. A server that has deleted a post may still refuse it (Mastodon keeps a tombstone), so a restore may not reach it.
+        // -------------------------------------------------------
+        foreach (['moderation/takedown' => 'buildDelete', 'moderation/restore' => 'buildCreate'] as $moderationEvent => $builder) {
+            \Idno\Core\Idno::site()->events()->addListener($moderationEvent, function (\Idno\Core\Event $event) use ($builder) {
+
+                $object = $event->data()['object'] ?? null;
+                if (!$object instanceof \Idno\Common\Entity || $object instanceof User) return;
+                if ($object instanceof ActivityPubFollower || $object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
+                if (!$object->isPublic()) return;
+                // Only a post that other servers have (or may have): a draft taken down, or put back as a draft, was never sent to anyone and is not now
+                if (!self::wasPublished($object, $builder === 'buildCreate')) return;
+
+                $type = $object->getActivityStreamsObjectType();
+                if (empty($type) || $type === 'entity') return;
+
+                $user = $object->getOwner();
+                if (!$user instanceof User) return;
+
+                try {
+                    Delivery::deliverToFollowers($user, ActivityBuilder::$builder($object));
+                } catch (\Exception $e) {
+                    \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building moderation activity: ' . $e->getMessage());
+                }
+            });
+        }
 
         // -------------------------------------------------------
         // An account that is being deleted: tell the followers' servers once that the actor is gone
@@ -258,6 +290,20 @@ class Main extends Plugin
     public static function deliversInBackground(): bool
     {
         return \Idno\Core\Idno::site()->queue()->isAsynchronous();
+    }
+
+    /**
+     * Is this post one that other servers have, or may now have, because it is published? A post taken down is asked for the status it had before
+     * (`$restored` false); a post put back is asked for the status it has now (`$restored` true), which is the one it had before it was taken down.
+     */
+    private static function wasPublished(\Idno\Common\Entity $object, bool $restored): bool
+    {
+        $status = $object->isModerated() && !$restored ? (string) $object->moderation_prior_status : (string) $object->getPublishStatus();
+        if ($restored && $object->isModerated()) {
+            return false; // still taken down: nothing is announced
+        }
+
+        return $status === '' || $status === 'published';
     }
 
     /**

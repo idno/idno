@@ -72,6 +72,25 @@ final class PrivateSiteTest extends AsyncSiteTestCase
     }
 
     /**
+     * Catches: a private site telling a follower's server about a post when the moderators take it down or put it back (a Delete or Create for a post the
+     * server never had, which names the site and the member).
+     */
+    public function testAPrivateSiteSendsNothingWhenThePostsAreTakenDownOrPutBack(): void
+    {
+        $cookie = $this->registerUser('alice');
+        $this->addFollower('alice', $this->baseUrl() . '_test/sink/' . $this->newSink('inbox'));
+        $this->publishStatus($cookie, 'A post of a private site, moderated');
+        foreach (['takedown', 'restore'] as $action) {
+            $this->runInSite(
+                '\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $e = null; foreach (\IdnoPlugins\Status\Status::get([], [], 50) ?: [] as $s) { $e = $s; }'
+                . ' ' . ($action === 'takedown' ? '$e->moderate();' : '$e->unmoderate();') . ' $e->save(true);'
+                . ' \Idno\Core\Idno::site()->events()->triggerEvent("moderation/' . $action . '", ["object" => $e]);'
+            );
+            $this->assertSame([], $this->queuedNames(), $action . ' queued nothing');
+        }
+    }
+
+    /**
      * The member's followers are told about the post on a public site, which is what the private site above must not do: every follower recorded by the member's id
      * is delivered to.
      *

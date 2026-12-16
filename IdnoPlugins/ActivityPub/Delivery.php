@@ -22,6 +22,12 @@ class Delivery
      */
     public static function deliver(User $user, array $activity, string $inboxUrl): bool
     {
+        // Nothing is delivered in the name of a banned member but the Delete of a post that was taken down (a Delete is queued as nobody, so a ban made after it was queued does not drop it)
+        if ($user->isBanned() && ($activity['type'] ?? '') !== 'Delete') {
+            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: This member is banned; nothing is delivered in their name');
+            return false;
+        }
+
         // A private site sends nothing, whenever the delivery was queued
         if (!Main::federates()) {
             \Idno\Core\Idno::site()->logging()->debug('ActivityPub: This site is private; nothing is delivered');
@@ -82,6 +88,11 @@ class Delivery
      */
     public static function deliverToFollowers(User $user, array $activity): void
     {
+        // Nothing new goes out in the name of a banned member: only the Delete of a post, which takes content back
+        if ($user->isBanned() && ($activity['type'] ?? '') !== 'Delete') {
+            return;
+        }
+
         // Nothing leaves a private site
         if (!Main::federates()) {
             return;
@@ -109,7 +120,7 @@ class Delivery
                 'user_id'  => $user->getID(),
                 'activity' => $activity,
                 'inbox'    => $inbox,
-            ], $user->getID());
+            ], ($activity['type'] ?? '') === 'Delete' || $user->isBanned() ? false : $user->getID()); // (an event queued as a banned member is dropped when it runs, and the Delete of a post must still go out when its author is banned after it was queued: it needs no one's session, deliver() signs it)
         }
     }
 

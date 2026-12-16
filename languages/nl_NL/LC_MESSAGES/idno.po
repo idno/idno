@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 11:09+0000\n"
+"POT-Creation-Date: 2026-12-16 14:27+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Nieuw: %s"
 msgid "Edit %s"
 msgstr "Bewerken: %s"
 
-#: ./Idno/Common/Entity.php:1145
+#: ./Idno/Common/Entity.php:1211
 msgid "There was a problem syndicating."
 msgstr "Er ging iets mis bij het sturen naar andere diensten."
 
-#: ./Idno/Common/Entity.php:1450
+#: ./Idno/Common/Entity.php:1516
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Deze site kon je bestanden niet aan het bericht koppelen, dus er is niets opgeslagen. Probeer het opnieuw."
 
@@ -330,45 +330,45 @@ msgstr "Je foto is niet gewijzigd."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Je foto is niet gewijzigd: een profielfoto kan JPEG, PNG of GIF zijn."
 
-#: ./Idno/Entities/User.php:1541
+#: ./Idno/Entities/User.php:1637
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Er worden te veel accounts tegelijk verwijderd. Wacht tot een deel ervan weg is en probeer het dan opnieuw."
 
-#: ./Idno/Entities/User.php:1546
+#: ./Idno/Entities/User.php:1642
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s kon niet worden gesloten, dus er is niets verwijderd. Probeer het opnieuw."
 
-#: ./Idno/Entities/User.php:1552
+#: ./Idno/Entities/User.php:1648
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s is gesloten, maar het verwijderen van het account kon niet worden gestart. Verwijder het opnieuw om verder te gaan."
 
-#: ./Idno/Entities/User.php:1554
+#: ./Idno/Entities/User.php:1650
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s is gesloten en wordt verwijderd: de inhoud wordt op de achtergrond verwijderd en het account zelf zodra er niets meer van over is."
 
-#: ./Idno/Entities/User.php:1577
+#: ./Idno/Entities/User.php:1673
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s is gesloten en wordt verwijderd: de rest van de inhoud wordt nu verwijderd."
 
-#: ./Idno/Entities/User.php:1579
+#: ./Idno/Entities/User.php:1675
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s wordt al door een andere taak verwijderd."
 
-#: ./Idno/Entities/User.php:1581
+#: ./Idno/Entities/User.php:1677
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s is gesloten en wordt verwijderd, maar iets wat erbij hoort kon niet worden verwijderd (misschien heeft een plug-in geweigerd). In de ledenlijst staat wat er nog is. Verwijder het opnieuw om het nog eens te proberen."
 
-#: ./Idno/Entities/User.php:2092
+#: ./Idno/Entities/User.php:2188
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Je kunt hier je eigen beheerdersrechten niet intrekken en je eigen account niet verwijderen. Een andere beheerder kan dat wel."
 
-#: ./Idno/Entities/User.php:2094
+#: ./Idno/Entities/User.php:2190
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s is de enige beheerder, dus er is niets gewijzigd."
@@ -596,8 +596,8 @@ msgstr "Beheer"
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
 #: ./Idno/Http/Controller/Admin/AdminPages.php:79
 #: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:64
-#: ./templates/default/entity/shell.html.twig:40
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
@@ -1027,7 +1027,7 @@ msgstr "We konden je import niet starten. Probeer het opnieuw."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Je import is gestart. We sturen je een e-mail als hij klaar is."
 
-#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:40
 msgid "All"
 msgstr "Alle"
 
@@ -2861,16 +2861,31 @@ msgstr "Andere reacties"
 msgid "%1$s <a href=\"%2$s\" rel=\"nofollow\">reshared this post</a>"
 msgstr "%1$s <a href=\"%2$s\" rel=\"nofollow\">deelde dit bericht opnieuw</a>"
 
+#: ./templates/classic/entity/moderated.tpl.php:14
+#: ./templates/default/entity/moderated.html.twig:6
+msgid "Hidden because this account is banned. Only moderators can see this."
+msgstr "Verborgen omdat dit account is geblokkeerd. Alleen moderatoren kunnen dit zien."
+
+#: ./templates/classic/entity/moderated.tpl.php:16
+#: ./templates/default/entity/moderated.html.twig:8
+msgid "Removed by the moderators. Only you can see this."
+msgstr "Verwijderd door de moderatoren. Alleen jij kunt dit zien."
+
+#: ./templates/classic/entity/moderated.tpl.php:18
+#: ./templates/default/entity/moderated.html.twig:10
+msgid "Removed by the moderators. Only its author and moderators can see this."
+msgstr "Verwijderd door de moderatoren. Alleen de auteur en de moderatoren kunnen dit zien."
+
 #. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the last link: "(a.example, b.example) and c.example"
-#: ./templates/classic/entity/shell.tpl.php:61
-#: ./templates/default/entity/shell.html.twig:37
+#: ./templates/classic/entity/shell.tpl.php:62
+#: ./templates/default/entity/shell.html.twig:39
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s en %2$s"
 
 #. %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example"
-#: ./templates/classic/entity/shell.tpl.php:68
-#: ./templates/default/entity/shell.html.twig:44
+#: ./templates/classic/entity/shell.tpl.php:69
+#: ./templates/default/entity/shell.html.twig:46
 #, php-format
 msgid "Replied to %s"
 msgstr "Als antwoord op %s"
@@ -4058,11 +4073,11 @@ msgstr "Dat adres is te lang om te delen."
 msgid "This content can't be shared right now."
 msgstr "Deze inhoud kan nu niet worden gedeeld."
 
-#: ./templates/default/entity/shell.html.twig:8
+#: ./templates/default/entity/shell.html.twig:10
 msgid "Draft"
 msgstr "Concept"
 
-#: ./templates/default/entity/shell.html.twig:9
+#: ./templates/default/entity/shell.html.twig:11
 msgid "only visible to you"
 msgstr "alleen zichtbaar voor jou"
 

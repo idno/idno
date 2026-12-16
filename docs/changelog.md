@@ -38,6 +38,7 @@ These changes are on the `dev` branch and will be part of the next release.
 * The side navigation of the default look marks the page you are on (`aria-current="page"`)
 * The JSON Feed of a page that has a title and a description is named with its title
 * Wording in the bundled plugins' text is plainer and in sentence case ("New post", "Edit check-in", "Choose a location before saving your check-in.")
+* A member can be banned and a post taken down, in the model every moderation tool uses: a banned member is refused every sign-in, API key, access token and password reset on the next request, is gone from WebFinger and the ActivityPub actor (410), and a post taken down is seen only by its author and the administrators (the administrators' site archive still holds it), cannot be edited or deleted by its author, and is deleted on other servers and announced again when it is put back.
 * A banned member no longer signs the site's own requests to other servers and is never named as the owner of the site's AT Protocol publication
 * A stored file with no readable metadata is no longer served (it was served as a public file): an upload that stopped between its two writes, or a `.data` file that is empty or cut off, now gives "not found", and the log names the file when its metadata cannot be read. Files are written bytes first and metadata last, and a failed write removes what it wrote.
 * `ghost-export` leaves out a post whose audience is empty: only a post that is public is written for anyone to read.

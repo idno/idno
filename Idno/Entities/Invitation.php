@@ -433,7 +433,7 @@ namespace Idno\Entities {
             $inviter = User::getByID($this->invited_by);
 
             // (an administrator whose account is being deleted makes no administrators: it is closed)
-            return $inviter instanceof User && !empty($inviter->admin) && !$inviter->isClosed();
+            return $inviter instanceof User && !empty($inviter->admin) && !$inviter->isClosed() && !$inviter->isBanned();
         }
 
         /**

@@ -24,6 +24,9 @@ final class LegacyProfiles implements Profiles
         if ($user instanceof User && $user->isClosed() && !Idno::site()->session()->isAdmin()) {
             return null; // an account that is being deleted: its profile is missing to everyone but an administrator
         }
+        if ($user instanceof User && $user->isHiddenByBan() && !Idno::site()->session()->isAdmin()) {
+            return null; // a member banned with their profile hidden: it answers as if there were no such member
+        }
 
         return $user instanceof User ? $user : null;
     }

@@ -68,9 +68,9 @@ final class DiscoveryController
             return $refusal;
         }
 
-        // Members whose account is not being deleted, and the public posts that are published
+        // Members whose account is not being deleted and who are not banned, and the public posts that are published
         $users = User::get([], [], PHP_INT_MAX);
-        $members = is_array($users) ? count(array_filter($users, static fn ($user): bool => !$user->isClosed())) : 0;
+        $members = is_array($users) ? count(array_filter($users, static fn ($user): bool => !$user->isClosed() && !$user->isBanned())) : 0;
         $posts = Entity::countFromAll(['publish_status' => 'published', 'access' => 'PUBLIC']);
 
         return $this->federation->document($page, [

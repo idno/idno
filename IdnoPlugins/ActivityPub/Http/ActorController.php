@@ -173,8 +173,8 @@ final class ActorController
     }
 
     /**
-     * The answer of an address of a member: the federation's refusal first, then the member's handle names no one (the site's 404 page) or an account
-     * that is being deleted (410: the actor is gone), else what `$answer` makes of the member.
+     * The answer of an address of a member: the federation's refusal first, then the member's handle names no one (the site's 404 page), or an account
+     * that is being deleted or a member who is banned (410: the actor is gone), else what `$answer` makes of the member.
      *
      * @param \Closure(User): Response $answer
      */
@@ -189,6 +189,6 @@ final class ActorController
             return $this->renderer->notFound($page);
         }
 
-        return $user->isClosed() ? $this->renderer->gone($page) : $answer($user);
+        return $user->isClosed() || $user->isBanned() ? $this->renderer->gone($page) : $answer($user);
     }
 }

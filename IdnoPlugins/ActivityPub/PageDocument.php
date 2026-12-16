@@ -43,6 +43,11 @@ class PageDocument
         $entity = ($page && $page->isPermalink()) ? $page->getEntity() : null;
 
         if ($entity instanceof User && Main::federates()) {
+            // A banned member has no actor: other servers are told it is gone
+            if ($entity->isBanned() || $entity->isClosed()) {
+                return self::error(410);
+            }
+
             return ['status' => 200, 'document' => ActivityBuilder::buildActor($entity)];
         }
 

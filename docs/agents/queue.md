@@ -38,7 +38,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   with public ids and entity objects inside, so the move converts them to ids: `runAsContext` (the member the
   event runs as), `user_uuid` to `user_id` for `activitypub/deliver` and `uuid` to `account_id` for `account/remove`
   are named by the record whose `uuid` is EXACTLY the value (`RecordStore::findByUuid()` and a byte comparison; one
-  that no record has is left, and the event handler drops an event of a member who was closed or deleted, with
+  that no record has is left, and the event handler drops an event of a member who was closed, banned or deleted, with
   its own line), and an entity object in the data is read again by `_id` through the optional
   `Idno\Queue\EntityReloader` (`Idno\Legacy\LegacyEntityReloader`, so that the event sees the owner and the
   readers as they are now). `drain(?\Closure
