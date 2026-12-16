@@ -257,6 +257,40 @@ final class Tokens
     }
 
     /**
+     * The next page of members after the one the pass last read, newest first by `created` and then `_id`: the place is a member, not a count, so a member
+     * removed meanwhile makes nobody else move up and be skipped.
+     *
+     * @param array{created: int, id: string}|null $after
+     *
+     * @return list<User>
+     */
+    private function membersAfter(?array $after): array
+    {
+        if ($after === null) {
+            $found = User::get([], [], self::PAGE, 0);
+        } else {
+            $zone = date_default_timezone_get();
+            // A `created` operand is a date read in PHP's time zone: UTC, which has no hour that happens twice.
+            date_default_timezone_set('UTC');
+            try {
+                $time = gmdate('Y-m-d H:i:s', $after['created']);
+                // The rest of the second the last member was made in (by `_id`, descending: the store's own order), then the seconds before it. Two queries,
+                // because a search array cannot say "and" inside an "or".
+                $found = User::get(['created' => $time, '_id' => ['$lt' => $after['id']]], [], self::PAGE, 0);
+                $found = is_array($found) ? $found : [];
+                if (count($found) < self::PAGE) {
+                    $older = User::get(['created' => ['$lt' => $time]], [], self::PAGE - count($found), 0);
+                    $found = array_merge($found, is_array($older) ? $older : []);
+                }
+            } finally {
+                date_default_timezone_set($zone);
+            }
+        }
+
+        return array_values(array_filter(is_array($found) ? $found : [], static fn ($member): bool => $member instanceof User));
+    }
+
+    /**
      * Makes (or takes over) the pass over the tokens stored before the index: every token of every open account that has no entry gets one. True when
      * this request made the pass, or the part of it that was left; false when another request is making it (it showed a sign of life less than `STALE`
      * seconds ago) or took it first.
@@ -265,7 +299,8 @@ final class Tokens
      */
     private function indexEarlierTokens(?array $pass): bool
     {
-        $offset = 0;
+        $after = null; // where the pass goes on from: the `created` and `_id` of the last member read (members come newest first)
+        $read = 0;
         if ($pass !== null) {
             if ((int) ($pass['started'] ?? 0) > time() - self::STALE) {
                 return false;
@@ -274,9 +309,13 @@ final class Tokens
             if (!isset($pass['_id']) || !$this->records->claim('entities', (string) $pass['_id'])) {
                 return false;
             }
-            $offset = max(0, (int) ($pass['offset'] ?? 0));
+            $stopped = $pass['after'] ?? null;
+            if (is_array($stopped) && is_int($stopped['created'] ?? null) && is_string($stopped['id'] ?? null) && $stopped['id'] !== '') {
+                $after = ['created' => $stopped['created'], 'id' => $stopped['id']];
+            }
+            $read = max(0, (int) ($pass['offset'] ?? 0));
         }
-        $record = ['entity_subtype' => TokenIndexPass::class, 'uuid' => self::PASS_UUID, 'owner' => '', 'created' => time(), 'done' => false, 'offset' => $offset, 'started' => time()];
+        $record = ['entity_subtype' => TokenIndexPass::class, 'uuid' => self::PASS_UUID, 'owner' => '', 'created' => time(), 'done' => false, 'offset' => $read, 'after' => $after, 'started' => time()];
         // The uuid is kept once: if another request started a pass meanwhile, this one makes none
         $id = $this->records->save('entities', $record);
         if ($id === false) {
@@ -285,12 +324,14 @@ final class Tokens
         $record['_id'] = $id;
 
         $indexed = 0;
-        for (; ; $offset += self::PAGE) {
-            $members = User::get([], [], self::PAGE, $offset);
-            if (empty($members)) {
+        for (;;) {
+            $members = $this->membersAfter($after);
+            if ($members === []) {
                 break;
             }
             foreach ($members as $member) {
+                $after = ['created' => (int) $member->created, 'id' => (string) $member->getID()];
+                $read++;
                 if (!$member instanceof User || $member->isClosed() || $member->isBanned()) {
                     continue;
                 }
@@ -302,10 +343,13 @@ final class Tokens
                     $data = is_array($data) ? $data : [];
                     if ($this->index($member, $token, is_scalar($data['client_id'] ?? null) ? (string) $data['client_id'] : '', is_scalar($data['scope'] ?? null) ? (string) $data['scope'] : '') !== null) {
                         $indexed++;
+                    } else {
+                        $this->logger->warning('An IndieAuth token issued before the index could not be indexed: its app has to be authorised again.');
                     }
                 }
             }
-            $record['offset'] = $offset + self::PAGE;
+            $record['offset'] = $read;
+            $record['after'] = $after;
             $record['started'] = time();
             if ($this->records->save('entities', $record) === false) {
                 $this->logger->warning('The progress of the pass that indexes earlier IndieAuth tokens could not be saved; another request will go on with it.');

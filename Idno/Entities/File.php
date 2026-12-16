@@ -382,25 +382,6 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve file data by ID
-         *
-         * @param string $id
-         * @return mixed
-         */
-        static function getFileDataByID($id)
-        {
-            if ($file = self::getByID($id)) {
-                try {
-                    return $file->getBytes();
-                } catch (\Exception $e) {
-                    \Idno\Core\Idno::site()->logging()->error($e->getMessage());
-                }
-            }
-
-            return false;
-        }
-
-        /**
          * Return the MIME type associated with this file
          *
          * @return null|string

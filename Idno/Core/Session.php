@@ -519,21 +519,6 @@ namespace Idno\Core {
         }
 
         /**
-         * Get access groups the current user is allowed to write to
-         *
-         * @return array
-         */
-
-        function getWriteAccessGroups()
-        {
-            if ($this->isLoggedOn()) {
-                return $this->currentUser()->getWriteAccessGroups();
-            }
-
-            return array();
-        }
-
-        /**
          * Get IDs of the access groups the current user is allowed to write to
          *
          * @return array
@@ -542,25 +527,10 @@ namespace Idno\Core {
         function getWriteAccessGroupIDs()
         {
             if ($this->isLoggedOn()) {
-                return $this->currentUser()->getWriteAccessGroups();
+                return $this->currentUser()->getWriteAccessGroupIDs();
             }
 
             return array();
-        }
-
-        /**
-         * Get access groups the current user (if any) is allowed to read from
-         *
-         * @return array
-         */
-
-        function getReadAccessGroups()
-        {
-            if ($this->isLoggedOn()) {
-                return $this->currentUser()->getReadAccessGroups();
-            }
-
-            return array('PUBLIC');
         }
 
         /**

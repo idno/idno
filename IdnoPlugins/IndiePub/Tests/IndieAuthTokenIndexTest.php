@@ -241,4 +241,112 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         $this->assertSame(404, $this->verify($late)[0]);
         $this->assertSame([], $this->entries($late));
     }
+
+    /**
+     * Catches: a member who is removed while the pass over earlier tokens is under way making the pass skip the next member, whose app then has to be
+     * authorised again (the pass counted members read, so everyone after the removed one moved up a place).
+     */
+    public function testAMemberRemovedWhilePassIsRunningMakesItSkipNobody(): void
+    {
+        $this->setPass(null);
+        $base = time() + 100000; // newer than every member the site has, so these are the pass's first
+        $ids = [];
+        $tokens = [];
+        for ($i = 0; $i < 53; $i++) {
+            $token = bin2hex(random_bytes(32));
+            $id = $this->records()->save('entities', [
+                'entity_subtype' => User::class,
+                'handle' => 'passed' . $i . bin2hex(random_bytes(3)),
+                'email' => 'passed' . $i . '@example.com',
+                'owner' => '',
+                'access' => 'PUBLIC',
+                'created' => $base - $i, // $ids[0] is the newest
+                'indieauth_tokens' => [$token => ['scope' => 'create', 'client_id' => self::CLIENT, 'redirect_uri' => self::CLIENT . 'callback', 'issued_at' => 1560000000]],
+            ]);
+            $this->assertNotFalse($id);
+            $ids[] = $id;
+            $tokens[] = $token;
+        }
+        $real = $this->records();
+        $removeAfterFirstPage = $ids[10];
+        $service = new Tokens(new class ($real, $removeAfterFirstPage) implements RecordStore {
+            private bool $removed = false;
+
+            public function __construct(private readonly RecordStore $inner, private readonly string $victim)
+            {
+            }
+
+            public function save(string $collection, array $record): string|false
+            {
+                $saved = $this->inner->save($collection, $record);
+                if (!$this->removed && ($record['entity_subtype'] ?? '') === TokenIndexPass::class && empty($record['done']) && ($record['offset'] ?? 0) > 0) {
+                    $this->removed = true;
+                    $this->inner->delete('entities', $this->victim); // a member is deleted between two pages
+                }
+
+                return $saved;
+            }
+
+            public function findById(string $collection, string $id): ?array
+            {
+                return $this->inner->findById($collection, $id);
+            }
+
+            public function findByUuid(string $collection, string $uuid): ?array
+            {
+                return $this->inner->findByUuid($collection, $uuid);
+            }
+
+            public function findLatest(string $collection): ?array
+            {
+                return $this->inner->findLatest($collection);
+            }
+
+            public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
+            {
+                return $this->inner->find($collection, $criteria, $limit, $offset);
+            }
+
+            public function count(string $collection, Criteria $criteria): int
+            {
+                return $this->inner->count($collection, $criteria);
+            }
+
+            public function delete(string $collection, string $id): bool
+            {
+                return $this->inner->delete($collection, $id);
+            }
+
+            public function claim(string $collection, string $id): bool
+            {
+                return $this->inner->claim($collection, $id);
+            }
+
+            public function deleteAll(string $collection): bool
+            {
+                return $this->inner->deleteAll($collection);
+            }
+        }, new \Psr\Log\NullLogger());
+
+        try {
+            $service->ownerOf(bin2hex(random_bytes(32))); // an unknown token starts the pass
+            $skipped = [];
+            foreach ($tokens as $i => $token) {
+                if ($ids[$i] !== $removeAfterFirstPage && $this->entries($token) === []) {
+                    $skipped[] = $i;
+                }
+            }
+            $this->assertSame([], $skipped, 'every member who is still there has their token indexed');
+        } finally {
+            foreach ($ids as $id) {
+                $real->delete('entities', $id);
+            }
+            foreach ($tokens as $token) {
+                foreach ($this->entries($token) as $entry) {
+                    $real->delete('entities', (string) $entry['_id']);
+                }
+            }
+            $this->setPass(null);
+        }
+    }
 }
