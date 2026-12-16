@@ -177,4 +177,48 @@ final class FileStoreOutageTest extends \Tests\IdnoTestCase
         $this->assertNotEmpty($this->files->findOne($fileId), 'the file is still in the store: the outage deleted nothing');
         $this->files->findOne($fileId)->delete();
     }
+
+    public function testTheMemberIsToldWhyAPrivatePostWasNotSaved(): void
+    {
+        $post = $this->post($this->user()->getID());
+        $this->disk->failMetadataWrites = true;
+        \Idno\Core\Idno::site()->session()->flushMessages();
+
+        $post->save();
+
+        $this->assertNotEmpty(\Idno\Core\Idno::site()->session()->getAndFlushMessages(), 'a refused save says so on the page the form is redrawn on');
+    }
+
+    public function testAFilesystemWithNothingToLinkDoesNotStopAPrivatePostBeingSaved(): void
+    {
+        $inner = $this->files;
+        $plain = new class ($inner) extends \Idno\Files\FileSystem {
+            public function __construct(private $inner)
+            {
+            }
+
+            public function findOne($_id)
+            {
+                return $this->inner->findOne($_id);
+            }
+
+            public function storeFile($file_path, $metadata, $options = [])
+            {
+                return $this->inner->storeFile($file_path, $metadata, $options);
+            }
+
+            public function storeContent($content, $metadata, $options = [])
+            {
+                return $this->inner->storeContent($content, $metadata, $options);
+            }
+        };
+        $post = $this->post($this->user()->getID());
+        $reference = &\Idno\Core\Idno::site()->filesystem();
+        $reference = $plain;
+
+        $this->assertNotEmpty($post->save(), 'a store that cannot link files is not a store that failed to');
+
+        $reference = $this->files;
+        $post->delete();
+    }
 }

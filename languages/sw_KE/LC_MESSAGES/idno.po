@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 00:05+0000\n"
+"POT-Creation-Date: 2026-12-16 04:40+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,9 +22,13 @@ msgstr "Ongeza %s"
 msgid "Edit %s"
 msgstr "Hariri %s"
 
-#: ./Idno/Common/Entity.php:1130
+#: ./Idno/Common/Entity.php:1145
 msgid "There was a problem syndicating."
 msgstr "Kulikuwa na tatizo la kusambaza."
+
+#: ./Idno/Common/Entity.php:1450
+msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
+msgstr "Tovuti hii haikuweza kuunganisha faili zako na chapisho, kwa hivyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
 
 #: ./Idno/Common/Page.php:435
 #: ./Idno/Common/Page.php:436
@@ -70,11 +74,11 @@ msgstr "Imefutwa: %s."
 msgid "Plugin %s doesn't have a version"
 msgstr "Plugin %s haina toleo"
 
-#: ./Idno/Console/Application.php:316
+#: ./Idno/Console/Application.php:310
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Inaonyesha toleo la sasa la Idno kama lilivyowekwa kwenye version.idno"
 
-#: ./Idno/Console/Application.php:325
+#: ./Idno/Console/Application.php:319
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -205,11 +209,11 @@ msgstr "Jibu kutoka kwa huduma halikuwa JSON"
 msgid "No result from endpoint."
 msgstr "Hakuna jibu kutoka kwa huduma."
 
-#: ./Idno/Core/Session.php:730
+#: ./Idno/Core/Session.php:700
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Onyo: Maelezo ya kuingia yalitumwa kupitia muunganisho usio salama! Ili kuzima onyo hili weka disable_cleartext_warning kwenye config.ini yako"
 
-#: ./Idno/Core/Session.php:908
+#: ./Idno/Core/Session.php:878
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Nenosiri lako lilibadilishwa, kwa hiyo umetolewa nje hapa. Tafadhali ingia tena."
 
@@ -226,14 +230,14 @@ msgstr "Idno 2026 (iliyojengwa ndani)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Muonekano unaokuja na Idno. Mandhari iliyosakinishwa inachukua nafasi ya templates zake."
 
-#: ./Idno/Core/Time.php:98
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "saa %d"
 msgstr[1] "saa %d"
 
-#: ./Idno/Core/Time.php:99
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -241,19 +245,19 @@ msgstr[0] "dakika %d"
 msgstr[1] "dakika %d"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:101
+#: ./Idno/Core/Time.php:106
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s na %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:105
+#: ./Idno/Core/Time.php:110
 #, php-format
 msgid "%s ahead"
 msgstr "mbele kwa %s"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:109
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%s behind"
 msgstr "nyuma kwa %s"
@@ -318,53 +322,53 @@ msgstr "Klasi za GenericDataItem lazima ziwe na lebo ya aina ya data."
 msgid "%s is not a parent or child of %s"
 msgstr "%s si mzazi wala mtoto wa %s"
 
-#: ./Idno/Entities/User.php:1322
+#: ./Idno/Entities/User.php:1302
 msgid "Your picture was not changed."
 msgstr "Picha yako haikubadilishwa."
 
-#: ./Idno/Entities/User.php:1325
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Picha yako haikubadilishwa: picha ya wasifu inaweza kuwa JPEG, PNG au GIF."
 
-#: ./Idno/Entities/User.php:1555
+#: ./Idno/Entities/User.php:1538
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Akaunti nyingi mno zinafutwa kwa wakati mmoja. Subiri hadi baadhi yake ziishe, kisha ujaribu tena."
 
-#: ./Idno/Entities/User.php:1560
+#: ./Idno/Entities/User.php:1543
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "Akaunti ya %s haikuweza kufungwa, kwa hiyo hakuna kilichofutwa. Tafadhali jaribu tena."
 
-#: ./Idno/Entities/User.php:1566
+#: ./Idno/Entities/User.php:1549
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "Akaunti ya %s imefungwa, lakini kuiondoa hakukuweza kuanzishwa. Ifute tena ili kuendelea."
 
-#: ./Idno/Entities/User.php:1568
+#: ./Idno/Entities/User.php:1551
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yanaondolewa chinichini, na akaunti yenyewe itaondolewa yasipobaki maudhui yoyote."
 
-#: ./Idno/Entities/User.php:1591
+#: ./Idno/Entities/User.php:1574
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yaliyobaki yanafutwa sasa."
 
-#: ./Idno/Entities/User.php:1593
+#: ./Idno/Entities/User.php:1576
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "Akaunti ya %s tayari inafutwa na kazi nyingine."
 
-#: ./Idno/Entities/User.php:1595
+#: ./Idno/Entities/User.php:1578
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "Akaunti ya %s imefungwa na inafutwa, lakini kitu fulani chake hakikuweza kufutwa (huenda plugin imekataa). Orodha ya watumiaji inaonyesha kilichobaki. Ifute tena ili kujaribu tena."
 
-#: ./Idno/Entities/User.php:1865
+#: ./Idno/Entities/User.php:2035
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Huwezi kujiondolea haki zako za usimamizi wala kufuta akaunti yako mwenyewe hapa. Msimamizi mwingine anaweza."
 
-#: ./Idno/Entities/User.php:1867
+#: ./Idno/Entities/User.php:2037
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ndiye msimamizi pekee, kwa hiyo hakuna kilichobadilishwa."

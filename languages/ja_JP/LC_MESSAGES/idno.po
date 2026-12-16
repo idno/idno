@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 00:05+0000\n"
+"POT-Creation-Date: 2026-12-16 04:40+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,9 +22,13 @@ msgstr "%sの新規作成"
 msgid "Edit %s"
 msgstr "%sの編集"
 
-#: ./Idno/Common/Entity.php:1130
+#: ./Idno/Common/Entity.php:1145
 msgid "There was a problem syndicating."
 msgstr "他のサービスへの配信中に問題が発生しました。"
+
+#: ./Idno/Common/Entity.php:1450
+msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
+msgstr "このサイトはファイルを投稿に関連付けられなかったため、何も保存されませんでした。もう一度お試しください。"
 
 #: ./Idno/Common/Page.php:435
 #: ./Idno/Common/Page.php:436
@@ -70,11 +74,11 @@ msgstr "%sを削除しました。"
 msgid "Plugin %s doesn't have a version"
 msgstr "プラグイン%sにはバージョンがありません"
 
-#: ./Idno/Console/Application.php:316
+#: ./Idno/Console/Application.php:310
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "version.idnoで定義されている、現在のIdnoのバージョンを返します"
 
-#: ./Idno/Console/Application.php:325
+#: ./Idno/Console/Application.php:319
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -205,11 +209,11 @@ msgstr "サービスのエンドポイントからの応答がJSONではあり�
 msgid "No result from endpoint."
 msgstr "エンドポイントから結果が返りませんでした。"
 
-#: ./Idno/Core/Session.php:730
+#: ./Idno/Core/Session.php:700
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "警告：認証情報が保護されていない接続で送信されました。この警告を無効にするには、config.iniでdisable_cleartext_warningを設定してください。"
 
-#: ./Idno/Core/Session.php:908
+#: ./Idno/Core/Session.php:878
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "パスワードが変更されたため、ここからログアウトしました。もう一度ログインしてください。"
 
@@ -226,32 +230,32 @@ msgstr "Idno 2026（組み込み）"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idnoに標準で付属する外観です。インストールしたテーマは、そのテンプレートを上書きします。"
 
-#: ./Idno/Core/Time.php:98
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d時間"
 
-#: ./Idno/Core/Time.php:99
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d分"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:101
+#: ./Idno/Core/Time.php:106
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s%2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:105
+#: ./Idno/Core/Time.php:110
 #, php-format
 msgid "%s ahead"
 msgstr "%s進み"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:109
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%s behind"
 msgstr "%s遅れ"
@@ -316,53 +320,53 @@ msgstr "GenericDataItemクラスには、データ型のラベルを設定する
 msgid "%s is not a parent or child of %s"
 msgstr "%sは%sの親でも子でもありません"
 
-#: ./Idno/Entities/User.php:1322
+#: ./Idno/Entities/User.php:1302
 msgid "Your picture was not changed."
 msgstr "プロフィール写真は変更されませんでした。"
 
-#: ./Idno/Entities/User.php:1325
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "プロフィール写真は変更されませんでした。使えるのはJPEG、PNG、GIFです。"
 
-#: ./Idno/Entities/User.php:1555
+#: ./Idno/Entities/User.php:1538
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "一度に削除されているアカウントが多すぎます。いくつか削除が終わるまで待ってから、もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1560
+#: ./Idno/Entities/User.php:1543
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%sを閉鎖できなかったため、何も削除されませんでした。もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1566
+#: ./Idno/Entities/User.php:1549
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%sは閉鎖されましたが、アカウントの削除を開始できませんでした。続けるには、もう一度削除してください。"
 
-#: ./Idno/Entities/User.php:1568
+#: ./Idno/Entities/User.php:1551
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%sは閉鎖され、削除中です。コンテンツはバックグラウンドで削除され、何も残らなくなった時点でアカウントも削除されます。"
 
-#: ./Idno/Entities/User.php:1591
+#: ./Idno/Entities/User.php:1574
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%sは閉鎖され、削除中です。残りのコンテンツを今削除しています。"
 
-#: ./Idno/Entities/User.php:1593
+#: ./Idno/Entities/User.php:1576
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%sは、すでに別のジョブによって削除中です。"
 
-#: ./Idno/Entities/User.php:1595
+#: ./Idno/Entities/User.php:1578
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%sは閉鎖され削除中ですが、それに属するものの一部を削除できませんでした（プラグインが拒否した可能性があります）。何が残っているかは、メンバーの一覧で確認できます。もう一度削除すると、再試行します。"
 
-#: ./Idno/Entities/User.php:1865
+#: ./Idno/Entities/User.php:2035
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "自分自身の管理者権限を外したり、自分のアカウントを削除したりすることは、ここではできません。別の管理者なら可能です。"
 
-#: ./Idno/Entities/User.php:1867
+#: ./Idno/Entities/User.php:2037
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%sは唯一の管理者のため、何も変更されませんでした。"

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 00:05+0000\n"
+"POT-Creation-Date: 2026-12-16 04:40+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,9 +22,13 @@ msgstr "新建%s"
 msgid "Edit %s"
 msgstr "编辑%s"
 
-#: ./Idno/Common/Entity.php:1130
+#: ./Idno/Common/Entity.php:1145
 msgid "There was a problem syndicating."
 msgstr "同步发布时出了问题。"
+
+#: ./Idno/Common/Entity.php:1450
+msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
+msgstr "本站无法将你的文件与帖子关联，因此未保存任何内容。请重试。"
 
 #: ./Idno/Common/Page.php:435
 #: ./Idno/Common/Page.php:436
@@ -70,11 +74,11 @@ msgstr "%s已删除。"
 msgid "Plugin %s doesn't have a version"
 msgstr "插件 %s 没有指定版本"
 
-#: ./Idno/Console/Application.php:316
+#: ./Idno/Console/Application.php:310
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "返回 version.idno 中定义的当前 Idno 版本"
 
-#: ./Idno/Console/Application.php:325
+#: ./Idno/Console/Application.php:319
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -205,11 +209,11 @@ msgstr "服务端点的响应不是 JSON"
 msgid "No result from endpoint."
 msgstr "端点没有返回结果。"
 
-#: ./Idno/Core/Session.php:730
+#: ./Idno/Core/Session.php:700
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "警告：访问凭据是通过不安全的连接发送的！要关闭此警告，请在 config.ini 中设置 disable_cleartext_warning"
 
-#: ./Idno/Core/Session.php:908
+#: ./Idno/Core/Session.php:878
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "你的密码已修改，所以你在这里已退出登录。请重新登录。"
 
@@ -226,32 +230,32 @@ msgstr "Idno 2026（内置）"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idno 自带的外观。已安装的主题会覆盖它的模板。"
 
-#: ./Idno/Core/Time.php:98
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d 小时"
 
-#: ./Idno/Core/Time.php:99
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d 分钟"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:101
+#: ./Idno/Core/Time.php:106
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:105
+#: ./Idno/Core/Time.php:110
 #, php-format
 msgid "%s ahead"
 msgstr "比你快 %s"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:109
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%s behind"
 msgstr "比你慢 %s"
@@ -316,53 +320,53 @@ msgstr "GenericDataItem 类必须设置 datatype 标签。"
 msgid "%s is not a parent or child of %s"
 msgstr "%s 不是 %s 的父级或子级"
 
-#: ./Idno/Entities/User.php:1322
+#: ./Idno/Entities/User.php:1302
 msgid "Your picture was not changed."
 msgstr "你的头像没有更改。"
 
-#: ./Idno/Entities/User.php:1325
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "你的头像没有更改：个人头像可以是 JPEG、PNG 或 GIF 格式。"
 
-#: ./Idno/Entities/User.php:1555
+#: ./Idno/Entities/User.php:1538
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "正在同时删除的账号太多了。请等其中一部分删除完成后再试。"
 
-#: ./Idno/Entities/User.php:1560
+#: ./Idno/Entities/User.php:1543
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "无法关闭%s的账号，所以没有删除任何内容。请重试。"
 
-#: ./Idno/Entities/User.php:1566
+#: ./Idno/Entities/User.php:1549
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s的账号已关闭，但没能开始移除账号。请再次删除以继续。"
 
-#: ./Idno/Entities/User.php:1568
+#: ./Idno/Entities/User.php:1551
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s的账号已关闭，正在删除：其内容会在后台删除，内容清空后再移除账号本身。"
 
-#: ./Idno/Entities/User.php:1591
+#: ./Idno/Entities/User.php:1574
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s的账号已关闭，正在删除：剩余的内容正在删除中。"
 
-#: ./Idno/Entities/User.php:1593
+#: ./Idno/Entities/User.php:1576
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "另一个任务已经在删除%s了。"
 
-#: ./Idno/Entities/User.php:1595
+#: ./Idno/Entities/User.php:1578
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s的账号已关闭，正在删除，但属于它的某些内容无法删除（可能是某个插件拒绝了）。成员列表会显示还剩下什么。请再次删除以重试。"
 
-#: ./Idno/Entities/User.php:1865
+#: ./Idno/Entities/User.php:2035
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "你不能在这里取消自己的管理员权限，也不能删除自己的账号，只有其他管理员可以。"
 
-#: ./Idno/Entities/User.php:1867
+#: ./Idno/Entities/User.php:2037
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s是唯一的管理员，所以没有做任何更改。"

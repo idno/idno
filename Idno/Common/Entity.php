@@ -1031,7 +1031,7 @@ namespace Idno\Common {
                 // A stored post's files are linked to it before it is written: a file the link failed for is served as one that names no post, to anyone, so a
                 // post that is not public is not written (a new one is linked once it has an id, below)
                 if (!empty($this->_id) && !$this->linkAttachedFiles() && !$this->showsItsFilesToEveryone()) {
-                    \Idno\Core\Idno::site()->logging()->error('A post was not saved: its files could not be linked to it.');
+                    $this->refuseForItsFiles();
 
                     return false;
                 }
@@ -1047,9 +1047,10 @@ namespace Idno\Common {
                     if (!$this->linkAttachedFiles() && !$this->showsItsFilesToEveryone()) {
                         // (the post is taken back: nobody has seen it, and its files would be served to anyone)
                         \Idno\Core\db()->deleteRecord($this->_id, $this->collection);
+                        self::invalidateCache($this->_id);
+                        $this->refuseForItsFiles();
                         $this->_id  = null;
                         $this->uuid = null;
-                        \Idno\Core\Idno::site()->logging()->error('A post was not saved: its files could not be linked to it.');
 
                         return false;
                     }
@@ -1416,6 +1417,10 @@ namespace Idno\Common {
             if (empty($fs)) {
                 return true;
             }
+            // A filesystem that keeps the default updateMetadata() has nothing to link (entity-based file access is not applied there): that is no failure
+            if ((new \ReflectionMethod($fs, 'updateMetadata'))->getDeclaringClass()->getName() === \Idno\Files\FileSystem::class) {
+                return true;
+            }
             $linked = true;
             foreach ($ids as $fileId) {
                 try {
@@ -1434,6 +1439,15 @@ namespace Idno\Common {
             }
 
             return $linked;
+        }
+
+        /**
+         * Logs and tells the member that a post was not saved because its files could not be tied to it.
+         */
+        private function refuseForItsFiles(): void
+        {
+            \Idno\Core\Idno::site()->logging()->error('A post was not saved: its files could not be linked to it (' . $this->getID() . ').');
+            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('This site could not tie your files to the post, so nothing was saved. Please try again.'));
         }
 
         /**

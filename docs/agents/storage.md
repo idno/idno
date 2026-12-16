@@ -276,6 +276,8 @@ tests). It is built with new (the `Files/` directory is excluded from the contai
 
 The container's services and the legacy filesystem:
 
+- `Entity::linkAttachedFiles()` writes `attached_entity_id` on a post's files at each save and answers false only when a file that is there could not be linked (the store failed); a file that is gone, and a filesystem that keeps the default `Idno\Files\FileSystem::updateMetadata()` (it has nothing to link, as that class documents), are not failures. `Entity::save()` refuses a post that is not public and published when it answers false, and tells the member (one translated sentence).
+
 - `League\Flysystem\FilesystemOperator` and `Idno\Storage\Files\FileStore` are public container
   services built at runtime, when first fetched, by `Idno\Legacy\LegacyFileStoreFactory`
   (`FilesystemFactory::fromConfig()` of the `BootConfig`; a `FileStore` whose base directory is a

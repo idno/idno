@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 00:05+0000\n"
+"POT-Creation-Date: 2026-12-16 04:40+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,9 +22,13 @@ msgstr "Nieuw: %s"
 msgid "Edit %s"
 msgstr "Bewerken: %s"
 
-#: ./Idno/Common/Entity.php:1130
+#: ./Idno/Common/Entity.php:1145
 msgid "There was a problem syndicating."
 msgstr "Er ging iets mis bij het sturen naar andere diensten."
+
+#: ./Idno/Common/Entity.php:1450
+msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
+msgstr "Deze site kon je bestanden niet aan het bericht koppelen, dus er is niets opgeslagen. Probeer het opnieuw."
 
 #: ./Idno/Common/Page.php:435
 #: ./Idno/Common/Page.php:436
@@ -70,11 +74,11 @@ msgstr "Verwijderd: %s"
 msgid "Plugin %s doesn't have a version"
 msgstr "Plug-in %s heeft geen versie"
 
-#: ./Idno/Console/Application.php:316
+#: ./Idno/Console/Application.php:310
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Geeft de huidige Idno-versie terug, zoals vastgelegd in version.idno"
 
-#: ./Idno/Console/Application.php:325
+#: ./Idno/Console/Application.php:319
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -205,11 +209,11 @@ msgstr "Het antwoord van het service-eindpunt was geen JSON"
 msgid "No result from endpoint."
 msgstr "Geen resultaat van het eindpunt."
 
-#: ./Idno/Core/Session.php:730
+#: ./Idno/Core/Session.php:700
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Waarschuwing: inloggegevens zijn verstuurd via een onbeveiligde verbinding! Om deze waarschuwing uit te zetten, stel je disable_cleartext_warning in in je config.ini"
 
-#: ./Idno/Core/Session.php:908
+#: ./Idno/Core/Session.php:878
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Je wachtwoord is gewijzigd, dus je bent hier uitgelogd. Log opnieuw in."
 
@@ -226,14 +230,14 @@ msgstr "Idno 2026 (ingebouwd)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "De vormgeving waarmee Idno wordt geleverd. Een geïnstalleerd thema vervangt de sjablonen ervan."
 
-#: ./Idno/Core/Time.php:98
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d uur"
 msgstr[1] "%d uur"
 
-#: ./Idno/Core/Time.php:99
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -241,19 +245,19 @@ msgstr[0] "%d minuut"
 msgstr[1] "%d minuten"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:101
+#: ./Idno/Core/Time.php:106
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s en %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:105
+#: ./Idno/Core/Time.php:110
 #, php-format
 msgid "%s ahead"
 msgstr "%s later"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:109
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%s behind"
 msgstr "%s eerder"
@@ -318,53 +322,53 @@ msgstr "GenericDataItem-klassen moeten een datatype-label hebben."
 msgid "%s is not a parent or child of %s"
 msgstr "%s is geen bovenliggende of onderliggende klasse van %s"
 
-#: ./Idno/Entities/User.php:1322
+#: ./Idno/Entities/User.php:1302
 msgid "Your picture was not changed."
 msgstr "Je foto is niet gewijzigd."
 
-#: ./Idno/Entities/User.php:1325
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Je foto is niet gewijzigd: een profielfoto kan JPEG, PNG of GIF zijn."
 
-#: ./Idno/Entities/User.php:1555
+#: ./Idno/Entities/User.php:1538
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Er worden te veel accounts tegelijk verwijderd. Wacht tot een deel ervan weg is en probeer het dan opnieuw."
 
-#: ./Idno/Entities/User.php:1560
+#: ./Idno/Entities/User.php:1543
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s kon niet worden gesloten, dus er is niets verwijderd. Probeer het opnieuw."
 
-#: ./Idno/Entities/User.php:1566
+#: ./Idno/Entities/User.php:1549
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s is gesloten, maar het verwijderen van het account kon niet worden gestart. Verwijder het opnieuw om verder te gaan."
 
-#: ./Idno/Entities/User.php:1568
+#: ./Idno/Entities/User.php:1551
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s is gesloten en wordt verwijderd: de inhoud wordt op de achtergrond verwijderd en het account zelf zodra er niets meer van over is."
 
-#: ./Idno/Entities/User.php:1591
+#: ./Idno/Entities/User.php:1574
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s is gesloten en wordt verwijderd: de rest van de inhoud wordt nu verwijderd."
 
-#: ./Idno/Entities/User.php:1593
+#: ./Idno/Entities/User.php:1576
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s wordt al door een andere taak verwijderd."
 
-#: ./Idno/Entities/User.php:1595
+#: ./Idno/Entities/User.php:1578
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s is gesloten en wordt verwijderd, maar iets wat erbij hoort kon niet worden verwijderd (misschien heeft een plug-in geweigerd). In de ledenlijst staat wat er nog is. Verwijder het opnieuw om het nog eens te proberen."
 
-#: ./Idno/Entities/User.php:1865
+#: ./Idno/Entities/User.php:2035
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Je kunt hier je eigen beheerdersrechten niet intrekken en je eigen account niet verwijderen. Een andere beheerder kan dat wel."
 
-#: ./Idno/Entities/User.php:1867
+#: ./Idno/Entities/User.php:2037
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s is de enige beheerder, dus er is niets gewijzigd."

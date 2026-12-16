@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 00:05+0000\n"
+"POT-Creation-Date: 2026-12-16 04:40+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,9 +22,13 @@ msgstr "%s baharu"
 msgid "Edit %s"
 msgstr "Sunting %s"
 
-#: ./Idno/Common/Entity.php:1130
+#: ./Idno/Common/Entity.php:1145
 msgid "There was a problem syndicating."
 msgstr "Terdapat masalah semasa menyebarkan ke perkhidmatan lain."
+
+#: ./Idno/Common/Entity.php:1450
+msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
+msgstr "Laman ini tidak dapat memaut fail anda kepada hantaran, jadi tiada apa yang disimpan. Sila cuba lagi."
 
 #: ./Idno/Common/Page.php:435
 #: ./Idno/Common/Page.php:436
@@ -70,11 +74,11 @@ msgstr "%s telah dipadam."
 msgid "Plugin %s doesn't have a version"
 msgstr "Pemalam %s tidak mempunyai versi"
 
-#: ./Idno/Console/Application.php:316
+#: ./Idno/Console/Application.php:310
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Memulangkan versi Idno semasa seperti yang ditakrifkan dalam version.idno"
 
-#: ./Idno/Console/Application.php:325
+#: ./Idno/Console/Application.php:319
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -205,11 +209,11 @@ msgstr "Jawapan daripada titik akhir perkhidmatan bukan JSON"
 msgid "No result from endpoint."
 msgstr "Tiada hasil daripada titik akhir."
 
-#: ./Idno/Core/Session.php:730
+#: ./Idno/Core/Session.php:700
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Amaran: Bukti kelayakan akses dihantar melalui sambungan yang tidak selamat! Untuk mematikan amaran ini, tetapkan disable_cleartext_warning dalam config.ini anda"
 
-#: ./Idno/Core/Session.php:908
+#: ./Idno/Core/Session.php:878
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Kata laluan anda telah ditukar, jadi anda telah dilog keluar di sini. Sila log masuk semula."
 
@@ -226,32 +230,32 @@ msgstr "Idno 2026 (terbina dalam)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Rupa asal yang disertakan bersama Idno. Tema yang dipasang menggantikan templatnya."
 
-#: ./Idno/Core/Time.php:98
+#: ./Idno/Core/Time.php:103
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d jam"
 
-#: ./Idno/Core/Time.php:99
+#: ./Idno/Core/Time.php:104
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minit"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:101
+#: ./Idno/Core/Time.php:106
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:105
+#: ./Idno/Core/Time.php:110
 #, php-format
 msgid "%s ahead"
 msgstr "%s ke hadapan"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:109
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%s behind"
 msgstr "%s ke belakang"
@@ -316,53 +320,53 @@ msgstr "Kelas GenericDataItem mesti mempunyai label jenis data ditetapkan."
 msgid "%s is not a parent or child of %s"
 msgstr "%s bukan induk atau anak kepada %s"
 
-#: ./Idno/Entities/User.php:1322
+#: ./Idno/Entities/User.php:1302
 msgid "Your picture was not changed."
 msgstr "Gambar anda tidak ditukar."
 
-#: ./Idno/Entities/User.php:1325
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Gambar anda tidak ditukar: gambar profil boleh berupa JPEG, PNG atau GIF."
 
-#: ./Idno/Entities/User.php:1555
+#: ./Idno/Entities/User.php:1538
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Terlalu banyak akaun sedang dipadam serentak. Tunggu sehingga sebahagiannya selesai, kemudian cuba lagi."
 
-#: ./Idno/Entities/User.php:1560
+#: ./Idno/Entities/User.php:1543
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s tidak dapat ditutup, jadi tiada apa-apa dipadam. Sila cuba lagi."
 
-#: ./Idno/Entities/User.php:1566
+#: ./Idno/Entities/User.php:1549
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s telah ditutup, tetapi pemadaman akaun tidak dapat dimulakan. Padam sekali lagi untuk meneruskan."
 
-#: ./Idno/Entities/User.php:1568
+#: ./Idno/Entities/User.php:1551
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s telah ditutup dan sedang dipadam: kandungannya dibuang di latar belakang, dan akaun itu dipadam apabila tiada lagi kandungannya yang tinggal."
 
-#: ./Idno/Entities/User.php:1591
+#: ./Idno/Entities/User.php:1574
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s telah ditutup dan sedang dipadam: baki kandungannya sedang dipadam sekarang."
 
-#: ./Idno/Entities/User.php:1593
+#: ./Idno/Entities/User.php:1576
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s sedang dipadam oleh tugas lain."
 
-#: ./Idno/Entities/User.php:1595
+#: ./Idno/Entities/User.php:1578
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s telah ditutup dan sedang dipadam, tetapi sesuatu yang dimilikinya tidak dapat dipadam (mungkin pemalam enggan). Senarai pengguna menyatakan apa yang tinggal. Padam sekali lagi untuk mencuba semula."
 
-#: ./Idno/Entities/User.php:1865
+#: ./Idno/Entities/User.php:2035
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Anda tidak boleh membuang hak pentadbiran sendiri atau memadam akaun sendiri di sini. Pentadbir lain boleh melakukannya."
 
-#: ./Idno/Entities/User.php:1867
+#: ./Idno/Entities/User.php:2037
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ialah satu-satunya pentadbir, jadi tiada apa-apa diubah."
