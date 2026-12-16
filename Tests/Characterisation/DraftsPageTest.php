@@ -180,7 +180,8 @@ final class DraftsPageTest extends PermalinkSiteCase
             $this->assertSame($plainHeaders, $answeredHeaders, $case . ': the headers of the same request that is not XHR');
             $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
             [, $recordedBody] = explode("\n\n", $recorded, 2);
-            $this->assertSame($recordedBody, $answeredBody, $case . ': the body is what it was');
+            // (the recording is the legacy page's: the side navigation now marks the page it is on)
+            $this->assertSame($recordedBody, str_replace(' active" aria-current="page"', '"', $answeredBody), $case . ': the body is what it was');
             $this->assertCount(1, $answer->lines('cache-control'), $case . ': one Cache-Control line');
         }
     }

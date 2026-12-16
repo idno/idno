@@ -335,7 +335,8 @@ final class SignInAnswersTest extends SignInSiteCase
         [$answeredHeaders, $answeredBody] = explode("\n\n", self::normalise(self::withoutLastModified($answer), $this->baseUrl()), 2);
         [$plainHeaders] = explode("\n\n", self::normalise(self::withoutLastModified($plain), $this->baseUrl()), 2);
         $this->assertSame($plainHeaders, $answeredHeaders);
-        $this->assertSame($this->recorded('login-visitor-xhr')[1], $answeredBody, 'the body is what it was');
+        // (the recording is the legacy page's: the side navigation now marks the page it is on)
+        $this->assertSame($this->recorded('login-visitor-xhr')[1], str_replace(' active" aria-current="page"', '"', $answeredBody), 'the body is what it was');
         $this->assertCount(1, $answer->lines('cache-control'));
     }
 

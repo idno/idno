@@ -99,6 +99,12 @@ interface TemplateHelpers
     public function isPermalink(): bool;
 
     /**
+     * The key of the item of the side navigation that is the page being served (`NavigationItem`): `home`, `profile`, `search`, `drafts`,
+     * `settings`, `admin` or `login`; an empty string when the page is none of them or no page is being served.
+     */
+    public function currentNavigationItem(): string;
+
+    /**
      * Whether the page being served is the permalink of this very entity (a permalink page with no entity counts as the permalink of whatever
      * is drawn on it). The profile is the permalink of a member and draws the member's posts as a list: a post in that list is not on its own
      * page, so its templates ask this and not isPermalink(). False when there is no page.

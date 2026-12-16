@@ -11,6 +11,7 @@ use Idno\Core\Webservice;
 use Idno\Entities\AccessGroup;
 use Idno\Entities\File;
 use Idno\Portability\SettingsRedactor;
+use Idno\Templating\NavigationItem;
 use Idno\Templating\TemplateHelpers;
 
 /**
@@ -220,6 +221,26 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         $page = Idno::site()->currentPage();
 
         return $page ? (bool) $page->isPermalink() : false;
+    }
+
+    public function currentNavigationItem(): string
+    {
+        $page = Idno::site()->currentPage();
+        if (!($page instanceof ControllerPage)) {
+            return '';
+        }
+        $viewer = Idno::site()->session()->currentUser();
+        $descriptor = $page->context()->page();
+
+        return NavigationItem::of(
+            $page->pageClassName(),
+            $page->response(),
+            (string) $page->getInput('q'),
+            $page->context()->arguments(),
+            $viewer ? (string) $viewer->getHandle() : null,
+            $descriptor->accountPage,
+            $descriptor->settingsPage
+        );
     }
 
     public function isPermalinkFor(mixed $entity): bool

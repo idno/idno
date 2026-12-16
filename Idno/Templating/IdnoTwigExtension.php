@@ -106,6 +106,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('path_matches', $this->pathMatches(...)),
             new TwigFunction('is_permalink', $this->isPermalink(...)),
             new TwigFunction('is_permalink_for', $this->isPermalinkFor(...)),
+            new TwigFunction('nav_current', $this->currentNavigationItem(...)),
             new TwigFunction('is_stream_page', $this->isStreamPage(...)),
             new TwigFunction('is_xhr', $this->isXhr(...)),
             new TwigFunction('is_secure', $this->isSecure(...)),
@@ -405,6 +406,11 @@ final class IdnoTwigExtension extends AbstractExtension
     public function linkMethod(mixed $method): string
     {
         return \Idno\Core\Actions::linkMethod($method);
+    }
+
+    public function currentNavigationItem(): string
+    {
+        return $this->helpers->currentNavigationItem();
     }
 
     public function isPermalinkFor(mixed $entity): bool

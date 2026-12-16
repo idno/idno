@@ -158,6 +158,11 @@ final class TemplateHelpersDouble implements TemplateHelpers
         return $path === 'a/b';
     }
 
+    public function currentNavigationItem(): string
+    {
+        return '';
+    }
+
     public function isPermalinkFor(mixed $entity): bool
     {
         return false;
