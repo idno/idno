@@ -45,7 +45,7 @@ final class AdminController
 
         // The CSS is no secret: it stays a variable of the page, as it was (the JSON of the page has it)
         return $this->renderer->page($page, [
-            'title' => $this->translation->translate('Site Styles'),
+            'title' => $this->translation->translate('Site styles'),
             'css' => $css,
             'body' => $this->renderer->templateOnACopy('styles/admin', ['css' => $css]),
         ]);

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -27,7 +27,9 @@ msgid "We couldn't delete %s."
 msgstr "Nous n’avons pas pu supprimer « %s »."
 
 #: ./Http/PageController.php:195
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
 #: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
 #: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
 msgstr "Modifier la page"
@@ -38,7 +40,7 @@ msgstr "Modifier la page"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./StaticPage.php:144
+#: ./StaticPage.php:141
 msgid "Your selected category wasn't found in the list."
 msgstr "La catégorie choisie est introuvable dans la liste."
 
@@ -62,7 +64,6 @@ msgid "Delete"
 msgstr "Supprimer"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:22
-#: ./templates/default/entity/StaticPage.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "Voulez-vous vraiment supprimer cet élément définitivement ?"
 
@@ -74,13 +75,8 @@ msgstr "Vous voyez cette page parce que vous administrez le site. Les autres per
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
-msgid "New Page"
+msgid "New page"
 msgstr "Nouvelle page"
-
-#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
-#: ./templates/default/entity/StaticPage/edit.html.twig:14
-msgid "Edit Page"
-msgstr "Modifier la page"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
 #: ./templates/classic/staticpages/admin.tpl.php:55
@@ -96,8 +92,8 @@ msgstr "Donnez-lui un titre"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
 #: ./templates/default/entity/StaticPage/edit.html.twig:30
-msgid "Share something brilliant..."
-msgstr "Partagez quelque chose de génial..."
+msgid "Write your page content"
+msgstr "Rédigez le contenu de votre page"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
 #: ./templates/default/entity/StaticPage/edit.html.twig:28
@@ -111,7 +107,7 @@ msgstr "Catégorie parente"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
 #: ./templates/default/entity/StaticPage/edit.html.twig:40
-msgid "No Category"
+msgid "No category"
 msgstr "Aucune catégorie"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
@@ -126,18 +122,18 @@ msgstr "Masquer les options avancées"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
 #: ./templates/default/entity/StaticPage/edit.html.twig:62
-msgid "Forward URL"
-msgstr "URL de redirection"
+msgid "Redirect address"
+msgstr "Adresse de redirection"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
-msgid "Website to forward users to"
-msgstr "Site vers lequel rediriger"
+msgid "Address to send visitors to"
+msgstr "Adresse vers laquelle envoyer les visiteurs"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
-msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
-msgstr "Le plus souvent, vous devriez laisser ce champ vide. Indiquez une URL ici pour rediriger vers une page externe au lieu d’afficher le contenu de la page."
+msgid "Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page's content."
+msgstr "En général, laissez ce champ vide. Ajoutez ici une adresse pour envoyer les visiteurs vers une autre page au lieu d’afficher le contenu de celle-ci."
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
 #: ./templates/default/entity/StaticPage/edit.html.twig:70
@@ -156,8 +152,9 @@ msgid "Publish"
 msgstr "Publier"
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
-msgstr "Les pages sont un excellent moyen d’ajouter à votre site du contenu que vous voulez garder à part de votre flux de publications et de mises à jour habituelles.  Parmi les exemples courants : une page « À propos », une page de contact ou un CV."
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
+msgstr "Les pages sont un excellent moyen d’ajouter à votre site du contenu que vous voulez garder à part de votre flux de publications et de mises à jour habituelles. Parmi les exemples courants : une page « À propos », une page de contact ou un CV."
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
 #: ./templates/default/staticpages/admin.html.twig:6
@@ -195,6 +192,7 @@ msgid "Delete page"
 msgstr "Supprimer la page"
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/entity/StaticPage.html.twig:12
 #: ./templates/default/staticpages/admin.html.twig:53
 msgid "Are you sure you want to permanently delete this page?"
 msgstr "Voulez-vous vraiment supprimer définitivement cette page ?"
@@ -205,8 +203,9 @@ msgid "Categories"
 msgstr "Catégories"
 
 #: ./templates/classic/staticpages/admin.tpl.php:135
-msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
-msgstr "Si vous prévoyez d’ajouter beaucoup de pages, vous voudrez peut-être les regrouper par catégories.  Rien ne vous oblige toutefois à classer une page dans une catégorie."
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
+msgstr "Si vous prévoyez d’ajouter beaucoup de pages, vous voudrez peut-être les regrouper par catégories. Rien ne vous oblige toutefois à classer une page dans une catégorie."
 
 #: ./templates/classic/staticpages/admin.tpl.php:143
 msgid "Add new category"
@@ -224,7 +223,7 @@ msgstr "Ajouter"
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
 #: ./templates/default/staticpages/admin.html.twig:91
-msgid "Category Name"
+msgid "Category name"
 msgstr "Nom de la catégorie"
 
 #: ./templates/classic/staticpages/admin.tpl.php:169
@@ -248,12 +247,8 @@ msgstr "Oui"
 msgid "No"
 msgstr "Non"
 
-#: ./templates/default/staticpages/admin.html.twig:10
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
-msgstr "Les pages sont un excellent moyen d’ajouter à votre site du contenu que vous voulez garder à part de votre flux de publications et de mises à jour habituelles. Parmi les exemples courants : une page « À propos », une page de contact ou un CV."
-
 #: ./templates/default/staticpages/admin.html.twig:16
-msgid "All Pages"
+msgid "All pages"
 msgstr "Toutes les pages"
 
 #: ./templates/default/staticpages/admin.html.twig:23
@@ -264,10 +259,6 @@ msgstr "Actions"
 #: ./templates/default/staticpages/admin.html.twig:71
 msgid "Add category"
 msgstr "Ajouter une catégorie"
-
-#: ./templates/default/staticpages/admin.html.twig:75
-msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
-msgstr "Si vous prévoyez d’ajouter beaucoup de pages, vous voudrez peut-être les regrouper par catégories. Rien ne vous oblige toutefois à classer une page dans une catégorie."
 
 #: ./templates/default/staticpages/admin.html.twig:112
 msgid "Save"

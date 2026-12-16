@@ -32,6 +32,13 @@ These changes are on the `dev` branch and will be part of the next release.
   * A quote stamp's address is `/activitypub/quote-stamp/<quoted>/<quoting>/<signature>`, which Mastodon can verify; the earlier address is still served. A quote request is accepted only for a public, published post of this site.
   * While a check-in's location is protected (24 hours), visitors and other servers get no place name and no address that names it, and a position rounded to about a kilometre that is the same each time; the check-in page's `Last-Modified` moves to the end of the protection.
   * Maps of check-ins come from OpenStreetMap's tile server; set `map_tile_url` to use another provider or none.
+* ActivityPub: a site without the asynchronous event queue no longer logs, on every request, that federation is disabled. It was not: such a site accepts follows and delivers posts, with each delivery made inside the request of the member who published. The log now says so once for each post that is delivered that way, with the number of follower servers, and the ActivityPub administration page explains what that costs and how to deliver in the background instead
+* An action link (`Actions::createLink()`) made with the `method` option `PUT` or `DELETE` was sent by the browser as a GET, with its form token and data in the address, and did nothing. Its form is now always sent as a POST, and a link asked for as `GET` is a plain link with no token
+* A post listed on a member's profile is drawn as a list item. Each one drew its comment block, comment form and reply markers as if it were on its own page, and the profile's JSON held the last post's annotation
+* The side navigation of the default look marks the page you are on (`aria-current="page"`)
+* The JSON Feed of a page that has a title and a description is named with its title
+* Wording in the bundled plugins' text is plainer and in sentence case ("New post", "Edit check-in", "Choose a location before saving your check-in.")
+* A banned member no longer signs the site's own requests to other servers and is never named as the owner of the site's AT Protocol publication
 * A stored file with no readable metadata is no longer served (it was served as a public file): an upload that stopped between its two writes, or a `.data` file that is empty or cut off, now gives "not found", and the log names the file when its metadata cannot be read. Files are written bytes first and metadata last, and a failed write removes what it wrote.
 * `ghost-export` leaves out a post whose audience is empty: only a post that is public is written for anyone to read.
 

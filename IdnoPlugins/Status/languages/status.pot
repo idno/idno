@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: status\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -26,6 +26,8 @@ msgid "What are you up to?"
 msgstr ""
 
 #: ./ContentType.php:24
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr ""
 
@@ -39,12 +41,7 @@ msgstr ""
 
 #: ./templates/classic/entity/Status/edit.tpl.php:30
 #: ./templates/default/entity/Status/edit.html.twig:8
-msgid "New Status Update"
-msgstr ""
-
-#: ./templates/classic/entity/Status/edit.tpl.php:32
-#: ./templates/default/entity/Status/edit.html.twig:8
-msgid "Edit Status Update"
+msgid "New status update"
 msgstr ""
 
 #: ./templates/classic/entity/Status/edit.tpl.php:48
@@ -55,14 +52,13 @@ msgstr ""
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:91
 #: ./templates/classic/entity/Status/edit.tpl.php:156
-#: ./templates/default/entity/Status/edit.html.twig:46
-msgid "Add the URL that you're replying to"
+msgid "Paste the link you're replying to"
 msgstr ""
 
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:95
 #: ./templates/classic/entity/Status/edit.tpl.php:159
-msgid "Remove URL"
+msgid "Remove link"
 msgstr ""
 
 #: ./templates/classic/entity/Status/edit.tpl.php:80
@@ -84,7 +80,11 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr ""
+
 #: ./templates/default/entity/Status/edit.html.twig:64
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr ""
 

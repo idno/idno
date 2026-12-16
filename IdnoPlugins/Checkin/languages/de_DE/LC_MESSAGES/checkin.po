@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -18,7 +18,7 @@ msgid "Checked into %s"
 msgstr "Eingecheckt: %s"
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
+msgid "somewhere nearby"
 msgstr "irgendwo in der Nähe"
 
 #: ./Checkin.php:282
@@ -26,8 +26,8 @@ msgid "The position needs a latitude between -90 and 90 and a longitude between 
 msgstr "Die Position braucht einen Breitengrad zwischen -90 und 90 und einen Längengrad zwischen -180 und 180, als Dezimalzahlen. Du kannst auch beide leer lassen und den Ort angeben."
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
-msgstr "Du kannst keinen leeren Check-in speichern."
+msgid "Choose a location before saving your check-in."
+msgstr "Wähle einen Ort, bevor du deinen Check-in speicherst."
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr "Wo bist du?"
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr "Check-in bearbeiten"
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr "Standort teilen"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr "Neuer Standort"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr "Standort bearbeiten"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr "Einen Moment ... dein Standort wird gesucht."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,8 +90,8 @@ msgstr "Meinen Standort 24 Stunden lang schützen"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "Wenn aktiviert, wird dein genauer Standort für nicht angemeldete Personen erst nach 24 Stunden angezeigt"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
+msgstr "Wenn dies aktiviert ist, sehen Besucher, die nicht angemeldet sind, deinen genauen Standort erst nach 24 Stunden."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:105
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr "„Diesen Ort finden“ sucht bei jedem Klick einmal nach der Adresse (oder dem Ort), die du eingegeben hast."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Als Entwurf speichern"
 

@@ -19,7 +19,7 @@ namespace IdnoPlugins\Checkin {
                 return \Idno\Core\Idno::site()->language()->_('Where are you?');
             }
 
-            return \Idno\Core\Idno::site()->language()->_('Edit checkin');
+            return \Idno\Core\Idno::site()->language()->_('Edit check-in');
         }
 
         function getDescription()

@@ -184,7 +184,7 @@ namespace IdnoPlugins\Photo {
                 }
 
                 if (!\Idno\Entities\File::isFileFreeFromScriptTags($_file->path, $_file->name)) {
-                    $session->addErrorMessage($language->_('Image seems to contain malicious code and cannot be uploaded.'));
+                    $session->addErrorMessage($language->_('This image seems to contain malicious code, so it can\'t be uploaded.'));
 
                     return false;
                 }

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,11 +21,11 @@ msgid "Photos"
 msgstr "写真"
 
 #: ./ContentType.php:16
-msgid "Upload a picture"
+msgid "Upload a photo"
 msgstr "写真をアップロード"
 
 #: ./ContentType.php:19
-msgid "Edit picture details"
+msgid "Edit photo details"
 msgstr "写真の詳細を編集"
 
 #: ./ContentType.php:24
@@ -36,20 +36,20 @@ msgstr "画像の投稿"
 msgid "Untitled"
 msgstr "無題"
 
-#: ./Photo.php:161
+#: ./Photo.php:181
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "「%s」は、このサイトで表示できる画像ではないため、何も保存されませんでした。写真に使えるのは%sです。"
 
-#: ./Photo.php:167
-msgid "Image seems to contain malicious code and cannot be uploaded."
-msgstr "画像に悪意のあるコードが含まれているようなので、アップロードできません。"
+#: ./Photo.php:187
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "この画像には悪意のあるコードが含まれているようなので、アップロードできません。"
 
-#: ./Photo.php:177
+#: ./Photo.php:197
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "写真の投稿には写真が必要ですが、届かなかったため、何も保存されませんでした。写真を選んで、もう一度お試しください。"
 
-#: ./Photo.php:238
+#: ./Photo.php:259
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "このサイトは「%s」を保存できなかったため、何も保存されませんでした。もう一度お試しください。"
@@ -63,12 +63,12 @@ msgstr[0] "ほか%d件…"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "New Photo"
+msgid "New photo"
 msgstr "新しい写真"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "Edit Photo"
+msgid "Edit photo"
 msgstr "写真を編集"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
@@ -110,6 +110,6 @@ msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "写真の投稿には写真が必要です。公開する前に写真を選んでください。"
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "下書きとして保存"
 

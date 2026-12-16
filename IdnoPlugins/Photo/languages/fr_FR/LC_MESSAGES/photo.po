@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -21,12 +21,12 @@ msgid "Photos"
 msgstr "Photos"
 
 #: ./ContentType.php:16
-msgid "Upload a picture"
-msgstr "Téléverser une image"
+msgid "Upload a photo"
+msgstr "Téléverser une photo"
 
 #: ./ContentType.php:19
-msgid "Edit picture details"
-msgstr "Modifier les détails de l’image"
+msgid "Edit photo details"
+msgstr "Modifier les détails de la photo"
 
 #: ./ContentType.php:24
 msgid "Image post"
@@ -36,20 +36,20 @@ msgstr "Publication photo"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Photo.php:161
+#: ./Photo.php:181
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "« %s » n’est pas une image que ce site peut afficher : rien n’a été enregistré. Une photo doit être dans l’un de ces formats : %s."
 
-#: ./Photo.php:167
-msgid "Image seems to contain malicious code and cannot be uploaded."
-msgstr "Cette image semble contenir du code malveillant et ne peut pas être téléversée."
+#: ./Photo.php:187
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "Cette image semble contenir du code malveillant : elle ne peut pas être téléversée."
 
-#: ./Photo.php:177
+#: ./Photo.php:197
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Une publication photo a besoin d’une photo, et aucune n’est arrivée : rien n’a été enregistré. Choisissez une photo et réessayez."
 
-#: ./Photo.php:238
+#: ./Photo.php:259
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Ce site n’a pas pu stocker « %s » : rien n’a été enregistré. Veuillez réessayer."
@@ -64,12 +64,12 @@ msgstr[1] "%d autres..."
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "New Photo"
+msgid "New photo"
 msgstr "Nouvelle photo"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "Edit Photo"
+msgid "Edit photo"
 msgstr "Modifier la photo"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
@@ -111,6 +111,6 @@ msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "Une publication photo a besoin d’une photo. Choisissez-en une avant de publier."
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Enregistrer comme brouillon"
 

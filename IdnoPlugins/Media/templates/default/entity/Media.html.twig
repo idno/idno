@@ -12,7 +12,7 @@
                             <source src="{{ attachment.url|http_url }}" type="{{ attachment['mime-type'] ?? '' }}">
                     {% endif %}{% endfor %}
 
-                        {{ t('Sorry, your browser does not support the video tag.') }}
+                        {{ t('Your browser doesn\'t support embedded video.') }}
                     </video>
                 </p>
 {% else %}{% for attachment in attachments %}{% if attachment.url|http_url %}

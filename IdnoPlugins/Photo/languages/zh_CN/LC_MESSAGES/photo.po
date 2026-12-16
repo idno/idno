@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,11 +21,11 @@ msgid "Photos"
 msgstr "照片"
 
 #: ./ContentType.php:16
-msgid "Upload a picture"
+msgid "Upload a photo"
 msgstr "上传照片"
 
 #: ./ContentType.php:19
-msgid "Edit picture details"
+msgid "Edit photo details"
 msgstr "编辑照片详情"
 
 #: ./ContentType.php:24
@@ -36,20 +36,20 @@ msgstr "图片帖子"
 msgid "Untitled"
 msgstr "无标题"
 
-#: ./Photo.php:161
+#: ./Photo.php:181
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "“%s”不是这个站点能显示的图片，所以没有保存任何内容。照片可以是 %s。"
 
-#: ./Photo.php:167
-msgid "Image seems to contain malicious code and cannot be uploaded."
-msgstr "图片似乎含有恶意代码，无法上传。"
+#: ./Photo.php:187
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "此图片似乎包含恶意代码，因此无法上传。"
 
-#: ./Photo.php:177
+#: ./Photo.php:197
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "照片帖子需要一张照片，但没有收到，所以没有保存任何内容。请选择一张照片后重试。"
 
-#: ./Photo.php:238
+#: ./Photo.php:259
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "这个站点无法存储“%s”，所以没有保存任何内容。请重试。"
@@ -63,12 +63,12 @@ msgstr[0] "还有 %d 张……"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "New Photo"
+msgid "New photo"
 msgstr "新建照片"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "Edit Photo"
+msgid "Edit photo"
 msgstr "编辑照片"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
@@ -110,6 +110,6 @@ msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "照片帖子需要一张照片，请选择后再发布。"
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "存为草稿"
 

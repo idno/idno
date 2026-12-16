@@ -12,7 +12,7 @@
 <li  role="presentation">
 <a href="{site}/account/export/">Export Data</a></li>
 </ul>
-<h1>Micropub Accounts</h1>
+<h1>Micropub accounts</h1>
 <div class="panel panel-default">
 <div class="panel-heading">
 Client ID:
@@ -33,7 +33,7 @@ Token: &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
 </p>
 <form action="{site}/account/indiepub/revoke" method="POST">
 <input name="token" type="hidden" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;">
-<button class="btn btn-warning" type="submit">Revoke Access</button>
+<button class="btn btn-warning" type="submit">Revoke access</button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -42,14 +42,14 @@ Token: &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
 </div>
 </div>
 <p id="addtoken-link">
-<a href="#" onclick="$('#addtoken').show(); $('#addtoken-link').hide(); return false;">Add Micropub Account</a>
+<a href="#" onclick="$('#addtoken').show(); $('#addtoken-link').hide(); return false;">Add Micropub account</a>
 </p>
 <div id="addtoken" style="display: none; width: 100%">
 <h3>
-Add Micropub Account
+Add Micropub account
 </h3>
 <p>
-To manually add a micropub client account and generate an API token, enter the details below.
+To add a Micropub client account manually and generate an API token, enter the details below.
 </p>
 <form action="{site}/account/indiepub/add" method="post">
 <div>

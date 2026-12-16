@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -22,10 +22,14 @@ msgid "Events"
 msgstr "Évènements"
 
 #: ./ContentType.php:17
-msgid "Write an event"
-msgstr "Écrire un évènement"
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "Nouvel évènement"
 
 #: ./ContentType.php:20
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "Modifier l’évènement"
 
@@ -37,25 +41,27 @@ msgstr "Date et lieu"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Event.php:100
-msgid "You can't save an event with no description."
-msgstr "Vous ne pouvez pas sauvegarder un évènement sans description."
+#: ./Event.php:102
+msgid "Add a description before saving your event."
+msgstr "Ajoutez une description avant d’enregistrer votre événement."
 
 #: ./RSVP.php:124
-msgid "Your RSVP was successfully saved."
-msgstr "Votre RSVP a été enregistré avec succès."
+msgid "Your RSVP was saved."
+msgstr "Votre réponse a été enregistrée."
 
 #: ./RSVP.php:128
-msgid "You can't save an RSVP with no status."
-msgstr "Vous ne pouvez pas sauvegarder un RSVP sans statut."
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "Indiquez si vous venez avant d’enregistrer votre réponse."
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
 msgstr "RSVP"
 
 #: ./RSVPContentType.php:19
-msgid "Write an RSVP"
-msgstr "Écrire un RSVP"
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "Nouveau RSVP"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
@@ -75,18 +81,8 @@ msgstr "Fin :"
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
+msgid "Time zone:"
 msgstr "Fuseau horaire :"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:10
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "New Event"
-msgstr "Nouvel évènement"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:12
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "Edit Event"
-msgstr "Modifier l’évènement"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -115,8 +111,8 @@ msgstr "Date et heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "Entrez la date et l’heure de début"
+msgid "Enter the start day and time"
+msgstr "Saisissez le jour et l’heure de début"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
 #: ./templates/default/entity/Event/edit.html.twig:50
@@ -125,8 +121,8 @@ msgstr "Date et heure de fin"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
-msgid "Type in the end day and time"
-msgstr "Saisissez la date et l’heure de fin"
+msgid "Enter the end day and time"
+msgstr "Saisissez le jour et l’heure de fin"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
 #: ./templates/default/entity/Event/edit.html.twig:62
@@ -181,11 +177,6 @@ msgstr "Peut-être :"
 msgid "RSVP:"
 msgstr "RSVP :"
 
-#: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "New RSVP"
-msgstr "Nouveau RSVP"
-
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
@@ -225,8 +216,8 @@ msgstr "Des commentaires ?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:49
-msgid "Say something here..."
-msgstr "Dites quelque chose ici…"
+msgid "Add a comment (optional)"
+msgstr "Ajoutez un commentaire (facultatif)"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
@@ -237,6 +228,6 @@ msgid "Publish"
 msgstr "Publier"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Enregistrer comme brouillon"
 

@@ -6,14 +6,14 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
 #: ./Http/AdminController.php:48
-msgid "Site Styles"
+msgid "Site styles"
 msgstr "サイトのスタイル"
 
 #: ./templates/classic/styles/admin.tpl.php:5

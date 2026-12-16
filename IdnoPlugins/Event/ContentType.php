@@ -14,7 +14,7 @@ namespace IdnoPlugins\Event {
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
-                return \Idno\Core\Idno::site()->language()->_('Write an event');
+                return \Idno\Core\Idno::site()->language()->_('New event');
             }
 
             return \Idno\Core\Idno::site()->language()->_('Edit event');

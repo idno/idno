@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -18,16 +18,16 @@ msgid "Checked into %s"
 msgstr "Daftar masuk di %s"
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
-msgstr "suatu tempat berdekatan..."
+msgid "somewhere nearby"
+msgstr "di suatu tempat berdekatan"
 
 #: ./Checkin.php:282
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "Kedudukan memerlukan latitud antara -90 dengan 90 dan longitud antara -180 dengan 180, sebagai nombor perpuluhan. Anda juga boleh membiarkan kedua-duanya kosong dan memberikan tempat."
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
-msgstr "Anda tidak boleh menyimpan daftar masuk yang kosong."
+msgid "Choose a location before saving your check-in."
+msgstr "Pilih lokasi sebelum menyimpan daftar masuk anda."
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr "Anda di mana?"
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr "Sunting daftar masuk"
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr "Kongsi lokasi"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr "Lokasi baharu"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr "Sunting lokasi"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr "Sila tunggu sebentar ... mencari lokasi anda."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,8 +90,8 @@ msgstr "Lindungi lokasi saya selama 24 jam"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "Apabila dipilih, lokasi tepat anda hanya akan ditunjukkan kepada pengguna yang belum log masuk selepas 24 jam berlalu"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
+msgstr "Apabila dihidupkan, pelawat yang belum log masuk hanya akan melihat lokasi tepat anda selepas 24 jam."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:105
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr "“Cari tempat ini” mencari alamat (atau tempat) yang anda taip, sekali setiap kali anda menekannya."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Simpan sebagai draf"
 

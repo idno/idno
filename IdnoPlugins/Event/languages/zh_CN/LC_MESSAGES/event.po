@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,10 +21,14 @@ msgid "Events"
 msgstr "活动"
 
 #: ./ContentType.php:17
-msgid "Write an event"
-msgstr "创建活动"
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "新建活动"
 
 #: ./ContentType.php:20
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "编辑活动"
 
@@ -36,25 +40,27 @@ msgstr "日期和地点"
 msgid "Untitled"
 msgstr "无标题"
 
-#: ./Event.php:100
-msgid "You can't save an event with no description."
-msgstr "无法保存没有描述的活动。"
+#: ./Event.php:102
+msgid "Add a description before saving your event."
+msgstr "保存活动之前，请先添加描述。"
 
 #: ./RSVP.php:124
-msgid "Your RSVP was successfully saved."
+msgid "Your RSVP was saved."
 msgstr "你的 RSVP 已保存。"
 
 #: ./RSVP.php:128
-msgid "You can't save an RSVP with no status."
-msgstr "无法保存没有回复内容的 RSVP。"
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "保存 RSVP 之前，请先选择你是否参加。"
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
 msgstr "RSVP"
 
 #: ./RSVPContentType.php:19
-msgid "Write an RSVP"
-msgstr "填写 RSVP"
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "新建 RSVP"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
@@ -74,18 +80,8 @@ msgstr "结束："
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
+msgid "Time zone:"
 msgstr "时区："
-
-#: ./templates/classic/entity/Event/edit.tpl.php:10
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "New Event"
-msgstr "新建活动"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:12
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "Edit Event"
-msgstr "编辑活动"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -114,7 +110,7 @@ msgstr "开始日期和时间"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
+msgid "Enter the start day and time"
 msgstr "输入开始日期和时间"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
@@ -124,7 +120,7 @@ msgstr "结束日期和时间"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
-msgid "Type in the end day and time"
+msgid "Enter the end day and time"
 msgstr "输入结束日期和时间"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
@@ -180,11 +176,6 @@ msgstr "可能参加："
 msgid "RSVP:"
 msgstr "RSVP："
 
-#: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "New RSVP"
-msgstr "新建 RSVP"
-
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
@@ -224,8 +215,8 @@ msgstr "有什么想说的吗？"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:49
-msgid "Say something here..."
-msgstr "在这里说点什么……"
+msgid "Add a comment (optional)"
+msgstr "添加评论（可选）"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
@@ -236,6 +227,6 @@ msgid "Publish"
 msgstr "发布"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "存为草稿"
 

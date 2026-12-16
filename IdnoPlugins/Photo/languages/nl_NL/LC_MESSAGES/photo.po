@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -21,11 +21,11 @@ msgid "Photos"
 msgstr "Foto’s"
 
 #: ./ContentType.php:16
-msgid "Upload a picture"
-msgstr "Een foto uploaden"
+msgid "Upload a photo"
+msgstr "Foto uploaden"
 
 #: ./ContentType.php:19
-msgid "Edit picture details"
+msgid "Edit photo details"
 msgstr "Fotogegevens bewerken"
 
 #: ./ContentType.php:24
@@ -36,20 +36,20 @@ msgstr "Fotobericht"
 msgid "Untitled"
 msgstr "Zonder titel"
 
-#: ./Photo.php:161
+#: ./Photo.php:181
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "“%s” is geen afbeelding die deze website kan tonen, dus er is niets opgeslagen. Een foto kan %s zijn."
 
-#: ./Photo.php:167
-msgid "Image seems to contain malicious code and cannot be uploaded."
-msgstr "De afbeelding lijkt schadelijke code te bevatten en kan niet worden geüpload."
+#: ./Photo.php:187
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "Deze afbeelding lijkt schadelijke code te bevatten en kan daarom niet worden geüpload."
 
-#: ./Photo.php:177
+#: ./Photo.php:197
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Voor een fotobericht is een foto nodig en er is er geen aangekomen, dus er is niets opgeslagen. Kies een foto en probeer het opnieuw."
 
-#: ./Photo.php:238
+#: ./Photo.php:259
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Deze website kon “%s” niet opslaan, dus er is niets opgeslagen. Probeer het opnieuw."
@@ -64,12 +64,12 @@ msgstr[1] "nog %d..."
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "New Photo"
+msgid "New photo"
 msgstr "Nieuwe foto"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "Edit Photo"
+msgid "Edit photo"
 msgstr "Foto bewerken"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
@@ -111,6 +111,6 @@ msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "Voor een fotobericht is een foto nodig. Kies er een voordat je publiceert."
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Opslaan als concept"
 

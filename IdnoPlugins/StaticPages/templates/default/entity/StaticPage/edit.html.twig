@@ -9,9 +9,9 @@
 
 
                 {% if not entity_value(object, '_id') %}
-                        <h4>{{ t('New Page') }}</h4>
+                        <h4>{{ t('New page') }}</h4>
                 {% else %}
-                        <h4>{{ t('Edit Page') }}</h4>
+                        <h4>{{ t('Edit page') }}</h4>
                 {% endif %}
                 <p>
                     <label for="title">
@@ -27,7 +27,7 @@
                     <label for="body">
                         {{ t('Body') }} <small>({{ t('HTML') }})</small></label>
                     <textarea name="body" id="body" class="form-control staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
-                              placeholder="{{ t('Share something brilliant...') }}">
+                              placeholder="{{ t('Write your page content') }}">
 {{ entity_value(object, 'body') ?? '' }}</textarea>
                 </p>
 
@@ -37,7 +37,7 @@
                     <label>
                         {{ t('Parent category') }}</label><br>
                     <select name="category" class="selectpicker">
-                        <option {% if category == 'No Category' %}selected{% endif %}>{{ t('No Category') }}
+                        <option {% if category == 'No Category' %}selected{% endif %}>{{ t('No category') }}
                         </option>
                         {% if categories %}{% for page_category in categories %}
                                     <option {% if page_category == category %}selected{% endif %}>{{ page_category }}</option>
@@ -59,11 +59,11 @@
                     <div>
                         <p>
                             <label for="forward_url">
-                                {{ t('Forward URL') }}</label>
+                                {{ t('Redirect address') }}</label>
                             <input type="text" name="forward_url" id="forward_url"
-                                   placeholder="{{ t('Website to forward users to') }}"
+                                   placeholder="{{ t('Address to send visitors to') }}"
                                    value="{{ forward_address }}" class="form-control"/>
-                            <small>{{ t('Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content.') }}</small>
+                            <small>{{ t('Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page\'s content.') }}</small>
                         </p>
                     </div>
                     <p class="staticpages-option">

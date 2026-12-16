@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,10 +21,14 @@ msgid "Bookmarked pages"
 msgstr "Halaman bertanda"
 
 #: ./ContentType.php:16
+#: ./templates/classic/entity/Like/edit.tpl.php:11
+#: ./templates/default/entity/Like/edit.html.twig:6
 msgid "New bookmark"
 msgstr "Penanda buku baharu"
 
 #: ./ContentType.php:19
+#: ./templates/classic/entity/Like/edit.tpl.php:13
+#: ./templates/default/entity/Like/edit.html.twig:6
 msgid "Edit bookmark"
 msgstr "Sunting penanda buku"
 
@@ -36,31 +40,21 @@ msgstr "Simpan pautan"
 msgid "URL to page title callback"
 msgstr "URL kepada panggil balik tajuk halaman"
 
-#: ./Like.php:182
-msgid "You need to specify a title."
-msgstr "Anda perlu menyatakan tajuk."
+#: ./Like.php:172
+msgid "Add a title before saving your bookmark."
+msgstr "Tambah tajuk sebelum menyimpan penanda buku anda."
 
-#: ./Like.php:211
-msgid "You can't bookmark an empty URL."
-msgstr "Anda tidak boleh menyimpan penanda buku tanpa URL."
+#: ./Like.php:201
+msgid "Add a link to bookmark."
+msgstr "Tambah pautan untuk ditanda buku."
 
-#: ./Like.php:215
-msgid "That doesn't look like a valid URL."
-msgstr "Itu tidak kelihatan seperti URL yang sah."
-
-#: ./templates/classic/entity/Like/edit.tpl.php:11
-#: ./templates/default/entity/Like/edit.html.twig:6
-msgid "New Bookmark"
-msgstr "Penanda buku baharu"
-
-#: ./templates/classic/entity/Like/edit.tpl.php:13
-#: ./templates/default/entity/Like/edit.html.twig:6
-msgid "Edit Bookmark"
-msgstr "Sunting penanda buku"
+#: ./Like.php:205
+msgid "That doesn't look like a valid link address."
+msgstr "Itu tidak kelihatan seperti alamat pautan yang sah."
 
 #: ./templates/classic/entity/Like/edit.tpl.php:21
 #: ./templates/default/entity/Like/edit.html.twig:11
-msgid "Link Address"
+msgid "Link address"
 msgstr "Alamat pautan"
 
 #: ./templates/classic/entity/Like/edit.tpl.php:60
@@ -101,7 +95,7 @@ msgid "Publish"
 msgstr "Terbitkan"
 
 #: ./templates/default/entity/Like/edit.html.twig:68
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Simpan sebagai draf"
 
 #: ./templates/markdown/entity/Like.tpl.php:11

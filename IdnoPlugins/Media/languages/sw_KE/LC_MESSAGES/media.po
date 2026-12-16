@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -33,12 +33,12 @@ msgid "Untitled"
 msgstr "Bila kichwa"
 
 #: ./Media.php:139
-msgid "Media wasn't attached."
-msgstr "Faili la sauti au video halikuambatishwa."
+msgid "No file was attached."
+msgstr "Hakuna faili lililoambatishwa."
 
 #: ./Media.php:145
 #, php-format
-msgid "This doesn't seem to be a media file .. %s"
+msgid "This doesn't seem to be a media file: %s"
 msgstr "Hili halionekani kuwa faili la sauti au video .. %s"
 
 #: ./Media.php:151
@@ -51,17 +51,17 @@ msgstr "Posti ya sauti au video inahitaji faili, na hakuna lililofika, kwa hiyo 
 
 #: ./templates/classic/entity/Media.tpl.php:42
 #: ./templates/default/entity/Media.html.twig:15
-msgid "Sorry, your browser does not support the video tag."
-msgstr "Samahani, kivinjari chako hakiwezi kucheza video hii."
+msgid "Your browser doesn't support embedded video."
+msgstr "Kivinjari chako hakiauni video iliyopachikwa."
 
 #: ./templates/classic/entity/Media/edit.tpl.php:13
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "New Audio"
+msgid "New audio"
 msgstr "Sauti mpya"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:15
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "Edit Audio"
+msgid "Edit audio"
 msgstr "Hariri sauti"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:29

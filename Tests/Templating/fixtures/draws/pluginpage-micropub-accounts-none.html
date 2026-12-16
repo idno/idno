@@ -1,18 +1,18 @@
-<h1 class="idno-admin-page-title">Micropub Accounts</h1>
+<h1 class="idno-admin-page-title">Micropub accounts</h1>
 <p class="idno-admin-description">
 Manage third-party apps authorized to post to your site via Micropub.</p>
 <div class="idno-admin-card">
-<p>There are currently no micropub accounts associated with this site.</p>
+<p>There are currently no Micropub accounts connected to this site.</p>
 </div>
 <div x-data="{ showAddForm: false }">
 <p style="margin-top:1rem;">
 <a href="#" @click.prevent="showAddForm = !showAddForm" style="font-size:0.875rem;">
-Add Micropub Account
+Add Micropub account
 </a>
 </p>
 <div class="idno-admin-card" x-show="showAddForm" x-cloak style="margin-top:0.75rem;">
-<h2 class="idno-admin-card-title">Add Micropub Account</h2>
-<p>To manually add a micropub client account and generate an API token, enter the details below.</p>
+<h2 class="idno-admin-card-title">Add Micropub account</h2>
+<p>To add a Micropub client account manually and generate an API token, enter the details below.</p>
 <form action="{site}/account/indiepub/add" method="post" style="margin-top:0.75rem;">
 <div class="idno-form-group">
 <label class="idno-label" for="indiepub-client-id">Client ID</label>

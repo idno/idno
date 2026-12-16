@@ -31,7 +31,7 @@ x-powered-by: https://idno.co
 <button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
 </div>
 </div>
-<h1 class="idno-admin-page-title">Micropub Accounts</h1>
+<h1 class="idno-admin-page-title">Micropub accounts</h1>
 <p class="idno-admin-description">
 Manage third-party apps authorized to post to your site via Micropub.</p>
 <div class="idno-admin-card">
@@ -51,7 +51,7 @@ Redirect URI: https://client.example/callback
 <input name="token" type="hidden" value="{seeded-token}">
 <button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
                     onclick="return confirm('Are you sure you want to revoke this token?');">
-Revoke Access
+Revoke access
 </button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
@@ -76,7 +76,7 @@ Redirect URI: https://client.example/app/callback
 <input name="token" type="hidden" value="{new-token}">
 <button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
                     onclick="return confirm('Are you sure you want to revoke this token?');">
-Revoke Access
+Revoke access
 </button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
@@ -87,12 +87,12 @@ Revoke Access
 <div x-data="{ showAddForm: false }">
 <p style="margin-top:1rem;">
 <a href="#" @click.prevent="showAddForm = !showAddForm" style="font-size:0.875rem;">
-Add Micropub Account
+Add Micropub account
 </a>
 </p>
 <div class="idno-admin-card" x-show="showAddForm" x-cloak style="margin-top:0.75rem;">
-<h2 class="idno-admin-card-title">Add Micropub Account</h2>
-<p>To manually add a micropub client account and generate an API token, enter the details below.</p>
+<h2 class="idno-admin-card-title">Add Micropub account</h2>
+<p>To add a Micropub client account manually and generate an API token, enter the details below.</p>
 <form action="{site}/account/indiepub/add" method="post" style="margin-top:0.75rem;">
 <div class="idno-form-group">
 <label class="idno-label" for="indiepub-client-id">Client ID</label>

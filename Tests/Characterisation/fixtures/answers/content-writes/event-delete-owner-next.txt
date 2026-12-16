@@ -60,7 +60,7 @@ Location:
                   datetime="2026-06-01T20:00:00+00:00">08:00 PM</time>
 </p>
 <p>
-Time Zone:
+Time zone:
 <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
 </span>
 </p>
@@ -135,7 +135,7 @@ Location:
                   datetime="2026-06-01T20:00:00+00:00">08:00 PM</time>
 </p>
 <p>
-Time Zone:
+Time zone:
 <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
 </span>
 </p>

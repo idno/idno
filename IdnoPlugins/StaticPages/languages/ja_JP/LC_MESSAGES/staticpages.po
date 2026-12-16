@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -27,7 +27,9 @@ msgid "We couldn't delete %s."
 msgstr "%sを削除できませんでした。"
 
 #: ./Http/PageController.php:195
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
 #: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
 #: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
 msgstr "ページを編集"
@@ -38,7 +40,7 @@ msgstr "ページを編集"
 msgid "Untitled"
 msgstr "無題"
 
-#: ./StaticPage.php:144
+#: ./StaticPage.php:141
 msgid "Your selected category wasn't found in the list."
 msgstr "選択したカテゴリーが一覧に見つかりませんでした。"
 
@@ -62,7 +64,6 @@ msgid "Delete"
 msgstr "削除"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:22
-#: ./templates/default/entity/StaticPage.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "このコンテンツを完全に削除しますか？"
 
@@ -74,13 +75,8 @@ msgstr "このページが表示されているのは、サイトの管理者だ
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
-msgid "New Page"
+msgid "New page"
 msgstr "新しいページ"
-
-#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
-#: ./templates/default/entity/StaticPage/edit.html.twig:14
-msgid "Edit Page"
-msgstr "ページを編集"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
 #: ./templates/classic/staticpages/admin.tpl.php:55
@@ -96,8 +92,8 @@ msgstr "タイトルを入力"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
 #: ./templates/default/entity/StaticPage/edit.html.twig:30
-msgid "Share something brilliant..."
-msgstr "すてきなことを共有しましょう…"
+msgid "Write your page content"
+msgstr "ページの内容を書いてください"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
 #: ./templates/default/entity/StaticPage/edit.html.twig:28
@@ -111,7 +107,7 @@ msgstr "親カテゴリー"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
 #: ./templates/default/entity/StaticPage/edit.html.twig:40
-msgid "No Category"
+msgid "No category"
 msgstr "カテゴリーなし"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
@@ -126,18 +122,18 @@ msgstr "詳細オプションを非表示"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
 #: ./templates/default/entity/StaticPage/edit.html.twig:62
-msgid "Forward URL"
-msgstr "転送先URL"
+msgid "Redirect address"
+msgstr "リダイレクト先のアドレス"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
-msgid "Website to forward users to"
-msgstr "訪問者の転送先のウェブサイト"
+msgid "Address to send visitors to"
+msgstr "訪問者を送るアドレス"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
-msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
-msgstr "通常は空欄のままにしてください。ページの内容を表示せず、外部のページに転送したい場合は、ここにURLを入力します。"
+msgid "Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page's content."
+msgstr "通常は空欄のままにしてください。このページの内容を表示する代わりに、訪問者を別のページへ送りたい場合は、ここにアドレスを入力します。"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
 #: ./templates/default/entity/StaticPage/edit.html.twig:70
@@ -156,7 +152,8 @@ msgid "Publish"
 msgstr "投稿する"
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
 msgstr "ページは、通常の投稿や更新とは別にしておきたいコンテンツを、サイトに追加するのに便利です。ページの例としては、サイトについてのページ、お問い合わせページ、履歴書などがあります。"
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
@@ -195,6 +192,7 @@ msgid "Delete page"
 msgstr "ページを削除"
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/entity/StaticPage.html.twig:12
 #: ./templates/default/staticpages/admin.html.twig:53
 msgid "Are you sure you want to permanently delete this page?"
 msgstr "このページを完全に削除しますか？"
@@ -205,7 +203,8 @@ msgid "Categories"
 msgstr "カテゴリー"
 
 #: ./templates/classic/staticpages/admin.tpl.php:135
-msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr "ページをたくさん追加する予定なら、カテゴリーにまとめるとよいでしょう。ただし、ページをカテゴリーに割り当てる必要はありません。"
 
 #: ./templates/classic/staticpages/admin.tpl.php:143
@@ -224,7 +223,7 @@ msgstr "追加"
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
 #: ./templates/default/staticpages/admin.html.twig:91
-msgid "Category Name"
+msgid "Category name"
 msgstr "カテゴリー名"
 
 #: ./templates/classic/staticpages/admin.tpl.php:169
@@ -248,12 +247,8 @@ msgstr "はい"
 msgid "No"
 msgstr "いいえ"
 
-#: ./templates/default/staticpages/admin.html.twig:10
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
-msgstr "ページは、通常の投稿や更新とは別にしておきたいコンテンツを、サイトに追加するのに便利です。ページの例としては、サイトについてのページ、お問い合わせページ、履歴書などがあります。"
-
 #: ./templates/default/staticpages/admin.html.twig:16
-msgid "All Pages"
+msgid "All pages"
 msgstr "すべてのページ"
 
 #: ./templates/default/staticpages/admin.html.twig:23
@@ -264,10 +259,6 @@ msgstr "操作"
 #: ./templates/default/staticpages/admin.html.twig:71
 msgid "Add category"
 msgstr "カテゴリーを追加"
-
-#: ./templates/default/staticpages/admin.html.twig:75
-msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
-msgstr "ページをたくさん追加する予定なら、カテゴリーにまとめるとよいでしょう。ただし、ページをカテゴリーに割り当てる必要はありません。"
 
 #: ./templates/default/staticpages/admin.html.twig:112
 msgid "Save"

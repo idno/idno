@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: text\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -21,11 +21,13 @@ msgid "Posts"
 msgstr ""
 
 #: ./ContentType.php:17
-msgid "Write an entry"
+msgid "Write a post"
 msgstr ""
 
 #: ./ContentType.php:20
-msgid "Edit entry"
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
+#: ./templates/default/entity/Entry/edit.html.twig:11
+msgid "Edit post"
 msgstr ""
 
 #: ./ContentType.php:25
@@ -33,7 +35,7 @@ msgid "Long-form post"
 msgstr ""
 
 #: ./Entry.php:166
-msgid "You can't save an empty entry."
+msgid "Add some text before saving your post."
 msgstr ""
 
 #: ./templates/classic/entity/Entry.tpl.php:39
@@ -45,12 +47,7 @@ msgstr[1] ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
-msgid "New Post"
-msgstr ""
-
-#: ./templates/classic/entity/Entry/edit.tpl.php:58
-#: ./templates/default/entity/Entry/edit.html.twig:11
-msgid "Edit Post"
+msgid "New post"
 msgstr ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:66
@@ -70,20 +67,19 @@ msgstr ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
-msgid "Optional sub title for this post"
+msgid "Add a short tagline (optional)"
 msgstr ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:118
 #: ./templates/classic/entity/Entry/edit.tpl.php:167
-#: ./templates/default/entity/Entry/edit.html.twig:60
-msgid "Add the URL that you're replying to"
+msgid "Paste the link you're replying to"
 msgstr ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:122
 #: ./templates/classic/entity/Entry/edit.tpl.php:170
-msgid "Remove URL"
+msgid "Remove link"
 msgstr ""
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:107
@@ -105,7 +101,11 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
+#: ./templates/default/entity/Entry/edit.html.twig:60
+msgid "Add the URL that you're replying to"
+msgstr ""
+
 #: ./templates/default/entity/Entry/edit.html.twig:79
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr ""
 

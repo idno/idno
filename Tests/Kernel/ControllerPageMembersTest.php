@@ -47,6 +47,7 @@ final class ControllerPageMembersTest extends TestCase
         'getallheaders' => 'static, reads the process\'s server variables',
         'getBearerToken' => 'static, reads the process\'s request headers',
         'buildUrl' => 'static, pure',
+        'isPermalinkFor' => 'compares the entity with getEntity() and isPermalink(), which ControllerPage answers from its context',
     ];
 
     /**

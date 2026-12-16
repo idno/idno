@@ -22,15 +22,17 @@ if ($isPlainLink) {
     $onclick = "var f = document.getElementById('" . $uniqueID . "'); if (f) { f.submit(); } return false; ";
 }
 
-$attributes = '';
+// The spacing is what the link has always drawn (a form link: the data-form-id, then each optional attribute between spaces).
+$attributes = ' ';
 if (!$isPlainLink) {
-    $attributes .= ' data-form-id="' . $uniqueID . '"';
+    $attributes .= 'data-form-id="' . $uniqueID . '" ';
 }
 if (!empty($vars['class'])) {
-    $attributes .= ' class="' . htmlspecialchars((string) $vars['class'], ENT_QUOTES) . '"';
+    $attributes .= ' class="' . htmlspecialchars((string) $vars['class'], ENT_QUOTES) . '" ';
 }
+$attributes .= ' ';
 if (!empty($vars['title'])) {
-    $attributes .= ' title="' . htmlspecialchars((string) $vars['title'], ENT_QUOTES) . '"';
+    $attributes .= ' title="' . htmlspecialchars((string) $vars['title'], ENT_QUOTES) . '" ';
 }
 $attributes .= ' href="' . htmlspecialchars($linkUrl, ENT_QUOTES) . '"';
 if ($onclick !== '') {

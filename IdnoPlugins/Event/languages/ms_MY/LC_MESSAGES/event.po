@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,10 +21,14 @@ msgid "Events"
 msgstr "Acara"
 
 #: ./ContentType.php:17
-msgid "Write an event"
-msgstr "Tulis acara"
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "Acara baharu"
 
 #: ./ContentType.php:20
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "Sunting acara"
 
@@ -36,25 +40,27 @@ msgstr "Tarikh & lokasi"
 msgid "Untitled"
 msgstr "Tanpa tajuk"
 
-#: ./Event.php:100
-msgid "You can't save an event with no description."
-msgstr "Anda tidak boleh menyimpan acara tanpa penerangan."
+#: ./Event.php:102
+msgid "Add a description before saving your event."
+msgstr "Tambah penerangan sebelum menyimpan acara anda."
 
 #: ./RSVP.php:124
-msgid "Your RSVP was successfully saved."
-msgstr "RSVP anda berjaya disimpan."
+msgid "Your RSVP was saved."
+msgstr "RSVP anda telah disimpan."
 
 #: ./RSVP.php:128
-msgid "You can't save an RSVP with no status."
-msgstr "Anda tidak boleh menyimpan RSVP tanpa status."
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "Pilih sama ada anda akan hadir sebelum menyimpan RSVP anda."
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
 msgstr "RSVP"
 
 #: ./RSVPContentType.php:19
-msgid "Write an RSVP"
-msgstr "Tulis RSVP"
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "RSVP baharu"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
@@ -74,18 +80,8 @@ msgstr "Tamat:"
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
+msgid "Time zone:"
 msgstr "Zon waktu:"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:10
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "New Event"
-msgstr "Acara baharu"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:12
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "Edit Event"
-msgstr "Sunting acara"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -114,8 +110,8 @@ msgstr "Hari dan masa mula"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "Taip hari dan masa mula"
+msgid "Enter the start day and time"
+msgstr "Masukkan hari dan masa mula"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
 #: ./templates/default/entity/Event/edit.html.twig:50
@@ -124,8 +120,8 @@ msgstr "Hari dan masa tamat"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
-msgid "Type in the end day and time"
-msgstr "Taip hari dan masa tamat"
+msgid "Enter the end day and time"
+msgstr "Masukkan hari dan masa tamat"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
 #: ./templates/default/entity/Event/edit.html.twig:62
@@ -180,11 +176,6 @@ msgstr "Mungkin:"
 msgid "RSVP:"
 msgstr "RSVP:"
 
-#: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "New RSVP"
-msgstr "RSVP baharu"
-
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
@@ -224,8 +215,8 @@ msgstr "Ada komen?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:49
-msgid "Say something here..."
-msgstr "Tulis sesuatu di sini..."
+msgid "Add a comment (optional)"
+msgstr "Tambah komen (pilihan)"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
@@ -236,6 +227,6 @@ msgid "Publish"
 msgstr "Terbitkan"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Simpan sebagai draf"
 

@@ -139,7 +139,9 @@ final class HomepageShellTest extends PrivateSiteTestCase
             $shell = $this->raw($base, 'GET', $path);
 
             $this->assertSame(200, $shell['status'], $path);
-            $this->assertSame($this->withoutServer($controller->body, $this->baseUrl()), str_replace('tests_fixtures_thirdpartyhomepage', 'idno_pages_homepage', $this->withoutServer($shell['body'], $base)), $path);
+            // (the side navigation marks the page it is on only for a page of the site: a third party's subclass marks no item)
+            $shellBody = str_replace('tests_fixtures_thirdpartyhomepage', 'idno_pages_homepage', $this->withoutServer($shell['body'], $base));
+            $this->assertSame(str_replace(' active" aria-current="page"', '"', $this->withoutServer($controller->body, $this->baseUrl())), $shellBody, $path);
         }
     }
 

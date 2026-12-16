@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -33,12 +33,12 @@ msgid "Untitled"
 msgstr "無題"
 
 #: ./Media.php:139
-msgid "Media wasn't attached."
-msgstr "メディアが添付されていません。"
+msgid "No file was attached."
+msgstr "ファイルが添付されていません。"
 
 #: ./Media.php:145
 #, php-format
-msgid "This doesn't seem to be a media file .. %s"
+msgid "This doesn't seem to be a media file: %s"
 msgstr "メディアファイルではないようです…%s"
 
 #: ./Media.php:151
@@ -51,17 +51,17 @@ msgstr "音声または動画の投稿にはファイルが必要ですが、届
 
 #: ./templates/classic/entity/Media.tpl.php:42
 #: ./templates/default/entity/Media.html.twig:15
-msgid "Sorry, your browser does not support the video tag."
-msgstr "このブラウザーはvideoタグに対応していません。"
+msgid "Your browser doesn't support embedded video."
+msgstr "お使いのブラウザーは埋め込み動画に対応していません。"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:13
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "New Audio"
+msgid "New audio"
 msgstr "新しい音声"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:15
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "Edit Audio"
+msgid "Edit audio"
 msgstr "音声を編集"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:29

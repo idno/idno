@@ -235,7 +235,7 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return NavigationItem::of(
             $page->pageClassName(),
             $page->response(),
-            (string) $page->getInput('q'),
+            is_string($q = $page->getInput('q')) ? $q : '',
             $page->context()->arguments(),
             $viewer ? (string) $viewer->getHandle() : null,
             $descriptor->accountPage,

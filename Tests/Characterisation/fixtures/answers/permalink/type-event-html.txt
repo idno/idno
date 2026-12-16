@@ -156,7 +156,7 @@ Location:
                   datetime="2026-04-10T20:00:00+00:00">08:00 PM</time>
 </p>
 <p>
-Time Zone:
+Time zone:
 <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
 </span>
 </p>

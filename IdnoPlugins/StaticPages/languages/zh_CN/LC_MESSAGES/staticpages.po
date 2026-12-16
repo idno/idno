@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -27,7 +27,9 @@ msgid "We couldn't delete %s."
 msgstr "无法删除%s。"
 
 #: ./Http/PageController.php:195
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
 #: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
 #: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
 msgstr "编辑页面"
@@ -38,7 +40,7 @@ msgstr "编辑页面"
 msgid "Untitled"
 msgstr "无标题"
 
-#: ./StaticPage.php:144
+#: ./StaticPage.php:141
 msgid "Your selected category wasn't found in the list."
 msgstr "在列表中找不到你选择的分类。"
 
@@ -62,7 +64,6 @@ msgid "Delete"
 msgstr "删除"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:22
-#: ./templates/default/entity/StaticPage.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "确定要永久删除这个页面吗？"
 
@@ -74,13 +75,8 @@ msgstr "你能看到这个页面，是因为你是站点管理员。其他访客
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
-msgid "New Page"
+msgid "New page"
 msgstr "新建页面"
-
-#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
-#: ./templates/default/entity/StaticPage/edit.html.twig:14
-msgid "Edit Page"
-msgstr "编辑页面"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
 #: ./templates/classic/staticpages/admin.tpl.php:55
@@ -96,8 +92,8 @@ msgstr "起个标题"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
 #: ./templates/default/entity/StaticPage/edit.html.twig:30
-msgid "Share something brilliant..."
-msgstr "分享点精彩的内容……"
+msgid "Write your page content"
+msgstr "撰写页面内容"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
 #: ./templates/default/entity/StaticPage/edit.html.twig:28
@@ -111,7 +107,7 @@ msgstr "上级分类"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
 #: ./templates/default/entity/StaticPage/edit.html.twig:40
-msgid "No Category"
+msgid "No category"
 msgstr "无分类"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
@@ -126,18 +122,18 @@ msgstr "隐藏高级选项"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
 #: ./templates/default/entity/StaticPage/edit.html.twig:62
-msgid "Forward URL"
-msgstr "跳转网址"
+msgid "Redirect address"
+msgstr "重定向地址"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
-msgid "Website to forward users to"
-msgstr "要让访客跳转到的网站"
+msgid "Address to send visitors to"
+msgstr "将访客转到的地址"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
-msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
-msgstr "大多数情况下请留空。如果希望访客直接跳转到某个外部页面，而不是显示页面内容，请在这里填写网址。"
+msgid "Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page's content."
+msgstr "通常应将此项留空。若想把访客转到其他页面，而不是显示本页内容，请在此填写地址。"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
 #: ./templates/default/entity/StaticPage/edit.html.twig:70
@@ -156,7 +152,8 @@ msgid "Publish"
 msgstr "发布"
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
 msgstr "页面适合存放你想与日常帖子和更新分开的内容。常见的例子有“关于”页面、联系页面或简历。"
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
@@ -195,6 +192,7 @@ msgid "Delete page"
 msgstr "删除页面"
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/entity/StaticPage.html.twig:12
 #: ./templates/default/staticpages/admin.html.twig:53
 msgid "Are you sure you want to permanently delete this page?"
 msgstr "确定要永久删除这个页面吗？"
@@ -205,7 +203,8 @@ msgid "Categories"
 msgstr "分类"
 
 #: ./templates/classic/staticpages/admin.tpl.php:135
-msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr "如果你打算添加很多页面，可以把它们归入不同的分类。不过，页面并不一定要归入某个分类。"
 
 #: ./templates/classic/staticpages/admin.tpl.php:143
@@ -224,7 +223,7 @@ msgstr "添加"
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
 #: ./templates/default/staticpages/admin.html.twig:91
-msgid "Category Name"
+msgid "Category name"
 msgstr "分类名称"
 
 #: ./templates/classic/staticpages/admin.tpl.php:169
@@ -248,12 +247,8 @@ msgstr "是"
 msgid "No"
 msgstr "否"
 
-#: ./templates/default/staticpages/admin.html.twig:10
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
-msgstr "页面适合存放你想与日常帖子和更新分开的内容。常见的例子有“关于”页面、联系页面或简历。"
-
 #: ./templates/default/staticpages/admin.html.twig:16
-msgid "All Pages"
+msgid "All pages"
 msgstr "所有页面"
 
 #: ./templates/default/staticpages/admin.html.twig:23
@@ -264,10 +259,6 @@ msgstr "操作"
 #: ./templates/default/staticpages/admin.html.twig:71
 msgid "Add category"
 msgstr "添加分类"
-
-#: ./templates/default/staticpages/admin.html.twig:75
-msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
-msgstr "如果你打算添加很多页面，可以把它们归入不同的分类。不过，页面并不一定要归入某个分类。"
 
 #: ./templates/default/staticpages/admin.html.twig:112
 msgid "Save"

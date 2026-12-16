@@ -34,6 +34,6 @@ Location: Bob's house
 
 Sunday, 10th May 2026 06:00 PM - 08:00 PM
 
-Time Zone: UTC
+Time zone: UTC
 
 Bob has a party.

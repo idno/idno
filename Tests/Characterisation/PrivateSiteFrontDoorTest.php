@@ -61,6 +61,6 @@ final class PrivateSiteFrontDoorTest extends PrivateSiteTestCase
         $this->assertStringContainsString('open-search', $navOf($member->body), 'a member is offered the search');
         $this->assertStringNotContainsString('open-search', $nav, 'a visitor is not');
         $this->assertStringContainsString('session/login', $nav, 'the sign-in page is offered');
-        $this->assertSame(1, substr_count($nav, 'class="idno-nav-item"'), 'the sign-in page is the only item: ' . $nav);
+        $this->assertSame(1, preg_match_all('#class="idno-nav-item[ "]#', $nav), 'the sign-in page is the only item: ' . $nav);
     }
 }

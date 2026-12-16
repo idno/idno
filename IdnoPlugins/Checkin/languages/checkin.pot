@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: checkin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,7 +18,7 @@ msgid "Checked into %s"
 msgstr ""
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
+msgid "somewhere nearby"
 msgstr ""
 
 #: ./Checkin.php:282
@@ -26,7 +26,7 @@ msgid "The position needs a latitude between -90 and 90 and a longitude between 
 msgstr ""
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
+msgid "Choose a location before saving your check-in."
 msgstr ""
 
 #: ./ContentType.php:8
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr ""
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr ""
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,7 +90,7 @@ msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
 msgstr ""
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr ""
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr ""
 

@@ -134,7 +134,8 @@ final class PortabilityAnswersTest extends PermalinkSiteCase
         $lines = array_values(array_filter($answer->lines, static fn (string $line): bool => stripos($line, 'x-content-type-options:') !== 0));
         $legacy = new SiteResponse($answer->status, $headers, $answer->body, $lines);
         $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
-        $this->assertSame($recorded, self::normalise($legacy, $this->baseUrl()), $case . ': what the legacy page answered, but for `nosniff`');
+        // (and for the label of an event's time zone, which is now in sentence case: the feed prints the event's page)
+        $this->assertSame($recorded, str_replace('Time zone:', 'Time Zone:', self::normalise($legacy, $this->baseUrl())), $case . ': what the legacy page answered, but for `nosniff`');
     }
 
     private function scenario(): void

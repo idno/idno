@@ -281,8 +281,8 @@ class RemoteActor
             return \Idno\Core\Idno::site()->session()->currentUser();
         }
 
-        // Fall back to the newest member who has an actor and keys: the actor of a closed or banned account answers 410, so a server could not get the
-        // key a fetch signed with it names. Every page of members is looked through, as many accounts as there are may be closed or banned.
+        // Fall back to the newest member who has an actor and keys: the actor of a closed account answers 410, so a server could not get the
+        // key a fetch signed with it names, and a banned member must not speak for the site. Every page of members is looked through, as many accounts as there are may be closed or banned.
         $offset = 0;
         while ($users = User::get([], [], 50, $offset)) {
             if (!is_array($users)) {

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: staticpages\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -27,7 +27,9 @@ msgid "We couldn't delete %s."
 msgstr ""
 
 #: ./Http/PageController.php:195
+#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
 #: ./templates/classic/staticpages/admin.tpl.php:100
+#: ./templates/default/entity/StaticPage/edit.html.twig:14
 #: ./templates/default/staticpages/admin.html.twig:49
 msgid "Edit page"
 msgstr ""
@@ -38,7 +40,7 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: ./StaticPage.php:144
+#: ./StaticPage.php:141
 msgid "Your selected category wasn't found in the list."
 msgstr ""
 
@@ -62,7 +64,6 @@ msgid "Delete"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage.tpl.php:22
-#: ./templates/default/entity/StaticPage.html.twig:12
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr ""
 
@@ -74,12 +75,7 @@ msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
 #: ./templates/default/entity/StaticPage/edit.html.twig:12
-msgid "New Page"
-msgstr ""
-
-#: ./templates/classic/entity/StaticPage/edit.tpl.php:36
-#: ./templates/default/entity/StaticPage/edit.html.twig:14
-msgid "Edit Page"
+msgid "New page"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
@@ -96,7 +92,7 @@ msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
 #: ./templates/default/entity/StaticPage/edit.html.twig:30
-msgid "Share something brilliant..."
+msgid "Write your page content"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
@@ -111,7 +107,7 @@ msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
 #: ./templates/default/entity/StaticPage/edit.html.twig:40
-msgid "No Category"
+msgid "No category"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
@@ -126,17 +122,17 @@ msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
 #: ./templates/default/entity/StaticPage/edit.html.twig:62
-msgid "Forward URL"
+msgid "Redirect address"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
 #: ./templates/default/entity/StaticPage/edit.html.twig:64
-msgid "Website to forward users to"
+msgid "Address to send visitors to"
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
 #: ./templates/default/entity/StaticPage/edit.html.twig:66
-msgid "Most of the time, you should leave this blank. Include a URL here if you want users to be forwarded to an external page instead of displaying page content."
+msgid "Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page's content."
 msgstr ""
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
@@ -156,7 +152,8 @@ msgid "Publish"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:31
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates.  Common examples of pages include an about page, a contact page, or a resume."
+#: ./templates/default/staticpages/admin.html.twig:10
+msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:41
@@ -195,6 +192,7 @@ msgid "Delete page"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
+#: ./templates/default/entity/StaticPage.html.twig:12
 #: ./templates/default/staticpages/admin.html.twig:53
 msgid "Are you sure you want to permanently delete this page?"
 msgstr ""
@@ -205,7 +203,8 @@ msgid "Categories"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:135
-msgid "If you plan on adding many pages, you may want to group them under categories.  However, you don’t have to assign a page to a category."
+#: ./templates/default/staticpages/admin.html.twig:75
+msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:143
@@ -224,7 +223,7 @@ msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
 #: ./templates/default/staticpages/admin.html.twig:91
-msgid "Category Name"
+msgid "Category name"
 msgstr ""
 
 #: ./templates/classic/staticpages/admin.tpl.php:169
@@ -248,12 +247,8 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: ./templates/default/staticpages/admin.html.twig:10
-msgid "Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume."
-msgstr ""
-
 #: ./templates/default/staticpages/admin.html.twig:16
-msgid "All Pages"
+msgid "All pages"
 msgstr ""
 
 #: ./templates/default/staticpages/admin.html.twig:23
@@ -263,10 +258,6 @@ msgstr ""
 
 #: ./templates/default/staticpages/admin.html.twig:71
 msgid "Add category"
-msgstr ""
-
-#: ./templates/default/staticpages/admin.html.twig:75
-msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr ""
 
 #: ./templates/default/staticpages/admin.html.twig:112

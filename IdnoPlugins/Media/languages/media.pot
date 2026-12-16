@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: media\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 09:34+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -33,12 +33,12 @@ msgid "Untitled"
 msgstr ""
 
 #: ./Media.php:139
-msgid "Media wasn't attached."
+msgid "No file was attached."
 msgstr ""
 
 #: ./Media.php:145
 #, php-format
-msgid "This doesn't seem to be a media file .. %s"
+msgid "This doesn't seem to be a media file: %s"
 msgstr ""
 
 #: ./Media.php:151
@@ -51,17 +51,17 @@ msgstr ""
 
 #: ./templates/classic/entity/Media.tpl.php:42
 #: ./templates/default/entity/Media.html.twig:15
-msgid "Sorry, your browser does not support the video tag."
+msgid "Your browser doesn't support embedded video."
 msgstr ""
 
 #: ./templates/classic/entity/Media/edit.tpl.php:13
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "New Audio"
+msgid "New audio"
 msgstr ""
 
 #: ./templates/classic/entity/Media/edit.tpl.php:15
 #: ./templates/default/entity/Media/edit.html.twig:7
-msgid "Edit Audio"
+msgid "Edit audio"
 msgstr ""
 
 #: ./templates/classic/entity/Media/edit.tpl.php:29

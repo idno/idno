@@ -20,7 +20,7 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
 ### Federation, syndication and APIs
 
 * **ActivityPub** – Federation support. Lets people follow your profile from Mastodon and other compatible
-  platforms, and delivers your posts to followers. Requires the asynchronous event queue.
+  platforms, and delivers your posts to followers. Works best with the asynchronous event queue: without it, each post is delivered while the member waits.
 * **IndiePub** – Support for IndieAuth and Micropub for every member of the site, so apps such as Micropub clients can sign in and post for them.
 * **Webhooks** – Syndicate via webhooks.
 * **StandardSiteSync** – Sync your writing to standard.site records on an AT Protocol PDS. Supports OAuth

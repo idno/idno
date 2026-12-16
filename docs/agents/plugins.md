@@ -268,7 +268,8 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 ### Patterns to follow
 
 - Activities are plain PHP arrays, not ORM objects — `ActivityBuilder` returns arrays
-- Use `Delivery::deliverToFollowers()` for fan-out (it enqueues via the async queue)
+- Use `Delivery::deliverToFollowers()` for fan-out (it enqueues through the site's queue; with the synchronous queue every delivery is made inside the request and it logs one warning for the activity, with the number of inboxes). Nothing about the queue is logged from `registerEventHooks()`, which runs on every request; don't write that the plugin "requires" the asynchronous queue, say what it costs to be without it
+- A request the site makes for itself with nobody signed in (`RemoteActor::getSigningUser()`) is signed with the key of the newest member who is neither banned nor closed, looked for through every page of members: a server that checks the signer fetches that member's actor, which answers 410 for a closed member (a banned member's actor is served until the moderation plugin comes: a banned member is still never the site's signer). StandardSiteSync's `/.well-known/site.standard.publication` names only a connected member who is neither banned nor closed (`canSpeakForSite()`). `IdnoPlugins/ActivityPub/Tests/SigningUserTest` and `IdnoPlugins/StandardSiteSync/Tests/PublicationOwnerTest` pin both
 - Use `ActivityBuilder::wrapActivity()` to wrap objects in activity envelopes
 - New inbox activity types: add a `case` to the switch in `ActivityHandler::handle()`
   and a corresponding `private static function handleXxx()` method

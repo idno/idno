@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -18,16 +18,16 @@ msgid "Checked into %s"
 msgstr "在%s签到"
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
-msgstr "附近某处……"
+msgid "somewhere nearby"
+msgstr "附近的某个地方"
 
 #: ./Checkin.php:282
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "位置需要纬度（-90 到 90）和经度（-180 到 180），均为十进制数。你也可以两项都留空，只填写地点。"
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
-msgstr "无法保存空白签到。"
+msgid "Choose a location before saving your check-in."
+msgstr "保存签到之前，请先选择地点。"
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr "你在哪里？"
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr "编辑签到"
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr "分享位置"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr "新建位置"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr "编辑位置"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr "请稍候……正在查找你的位置。"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,8 +90,8 @@ msgstr "24 小时内保护我的位置"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "选中后，要过 24 小时，未登录的访客才能看到你的精确位置"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
+msgstr "开启后，未登录的访客在 24 小时后才能看到你的确切位置。"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:105
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr "“查找这个地点”会查找你输入的地址（或地点），每按一次只查找一次。"
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "存为草稿"
 

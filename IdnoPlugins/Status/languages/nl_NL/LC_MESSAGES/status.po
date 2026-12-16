@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,6 +26,8 @@ msgid "What are you up to?"
 msgstr "Wat ben je aan het doen?"
 
 #: ./ContentType.php:24
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "Statusupdate bewerken"
 
@@ -39,13 +41,8 @@ msgstr "Je kunt geen lege statusupdate opslaan."
 
 #: ./templates/classic/entity/Status/edit.tpl.php:30
 #: ./templates/default/entity/Status/edit.html.twig:8
-msgid "New Status Update"
+msgid "New status update"
 msgstr "Nieuwe statusupdate"
-
-#: ./templates/classic/entity/Status/edit.tpl.php:32
-#: ./templates/default/entity/Status/edit.html.twig:8
-msgid "Edit Status Update"
-msgstr "Statusupdate bewerken"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:48
 #: ./templates/default/entity/Status/edit.html.twig:16
@@ -55,15 +52,14 @@ msgstr "Deel een snelle notitie of opmerking. Je kunt links en #hashtags gebruik
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:91
 #: ./templates/classic/entity/Status/edit.tpl.php:156
-#: ./templates/default/entity/Status/edit.html.twig:46
-msgid "Add the URL that you're replying to"
-msgstr "Voeg de URL toe waarop je antwoordt"
+msgid "Paste the link you're replying to"
+msgstr "Plak de link waarop je reageert"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:95
 #: ./templates/classic/entity/Status/edit.tpl.php:159
-msgid "Remove URL"
-msgstr "URL verwijderen"
+msgid "Remove link"
+msgstr "Link verwijderen"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:80
 #: ./templates/default/entity/Status/edit.html.twig:42
@@ -84,7 +80,11 @@ msgstr "Publiceren"
 msgid "Draft"
 msgstr "Concept"
 
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr "Voeg de URL toe waarop je antwoordt"
+
 #: ./templates/default/entity/Status/edit.html.twig:64
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Opslaan als concept"
 

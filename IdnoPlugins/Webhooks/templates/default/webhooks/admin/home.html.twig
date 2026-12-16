@@ -4,10 +4,10 @@
 </p>
 
 <div class="idno-admin-card">
-    <h2 class="idno-admin-card-title">{{ t('About Webhooks') }}</h2>
+    <h2 class="idno-admin-card-title">{{ t('About webhooks') }}</h2>
     <p>{{ t('When content is syndicated via Webhooks, the external URL is sent the following data:') }}</p>
     <ul style="margin-top:0.5rem;padding-left:1.25rem;font-size:0.875rem;">
-        {% for field, meaning in {'text': t('the text of the update'), 'username': t('the username of the account-holder'), 'icon_url': t("the URL of the user's icon"), 'content_type': t('the type of content being sent')} %}
+        {% for field, meaning in {'text': t('the text of the update'), 'username': t('the username of the account holder'), 'icon_url': t("the URL of the user's icon"), 'content_type': t('the type of content being sent')} %}
         {% set name %}<strong>{{ field }}</strong>{% endset %}
         <li>{{ t_html('%1$s: %2$s', [name, meaning]) }}</li>
         {% endfor %}
@@ -24,7 +24,7 @@
 {% if not existing %}{% set existing = [{title: '', url: ''}] %}{% endif %}
 
 <div class="idno-admin-card" x-data="{ webhooks: {{ existing|json_encode }} }">
-    <h2 class="idno-admin-card-title">{{ t('Your Webhooks') }}</h2>
+    <h2 class="idno-admin-card-title">{{ t('Your webhooks') }}</h2>
 
     <form action="" method="post">
         <template x-for="(wh, index) in webhooks" :key="index">
@@ -49,13 +49,13 @@
 
         <p style="margin-top:0.5rem;">
             <a href="#" @click.prevent="webhooks.push({title:'', url:''})" style="font-size:0.875rem;">
-                + {{ t('Add another Webhook') }}
+                + {{ t('Add another webhook') }}
             </a>
         </p>
 
         <div class="idno-form-actions" style="margin-top:1rem;">
             {{ form_token('/admin/webhooks/') }}
-            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save Webhooks') }}</button>
+            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save webhooks') }}</button>
         </div>
     </form>
 </div>

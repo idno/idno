@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Edit entry</title>
+<title>Edit post</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="viewport" content="initial-scale=1.0" media="(device-height: 568px)"/>
 <meta name="description" content="">
@@ -25,7 +25,7 @@
 <!-- Android -->
 <link rel="manifest" href="{site}/chrome/manifest.json">
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Edit entry" />
+<meta property="og:title" content="Edit post" />
 <meta property="og:site_name" content="Fixture Site" />
 <meta property="og:image" content="{site}/gfx/users/default-04.png" />
 <!-- JSON+LD Structured Data -->
@@ -34,7 +34,7 @@
     "@context": "http://schema.org",
     "@type": "WebSite",
     "url": "{site}/entry/edit/00000000-0000-4000-8000-000000000012",
-    "name": "Edit entry",
+    "name": "Edit post",
     "description": "",
     "publisher": "Fixture Site",
     "potentialAction": {
@@ -50,12 +50,12 @@
 </script>
 <!-- Dublin Core -->
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.title" content="Edit entry">
+<meta name="DC.title" content="Edit post">
 <meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
 <!-- To silo is human, to syndicate divine -->
-<link rel="alternate" type="application/rss+xml" title="Edit entry"
+<link rel="alternate" type="application/rss+xml" title="Edit post"
       href="{site}/entry/edit/00000000-0000-4000-8000-000000000012?_t=rss"/>
-<link rel="feed" type="application/rss+xml" title="Edit entry"
+<link rel="feed" type="application/rss+xml" title="Edit post"
       href="{site}/entry/edit/00000000-0000-4000-8000-000000000012?_t=rss"/>
 <link rel="alternate feed" type="application/rss+xml"
       title="Fixture Site: all content"
@@ -136,7 +136,7 @@ Fixture Site
 <form action="{site}/2026/a-longer-article-about-templates" method="post">
 <div class="idno-editor">
 <h4 class="idno-editor-heading">
-Edit Post
+Edit post
 </h4>
 <div class="idno-form-field">
 <label class="idno-label" for="title">Title</label>
@@ -149,7 +149,7 @@ placeholder="Give it a title"     value="A longer article about templates"
 <label class="idno-label" for="subtitle">Subtitle</label>
 <input
 type="text" name="subtitle" id="subtitle"     class="idno-input idno-input idno-editor-subtitle"
-placeholder="Optional sub title for this post"     value=""
+placeholder="Add a short tagline (optional)"     value=""
     />
 </div>
 <div class="idno-editor" x-data="tiptapEditor('body{1}')"
@@ -272,7 +272,7 @@ Private
 Publish
 </button>
 <button type="submit" class="idno-btn idno-btn-ghost" name="publish_status" value="draft">
-Save as Draft
+Save as draft
 </button>
 <a href="{site}/2026/a-longer-article-about-templates" class="idno-btn idno-btn-ghost">
 Cancel

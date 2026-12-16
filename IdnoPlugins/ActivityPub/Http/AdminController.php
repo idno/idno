@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The administrator's page about federation: whether it is on, whether the queue that delivers posts is the asynchronous one, and how many followers
+ * The administrator's page about federation: whether it is on, whether posts are delivered in the background (the asynchronous queue) or while members wait, and how many followers
  * each member has on other servers. It changes nothing.
  */
 #[AsController]

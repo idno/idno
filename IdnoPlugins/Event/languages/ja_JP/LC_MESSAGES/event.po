@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,10 +21,14 @@ msgid "Events"
 msgstr "イベント"
 
 #: ./ContentType.php:17
-msgid "Write an event"
-msgstr "イベントを作成"
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "新しいイベント"
 
 #: ./ContentType.php:20
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "イベントを編集"
 
@@ -36,25 +40,27 @@ msgstr "日時と場所"
 msgid "Untitled"
 msgstr "無題"
 
-#: ./Event.php:100
-msgid "You can't save an event with no description."
-msgstr "説明のないイベントは保存できません。"
+#: ./Event.php:102
+msgid "Add a description before saving your event."
+msgstr "イベントを保存する前に説明を追加してください。"
 
 #: ./RSVP.php:124
-msgid "Your RSVP was successfully saved."
-msgstr "出欠の回答を保存しました。"
+msgid "Your RSVP was saved."
+msgstr "RSVP を保存しました。"
 
 #: ./RSVP.php:128
-msgid "You can't save an RSVP with no status."
-msgstr "参加するかどうかを選ばないと、回答を保存できません。"
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "RSVP を保存する前に、参加するかどうかを選んでください。"
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
 msgstr "出欠"
 
 #: ./RSVPContentType.php:19
-msgid "Write an RSVP"
-msgstr "出欠を回答"
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "新しい出欠"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
@@ -74,18 +80,8 @@ msgstr "終了："
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
+msgid "Time zone:"
 msgstr "タイムゾーン："
-
-#: ./templates/classic/entity/Event/edit.tpl.php:10
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "New Event"
-msgstr "新しいイベント"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:12
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "Edit Event"
-msgstr "イベントを編集"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -114,8 +110,8 @@ msgstr "開始日時"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "開始日時を入力"
+msgid "Enter the start day and time"
+msgstr "開始日と開始時刻を入力してください"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
 #: ./templates/default/entity/Event/edit.html.twig:50
@@ -124,8 +120,8 @@ msgstr "終了日時"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
-msgid "Type in the end day and time"
-msgstr "終了日時を入力"
+msgid "Enter the end day and time"
+msgstr "終了日と終了時刻を入力してください"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
 #: ./templates/default/entity/Event/edit.html.twig:62
@@ -180,11 +176,6 @@ msgstr "たぶん："
 msgid "RSVP:"
 msgstr "出欠："
 
-#: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "New RSVP"
-msgstr "新しい出欠"
-
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
@@ -224,8 +215,8 @@ msgstr "コメントはありますか？"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:49
-msgid "Say something here..."
-msgstr "ここに書いてください…"
+msgid "Add a comment (optional)"
+msgstr "コメントを追加（任意）"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
@@ -236,6 +227,6 @@ msgid "Publish"
 msgstr "投稿する"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "下書きとして保存"
 

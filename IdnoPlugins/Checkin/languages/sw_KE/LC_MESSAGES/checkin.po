@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -18,16 +18,16 @@ msgid "Checked into %s"
 msgstr "Niko %s"
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
-msgstr "mahali karibu na..."
+msgid "somewhere nearby"
+msgstr "mahali fulani karibu"
 
 #: ./Checkin.php:282
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "Mahali kwenye ramani panahitaji latitudo kati ya -90 na 90 na longitudo kati ya -180 na 180, kwa namba za desimali. Unaweza pia kuziacha zote mbili tupu na kuandika jina la mahali."
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
-msgstr "Huwezi kuhifadhi posti ya mahali iliyo tupu."
+msgid "Choose a location before saving your check-in."
+msgstr "Chagua eneo kabla ya kuhifadhi tukio lako la kuwasili."
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr "Uko wapi?"
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr "Hariri mahali"
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr "Shiriki mahali ulipo"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr "Weka mahali ulipo"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr "Hariri mahali"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr "Subiri kidogo ... tunatafuta mahali ulipo."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,8 +90,8 @@ msgstr "Ficha mahali nilipo kwa saa 24"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "Ukichagua hili, mahali ulipo hasa pataonyeshwa kwa wasioingia baada ya saa 24 tu"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
+msgstr "Ikiwashwa, wageni ambao hawajaingia wataona eneo lako kamili tu baada ya saa 24."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:105
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr "\"Tafuta mahali hapa\" inatafuta anwani (au mahali) uliyoandika, mara moja kila unapobonyeza."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Hifadhi kama rasimu"
 

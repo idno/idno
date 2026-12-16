@@ -14,10 +14,10 @@ namespace IdnoPlugins\Text {
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
-                return \Idno\Core\Idno::site()->language()->_('Write an entry');
+                return \Idno\Core\Idno::site()->language()->_('Write a post');
             }
 
-            return \Idno\Core\Idno::site()->language()->_('Edit entry');
+            return \Idno\Core\Idno::site()->language()->_('Edit post');
         }
 
         function getDescription()

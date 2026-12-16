@@ -13,10 +13,10 @@ namespace IdnoPlugins\Photo {
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
-                return \Idno\Core\Idno::site()->language()->_('Upload a picture');
+                return \Idno\Core\Idno::site()->language()->_('Upload a photo');
             }
 
-            return \Idno\Core\Idno::site()->language()->_('Edit picture details');
+            return \Idno\Core\Idno::site()->language()->_('Edit photo details');
         }
 
         function getDescription()

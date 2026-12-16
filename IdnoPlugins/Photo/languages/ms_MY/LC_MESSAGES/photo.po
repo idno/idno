@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,12 +21,12 @@ msgid "Photos"
 msgstr "Foto"
 
 #: ./ContentType.php:16
-msgid "Upload a picture"
-msgstr "Muat naik gambar"
+msgid "Upload a photo"
+msgstr "Muat naik foto"
 
 #: ./ContentType.php:19
-msgid "Edit picture details"
-msgstr "Sunting butiran gambar"
+msgid "Edit photo details"
+msgstr "Sunting butiran foto"
 
 #: ./ContentType.php:24
 msgid "Image post"
@@ -36,20 +36,20 @@ msgstr "Siaran gambar"
 msgid "Untitled"
 msgstr "Tanpa tajuk"
 
-#: ./Photo.php:161
+#: ./Photo.php:181
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "“%s” bukan gambar yang boleh dipaparkan oleh tapak ini, jadi tiada apa-apa disimpan. Foto boleh berformat %s."
 
-#: ./Photo.php:167
-msgid "Image seems to contain malicious code and cannot be uploaded."
-msgstr "Gambar nampaknya mengandungi kod berniat jahat dan tidak boleh dimuat naik."
+#: ./Photo.php:187
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "Imej ini kelihatan mengandungi kod berniat jahat, jadi tidak boleh dimuat naik."
 
-#: ./Photo.php:177
+#: ./Photo.php:197
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Siaran foto memerlukan foto, dan tiada yang diterima, jadi tiada apa-apa disimpan. Pilih foto dan cuba lagi."
 
-#: ./Photo.php:238
+#: ./Photo.php:259
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Tapak ini tidak dapat menyimpan “%s”, jadi tiada apa-apa disimpan. Sila cuba lagi."
@@ -63,12 +63,12 @@ msgstr[0] "%d lagi..."
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:22
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "New Photo"
+msgid "New photo"
 msgstr "Foto baharu"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:24
 #: ./templates/default/entity/Photo/edit.html.twig:9
-msgid "Edit Photo"
+msgid "Edit photo"
 msgstr "Sunting foto"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
@@ -110,6 +110,6 @@ msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "Siaran foto memerlukan foto. Pilih satu sebelum anda menerbitkan."
 
 #: ./templates/default/entity/Photo/edit.html.twig:65
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Simpan sebagai draf"
 

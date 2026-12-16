@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -21,20 +21,22 @@ msgid "Posts"
 msgstr "게시물"
 
 #: ./ContentType.php:17
-msgid "Write an entry"
-msgstr "글쓰기"
+msgid "Write a post"
+msgstr "게시물 작성"
 
 #: ./ContentType.php:20
-msgid "Edit entry"
-msgstr "글 수정"
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
+#: ./templates/default/entity/Entry/edit.html.twig:11
+msgid "Edit post"
+msgstr "게시물 수정"
 
 #: ./ContentType.php:25
 msgid "Long-form post"
 msgstr "긴 글"
 
 #: ./Entry.php:166
-msgid "You can't save an empty entry."
-msgstr "내용이 없는 글은 저장할 수 없어요."
+msgid "Add some text before saving your post."
+msgstr "게시물을 저장하기 전에 텍스트를 추가하세요."
 
 #: ./templates/classic/entity/Entry.tpl.php:39
 #, php-format
@@ -44,13 +46,8 @@ msgstr[0] "읽는 데 %d분"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:52
 #: ./templates/default/entity/Entry/edit.html.twig:9
-msgid "New Post"
+msgid "New post"
 msgstr "새 게시물"
-
-#: ./templates/classic/entity/Entry/edit.tpl.php:58
-#: ./templates/default/entity/Entry/edit.html.twig:11
-msgid "Edit Post"
-msgstr "게시물 수정"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:66
 #: ./templates/default/entity/Entry/edit.html.twig:19
@@ -69,21 +66,20 @@ msgstr "부제목"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:72
 #: ./templates/default/entity/Entry/edit.html.twig:25
-msgid "Optional sub title for this post"
-msgstr "이 게시물의 부제목(선택 사항)"
+msgid "Add a short tagline (optional)"
+msgstr "짧은 부제 추가(선택 사항)"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:118
 #: ./templates/classic/entity/Entry/edit.tpl.php:167
-#: ./templates/default/entity/Entry/edit.html.twig:60
-msgid "Add the URL that you're replying to"
-msgstr "답글을 보낼 주소(URL)를 입력하세요"
+msgid "Paste the link you're replying to"
+msgstr "답글을 달 링크를 붙여넣으세요"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:106
 #: ./templates/classic/entity/Entry/edit.tpl.php:122
 #: ./templates/classic/entity/Entry/edit.tpl.php:170
-msgid "Remove URL"
-msgstr "URL 제거"
+msgid "Remove link"
+msgstr "링크 제거"
 
 #: ./templates/classic/entity/Entry/edit.tpl.php:107
 #: ./templates/default/entity/Entry/edit.html.twig:56
@@ -104,7 +100,11 @@ msgstr "게시"
 msgid "Draft"
 msgstr "임시 저장 글"
 
+#: ./templates/default/entity/Entry/edit.html.twig:60
+msgid "Add the URL that you're replying to"
+msgstr "답글을 보낼 주소(URL)를 입력하세요"
+
 #: ./templates/default/entity/Entry/edit.html.twig:79
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "임시 저장"
 

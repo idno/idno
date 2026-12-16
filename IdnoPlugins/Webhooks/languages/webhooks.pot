@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webhooks\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 19:25+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -56,7 +56,7 @@ msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:19
 #: ./templates/default/webhooks/admin/home.html.twig:10
-msgid "the username of the account-holder"
+msgid "the username of the account holder"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:20
@@ -70,7 +70,7 @@ msgid "the type of content being sent"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:30
-msgid "Create a new Webhook"
+msgid "Create a new webhook"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:43
@@ -90,24 +90,24 @@ msgstr ""
 #: ./templates/classic/webhooks/admin/home.tpl.php:49
 #: ./templates/classic/webhooks/admin/home.tpl.php:67
 #: ./templates/classic/webhooks/admin/home.tpl.php:90
-msgid "Remove this Webhook"
+msgid "Remove this webhook"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:73
 #: ./templates/default/webhooks/admin/home.html.twig:52
-msgid "Add another Webhook"
+msgid "Add another webhook"
 msgstr ""
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:77
 #: ./templates/default/webhooks/admin/home.html.twig:58
-msgid "Save Webhooks"
+msgid "Save webhooks"
 msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:7
-msgid "About Webhooks"
+msgid "About webhooks"
 msgstr ""
 
 #: ./templates/default/webhooks/admin/home.html.twig:27
-msgid "Your Webhooks"
+msgid "Your webhooks"
 msgstr ""
 

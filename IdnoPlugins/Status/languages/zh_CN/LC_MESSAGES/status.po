@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -26,6 +26,8 @@ msgid "What are you up to?"
 msgstr "你在做什么？"
 
 #: ./ContentType.php:24
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "编辑动态"
 
@@ -39,13 +41,8 @@ msgstr "无法保存空白动态。"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:30
 #: ./templates/default/entity/Status/edit.html.twig:8
-msgid "New Status Update"
+msgid "New status update"
 msgstr "新建动态"
-
-#: ./templates/classic/entity/Status/edit.tpl.php:32
-#: ./templates/default/entity/Status/edit.html.twig:8
-msgid "Edit Status Update"
-msgstr "编辑动态"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:48
 #: ./templates/default/entity/Status/edit.html.twig:16
@@ -55,15 +52,14 @@ msgstr "分享一条简短的想法或评论。你可以使用链接和 #话题�
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:91
 #: ./templates/classic/entity/Status/edit.tpl.php:156
-#: ./templates/default/entity/Status/edit.html.twig:46
-msgid "Add the URL that you're replying to"
-msgstr "添加你要回复的网址"
+msgid "Paste the link you're replying to"
+msgstr "粘贴你要回复的链接"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:95
 #: ./templates/classic/entity/Status/edit.tpl.php:159
-msgid "Remove URL"
-msgstr "移除网址"
+msgid "Remove link"
+msgstr "移除链接"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:80
 #: ./templates/default/entity/Status/edit.html.twig:42
@@ -84,7 +80,11 @@ msgstr "发布"
 msgid "Draft"
 msgstr "草稿"
 
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr "添加你要回复的网址"
+
 #: ./templates/default/entity/Status/edit.html.twig:64
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "存为草稿"
 

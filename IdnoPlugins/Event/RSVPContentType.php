@@ -16,7 +16,7 @@ namespace IdnoPlugins\Event {
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
-                return \Idno\Core\Idno::site()->language()->_('Write an RSVP');
+                return \Idno\Core\Idno::site()->language()->_('New RSVP');
             }
 
             return \Idno\Core\Idno::site()->language()->_('Edit RSVP');

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -18,7 +18,7 @@ msgid "Checked into %s"
 msgstr "%s에 체크인했어요"
 
 #: ./Checkin.php:40
-msgid "somewhere near..."
+msgid "somewhere nearby"
 msgstr "근처 어딘가"
 
 #: ./Checkin.php:282
@@ -26,8 +26,8 @@ msgid "The position needs a latitude between -90 and 90 and a longitude between 
 msgstr "좌표에는 -90에서 90 사이의 위도와 -180에서 180 사이의 경도를 소수로 입력해야 해요. 둘 다 비워 두고 장소만 입력해도 돼요."
 
 #: ./Checkin.php:305
-msgid "You can't save an empty checkin."
-msgstr "내용이 없는 체크인은 저장할 수 없어요."
+msgid "Choose a location before saving your check-in."
+msgstr "체크인을 저장하기 전에 위치를 선택하세요."
 
 #: ./ContentType.php:8
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
@@ -47,7 +47,7 @@ msgid "Where are you?"
 msgstr "지금 어디에 있나요?"
 
 #: ./ContentType.php:22
-msgid "Edit checkin"
+msgid "Edit check-in"
 msgstr "체크인 수정"
 
 #: ./ContentType.php:27
@@ -56,16 +56,16 @@ msgstr "위치 공유"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:10
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "New Location"
+msgid "New location"
 msgstr "새 체크인"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:12
 #: ./templates/default/entity/Checkin/edit.html.twig:5
-msgid "Edit Location"
+msgid "Edit location"
 msgstr "체크인 수정"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:18
-msgid "Hang tight ... searching for your location."
+msgid "Hang tight… searching for your location."
 msgstr "잠시만 기다려 주세요. 위치를 찾고 있어요."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:53
@@ -90,8 +90,8 @@ msgstr "24시간 동안 내 위치 보호"
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:85
 #: ./templates/default/entity/Checkin/edit.html.twig:84
-msgid "When selected, your precise location will only be shown to logged out users after 24 hours have passed"
-msgstr "선택하면 정확한 위치는 24시간이 지난 뒤에야 로그아웃한 방문자에게 표시돼요"
+msgid "When this is on, visitors who aren't signed in will see your exact location only after 24 hours."
+msgstr "이 옵션을 켜면 로그인하지 않은 방문자에게는 24시간이 지난 후에만 정확한 위치가 표시됩니다."
 
 #: ./templates/classic/entity/Checkin/edit.tpl.php:98
 #: ./templates/default/entity/Checkin/edit.html.twig:105
@@ -171,6 +171,6 @@ msgid "\"Find this place\" looks up the address (or the place) you typed, once e
 msgstr "\"이 장소 찾기\"를 누를 때마다 입력한 주소(또는 장소)를 한 번 검색해요."
 
 #: ./templates/default/entity/Checkin/edit.html.twig:102
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "임시 저장"
 

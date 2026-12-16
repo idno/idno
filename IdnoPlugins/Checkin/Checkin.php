@@ -37,7 +37,7 @@ namespace IdnoPlugins\Checkin {
         protected function titleFor(array $location)
         {
             return \Idno\Core\Idno::site()->language()->_('Checked into %s', [
-                $location['placename'] !== '' ? $location['placename'] : \Idno\Core\Idno::site()->language()->_('somewhere near...')
+                $location['placename'] !== '' ? $location['placename'] : \Idno\Core\Idno::site()->language()->_('somewhere nearby')
             ]);
         }
 
@@ -302,7 +302,7 @@ namespace IdnoPlugins\Checkin {
                     }
                 }
             } else {
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You can\'t save an empty checkin.'));
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Choose a location before saving your check-in.'));
             }
 
             return false;

@@ -34,6 +34,6 @@ Location: The Library, Springfield
 
 Friday, 10th April 2026 06:00 PM - 08:00 PM
 
-Time Zone: UTC
+Time zone: UTC
 
 We meet and say hello.

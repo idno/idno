@@ -136,13 +136,13 @@ namespace IdnoPlugins\Media {
                             $this->media_type = $media_file['type'];
                             $ok = true;
                         } else {
-                            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Media wasn\'t attached.'));
+                            \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('No file was attached.'));
 
                             // The file was not stored: so is nothing else saved
                             return false;
                         }
                     } else {
-                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file .. %s', [$upload->type]));
+                        \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('This doesn\'t seem to be a media file: %s', [$upload->type]));
 
                         // The file was refused: so is the whole save
                         return false;

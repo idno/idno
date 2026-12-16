@@ -46,7 +46,7 @@ final class AccountController
         $member = $this->members->current();
 
         return $this->renderer->page($page, [
-            'title' => $this->translation->translate('IndiePub Accounts'),
+            'title' => $this->translation->translate('IndiePub accounts'),
             'body' => $this->renderer->templateOnACopy('account/indiepub', ['tokens' => $member === null ? [] : $this->authorisations->tokensOf($member)]),
         ]);
     }

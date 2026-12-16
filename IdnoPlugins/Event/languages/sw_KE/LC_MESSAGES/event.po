@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -21,10 +21,14 @@ msgid "Events"
 msgstr "Matukio"
 
 #: ./ContentType.php:17
-msgid "Write an event"
-msgstr "Andika tukio"
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "Tukio jipya"
 
 #: ./ContentType.php:20
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "Hariri tukio"
 
@@ -36,25 +40,27 @@ msgstr "Tarehe na mahali"
 msgid "Untitled"
 msgstr "Bila kichwa"
 
-#: ./Event.php:100
-msgid "You can't save an event with no description."
-msgstr "Huwezi kuhifadhi tukio lisilo na maelezo."
+#: ./Event.php:102
+msgid "Add a description before saving your event."
+msgstr "Ongeza maelezo kabla ya kuhifadhi tukio lako."
 
 #: ./RSVP.php:124
-msgid "Your RSVP was successfully saved."
+msgid "Your RSVP was saved."
 msgstr "RSVP yako imehifadhiwa."
 
 #: ./RSVP.php:128
-msgid "You can't save an RSVP with no status."
-msgstr "Huwezi kuhifadhi RSVP bila jibu."
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "Chagua kama unaenda kabla ya kuhifadhi RSVP yako."
 
 #: ./RSVPContentType.php:8
 msgid "RSVP"
 msgstr "RSVP"
 
 #: ./RSVPContentType.php:19
-msgid "Write an RSVP"
-msgstr "Jibu mwaliko (RSVP)"
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:9
+msgid "New RSVP"
+msgstr "RSVP mpya"
 
 #: ./RSVPContentType.php:22
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
@@ -74,18 +80,8 @@ msgstr "Mwisho:"
 
 #: ./templates/classic/entity/Event.tpl.php:54
 #: ./templates/default/entity/Event.html.twig:37
-msgid "Time Zone:"
+msgid "Time zone:"
 msgstr "Saa za eneo:"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:10
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "New Event"
-msgstr "Tukio jipya"
-
-#: ./templates/classic/entity/Event/edit.tpl.php:12
-#: ./templates/default/entity/Event/edit.html.twig:7
-msgid "Edit Event"
-msgstr "Hariri tukio"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:21
 #: ./templates/default/entity/Event/edit.html.twig:12
@@ -114,8 +110,8 @@ msgstr "Siku na saa ya kuanza"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
 #: ./templates/default/entity/Event/edit.html.twig:42
-msgid "Type in the start day and time"
-msgstr "Andika siku na saa ya kuanza"
+msgid "Enter the start day and time"
+msgstr "Weka siku na saa ya kuanza"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
 #: ./templates/default/entity/Event/edit.html.twig:50
@@ -124,8 +120,8 @@ msgstr "Siku na saa ya kumalizika"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
 #: ./templates/default/entity/Event/edit.html.twig:54
-msgid "Type in the end day and time"
-msgstr "Andika siku na saa ya kumalizika"
+msgid "Enter the end day and time"
+msgstr "Weka siku na saa ya kumalizika"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
 #: ./templates/default/entity/Event/edit.html.twig:62
@@ -180,11 +176,6 @@ msgstr "Labda:"
 msgid "RSVP:"
 msgstr "RSVP:"
 
-#: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
-msgid "New RSVP"
-msgstr "RSVP mpya"
-
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:15
 msgid "What's the URL of the event you're responding to?"
@@ -224,8 +215,8 @@ msgstr "Una maoni yoyote?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:49
-msgid "Say something here..."
-msgstr "Sema kitu hapa..."
+msgid "Add a comment (optional)"
+msgstr "Ongeza maoni (si lazima)"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
@@ -236,6 +227,6 @@ msgid "Publish"
 msgstr "Chapisha"
 
 #: ./templates/default/entity/Event/edit.html.twig:112
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Hifadhi kama rasimu"
 

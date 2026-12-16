@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 10:27+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,6 +26,8 @@ msgid "What are you up to?"
 msgstr "Was machst du gerade?"
 
 #: ./ContentType.php:24
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "Statusmeldung bearbeiten"
 
@@ -39,13 +41,8 @@ msgstr "Du kannst keine leere Statusmeldung speichern."
 
 #: ./templates/classic/entity/Status/edit.tpl.php:30
 #: ./templates/default/entity/Status/edit.html.twig:8
-msgid "New Status Update"
+msgid "New status update"
 msgstr "Neue Statusmeldung"
-
-#: ./templates/classic/entity/Status/edit.tpl.php:32
-#: ./templates/default/entity/Status/edit.html.twig:8
-msgid "Edit Status Update"
-msgstr "Statusmeldung bearbeiten"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:48
 #: ./templates/default/entity/Status/edit.html.twig:16
@@ -55,15 +52,14 @@ msgstr "Teile eine kurze Notiz oder einen Kommentar. Du kannst Links und #Hashta
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:91
 #: ./templates/classic/entity/Status/edit.tpl.php:156
-#: ./templates/default/entity/Status/edit.html.twig:46
-msgid "Add the URL that you're replying to"
-msgstr "Füge die URL hinzu, auf die du antwortest"
+msgid "Paste the link you're replying to"
+msgstr "Füge den Link ein, auf den du antwortest"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:79
 #: ./templates/classic/entity/Status/edit.tpl.php:95
 #: ./templates/classic/entity/Status/edit.tpl.php:159
-msgid "Remove URL"
-msgstr "URL entfernen"
+msgid "Remove link"
+msgstr "Link entfernen"
 
 #: ./templates/classic/entity/Status/edit.tpl.php:80
 #: ./templates/default/entity/Status/edit.html.twig:42
@@ -84,7 +80,11 @@ msgstr "Veröffentlichen"
 msgid "Draft"
 msgstr "Entwurf"
 
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr "Füge die URL hinzu, auf die du antwortest"
+
 #: ./templates/default/entity/Status/edit.html.twig:64
-msgid "Save as Draft"
+msgid "Save as draft"
 msgstr "Als Entwurf speichern"
 

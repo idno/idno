@@ -6,14 +6,14 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09 19:42+0000\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
 #: ./Http/AccountController.php:49
-msgid "IndiePub Accounts"
+msgid "IndiePub accounts"
 msgstr "IndiePubアカウント"
 
 #: ./Http/AccountController.php:65
@@ -36,18 +36,18 @@ msgstr "そのトークンのIndiePubアカウントはありません。"
 msgid "You can only approve a sign-in as yourself."
 msgstr "承認できるのは、自分としてのログインだけです。"
 
-#: ./Http/AuthController.php:74
+#: ./Http/AuthController.php:75
 #, php-format
 msgid "\"%s\" does not match the logged in user \"%s\"."
 msgstr "「%s」は、ログイン中のメンバー「%s」と一致しません。"
 
-#: ./Http/AuthController.php:95
+#: ./Http/AuthController.php:96
 #: ./templates/default/indiepub/auth.html.twig:5
 #: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authenticate"
 msgstr "認証"
 
-#: ./Http/AuthController.php:95
+#: ./Http/AuthController.php:96
 #: ./templates/default/indiepub/auth.html.twig:5
 #: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authorize"
@@ -65,23 +65,23 @@ msgstr "redirect_uriは、httpまたはhttpsのアドレスである必要があ
 msgid "redirect_uri must be on the same domain as client_id."
 msgstr "redirect_uriは、client_idと同じドメインにある必要があります。"
 
-#: ./Service/Codes.php:146
+#: ./Service/Codes.php:144
 msgid "code_challenge_method must be S256."
 msgstr "code_challenge_methodはS256である必要があります。"
 
-#: ./Service/Codes.php:149
+#: ./Service/Codes.php:147
 msgid "code_challenge is not a valid S256 challenge."
 msgstr "code_challengeは有効なS256チャレンジではありません。"
 
 #: ./templates/classic/account/indiepub.tpl.php:12
 #: ./templates/default/account/indiepub.html.twig:1
-msgid "Micropub Accounts"
+msgid "Micropub accounts"
 msgstr "Micropubアカウント"
 
 #: ./templates/classic/account/indiepub.tpl.php:20
 #: ./templates/default/account/indiepub.html.twig:8
-msgid "There are currently no micropub accounts associated with this site."
-msgstr "このサイトに関連付けられているMicropubアカウントは、現在ありません。"
+msgid "There are currently no Micropub accounts connected to this site."
+msgstr "現在、このサイトに接続されている Micropub アカウントはありません。"
 
 #: ./templates/classic/account/indiepub.tpl.php:28
 msgid "Client ID:"
@@ -105,20 +105,20 @@ msgstr "トークン："
 
 #: ./templates/classic/account/indiepub.tpl.php:43
 #: ./templates/default/account/indiepub.html.twig:28
-msgid "Revoke Access"
+msgid "Revoke access"
 msgstr "アクセスを無効にする"
 
 #: ./templates/classic/account/indiepub.tpl.php:53
 #: ./templates/classic/account/indiepub.tpl.php:57
 #: ./templates/default/account/indiepub.html.twig:39
 #: ./templates/default/account/indiepub.html.twig:44
-msgid "Add Micropub Account"
+msgid "Add Micropub account"
 msgstr "Micropubアカウントを追加"
 
 #: ./templates/classic/account/indiepub.tpl.php:60
 #: ./templates/default/account/indiepub.html.twig:45
-msgid "To manually add a micropub client account and generate an API token, enter the details below."
-msgstr "Micropubクライアントのアカウントを手動で追加し、APIトークンを生成するには、下に詳細を入力してください。"
+msgid "To add a Micropub client account manually and generate an API token, enter the details below."
+msgstr "Micropub クライアントのアカウントを手動で追加して API トークンを生成するには、以下に詳細を入力してください。"
 
 #: ./templates/classic/account/indiepub.tpl.php:65
 #: ./templates/default/account/indiepub.html.twig:49
