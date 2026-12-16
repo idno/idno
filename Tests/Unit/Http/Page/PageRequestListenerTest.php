@@ -136,6 +136,11 @@ final class RecordingLifecycle implements PageLifecycle
         $this->failAt('enter');
     }
 
+    public function choosesLanguageFromBrowser(): bool
+    {
+        return false;
+    }
+
     public function standardHeaders(): array
     {
         return ['X-Standard-One' => 'one', 'X-Standard-Two' => 'two'];

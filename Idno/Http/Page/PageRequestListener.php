@@ -189,6 +189,10 @@ final class PageRequestListener
         if ($context->page()->markdownPermalink && $request->getMethod() !== 'OPTIONS' && $request->attributes->get(self::NO_VARY) !== true) {
             $response->setVary('Accept', false);
         }
+        // A page in the language the browser asked for (neither the member nor the site names one) differs by that header: a cache in front of the site must not hand it to a visitor who asked for another
+        if ($request->getMethod() !== 'OPTIONS' && $request->attributes->get(self::NO_VARY) !== true && ($this->lifecycle)()->choosesLanguageFromBrowser()) {
+            $response->setVary('Accept-Language', false);
+        }
         foreach (($this->lifecycle)()->standardHeaders() as $name => $value) {
             $response->headers->set($name, $value);
         }

@@ -188,6 +188,11 @@ final class LegacyPageLifecycle implements PageLifecycle
         throw new AccessDeniedException();
     }
 
+    public function choosesLanguageFromBrowser(): bool
+    {
+        return \Idno\Core\Idno::site()->language()->choosesFromBrowser();
+    }
+
     public function standardHeaders(): array
     {
         if (defined('IDNO_UNIT_TEST')) {

@@ -48,6 +48,15 @@ final class LocaleChoice
     }
 
     /**
+     * Whether forRequest() leaves the choice to the browser: neither the member nor the site names a language (a response that depends on the
+     * browser's header says so, with `Vary: Accept-Language`).
+     */
+    public static function leavesItToTheBrowser(?string $member, ?string $site): bool
+    {
+        return LocaleNegotiator::normalise((string) $member, '') === '' && LocaleNegotiator::normalise((string) $site, '') === '';
+    }
+
+    /**
      * Whether the core catalogue in a languages directory serves a locale (the loader's rule: the locale, its language, or a sibling region; never Simplified for Traditional Chinese).
      *
      * @return \Closure(string): bool

@@ -84,6 +84,22 @@ final class SiteLanguageTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches: a cache in front of the site keeping one visitor's page and giving it to a visitor whose browser asks for another language; and a site
+     * that fixed its language being told to cache by the browser's header, which does not decide anything there.
+     */
+    public function testThePageVariesByTheBrowsersLanguageOnlyWhenTheBrowserChoosesIt(): void
+    {
+        $this->registerUser('alice');
+
+        $browser = $this->site()->request('GET', 'session/login', ['Accept-Language' => 'fr-FR,fr;q=0.9']);
+        $this->assertStringContainsStringIgnoringCase('accept-language', (string) $browser->header('Vary'));
+
+        $this->storeSettings(['language' => 'sw_KE']);
+        $pinned = $this->site()->request('GET', 'session/login', ['Accept-Language' => 'fr-FR,fr;q=0.9']);
+        $this->assertStringNotContainsStringIgnoringCase('accept-language', (string) $pinned->header('Vary'));
+    }
+
+    /**
      * Catches: a language field that does nothing (not stored, or stored and not used by the next page), or one that leaves the other settings unsaved.
      */
     public function testTheAdministratorSetsTheSiteLanguage(): void
