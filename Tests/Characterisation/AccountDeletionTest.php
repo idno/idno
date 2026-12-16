@@ -9,8 +9,8 @@ use Tests\Support\PrivateSiteTestCase;
 /**
  * Deleting an account: nobody takes the site's last administrator or their own account away from any page that deletes one, and deleting a member
  * deletes what they own (the Users page says "delete this user and all their content"): their public posts, private posts, drafts, posts of every
- * plugin's content type, the files attached to them and the avatar, and nothing of anybody else's, nothing the site keeps (static pages, groups,
- * invitations) and no other account. The account is closed before anything is removed and removed itself only when nothing it owns is left.
+ * plugin's content type, the files attached to them and the avatar, and the invitations they sent, and nothing of anybody else's, nothing the site keeps (static
+ * pages, groups) and no other account. The account is closed before anything is removed and removed itself only when nothing it owns is left.
  */
 final class AccountDeletionTest extends PrivateSiteTestCase
 {
@@ -308,7 +308,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
 
     /**
      * Catches what is not a member's content going with them: the posts of another member, the likes the member made on those posts, the site's static
-     * pages, an access group the member made, an invitation they sent and another account that names them as its owner stay; only what is theirs goes.
+     * pages, an access group the member made and another account that names them as its owner stay; only what is theirs goes, and the invitations they sent with it.
      */
     public function testWhatBelongsToTheSiteOrToOthersSurvivesTheDeletionOfAMember(): void
     {
@@ -364,7 +364,7 @@ final class AccountDeletionTest extends PrivateSiteTestCase
             'mia' => (bool) \Idno\Entities\User::getByHandle('mia'),
         ];
         PHP);
-        $this->assertSame(['own' => false, 'max' => true, 'like' => 1, 'found' => ['page' => true, 'group' => true, 'invitation' => true, 'preview' => true, 'account' => true], 'mia' => false], $result);
+        $this->assertSame(['own' => false, 'max' => true, 'like' => 1, 'found' => ['page' => true, 'group' => true, 'invitation' => false, 'preview' => true, 'account' => true], 'mia' => false], $result);
     }
 
     /**

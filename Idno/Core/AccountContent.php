@@ -9,7 +9,7 @@ namespace Idno\Core;
  *
  * The rule is one list of what is NOT a member's content: every record the account owns goes with it except a record of one of these classes (or a
  * subclass of one). They belong to the site, not to whoever made them: the entity constructor makes the signed-in user the owner, so an administrator
- * "owns" the static pages they wrote, the access groups they made, the invitations they sent and the link previews their visit unfurled, and a member's
+ * "owns" the static pages they wrote, the access groups they made and the link previews their visit unfurled, and a member's
  * posts may be visible to a group someone else needs. A record whose class no longer exists cannot be one of them, so it is content (a record of a
  * removed plugin's post type is the member's) and is removed as a record. Another account is never content, whoever its `owner` names.
  *

@@ -1067,46 +1067,6 @@ namespace Idno\Entities {
         }
 
         /**
-         * Array of access groups that this user can *read* entities
-         * from
-         *
-         * @return array
-         */
-
-        function getReadAccessGroups()
-        {
-            return $this->getXAccessGroups('read');
-        }
-
-        /**
-         * Get an array of access groups that this user has arbitrary permissions for
-         *
-         * @param  string $permission The type of permission
-         * @return array
-         */
-        function getXAccessGroups($permission)
-        {
-            $return = array('PUBLIC', 'SITE', $this->getID());
-            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => $this->getID()), null, PHP_INT_MAX, 0)) {
-                $return = array_merge($return, $groups);
-            }
-
-            return \Idno\Core\Idno::site()->events()->triggerEvent("permission:$permission:entities", ['user' => $this], $return);
-        }
-
-        /**
-         * Array of access groups that this user can *write* entities
-         * to
-         *
-         * @return array
-         */
-
-        function getWriteAccessGroups()
-        {
-            return $this->getXAccessGroups('write');
-        }
-
-        /**
          * Array of access group IDs that this user can *read* entities
          * from
          *
@@ -1655,6 +1615,7 @@ namespace Idno\Entities {
                         if ($result !== 'done') {
                             return $result;
                         }
+                        $this->removeReferences();
 
                         return parent::delete() ? 'removed' : 'refused';
                     }
@@ -1689,6 +1650,97 @@ namespace Idno\Entities {
 
         /// What the last deleteContent() left: ['classes' => [class => count], 'at' => time, 'reason' => string]; empty when it left nothing
         private $removalReport = [];
+
+        /**
+         * Takes out of the rest of the site what only pointed at this account and belongs to nobody else, once its content is gone: its entry in the lists of
+         * the people other members follow (and in the groups of those lists), its place in the access groups other members made, and the invitations it
+         * sent. Another member's posts are never touched: a like or reply this member left on one stays on it under the name it was made with (an annotation
+         * lives inside the post it is on, which is the other member's, and finding them would mean reading every post). Every step is idempotent, and one
+         * that fails is logged and left for nobody else to depend on: the account is still removed (a name in a list that names no one is read as nobody).
+         */
+        private function removeReferences()
+        {
+            $site   = \Idno\Core\Idno::site();
+            $db     = $site->db();
+            $before = $db->getIgnoreAccess();
+            $db->setIgnoreAccess(true);
+            try {
+                $id    = (string) $this->getID();
+                $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+                foreach (['access groups' => 'removeFromAccessGroups', 'follow lists' => 'removeFromFollowLists', 'invitations' => 'removeInvitations'] as $what => $step) {
+                    try {
+                        $this->$step($store, $id);
+                    } catch (\Throwable $e) {
+                        $site->logging()->warning('Account removal could not clear the ' . $what . ' that name the account: ' . get_class($e));
+                    }
+                }
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+        }
+
+        /// Records are read this many at a time when what names a removed account is looked for
+        const REFERENCE_BATCH = 100;
+
+        private function removeFromAccessGroups(\Idno\Storage\RecordStore $store, $id)
+        {
+            foreach (['read', 'write', 'admin'] as $right) {
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => AccessGroup::class, $right => $id]);
+                $skip     = 0;
+                while ($records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $skip)) {
+                    foreach ($records as $record) {
+                        $group = AccessGroup::getByID((string) ($record['_id'] ?? ''));
+                        if ($group instanceof AccessGroup && $group->removeMember($id, $right) && $group->save(true)) {
+                            continue;
+                        }
+                        $skip++; // (one that cannot be changed is passed over, so that the walk ends)
+                    }
+                }
+            }
+        }
+
+        private function removeFromFollowLists(\Idno\Storage\RecordStore $store, $id)
+        {
+            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => User::class]);
+            // (a member is changed in place and keeps its place in the list, which is by when it was made)
+            for ($offset = 0; $records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $offset); $offset += self::REFERENCE_BATCH) {
+                foreach ($records as $record) {
+                    $following = $record['following'] ?? null;
+                    if (($record['_id'] ?? '') === $id || !is_array($following)) {
+                        continue;
+                    }
+                    // (a list written by 1.x holds some of the people as values, under number keys)
+                    if (!array_key_exists($id, $following) && !in_array($id, $following, true)) {
+                        continue;
+                    }
+                    $member = User::getByID((string) $record['_id']);
+                    if (!$member instanceof User) {
+                        continue;
+                    }
+                    $people = $member->getFollowingArray();
+                    unset($people[$id]);
+                    $member->following = $people;
+                    $member->save(true);
+                }
+            }
+        }
+
+        private function removeInvitations(\Idno\Storage\RecordStore $store, $id)
+        {
+            foreach (['owner', 'invited_by'] as $field) {
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => Invitation::class, $field => $id]);
+                $skip     = 0;
+                while ($records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $skip)) {
+                    foreach ($records as $record) {
+                        $invitation = Invitation::getByID((string) ($record['_id'] ?? ''));
+                        $invitation instanceof Invitation && $invitation->delete();
+                        if ($store->findById('entities', (string) ($record['_id'] ?? '')) !== null) {
+                            $skip++;
+                        }
+                    }
+                }
+            }
+        }
 
         /**
          * The avatar is a stored file of the account, and goes with it.
