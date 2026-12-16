@@ -211,10 +211,10 @@ final class GhostExportCommand extends Command
             $output->writeln($this->translator->translate('There is nothing to export.'));
         }
         if ($leftOutPrivate > 0) {
-            $output->writeln($this->translator->translate('%s posts that are not public were left out: use --include-private to write them as drafts.', [$leftOutPrivate]));
+            $output->writeln($this->translator->plural('%d post that is not public was left out: use --include-private to write it as a draft.', '%d posts that are not public were left out: use --include-private to write them as drafts.', $leftOutPrivate));
         }
         if ($leftOutClosed > 0) {
-            $output->writeln($this->translator->translate('%s posts of accounts that are being deleted were left out.', [$leftOutClosed]));
+            $output->writeln($this->translator->plural('%d post of an account that is being deleted was left out.', '%d posts of accounts that are being deleted were left out.', $leftOutClosed));
         }
 
         return Command::SUCCESS;

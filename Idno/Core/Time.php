@@ -36,7 +36,12 @@ namespace Idno\Core {
         {
 
             $now = new \DateTime('now', new \DateTimeZone('UTC'));
-            $now->setTimezone(new \DateTimeZone($timezone));
+            try {
+                $now->setTimezone(new \DateTimeZone((string) $timezone));
+            } catch (\Exception $e) {
+                // A value that is no time zone (stored by an older version, or sent by hand) is read as UTC rather than stopping the page
+                return 0;
+            }
 
             return $now->getOffset();
 

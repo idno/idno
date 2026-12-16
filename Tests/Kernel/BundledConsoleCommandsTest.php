@@ -137,7 +137,9 @@ final class BundledConsoleCommandsTest extends PrivateSiteTestCase
         $this->assertArrayNotHasKey('Theirs', $byTitle);
         $this->assertSame('draft', $byTitle['Not yet']['status']);
         $this->assertSame('published', $byTitle['First post']['status']);
-        $this->assertStringContainsString('2', $stdout, 'it says how many posts were left out');
+        // (a count of one is a post, not "1 posts")
+        $this->assertMatchesRegularExpression('/\b2 posts that are not public\b/', $stdout, 'it says how many posts were left out');
+        $this->assertMatchesRegularExpression('/\b1 post of an account\b/', $stdout);
 
         [$exit, $stdout] = $this->console('ghost-export', $this->directory, '--force', '--include-private');
         $this->assertSame(0, $exit, $stdout);

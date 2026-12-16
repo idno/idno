@@ -69,7 +69,9 @@ namespace IdnoPlugins\Event {
             $this->location = \Idno\Core\Idno::site()->currentPage()->getTextInput('location');
             $this->starttime = \Idno\Core\Idno::site()->currentPage()->getTextInput('starttime');
             $this->endtime = \Idno\Core\Idno::site()->currentPage()->getTextInput('endtime');
-            $this->timezone = \Idno\Core\Idno::site()->currentPage()->getTextInput('timezone');
+            $timezone = \Idno\Core\Idno::site()->currentPage()->getTextInput('timezone');
+            // Only a time zone that exists is kept
+            $this->timezone = in_array($timezone, timezone_identifiers_list(), true) ? $timezone : '';
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
             $this->setAccessFromRequest($access);
 

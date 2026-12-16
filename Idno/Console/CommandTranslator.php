@@ -43,6 +43,21 @@ final class CommandTranslator
     }
 
     /**
+     * The form of a counted text for the count (`Language::plural()`, which gives the right form in the site's language); in English, as
+     * written, when the site is not there. The count is the first value of the placeholders.
+     *
+     * @param list<string|int|float> $subs values for the placeholders; the count alone when empty
+     */
+    public function plural(string $singular, string $plural, int $count, array $subs = []): string
+    {
+        if (!$this->kernel->legacyBooted()) {
+            return vsprintf(abs($count) === 1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+        }
+
+        return (string) ($this->language)()->plural($singular, $plural, $count, $subs);
+    }
+
+    /**
      * Adds the translations of a plugin to the site's (a folder of `<locale>/LC_MESSAGES/<domain>.po` files); nothing when the site is not there.
      */
     public function register(string $domain, string $directory): void
