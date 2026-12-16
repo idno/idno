@@ -254,7 +254,7 @@ prints them (on a `Detail:` line). After you have dealt with the cause, load the
   or remove it; the upgrade then goes on.
 * **"The 1.x tables cannot be copied: ... already hold data, but no upgrade is on record."** The
   upgrade was about to start copying, and some of the new tables (`idno_entities`, `idno_reader`,
-  `idno_site`, `idno_settings`, `idno_upgrade_rejects`) already hold rows. Nothing was changed, and
+  `idno_site`, `idno_settings`, `idno_upgrade_rejects`, `idno_upgrade_unresolved`) already hold rows. Nothing was changed, and
   the upgrade does not start while they do: copying beside them would keep their older rows instead of
   your 1.x rows wherever the two share a record. Two usual causes:
     * the rows are left over from an earlier upgrade attempt you do not want (you removed its `idno_`
@@ -318,7 +318,7 @@ too.
 
 **Upgrading again later.** If you went back to Idno 1.x and want to upgrade again, first delete ALL
 the new tables, whose names begin with `idno_` (or restore the backup you made before the first
-upgrade). If you miss `idno_entities`, `idno_reader`, `idno_site`, `idno_settings` or `idno_upgrade_rejects` and
+upgrade). If you miss `idno_entities`, `idno_reader`, `idno_site`, `idno_settings`, `idno_upgrade_rejects` or `idno_upgrade_unresolved` and
 it holds rows, the new upgrade does not start: it stops with "The 1.x tables cannot be copied: ... already hold
 data" and names the table, and changes nothing. A missed table of any other name is not checked, so the new
 version may find both a finished upgrade and your 1.x tables: it then stops with the message "This database holds
@@ -505,6 +505,8 @@ Idno 2.0 comes with nine translations (Kiswahili, Español, Français, Deutsch, 
 * **Plugins that extend a page class that is gone stop the site.** Core's pages are controllers now, and the classes of the pages they replaced are deleted (the feed, search and tag pages, the shortlink, annotation, webmention, file, profile, drafts, login, registration and password pages, everything under `/admin/` and `/account/`, and the edit and delete pages of the bundled content types). A plugin that extends one of them cannot load: disable it before you upgrade, and ask its author for a release made for 2.0. [Upgrading a plugin or theme](../developers/plugins/upgrading.md) lists each class and what replaced it.
 * **A post's address is `/YYYY/slug`.** The "Permalink Structure" setting is gone. If your site had chosen a layout with the month or day, every post's address changes, and the old addresses answer `301` with the new one. What a post is known by elsewhere (its feed `guid`, its ActivityPub `id`) does not change.
 * **The feed reader is removed.** `/following/` and `/stream/` answer 404. Following a person is unchanged, and nothing you stored is deleted.
+* **A setting that names `HybridTwigTemplate`** (the `template` setting) now gives the ordinary template class; nothing else changes, and you can delete the old `twig/` folder under your upload path.
+* **A failed queue event keeps the error it ended with.** `messenger:failed:show -vv` can print the arguments of the failing call unless PHP's `zend.exception_ignore_args` is on (the default in a production php.ini), so treat that output as sensitive.
 * **Whoever wrote a comment or like can delete it**, not only the post's editor; a webmention can no longer replace a comment made on your site.
 * **Forms open during the upgrade fail once** with "Invalid token." and change nothing: reload the page. A password reset link mailed before the upgrade stops working (the member asks for a new one).
 * **Changing the email address or the password asks for the current password,** and changing a password ends the member's other sessions.
