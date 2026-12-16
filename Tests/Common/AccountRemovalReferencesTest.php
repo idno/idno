@@ -180,4 +180,62 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         $this->assertCount(1, $this->reload($post)->annotations['like']);
         $this->assertCount(1, $this->reload($post)->annotations['reply']);
     }
+
+    /**
+     * Catches: a follower being skipped when the clean-up of follow lists goes on in small pages and a member is removed between two of them (a dead entry
+     * for the removed account stays in that member's list).
+     */
+    public function testNoFollowerIsSkippedWhenTheCleanUpPagesAndAMemberIsRemovedBetweenPages(): void
+    {
+        $mia = $this->member('mia');
+        $followers = [];
+        for ($i = 0; $i < 6; $i++) {
+            $followers[$i] = $this->member('f' . $i);
+            $this->follow($followers[$i], $mia);
+        }
+        $miaId = (string) $mia->getID();
+
+        $cursor = User::forgetFromFollowLists($miaId, 2, 0.0, null);
+        $this->assertNotNull($cursor, 'a control: the first page of two is not all of them');
+        $this->reload($followers[3])->delete(); // a member goes between two pages
+        $guard = 0;
+        while ($cursor !== null && $guard++ < 10) {
+            $cursor = User::forgetFromFollowLists($miaId, 2, 0.0, $cursor);
+        }
+
+        $this->assertNull($cursor);
+        foreach ($followers as $i => $follower) {
+            if ($i !== 3) {
+                $this->assertNotContains($miaId, $this->following($follower), "follower $i no longer lists the removed member");
+            }
+        }
+    }
+
+    /** Catches: a page of the follow-list clean-up that cannot be saved being dropped without a word, so that the account goes and a dead entry stays unnoticed. */
+    public function testAFollowListThatCannotBeSavedMakesTheCleanUpFailSoItIsRetried(): void
+    {
+        $mia = $this->member('mia');
+        $max = $this->member('max');
+        $this->follow($max, $mia);
+        $refuse = true;
+        \Idno\Core\Idno::site()->events()->addListener('save', function (\Idno\Core\Event $event) use ($max, &$refuse) {
+            $object = $event->data()['object'] ?? null;
+            if ($refuse && $object instanceof User && $object->getID() === $max->getID()) {
+                $event->setResponse(false);
+            }
+        });
+        try {
+            $failed = false;
+            try {
+                User::forgetFromFollowLists((string) $mia->getID(), 10, 60.0, null);
+            } catch (\RuntimeException $e) {
+                $failed = true;
+            }
+            $this->assertTrue($failed, 'the failure is raised, so the queue tries again');
+        } finally {
+            $refuse = false;
+        }
+        $this->assertNull(User::forgetFromFollowLists((string) $mia->getID(), 10, 60.0, null), 'run again, it finishes');
+        $this->assertNotContains((string) $mia->getID(), $this->following($max));
+    }
 }

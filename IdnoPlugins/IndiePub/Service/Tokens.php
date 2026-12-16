@@ -313,7 +313,7 @@ final class Tokens
             if (is_array($stopped) && is_int($stopped['created'] ?? null) && is_string($stopped['id'] ?? null) && $stopped['id'] !== '') {
                 $after = ['created' => $stopped['created'], 'id' => $stopped['id']];
             }
-            $read = max(0, (int) ($pass['offset'] ?? 0));
+            $read = $after === null ? 0 : max(0, (int) ($pass['offset'] ?? 0));
         }
         $record = ['entity_subtype' => TokenIndexPass::class, 'uuid' => self::PASS_UUID, 'owner' => '', 'created' => time(), 'done' => false, 'offset' => $read, 'after' => $after, 'started' => time()];
         // The uuid is kept once: if another request started a pass meanwhile, this one makes none

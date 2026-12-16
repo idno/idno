@@ -2292,7 +2292,7 @@ namespace Idno\Common {
             } else {
                 $user = User::getByIdCached($user_id);
             }
-            if (!$user instanceof User) return false;
+            if (!$user instanceof User || $user->isBanned() || $user->isClosed()) return false;
 
             if ($user->isAdmin()) {
                 return true;

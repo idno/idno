@@ -119,6 +119,26 @@ namespace Idno\Entities {
                 }
             );
 
+            // The clean-up of other members' follow lists after an account is gone (User::forgetFromFollowLists()): pages by place, a page that fails
+            // raises, so the queue tries it again, and a long one goes on as a new event from where it got to
+            \Idno\Core\Idno::site()->events()->addListener(
+                self::FORGET_EVENT, function (\Idno\Core\Event $event) {
+                    $data   = $event->data();
+                    $id     = $data['account_id'] ?? null;
+                    $after  = $data['after'] ?? null;
+                    if (!is_string($id) || $id === '') {
+                        return;
+                    }
+                    if ($after !== null && !(is_array($after) && is_int($after['created'] ?? null) && is_string($after['id'] ?? null))) {
+                        $after = null; // (a cursor that is none starts again: every step is safe to repeat)
+                    }
+                    $next = self::forgetFromFollowLists($id, self::CONTENT_BATCH, self::removalSeconds() ?? 20.0, $after);
+                    if ($next !== null) {
+                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::FORGET_EVENT, ['account_id' => $id, 'after' => $next], false);
+                    }
+                }
+            );
+
             // Refresh session user whenever it is saved
             \Idno\Core\Idno::site()->events()->addListener(
                 'saved', function (\Idno\Core\Event $event) {
@@ -1336,6 +1356,9 @@ namespace Idno\Entities {
         /// The event the worker runs to remove a closed account: its data is the `account_id`
         const REMOVE_EVENT = 'account/remove';
 
+        /// The event that takes a removed account out of other members' lists of the people they follow
+        const FORGET_EVENT = 'account/forget';
+
         /// The collections whose records an account owns (the site's own `site` collection is the site's, not a member's)
         const CONTENT_COLLECTIONS = ['entities', 'reader'];
 
@@ -1610,14 +1633,18 @@ namespace Idno\Entities {
             $removed = false;
             try {
                 $outcome = \Idno\Core\AccountContent::whileRemoving(
-                    function () use ($batch, $seconds) {
+                    function () use ($batch, $seconds, $id) {
                         $result = $this->deleteContent($batch, $seconds);
                         if ($result !== 'done') {
                             return $result;
                         }
                         $this->removeReferences();
+                        if (!parent::delete()) {
+                            return 'refused';
+                        }
+                        $this->forgetInFollowLists($id);
 
-                        return parent::delete() ? 'removed' : 'refused';
+                        return 'removed';
                     }
                 );
                 $removed = $outcome === 'removed';
@@ -1652,9 +1679,9 @@ namespace Idno\Entities {
         private $removalReport = [];
 
         /**
-         * Takes out of the rest of the site what only pointed at this account and belongs to nobody else, once its content is gone: its entry in the lists of
-         * the people other members follow (and in the groups of those lists), its place in the access groups other members made, and the invitations it
-         * sent. Another member's posts are never touched: a like or reply this member left on one stays on it under the name it was made with (an annotation
+         * Takes out of the rest of the site what only pointed at this account and belongs to nobody else, once its content is gone: its place in the access groups other members made (the groups of the
+         * people they follow included) and the invitations it sent; its entry in the lists of the people other members follow is a job of its own, after the record
+         * is gone (forgetInFollowLists()). Another member's posts are never touched: a like or reply this member left on one stays on it under the name it was made with (an annotation
          * lives inside the post it is on, which is the other member's, and finding them would mean reading every post). Every step is idempotent, and one
          * that fails is logged and left for nobody else to depend on: the account is still removed (a name in a list that names no one is read as nobody).
          */
@@ -1667,7 +1694,7 @@ namespace Idno\Entities {
             try {
                 $id    = (string) $this->getID();
                 $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-                foreach (['access groups' => 'removeFromAccessGroups', 'follow lists' => 'removeFromFollowLists', 'invitations' => 'removeInvitations'] as $what => $step) {
+                foreach (['access groups' => 'removeFromAccessGroups', 'invitations' => 'removeInvitations'] as $what => $step) {
                     try {
                         $this->$step($store, $id);
                     } catch (\Throwable $e) {
@@ -1699,29 +1726,120 @@ namespace Idno\Entities {
             }
         }
 
-        private function removeFromFollowLists(\Idno\Storage\RecordStore $store, $id)
+        /**
+         * Starts the clean-up of other members' follow lists, once the account is gone. It is a job of its own and not a part of the removal, so that a site with
+         * many members never makes the removal wait for it: with the asynchronous queue it is the event `account/forget` (a worker, which tries it again when a
+         * page fails); otherwise it is done at once from the command line, and after the response from a page. Where nothing can retry it (the synchronous queue),
+         * a failure is logged, and the entry it could not remove names no one (a person whose record is gone is no one to follow).
+         */
+        private function forgetInFollowLists($id)
         {
-            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => User::class]);
-            // (a member is changed in place and keeps its place in the list, which is by when it was made)
-            for ($offset = 0; $records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $offset); $offset += self::REFERENCE_BATCH) {
-                foreach ($records as $record) {
-                    $following = $record['following'] ?? null;
-                    if (($record['_id'] ?? '') === $id || !is_array($following)) {
-                        continue;
-                    }
-                    // (a list written by 1.x holds some of the people as values, under number keys)
-                    if (!array_key_exists($id, $following) && !in_array($id, $following, true)) {
-                        continue;
-                    }
-                    $member = User::getByID((string) $record['_id']);
-                    if (!$member instanceof User) {
-                        continue;
-                    }
-                    $people = $member->getFollowingArray();
-                    unset($people[$id]);
-                    $member->following = $people;
-                    $member->save(true);
+            $site = \Idno\Core\Idno::site();
+            if ($site->queue()->isAsynchronous()) {
+                if ($site->queue()->enqueue('default', self::FORGET_EVENT, ['account_id' => $id], false) === false) {
+                    $site->logging()->warning('The clean-up of the follow lists of a deleted account could not be queued.');
                 }
+
+                return;
+            }
+            $work = static function () use ($id) {
+                try {
+                    $after = null;
+                    do {
+                        $after = self::forgetFromFollowLists($id, self::CONTENT_BATCH, 25.0, $after);
+                    } while ($after !== null);
+                } catch (\Throwable $e) {
+                    \Idno\Core\Idno::site()->logging()->warning('The follow lists of a deleted account could not all be cleaned: ' . get_class($e));
+                }
+            };
+            if (defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
+                $work();
+            } else {
+                \Idno\Core\AfterResponse::later($work);
+            }
+        }
+
+        /**
+         * Takes the account out of the lists of the people other members follow, one page of members at a time, newest first by `created` and then `_id`, the place
+         * being a member and not a count (a member who goes or arrives meanwhile moves nobody past it). Safe to run twice. A member whose list cannot be saved
+         * raises a RuntimeException, so that whoever runs it tries again.
+         *
+         * @param  string                                     $id      the record id of the account that is gone
+         * @param  int                                        $batch   members read at a time
+         * @param  float                                      $seconds the time to work for: when it is up the place reached is returned
+         * @param  array{created: int, id: string}|null       $after   the place the last call reached, null to start
+         * @return array{created: int, id: string}|null the place to go on from, or null when every member has been read
+         */
+        public static function forgetFromFollowLists($id, $batch, $seconds, $after = null)
+        {
+            $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $deadline = microtime(true) + $seconds;
+            $db       = \Idno\Core\Idno::site()->db();
+            $before   = $db->getIgnoreAccess();
+            $db->setIgnoreAccess(true);
+            try {
+                return \Idno\Core\AccountContent::whileRemoving(
+                    static function () use ($store, $id, $batch, $deadline, $after) {
+                        $batch = max(1, (int) $batch);
+                        for (;;) {
+                            $records = self::membersAfter($store, $after, $batch);
+                            if ($records === []) {
+                                return null;
+                            }
+                            foreach ($records as $record) {
+                                $after = ['created' => \Idno\Storage\RecordIndex::created($record), 'id' => (string) ($record['_id'] ?? '')];
+                                $following = $record['following'] ?? null;
+                                // (a list written by 1.x holds some of the people as values, under number keys)
+                                if (!is_array($following) || (!array_key_exists($id, $following) && !in_array($id, $following, true))) {
+                                    continue;
+                                }
+                                $member = User::getByID((string) $record['_id']);
+                                if (!$member instanceof User) {
+                                    continue;
+                                }
+                                $people = $member->getFollowingArray();
+                                unset($people[$id]);
+                                $member->following = $people;
+                                if (!$member->save(true)) {
+                                    throw new \RuntimeException('A follow list could not be saved.');
+                                }
+                            }
+                            if (microtime(true) >= $deadline) {
+                                return $after;
+                            }
+                        }
+                    }
+                );
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+        }
+
+        /**
+         * The next page of member records after the place given, by `created` (newest first) and then `_id`; the first page when there is none.
+         *
+         * @return list<array<string, mixed>>
+         */
+        private static function membersAfter(\Idno\Storage\RecordStore $store, $after, $batch)
+        {
+            $subtype = ['entity_subtype' => User::class];
+            if ($after === null) {
+                return array_values($store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype), $batch, 0));
+            }
+            $zone = date_default_timezone_get();
+            // A `created` operand is a date read in PHP's time zone: UTC, which has no hour that happens twice
+            date_default_timezone_set('UTC');
+            try {
+                $time = gmdate('Y-m-d H:i:s', $after['created']);
+                $page = array_values($store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype + ['created' => $time, '_id' => ['$lt' => $after['id']]]), $batch, 0));
+                if (count($page) < $batch) {
+                    $older = $store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype + ['created' => ['$lt' => $time]]), $batch - count($page), 0);
+                    $page  = array_merge($page, array_values($older));
+                }
+
+                return $page;
+            } finally {
+                date_default_timezone_set($zone);
             }
         }
 
