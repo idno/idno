@@ -124,4 +124,35 @@ final class PluginReplacesServiceTest extends PrivateSiteTestCase
         $this->assertSame(\IdnoPlugins\FixtureGamma\Service\Second::class, $out['second']);
         $this->assertSame(['FixtureAlpha', 'FixtureOmega'], $out['broken']);
     }
+
+    /** Catches: a plugin that names a target for the alias of its own interface (a name with a dot in it) being left out as if it had replaced a site service. */
+    public function testAPluginCanAliasItsOwnInterfaceUnderANamedTarget(): void
+    {
+        $this->writePlugin('FixtureNamedAlias', ['Service/Greets.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureNamedAlias\Service;
+
+            interface Greets
+            {
+            }
+            PHP, 'Service/Greeter.php' => <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace IdnoPlugins\FixtureNamedAlias\Service;
+
+            use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+
+            #[AsAlias(Greets::class, target: 'my.greeter')]
+            final class Greeter implements Greets
+            {
+            }
+            PHP]);
+
+        $this->assertSame([], $this->siteParameter('idno.broken_plugins'));
+    }
 }

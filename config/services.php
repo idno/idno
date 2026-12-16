@@ -111,6 +111,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         }
     }
 
+    // The aliases core's own scan found are set now: the interfaces it saw must not be counted as a plugin's to alias in the first plugin's folder.
+    $loader->registerAliasesForSinglyImplementedInterfaces();
+
     // The installed plugins' services: the classes under each plugin's Http/, Console/ and Service/ folders, tagged with the
     // plugin's name. A plugin whose code does not load (PluginCodeCheck), or whose loading fails, is left out and named, with the
     // reason, in the parameter idno.broken_plugins, which Idno\Kernel\Compiler\PluginIsolationPass extends with the plugins whose
@@ -131,12 +134,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                         $before = PluginAliasGuard::begin($builder);
                         $services->load('IdnoPlugins\\' . $plugin->name . '\\' . $dir . '\\', $path . '/')
                             ->tag(PluginIsolationPass::TAG, ['name' => $plugin->name]);
-                        // An alias to another id than the plugin's own is undone, and the plugin left out. The loader keeps the aliases it has
-                        // seen and sets them again with every later load, so it is told to forget them.
+                        // The loader sets the aliases of interfaces with one implementer when it is told to, and keeps what it has seen until then:
+                        // it is told now, so that the guard sees them, and so that they are not set again with every later load.
+                        $loader->registerAliasesForSinglyImplementedInterfaces();
+                        // An alias to another id than the plugin's own is undone, and the plugin left out.
                         foreach (PluginAliasGuard::refuse($builder, $before) as $name => $why) {
                             $brokenPlugins[$name] ??= str_replace('%', '%%', PluginIsolationPass::boundedReason($why));
                         }
-                        $loader->registerAliasesForSinglyImplementedInterfaces();
                     }
                 }
             } catch (\Throwable $e) {

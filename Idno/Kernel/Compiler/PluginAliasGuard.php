@@ -41,7 +41,8 @@ final class PluginAliasGuard
     {
         $refused = [];
         foreach ($container->getAliases() as $id => $alias) {
-            if (preg_match('/^IdnoPlugins\\\\([^\\\\]+)\\\\/', (string) $alias, $owner) !== 1 || str_starts_with($id, $owner[0])) {
+            // (an alias for an argument name that is not a plain word is also registered as '.<type> $name': it is the plugin's when the type is)
+            if (preg_match('/^IdnoPlugins\\\\([^\\\\]+)\\\\/', (string) $alias, $owner) !== 1 || str_starts_with(ltrim($id, '.'), $owner[0])) {
                 continue;
             }
             $container->removeAlias($id);
