@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Idno\Storage\SettingsRecordStore;
 
 /**
- * The access key and secret of object storage (`aws_key`, `aws_secret`) a 1.x site may have saved with its settings. They are boot settings now (config.ini
+ * The access key and secret of object storage (`aws_key`, `aws_secret`, and the older environment group's `aws_s3_*`) a 1.x site may have saved with its settings. They are boot settings now (config.ini
  * or the environment): nothing reads them from the stored settings, and a secret has no business in the database, in its backups or in an export. The upgrade
  * removes them from the stored settings. It never reads one back to anyone: what it reports is how many there were.
  *
@@ -17,7 +17,7 @@ use Idno\Storage\SettingsRecordStore;
 final class StoredStorageCredentials
 {
     /** The settings that hold a credential of the storage service. */
-    public const NAMES = ['aws_key', 'aws_secret'];
+    public const NAMES = ['aws_key', 'aws_secret', 'aws_s3_access_key_id', 'aws_s3_secret_access_key', 'target_aws_key', 'target_aws_secret'];
 
     public function __construct(private readonly Connection $db)
     {

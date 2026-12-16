@@ -270,6 +270,7 @@ namespace Idno\Core {
             unset($array['aws_endpoint']);
             unset($array['aws_path_style']);
             unset($array['aws_acl']);
+            $array = $this->withoutBootSettings($array);
 
             /* $array['_id'] = 'config'; // Hardcode configuration ID */ // MP: Removed as it is not compatible with every backend. If hard coded IDs are absolutely necessary, another way needs to be found.
 
@@ -284,6 +285,41 @@ namespace Idno\Core {
             $this->load();
 
             return false;
+        }
+
+        /**
+         * The settings to store: what the boot configuration (config.ini, config.json, the environment) gave is not the administrator's to keep. A
+         * boot setting still holding its boot value is dropped, or, when the stored settings already hold that key, keeps its own stored value (the
+         * boot value wins whenever the site runs, so nothing is lost). A setting the code changed since boot is kept. The storage service's
+         * settings and credentials are never stored, whatever put them in the configuration (the old environment group, a shared `.env`).
+         *
+         * @param array<string, mixed> $array
+         * @return array<string, mixed>
+         */
+        private function withoutBootSettings(array $array): array
+        {
+            foreach (array_keys($array) as $key) {
+                if (is_string($key) && preg_match('/^(?:target_)?aws_|^cloudcube_/i', $key) === 1) {
+                    unset($array[$key]);
+                }
+            }
+            if (empty($this->ini_config)) {
+                return $array;
+            }
+            $record = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+            $record = is_array($record) ? $record : [];
+            foreach ($this->ini_config as $key => $bootValue) {
+                if (!array_key_exists($key, $array) || $array[$key] !== $bootValue) {
+                    continue;
+                }
+                if (array_key_exists($key, $record)) {
+                    $array[$key] = $record[$key];
+                } else {
+                    unset($array[$key]);
+                }
+            }
+
+            return $array;
         }
 
         function init()

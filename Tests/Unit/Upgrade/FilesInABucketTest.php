@@ -66,13 +66,13 @@ final class FilesInABucketTest extends TestCase
     public function testStoredStorageCredentialsAreRemovedAndNothingElseIs(): void
     {
         $db = $this->db();
-        foreach ([['aws_key', '"AKIAEXAMPLEKEY"'], ['aws_secret', '"wJalrEXAMPLESECRET"'], ['aws_region', '"us-east-1"'], ['title', '"Notes"']] as $position => [$name, $value]) {
+        foreach ([['aws_key', '"AKIAEXAMPLEKEY"'], ['aws_secret', '"wJalrEXAMPLESECRET"'], ['aws_s3_access_key_id', '"AKIAOLDGROUP"'], ['aws_s3_secret_access_key', '"oldgroupsecret"'], ['aws_region', '"us-east-1"'], ['title', '"Notes"']] as $position => [$name, $value]) {
             $db->executeStatement('insert into idno_settings (name, value, position) values (?, ?, ?)', [$name, $value, $position]);
         }
 
         $removed = (new StoredStorageCredentials($db))->remove();
 
-        $this->assertSame(['rows' => 2, 'values' => 2], $removed);
+        $this->assertSame(['rows' => 4, 'values' => 4], $removed);
         $this->assertSame(['aws_region', 'title'], $db->fetchFirstColumn('select name from idno_settings order by name'));
         $this->assertSame(['rows' => 0, 'values' => 0], (new StoredStorageCredentials($db))->remove(), 'a second run removes nothing');
     }
