@@ -222,6 +222,13 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? (bool) $page->isPermalink() : false;
     }
 
+    public function isPermalinkFor(mixed $entity): bool
+    {
+        $page = Idno::site()->currentPage();
+
+        return $page ? (bool) $page->isPermalinkFor($entity) : false;
+    }
+
     public function isStreamPage(): bool
     {
         $page = Idno::site()->currentPage();

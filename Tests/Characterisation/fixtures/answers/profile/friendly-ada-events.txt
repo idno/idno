@@ -203,25 +203,7 @@ Time Zone:
 </span>
 </span>
 </div>
-<div class="idno-annotations">
-<a name="comments"></a>
-<div class="idno-annotation-section">
-<h4>Attending</h4>
-</div>
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                     src="https://example.org/gina.png"
-                     alt="Gina" />
-<div class="idno-annotation-content">
-<span><strong>Gina will come.</strong></span>
-<br>
-<span class="idno-entry-meta">
-<a href="https://example.org/gina/rsvp" rel="nofollow">Mar 5, 2026</a>
-on
-<a href="https://example.org/gina/rsvp" rel="nofollow">example.org</a>
-</span>
-</div>
-</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>

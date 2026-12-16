@@ -1214,6 +1214,38 @@ namespace Idno\Common {
         }
 
         /**
+         * Is this page the permalink of this very entity?
+         *
+         * A page can be a permalink of something that is not the entity being drawn: the profile
+         * is the permalink of a member, and draws that member's posts as a list. A template that
+         * draws one entity (its comment block, the markup only its own page has) must ask this,
+         * not isPermalink(). A permalink page with no entity associated counts as the permalink
+         * of whatever is drawn on it.
+         *
+         * @param  Entity|null $entity The entity being drawn
+         * @return bool
+         */
+        function isPermalinkFor($entity)
+        {
+            if (!$this->isPermalink()) {
+                return false;
+            }
+            $own = $this->getEntity();
+            if (empty($own)) {
+                return true;
+            }
+            if (!($entity instanceof Entity)) {
+                return false;
+            }
+            if ($own === $entity) {
+                return true;
+            }
+            $id = $entity->getID();
+
+            return !empty($id) && $id === $own->getID();
+        }
+
+        /**
          * Does nothing. Redirecting http to https is the web server's or the proxy's job.
          *
          * @deprecated Kept so that a plugin that still calls it keeps working.

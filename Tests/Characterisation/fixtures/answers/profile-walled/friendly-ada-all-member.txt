@@ -192,28 +192,7 @@ Ada Admin
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000000040008000000000000047">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -257,28 +236,7 @@ Ada Admin
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000000040008000000000000046">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -325,28 +283,7 @@ Sorry, your browser does not support the audio tag.
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000022">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -398,28 +335,7 @@ Ada Admin
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000021">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -462,28 +378,7 @@ I will be there.</data></p>
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000017">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -527,28 +422,7 @@ Replied to
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000016">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -619,48 +493,7 @@ Time Zone:
 </span>
 </span>
 </div>
-<div class="idno-annotations">
-<a name="comments"></a>
-<div class="idno-annotation-section">
-<h4>Attending</h4>
-</div>
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                     src="https://example.org/gina.png"
-                     alt="Gina" />
-<div class="idno-annotation-content">
-<span><strong>Gina will come.</strong></span>
-<br>
-<span class="idno-entry-meta">
-<a href="https://example.org/gina/rsvp" rel="nofollow">Mar 5, 2026</a>
-on
-<a href="https://example.org/gina/rsvp" rel="nofollow">example.org</a>
-</span>
-</div>
-</div>
-</div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000015">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -704,28 +537,7 @@ Ada Admin
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000014">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -749,7 +561,7 @@ Ada Admin
 <div class="idno-entry-body e-content entry-content "
      data-num-pics="1">
 <div class="idno-photo-view">
-<a href="{site}/file/00000000000040008000000000000013/photo.png"
+<a href="{site}/2026/a-fixture-photo"
                    data-gallery="A fixture photo"
                    data-original-img="{site}/file/00000000000040008000000000000013/photo.png"
                    data-title="A fixture photo"
@@ -778,28 +590,7 @@ Ada Admin
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000013">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -847,28 +638,7 @@ again.</p><p>A second paragraph.</p>
 </span>
 </span>
 </div>
-<div class="idno-comment-form">
-<a href="{site}/profile/carol" class="u-url">
-<img class="idno-annotation-avatar u-photo"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
-</a>
-<form action="{site}/annotation/post" method="post">
-<textarea name="body"
-                      placeholder="Add a comment ..."
-                      class="idno-textarea mentionable ctrl-enter-submit"></textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="annotation/post" />
-<input type="hidden" name="object" value="00000000-0000-4000-8000-000000000012">
-<input type="hidden" name="type" value="reply">
-<div class="idno-comment-form-actions">
-<button type="submit" class="idno-btn idno-btn-primary idno-btn-sm">
-Comment
-</button>
-</div>
-</form>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>

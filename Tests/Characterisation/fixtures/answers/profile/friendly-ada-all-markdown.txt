@@ -97,7 +97,7 @@ Worth reading, hello.
 
 *Ada Admin, Tue, 03 Mar 2026 12:00:00 +0000*
 
-[![A fixture photo]({site}/file/00000000000040008000000000000013/photo.png)]({site}/file/00000000000040008000000000000013/photo.png)
+[![A fixture photo]({site}/file/00000000000040008000000000000013/photo.png)]({site}/2026/a-fixture-photo)
 
 The caption of the photo.
 

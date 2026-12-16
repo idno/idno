@@ -46,7 +46,7 @@ if (!$isPlainLink) {
     ob_start();
 
 ?>
-<form action="<?php echo htmlspecialchars($linkUrl, ENT_QUOTES) ?>" style="display: none; margin: 0; padding: 0" id="<?php echo $uniqueID?>" method="post">
+<form action="<?php echo htmlspecialchars($linkUrl, ENT_QUOTES) ?>" style="display: none; margin: 0; padding: 0" id="<?php echo $uniqueID?>" method="POST">
     <textarea name="json"><?php echo htmlspecialchars(json_encode($vars['data']))?></textarea>
     <?php echo  \Idno\Core\Idno::site()->actions()->signForm($linkUrl);?>
 </form>

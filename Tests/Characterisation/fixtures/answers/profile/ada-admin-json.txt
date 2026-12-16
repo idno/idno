@@ -336,15 +336,6 @@ x-powered-by: https://idno.co
             }
         }
     },
-    "annotation": {
-        "permalink": "https:\/\/example.org\/erin\/mention",
-        "owner_name": "Erin",
-        "owner_url": "https:\/\/example.org\/erin",
-        "owner_image": "https:\/\/example.org\/erin.png",
-        "content": "Erin mentions this note on her own site.",
-        "time": 1772377200,
-        "title": ""
-    },
     "items_per_page": 10,
     "title": "Ada Admin",
     "description": "The Fixture Site profile for Ada Admin",

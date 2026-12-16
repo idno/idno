@@ -156,7 +156,7 @@ Ada Admin
 <div class="idno-entry-body e-content entry-content "
      data-num-pics="1">
 <div class="idno-photo-view">
-<a href="{site}/file/00000000000040008000000000000013/photo.png"
+<a href="{site}/2026/a-fixture-photo"
                    data-gallery="A fixture photo"
                    data-original-img="{site}/file/00000000000040008000000000000013/photo.png"
                    data-title="A fixture photo"
@@ -184,6 +184,8 @@ Ada Admin
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>

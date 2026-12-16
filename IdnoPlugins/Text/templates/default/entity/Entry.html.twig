@@ -1,4 +1,4 @@
-{% set rel = is_permalink() ? 'rel="in-reply-to" class="u-in-reply-to"' : '' %}{% set post_tags = entity_value(object, 'tags') %}{% set tags_html = post_tags ? idno_include('forms/output/tags', {tags: post_tags}) : '' %}
+{% set rel = is_permalink_for(object) ? 'rel="in-reply-to" class="u-in-reply-to"' : '' %}{% set post_tags = entity_value(object, 'tags') %}{% set tags_html = post_tags ? idno_include('forms/output/tags', {tags: post_tags}) : '' %}
 
 {% if not feed_view %}
         <h2 class="idno-entry-title p-name"><a

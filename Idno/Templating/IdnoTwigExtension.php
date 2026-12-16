@@ -105,6 +105,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('input', $this->input(...)),
             new TwigFunction('path_matches', $this->pathMatches(...)),
             new TwigFunction('is_permalink', $this->isPermalink(...)),
+            new TwigFunction('is_permalink_for', $this->isPermalinkFor(...)),
             new TwigFunction('is_stream_page', $this->isStreamPage(...)),
             new TwigFunction('is_xhr', $this->isXhr(...)),
             new TwigFunction('is_secure', $this->isSecure(...)),
@@ -124,7 +125,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('action_link', $this->actionLink(...), $html),
             new TwigFunction('form_data', $this->formData(...), $html),
             new TwigFunction('js_string', self::jsString(...), $html),
-            new TwigFunction('link_method', \Idno\Core\Actions::linkMethod(...)),
+            new TwigFunction('link_method', $this->linkMethod(...)),
             new TwigFunction('forget_variables', $this->forgetVariables(...), ['needs_context' => true]),
             new TwigFunction('next_input_id', $this->nextInputId(...)),
             new TwigFunction('upload_limits', $this->uploadLimits(...)),
@@ -398,6 +399,17 @@ final class IdnoTwigExtension extends AbstractExtension
     public function isPermalink(): bool
     {
         return $this->helpers->isPermalink();
+    }
+
+    /** How an action link is sent: 'POST' (a hidden form that holds the form token) or 'GET' (a plain link); see `Actions::linkMethod()`. */
+    public function linkMethod(mixed $method): string
+    {
+        return \Idno\Core\Actions::linkMethod($method);
+    }
+
+    public function isPermalinkFor(mixed $entity): bool
+    {
+        return $this->helpers->isPermalinkFor($entity);
     }
 
     public function isXhr(): bool

@@ -171,6 +171,8 @@ Ada Admin
 </span>
 </span>
 </div>
+<div class="idno-entry-extra">
+</div>
 </footer>
 </article>
 <article class="idno-entry h-entry idno-posts"
@@ -213,6 +215,8 @@ Ada Admin
 </span>
 </span>
 </div>
+<div class="idno-entry-extra">
+</div>
 </footer>
 </article>
 <article class="idno-entry h-entry idno-"
@@ -250,6 +254,8 @@ Ada Admin
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -295,6 +301,8 @@ Sorry, your browser does not support the audio tag.
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -346,6 +354,8 @@ Ada Admin
 </span>
 </span>
 </div>
+<div class="idno-entry-extra">
+</div>
 </footer>
 </article>
 <article class="idno-entry h-entry idno-rsvp"
@@ -386,6 +396,8 @@ I will be there.</data></p>
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -428,6 +440,8 @@ Replied to
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -498,25 +512,7 @@ Time Zone:
 </span>
 </span>
 </div>
-<div class="idno-annotations">
-<a name="comments"></a>
-<div class="idno-annotation-section">
-<h4>Attending</h4>
-</div>
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                     src="https://example.org/gina.png"
-                     alt="Gina" />
-<div class="idno-annotation-content">
-<span><strong>Gina will come.</strong></span>
-<br>
-<span class="idno-entry-meta">
-<a href="https://example.org/gina/rsvp" rel="nofollow">Mar 5, 2026</a>
-on
-<a href="https://example.org/gina/rsvp" rel="nofollow">example.org</a>
-</span>
-</div>
-</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
@@ -560,6 +556,8 @@ Ada Admin
 </span>
 </span>
 </div>
+<div class="idno-entry-extra">
+</div>
 </footer>
 </article>
 <article class="idno-entry h-entry idno-photos"
@@ -582,7 +580,7 @@ Ada Admin
 <div class="idno-entry-body e-content entry-content "
      data-num-pics="1">
 <div class="idno-photo-view">
-<a href="{site}/file/00000000000040008000000000000013/photo.png"
+<a href="{site}/2026/a-fixture-photo"
                    data-gallery="A fixture photo"
                    data-original-img="{site}/file/00000000000040008000000000000013/photo.png"
                    data-title="A fixture photo"
@@ -610,6 +608,8 @@ Ada Admin
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>

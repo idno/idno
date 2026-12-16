@@ -42,11 +42,11 @@
                 {{ idno_include('content/end/links') }}
             </span>
 
-            {% if is_permalink() and setting('indieweb_citation') %}
+            {% if is_permalink_for(object) and setting('indieweb_citation') %}
                 <span class="idno-entry-citation">{{ object.getCitation() }}</span>
             {% endif %}
         </div>
-        {% if is_permalink() %}{% if likes or replies or shares or rsvps or mentions %}
+        {% if is_permalink_for(object) %}{% if likes or replies or shares or rsvps or mentions %}
                 <div class="idno-annotations">
 
                     <a name="comments"></a>

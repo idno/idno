@@ -181,6 +181,8 @@ Robert Member
 </span>
 </span>
 </div>
+<div class="idno-entry-extra">
+</div>
 </footer>
 </article>
 <article class="idno-entry h-entry idno-statusupdates"
@@ -217,6 +219,8 @@ Robert Member
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>

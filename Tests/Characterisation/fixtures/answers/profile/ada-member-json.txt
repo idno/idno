@@ -21,15 +21,15 @@ x-powered-by: https://idno.co
 
 {
     "user": {
-        "id": "00000000000040008000000000000003",
-        "uuid": "https:\/\/fixture.example\/view\/00000000000040008000000000000003",
-        "content": "",
-        "formattedContent": "",
-        "displayName": "Carol Member",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+        "content": "Ada writes about computers, gardens and the open web.",
+        "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+        "displayName": "Ada Admin",
         "objectType": "person",
-        "url": "{site}\/profile\/carol",
+        "url": "{site}\/profile\/ada",
         "image": {
-            "url": "{site}\/gfx\/users\/default-02.png"
+            "url": "{site}\/gfx\/users\/default-04.png"
         }
     },
     "items": [
@@ -335,15 +335,6 @@ x-powered-by: https://idno.co
                 "url": "{site}\/gfx\/users\/default-04.png"
             }
         }
-    },
-    "annotation": {
-        "permalink": "https:\/\/example.org\/erin\/mention",
-        "owner_name": "Erin",
-        "owner_url": "https:\/\/example.org\/erin",
-        "owner_image": "https:\/\/example.org\/erin.png",
-        "content": "Erin mentions this note on her own site.",
-        "time": 1772377200,
-        "title": ""
     },
     "title": "Ada Admin",
     "description": "The Fixture Site profile for Ada Admin",

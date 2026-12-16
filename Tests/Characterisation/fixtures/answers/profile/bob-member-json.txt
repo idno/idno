@@ -21,15 +21,15 @@ x-powered-by: https://idno.co
 
 {
     "user": {
-        "id": "00000000000040008000000000000003",
-        "uuid": "https:\/\/fixture.example\/view\/00000000000040008000000000000003",
+        "id": "00000000-0000-4000-8000-000000000002",
+        "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
         "content": "",
         "formattedContent": "",
-        "displayName": "Carol Member",
+        "displayName": "Bob Member",
         "objectType": "person",
-        "url": "{site}\/profile\/carol",
+        "url": "{site}\/profile\/bob",
         "image": {
-            "url": "{site}\/gfx\/users\/default-02.png"
+            "url": "{site}\/gfx\/users\/default-01.png"
         }
     },
     "items": [
@@ -243,15 +243,6 @@ x-powered-by: https://idno.co
                 "url": "{site}\/gfx\/users\/default-01.png"
             }
         }
-    },
-    "annotation": {
-        "permalink": "https:\/\/example.org\/erin\/mention",
-        "owner_name": "Erin",
-        "owner_url": "https:\/\/example.org\/erin",
-        "owner_image": "https:\/\/example.org\/erin.png",
-        "content": "Erin mentions Bob's note.",
-        "time": 1765465200,
-        "title": ""
     },
     "title": "Bob Member",
     "description": "The Fixture Site profile for Bob Member",

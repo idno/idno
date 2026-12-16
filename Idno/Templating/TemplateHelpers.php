@@ -99,6 +99,13 @@ interface TemplateHelpers
     public function isPermalink(): bool;
 
     /**
+     * Whether the page being served is the permalink of this very entity (a permalink page with no entity counts as the permalink of whatever
+     * is drawn on it). The profile is the permalink of a member and draws the member's posts as a list: a post in that list is not on its own
+     * page, so its templates ask this and not isPermalink(). False when there is no page.
+     */
+    public function isPermalinkFor(mixed $entity): bool;
+
+    /**
      * Whether a page is being served and it is not a permalink page: a stream, a listing, an admin page. False when there is no page (a console
      * process, the queue worker that draws an export's entities), which is not the same as "not a permalink".
      */

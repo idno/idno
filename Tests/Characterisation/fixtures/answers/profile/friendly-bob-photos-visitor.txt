@@ -153,7 +153,7 @@ Bob Member
 <div class="idno-entry-body e-content entry-content "
      data-num-pics="1">
 <div class="idno-photo-view">
-<a href="{site}/file/00000000000040008000000000000013/photo.png"
+<a href="{site}/2025/bobs-photo"
                    data-gallery="Bob&#039;s photo"
                    data-original-img="{site}/file/00000000000040008000000000000013/photo.png"
                    data-title="Bob&#039;s photo"
@@ -181,6 +181,8 @@ Bob Member
 </a>
 </span>
 </span>
+</div>
+<div class="idno-entry-extra">
 </div>
 </footer>
 </article>
