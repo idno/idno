@@ -107,8 +107,11 @@ final class PluginCommandsTest extends PrivateSiteTestCase
         return array_map(static fn (string $line): string => (string) strtok($line, ' '), array_filter(explode("\n", $stdout)));
     }
 
-    /** Catches: a plugin the administrator switched off still offering, and letting people run, its commands. */
-    public function testADisabledPluginsCommandIsNotListed(): void
+    /**
+     * Catches: a plugin the administrator switched off still offering, and letting people run, its commands; and an enabled plugin's command (one that
+     * extends Command, one that is only invokable) missing from the console or failing to run.
+     */
+    public function testAPluginsCommandsAreOfferedAndRunOnlyWhileItIsEnabled(): void
     {
         $this->writePlugin(self::HELLO, self::helloFiles());
 
@@ -120,14 +123,6 @@ final class PluginCommandsTest extends PrivateSiteTestCase
         $this->enable(self::HELLO);
 
         $this->assertContains('fixture:hello', $this->listed());
-    }
-
-    /** Catches: an enabled plugin's command (one that extends Command, one that is only invokable) missing from the console or failing to run. */
-    public function testAnEnabledPluginsCommandRuns(): void
-    {
-        $this->writePlugin(self::HELLO, self::helloFiles());
-        $this->enable(self::HELLO);
-
         [$exit, $stdout, $stderr] = $this->console('fixture:hello');
         $this->assertSame(0, $exit, $stdout . $stderr);
         $this->assertStringContainsString('hello from the fixture', $stdout);
