@@ -6,14 +6,14 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 17:24+0000\n"
+"POT-Creation-Date: 2026-12-16 22:07+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
 #: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:126
+#: ./Http/QueueController.php:125
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
@@ -100,7 +100,7 @@ msgid "%s's ban has been lifted."
 msgstr "Kizuizi cha %s kimeondolewa."
 
 #: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:200
+#: ./Service/CaseViews.php:210
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
@@ -118,17 +118,25 @@ msgstr "Haijatatuliwa"
 msgid "Resolved"
 msgstr "Zilizotatuliwa"
 
-#: ./Service/CaseViews.php:203
+#: ./Service/CaseViews.php:169
+msgid "Already gone"
+msgstr "Tayari imeondolewa"
+
+#: ./Service/CaseViews.php:170
+msgid "Posts hidden"
+msgstr "Machapisho yamefichwa"
+
+#: ./Service/CaseViews.php:213
 #, php-format
 msgid "Comment by %s"
 msgstr "Maoni ya %s"
 
-#: ./Service/CaseViews.php:204
+#: ./Service/CaseViews.php:214
 #, php-format
 msgid "Profile: %s"
 msgstr "Wasifu: %s"
 
-#: ./Service/CaseViews.php:205
+#: ./Service/CaseViews.php:215
 #, php-format
 msgid "Post by %s"
 msgstr "Chapisho la %s"
@@ -183,47 +191,47 @@ msgstr "Maudhui yalikuwa yameshaondoka. Ripoti imetatuliwa."
 msgid "There is no member of this site to ban here."
 msgstr "Hapa hakuna mwanachama wa tovuti hii wa kumzuia."
 
-#: ./Service/Decisions.php:146
+#: ./Service/Decisions.php:152
 msgid "Only a dismissed report can be reopened."
 msgstr "Ripoti iliyotupiliwa mbali pekee ndiyo inaweza kufunguliwa tena."
 
-#: ./Service/Decisions.php:149
+#: ./Service/Decisions.php:155
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "Kuna ripoti mpya zaidi iliyo wazi kuhusu jambo hilohilo. Shughulikia hiyo badala yake."
 
-#: ./Service/Decisions.php:158
+#: ./Service/Decisions.php:164
 msgid "The report is back in the unresolved queue."
 msgstr "Ripoti imerudi kwenye foleni ya zisizotatuliwa."
 
-#: ./Service/Decisions.php:162
+#: ./Service/Decisions.php:168
 msgid "There is nothing to restore here."
 msgstr "Hapa hakuna cha kurejesha."
 
-#: ./Service/Decisions.php:165
+#: ./Service/Decisions.php:171
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "Maudhui hayakuweza kurejeshwa: chapisho lake halipo tena."
 
-#: ./Service/Decisions.php:175
+#: ./Service/Decisions.php:181
 msgid "The content was restored."
 msgstr "Maudhui yamerejeshwa."
 
-#: ./Service/Decisions.php:179
+#: ./Service/Decisions.php:185
 msgid "There is nothing to delete here."
 msgstr "Hapa hakuna cha kufuta."
 
-#: ./Service/Decisions.php:182
+#: ./Service/Decisions.php:188
 msgid "The post couldn't be deleted."
 msgstr "Chapisho halikuweza kufutwa."
 
-#: ./Service/Decisions.php:189
+#: ./Service/Decisions.php:195
 msgid "The content was deleted permanently."
 msgstr "Maudhui yamefutwa kabisa."
 
-#: ./Service/Decisions.php:194
+#: ./Service/Decisions.php:200
 msgid "There is no ban to lift here."
 msgstr "Hapa hakuna kizuizi cha kuondoa."
 
-#: ./Service/Decisions.php:205
+#: ./Service/Decisions.php:211
 msgid "That isn't something you can do with a report."
 msgstr "Huwezi kufanya hilo na ripoti."
 
@@ -241,7 +249,7 @@ msgid "Report comment"
 msgstr "Ripoti maoni"
 
 #: ./Service/ModerationTwigExtension.php:114
-#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
 msgstr "Rekodi ya usimamizi"
@@ -408,143 +416,139 @@ msgstr "msimamizi"
 msgid "Only moderators see who acted."
 msgstr "Wasimamizi pekee wanaona nani alichukua hatua."
 
-#: ./templates/default/moderation/admin/_case.html.twig:27
-msgid "This report is about you. You are seeing it because you are the only administrator."
-msgstr "Ripoti hii inakuhusu wewe. Unaiona kwa sababu wewe ndiye msimamizi pekee."
-
-#: ./templates/default/moderation/admin/_case.html.twig:29
+#: ./templates/default/moderation/admin/_case.html.twig:28
 msgid "What was reported"
 msgstr "Kilichoripotiwa"
 
-#: ./templates/default/moderation/admin/_case.html.twig:37
+#: ./templates/default/moderation/admin/_case.html.twig:36
 msgid "No text. Open the post to see what it holds."
 msgstr "Hakuna maandishi. Fungua chapisho kuona kilichomo."
 
-#: ./templates/default/moderation/admin/_case.html.twig:39
+#: ./templates/default/moderation/admin/_case.html.twig:38
 msgid "Saved copy from when it was first reported."
 msgstr "Nakala iliyohifadhiwa wakati iliporipotiwa mara ya kwanza."
 
-#: ./templates/default/moderation/admin/_case.html.twig:40
+#: ./templates/default/moderation/admin/_case.html.twig:39
 msgid "It no longer exists on the site."
 msgstr "Haipo tena kwenye tovuti."
 
-#: ./templates/default/moderation/admin/_case.html.twig:41
+#: ./templates/default/moderation/admin/_case.html.twig:40
 msgid "It has been edited since."
 msgstr "Imehaririwa tangu hapo."
 
-#: ./templates/default/moderation/admin/_case.html.twig:42
+#: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open the profile"
 msgstr "Fungua wasifu"
 
-#: ./templates/default/moderation/admin/_case.html.twig:42
+#: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "Ifungue kwenye tovuti"
 
-#: ./templates/default/moderation/admin/_case.html.twig:43
+#: ./templates/default/moderation/admin/_case.html.twig:42
 msgid "Deleted permanently"
 msgstr "Imefutwa kabisa"
 
-#: ./templates/default/moderation/admin/_case.html.twig:44
+#: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"
 msgstr "Yameondolewa"
 
-#: ./templates/default/moderation/admin/_case.html.twig:50
+#: ./templates/default/moderation/admin/_case.html.twig:49
 #, php-format
 msgid "Reports (%d)"
 msgstr "Ripoti (%d)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/_case.html.twig:55
 msgid "(account deleted)"
 msgstr "(akaunti imefutwa)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:57
+#: ./templates/default/moderation/admin/_case.html.twig:56
 #: ./templates/default/moderation/admin/member.html.twig:12
 #, php-format
 msgid "Reports filed: %d · dismissed: %d"
 msgstr "Ripoti zilizowasilishwa: %d · zilizotupiliwa mbali: %d"
 
-#: ./templates/default/moderation/admin/_case.html.twig:63
+#: ./templates/default/moderation/admin/_case.html.twig:62
 msgid "No context given."
 msgstr "Hakuna maelezo yaliyotolewa."
 
-#: ./templates/default/moderation/admin/_case.html.twig:72
+#: ./templates/default/moderation/admin/_case.html.twig:71
 #, php-format
 msgid "About %s"
 msgstr "Kuhusu %s"
 
-#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/member.html.twig:8
 #, php-format
 msgid "Member since %s"
 msgstr "Mwanachama tangu %s"
 
-#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/_case.html.twig:75
 #, php-format
 msgid "Reported before: %d · Content removed: %d"
 msgstr "Iliripotiwa awali: %d · Maudhui yaliyoondolewa: %d"
 
-#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/_case.html.twig:76
 #: ./templates/default/moderation/admin/member.html.twig:10
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Banned"
 msgstr "Amezuiwa"
 
-#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/_case.html.twig:76
 #, php-format
 msgid "since %s"
 msgstr "tangu %s"
 
-#: ./templates/default/moderation/admin/_case.html.twig:78
+#: ./templates/default/moderation/admin/_case.html.twig:77
 #: ./templates/default/moderation/admin/member.html.twig:11
 msgid "Administrator"
 msgstr "Msimamizi mkuu"
 
-#: ./templates/default/moderation/admin/_case.html.twig:79
+#: ./templates/default/moderation/admin/_case.html.twig:78
 msgid "This account no longer exists."
 msgstr "Akaunti hii haipo tena."
 
-#: ./templates/default/moderation/admin/_case.html.twig:80
+#: ./templates/default/moderation/admin/_case.html.twig:79
 msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
 msgstr "Si mwanachama wa tovuti hii: maoni yalitoka tovuti nyingine, kwa hiyo hakuna akaunti ya kuzuia."
 
-#: ./templates/default/moderation/admin/_case.html.twig:83
+#: ./templates/default/moderation/admin/_case.html.twig:82
 msgid "Moderator notes"
 msgstr "Madokezo ya wasimamizi"
 
-#: ./templates/default/moderation/admin/_case.html.twig:83
+#: ./templates/default/moderation/admin/_case.html.twig:82
 msgid "(private)"
 msgstr "(siri)"
 
+#: ./templates/default/moderation/admin/_case.html.twig:91
 #: ./templates/default/moderation/admin/_case.html.twig:92
-#: ./templates/default/moderation/admin/_case.html.twig:93
 msgid "Add a note for other moderators"
 msgstr "Ongeza dokezo kwa wasimamizi wengine"
 
-#: ./templates/default/moderation/admin/_case.html.twig:95
+#: ./templates/default/moderation/admin/_case.html.twig:94
 msgid "Add note"
 msgstr "Ongeza dokezo"
 
-#: ./templates/default/moderation/admin/_case.html.twig:101
+#: ./templates/default/moderation/admin/_case.html.twig:100
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Actions"
 msgstr "Vitendo"
 
-#: ./templates/default/moderation/admin/_case.html.twig:103
+#: ./templates/default/moderation/admin/_case.html.twig:102
 msgid "Dismiss"
 msgstr "Tupilia mbali"
 
-#: ./templates/default/moderation/admin/_case.html.twig:105
-#: ./templates/default/moderation/admin/_case.html.twig:133
-#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
 #: ./templates/default/moderation/admin/member.html.twig:22
 #: ./templates/default/moderation/admin/queue.html.twig:66
 #: ./templates/default/moderation/report.html.twig:10
 msgid "Close"
 msgstr "Funga"
 
-#: ./templates/default/moderation/admin/_case.html.twig:105
-#: ./templates/default/moderation/admin/_case.html.twig:133
-#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
 #: ./templates/default/moderation/admin/member.html.twig:22
 #: ./templates/default/moderation/admin/queue.html.twig:66
 #: ./templates/default/moderation/report.html.twig:11
@@ -552,123 +556,123 @@ msgstr "Funga"
 msgid "Cancel"
 msgstr "Ghairi"
 
-#: ./templates/default/moderation/admin/_case.html.twig:106
+#: ./templates/default/moderation/admin/_case.html.twig:105
 #, php-format
 msgid "Remove this %s?"
 msgstr "Ondoa maudhui haya (%s)?"
 
-#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:106
 #, php-format
 msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
 msgstr "Itafichwa kwa kila mtu isipokuwa mwandishi wake na wasimamizi, na itafutwa kwenye seva nyingine zilizoipokea. %s anapata barua pepe yenye sababu. Unaweza kuirejesha baadaye, lakini seva nyingine zinaweza kutoionyesha tena."
 
-#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:106
 #, php-format
 msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
 msgstr "Itatoweka kwenye chapisho. %s anapata barua pepe yenye sababu ikiwa ni mwanachama hapa. Unaweza kuirejesha baadaye."
 
+#: ./templates/default/moderation/admin/_case.html.twig:107
 #: ./templates/default/moderation/admin/_case.html.twig:108
-#: ./templates/default/moderation/admin/_case.html.twig:109
 #, php-format
 msgid "Remove %s"
 msgstr "Ondoa maudhui haya (%s)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:114
+#: ./templates/default/moderation/admin/_case.html.twig:113
 #: ./templates/default/moderation/admin/member.html.twig:33
 #, php-format
 msgid "Ban %s…"
 msgstr "Mzuie %s…"
 
-#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/_case.html.twig:115
 #: ./templates/default/moderation/admin/member.html.twig:35
 #, php-format
 msgid "Ban %s?"
 msgstr "Mzuie %s?"
 
-#: ./templates/default/moderation/admin/_case.html.twig:117
+#: ./templates/default/moderation/admin/_case.html.twig:116
 #: ./templates/default/moderation/admin/member.html.twig:36
 #, php-format
 msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
 msgstr "%s atatolewa kwenye kila kifaa mara moja na hataweza kuingia wala kuchapisha. Ufunguo wake wa API na programu zilizounganishwa zitaacha kufanya kazi, na wasifu wake hautatolewa tena kwa seva nyingine."
 
-#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/_case.html.twig:117
 #, php-format
 msgid "Also remove this %s"
 msgstr "Ondoa pia maudhui haya (%s)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/_case.html.twig:118
 #: ./templates/default/moderation/admin/member.html.twig:37
 msgid "Also hide everything they have posted"
 msgstr "Ficha pia kila kitu alichochapisha"
 
-#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/_case.html.twig:118
 #: ./templates/default/moderation/admin/member.html.twig:37
 msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
 msgstr "Wasifu wake na machapisho hutoweka kwa kila mtu isipokuwa wasimamizi. Kuondoa kizuizi kunayarudisha."
 
-#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/_case.html.twig:119
 #: ./templates/default/moderation/admin/member.html.twig:38
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Reason"
 msgstr "Sababu"
 
-#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/_case.html.twig:119
 #: ./templates/default/moderation/admin/member.html.twig:38
 msgid "(only moderators see this)"
 msgstr "(wasimamizi pekee wanaona hili)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:122
+#: ./templates/default/moderation/admin/_case.html.twig:121
 msgid "Email them to say their account was banned, with the reason category"
 msgstr "Mtumie barua pepe kumwambia akaunti yake imezuiwa, pamoja na aina ya sababu"
 
-#: ./templates/default/moderation/admin/_case.html.twig:124
+#: ./templates/default/moderation/admin/_case.html.twig:123
 #: ./templates/default/moderation/admin/member.html.twig:43
 #, php-format
 msgid "Ban %s"
 msgstr "Mzuie %s"
 
-#: ./templates/default/moderation/admin/_case.html.twig:128
+#: ./templates/default/moderation/admin/_case.html.twig:127
 msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
 msgstr "Waripoti wanapata barua pepe inayosema ripoti yao imekaguliwa, bila jina lako na bila maelezo."
 
-#: ./templates/default/moderation/admin/_case.html.twig:130
+#: ./templates/default/moderation/admin/_case.html.twig:129
 msgid "Reopen"
 msgstr "Fungua tena"
 
-#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:131
 #, php-format
 msgid "Restore %s"
 msgstr "Rejesha maudhui haya (%s)"
 
-#: ./templates/default/moderation/admin/_case.html.twig:134
+#: ./templates/default/moderation/admin/_case.html.twig:133
 #, php-format
 msgid "Delete this %s permanently?"
 msgstr "Futa maudhui haya (%s) kabisa?"
 
-#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:134
 msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
 msgstr "Itaondoka milele na haiwezi kurejeshwa. Nakala iliyohifadhiwa inabaki na ripoti hii."
 
+#: ./templates/default/moderation/admin/_case.html.twig:135
 #: ./templates/default/moderation/admin/_case.html.twig:136
-#: ./templates/default/moderation/admin/_case.html.twig:137
 msgid "Delete permanently"
 msgstr "Futa kabisa"
 
-#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/_case.html.twig:141
 #: ./templates/default/moderation/admin/member.html.twig:23
 #: ./templates/default/moderation/admin/queue.html.twig:67
 #, php-format
 msgid "Lift the ban on %s?"
 msgstr "Ondoa kizuizi cha %s?"
 
-#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:142
 #: ./templates/default/moderation/admin/member.html.twig:24
 #: ./templates/default/moderation/admin/queue.html.twig:68
 msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
 msgstr "Wataweza kuingia na kuchapisha tena, na machapisho yaliyofichwa na kizuizi yatarudi. Wanapata barua pepe inayowaambia hivyo."
 
+#: ./templates/default/moderation/admin/_case.html.twig:143
 #: ./templates/default/moderation/admin/_case.html.twig:144
-#: ./templates/default/moderation/admin/_case.html.twig:145
 #: ./templates/default/moderation/admin/member.html.twig:25
 #: ./templates/default/moderation/admin/member.html.twig:28
 #: ./templates/default/moderation/admin/queue.html.twig:69
@@ -676,7 +680,7 @@ msgstr "Wataweza kuingia na kuchapisha tena, na machapisho yaliyofichwa na kizui
 msgid "Lift ban"
 msgstr "Ondoa kizuizi"
 
-#: ./templates/default/moderation/admin/_case.html.twig:151
+#: ./templates/default/moderation/admin/_case.html.twig:150
 #: ./templates/default/moderation/admin/member.html.twig:69
 msgid "History"
 msgstr "Historia"

@@ -126,17 +126,12 @@ final class ModerationTwigExtension extends AbstractExtension
         return $member !== null && $member->isAdmin() ? $this->records->countOpen($member) : 0;
     }
 
-    /** Is the page being served one of the moderation pages (`/admin/moderation/` and everything under it)? */
+    /** Is the page being served one of the moderation pages (`/admin/moderation/` and everything under it)? Told by the route, never by the address. */
     public function isModerationPage(): bool
     {
-        $request = $this->requests->getCurrentRequest();
-        if ($request === null) {
-            return false;
-        }
-        $current = '/' . trim((string) parse_url($request->getRequestUri(), PHP_URL_PATH), '/') . '/';
-        $base = '/' . trim((string) parse_url($this->addresses->displayUrl() . 'admin/moderation', PHP_URL_PATH), '/') . '/';
+        $route = $this->requests->getCurrentRequest()?->attributes->get('_route');
 
-        return str_starts_with($current, $base);
+        return is_string($route) && str_starts_with($route, 'plugin_moderation_') && $route !== 'plugin_moderation_report';
     }
 
     /** @return array{label: string, url: string, danger: bool, report: bool} */

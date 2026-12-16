@@ -322,7 +322,7 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame($world->ids['annotated-post'], $case['target_uuid']);
         $this->assertSame($id, $case['target_local'], 'the comment is named by its id');
         $this->assertSame(sha1("comment\n" . $world->ids['annotated-post'] . "\n" . $id), $case['target_key']);
-        $this->assertSame($id, $case['kept_comment']['local']);
+        $this->assertSame($world->commentAddress(), $case['kept_comment']['local'], 'the key the comment was stored under stays');
         $this->assertSame($world->ids['bob'], $case['kept_comment']['annotation']['owner_id'], 'the removed comment names its author by id');
         $this->assertArrayNotHasKey('owner_url', $case['kept_comment']['annotation']);
         $this->assertSame([sha1($world->ids['dana']) => 'action', sha1($world->ids['carol']) => 'none', sha1($world->url . 'view/' . $this->idOf('nobody')) => 'none'], $case['reviewed_mailed'], 'a reporter who is gone keeps the key it had');

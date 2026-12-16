@@ -100,7 +100,7 @@ final class Decisions
                 }
                 $removed = $this->removeContent($case, $entity);
                 $this->resolve($case, $admin, 'removed');
-                $this->records->log($admin, 'remove', $case, $removed ? '' : 'Already gone');
+                $this->records->log($admin, 'remove', $case, $removed ? '' : 'already-gone');
                 $this->tellReporters($case, true);
                 if ($removed) {
                     $this->tellSubject($case, 'content-removed');
@@ -128,6 +128,12 @@ final class Decisions
                     'category' => $this->reasons->label($this->reasons->main($case)),
                 ], $case);
                 if (!$result['ok']) {
+                    if ($removedHere) {
+                        // The post is down already: the case and the log say so, and the administrator is told the ban failed
+                        $this->records->saveCase($case);
+                        $this->records->log($admin, 'remove', $case);
+                    }
+
                     return $refuse($result['message'], 400);
                 }
                 $case->banned_here = empty($result['already']);
@@ -236,10 +242,12 @@ final class Decisions
                 return false;
             }
             $subtype = $entity->getAnnotationSubtype($local);
-            if (!$entity->removeAnnotation($local) || !$entity->saveAnnotations()) {
+            // The key the comment is stored under (its id, or the address an upgraded comment keeps): a restore puts it back under that key
+            $key = $entity->annotationKeyFor($local);
+            if ($key === null || !$entity->removeAnnotation($local) || !$entity->saveAnnotations()) {
                 return false;
             }
-            $case->kept_comment = ['subtype' => $subtype ?: 'reply', 'local' => (string) Entity::annotationIdOf($local), 'annotation' => $annotation];
+            $case->kept_comment = ['subtype' => $subtype ?: 'reply', 'local' => $key, 'annotation' => $annotation];
             $case->content_removed = true;
 
             return true;

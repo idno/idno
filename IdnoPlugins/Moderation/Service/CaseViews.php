@@ -108,7 +108,6 @@ final class CaseViews
             'resolved_at' => (int) $case->resolved_at,
             'first_reported' => (int) $case->first_reported,
             'reasons' => $this->reasonPills($case),
-            'about_self' => $subject !== null && (string) $subject->getID() === (string) $admin->getID(),
             'snapshot' => [
                 'title' => (string) ($snapshot['title'] ?? ''),
                 'text' => (string) ($snapshot['text'] ?? ''),
@@ -154,12 +153,23 @@ final class CaseViews
                 'action' => (string) $entry->action,
                 'actor' => (string) $entry->actor_name,
                 'subject' => $links ? (string) $entry->subject_name : '',
-                'detail' => (string) $entry->detail,
+                'detail' => $this->logDetail((string) $entry->action, (string) $entry->detail),
                 'case_url' => $links && Text::isId($caseId) ? $this->addresses->displayUrl() . 'admin/moderation/case/' . $caseId : '',
             ];
         }
 
         return $lines;
+    }
+
+    /** What a log line adds, in the reader's language: the log keeps a short name (a reason, or what happened); a line written before that is shown as it was stored. */
+    private function logDetail(string $action, string $detail): string
+    {
+        return match (true) {
+            $action === 'report' && isset($this->reasons->all()[$detail]) => $this->reasons->label($detail),
+            $detail === 'already-gone' => $this->translation->translate('Already gone'),
+            $detail === 'posts-hidden' => $this->translation->translate('Posts hidden'),
+            default => $detail,
+        };
     }
 
     /**

@@ -281,7 +281,7 @@ final class DocumentReferencesTest extends TestCase
         self::assertSame([self::BO, self::ADA], [$document['subject_uuid'], $document['resolved_by']]);
         self::assertSame([self::ADA, 'https://example.test/view/gone'], array_column($document['notes'], 'by'), 'a note of a member who is gone is left');
         self::assertSame('Seen.', $document['notes'][0]['text']);
-        self::assertSame('abc-123', $document['kept_comment']['local']);
+        self::assertSame($comment, $document['kept_comment']['local'], 'the key the comment was stored under stays, so a restore keeps it counted as made here');
         self::assertSame(self::BO, $document['kept_comment']['annotation']['owner_id'] ?? null, 'the removed comment names its author by id');
         self::assertSame([sha1(self::ADA) => 'action', sha1('https://example.test/view/gone') => 'none'], $document['reviewed_mailed']);
         self::assertSame(['https://example.test/moderation', 'MODERATION'], [$document['owner'], $document['access']], 'the owner and audience of a record that belongs to the site are no references');

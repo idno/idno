@@ -53,7 +53,7 @@ final class Bans
         if ($hide) {
             $this->takedowns->hideAllBy($member);
         }
-        $this->records->log($admin, 'ban', $case, $hide ? 'Posts hidden' : '', $member);
+        $this->records->log($admin, 'ban', $case, $hide ? 'posts-hidden' : '', $member);
         if (!empty($options['notify']) && !empty($member->email)) {
             $this->notices->deliver('banned', (string) $member->email, ['category' => (string) ($options['category'] ?? '')]);
         }

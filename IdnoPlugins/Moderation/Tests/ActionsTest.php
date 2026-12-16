@@ -29,6 +29,16 @@ final class ActionsTest extends ModerationSiteTestCase
         return $this->submit($as, 'admin/moderation/case/' . $caseId, 'admin/moderation/case/' . $caseId . '/action', ['action' => $action, 'revision' => $revision] + $fields);
     }
 
+    /** What the service answers when an administrator acts on a case (for an administrator the pages show no form to). @return array{ok: bool, code: int} */
+    private function actAs(string $handle, string $caseId, string $action): array
+    {
+        return (array) $this->inPlugin(
+            '$k = $c(\\IdnoPlugins\\Moderation\\Service\\Records::class)->load(' . $this->literal($caseId) . ');'
+            . ' $r = $c(\\IdnoPlugins\\Moderation\\Service\\Decisions::class)->act($k, \\Idno\\Entities\\User::getByHandle(' . $this->literal($handle) . '), ' . $this->literal($action) . ', ["revision" => $k->revision]);'
+            . ' return ["ok" => $r["ok"], "code" => $r["code"]];'
+        );
+    }
+
     private function case(string $caseId): array
     {
         return (array) $this->inPlugin('$k = $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($caseId) . '); return ["status" => $k->status, "outcome" => $k->outcome, "removed" => (bool) $k->content_removed, "notes" => $k->notes, "revision" => $k->revision];');
@@ -114,7 +124,7 @@ final class ActionsTest extends ModerationSiteTestCase
         $this->member('bob');
         $this->report('bob', 'profile', $this->idOf('admin1'), 'spam');
         $case = (string) $this->openCase('profile', $this->idOf('admin1'));
-        $this->act($case, 'ban');
+        $this->assertFalse($this->actAs('admin1', $case, 'ban')['ok']);
         $this->assertFalse((bool) $this->inPlugin('return \Idno\Entities\User::getByID(' . $this->literal($this->idOf('admin1')) . ')->isBanned();'));
     }
 
@@ -164,16 +174,113 @@ final class ActionsTest extends ModerationSiteTestCase
         $this->assertFalse((bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ');'));
     }
 
-    // Catches: an administrator handling a report about themself when another administrator could.
-    public function testAnAdministratorDoesNotSeeAReportAboutThemselfWhenAnotherCould(): void
+    // Catches: an administrator seeing, counting or acting on a case about themself (as the member reported or as the author of the post reported), on any page or
+    // template type, when another administrator is there to handle it; the other administrator must still see it.
+    public function testAnAdministratorNeverSeesOrHandlesACaseAboutThemself(): void
     {
         $this->member('admin1', true);
         $this->member('admin2', true);
         $this->member('bob');
+        $post = $this->post('admin1', 'A post by the reported administrator');
         $this->report('bob', 'profile', $this->idOf('admin1'), 'spam');
+        $this->report('bob', 'post', $post, 'spam');
+        $profileCase = (string) $this->openCase('profile', $this->idOf('admin1'));
+        $postCase = (string) $this->openCase('post', $post);
+
+        foreach ([$profileCase, $postCase] as $case) {
+            foreach (['', '?_t=json', '?_t=jsonp&callback=x'] as $suffix) {
+                $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case . $suffix, ['Cookie' => $this->cookie('admin1')])->status, 'the case page' . $suffix);
+            }
+            $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin1'), 'X-Requested-With' => 'XMLHttpRequest'])->status);
+            $this->assertSame(200, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin2')])->status, 'another administrator sees it');
+        }
+        $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/member/' . $this->idOf('admin1'), ['Cookie' => $this->cookie('admin1')])->status, 'their own record');
+
+        $this->assertSame(403, $this->actAs('admin1', $postCase, 'remove')['code']);
+        $this->assertSame('', $this->postStatus($post), 'the reported administrator could not take their own post down either');
+        $this->assertSame('open', $this->case($postCase)['status']);
+
+        foreach (['admin/moderation/', 'admin/moderation/?tab=resolved', 'admin/moderation/?tab=log', 'admin/moderation/?_t=json'] as $path) {
+            $body = $this->site()->request('GET', $path, ['Cookie' => $this->cookie('admin1')])->body;
+            $this->assertStringNotContainsString('A post by the reported administrator', $body, $path);
+            $this->assertStringNotContainsString($profileCase, $body, $path);
+        }
+        $count = fn (string $handle): int => (int) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->countOpen(\Idno\Entities\User::getByHandle(' . $this->literal($handle) . '));');
+        $this->assertSame(0, $count('admin1'), 'not counted for them');
+        $this->assertSame(2, $count('admin2'));
+        $this->assertStringContainsString('A post by the reported administrator', $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin2')])->body);
+    }
+
+    // Catches: the only administrator being shown who reported them (the report form promises the person reported is never told), or being mailed about it:
+    // such a case stays unhandled until another administrator is there.
+    public function testTheOnlyAdministratorDoesNotSeeACaseAboutThemselfAndIsNotMailedAboutIt(): void
+    {
+        $this->member('admin1', true);
+        $this->member('bob');
+        $this->mail();
+        $this->report('bob', 'profile', $this->idOf('admin1'), 'harassment', 'Words of the reporter');
         $case = (string) $this->openCase('profile', $this->idOf('admin1'));
+        $this->assertNotSame('', $case);
 
         $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin1')])->status);
-        $this->assertSame(200, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin2')])->status);
+        $queue = $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin1')]);
+        $this->assertStringNotContainsString('Words of the reporter', $queue->body);
+        $this->assertSame(0, (int) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->countOpen(\Idno\Entities\User::getByHandle("admin1"));'));
+        $this->assertSame(403, $this->actAs('admin1', $case, 'ban')['code']);
+        $this->assertSame('open', $this->case($case)['status'], 'nothing was done to it');
+        $this->assertFalse((bool) $this->inPlugin('return \Idno\Entities\User::getByHandle("admin1")->isBanned();'));
+        $toAdmin = array_filter($this->mail(), fn (array $m): bool => ($m['to'][0]['address'] ?? '') === 'admin1@example.com');
+        $this->assertSame([], array_values($toAdmin), 'the reported administrator is not mailed the report');
+    }
+
+    // Catches: the member record page not banning or lifting a ban (it works without any report), and an administrator banning themself from their own record.
+    public function testTheMemberRecordPageBansAndLiftsWithoutAReportButNotForTheAdministratorThemself(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $alice = $this->idOf('alice');
+        $page = 'admin/moderation/member/' . $alice;
+        $banned = fn (string $handle): bool => (bool) $this->inPlugin('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->isBanned();');
+
+        $this->assertSame(302, $this->submit('admin1', $page, $page, ['action' => 'ban', 'ban_reason' => 'Spamming'])->status);
+        $this->assertTrue($banned('alice'));
+        $this->assertSame(302, $this->submit('admin1', $page, $page, ['action' => 'unban'])->status);
+        $this->assertFalse($banned('alice'));
+
+        $own = 'admin/moderation/member/' . $this->idOf('admin1');
+        $this->assertSame(404, $this->site()->request('GET', $own, ['Cookie' => $this->cookie('admin1')])->status, 'an administrator has no record page of their own');
+        $token = self::formToken($this->site()->request('GET', $page, ['Cookie' => $this->cookie('admin1')])->body, $page);
+        $this->site()->request('POST', $own, ['Cookie' => $this->cookie('admin1')], $token + ['action' => 'ban']);
+        $this->assertFalse($banned('admin1'), 'nobody bans themself from their own record');
+    }
+
+    // Catches: the queue putting an urgent report (child safety, violence, self-harm) behind older ordinary ones.
+    public function testUrgentCasesComeFirstThenTheOldest(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $first = $this->post('alice', 'First ordinary post');
+        $second = $this->post('alice', 'Second urgent post');
+        $this->report('bob', 'post', $first, 'spam');
+        $this->report('bob', 'post', $second, 'violence');
+
+        $body = $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin1')])->body;
+        $this->assertGreaterThan(0, strpos($body, 'Second urgent post'));
+        $this->assertLessThan(strpos($body, 'First ordinary post'), strpos($body, 'Second urgent post'), 'the urgent one is listed first');
+    }
+
+    // Catches: a new report of something already dealt with being added to the old, closed case, so that no administrator is ever shown it.
+    public function testANewReportAfterTheCaseWasResolvedOpensANewCase(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $this->member('carol');
+        $this->act($case, 'dismiss');
+        $this->assertNull($this->openCase('post', $post));
+
+        $this->assertSame(200, $this->report('carol', 'post', $post, 'harassment')->status);
+        $new = $this->openCase('post', $post);
+        $this->assertNotNull($new);
+        $this->assertNotSame($case, $new);
     }
 }

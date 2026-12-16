@@ -61,7 +61,7 @@ final class ReportingTest extends ModerationSiteTestCase
         $this->assertSame(400, $self->status);
     }
 
-    // Catches: a visitor, or a signed API request, filing reports in someone's name.
+    // Catches: a visitor filing reports.
     public function testAVisitorCannotReport(): void
     {
         $this->member('admin1', true);
@@ -70,6 +70,32 @@ final class ReportingTest extends ModerationSiteTestCase
 
         $visitor = $this->site()->request('POST', 'moderation/report', [], ['type' => 'post', 'id' => $post, 'reason' => 'spam']);
         $this->assertContains($visitor->status, [302, 401, 403]);
+        $this->assertNull($this->openCase('post', $post));
+    }
+
+    // Catches: a publishing credential (a signed API request, which sends no form token) being able to file reports in the member's name.
+    public function testASignedApiRequestCannotReport(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A post');
+
+        $signed = $this->site()->request('POST', 'moderation/report', self::signedHeadersFor('bob', $this->apiKeyOf('bob'), '/moderation/report'), ['type' => 'post', 'id' => $post, 'reason' => 'spam']);
+        $this->assertNotSame(200, $signed->status);
+        $this->assertNull($this->openCase('post', $post));
+    }
+
+    // Catches: a report filed without the form token, which a page of another site could make a signed-in member send.
+    public function testAReportWithoutTheFormTokenIsRefused(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A post');
+
+        $response = $this->site()->request('POST', 'moderation/report', ['Cookie' => $this->cookie('bob')], ['type' => 'post', 'id' => $post, 'reason' => 'spam', 'response' => 'json']);
+        $this->assertGreaterThanOrEqual(300, $response->status);
         $this->assertNull($this->openCase('post', $post));
     }
 

@@ -49,6 +49,36 @@ final class AdminAccessTest extends ModerationSiteTestCase
         $this->assertSame('', (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->storedContact();'));
     }
 
+    // Catches: an administrator's publishing credential (a signed API request) reading the queue or a case, or changing a setting: the pages are for the person in the browser.
+    public function testASignedApiRequestReachesNoAdministrationPage(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A reported post');
+        $this->report('bob', 'post', $post, 'spam', 'Secret reporter context');
+        $case = (string) $this->openCase('post', $post);
+        $key = $this->apiKeyOf('admin1');
+
+        foreach (['admin/moderation/', 'admin/moderation/case/' . $case, 'admin/moderation/settings'] as $path) {
+            $response = $this->site()->request('GET', $path, self::signedHeadersFor('admin1', $key, '/' . $path));
+            $this->assertNotSame(200, $response->status, $path);
+            $this->assertStringNotContainsString('Secret reporter context', $response->body);
+        }
+        $remove = 'admin/moderation/case/' . $case . '/action';
+        $this->assertNotSame(302, $this->site()->request('POST', $remove, self::signedHeadersFor('admin1', $key, '/' . $remove), ['action' => 'remove', 'revision' => '1'])->status);
+        $this->assertSame('', (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getModerationStatus();'));
+    }
+
+    // Catches: the settings being changed without the form token, by a request an administrator's browser was made to send.
+    public function testSettingsAreNotSavedWithoutTheFormToken(): void
+    {
+        $this->member('admin1', true);
+        $response = $this->site()->request('POST', 'admin/moderation/settings', ['Cookie' => $this->cookie('admin1')], ['moderation_contact_email' => 'evil@example.com']);
+        $this->assertGreaterThanOrEqual(300, $response->status);
+        $this->assertNotSame('evil@example.com', $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->storedContact();'));
+    }
+
     // Catches: an administrator's own pages answering no one, or the settings not being kept.
     public function testAdministratorsReachEveryPageAndKeepTheirSettings(): void
     {

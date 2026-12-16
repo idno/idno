@@ -10,8 +10,9 @@ use Idno\Identity\SiteAddresses;
  * What a 1.9 moderation case holds that is made FROM a reference and so cannot be converted as one: after `target_uuid` became the record id, the rest is
  * made again from the ids.
  *
- *  - `target_local` and `kept_comment.local` named a comment by its address on the post (the key 1.9 stored the comment under); this code finds a comment by its
- *    id, so the address becomes the id at its end. The comment itself is stored as it was.
+ *  - `target_local` named a comment by its address on the post (the key 1.9 stored the comment under); this code finds a comment by its id, so the address
+ *    becomes the id at its end. The comment itself is stored as it was. `kept_comment.local` is the key a removed comment was stored under, and stays as it
+ *    was: a restore puts the comment back under it (a comment under its address counts as made here because its `permalink` is that key).
  *  - `target_key`, the sha1 of the type, the target and the comment, is made again from the converted target: a new report of the same thing is matched to the
  *    case by it.
  *  - `reviewed_mailed` named the reporters who were told the outcome by the sha1 of their public id; it now names them by the sha1 of their record id. A hash
@@ -44,21 +45,16 @@ final class ModerationCases
         $kept = $document['kept_comment'] ?? null;
         if (is_array($kept)) {
             $keptLocal = $kept['local'] ?? null;
-            if (is_string($keptLocal) && ($id = self::commentId($keptLocal)) !== null) {
-                if ($addresses !== null && is_array($kept['annotation'] ?? null)) {
-                    // The comment is read under the key it had, which is what says it was made here
-                    $annotations = ['annotations' => [(string) ($kept['subtype'] ?? 'reply') => [$keptLocal => $kept['annotation']]]];
-                    $ignored = [];
-                    if (AnnotationAuthors::convert($annotations, $map, $addresses, $ignored)) {
-                        $kept['annotation'] = array_values($annotations['annotations'])[0][$keptLocal];
-                        $changed = true;
-                    }
-                }
-                if ($id !== $keptLocal) {
-                    $kept['local'] = $id;
+            if (is_string($keptLocal) && $keptLocal !== '' && $addresses !== null && is_array($kept['annotation'] ?? null)) {
+                // The comment is read under the key it had, which is what says it was made here. The key itself stays as it was: a restore puts the comment
+                // back under it, so the site still counts the comment as its own
+                $annotations = ['annotations' => [(string) ($kept['subtype'] ?? 'reply') => [$keptLocal => $kept['annotation']]]];
+                $ignored = [];
+                if (AnnotationAuthors::convert($annotations, $map, $addresses, $ignored)) {
+                    $kept['annotation'] = array_values($annotations['annotations'])[0][$keptLocal];
+                    $document['kept_comment'] = $kept;
                     $changed = true;
                 }
-                $document['kept_comment'] = $kept;
             }
         }
 

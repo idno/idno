@@ -129,7 +129,7 @@ final class Reporting
         $report->save();
 
         if ($new) {
-            $this->records->log($reporter, 'report', $case, $this->reasons->label($reason));
+            $this->records->log($reporter, 'report', $case, $reason);
             if (!empty($reporter->email)) {
                 $this->notices->deliver('received', (string) $reporter->email, ['case' => $case]);
             }

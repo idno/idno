@@ -9,7 +9,9 @@ use IdnoPlugins\Moderation\Entities\ModerationCase;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 
 /**
- * Who handles what: an administrator may see and act on a case unless it is about them, and unless nobody else could.
+ * Who handles what: an administrator may see and act on any case except one about themself (the member reported, or the author of the reported post or
+ * comment). Such a case is not shown, counted or mailed to them, even when they are the site's only administrator: it stays unhandled until another
+ * administrator is there, so the promise made to the reporter, that the person reported is not told who reported them, always holds.
  */
 #[Autoconfigure(public: true)]
 final class Handling
@@ -20,11 +22,8 @@ final class Handling
         if (empty($admin->admin) || $admin->isBanned() || $admin->isClosed()) {
             return false;
         }
-        if (empty($case->subject_uuid) || (string) $case->subject_uuid !== (string) $admin->getID()) {
-            return true;
-        }
 
-        return User::countUnbannedAdmins() <= 1;
+        return empty($case->subject_uuid) || (string) $case->subject_uuid !== (string) $admin->getID();
     }
 
     /**
@@ -44,9 +43,9 @@ final class Handling
         return $admins;
     }
 
-    /** May this administrator look into a member's moderation record? Not their own, unless they are the only administrator. */
+    /** May this administrator look into a member's moderation record? Not their own. */
     public function canSeeMember(User $admin, User $member): bool
     {
-        return (string) $member->getID() !== (string) $admin->getID() || User::countUnbannedAdmins() <= 1;
+        return (string) $member->getID() !== (string) $admin->getID();
     }
 }

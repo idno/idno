@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\Moderation\Http;
 
-use Idno\Entities\User;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SitePage;
@@ -112,7 +111,7 @@ final class QueueController
                 // Nothing about a case this administrator must not see
                 $entries = array_values(array_filter(
                     $this->records->logEntries([], 1000),
-                    static fn ($entry): bool => empty($entry->subject_uuid) || (string) $entry->subject_uuid !== (string) $admin->getID() || User::countUnbannedAdmins() <= 1
+                    static fn ($entry): bool => empty($entry->subject_uuid) || (string) $entry->subject_uuid !== (string) $admin->getID()
                 ));
                 $vars['total'] = count($entries);
                 $vars['entries'] = $this->views->logLines(array_slice($entries, $offset, self::PER_PAGE), true);

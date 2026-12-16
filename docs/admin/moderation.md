@@ -64,7 +64,7 @@ All reports about the same post, comment or person are gathered into one case wh
 - **Moderator notes**: notes administrators leave each other with **Add note**. Only administrators see them.
 - **History**: what has happened to the case so far.
 
-You never see a case about yourself, unless you are the site's only administrator.
+You never see a case about yourself, whether you are the person reported or the author of the post or comment that was reported. It is not listed or counted for you and you are not emailed about it, even if you are the site's only administrator. In that case it waits until another administrator is there to handle it.
 
 ## Acting on a report
 
@@ -119,6 +119,10 @@ you ban them or lift their ban directly. Open it from:
 - the "More" menu on their profile (**Moderation record**, shown to other administrators);
 - the **Moderation record** link on their row of the Users page;
 - the **About** part of any case about them.
+
+## Exports
+
+The full export of your site includes the moderation records: the reports, the names of those who made them and what they wrote, the notes and the log. Keep an export private, as you would the database itself.
 
 ## Settings
 

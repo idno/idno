@@ -63,4 +63,62 @@ final class UpgradedCaseTest extends ModerationSiteTestCase
         $this->assertTrue((bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getAnnotation(' . $this->literal($comment) . ');'), 'the comment is back under its id');
         $this->assertSame('restored', $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->outcome;'));
     }
+
+    // Catches: removing and restoring a comment on an upgraded post (a comment stored under its address, as 1.9 did) putting it back under another key, so the
+    // site no longer counts it as made here: its author could not delete it and it was drawn as a webmention. The case and the post go through the real conversion.
+    public function testAnOpenCaseOfAnUpgradedCommentCanRemoveAndRestoreTheSameComment(): void
+    {
+        $this->member('admin1', true);
+        $this->member('carol');
+        $this->member('bob');
+        $post = $this->post('admin1', 'A post that was upgraded from 1.9');
+        $commentId = md5('a comment of 1.9');
+        $setUp = (array) $this->inPlugin(
+            '$post = \Idno\Common\Entity::getByID(' . $this->literal($post) . '); $carol = \Idno\Entities\User::getByHandle("carol"); $bob = \Idno\Entities\User::getByHandle("bob");'
+            . ' $address = $post->getURL() . "/annotations/' . $commentId . '";'
+            . ' $members = \Idno\Upgrade\References\MemberDirectory::of(array_map(fn ($u) => ["id" => $u->getID(), "handle" => $u->getHandle(), "created" => (int) $u->created, "uuid" => $u->publicId()], [$carol, $bob]));'
+            . ' $map = \Idno\Upgrade\References\ReferenceMap::of(['
+            . '   $post->publicId() => ["id" => $post->getID(), "type" => "entity"], $carol->publicId() => ["id" => $carol->getID(), "type" => "user"], $bob->publicId() => ["id" => $bob->getID(), "type" => "user"],'
+            . ' ], $members);'
+            . ' $addresses = \Idno\Core\Idno::container()->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current();'
+            // the post's comment as 1.9 stored it: under its address, naming its author by profile address, with no mark
+            . ' $comment = ["permalink" => $address, "owner_name" => "Carol", "owner_url" => $carol->getURL(), "owner_image" => "", "content" => "A comment of 1.9", "time" => time(), "title" => ""];'
+            . ' $stored = \Idno\Upgrade\References\DocumentReferences::convert(["entity_subtype" => "IdnoPlugins\Status\Status", "annotations" => ["reply" => [$address => $comment]]], $map, $addresses)->document;'
+            . ' $post->annotations = $stored["annotations"]; $post->saveAnnotations();'
+            // the open case as 1.9 stored it, and its report
+            . ' $case19 = ["entity_subtype" => \IdnoPlugins\Moderation\Entities\ModerationCase::class, "target_type" => "comment", "target_uuid" => $post->publicId(), "target_local" => $address,'
+            . '   "target_key" => sha1("comment\n" . $post->publicId() . "\n" . $address), "subject_uuid" => $carol->publicId(), "subject_name" => "Carol", "subject_url" => "",'
+            . '   "snapshot" => ["title" => "", "text" => "A comment of 1.9", "url" => $address, "author_name" => "Carol", "author_url" => $carol->getURL(), "time" => 1, "hash" => "x"],'
+            . '   "status" => "open", "outcome" => "", "reasons" => ["spam" => 1], "urgent" => false, "report_count" => 1, "first_reported" => 1, "last_reported" => 1, "revision" => 1, "notes" => [], "reviewed_mailed" => []];'
+            . ' $converted = \Idno\Upgrade\References\DocumentReferences::convert($case19, $map, $addresses)->document;'
+            . ' $k = new \IdnoPlugins\Moderation\Entities\ModerationCase();'
+            . ' foreach ($converted as $field => $value) { if (!in_array($field, ["entity_subtype", "owner", "access"], true)) { $k->$field = $value; } }'
+            . ' $k->save();'
+            . ' $r = new \IdnoPlugins\Moderation\Entities\Report(); $r->case_id = $k->getID(); $r->reporter_uuid = $bob->getID(); $r->reporter_name = "Bob"; $r->reason = "spam"; $r->description = ""; $r->entries = []; $r->save();'
+            . ' return ["case" => $k->getID(), "address" => $address, "comment" => \Idno\Common\Entity::getByID($post->getID())->annotations];'
+        );
+        $case = (string) $setUp['case'];
+        $this->assertSame($case, $this->openCase('comment', $post, $commentId), 'a new report of the comment finds the case the upgrade left');
+
+        $page = $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin1')]);
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('Remove comment', $page->body);
+        $revision = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
+        $act = fn (string $action, string $revision) => $this->submit('admin1', 'admin/moderation/case/' . $case, 'admin/moderation/case/' . $case . '/action', ['action' => $action, 'revision' => $revision]);
+        $postAnnotations = fn () => $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->annotations;');
+
+        $this->assertSame(302, $act('remove', $revision)->status);
+        $this->assertFalse((bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getAnnotation(' . $this->literal($commentId) . ');'), 'the comment is gone from the post');
+        $revision = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
+        $this->assertSame(302, $act('restore', $revision)->status);
+
+        $this->assertSame($setUp['comment'], $postAnnotations(), 'the comment is back exactly as it was: the same key and the same content');
+        $this->assertNotNull(
+            $this->runInSite(
+                '$post = \Idno\Common\Entity::getByID(' . $this->literal($post) . '); \Idno\Core\Idno::site()->session()->logUserOn(\Idno\Entities\User::getByHandle("carol"));'
+                . ' return $post->authoredAnnotationKey(' . $this->literal((string) $setUp['address']) . ');'
+            ),
+            'the site still counts the comment as made here, so its author can delete it'
+        );
+    }
 }

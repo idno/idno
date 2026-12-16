@@ -25,7 +25,7 @@ namespace IdnoPlugins\Moderation\Entities {
      * notes            List of ['time', 'by', 'by_name', 'text']: private to administrators; `by` is the administrator's record id
      * revision         Goes up with every change; an action must name the revision it saw
      * content_removed, content_deleted, banned_here, hid_all   What the actions did
-     * kept_comment     A removed comment: ['subtype', 'local' (its id), 'annotation', 'owner_id' (its author, when a member of this site)]
+     * kept_comment     A removed comment: ['subtype', 'local' (the key it was stored under: its id, or the address an upgraded comment keeps), 'annotation' (with 'owner_id', its author, when a member of this site)]
      * reviewed_mailed  The reporters who have been told the outcome: sha1(the reporter's record id) => 'action' or 'none'
      */
     #[\Idno\Storage\Attribute\AsEntity('moderation_case')]

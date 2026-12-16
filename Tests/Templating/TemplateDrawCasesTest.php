@@ -1472,6 +1472,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     private function drawModerationCases(): void
     {
         $code = $this->siteDrawPrelude('/admin/moderation/') . <<<'PHP'
+        \Idno\Core\Idno::container()->get('request_stack')->getCurrentRequest()->attributes->set('_route', 'plugin_moderation_queue');
         $hostile = '"><script>alert(1)</script>\'';
         $reasons = ['spam' => ['label' => 'Spam', 'hint' => 'Unwanted promotion'], 'violence' => ['label' => 'Violence', 'hint' => $hostile]];
         $form = ['heading' => 'Report this post', 'error' => '', 'own' => false, 'type' => 'post', 'id' => 'abc', 'comment' => '', 'name' => $hostile, 'excerpt' => "A <b>post</b>\nin two lines", 'back' => 'https://example.com/post', 'reasons' => $reasons, 'reason' => 'spam', 'description' => $hostile, 'limit' => 1000];
@@ -1491,7 +1492,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out['moderation queue, log'] = $draw('moderation/admin/queue', ['tab' => 'log', 'entries' => [$line, ['action' => 'report', 'case_url' => '', 'subject' => '', 'detail' => '', 'actor' => ''] + $line, ['action' => 'something else'] + $line]] + $counts);
         $out['moderation queue, log and empty'] = $draw('moderation/admin/queue', ['tab' => 'log'] + $counts);
 
-        $base = ['id' => '1', 'action_url' => 'https://example.com/admin/moderation/case/1/action', 'revision' => 2, 'type' => 'post', 'title' => $hostile, 'who' => $hostile, 'open' => true, 'status' => 'Unresolved', 'outcome' => '', 'outcome_label' => 'Resolved', 'resolved_by' => '', 'resolved_at' => 0, 'first_reported' => 1773000000, 'reasons' => $item['reasons'], 'about_self' => false,
+        $base = ['id' => '1', 'action_url' => 'https://example.com/admin/moderation/case/1/action', 'revision' => 2, 'type' => 'post', 'title' => $hostile, 'who' => $hostile, 'open' => true, 'status' => 'Unresolved', 'outcome' => '', 'outcome_label' => 'Resolved', 'resolved_by' => '', 'resolved_at' => 0, 'first_reported' => 1773000000, 'reasons' => $item['reasons'],
             'snapshot' => ['title' => $hostile, 'text' => $hostile, 'time' => 1773000000, 'url' => 'https://example.com/p', 'author_url' => 'https://example.com/a'], 'edited' => false, 'content_removed' => false, 'content_deleted' => false, 'banned_here' => false, 'is_content' => true,
             'reports' => [['name' => $hostile, 'url' => 'https://example.com/m', 'filed' => 3, 'dismissed' => 1, 'entries' => [['reason' => 'Spam', 'urgent' => false, 'time' => 1773000000, 'description' => $hostile], ['reason' => 'Violence', 'urgent' => true, 'time' => 1773000001, 'description' => '']]], ['name' => 'Gone', 'url' => '', 'filed' => 0, 'dismissed' => 0, 'entries' => []]],
             'notes' => [['by' => $hostile, 'time' => 1773000000, 'text' => $hostile]],
@@ -1500,7 +1501,6 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'open post' => $base,
             'open comment, edited, banned member' => ['type' => 'comment', 'edited' => true, 'subject' => ['banned' => true, 'banned_at' => 1773000000, 'admin' => true] + $base['subject']] + $base,
             'open, gone from the site' => ['edited' => null] + $base,
-            'open profile, about oneself' => ['type' => 'profile', 'is_content' => false, 'about_self' => true, 'subject' => ['is_self' => true] + $base['subject']] + $base,
             'open, not a member' => ['subject' => null, 'subject_gone' => false] + $base,
             'open, account gone' => ['subject' => null, 'subject_gone' => true] + $base,
             'dismissed' => ['open' => false, 'status' => 'Dismissed', 'outcome' => 'dismissed', 'outcome_label' => 'Dismissed', 'resolved_by' => $hostile, 'resolved_at' => 1773000000] + $base,

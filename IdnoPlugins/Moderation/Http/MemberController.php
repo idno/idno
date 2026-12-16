@@ -23,7 +23,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * A member's moderation record, with ban and lift ban: `/admin/moderation/member/<id>`. Administrators only; an administrator does not get to look into
- * reports about themself unless nobody else could. The ban rules (who may ban whom, the last administrator) are `User::ban()`'s.
+ * their own record. The ban rules (who may ban whom, the last administrator) are `User::ban()`'s.
  */
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]
@@ -48,7 +48,7 @@ final class MemberController
     public function __invoke(PageContext $page, string $id): Response
     {
         $admin = $this->members->current();
-        if ($admin === null || !$admin->isAdmin()) {
+        if ($admin === null || !$admin->isAdmin() || $admin->isBanned() || $admin->isClosed()) {
             return $this->renderer->denied($page);
         }
         $member = Members::find($id);

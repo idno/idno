@@ -73,7 +73,7 @@ final class RecordPrivacyTest extends ModerationSiteTestCase
 
         foreach ([$permalink, $permalink . '?_t=json', 'alice', 'alice?_t=json', 'account/settings/', 'content/all/', 'admin/moderation/', 'admin/moderation/case/' . $case, 'moderation/report?type=post&id=' . $post] as $url) {
             $body = $this->site()->request('GET', $url, $alice)->body;
-            $this->assertStringNotContainsStringIgnoringCase('zebulon', preg_replace('#<a [^>]*>Zebulon</a>#i', '', $body), 'a page alice reads: ' . $url);
+            $this->assertStringNotContainsStringIgnoringCase('zebulon', $body, 'a page alice reads: ' . $url);
         }
 
         // Taking the post down tells alice why, and not who reported it

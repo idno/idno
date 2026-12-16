@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: moderation\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:24+0000\n"
+"POT-Creation-Date: 2026-12-16 22:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:126
+#: ./Http/QueueController.php:125
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
@@ -100,7 +100,7 @@ msgid "%s's ban has been lifted."
 msgstr ""
 
 #: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:200
+#: ./Service/CaseViews.php:210
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
@@ -118,17 +118,25 @@ msgstr ""
 msgid "Resolved"
 msgstr ""
 
-#: ./Service/CaseViews.php:203
+#: ./Service/CaseViews.php:169
+msgid "Already gone"
+msgstr ""
+
+#: ./Service/CaseViews.php:170
+msgid "Posts hidden"
+msgstr ""
+
+#: ./Service/CaseViews.php:213
 #, php-format
 msgid "Comment by %s"
 msgstr ""
 
-#: ./Service/CaseViews.php:204
+#: ./Service/CaseViews.php:214
 #, php-format
 msgid "Profile: %s"
 msgstr ""
 
-#: ./Service/CaseViews.php:205
+#: ./Service/CaseViews.php:215
 #, php-format
 msgid "Post by %s"
 msgstr ""
@@ -183,47 +191,47 @@ msgstr ""
 msgid "There is no member of this site to ban here."
 msgstr ""
 
-#: ./Service/Decisions.php:146
+#: ./Service/Decisions.php:152
 msgid "Only a dismissed report can be reopened."
 msgstr ""
 
-#: ./Service/Decisions.php:149
+#: ./Service/Decisions.php:155
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr ""
 
-#: ./Service/Decisions.php:158
+#: ./Service/Decisions.php:164
 msgid "The report is back in the unresolved queue."
 msgstr ""
 
-#: ./Service/Decisions.php:162
+#: ./Service/Decisions.php:168
 msgid "There is nothing to restore here."
 msgstr ""
 
-#: ./Service/Decisions.php:165
+#: ./Service/Decisions.php:171
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr ""
 
-#: ./Service/Decisions.php:175
+#: ./Service/Decisions.php:181
 msgid "The content was restored."
 msgstr ""
 
-#: ./Service/Decisions.php:179
+#: ./Service/Decisions.php:185
 msgid "There is nothing to delete here."
 msgstr ""
 
-#: ./Service/Decisions.php:182
+#: ./Service/Decisions.php:188
 msgid "The post couldn't be deleted."
 msgstr ""
 
-#: ./Service/Decisions.php:189
+#: ./Service/Decisions.php:195
 msgid "The content was deleted permanently."
 msgstr ""
 
-#: ./Service/Decisions.php:194
+#: ./Service/Decisions.php:200
 msgid "There is no ban to lift here."
 msgstr ""
 
-#: ./Service/Decisions.php:205
+#: ./Service/Decisions.php:211
 msgid "That isn't something you can do with a report."
 msgstr ""
 
@@ -241,7 +249,7 @@ msgid "Report comment"
 msgstr ""
 
 #: ./Service/ModerationTwigExtension.php:114
-#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
 msgstr ""
@@ -408,143 +416,139 @@ msgstr ""
 msgid "Only moderators see who acted."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:27
-msgid "This report is about you. You are seeing it because you are the only administrator."
-msgstr ""
-
-#: ./templates/default/moderation/admin/_case.html.twig:29
+#: ./templates/default/moderation/admin/_case.html.twig:28
 msgid "What was reported"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:37
+#: ./templates/default/moderation/admin/_case.html.twig:36
 msgid "No text. Open the post to see what it holds."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:39
+#: ./templates/default/moderation/admin/_case.html.twig:38
 msgid "Saved copy from when it was first reported."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:40
+#: ./templates/default/moderation/admin/_case.html.twig:39
 msgid "It no longer exists on the site."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:41
+#: ./templates/default/moderation/admin/_case.html.twig:40
 msgid "It has been edited since."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:42
+#: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open the profile"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:42
+#: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:43
+#: ./templates/default/moderation/admin/_case.html.twig:42
 msgid "Deleted permanently"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:44
+#: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:50
+#: ./templates/default/moderation/admin/_case.html.twig:49
 #, php-format
 msgid "Reports (%d)"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/_case.html.twig:55
 msgid "(account deleted)"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:57
+#: ./templates/default/moderation/admin/_case.html.twig:56
 #: ./templates/default/moderation/admin/member.html.twig:12
 #, php-format
 msgid "Reports filed: %d · dismissed: %d"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:63
+#: ./templates/default/moderation/admin/_case.html.twig:62
 msgid "No context given."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:72
+#: ./templates/default/moderation/admin/_case.html.twig:71
 #, php-format
 msgid "About %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:75
+#: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/member.html.twig:8
 #, php-format
 msgid "Member since %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/_case.html.twig:75
 #, php-format
 msgid "Reported before: %d · Content removed: %d"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/_case.html.twig:76
 #: ./templates/default/moderation/admin/member.html.twig:10
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Banned"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/_case.html.twig:76
 #, php-format
 msgid "since %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:78
+#: ./templates/default/moderation/admin/_case.html.twig:77
 #: ./templates/default/moderation/admin/member.html.twig:11
 msgid "Administrator"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:79
+#: ./templates/default/moderation/admin/_case.html.twig:78
 msgid "This account no longer exists."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:80
+#: ./templates/default/moderation/admin/_case.html.twig:79
 msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:83
+#: ./templates/default/moderation/admin/_case.html.twig:82
 msgid "Moderator notes"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:83
+#: ./templates/default/moderation/admin/_case.html.twig:82
 msgid "(private)"
 msgstr ""
 
+#: ./templates/default/moderation/admin/_case.html.twig:91
 #: ./templates/default/moderation/admin/_case.html.twig:92
-#: ./templates/default/moderation/admin/_case.html.twig:93
 msgid "Add a note for other moderators"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:95
+#: ./templates/default/moderation/admin/_case.html.twig:94
 msgid "Add note"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:101
+#: ./templates/default/moderation/admin/_case.html.twig:100
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Actions"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:103
+#: ./templates/default/moderation/admin/_case.html.twig:102
 msgid "Dismiss"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:105
-#: ./templates/default/moderation/admin/_case.html.twig:133
-#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
 #: ./templates/default/moderation/admin/member.html.twig:22
 #: ./templates/default/moderation/admin/queue.html.twig:66
 #: ./templates/default/moderation/report.html.twig:10
 msgid "Close"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:105
-#: ./templates/default/moderation/admin/_case.html.twig:133
-#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
 #: ./templates/default/moderation/admin/member.html.twig:22
 #: ./templates/default/moderation/admin/queue.html.twig:66
 #: ./templates/default/moderation/report.html.twig:11
@@ -552,123 +556,123 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:106
+#: ./templates/default/moderation/admin/_case.html.twig:105
 #, php-format
 msgid "Remove this %s?"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:106
 #, php-format
 msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:106
 #, php-format
 msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
 msgstr ""
 
+#: ./templates/default/moderation/admin/_case.html.twig:107
 #: ./templates/default/moderation/admin/_case.html.twig:108
-#: ./templates/default/moderation/admin/_case.html.twig:109
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:114
+#: ./templates/default/moderation/admin/_case.html.twig:113
 #: ./templates/default/moderation/admin/member.html.twig:33
 #, php-format
 msgid "Ban %s…"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/_case.html.twig:115
 #: ./templates/default/moderation/admin/member.html.twig:35
 #, php-format
 msgid "Ban %s?"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:117
+#: ./templates/default/moderation/admin/_case.html.twig:116
 #: ./templates/default/moderation/admin/member.html.twig:36
 #, php-format
 msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/_case.html.twig:117
 #, php-format
 msgid "Also remove this %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/_case.html.twig:118
 #: ./templates/default/moderation/admin/member.html.twig:37
 msgid "Also hide everything they have posted"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/_case.html.twig:118
 #: ./templates/default/moderation/admin/member.html.twig:37
 msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/_case.html.twig:119
 #: ./templates/default/moderation/admin/member.html.twig:38
 #: ./templates/default/moderation/admin/queue.html.twig:53
 msgid "Reason"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:120
+#: ./templates/default/moderation/admin/_case.html.twig:119
 #: ./templates/default/moderation/admin/member.html.twig:38
 msgid "(only moderators see this)"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:122
+#: ./templates/default/moderation/admin/_case.html.twig:121
 msgid "Email them to say their account was banned, with the reason category"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:124
+#: ./templates/default/moderation/admin/_case.html.twig:123
 #: ./templates/default/moderation/admin/member.html.twig:43
 #, php-format
 msgid "Ban %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:128
+#: ./templates/default/moderation/admin/_case.html.twig:127
 msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:130
+#: ./templates/default/moderation/admin/_case.html.twig:129
 msgid "Reopen"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:131
 #, php-format
 msgid "Restore %s"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:134
+#: ./templates/default/moderation/admin/_case.html.twig:133
 #, php-format
 msgid "Delete this %s permanently?"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:134
 msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
 msgstr ""
 
+#: ./templates/default/moderation/admin/_case.html.twig:135
 #: ./templates/default/moderation/admin/_case.html.twig:136
-#: ./templates/default/moderation/admin/_case.html.twig:137
 msgid "Delete permanently"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/_case.html.twig:141
 #: ./templates/default/moderation/admin/member.html.twig:23
 #: ./templates/default/moderation/admin/queue.html.twig:67
 #, php-format
 msgid "Lift the ban on %s?"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:142
 #: ./templates/default/moderation/admin/member.html.twig:24
 #: ./templates/default/moderation/admin/queue.html.twig:68
 msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
 msgstr ""
 
+#: ./templates/default/moderation/admin/_case.html.twig:143
 #: ./templates/default/moderation/admin/_case.html.twig:144
-#: ./templates/default/moderation/admin/_case.html.twig:145
 #: ./templates/default/moderation/admin/member.html.twig:25
 #: ./templates/default/moderation/admin/member.html.twig:28
 #: ./templates/default/moderation/admin/queue.html.twig:69
@@ -676,7 +680,7 @@ msgstr ""
 msgid "Lift ban"
 msgstr ""
 
-#: ./templates/default/moderation/admin/_case.html.twig:151
+#: ./templates/default/moderation/admin/_case.html.twig:150
 #: ./templates/default/moderation/admin/member.html.twig:69
 msgid "History"
 msgstr ""
