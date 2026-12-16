@@ -34,15 +34,22 @@ final class MemberDirectory
     /** @var array<string, int> */
     private readonly array $createdOf;
 
+    /** @var array<string, string> the member's id by the sha1 of the member's public id (what 1.9's moderation keyed the reporters it had mailed by) */
+    private readonly array $byPublicIdHash;
+
     /**
-     * @param list<array{id: string, handle: string, created?: int}> $members
+     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members
      * @param list<string>                                            $closed  the record ids of the accounts that are closed
      */
     private function __construct(array $members, private readonly array $closed)
     {
         $byHandle = [];
         $created = [];
+        $hashes = [];
         foreach ($members as $member) {
+            if (is_string($member['uuid'] ?? null) && $member['uuid'] !== '') {
+                $hashes[sha1($member['uuid'])] = $member['id'];
+            }
             if ($member['handle'] === '') {
                 continue;
             }
@@ -52,10 +59,11 @@ final class MemberDirectory
         }
         $this->byHandle = $byHandle;
         $this->createdOf = $created;
+        $this->byPublicIdHash = $hashes;
     }
 
     /**
-     * @param list<array{id: string, handle: string, created?: int}> $members
+     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members
      * @param list<string>                                            $closed
      */
     public static function of(array $members, array $closed = []): self
@@ -71,14 +79,14 @@ final class MemberDirectory
     public static function fromDatabase(Connection $db, array $closed): self
     {
         $rows = $db->fetchAllAssociative(
-            'select `id`, json_unquote(json_extract(`data`, \'$.handle\')) as `handle`, json_unquote(json_extract(`data`, \'$.created\')) as `created` from `idno_entities` where `type` in ('
+            'select `id`, `uuid`, json_unquote(json_extract(`data`, \'$.handle\')) as `handle`, json_unquote(json_extract(`data`, \'$.created\')) as `created` from `idno_entities` where `type` in ('
             . implode(', ', array_fill(0, count(self::LOCAL_TYPES), '?')) . ')',
             self::LOCAL_TYPES,
         );
         $members = [];
         foreach ($rows as $row) {
             if (is_string($row['handle'] ?? null)) {
-                $members[] = ['id' => (string) $row['id'], 'handle' => $row['handle'], 'created' => (int) ($row['created'] ?? 0)];
+                $members[] = ['id' => (string) $row['id'], 'handle' => $row['handle'], 'created' => (int) ($row['created'] ?? 0), 'uuid' => (string) ($row['uuid'] ?? '')];
             }
         }
 
@@ -98,7 +106,7 @@ final class MemberDirectory
             $page = $store->find(self::COLLECTION, $criteria, self::PAGE, $offset);
             foreach ($page as $record) {
                 if (is_string($record['handle'] ?? null) && is_scalar($record['_id'] ?? null)) {
-                    $members[] = ['id' => (string) $record['_id'], 'handle' => $record['handle'], 'created' => (int) ($record['created'] ?? 0)];
+                    $members[] = ['id' => (string) $record['_id'], 'handle' => $record['handle'], 'created' => (int) ($record['created'] ?? 0), 'uuid' => is_string($record['uuid'] ?? null) ? $record['uuid'] : ''];
                 }
             }
             if (count($page) < self::PAGE) {
@@ -120,6 +128,14 @@ final class MemberDirectory
         }
 
         return $candidates[0]['id'];
+    }
+
+    /**
+     * The member whose public id the sha1 is of (1.9's moderation told the reporters of a case apart by it), or null when it is no member's.
+     */
+    public function idOfPublicIdHash(string $hash): ?string
+    {
+        return $this->byPublicIdHash[$hash] ?? null;
     }
 
     /**

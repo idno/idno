@@ -265,23 +265,68 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame(['event' => 'websub/received', 'subscriber' => 'dana', 'subscription' => 'bob'], array_intersect_key(json_decode($lines[0], true), array_flip(['event', 'subscriber', 'subscription'])));
     }
 
-    // Catches: the fields 1.9 stored that this code reads by id (the administrator who banned a member) or will read when its plugin arrives (a moderation case, a
-    // portfolio) being lost, rewritten or listed as a failure by the upgrade.
-    public function testWhatTheUpgradeCannotReadYetIsKeptAsItWasAndTheBanIsNamedById(): void
+    // Catches: the fields 1.9 stored that a plugin this code does not have yet will read (a portfolio's items) being lost, rewritten or listed as a failure by
+    // the upgrade, and the ban of a member no longer naming the administrator who made it.
+    public function testWhatTheUpgradeDoesNotConvertIsKeptAsItWasAndTheBanIsNamedById(): void
     {
         $world = $this->world();
-        $written = $world->caseFields();
         $this->upgrade();
 
         $this->assertSame($world->ids['alice'], $this->document('gina')['banned_by'], 'the administrator who banned the member');
         $this->assertSame(1_700_000_600, $this->document('gina')['banned'], 'and the ban is as it was');
-        $case = $this->document('case');
-        $this->assertSame($written, array_intersect_key($case, $written), 'a record of a class this code does not have keeps every field the 1.x record had, as it was (the store adds its own keys)');
-        $this->assertSame([$world->url . 'moderation', 'MODERATION'], [$case['owner'], $case['access']], 'the owner and audience of a record of the site itself are no references: not converted, not listed');
         $kept = $this->document('portfolio');
         $this->assertSame($world->ids['alice'], $kept['owner'], 'a portfolio has an owner like every record');
         $this->assertSame([$world->uuid('public-file-post'), $world->uuid('group-post')], $kept['items'], 'and its own list is as it was');
-        $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id in (?, ?)', [$world->ids['case'], $world->ids['portfolio']]), 'neither is listed');
+        $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id = ?', [$world->ids['portfolio']]), 'it is not listed');
+    }
+
+    // Catches: a moderation case of a 1.9 site no longer naming its post, the member it is about, the administrator who resolved it or who wrote a note after
+    // the upgrade (the queue shows an empty case), a report of the same post no longer joining the case it was made for (the key is made from the post), or
+    // the reporters being mailed once more for a review they were told of (their keys are made from the reporter).
+    public function testAModerationCaseKeepsWhatItNamesAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        $case = $this->document('case');
+        $this->assertSame($world->ids['public-file-post'], $case['target_uuid'], 'the post');
+        $this->assertSame($world->ids['bob'], $case['subject_uuid'], 'the member it is about');
+        $this->assertSame($world->ids['alice'], $case['resolved_by'], 'who resolved it');
+        $this->assertSame($world->ids['alice'], $case['notes'][0]['by'], 'who wrote the note');
+        $this->assertSame(['Nothing to do.', 'Alice', 1_700_000_700], [$case['notes'][0]['text'], $case['notes'][0]['by_name'], $case['notes'][0]['time']], 'the rest of the note is as it was');
+        $this->assertSame(sha1("post\n" . $world->ids['public-file-post'] . "\n"), $case['target_key'], 'the key a new report of the post is looked up by');
+        $this->assertSame([sha1($world->ids['dana']) => 'none'], $case['reviewed_mailed'], 'the reporter told is named by id');
+        $this->assertSame([$world->url . 'moderation', 'MODERATION'], [$case['owner'], $case['access']], 'a record of the site itself: owner and audience are no references');
+
+        $member = $this->document('case-member');
+        $this->assertSame([$world->ids['bob'], $world->ids['bob']], [$member['target_uuid'], $member['subject_uuid']]);
+        $this->assertSame(sha1("profile\n" . $world->ids['bob'] . "\n"), $member['target_key']);
+        $this->assertSame([$world->ids['alice'], $world->url . 'view/' . $this->idOf('nobody')], [$member['notes'][0]['by'], $member['notes'][1]['by']], 'a note of an administrator who is gone is left as it was');
+
+        $this->assertSame($world->ids['dana'], $this->document('report')['reporter_uuid']);
+        $this->assertSame($world->ids['case'], $this->document('report')['case_id'], 'the report still belongs to its case');
+        $log = $this->document('log');
+        $this->assertSame([$world->ids['alice'], $world->ids['bob']], [$log['actor_uuid'], $log['subject_uuid']]);
+        $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id in (?, ?, ?, ?)', [$world->ids['case'], $world->ids['case-member'], $world->ids['report'], $world->ids['log']]), 'a note of a deleted administrator is no failure');
+    }
+
+    // Catches: an upgraded site's open case about a comment no longer finding its comment (it was kept under the comment's address, and a comment is found by its
+    // id), the removed comment's author being lost, and the case about the comment no longer matching a new report of it.
+    public function testAModerationCaseAboutACommentStillNamesTheComment(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        $id = md5('bobs comment');
+        $case = $this->document('case-comment');
+        $this->assertSame($world->ids['annotated-post'], $case['target_uuid']);
+        $this->assertSame($id, $case['target_local'], 'the comment is named by its id');
+        $this->assertSame(sha1("comment\n" . $world->ids['annotated-post'] . "\n" . $id), $case['target_key']);
+        $this->assertSame($id, $case['kept_comment']['local']);
+        $this->assertSame($world->ids['bob'], $case['kept_comment']['annotation']['owner_id'], 'the removed comment names its author by id');
+        $this->assertArrayNotHasKey('owner_url', $case['kept_comment']['annotation']);
+        $this->assertSame([sha1($world->ids['dana']) => 'action', sha1($world->ids['carol']) => 'none', sha1($world->url . 'view/' . $this->idOf('nobody')) => 'none'], $case['reviewed_mailed'], 'a reporter who is gone keeps the key it had');
+        $this->assertSame($world->commentAddress(), $case['snapshot']['url'], 'what was shown when it was reported is kept as it was');
     }
 
     // Catches: a reference to no record rewritten, dropped or guessed (a wrong member given a post), or the administrator never told which ones were left.

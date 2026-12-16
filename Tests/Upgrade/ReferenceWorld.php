@@ -156,6 +156,7 @@ final class ReferenceWorld
         // A member banned on 1.9 by an administrator, and the records of the plugins this code does not have yet
         $this->update('gina', ['banned' => 1_700_000_600, 'ban_reason' => 'spam', 'banned_by' => $this->uuid('alice'), 'ban_hides_profile' => false]);
         $this->put('case', self::CASE_CLASS, $this->caseFields(), owner: $this->url . 'moderation', access: 'MODERATION');
+        $this->moderationRecords();
         $this->put('portfolio', 'IdnoPlugins\\Portfolios\\Portfolio', ['portfolio_slug' => 'best', 'items' => [$this->uuid('public-file-post'), $this->uuid('group-post')], 'title' => 'The best'], owner: 'alice');
 
         $this->event();
@@ -321,6 +322,61 @@ final class ReferenceWorld
             'reviewed_mailed' => [sha1($this->uuid('dana')) => 'none'],
             'slug' => 'moderation-' . md5('case'),
         ];
+    }
+
+    /**
+     * The rest of what 1.9's moderation plugin stored: a case about a comment (the comment's address as its local key, the removed comment kept with it), a case about a
+     * member, a report and a log entry. All name members and posts by public id.
+     */
+    private function moderationRecords(): void
+    {
+        $comment = $this->commentAddress();
+        $post = $this->uuid('annotated-post');
+        $site = $this->url . 'moderation';
+        $this->put('case-comment', self::CASE_CLASS, [
+            'target_type' => 'comment',
+            'target_uuid' => $post,
+            'target_local' => $comment,
+            'target_key' => sha1("comment\n" . $post . "\n" . $comment),
+            'subject_uuid' => $this->uuid('bob'),
+            'status' => 'resolved',
+            'outcome' => 'removed',
+            'resolved_by' => $this->uuid('alice'),
+            'kept_comment' => ['subtype' => 'reply', 'local' => $comment, 'annotation' => ['permalink' => $comment, 'owner_name' => 'Bob', 'owner_url' => $this->url . 'profile/bob', 'owner_image' => '', 'content' => 'Bob wrote this', 'time' => 1_700_000_900, 'title' => '']],
+            'snapshot' => ['url' => $comment, 'author_url' => $this->url . 'profile/bob', 'text' => 'Bob wrote this'],
+            'reviewed_mailed' => [sha1($this->uuid('dana')) => 'action', sha1($this->uuid('carol')) => 'none', sha1($this->url . 'view/' . $this->id('nobody')) => 'none'],
+            'slug' => 'moderation-' . md5('case-comment'),
+        ], owner: $site, access: 'MODERATION');
+        $this->put('case-member', self::CASE_CLASS, [
+            'target_type' => 'profile',
+            'target_uuid' => $this->uuid('bob'),
+            'target_key' => sha1("profile\n" . $this->uuid('bob') . "\n"),
+            'subject_uuid' => $this->uuid('bob'),
+            'status' => 'open',
+            'outcome' => '',
+            'notes' => [['time' => 1_700_000_710, 'by' => $this->uuid('alice'), 'by_name' => 'Alice', 'text' => 'Looking.'], ['time' => 1_700_000_711, 'by' => $this->url . 'view/' . $this->id('nobody'), 'by_name' => 'Gone', 'text' => 'Older note.']],
+            'slug' => 'moderation-' . md5('case-member'),
+        ], owner: $site, access: 'MODERATION');
+        $this->put('report', 'IdnoPlugins\\Moderation\\Entities\\Report', [
+            'case_id' => $this->ids['case'],
+            'reporter_uuid' => $this->uuid('dana'),
+            'reason' => 'spam',
+            'description' => 'It is spam.',
+            'slug' => 'moderation-' . md5('report'),
+        ], owner: $site, access: 'MODERATION');
+        $this->put('log', 'IdnoPlugins\\Moderation\\Entities\\LogEntry', [
+            'action' => 'dismissed',
+            'case_id' => $this->ids['case'],
+            'actor_uuid' => $this->uuid('alice'),
+            'subject_uuid' => $this->uuid('bob'),
+            'slug' => 'moderation-' . md5('log'),
+        ], owner: $site, access: 'MODERATION');
+    }
+
+    /** The address 1.9 stored Bob's comment under (the key of the annotation, and what a moderation case named it by). */
+    public function commentAddress(): string
+    {
+        return $this->url . '2023/an-annotated-note/annotations/' . md5('bobs comment');
     }
 
     /**

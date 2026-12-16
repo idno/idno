@@ -227,28 +227,67 @@ final class DocumentReferencesTest extends TestCase
         self::assertSame([], $gone->unresolved, 'an administrator who has since been deleted is the expected state');
     }
 
-    // Catches: a record of a plugin that is not part of this code (1.9's moderation reports, a portfolio) being dropped, rewritten or reported as unresolved
+    // Catches: a record of a plugin that is not part of this code (1.9's portfolio) being dropped, rewritten or reported as unresolved
     // by the upgrade: the plugin finds it as it was when it arrives.
     public function testARecordOfAClassThisCodeDoesNotHaveIsKeptByteForByteApartFromTheFieldsEveryRecordHas(): void
     {
-        $case = [
-            'entity_subtype' => 'IdnoPlugins\\Moderation\\Entities\\ModerationCase',
-            'target_uuid' => self::ADA_URL,
-            'subject_uuid' => self::BO_URL,
-            'resolved_by' => self::ADA_URL,
-            'notes' => [['time' => 1, 'by' => self::ADA_URL, 'text' => 'a note']],
-            'reviewed_mailed' => [sha1(self::BO_URL) => 'action'],
-            'owner' => 'https://example.test/moderation',
-            'access' => 'MODERATION',
-        ];
-        $kept = DocumentReferences::convert($case, $this->map());
-        self::assertFalse($kept->changed);
-        self::assertSame($case, $kept->document);
-        self::assertSame([], $kept->unresolved, 'the owner and the audience of a record that belongs to the site are no references');
-
         $portfolio = ['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA_URL, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'];
         $converted = DocumentReferences::convert($portfolio, $this->map());
         self::assertSame(['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'], $converted->document, 'the owner every record has is converted and the plugin\'s own fields are exactly as they were');
         self::assertSame([], $converted->unresolved);
+    }
+
+    private const CASE = 'IdnoPlugins\\Moderation\\Entities\\ModerationCase';
+
+    /**
+     * Catches: an upgraded moderation case that no longer names its comment, loses the key a new report of the same comment is matched by, forgets which reporters
+     * were already told (they are mailed again), or a note's author staying a public id.
+     */
+    public function testAModerationCaseOfAComment1Dot9IsRebuiltFromTheIds(): void
+    {
+        $post = 'https://example.test/view/' . self::CLUB;
+        $comment = 'https://example.test/2025/note/annotations/abc-123';
+        $members = MemberDirectory::of([
+            ['id' => self::ADA, 'handle' => 'ada', 'created' => 1000, 'uuid' => self::ADA_URL],
+            ['id' => self::BO, 'handle' => 'bo', 'created' => 1000, 'uuid' => self::BO_URL],
+        ]);
+        $map = ReferenceMap::of([
+            $post => ['id' => self::CLUB, 'type' => 'entity'],
+            self::ADA_URL => ['id' => self::ADA, 'type' => 'user'],
+            self::BO_URL => ['id' => self::BO, 'type' => 'user'],
+        ], $members);
+        $case = [
+            'entity_subtype' => self::CASE,
+            'owner' => 'https://example.test/moderation',
+            'access' => 'MODERATION',
+            'target_type' => 'comment',
+            'target_uuid' => $post,
+            'target_local' => $comment,
+            'target_key' => sha1("comment\n" . $post . "\n" . $comment),
+            'subject_uuid' => self::BO_URL,
+            'resolved_by' => self::ADA_URL,
+            'notes' => [['time' => 5, 'by' => self::ADA_URL, 'by_name' => 'Ada', 'text' => 'Seen.'], ['time' => 6, 'by' => 'https://example.test/view/gone', 'text' => 'Old.']],
+            'kept_comment' => ['subtype' => 'reply', 'local' => $comment, 'annotation' => ['permalink' => $comment, 'owner_url' => 'https://example.test/profile/bo', 'content' => 'Hi']],
+            'reviewed_mailed' => [sha1(self::ADA_URL) => 'action', sha1('https://example.test/view/gone') => 'none'],
+        ];
+        $addresses = new SiteAddresses('https://example.test/', []);
+
+        $converted = DocumentReferences::convert($case, $map, $addresses);
+
+        $document = $converted->document;
+        self::assertSame(self::CLUB, $document['target_uuid']);
+        self::assertSame('abc-123', $document['target_local'], 'the comment is named by its id');
+        self::assertSame(sha1("comment\n" . self::CLUB . "\nabc-123"), $document['target_key']);
+        self::assertSame([self::BO, self::ADA], [$document['subject_uuid'], $document['resolved_by']]);
+        self::assertSame([self::ADA, 'https://example.test/view/gone'], array_column($document['notes'], 'by'), 'a note of a member who is gone is left');
+        self::assertSame('Seen.', $document['notes'][0]['text']);
+        self::assertSame('abc-123', $document['kept_comment']['local']);
+        self::assertSame(self::BO, $document['kept_comment']['annotation']['owner_id'] ?? null, 'the removed comment names its author by id');
+        self::assertSame([sha1(self::ADA) => 'action', sha1('https://example.test/view/gone') => 'none'], $document['reviewed_mailed']);
+        self::assertSame(['https://example.test/moderation', 'MODERATION'], [$document['owner'], $document['access']], 'the owner and audience of a record that belongs to the site are no references');
+        self::assertSame([], $converted->unresolved, 'a deleted member is no failure');
+
+        $again = DocumentReferences::convert($document, $map, $addresses);
+        self::assertFalse($again->changed, 'converting a converted case changes nothing');
     }
 }

@@ -8,9 +8,9 @@ namespace Idno\Upgrade\References;
  * The fields of a stored record that name another record by its public id (`uuid`) in a site made by Idno 1.x, and what the upgrade turns each into: the
  * record id (`_id`). One list, read by DocumentReferences (the conversion of a document) and by the docs and tests that say what is converted.
  *
- * It lists the fields of the classes this code has, as release 1.9 stored them, and no more. A class this code does not have (the moderation and portfolio
- * plugins of 1.9) is not here: its records are kept as they are, apart from the `owner` and `access` every record has, and `docs/agents/upgrade.md` lists what
- * each of those plugins must add when it arrives. The stored sets of closed accounts are not fields of a record: ClosedAccounts builds them.
+ * It lists the fields of the classes this code has, as release 1.9 stored them, and no more. A class this code does not have (the portfolio plugin of 1.9)
+ * is not here: its records are kept as they are, apart from the `owner` and `access` every record has, and `docs/agents/upgrade.md` lists what that plugin
+ * must add when it arrives. The stored sets of closed accounts are not fields of a record: ClosedAccounts builds them.
  *
  * An entry holds:
  *  - `class`: the `entity_subtype` the field belongs to, or null for a field every record can have;
@@ -23,7 +23,8 @@ namespace Idno\Upgrade\References;
  *  - `kind`: what the record named must be, so that a value naming a record of another kind is left alone and listed: `user` (a member, local or remote),
  *    `user_or_group` (a member or an access group), `post` (a record that is neither), `any` (any record);
  *  - `except`: the `entity_subtype`s the field is not converted on;
- *  - `quiet`: true when a value that names no record is the expected state (the account was deleted), so that it is left and not listed.
+ *  - `quiet`: true when a value that names no record is the expected state (the account was deleted), so that it is left and not listed;
+ *  - `sub`: for a `list-of-maps`, the key of each map that holds the reference (null otherwise).
  *
  * The `owner_url` of a comment made on the site is not here either: it is matched to a member by its profile address (`AnnotationAuthors`, `ReferenceMap::memberIdForProfileUrl()`), which a table of unique values cannot do.
  */
@@ -46,6 +47,9 @@ final class ReferenceFields
 
     public const SERIALIZED_LIST = 'serialized-list';
 
+    /** A list of maps (notes), each holding a reference under the entry's `sub` key; the rest of each map stays. */
+    public const LIST_OF_MAPS = 'list-of-maps';
+
     /** Like KEYS, but no value in the map is ever a reference (a value is a secret: it is kept as it is, never looked up and never listed). */
     public const KEYS_ONLY = 'keys-only';
 
@@ -64,6 +68,12 @@ final class ReferenceFields
      */
     public const ACCESS_WORDS = ['PUBLIC', 'SITE', 'ACCOUNT_RECORD', 'MODERATION'];
 
+    public const CASE = 'IdnoPlugins\\Moderation\\Entities\\ModerationCase';
+
+    public const REPORT = 'IdnoPlugins\\Moderation\\Entities\\Report';
+
+    public const LOG_ENTRY = 'IdnoPlugins\\Moderation\\Entities\\LogEntry';
+
     /**
      * The `entity_subtype`s of the records 1.9 made for the site itself, which have no member as their owner: their `owner` is an address of the site
      * (`<site>accounts`, `<site>moderation`), not a reference, so it is neither converted nor listed.
@@ -71,13 +81,13 @@ final class ReferenceFields
     public const SITE_RECORD_CLASSES = [
         'Idno\\Entities\\ReservedHandle',
         'Idno\\Entities\\ClosedAccount',
-        'IdnoPlugins\\Moderation\\Entities\\ModerationCase',
-        'IdnoPlugins\\Moderation\\Entities\\Report',
-        'IdnoPlugins\\Moderation\\Entities\\LogEntry',
+        self::CASE,
+        self::REPORT,
+        self::LOG_ENTRY,
     ];
 
     /**
-     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}>
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}>
      */
     public static function all(): array
     {
@@ -96,13 +106,22 @@ final class ReferenceFields
             self::entry('IdnoPlugins\ActivityPub\Entities\ActivityPubFollower', 'user_uuid', self::SCALAR, 'user_id', self::USER),
             self::entry('IdnoPlugins\IndiePub\Entities\IssuedToken', 'user_uuid', self::SCALAR, 'user_id', self::USER),
             self::entry('Idno\Entities\ReservedHandle', 'account_uuid', self::SCALAR, 'account_id', self::USER, [], true),
+            // The moderation plugin's records keep their field names; the values are record ids. A deleted post or member is the expected state, so none is listed.
+            // (Its `target_local`, `target_key`, `reviewed_mailed` and `kept_comment` are rebuilt from these: ModerationRecords.)
+            self::entry(self::CASE, 'target_uuid', self::SCALAR, null, self::ANY, [], true),
+            self::entry(self::CASE, 'subject_uuid', self::SCALAR, null, self::USER, [], true),
+            self::entry(self::CASE, 'resolved_by', self::SCALAR, null, self::USER, [], true),
+            self::entry(self::CASE, 'notes', self::LIST_OF_MAPS, null, self::USER, [], true, 'by'),
+            self::entry(self::REPORT, 'reporter_uuid', self::SCALAR, null, self::USER, [], true),
+            self::entry(self::LOG_ENTRY, 'actor_uuid', self::SCALAR, null, self::USER, [], true),
+            self::entry(self::LOG_ENTRY, 'subject_uuid', self::SCALAR, null, self::USER, [], true),
         ];
     }
 
     /**
      * The entries that apply to a record of this `entity_subtype`.
      *
-     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}>
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}>
      */
     public static function forClass(mixed $subtype): array
     {
@@ -117,10 +136,10 @@ final class ReferenceFields
     /**
      * @param list<string> $except
      *
-     * @return array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool}
+     * @return array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}
      */
-    private static function entry(?string $class, string $field, string $shape, ?string $rename, string $kind, array $except = [], bool $quiet = false): array
+    private static function entry(?string $class, string $field, string $shape, ?string $rename, string $kind, array $except = [], bool $quiet = false, ?string $sub = null): array
     {
-        return ['class' => $class, 'field' => $field, 'shape' => $shape, 'rename' => $rename, 'kind' => $kind, 'except' => $except, 'quiet' => $quiet];
+        return ['class' => $class, 'field' => $field, 'shape' => $shape, 'rename' => $rename, 'kind' => $kind, 'except' => $except, 'quiet' => $quiet, 'sub' => $sub];
     }
 }

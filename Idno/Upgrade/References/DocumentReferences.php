@@ -42,6 +42,15 @@ final class DocumentReferences
                         array_push($values, ...array_values($value));
                     }
                     break;
+                case ReferenceFields::LIST_OF_MAPS:
+                    if (is_array($value)) {
+                        foreach ($value as $item) {
+                            if (is_array($item) && isset($entry['sub'], $item[$entry['sub']])) {
+                                $values[] = $item[$entry['sub']];
+                            }
+                        }
+                    }
+                    break;
                 case ReferenceFields::KEYS:
                 case ReferenceFields::KEYS_ONLY:
                     if (is_array($value)) {
@@ -64,12 +73,29 @@ final class DocumentReferences
     }
 
     /**
+     * Whether converting the document needs the members of the site (by handle and public id): it holds comments whose author is a profile address, or it is a
+     * moderation case that names the reporters it mailed, or keeps a removed comment.
+     *
+     * @param array<int|string, mixed> $document
+     */
+    public static function needsMembers(array $document): bool
+    {
+        if (is_array($document['annotations'] ?? null) && $document['annotations'] !== []) {
+            return true;
+        }
+
+        return ($document['entity_subtype'] ?? null) === ReferenceFields::CASE
+            && (!empty($document['reviewed_mailed']) || is_array($document['kept_comment'] ?? null));
+    }
+
+    /**
      * @param array<int|string, mixed> $document
      */
     public static function convert(array $document, ReferenceMap $map, ?SiteAddresses $addresses = null): ConvertedDocument
     {
         $changed = false;
         $unresolved = [];
+        $before = $document;
         foreach (ReferenceFields::forClass($document['entity_subtype'] ?? null) as $entry) {
             $field = $entry['field'];
             if (!array_key_exists($field, $document)) {
@@ -87,6 +113,9 @@ final class DocumentReferences
                 case ReferenceFields::LIST:
                     $changed = self::items($document, $entry, $map, $report) || $changed;
                     break;
+                case ReferenceFields::LIST_OF_MAPS:
+                    $changed = self::maps($document, $entry, $map, $report) || $changed;
+                    break;
                 case ReferenceFields::KEYS:
                 case ReferenceFields::KEYS_ONLY:
                     $changed = self::keys($document, $entry, $map, $report) || $changed;
@@ -98,6 +127,9 @@ final class DocumentReferences
             }
         }
 
+        if (($document['entity_subtype'] ?? null) === ReferenceFields::CASE) {
+            $changed = ModerationCases::rebuild($before, $document, $map, $addresses) || $changed;
+        }
         if ($addresses !== null) {
             $changed = AnnotationAuthors::convert($document, $map, $addresses, $unresolved) || $changed;
         }
@@ -165,6 +197,38 @@ final class DocumentReferences
                 $report($value);
             } elseif ($id !== $value) {
                 $list[$key] = $id;
+                $changed = true;
+            }
+        }
+        $document[$entry['field']] = $list;
+
+        return $changed;
+    }
+
+    /**
+     * A list of maps (a case's notes), each naming a record under one key: that value is converted, the rest of the map stays.
+     *
+     * @param array<int|string, mixed>                                                                                                    $document
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool, sub: ?string} $entry
+     * @param \Closure(string): void                                                                                                      $report
+     */
+    private static function maps(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
+    {
+        $list = $document[$entry['field']];
+        $sub = $entry['sub'];
+        if (!is_array($list) || $sub === null) {
+            return false;
+        }
+        $changed = false;
+        foreach ($list as $key => $item) {
+            if (!is_array($item) || !self::isReference($item[$sub] ?? null)) {
+                continue;
+            }
+            $id = $map->idOf($item[$sub], $entry['kind']);
+            if ($id === null) {
+                $report($item[$sub]);
+            } elseif ($id !== $item[$sub]) {
+                $list[$key][$sub] = $id;
                 $changed = true;
             }
         }

@@ -189,13 +189,10 @@ final class ReferenceConverter
     }
 
     /**
-     * The members by handle, for the authors of comments; null when no address of the site is known (no comment is then matched to anyone).
+     * The members by handle and public id, for the authors of comments and the reporters a moderation case mailed (with no address of the site known, no comment is matched to anyone).
      */
     private function members(): ?MemberDirectory
     {
-        if ($this->addresses() === null) {
-            return null;
-        }
         if ($this->members === null) {
             $ids = $this->setting('closed_account_ids');
             $this->members = MemberDirectory::fromDatabase($this->db, is_array($ids) ? array_values(array_filter($ids, 'is_string')) : []);
@@ -230,7 +227,7 @@ final class ReferenceConverter
             }
             $documents[$index] = $document;
             array_push($values, ...DocumentReferences::valuesIn($document));
-            if ($collection === 'entities' && is_array($document['annotations'] ?? null) && $document['annotations'] !== []) {
+            if ($collection === 'entities' && DocumentReferences::needsMembers($document)) {
                 $members = $this->members();
             }
         }

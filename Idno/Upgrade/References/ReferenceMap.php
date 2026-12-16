@@ -143,6 +143,14 @@ final class ReferenceMap
     }
 
     /**
+     * The member whose public id the sha1 is of: 1.9's moderation told the reporters of a case it had mailed apart by it. Null when it is no member's.
+     */
+    public function memberIdForPublicIdHash(string $hash): ?string
+    {
+        return $this->members?->idOfPublicIdHash($hash);
+    }
+
+    /**
      * When the member's account was made (a unix time), 0 when it is not known.
      */
     public function memberCreated(string $id): int

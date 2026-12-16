@@ -337,21 +337,20 @@ failure: an exception's class and message; null for an impossible state), `compl
 
    **A record of a class this code does not have is kept as it is.** The upgrade converts `owner` and `access` on every record (they are what every record has) and the fields above on the classes they name; a record of any other class (a plugin that is not part of this code, or one a site no longer has) is never dropped and keeps any other field byte for byte; its `owner` and `access` ARE converted, and are listed when they name no record (except the records 1.9 keeps for the site itself, whose owner is an address of the site). Its fields that name members or posts by public id are NOT converted. The marks of 1.9's closed accounts are such records: nothing reads them, and the stored sets above hold what they meant. A deletion that was still running carries on: the member keeps `account_removing_until` and `account_removing_by` (same names), the queued `account/remove` event is moved to `account_id` by the queue drain, and the account is in the closed sets meanwhile.
 
-   **Fields of plugins this code does not have yet.** Each of these held public ids in 1.9 and must get an entry in `ReferenceFields` (and a case in the upgrade test's 1.9-shaped fixture) when its plugin arrives on this code. Until then a site that has them keeps the records as they were, and the plugin cannot find the records it names by id:
+   **The Moderation plugin's records** (`ModerationCase`, `Report`, `LogEntry`; `ReferenceFields::CASE`, `REPORT`, `LOG_ENTRY`) keep their 1.9 field names and now hold record ids. Their `owner` is `<site>moderation` and their `access` `MODERATION` on a site that was upgraded (not converted, not listed: they belong to the site); new records have the word `MODERATION` as owner.
 
-   | class (1.9) | field | shape | names |
+   | field | shape | becomes | when it names nothing |
    |---|---|---|---|
-   | `IdnoPlugins\Moderation\Entities\ModerationCase` | `target_uuid` | scalar | a post, a comment's post or a member (kind `any`) |
-   | | `subject_uuid` | scalar | a member |
-   | | `resolved_by` | scalar | an administrator |
-   | | `notes[*].by` | a list of maps | an administrator (needs a nested shape) |
-   | | `target_key` | scalar | a hash of the type and `target_uuid`: must be computed again after `target_uuid` is converted, or a report of the same target is no longer matched to the case |
-   | | `reviewed_mailed` | map | keys are a hash of the reporter's public id: compute again, or the administrator is mailed once more for what was already reviewed |
-   | `IdnoPlugins\Moderation\Entities\Report` | `reporter_uuid` | scalar | a member |
-   | `IdnoPlugins\Moderation\Entities\LogEntry` | `actor_uuid`, `subject_uuid` | scalar | a member |
-   | `IdnoPlugins\Portfolios\Portfolio` | `items` | list | posts (the field is also indexed) |
+   | case `target_uuid` | scalar, kind `any` | the id of the post, or of the member (a profile case) | kept, NOT listed: the post or member may be deleted since |
+   | case `subject_uuid`, `resolved_by` | scalar | the member's id | the same |
+   | case `notes[*].by` | list of maps (`LIST_OF_MAPS`, `sub: by`) | the administrator's id; the rest of the note stays | the same |
+   | report `reporter_uuid`; log entry `actor_uuid`, `subject_uuid` | scalar | the member's id | the same |
+   | case `target_local`, `kept_comment.local` | derived (`ModerationCases`) | a comment was named by its address on the post; it is now named by its id (the end of `.../annotations/<id>`). A value that is already an id stays | not a comment's address: kept |
+   | case `target_key` | derived | `sha1(type "\n" id "\n" comment id)`, made again only when `target_uuid` was converted | kept with an unconverted target |
+   | case `reviewed_mailed` | derived | the keys were `sha1(reporter's public id)`; they are now `sha1(reporter's record id)`. A hash is compared with the hash of every member's public id (`MemberDirectory::idOfPublicIdHash()`, read once a run, for a case that has the field) | a hash that is no member's (a reporter who was deleted) is kept as it was |
+   | case `kept_comment.annotation` | the comment's author | `owner_id` of the member, as the comments of a post are (`AnnotationAuthors`) | kept as it was |
 
-   The same records have `owner` an address of the site (`<site>moderation`) and `access` `MODERATION`, which the upgrade leaves as they are. Video and Atmosphere hold no reference to a local record (Atmosphere's are `at://` addresses and an id already). The ban fields (`banned`, `ban_reason`, `ban_hides_profile`) are 1.x's and are kept as they are; `banned_by` is converted to the administrator's record id like the other references (the table above). A member banned on a 1.x site stays banned after `idno:upgrade`: every rule of "Bans and takedowns" in `docs/agents/security.md` applies to them, and a ban is lifted by `User::unban()`.
+   `snapshot.url`, `snapshot.author_url` and `subject_url` are what was shown when the thing was reported: they stay as they were. `IdnoPlugins\Portfolios\Portfolio` `items` (a list of posts, also indexed) is the one field of a plugin this code does not have yet that holds public ids: it must get an entry here (and a case in the fixture) when its plugin arrives. Video and Atmosphere hold no reference to a local record (Atmosphere's are `at://` addresses and an id already). The ban fields (`banned`, `ban_reason`, `ban_hides_profile`) are 1.x's and are kept as they are; `banned_by` is converted to the administrator's record id like the other references (the table above). A member banned on a 1.x site stays banned after `idno:upgrade`: every rule of "Bans and takedowns" in `docs/agents/security.md` applies to them, and a ban is lifted by `User::unban()`.
 
    A comment's author is matched by `ReferenceMap::memberIdForProfileUrl()` (both factories: `lookUp()` for the SQL copy and `lookUpInStore()` for the import; `DocumentReferences::convert()` takes the `SiteAddresses`, built without the legacy application by `KnownAddresses` from the boot `url`, `previous_addresses` and the stored `url` setting): the address must be EXACTLY `<an address of the site, http or https>profile/<handle>` and the handle (`MemberDirectory`, read once a run from the members) must be one account's, compared case-folded, open (not in `closed_account_ids`) and made before the comment. Only a record that has comments pays for the directory.
 

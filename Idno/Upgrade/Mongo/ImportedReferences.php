@@ -186,7 +186,7 @@ final class ImportedReferences
             return;
         }
         $members = null;
-        if ($collection === 'entities' && is_array($record['annotations'] ?? null) && $record['annotations'] !== []) {
+        if ($collection === 'entities' && DocumentReferences::needsMembers($record)) {
             $members = $this->members();
         }
         $map = ReferenceMap::lookUpInStore($this->store, DocumentReferences::valuesIn($record), $this->lookups, $members);
@@ -219,13 +219,10 @@ final class ImportedReferences
     }
 
     /**
-     * The members by handle, for the authors of comments; null when no address of the site is known.
+     * The members by handle and public id, for the authors of comments and the reporters a moderation case mailed.
      */
     private function members(): ?MemberDirectory
     {
-        if ($this->addresses() === null) {
-            return null;
-        }
         if ($this->members === null) {
             $ids = $this->settings->get('closed_account_ids');
             $this->members = MemberDirectory::fromStore($this->store, is_array($ids) ? array_values(array_filter($ids, 'is_string')) : []);
