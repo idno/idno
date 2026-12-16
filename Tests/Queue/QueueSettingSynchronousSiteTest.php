@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Queue;
 
 /**
- * The same checks on a site whose `event_queue` is not the asynchronous queue: federation is off, and
- * so is the queue's asynchronous form.
+ * The same checks on a site whose `event_queue` is not the asynchronous queue: the queue says it is not
+ * asynchronous, and the page is still served.
  */
 final class QueueSettingSynchronousSiteTest extends QueueSettingSiteTest
 {
@@ -15,7 +15,7 @@ final class QueueSettingSynchronousSiteTest extends QueueSettingSiteTest
         return ['IDNO_EVENT_QUEUE' => 'SynchronousQueue'];
     }
 
-    protected function expectsFederation(): bool
+    protected function expectsAsynchronousQueue(): bool
     {
         return false;
     }

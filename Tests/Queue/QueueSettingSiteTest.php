@@ -5,31 +5,26 @@ declare(strict_types=1);
 namespace Tests\Queue;
 
 /**
- * What the `event_queue` setting means to the code that asks the site's queue: the ActivityPub admin
- * page shows its "Asynchronous queue required" warning exactly when the queue is not asynchronous
- * (`Idno::site()->queue()->isAsynchronous()`), and the queue's old service pages are gone (404). A site
- * with `event_queue = 'AsynchronousQueue'` here; see QueueSettingSynchronousSiteTest for one without.
+ * What the `event_queue` setting means to the code that asks the site's queue: the queue says it is
+ * asynchronous exactly when the setting chose the asynchronous one, and the ActivityPub admin page is
+ * served either way (the site federates with or without it; without, each delivery is made inside the
+ * request). A site with `event_queue = 'AsynchronousQueue'` here; see QueueSettingSynchronousSiteTest
+ * for one without.
  */
 class QueueSettingSiteTest extends AsyncSiteTestCase
 {
-    protected const WARNING = 'Asynchronous queue required';
-
-    protected function expectsFederation(): bool
+    protected function expectsAsynchronousQueue(): bool
     {
         return true;
     }
 
-    public function testActivityPubSeesFederationOnExactlyWhenTheQueueIsAsynchronous(): void
+    // Catches the admin page failing, or the queue misreporting its kind, under either setting.
+    public function testTheQueueReportsItsKindAndTheActivityPubPageIsServed(): void
     {
         $cookie = $this->registerUser('alice');
         $page = $this->site()->request('GET', 'admin/activitypub', ['Cookie' => $cookie]);
 
         $this->assertSame(200, $page->status, substr($page->body, 0, 500) . $this->serverLog());
-        if ($this->expectsFederation()) {
-            $this->assertStringNotContainsString(self::WARNING, $page->body);
-        } else {
-            $this->assertStringContainsString(self::WARNING, $page->body);
-        }
-        $this->assertSame($this->expectsFederation(), $this->runInSite('return \Idno\Core\Idno::site()->queue()->isAsynchronous();'));
+        $this->assertSame($this->expectsAsynchronousQueue(), $this->runInSite('return \\Idno\\Core\\Idno::site()->queue()->isAsynchronous();'));
     }
 }
