@@ -355,6 +355,8 @@ final class LegacyMembers implements Members
         $results = ['count' => $sort === 'name' ? min($count, self::NAME_SORT_MAX) : $count, 'rendered' => ''];
 
         $t = new DefaultTemplate();
+        // A row draws the extension point plugins add actions to (forms/components/usersearch/user/actions): it reads the site's registrations
+        $t->useSlots(Idno::container()->get(\Idno\Templating\SlotRegistry::class));
         if (!empty($users)) {
             foreach ($users as $user) {
                 $results['rendered'] .= $t->__(['user' => $user])->draw($template);

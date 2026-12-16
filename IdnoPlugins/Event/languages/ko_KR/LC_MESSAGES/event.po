@@ -56,13 +56,13 @@ msgstr "RSVP를 저장하기 전에 참석 여부를 선택하세요."
 msgid "RSVP"
 msgstr "참석 여부"
 
-#: ./RSVPContentType.php:19
+#: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
 msgstr "새 참석 여부"
 
-#: ./RSVPContentType.php:22
+#: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"

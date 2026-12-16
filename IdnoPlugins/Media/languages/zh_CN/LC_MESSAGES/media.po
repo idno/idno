@@ -18,13 +18,13 @@ msgstr ""
 msgid "Audio"
 msgstr "音频"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:21
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr "上传音频"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:24
 msgid "Edit audio details"
 msgstr "编辑音频详情"
 

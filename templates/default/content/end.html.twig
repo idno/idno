@@ -40,6 +40,7 @@
 
                 {{ idno_include('content/edit') }}
                 {{ idno_include('content/end/links') }}
+                {{ idno_include('content/menu', {owner: owner}) }}
             </span>
 
             {% if is_permalink_for(object) and setting('indieweb_citation') %}

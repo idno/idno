@@ -6,6 +6,7 @@ namespace Tests\Unit\Http\Controller\Profile;
 
 use Idno\Common\Entity;
 use Idno\Entities\User;
+use Idno\Http\Controller\Profile\ProfileKinds;
 use Idno\Http\Controller\Profile\ProfilePages;
 use Idno\Http\Controller\Profile\Profiles;
 use Idno\Http\Page\DrawnPage;
@@ -58,7 +59,7 @@ final class ProfilePagesTest extends TestCase
                 return vsprintf($text, $subs);
             }
         };
-        $this->pages = new ProfilePages(new PageRenderer($this->drawer, $translation), $this->site, $translation, fn () => $this->logger);
+        $this->pages = new ProfilePages(new PageRenderer($this->drawer, $translation), $this->site, new ProfileKinds($this->site, $translation), $translation, fn () => $this->logger);
     }
 
     /** @param list<string> $arguments */
@@ -91,7 +92,8 @@ final class ProfilePagesTest extends TestCase
         $this->assertTrue($page->isPermalink(), 'the profile is a permalink');
         $this->assertSame(['entity/User/profile'], array_column($this->drawer->templates, 0));
         $vars = $this->drawer->templates[0][1];
-        $this->assertSame(['user' => $this->site->user, 'items' => [$first, $second], 'count' => 12, 'offset' => 0], $vars);
+        $this->assertSame(['user' => $this->site->user, 'items' => [$first, $second], 'count' => 12, 'offset' => 0, 'kinds' => $vars['kinds']], $vars);
+        $this->assertSame(['All'], array_map(static fn ($link) => $link->label, $vars['kinds']), 'the row of kinds starts with All');
         $this->assertSame('Ada Admin', $this->drawer->pages[0][0]['title']);
         $this->assertSame('The Example Site profile for Ada Admin', $this->drawer->pages[0][0]['description']);
         $this->assertSame('<entity/User/profile>', $this->drawer->pages[0][0]['body']);
@@ -101,7 +103,7 @@ final class ProfilePagesTest extends TestCase
     {
         $this->pages->view($this->context(['ada', 'notes']));
 
-        $this->assertSame(['byHandle:ada', 'typesFor:notes', 'stream:offset=0', 'updated', 'title', 'siteTitle', 'title'], $this->site->calls);
+        $this->assertSame(['byHandle:ada', 'typesFor:notes', 'stream:offset=0', 'updated', 'url', 'kinds', 'title', 'siteTitle', 'title'], $this->site->calls);
     }
 
     public function testAMissingProfileIsTheMissingPage(): void
@@ -381,6 +383,20 @@ final class ProfilesDouble implements Profiles
         $this->calls[] = 'stream:offset=' . $offset;
 
         return ['items' => $this->items, 'count' => $this->count];
+    }
+
+    public function kinds(): array
+    {
+        $this->calls[] = 'kinds';
+
+        return [];
+    }
+
+    public function countPosts(User $user, array $classes): int
+    {
+        $this->calls[] = 'countPosts';
+
+        return 0;
     }
 
     public function title(User $user): string

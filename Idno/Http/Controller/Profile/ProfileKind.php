@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Idno\Http\Controller\Profile;
+
+/**
+ * A kind of post a profile can list: the category of a content type as it is written in an address (`photos`: the letters and hyphens the profile's route
+ * takes), its name, the name of its icon and the entity classes it lists (its own, and the classes it lists beside it: a reply is a status update).
+ */
+final class ProfileKind
+{
+    /**
+     * @param list<string> $classes
+     */
+    public function __construct(
+        public readonly string $slug,
+        public readonly string $label,
+        public readonly string $icon,
+        public readonly array $classes,
+    )
+    {
+    }
+}

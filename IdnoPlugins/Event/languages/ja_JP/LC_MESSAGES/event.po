@@ -56,13 +56,13 @@ msgstr "RSVP を保存する前に、参加するかどうかを選んでくだ�
 msgid "RSVP"
 msgstr "出欠"
 
-#: ./RSVPContentType.php:19
+#: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
 msgstr "新しい出欠"
 
-#: ./RSVPContentType.php:22
+#: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"

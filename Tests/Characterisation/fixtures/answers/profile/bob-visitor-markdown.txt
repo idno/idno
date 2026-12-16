@@ -45,16 +45,66 @@ Bob says hello from the other account.
 
 Bob's note that people reacted to.
 
+## [Yes: Bob will be there.]({site}/2025/bob-will-be-there)
+
+*Bob Member, Mon, 08 Dec 2025 12:00:00 +0000*
+
+In reply to <https://example.org/event/2>
+
+**Yes:** Bob will be there.
+
+## [Bob's party]({site}/2025/bobs-party)
+
+*Bob Member, Sun, 07 Dec 2025 12:00:00 +0000*
+
+**A party**
+
+Location: Bob's house
+
+Sunday, 10th May 2026 06:00 PM - 08:00 PM
+
+Time zone: UTC
+
+Bob has a party.
+
+## [Checked into The Cafe]({site}/2025/bob-checked-into-the-cafe)
+
+*Bob Member, Sat, 06 Dec 2025 12:00:00 +0000*
+
+Location: **The Cafe** ([51.5033, -0.1195](https://www.openstreetmap.org/?mlat=51.5033&mlon=-0.1195#map=16/51.5033/-0.1195))
+
+Coffee with Bob.
+
+## [Bob's find]({site}/2025/bobs-find)
+
+*Bob Member, Fri, 05 Dec 2025 12:00:00 +0000*
+
+Bookmarked: [Bob's find](https://example.org/bobs-find)
+
+Bob found this.
+
+## [Bob's recording]({site}/2025/bobs-recording)
+
+*Bob Member, Thu, 04 Dec 2025 12:00:00 +0000*
+
+[Audio: Bob's recording]({site}/file/00000000000040008000000000000022/sound.mp3)
+
+Bob talks.
+
+## [Bob's photo]({site}/2025/bobs-photo)
+
+*Bob Member, Wed, 03 Dec 2025 12:00:00 +0000*
+
+[![Bob's photo]({site}/file/00000000000040008000000000000013/photo.png)]({site}/2025/bobs-photo)
+
+The caption of Bob's photo.
+
 ## [Bob on writing at length]({site}/2025/bob-on-writing-at-length)
 
 *Bob Member, Tue, 02 Dec 2025 12:00:00 +0000*
 
 Bob writes at length, and **says** so.
 
-## [Bob replies to something elsewhere.]({site}/2025/bob-replies-to-something-elsewhere)
+---
 
-*Bob Member, Mon, 01 Dec 2025 12:00:00 +0000*
-
-In reply to <https://example.org/post/2>
-
-Bob replies to something elsewhere.
+[Older]({site}/profile/bob?_t=markdown&offset=10)

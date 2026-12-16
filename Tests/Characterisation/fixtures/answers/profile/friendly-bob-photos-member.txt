@@ -145,15 +145,55 @@ Fixture Site
 <img class="idno-profile-avatar u-photo" src="{site}/gfx/users/default-01.png"
                  alt="Bob Member" />
 </a>
-<div>
+<div class="idno-profile-heading">
 <h1 class="idno-profile-name">
 <a href="{site}/profile/bob" class="u-url p-name">
 Bob Member
 </a>
 </h1>
 </div>
+<div class="idno-profile-menu">
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/profile/bob">Copy link</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
 </div>
 </div>
+</div>
+<nav class="idno-content-type-bar" aria-label="Kinds of post">
+<a href="{site}/profile/bob" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>
+<span>All</span>
+</a><a href="{site}/profile/bob/statusupdates" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+<span>Status updates</span>
+</a><a href="{site}/profile/bob/posts" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2m0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6z"/></svg>
+<span>Posts</span>
+</a><a href="{site}/profile/bob/photos" class="idno-content-type-tab" aria-current="page">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+<span>Photos</span>
+</a><a href="{site}/profile/bob/bookmarkedpages" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+<span>Bookmarked pages</span>
+</a><a href="{site}/profile/bob/locations" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<span>Locations</span>
+</a><a href="{site}/profile/bob/audio" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+<span>Audio</span>
+</a><a href="{site}/profile/bob/events" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+<span>Events</span>
+</a><a href="{site}/profile/bob/rsvp" class="idno-content-type-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-content-type-icon"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></svg>
+<span>RSVP</span>
+</a></nav>
 <article class="idno-entry h-entry idno-photos"
             >
 <div class="idno-entry-header p-author h-card">
@@ -202,6 +242,15 @@ Bob Member
 0
 </a>
 </span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2025/bobs-photo-for-members">Copy link</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
 </span>
 </div>
 <div class="idno-entry-extra">
@@ -255,6 +304,15 @@ Bob Member
 0
 </a>
 </span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2025/bobs-photo">Copy link</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
 </span>
 </div>
 <div class="idno-entry-extra">
@@ -341,7 +399,7 @@ Search
 </div>
 </a>
 <a href="{site}/media/edit" class="idno-admin-card" style="text-decoration:none;display:flex;align-items:center;gap:var(--spacing-gap);cursor:pointer">
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-icon"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
 <div>
 <div style="font-weight:600;color:var(--color-text-strong)">Audio</div>
 </div>
@@ -354,7 +412,7 @@ Search
 </div>
 </a>
 <a href="{site}/rsvp/edit" class="idno-admin-card" style="text-decoration:none;display:flex;align-items:center;gap:var(--spacing-gap);cursor:pointer">
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-icon"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></svg>
 <div>
 <div style="font-weight:600;color:var(--color-text-strong)">RSVP</div>
 </div>

@@ -56,13 +56,13 @@ msgstr "Elige si vas a asistir antes de guardar tu RSVP."
 msgid "RSVP"
 msgstr "Confirmación de asistencia"
 
-#: ./RSVPContentType.php:19
+#: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
 msgstr "Nueva confirmación de asistencia"
 
-#: ./RSVPContentType.php:22
+#: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"

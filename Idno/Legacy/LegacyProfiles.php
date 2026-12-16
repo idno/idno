@@ -8,6 +8,7 @@ use Idno\Common\ContentType;
 use Idno\Common\Entity;
 use Idno\Core\Idno;
 use Idno\Entities\User;
+use Idno\Http\Controller\Profile\ProfileKind;
 use Idno\Http\Controller\Profile\Profiles;
 use Idno\Http\Page\PageContext;
 
@@ -30,18 +31,8 @@ final class LegacyProfiles implements Profiles
     public function typesFor(?string $friendly): array
     {
         if ($friendly === null) {
-            // the notes and the articles, with every class their content types list (a stored reply is a status update)
-            $types = [];
-            foreach (['IdnoPlugins\Status\Status', 'IdnoPlugins\Text\Entry'] as $class) {
-                $contentType = ContentType::getContentTypeObjectFromClass($class);
-                foreach ($contentType instanceof ContentType ? $contentType->getEntityClasses() : [$class] as $listed) {
-                    if (!in_array($listed, $types, true)) {
-                        $types[] = $listed;
-                    }
-                }
-            }
-
-            return $types;
+            // everything the member has published: every registered content type, with every class it lists (a stored reply is a status update)
+            return ContentType::getRegisteredClasses();
         }
         $types = [];
         // Run through the URL parameters and set content types appropriately
@@ -67,6 +58,31 @@ final class LegacyProfiles implements Profiles
         $items = Entity::getFromX($types, $criteria, [], Idno::site()->config()->getItemsPerPage(), $offset);
 
         return ['items' => $items, 'count' => (int) $count];
+    }
+
+    public function kinds(): array
+    {
+        $kinds = [];
+        $seen = [];
+        foreach (ContentType::getRegistered() as $contentType) {
+            if (!$contentType instanceof ContentType) {
+                continue;
+            }
+            $slug = (string) $contentType->getCategoryTitleSlug();
+            // the profile's route takes letters and hyphens only; `all` is the profile itself
+            if (!preg_match('/^[a-z\-]+$/', $slug) || isset($seen[$slug]) || $slug === 'all') {
+                continue;
+            }
+            $seen[$slug] = true;
+            $kinds[] = new ProfileKind($slug, (string) $contentType->getCategoryTitle(), (string) $contentType->getIconName(), array_values($contentType->getEntityClasses()));
+        }
+
+        return $kinds;
+    }
+
+    public function countPosts(User $user, array $classes): int
+    {
+        return (int) Entity::countFromX($classes, ['owner' => $user->getID(), 'publish_status' => 'published']);
     }
 
     public function title(User $user): string

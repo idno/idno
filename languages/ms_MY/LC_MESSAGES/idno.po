@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 04:40+0000\n"
+"POT-Creation-Date: 2026-12-16 11:09+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -230,32 +230,32 @@ msgstr "Idno 2026 (terbina dalam)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Rupa asal yang disertakan bersama Idno. Tema yang dipasang menggantikan templatnya."
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:111
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d jam"
 
-#: ./Idno/Core/Time.php:104
+#: ./Idno/Core/Time.php:112
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minit"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:106
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:110
+#: ./Idno/Core/Time.php:118
 #, php-format
 msgid "%s ahead"
 msgstr "%s ke hadapan"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:122
 #, php-format
 msgid "%s behind"
 msgstr "%s ke belakang"
@@ -320,53 +320,53 @@ msgstr "Kelas GenericDataItem mesti mempunyai label jenis data ditetapkan."
 msgid "%s is not a parent or child of %s"
 msgstr "%s bukan induk atau anak kepada %s"
 
-#: ./Idno/Entities/User.php:1302
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed."
 msgstr "Gambar anda tidak ditukar."
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1308
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Gambar anda tidak ditukar: gambar profil boleh berupa JPEG, PNG atau GIF."
 
-#: ./Idno/Entities/User.php:1538
+#: ./Idno/Entities/User.php:1541
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Terlalu banyak akaun sedang dipadam serentak. Tunggu sehingga sebahagiannya selesai, kemudian cuba lagi."
 
-#: ./Idno/Entities/User.php:1543
+#: ./Idno/Entities/User.php:1546
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s tidak dapat ditutup, jadi tiada apa-apa dipadam. Sila cuba lagi."
 
-#: ./Idno/Entities/User.php:1549
+#: ./Idno/Entities/User.php:1552
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s telah ditutup, tetapi pemadaman akaun tidak dapat dimulakan. Padam sekali lagi untuk meneruskan."
 
-#: ./Idno/Entities/User.php:1551
+#: ./Idno/Entities/User.php:1554
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s telah ditutup dan sedang dipadam: kandungannya dibuang di latar belakang, dan akaun itu dipadam apabila tiada lagi kandungannya yang tinggal."
 
-#: ./Idno/Entities/User.php:1574
+#: ./Idno/Entities/User.php:1577
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s telah ditutup dan sedang dipadam: baki kandungannya sedang dipadam sekarang."
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1579
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s sedang dipadam oleh tugas lain."
 
-#: ./Idno/Entities/User.php:1578
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s telah ditutup dan sedang dipadam, tetapi sesuatu yang dimilikinya tidak dapat dipadam (mungkin pemalam enggan). Senarai pengguna menyatakan apa yang tinggal. Padam sekali lagi untuk mencuba semula."
 
-#: ./Idno/Entities/User.php:2035
+#: ./Idno/Entities/User.php:2092
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Anda tidak boleh membuang hak pentadbiran sendiri atau memadam akaun sendiri di sini. Pentadbir lain boleh melakukannya."
 
-#: ./Idno/Entities/User.php:2037
+#: ./Idno/Entities/User.php:2094
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ialah satu-satunya pentadbir, jadi tiada apa-apa diubah."
@@ -935,7 +935,7 @@ msgid "Share"
 msgstr "Kongsi"
 
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
-#: ./templates/default/shell/nav.html.twig:36
+#: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "Draf"
 
@@ -1021,14 +1021,18 @@ msgstr "Kami tidak dapat memulakan import anda. Sila cuba lagi."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Import anda telah bermula. Kami akan menghantar e-mel kepada anda apabila ia selesai."
 
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+msgid "All"
+msgstr "Semua"
+
 #. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
 msgid "The %1$s profile for %2$s"
 msgstr "Profil %2$s di %1$s"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
 #, php-format
 msgid "Edit profile: %s"
 msgstr "Sunting profil: %s"
@@ -1867,7 +1871,7 @@ msgstr "Terlupa kata laluan anda?"
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:44
+#: ./templates/default/shell/nav.html.twig:49
 msgid "Settings"
 msgstr "Tetapan"
 
@@ -2660,9 +2664,9 @@ msgid "Remove block"
 msgstr "Nyahsekat"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/admin/users.html.twig:74
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "Adakah anda pasti? Pengguna akan dapat log masuk dan menyiarkan semula."
 
@@ -2694,24 +2698,24 @@ msgstr "Orang yang saya ikuti..."
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
 #: ./templates/default/content/annotation/edit.html.twig:2
-#: ./templates/default/content/edit.html.twig:11
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
+#: ./templates/default/entity/annotations/menu.html.twig:2
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Delete"
 msgstr "Padam"
 
 #: ./templates/classic/content/edit.tpl.php:8
-#: ./templates/default/content/edit.html.twig:9
+#: ./templates/default/content/menu.html.twig:2
 #: ./templates/default/drafts.html.twig:22
 msgid "Edit"
 msgstr "Sunting"
 
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "Adakah anda pasti mahu memadam siaran ini secara kekal?"
 
@@ -2897,26 +2901,26 @@ msgid "Standard member"
 msgstr "Ahli biasa"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:46
+#: ./templates/default/forms/components/usersearch/user.html.twig:47
 msgid "Make admin"
 msgstr "Jadikan pentadbir"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 msgid "Clear"
 msgstr "Nyahsekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Block"
 msgstr "Sekat"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "Adakah anda pasti? Pengguna ini akan dilog keluar dan tidak lagi boleh log masuk atau menyiarkan apa-apa."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "Adakah anda pasti? Ini akan memadam pengguna ini dan semua kandungannya."
 
@@ -3215,7 +3219,7 @@ msgid "Your API key"
 msgstr "Kunci API anda"
 
 #: ./templates/default/admin-shell.html.twig:9
-#: ./templates/default/shell/nav.html.twig:52
+#: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "Pentadbiran"
 
@@ -3837,6 +3841,7 @@ msgid "Copied"
 msgstr "Disalin"
 
 #: ./templates/default/admin/users/invitations.html.twig:48
+#: ./templates/default/shell/moremenu.html.twig:11
 msgid "Copy link"
 msgstr "Salin pautan"
 
@@ -3936,9 +3941,10 @@ msgstr "dan biarkan arahan ini terus berjalan pada pelayan, dalam folder tempat 
 msgid "Go to your site"
 msgstr "Pergi ke tapak anda"
 
-#: ./templates/default/content/edit.html.twig:3
-msgid "More actions"
-msgstr "Lagi tindakan"
+#: ./templates/default/content/menu.html.twig:5
+#, php-format
+msgid "More options for this post by %s"
+msgstr "Lebih banyak pilihan untuk pos ini oleh %s"
 
 #: ./templates/default/content/syndication/links.html.twig:3
 msgid "Also on:"
@@ -3960,11 +3966,11 @@ msgstr "Tanpa tajuk"
 msgid "Edit profile"
 msgstr "Sunting profil"
 
-#: ./templates/default/entity/User.html.twig:28
+#: ./templates/default/entity/User.html.twig:33
 msgid "You haven't described yourself yet."
 msgstr "Anda belum memperkenalkan diri."
 
-#: ./templates/default/entity/User.html.twig:29
+#: ./templates/default/entity/User.html.twig:34
 msgid "Fill in your profile."
 msgstr "Isi profil anda."
 
@@ -3984,9 +3990,23 @@ msgstr "Ceritakan tentang diri anda..."
 msgid "Add another website"
 msgstr "Tambah laman web lain"
 
+#: ./templates/default/entity/User/menu.html.twig:3
+#, php-format
+msgid "More options for %s"
+msgstr "Lebih banyak pilihan untuk %s"
+
+#: ./templates/default/entity/User/profile/types.html.twig:3
+msgid "Kinds of post"
+msgstr "Jenis pos"
+
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "Komen"
+
+#: ./templates/default/entity/annotations/menu.html.twig:4
+#, php-format
+msgid "More options for this comment by %s"
+msgstr "Lebih banyak pilihan untuk komen ini oleh %s"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -4064,11 +4084,11 @@ msgstr "Teruskan pemadaman"
 msgid "Are you sure? This will go on deleting this user and all their content."
 msgstr "Adakah anda pasti? Ini akan meneruskan pemadaman pengguna ini dan semua kandungannya."
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:45
 msgid "Remove admin"
 msgstr "Buang hak pentadbir"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Unblock"
 msgstr "Nyahsekat"
 
@@ -4232,13 +4252,21 @@ msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
 msgstr "Ini ialah <a href=\"%s\">titik akhir Webmention</a>. Hai!"
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:74
+#: ./templates/default/shell/nav.html.twig:79
 msgid "New Post"
 msgstr "Siaran baharu"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
 msgstr "Tutup"
+
+#: ./templates/default/shell/moremenu.html.twig:7
+msgid "More"
+msgstr "Lagi"
+
+#: ./templates/default/shell/moremenu.html.twig:11
+msgid "Link copied"
+msgstr "Pautan disalin"
 
 #: ./templates/default/shell/nav.html.twig:2
 msgid "Main navigation"
@@ -4252,18 +4280,18 @@ msgstr "Laman utama"
 msgid "Profile"
 msgstr "Profil"
 
-#: ./templates/default/shell/nav.html.twig:28
+#: ./templates/default/shell/nav.html.twig:30
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr "Cari"
 
-#: ./templates/default/shell/nav.html.twig:58
+#: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "Log keluar"
 
-#: ./templates/default/shell/nav.html.twig:67
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Log in"
 msgstr "Log masuk"
 

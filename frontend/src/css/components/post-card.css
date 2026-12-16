@@ -59,63 +59,6 @@
     vertical-align: middle;
   }
 
-  /* Kebab dropdown */
-  .idno-entry-kebab {
-    position: relative;
-  }
-
-  .idno-entry-kebab-btn svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .idno-entry-kebab-menu {
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    margin-bottom: 0.25rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1));
-    min-width: 10rem;
-    z-index: 20;
-    padding: 0.25rem 0;
-  }
-
-  .idno-entry-kebab-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    text-decoration: none;
-    cursor: pointer;
-    background: none;
-    border: none;
-    width: 100%;
-    text-align: left;
-  }
-
-  .idno-entry-kebab-item:hover {
-    background: rgba(0, 0, 0, 0.04);
-  }
-
-  .idno-entry-kebab-item svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-
-  .idno-entry-kebab-danger {
-    color: var(--color-danger, #dc2626);
-  }
-
-  .idno-entry-kebab-danger:hover {
-    background: rgba(220, 38, 38, 0.06);
-  }
-
   .idno-entry-title {
     font-size: var(--font-size-title);
     font-weight: 700;

@@ -13,6 +13,11 @@ namespace IdnoPlugins\Event {
         // The RSVP's form is a whole form, not drawn in the edit wrapper
         protected $editWrapper = false;
 
+        function getIconName()
+        {
+            return 'calendar-check';
+        }
+
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {

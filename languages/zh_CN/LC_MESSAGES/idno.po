@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 04:40+0000\n"
+"POT-Creation-Date: 2026-12-16 11:09+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -230,32 +230,32 @@ msgstr "Idno 2026（内置）"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idno 自带的外观。已安装的主题会覆盖它的模板。"
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:111
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d 小时"
 
-#: ./Idno/Core/Time.php:104
+#: ./Idno/Core/Time.php:112
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d 分钟"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:106
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:110
+#: ./Idno/Core/Time.php:118
 #, php-format
 msgid "%s ahead"
 msgstr "比你快 %s"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:122
 #, php-format
 msgid "%s behind"
 msgstr "比你慢 %s"
@@ -320,53 +320,53 @@ msgstr "GenericDataItem 类必须设置 datatype 标签。"
 msgid "%s is not a parent or child of %s"
 msgstr "%s 不是 %s 的父级或子级"
 
-#: ./Idno/Entities/User.php:1302
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed."
 msgstr "你的头像没有更改。"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1308
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "你的头像没有更改：个人头像可以是 JPEG、PNG 或 GIF 格式。"
 
-#: ./Idno/Entities/User.php:1538
+#: ./Idno/Entities/User.php:1541
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "正在同时删除的账号太多了。请等其中一部分删除完成后再试。"
 
-#: ./Idno/Entities/User.php:1543
+#: ./Idno/Entities/User.php:1546
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "无法关闭%s的账号，所以没有删除任何内容。请重试。"
 
-#: ./Idno/Entities/User.php:1549
+#: ./Idno/Entities/User.php:1552
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s的账号已关闭，但没能开始移除账号。请再次删除以继续。"
 
-#: ./Idno/Entities/User.php:1551
+#: ./Idno/Entities/User.php:1554
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s的账号已关闭，正在删除：其内容会在后台删除，内容清空后再移除账号本身。"
 
-#: ./Idno/Entities/User.php:1574
+#: ./Idno/Entities/User.php:1577
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s的账号已关闭，正在删除：剩余的内容正在删除中。"
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1579
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "另一个任务已经在删除%s了。"
 
-#: ./Idno/Entities/User.php:1578
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s的账号已关闭，正在删除，但属于它的某些内容无法删除（可能是某个插件拒绝了）。成员列表会显示还剩下什么。请再次删除以重试。"
 
-#: ./Idno/Entities/User.php:2035
+#: ./Idno/Entities/User.php:2092
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "你不能在这里取消自己的管理员权限，也不能删除自己的账号，只有其他管理员可以。"
 
-#: ./Idno/Entities/User.php:2037
+#: ./Idno/Entities/User.php:2094
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s是唯一的管理员，所以没有做任何更改。"
@@ -935,7 +935,7 @@ msgid "Share"
 msgstr "分享"
 
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
-#: ./templates/default/shell/nav.html.twig:36
+#: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "草稿"
 
@@ -1021,14 +1021,18 @@ msgstr "无法开始导入，请重试。"
 msgid "Your import has started. We'll email you when it's done."
 msgstr "导入已开始，完成后我们会给你发邮件。"
 
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+msgid "All"
+msgstr "全部"
+
 #. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
 msgid "The %1$s profile for %2$s"
 msgstr "%2$s在%1$s的个人主页"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
 #, php-format
 msgid "Edit profile: %s"
 msgstr "编辑个人资料：%s"
@@ -1867,7 +1871,7 @@ msgstr "忘记密码了？"
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:44
+#: ./templates/default/shell/nav.html.twig:49
 msgid "Settings"
 msgstr "设置"
 
@@ -2660,9 +2664,9 @@ msgid "Remove block"
 msgstr "取消屏蔽"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/admin/users.html.twig:74
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "确定吗？该成员将可以再次登录和发布。"
 
@@ -2694,24 +2698,24 @@ msgstr "我关注的人……"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
 #: ./templates/default/content/annotation/edit.html.twig:2
-#: ./templates/default/content/edit.html.twig:11
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
+#: ./templates/default/entity/annotations/menu.html.twig:2
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Delete"
 msgstr "删除"
 
 #: ./templates/classic/content/edit.tpl.php:8
-#: ./templates/default/content/edit.html.twig:9
+#: ./templates/default/content/menu.html.twig:2
 #: ./templates/default/drafts.html.twig:22
 msgid "Edit"
 msgstr "编辑"
 
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "确定要永久删除这条内容吗？"
 
@@ -2897,26 +2901,26 @@ msgid "Standard member"
 msgstr "普通成员"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:46
+#: ./templates/default/forms/components/usersearch/user.html.twig:47
 msgid "Make admin"
 msgstr "设为管理员"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 msgid "Clear"
 msgstr "解除封禁"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Block"
 msgstr "封禁"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "确定吗？该成员会立刻退出登录，并且无法再登录或发布内容。"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "确定吗？这会删除这位成员及其所有内容。"
 
@@ -3215,7 +3219,7 @@ msgid "Your API key"
 msgstr "API 密钥"
 
 #: ./templates/default/admin-shell.html.twig:9
-#: ./templates/default/shell/nav.html.twig:52
+#: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "管理"
 
@@ -3837,6 +3841,7 @@ msgid "Copied"
 msgstr "已复制"
 
 #: ./templates/default/admin/users/invitations.html.twig:48
+#: ./templates/default/shell/moremenu.html.twig:11
 msgid "Copy link"
 msgstr "复制链接"
 
@@ -3936,9 +3941,10 @@ msgstr "然后在服务器上、Idno 所在的文件夹中，让下面这条命�
 msgid "Go to your site"
 msgstr "前往你的站点"
 
-#: ./templates/default/content/edit.html.twig:3
-msgid "More actions"
-msgstr "更多操作"
+#: ./templates/default/content/menu.html.twig:5
+#, php-format
+msgid "More options for this post by %s"
+msgstr "%s 所发帖子的更多选项"
 
 #: ./templates/default/content/syndication/links.html.twig:3
 msgid "Also on:"
@@ -3960,11 +3966,11 @@ msgstr "无标题"
 msgid "Edit profile"
 msgstr "编辑个人资料"
 
-#: ./templates/default/entity/User.html.twig:28
+#: ./templates/default/entity/User.html.twig:33
 msgid "You haven't described yourself yet."
 msgstr "你还没有填写自我介绍。"
 
-#: ./templates/default/entity/User.html.twig:29
+#: ./templates/default/entity/User.html.twig:34
 msgid "Fill in your profile."
 msgstr "去填写个人资料。"
 
@@ -3984,9 +3990,23 @@ msgstr "向大家介绍一下你自己……"
 msgid "Add another website"
 msgstr "添加另一个网站"
 
+#: ./templates/default/entity/User/menu.html.twig:3
+#, php-format
+msgid "More options for %s"
+msgstr "%s 的更多选项"
+
+#: ./templates/default/entity/User/profile/types.html.twig:3
+msgid "Kinds of post"
+msgstr "帖子类型"
+
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "评论"
+
+#: ./templates/default/entity/annotations/menu.html.twig:4
+#, php-format
+msgid "More options for this comment by %s"
+msgstr "%s 所发评论的更多选项"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -4064,11 +4084,11 @@ msgstr "继续删除"
 msgid "Are you sure? This will go on deleting this user and all their content."
 msgstr "确定吗？这会继续删除这位成员及其所有内容。"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:45
 msgid "Remove admin"
 msgstr "取消管理员权限"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Unblock"
 msgstr "解除封禁"
 
@@ -4232,13 +4252,21 @@ msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
 msgstr "这是一个 <a href=\"%s\">Webmention 端点</a>。你好！"
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:74
+#: ./templates/default/shell/nav.html.twig:79
 msgid "New Post"
 msgstr "新建帖子"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
 msgstr "关闭"
+
+#: ./templates/default/shell/moremenu.html.twig:7
+msgid "More"
+msgstr "更多"
+
+#: ./templates/default/shell/moremenu.html.twig:11
+msgid "Link copied"
+msgstr "链接已复制"
 
 #: ./templates/default/shell/nav.html.twig:2
 msgid "Main navigation"
@@ -4252,18 +4280,18 @@ msgstr "首页"
 msgid "Profile"
 msgstr "个人主页"
 
-#: ./templates/default/shell/nav.html.twig:28
+#: ./templates/default/shell/nav.html.twig:30
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr "搜索"
 
-#: ./templates/default/shell/nav.html.twig:58
+#: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "退出登录"
 
-#: ./templates/default/shell/nav.html.twig:67
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Log in"
 msgstr "登录"
 

@@ -3566,6 +3566,17 @@ namespace Idno\Common {
         }
 
         /**
+         * The id of the page anchor of an annotation on its post's page: `annotation-<id>`. A comment's link is that anchor on its post, `<post address>#annotation-<id>`.
+         *
+         * @param string $local_url The annotation's key (a bare id, or the address it is stored under)
+         * @return string
+         */
+        static function annotationAnchor($local_url)
+        {
+            return 'annotation-' . preg_replace('/[^A-Za-z0-9_-]/', '', basename((string) parse_url((string) $local_url, PHP_URL_PATH)));
+        }
+
+        /**
          * The id an annotation is known by: a key that is no address is its own id, and an address of one ends in `/annotations/<id>`.
          *
          * @param mixed $key

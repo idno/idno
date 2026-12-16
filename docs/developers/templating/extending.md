@@ -28,6 +28,31 @@ Inside a Twig template, `{{ slot('name') }}` draws the registrations for `name` 
 | `<?= $t->_('Text') ?>` | `{{ t('Text') }}` |
 | `<?= $object->publicId() ?>` | `{{ public_id(object) }}` |
 
+### Menus and other places to add to
+
+These names are drawn by the built-in look and are meant for you to extend; each draws only what plugins register, with the variables shown. Register with `extendTemplate()` in your plugin's `registerPages()`; your template can be Twig or PHP.
+
+| Name | Where | Variables |
+|---|---|---|
+| `content/menu/items` | the "More" menu of every post | `object` (the post) |
+| `entity/annotations/menu/items` | the "More" menu of every comment | `object` (the post), `annotation`, `annotation_permalink` |
+| `entity/User/menu/items` | the "More" menu of a profile | `user` |
+| `entity/User/profile/actions` | buttons in a profile's header | `user` |
+| `admin/menu/items` | the administrator's menu | |
+| `shell/nav/items` | the side navigation, after Profile | `nav_current` |
+| `shell/toolbar/personal/items` | the signed-in member's own items in the side navigation | `nav_current` |
+| `forms/components/usersearch/user/actions` | a row of the member search (another member's) | `user` |
+
+An item of a "More" menu is a link with the classes `idno-more-item` and `role="menuitem"`:
+
+```twig
+<a class="idno-more-item" role="menuitem" href="{{ (object.getDisplayURL() ~ '/report')|http_url }}">{{ t('Report') }}</a>
+```
+
+A comment's anchor on its post's page is `annotation-<key>`; `annotation_anchor(annotation_permalink)` in Twig and `\Idno\Common\Entity::annotationAnchor($annotation_permalink)` in PHP give it.
+
+The kinds of post a profile links to (All, Status updates, Photos, ...) come from the registered content types: a content type that is registered has its link, with the icon its `getIconName()` names, when the member has a post of it that the viewer may read.
+
 ## Themes
 
 [Themes](../themes/index.md) have a special way of extending templates as part of their theme.ini file.

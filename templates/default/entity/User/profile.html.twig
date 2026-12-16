@@ -1,1 +1,1 @@
-{% if user is not empty %}{{ user.draw()|raw }}{% endif %}{{ idno_include('entity/feed') }}
+{% if user is not empty %}{{ user.draw()|raw }}{{ idno_include('entity/User/profile/types', {user: user}) }}{% endif %}{{ idno_include('entity/feed') }}

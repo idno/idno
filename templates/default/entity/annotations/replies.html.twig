@@ -1,4 +1,4 @@
-{% if annotations is not empty and annotations is iterable %}{% for locallink, annotation in annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{# The addresses come from whoever sent the annotation: only http and https ones are printed #}{% set permalink = (annotation.permalink ?: locallink)|http_url %}{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}{# Anchor ID for this annotation, derived from the local link hash #}{% set anchor_id = 'annotation-' ~ (locallink|url_basename) %}{# For direct comments (permalink is a local annotation URL), link to the anchor; for webmentions, link to the source post #}{% set is_local = permalink matches '#/annotations/[a-f0-9]+$#' %}{% set date_href = is_local ? '#' ~ anchor_id : permalink %}
+{% if annotations is not empty and annotations is iterable %}{% for locallink, annotation in annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{# The addresses come from whoever sent the annotation: only http and https ones are printed #}{% set permalink = (annotation.permalink ?: locallink)|http_url %}{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}{# Anchor ID for this annotation, derived from the local link hash #}{% set anchor_id = annotation_anchor(locallink) %}{# For direct comments (permalink is a local annotation URL), link to the anchor; for webmentions, link to the source post #}{% set is_local = permalink matches '#/annotations/[a-f0-9]+$#' %}{% set date_href = is_local ? '#' ~ anchor_id : permalink %}
     <div class="idno-annotation h-cite" id="{{ anchor_id }}">
         {% if owner_image != '' %}
         {% if owner_url != '' %}<a href="{{ owner_url }}" class="u-url">{% endif %}
@@ -33,6 +33,6 @@
             </div>
             {% endif %}
         </div>
-        {% if object.canEditAnnotation(locallink) %}{{ idno_include('content/annotation/edit', {annotation_permalink: locallink}) }}{% endif %}
+        <span class="idno-annotation-menu">{{ idno_include('entity/annotations/menu', {annotation: annotation, annotation_permalink: locallink}) }}</span>
     </div>
 {% endfor %}{% endif %}

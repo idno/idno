@@ -181,7 +181,7 @@ final class DraftsPageTest extends PermalinkSiteCase
             $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
             [, $recordedBody] = explode("\n\n", $recorded, 2);
             // (the recording is the legacy page's: the side navigation now marks the page it is on)
-            $this->assertSame($recordedBody, str_replace(' active" aria-current="page"', '"', $answeredBody), $case . ': the body is what it was');
+            $this->assertSame($recordedBody, \Tests\Support\RedrawnPage::asRecorded(str_replace(' active" aria-current="page"', '"', $answeredBody)), $case . ': the body is what it was');
             $this->assertCount(1, $answer->lines('cache-control'), $case . ': one Cache-Control line');
         }
     }

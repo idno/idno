@@ -501,6 +501,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // A member's profile, over the legacy finders; public: the deprecated legacy page (Idno\Pages\User\View) serves its POST and webmentions through the service, as the controller serves its GET
     $services->set(\Idno\Legacy\LegacyProfiles::class);
     $services->alias(\Idno\Http\Controller\Profile\Profiles::class, \Idno\Legacy\LegacyProfiles::class)->public();
+    $services->set(\Idno\Http\Controller\Profile\ProfileKinds::class);
     $services->set(\Idno\Http\Controller\Profile\ProfilePages::class)->public();
     // The member's drafts and following pages, over the legacy finders and session
     $services->set(\Idno\Legacy\LegacyMemberLists::class);

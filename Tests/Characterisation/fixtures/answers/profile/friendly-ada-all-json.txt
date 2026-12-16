@@ -303,6 +303,62 @@ x-powered-by: https://idno.co
     ],
     "count": 16,
     "offset": 0,
+    "kinds": [
+        {
+            "url": "{site}\/profile\/ada",
+            "label": "All",
+            "icon": "",
+            "active": true
+        },
+        {
+            "url": "{site}\/profile\/ada\/statusupdates",
+            "label": "Status updates",
+            "icon": "message-square",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/posts",
+            "label": "Posts",
+            "icon": "newspaper",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/photos",
+            "label": "Photos",
+            "icon": "image",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/bookmarkedpages",
+            "label": "Bookmarked pages",
+            "icon": "bookmark",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/locations",
+            "label": "Locations",
+            "icon": "map-pin",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/audio",
+            "label": "Audio",
+            "icon": "music",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/events",
+            "label": "Events",
+            "icon": "calendar",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/rsvp",
+            "label": "RSVP",
+            "icon": "calendar-check",
+            "active": false
+        }
+    ],
     "object": {
         "id": "00000000-0000-4000-8000-000000000012",
         "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000012",

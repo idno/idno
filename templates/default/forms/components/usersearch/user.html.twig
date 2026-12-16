@@ -39,6 +39,7 @@
             {% if not is_self and closed %}
                 {{ action_link(site_url('admin/users'), t('Continue deleting'), {'user': user.getID(), 'action': 'delete'}, {'class': 'idno-user-action-link idno-user-action-danger', 'confirm': true, 'confirm-text': t('Are you sure? This will go on deleting this user and all their content.')}) }}
             {% elseif not is_self %}
+                {{ idno_include('forms/components/usersearch/user/actions', {user: user}) -}}
                 {% if user.getEntityTypeName() != 'RemoteUser' %}
                     {% if user.isAdmin() %}
                         {{ action_link(site_url('admin/users'), t('Remove admin'), {'user': user.getID(), 'action': 'remove_rights'}, {'class': 'idno-user-action-link'}) }}

@@ -22,7 +22,7 @@ interface Profiles
     /**
      * The content types a friendly path lists (`notes`, `articles/notes`, `all`: its parts, with the empty ones left out; `all` is every registered
      * content type and ends the list; a part that names no type adds none, so a path that names none is an empty list, which lists every type). Null,
-     * for an address with no friendly path, is the notes and the articles.
+     * for an address with no friendly path, is every registered content type: a profile lists everything the member has published.
      *
      * @return array<int|string, mixed> the entity classes to list
      */
@@ -37,6 +37,20 @@ interface Profiles
      * @return array{items: array<int, \Idno\Common\Entity>|false, count: int} `items` is false when the database could not answer
      */
     public function stream(User $user, array $types, int $offset): array;
+
+    /**
+     * The kinds of post a profile can link to, one for each registered content type whose category the profile's address can name, in registration order.
+     *
+     * @return list<ProfileKind>
+     */
+    public function kinds(): array;
+
+    /**
+     * How many published posts of the classes the account has that the viewer may read: what the profile would list for them.
+     *
+     * @param list<string> $classes
+     */
+    public function countPosts(User $user, array $classes): int;
 
     public function title(User $user): string;
 

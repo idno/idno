@@ -21,6 +21,8 @@
             </a>
         </li>
         {% endif %}
+        {#- Items that plugins add (each an <li>): the key of the page being shown is `nav_current`. A plugin that has a page of its own names it by the key of its item. -#}
+        {{ idno_include('shell/nav/items', {nav_current: nav_now}) }}
         {% if not closed %}
         <li>
             <button type="button" class="idno-nav-item{% if nav_now == 'search' %} active{% endif %}"{% if nav_now == 'search' %} aria-current="page"{% endif %} x-data x-on:click="$dispatch('open-search')">
@@ -36,6 +38,9 @@
                 <span class="idno-nav-label">{{ t('Drafts') }}</span>
             </a>
         </li>
+        {% endif %}
+        {% if me %}{#- Items that plugins add for the signed-in member (each an <li>) -#}
+        {{ idno_include('shell/toolbar/personal/items', {nav_current: nav_now}) }}
         {% endif %}
         {% if me %}
         <li>

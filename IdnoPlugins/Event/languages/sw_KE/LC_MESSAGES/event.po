@@ -56,13 +56,13 @@ msgstr "Chagua kama unaenda kabla ya kuhifadhi RSVP yako."
 msgid "RSVP"
 msgstr "RSVP"
 
-#: ./RSVPContentType.php:19
+#: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
 msgstr "RSVP mpya"
 
-#: ./RSVPContentType.php:22
+#: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"

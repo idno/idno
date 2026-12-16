@@ -13,6 +13,88 @@
     },
     "items": [
         {
+            "id": "00000000-0000-4000-8000-000000000022",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000022",
+            "content": "Listen to the recording.",
+            "formattedContent": "\n<p>Listen to the recording.<\/p>\n",
+            "displayName": "A fixture recording",
+            "objectType": "media",
+            "published": "2026-03-12T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/a-fixture-recording",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            },
+            "attachments": [
+                {
+                    "filename": "sound.mp3",
+                    "url": "{site}\/file\/00000000000040008000000000000022\/sound.mp3",
+                    "mime-type": "audio\/mpeg",
+                    "length": 19
+                }
+            ]
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000021",
+            "content": "A quiet afternoon with a book.",
+            "formattedContent": "\n<p>A quiet afternoon with a book.<\/p>\n",
+            "displayName": "Checked into The Library",
+            "objectType": "place",
+            "published": "2026-03-11T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/checked-into-the-library",
+            "latitude": "51.5072",
+            "longitude": "-0.1276",
+            "placeName": "The Library",
+            "address": "1 Library Road, Springfield",
+            "tags": "#books",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            }
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000017",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000017",
+            "content": "I will be there.",
+            "formattedContent": "\n<p><data class=\"p-rsvp\" value=\"yes\"><a href=\"https:\/\/example.org\/event\/1\" class=\"u-in-reply-to\"><\/a>I will be there.<\/data><\/p>\n",
+            "displayName": "Yes: I will be there.",
+            "objectType": "rsvp",
+            "published": "2026-03-07T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/i-will-be-there",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            }
+        },
+        {
             "id": "00000000-0000-4000-8000-000000000016",
             "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000016",
             "content": "A reply to something elsewhere.",
@@ -34,6 +116,98 @@
                     "url": "{site}\/gfx\/users\/default-04.png"
                 }
             }
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000015",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000015",
+            "content": "We meet and say hello.",
+            "formattedContent": "\n<p>We meet and say hello.<\/p>\n",
+            "displayName": "Fixture meetup",
+            "objectType": "event",
+            "published": "2026-03-05T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/fixture-meetup",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            },
+            "annotations": {
+                "rsvp": {
+                    "{site}\/2026\/fixture-meetup\/annotations\/2e8d4fedbba9b86eefec01941de3627e": {
+                        "permalink": "https:\/\/example.org\/gina\/rsvp",
+                        "owner_name": "Gina",
+                        "owner_url": "https:\/\/example.org\/gina",
+                        "owner_image": "https:\/\/example.org\/gina.png",
+                        "content": "Gina will come.",
+                        "time": 1772715600,
+                        "title": "",
+                        "rsvp": "yes"
+                    }
+                }
+            }
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000014",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000014",
+            "content": "https:\/\/example.org\/interesting Worth reading, hello.",
+            "formattedContent": "\n<p>https:\/\/example.org\/interesting Worth reading, hello.<\/p>\n",
+            "displayName": "An interesting page",
+            "objectType": "bookmark",
+            "published": "2026-03-04T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/interesting",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            }
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000013",
+            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000013",
+            "content": "The caption of the photo.",
+            "formattedContent": "\n<p>The caption of the photo.<\/p>\n",
+            "displayName": "A fixture photo",
+            "objectType": "image",
+            "published": "2026-03-03T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2026\/a-fixture-photo",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
+                "content": "Ada writes about computers, gardens and the open web.",
+                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
+                "displayName": "Ada Admin",
+                "objectType": "person",
+                "url": "{site}\/profile\/ada",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-04.png"
+                }
+            },
+            "attachments": [
+                {
+                    "filename": "photo.png",
+                    "url": "{site}\/file\/00000000000040008000000000000013\/photo.png",
+                    "mime-type": "image\/png",
+                    "length": 1234
+                }
+            ],
+            "thumbnails": []
         },
         {
             "id": "00000000-0000-4000-8000-000000000012",
@@ -150,89 +324,76 @@
                     "url": "{site}\/gfx\/users\/default-04.png"
                 }
             }
-        },
-        {
-            "id": "00000000-0000-4000-8000-000000000033",
-            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000033",
-            "content": "An older note, number 3, for the second page.",
-            "formattedContent": "\n<p>An older note, number 3, for the second page.<\/p>\n",
-            "displayName": "An older note, number 3, for the ...",
-            "objectType": "note",
-            "published": "2026-02-03T12:00:00+00:00",
-            "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2026\/an-older-note-number-3-for-the-second-page",
-            "actor": {
-                "id": "00000000-0000-4000-8000-000000000001",
-                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
-                "content": "Ada writes about computers, gardens and the open web.",
-                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
-                "displayName": "Ada Admin",
-                "objectType": "person",
-                "url": "{site}\/profile\/ada",
-                "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
-                }
-            }
-        },
-        {
-            "id": "00000000-0000-4000-8000-000000000032",
-            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000032",
-            "content": "An older note, number 2, for the second page.",
-            "formattedContent": "\n<p>An older note, number 2, for the second page.<\/p>\n",
-            "displayName": "An older note, number 2, for the ...",
-            "objectType": "note",
-            "published": "2026-02-02T12:00:00+00:00",
-            "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2026\/an-older-note-number-2-for-the-second-page",
-            "actor": {
-                "id": "00000000-0000-4000-8000-000000000001",
-                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
-                "content": "Ada writes about computers, gardens and the open web.",
-                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
-                "displayName": "Ada Admin",
-                "objectType": "person",
-                "url": "{site}\/profile\/ada",
-                "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
-                }
-            }
-        },
-        {
-            "id": "00000000-0000-4000-8000-000000000031",
-            "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000031",
-            "content": "An older note, number 1, for the second page.",
-            "formattedContent": "\n<p>An older note, number 1, for the second page.<\/p>\n",
-            "displayName": "An older note, number 1, for the ...",
-            "objectType": "note",
-            "published": "2026-02-01T12:00:00+00:00",
-            "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2026\/an-older-note-number-1-for-the-second-page",
-            "actor": {
-                "id": "00000000-0000-4000-8000-000000000001",
-                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
-                "content": "Ada writes about computers, gardens and the open web.",
-                "formattedContent": "\n<p>Ada writes about computers, gardens and the open web.<\/p>\n",
-                "displayName": "Ada Admin",
-                "objectType": "person",
-                "url": "{site}\/profile\/ada",
-                "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
-                }
-            }
         }
     ],
-    "count": 7,
+    "count": 13,
     "offset": 0,
+    "kinds": [
+        {
+            "url": "{site}\/profile\/ada",
+            "label": "All",
+            "icon": "",
+            "active": true
+        },
+        {
+            "url": "{site}\/profile\/ada\/statusupdates",
+            "label": "Status updates",
+            "icon": "message-square",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/posts",
+            "label": "Posts",
+            "icon": "newspaper",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/photos",
+            "label": "Photos",
+            "icon": "image",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/bookmarkedpages",
+            "label": "Bookmarked pages",
+            "icon": "bookmark",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/locations",
+            "label": "Locations",
+            "icon": "map-pin",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/audio",
+            "label": "Audio",
+            "icon": "music",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/events",
+            "label": "Events",
+            "icon": "calendar",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/ada\/rsvp",
+            "label": "RSVP",
+            "icon": "calendar-check",
+            "active": false
+        }
+    ],
     "object": {
-        "id": "00000000-0000-4000-8000-000000000031",
-        "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000031",
-        "content": "An older note, number 1, for the second page.",
-        "formattedContent": "\n<p>An older note, number 1, for the second page.<\/p>\n",
-        "displayName": "An older note, number 1, for the ...",
+        "id": "00000000-0000-4000-8000-000000000034",
+        "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000034",
+        "content": "An older note, number 4, for the second page.",
+        "formattedContent": "\n<p>An older note, number 4, for the second page.<\/p>\n",
+        "displayName": "An older note, number 4, for the ...",
         "objectType": "note",
-        "published": "2026-02-01T12:00:00+00:00",
+        "published": "2026-02-04T12:00:00+00:00",
         "updated": "2026-03-20T12:00:00+00:00",
-        "url": "{site}\/2026\/an-older-note-number-1-for-the-second-page",
+        "url": "{site}\/2026\/an-older-note-number-4-for-the-second-page",
         "actor": {
             "id": "00000000-0000-4000-8000-000000000001",
             "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000001",
@@ -246,6 +407,7 @@
             }
         }
     },
+    "items_per_page": 10,
     "title": "Ada Admin",
     "description": "The Fixture Site profile for Ada Admin",
     "messages": []

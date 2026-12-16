@@ -30,6 +30,7 @@ final class ProfilePages implements ReceivesWebmentions
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Profiles $profiles,
+        private readonly ProfileKinds $kinds,
         private readonly TemplateTranslation $translation,
         #[AutowireServiceClosure(LoggerInterface::class)]
         private readonly \Closure $logger,
@@ -39,8 +40,8 @@ final class ProfilePages implements ReceivesWebmentions
 
     /**
      * The profile of the account the address names, in its shell: the account owns the page, which is a permalink; the stream is the account's
-     * published posts of the types the friendly path names (the notes and the articles when it names none), `items_per_page` of them from the request's
-     * `offset`. The page is last modified when the account or its newest post was. A handle nobody has is the site's missing page (404). The profile never
+     * published posts of the types the friendly path names (every type when it names none: a profile lists everything the member has published), `items_per_page`
+     * of them from the request's `offset`, and above them the links to their posts of each kind (`ProfileKinds`). The page is last modified when the account or its newest post was. A handle nobody has is the site's missing page (404). The profile never
      * answers a conditional request: it sends the page.
      */
     public function view(PageContext $page): Response
@@ -55,7 +56,8 @@ final class ProfilePages implements ReceivesWebmentions
         $page->setPermalink(true, $user);
 
         $friendly = $page->arguments()[1] ?? '';
-        $types = $this->profiles->typesFor(in_array($friendly, ['', '0'], true) ? null : $friendly);
+        $friendly = in_array($friendly, ['', '0'], true) ? null : $friendly;
+        $types = $this->profiles->typesFor($friendly);
         $offset = (int) $page->input('offset');
         $stream = $this->profiles->stream($user, $types, $offset);
         $items = $stream['items'];
@@ -69,9 +71,12 @@ final class ProfilePages implements ReceivesWebmentions
         }
         $page->setLastModified($lastModified);
 
+        // the kinds of post the member has, with the one the address names marked
+        $kinds = $this->kinds->links($user, array_values(array_filter(explode('/', (string) $friendly))), $friendly === null ? (int) $stream['count'] : null);
+
         return $this->renderer->page($page, [
             'title' => $this->profiles->title($user),
-            'body' => $this->renderer->template('entity/User/profile', ['user' => $user, 'items' => $items, 'count' => $stream['count'], 'offset' => $offset]),
+            'body' => $this->renderer->template('entity/User/profile', ['user' => $user, 'items' => $items, 'count' => $stream['count'], 'offset' => $offset, 'kinds' => $kinds]),
             // translators: %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
             'description' => $this->translation->translate('The %1$s profile for %2$s', [$this->profiles->siteTitle(), $this->profiles->title($user)]),
         ]);

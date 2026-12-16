@@ -7,6 +7,7 @@ import './modules/editor.js';
 import './modules/compose.js';
 import './modules/interactions.js';
 import './modules/mentions.js';
+import './modules/moremenu.js';
 
 window.Alpine = Alpine;
 Alpine.start();

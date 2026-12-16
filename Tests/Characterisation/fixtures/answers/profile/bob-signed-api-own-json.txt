@@ -195,16 +195,47 @@ x-powered-by: https://idno.co
             }
         },
         {
-            "id": "00000000000040008000000000000062",
-            "uuid": "{site}\/view\/00000000000040008000000000000062",
-            "content": "Bob writes at length, and says so.",
-            "formattedContent": "<p>Bob writes at length, and <strong>says<\/strong> so.<\/p>",
-            "displayName": "Bob on writing at length",
-            "objectType": "article",
-            "published": "2025-12-02T12:00:00+00:00",
+            "id": "0000000000004000800000000000006a",
+            "uuid": "{site}\/view\/0000000000004000800000000000006a",
+            "content": "For the members only.",
+            "formattedContent": "\n<p>For the members only.<\/p>\n",
+            "displayName": "Bob's photo for members",
+            "objectType": "image",
+            "published": "2025-12-10T12:00:00+00:00",
             "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2025\/bob-on-writing-at-length",
-            "tags": "#bob #length",
+            "url": "{site}\/2025\/bobs-photo-for-members",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
+                "content": "",
+                "formattedContent": "",
+                "displayName": "Bob Member",
+                "objectType": "person",
+                "url": "{site}\/profile\/bob",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-01.png"
+                }
+            },
+            "attachments": [
+                {
+                    "filename": "photo.png",
+                    "url": "{site}\/file\/00000000000040008000000000000013\/photo.png",
+                    "mime-type": "image\/png",
+                    "length": 1234
+                }
+            ],
+            "thumbnails": []
+        },
+        {
+            "id": "00000000000040008000000000000068",
+            "uuid": "{site}\/view\/00000000000040008000000000000068",
+            "content": "Bob will be there.",
+            "formattedContent": "\n<p><data class=\"p-rsvp\" value=\"yes\"><a href=\"https:\/\/example.org\/event\/2\" class=\"u-in-reply-to\"><\/a>Bob will be there.<\/data><\/p>\n",
+            "displayName": "Yes: Bob will be there.",
+            "objectType": "rsvp",
+            "published": "2025-12-08T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2025\/bob-will-be-there",
             "actor": {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
@@ -219,15 +250,66 @@ x-powered-by: https://idno.co
             }
         },
         {
-            "id": "00000000000040008000000000000061",
-            "uuid": "{site}\/view\/00000000000040008000000000000061",
-            "content": "Bob replies to something elsewhere.",
-            "formattedContent": "\n<p><a href=\"https:\/\/example.org\/post\/2\" class=\"u-in-reply-to\"><\/a>Bob replies to something elsewhere.<\/p>\n",
-            "displayName": "Bob replies to something elsewhere.",
-            "objectType": "note",
-            "published": "2025-12-01T12:00:00+00:00",
+            "id": "00000000000040008000000000000067",
+            "uuid": "{site}\/view\/00000000000040008000000000000067",
+            "content": "Bob has a party.",
+            "formattedContent": "\n<p>Bob has a party.<\/p>\n",
+            "displayName": "Bob's party",
+            "objectType": "event",
+            "published": "2025-12-07T12:00:00+00:00",
             "updated": "2026-03-20T12:00:00+00:00",
-            "url": "{site}\/2025\/bob-replies-to-something-elsewhere",
+            "url": "{site}\/2025\/bobs-party",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
+                "content": "",
+                "formattedContent": "",
+                "displayName": "Bob Member",
+                "objectType": "person",
+                "url": "{site}\/profile\/bob",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-01.png"
+                }
+            }
+        },
+        {
+            "id": "00000000000040008000000000000066",
+            "uuid": "{site}\/view\/00000000000040008000000000000066",
+            "content": "Coffee with Bob.",
+            "formattedContent": "\n<p>Coffee with Bob.<\/p>\n",
+            "displayName": "Checked into The Cafe",
+            "objectType": "place",
+            "published": "2025-12-06T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2025\/bob-checked-into-the-cafe",
+            "latitude": "51.5033",
+            "longitude": "-0.1195",
+            "placeName": "The Cafe",
+            "address": "2 Cafe Road, Springfield",
+            "tags": "#coffee",
+            "actor": {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
+                "content": "",
+                "formattedContent": "",
+                "displayName": "Bob Member",
+                "objectType": "person",
+                "url": "{site}\/profile\/bob",
+                "image": {
+                    "url": "{site}\/gfx\/users\/default-01.png"
+                }
+            }
+        },
+        {
+            "id": "00000000000040008000000000000065",
+            "uuid": "{site}\/view\/00000000000040008000000000000065",
+            "content": "https:\/\/example.org\/bobs-find Bob found this.",
+            "formattedContent": "\n<p>https:\/\/example.org\/bobs-find Bob found this.<\/p>\n",
+            "displayName": "Bob's find",
+            "objectType": "bookmark",
+            "published": "2025-12-05T12:00:00+00:00",
+            "updated": "2026-03-20T12:00:00+00:00",
+            "url": "{site}\/2025\/bobs-find",
             "actor": {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
@@ -242,18 +324,74 @@ x-powered-by: https://idno.co
             }
         }
     ],
-    "count": 7,
+    "count": 14,
     "offset": 0,
+    "kinds": [
+        {
+            "url": "{site}\/profile\/bob",
+            "label": "All",
+            "icon": "",
+            "active": true
+        },
+        {
+            "url": "{site}\/profile\/bob\/statusupdates",
+            "label": "Status updates",
+            "icon": "message-square",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/posts",
+            "label": "Posts",
+            "icon": "newspaper",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/photos",
+            "label": "Photos",
+            "icon": "image",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/bookmarkedpages",
+            "label": "Bookmarked pages",
+            "icon": "bookmark",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/locations",
+            "label": "Locations",
+            "icon": "map-pin",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/audio",
+            "label": "Audio",
+            "icon": "music",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/events",
+            "label": "Events",
+            "icon": "calendar",
+            "active": false
+        },
+        {
+            "url": "{site}\/profile\/bob\/rsvp",
+            "label": "RSVP",
+            "icon": "calendar-check",
+            "active": false
+        }
+    ],
     "object": {
-        "id": "00000000000040008000000000000061",
-        "uuid": "{site}\/view\/00000000000040008000000000000061",
-        "content": "Bob replies to something elsewhere.",
-        "formattedContent": "\n<p><a href=\"https:\/\/example.org\/post\/2\" class=\"u-in-reply-to\"><\/a>Bob replies to something elsewhere.<\/p>\n",
-        "displayName": "Bob replies to something elsewhere.",
-        "objectType": "note",
-        "published": "2025-12-01T12:00:00+00:00",
+        "id": "00000000000040008000000000000065",
+        "uuid": "{site}\/view\/00000000000040008000000000000065",
+        "content": "https:\/\/example.org\/bobs-find Bob found this.",
+        "formattedContent": "\n<p>https:\/\/example.org\/bobs-find Bob found this.<\/p>\n",
+        "displayName": "Bob's find",
+        "objectType": "bookmark",
+        "published": "2025-12-05T12:00:00+00:00",
         "updated": "2026-03-20T12:00:00+00:00",
-        "url": "{site}\/2025\/bob-replies-to-something-elsewhere",
+        "url": "{site}\/2025\/bobs-find",
         "actor": {
             "id": "00000000-0000-4000-8000-000000000002",
             "uuid": "https:\/\/fixture.example\/view\/00000000-0000-4000-8000-000000000002",
@@ -267,6 +405,7 @@ x-powered-by: https://idno.co
             }
         }
     },
+    "items_per_page": 10,
     "title": "Bob Member",
     "description": "The Fixture Site profile for Bob Member",
     "messages": [

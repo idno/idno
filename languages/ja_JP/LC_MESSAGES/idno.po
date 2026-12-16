@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 04:40+0000\n"
+"POT-Creation-Date: 2026-12-16 11:09+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -230,32 +230,32 @@ msgstr "Idno 2026（組み込み）"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idnoに標準で付属する外観です。インストールしたテーマは、そのテンプレートを上書きします。"
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:111
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d時間"
 
-#: ./Idno/Core/Time.php:104
+#: ./Idno/Core/Time.php:112
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d分"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:106
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s%2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:110
+#: ./Idno/Core/Time.php:118
 #, php-format
 msgid "%s ahead"
 msgstr "%s進み"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:122
 #, php-format
 msgid "%s behind"
 msgstr "%s遅れ"
@@ -320,53 +320,53 @@ msgstr "GenericDataItemクラスには、データ型のラベルを設定する
 msgid "%s is not a parent or child of %s"
 msgstr "%sは%sの親でも子でもありません"
 
-#: ./Idno/Entities/User.php:1302
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed."
 msgstr "プロフィール写真は変更されませんでした。"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1308
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "プロフィール写真は変更されませんでした。使えるのはJPEG、PNG、GIFです。"
 
-#: ./Idno/Entities/User.php:1538
+#: ./Idno/Entities/User.php:1541
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "一度に削除されているアカウントが多すぎます。いくつか削除が終わるまで待ってから、もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1543
+#: ./Idno/Entities/User.php:1546
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%sを閉鎖できなかったため、何も削除されませんでした。もう一度お試しください。"
 
-#: ./Idno/Entities/User.php:1549
+#: ./Idno/Entities/User.php:1552
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%sは閉鎖されましたが、アカウントの削除を開始できませんでした。続けるには、もう一度削除してください。"
 
-#: ./Idno/Entities/User.php:1551
+#: ./Idno/Entities/User.php:1554
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%sは閉鎖され、削除中です。コンテンツはバックグラウンドで削除され、何も残らなくなった時点でアカウントも削除されます。"
 
-#: ./Idno/Entities/User.php:1574
+#: ./Idno/Entities/User.php:1577
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%sは閉鎖され、削除中です。残りのコンテンツを今削除しています。"
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1579
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%sは、すでに別のジョブによって削除中です。"
 
-#: ./Idno/Entities/User.php:1578
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%sは閉鎖され削除中ですが、それに属するものの一部を削除できませんでした（プラグインが拒否した可能性があります）。何が残っているかは、メンバーの一覧で確認できます。もう一度削除すると、再試行します。"
 
-#: ./Idno/Entities/User.php:2035
+#: ./Idno/Entities/User.php:2092
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "自分自身の管理者権限を外したり、自分のアカウントを削除したりすることは、ここではできません。別の管理者なら可能です。"
 
-#: ./Idno/Entities/User.php:2037
+#: ./Idno/Entities/User.php:2094
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%sは唯一の管理者のため、何も変更されませんでした。"
@@ -935,7 +935,7 @@ msgid "Share"
 msgstr "共有"
 
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
-#: ./templates/default/shell/nav.html.twig:36
+#: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "下書き"
 
@@ -1021,14 +1021,18 @@ msgstr "インポートを開始できませんでした。もう一度お試し
 msgid "Your import has started. We'll email you when it's done."
 msgstr "インポートを開始しました。完了したらメールでお知らせします。"
 
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+msgid "All"
+msgstr "すべて"
+
 #. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
 msgid "The %1$s profile for %2$s"
 msgstr "%2$sの%1$sでのプロフィール"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
 #, php-format
 msgid "Edit profile: %s"
 msgstr "プロフィールを編集：%s"
@@ -1867,7 +1871,7 @@ msgstr "パスワードを忘れた場合"
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:44
+#: ./templates/default/shell/nav.html.twig:49
 msgid "Settings"
 msgstr "設定"
 
@@ -2660,9 +2664,9 @@ msgid "Remove block"
 msgstr "ブロックを解除"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/admin/users.html.twig:74
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "よろしいですか？ このメンバーは、再びログインして投稿できるようになります。"
 
@@ -2694,24 +2698,24 @@ msgstr "フォローしている人…"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
 #: ./templates/default/content/annotation/edit.html.twig:2
-#: ./templates/default/content/edit.html.twig:11
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
+#: ./templates/default/entity/annotations/menu.html.twig:2
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Delete"
 msgstr "削除"
 
 #: ./templates/classic/content/edit.tpl.php:8
-#: ./templates/default/content/edit.html.twig:9
+#: ./templates/default/content/menu.html.twig:2
 #: ./templates/default/drafts.html.twig:22
 msgid "Edit"
 msgstr "編集"
 
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "このコンテンツを完全に削除しますか？"
 
@@ -2897,26 +2901,26 @@ msgid "Standard member"
 msgstr "一般メンバー"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:46
+#: ./templates/default/forms/components/usersearch/user.html.twig:47
 msgid "Make admin"
 msgstr "管理者にする"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 msgid "Clear"
 msgstr "ブロック解除"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Block"
 msgstr "ブロック"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "よろしいですか？ このメンバーはログアウトされ、ログインも投稿もできなくなります。"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "よろしいですか？ このメンバーと、そのメンバーのコンテンツがすべて削除されます。"
 
@@ -3215,7 +3219,7 @@ msgid "Your API key"
 msgstr "APIキー"
 
 #: ./templates/default/admin-shell.html.twig:9
-#: ./templates/default/shell/nav.html.twig:52
+#: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "管理"
 
@@ -3837,6 +3841,7 @@ msgid "Copied"
 msgstr "コピーしました"
 
 #: ./templates/default/admin/users/invitations.html.twig:48
+#: ./templates/default/shell/moremenu.html.twig:11
 msgid "Copy link"
 msgstr "リンクをコピー"
 
@@ -3936,9 +3941,10 @@ msgstr "そして、Idnoのフォルダーで、次のコマンドをサーバ�
 msgid "Go to your site"
 msgstr "サイトへ移動"
 
-#: ./templates/default/content/edit.html.twig:3
-msgid "More actions"
-msgstr "その他の操作"
+#: ./templates/default/content/menu.html.twig:5
+#, php-format
+msgid "More options for this post by %s"
+msgstr "%s さんの投稿のその他のオプション"
 
 #: ./templates/default/content/syndication/links.html.twig:3
 msgid "Also on:"
@@ -3960,11 +3966,11 @@ msgstr "無題"
 msgid "Edit profile"
 msgstr "プロフィールを編集"
 
-#: ./templates/default/entity/User.html.twig:28
+#: ./templates/default/entity/User.html.twig:33
 msgid "You haven't described yourself yet."
 msgstr "まだ自己紹介がありません。"
 
-#: ./templates/default/entity/User.html.twig:29
+#: ./templates/default/entity/User.html.twig:34
 msgid "Fill in your profile."
 msgstr "プロフィールを入力しましょう。"
 
@@ -3984,9 +3990,23 @@ msgstr "自己紹介を書きましょう…"
 msgid "Add another website"
 msgstr "ウェブサイトを追加"
 
+#: ./templates/default/entity/User/menu.html.twig:3
+#, php-format
+msgid "More options for %s"
+msgstr "%s のその他のオプション"
+
+#: ./templates/default/entity/User/profile/types.html.twig:3
+msgid "Kinds of post"
+msgstr "投稿の種類"
+
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "コメント"
+
+#: ./templates/default/entity/annotations/menu.html.twig:4
+#, php-format
+msgid "More options for this comment by %s"
+msgstr "%s さんのコメントのその他のオプション"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -4064,11 +4084,11 @@ msgstr "削除を続行"
 msgid "Are you sure? This will go on deleting this user and all their content."
 msgstr "よろしいですか？ このメンバーと、そのメンバーのコンテンツの削除を続行します。"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:45
 msgid "Remove admin"
 msgstr "管理者権限を外す"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Unblock"
 msgstr "ブロック解除"
 
@@ -4232,13 +4252,21 @@ msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
 msgstr "ここは<a href=\"%s\">Webmentionエンドポイント</a>です。こんにちは！"
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:74
+#: ./templates/default/shell/nav.html.twig:79
 msgid "New Post"
 msgstr "新規投稿"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
 msgstr "閉じる"
+
+#: ./templates/default/shell/moremenu.html.twig:7
+msgid "More"
+msgstr "その他"
+
+#: ./templates/default/shell/moremenu.html.twig:11
+msgid "Link copied"
+msgstr "リンクをコピーしました"
 
 #: ./templates/default/shell/nav.html.twig:2
 msgid "Main navigation"
@@ -4252,18 +4280,18 @@ msgstr "ホーム"
 msgid "Profile"
 msgstr "プロフィール"
 
-#: ./templates/default/shell/nav.html.twig:28
+#: ./templates/default/shell/nav.html.twig:30
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr "検索"
 
-#: ./templates/default/shell/nav.html.twig:58
+#: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "ログアウト"
 
-#: ./templates/default/shell/nav.html.twig:67
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Log in"
 msgstr "ログイン"
 

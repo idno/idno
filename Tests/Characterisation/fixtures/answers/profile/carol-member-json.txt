@@ -35,6 +35,14 @@ x-powered-by: https://idno.co
     "items": [],
     "count": 0,
     "offset": 0,
+    "kinds": [
+        {
+            "url": "{site}\/profile\/carol",
+            "label": "All",
+            "icon": "",
+            "active": true
+        }
+    ],
     "title": "Carol Member",
     "description": "The Fixture Site profile for Carol Member",
     "messages": []

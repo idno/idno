@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 04:40+0000\n"
+"POT-Creation-Date: 2026-12-16 11:09+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -230,32 +230,32 @@ msgstr "Idno 2026(내장)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idno에 기본으로 들어 있는 디자인이에요. 설치한 테마가 이 디자인의 템플릿을 대체해요."
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:111
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d시간"
 
-#: ./Idno/Core/Time.php:104
+#: ./Idno/Core/Time.php:112
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d분"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:106
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:110
+#: ./Idno/Core/Time.php:118
 #, php-format
 msgid "%s ahead"
 msgstr "%s 빠름"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:122
 #, php-format
 msgid "%s behind"
 msgstr "%s 느림"
@@ -320,53 +320,53 @@ msgstr "GenericDataItem 클래스에는 데이터 유형 레이블을 지정해�
 msgid "%s is not a parent or child of %s"
 msgstr "부모와 자식 관계가 아니에요: %s, %s"
 
-#: ./Idno/Entities/User.php:1302
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed."
 msgstr "사진이 변경되지 않았어요."
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1308
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "사진이 변경되지 않았어요. 프로필 사진은 JPEG, PNG, GIF 형식만 쓸 수 있어요."
 
-#: ./Idno/Entities/User.php:1538
+#: ./Idno/Entities/User.php:1541
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 삭제될 때까지 기다린 뒤 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1543
+#: ./Idno/Entities/User.php:1546
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1549
+#: ./Idno/Entities/User.php:1552
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
-#: ./Idno/Entities/User.php:1551
+#: ./Idno/Entities/User.php:1554
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
-#: ./Idno/Entities/User.php:1574
+#: ./Idno/Entities/User.php:1577
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1579
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 
-#: ./Idno/Entities/User.php:1578
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
-#: ./Idno/Entities/User.php:2035
+#: ./Idno/Entities/User.php:2092
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "여기서는 내 관리자 권한을 해제하거나 내 계정을 삭제할 수 없어요. 다른 관리자는 할 수 있어요."
 
-#: ./Idno/Entities/User.php:2037
+#: ./Idno/Entities/User.php:2094
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s님이 유일한 관리자라서 아무것도 변경하지 않았어요."
@@ -935,7 +935,7 @@ msgid "Share"
 msgstr "공유"
 
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
-#: ./templates/default/shell/nav.html.twig:36
+#: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "임시 저장 글"
 
@@ -1021,14 +1021,18 @@ msgstr "가져오기를 시작하지 못했어요. 다시 시도하세요."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "가져오기를 시작했어요. 끝나면 이메일로 알려 드릴게요."
 
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+msgid "All"
+msgstr "전체"
+
 #. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
 msgid "The %1$s profile for %2$s"
 msgstr "%2$s의 %1$s 프로필"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
 #, php-format
 msgid "Edit profile: %s"
 msgstr "프로필 수정: %s"
@@ -1867,7 +1871,7 @@ msgstr "비밀번호를 잊어버렸나요?"
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:44
+#: ./templates/default/shell/nav.html.twig:49
 msgid "Settings"
 msgstr "설정"
 
@@ -2660,9 +2664,9 @@ msgid "Remove block"
 msgstr "차단 해제"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/admin/users.html.twig:74
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "정말 차단을 해제할까요? 이 사람은 다시 로그인하고 게시할 수 있게 돼요."
 
@@ -2694,24 +2698,24 @@ msgstr "내가 팔로우하는 사람…"
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
 #: ./templates/default/content/annotation/edit.html.twig:2
-#: ./templates/default/content/edit.html.twig:11
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
+#: ./templates/default/entity/annotations/menu.html.twig:2
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Delete"
 msgstr "삭제"
 
 #: ./templates/classic/content/edit.tpl.php:8
-#: ./templates/default/content/edit.html.twig:9
+#: ./templates/default/content/menu.html.twig:2
 #: ./templates/default/drafts.html.twig:22
 msgid "Edit"
 msgstr "수정"
 
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "정말 이 항목을 영구적으로 삭제할까요?"
 
@@ -2897,26 +2901,26 @@ msgid "Standard member"
 msgstr "일반 회원"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:46
+#: ./templates/default/forms/components/usersearch/user.html.twig:47
 msgid "Make admin"
 msgstr "관리자로 지정"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 msgid "Clear"
 msgstr "차단 해제"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Block"
 msgstr "차단"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "정말 진행할까요? 이 회원은 로그아웃되며 더 이상 로그인하거나 게시할 수 없어요."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "정말 진행할까요? 이 회원과 모든 콘텐츠가 삭제돼요."
 
@@ -3215,7 +3219,7 @@ msgid "Your API key"
 msgstr "내 API 키"
 
 #: ./templates/default/admin-shell.html.twig:9
-#: ./templates/default/shell/nav.html.twig:52
+#: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "관리"
 
@@ -3837,6 +3841,7 @@ msgid "Copied"
 msgstr "복사됨"
 
 #: ./templates/default/admin/users/invitations.html.twig:48
+#: ./templates/default/shell/moremenu.html.twig:11
 msgid "Copy link"
 msgstr "링크 복사"
 
@@ -3936,9 +3941,10 @@ msgstr "그리고 서버의 Idno 폴더에서 다음 명령을 계속 실행해 
 msgid "Go to your site"
 msgstr "내 사이트로 이동"
 
-#: ./templates/default/content/edit.html.twig:3
-msgid "More actions"
-msgstr "더 보기"
+#: ./templates/default/content/menu.html.twig:5
+#, php-format
+msgid "More options for this post by %s"
+msgstr "%s님의 이 게시물에 대한 추가 옵션"
 
 #: ./templates/default/content/syndication/links.html.twig:3
 msgid "Also on:"
@@ -3960,11 +3966,11 @@ msgstr "제목 없음"
 msgid "Edit profile"
 msgstr "프로필 수정"
 
-#: ./templates/default/entity/User.html.twig:28
+#: ./templates/default/entity/User.html.twig:33
 msgid "You haven't described yourself yet."
 msgstr "아직 자기소개를 작성하지 않았어요."
 
-#: ./templates/default/entity/User.html.twig:29
+#: ./templates/default/entity/User.html.twig:34
 msgid "Fill in your profile."
 msgstr "프로필을 작성하세요."
 
@@ -3984,9 +3990,23 @@ msgstr "자신을 소개해 보세요…"
 msgid "Add another website"
 msgstr "웹사이트 추가"
 
+#: ./templates/default/entity/User/menu.html.twig:3
+#, php-format
+msgid "More options for %s"
+msgstr "%s의 추가 옵션"
+
+#: ./templates/default/entity/User/profile/types.html.twig:3
+msgid "Kinds of post"
+msgstr "게시물 종류"
+
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "댓글 등록"
+
+#: ./templates/default/entity/annotations/menu.html.twig:4
+#, php-format
+msgid "More options for this comment by %s"
+msgstr "%s님의 이 댓글에 대한 추가 옵션"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -4064,11 +4084,11 @@ msgstr "계속 삭제"
 msgid "Are you sure? This will go on deleting this user and all their content."
 msgstr "정말 진행할까요? 이 회원과 모든 콘텐츠를 계속 삭제해요."
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:45
 msgid "Remove admin"
 msgstr "관리자 해제"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Unblock"
 msgstr "차단 해제"
 
@@ -4232,13 +4252,21 @@ msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
 msgstr "여기는 <a href=\"%s\">Webmention 엔드포인트</a>예요. 안녕하세요!"
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:74
+#: ./templates/default/shell/nav.html.twig:79
 msgid "New Post"
 msgstr "새 게시물"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
 msgstr "닫기"
+
+#: ./templates/default/shell/moremenu.html.twig:7
+msgid "More"
+msgstr "더보기"
+
+#: ./templates/default/shell/moremenu.html.twig:11
+msgid "Link copied"
+msgstr "링크를 복사했습니다"
 
 #: ./templates/default/shell/nav.html.twig:2
 msgid "Main navigation"
@@ -4252,18 +4280,18 @@ msgstr "홈"
 msgid "Profile"
 msgstr "프로필"
 
-#: ./templates/default/shell/nav.html.twig:28
+#: ./templates/default/shell/nav.html.twig:30
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr "검색"
 
-#: ./templates/default/shell/nav.html.twig:58
+#: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "로그아웃"
 
-#: ./templates/default/shell/nav.html.twig:67
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Log in"
 msgstr "로그인"
 

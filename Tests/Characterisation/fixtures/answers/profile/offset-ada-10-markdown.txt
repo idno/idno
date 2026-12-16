@@ -25,8 +25,44 @@ description: "The Fixture Site profile for Ada Admin"
 link: "{site}/profile/ada"
 ---
 
-[![Ada Admin]({site}/gfx/users/default-04.png)]({site}/profile/ada)
+# Ada Admin
 
-# [Ada Admin]({site}/profile/ada)
+## [Hello world: a note about gardens, with ...]({site}/2026/hello-world-a-note-about-gardens-with-a-link-to)
 
-Ada writes about computers, gardens and the open web.
+*Ada Admin, Sun, 01 Mar 2026 12:00:00 +0000*
+
+Hello world: a note about gardens, with a link to <https://example.org/garden> in it.
+
+## [An older note, number 4, for the ...]({site}/2026/an-older-note-number-4-for-the-second-page)
+
+*Ada Admin, Wed, 04 Feb 2026 12:00:00 +0000*
+
+An older note, number 4, for the second page.
+
+## [An older note, number 3, for the ...]({site}/2026/an-older-note-number-3-for-the-second-page)
+
+*Ada Admin, Tue, 03 Feb 2026 12:00:00 +0000*
+
+An older note, number 3, for the second page.
+
+## [An older note, number 2, for the ...]({site}/2026/an-older-note-number-2-for-the-second-page)
+
+*Ada Admin, Mon, 02 Feb 2026 12:00:00 +0000*
+
+An older note, number 2, for the second page.
+
+## [An older note, number 1, for the ...]({site}/2026/an-older-note-number-1-for-the-second-page)
+
+*Ada Admin, Sun, 01 Feb 2026 12:00:00 +0000*
+
+An older note, number 1, for the second page.
+
+## [Gardening]({site}/2025/gardening)
+
+*Ada Admin, Fri, 12 Dec 2025 12:00:00 +0000*
+
+Gardening
+
+---
+
+[Newer]({site}/profile/ada?offset=0&_t=markdown)

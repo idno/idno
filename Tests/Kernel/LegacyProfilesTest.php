@@ -115,7 +115,8 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $this->assertSame($answers['url'][1], $answers['url'][0]);
         $this->assertSame((string) $answers['siteTitle'][1], $answers['siteTitle'][0]);
         $this->assertSame($answers['updated'][1], $answers['updated'][0]);
-        $this->assertSame(['IdnoPlugins\Status\Status', 'IdnoPlugins\Status\Reply', 'IdnoPlugins\Text\Entry'], $answers['defaultTypes'], 'no friendly path: status updates (stored replies among them) and articles');
+        // a profile with no friendly path lists everything the member has published, stored replies among the status updates
+        $this->assertSame($answers['all'][1], $answers['defaultTypes'], 'no friendly path: every registered type');
         // an old `replies` path names the status updates, stored replies among them
         $this->assertSame(['IdnoPlugins\Status\Status', 'IdnoPlugins\Status\Reply'], $answers['friendly']['replies'][0]);
         $this->assertSame($answers['friendly']['statusupdates'][0], $answers['friendly']['replies/statusupdates'][0]);

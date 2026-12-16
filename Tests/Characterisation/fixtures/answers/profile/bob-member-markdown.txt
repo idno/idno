@@ -51,16 +51,60 @@ Bob says hello from the other account.
 
 Bob's note that people reacted to.
 
-## [Bob on writing at length]({site}/2025/bob-on-writing-at-length)
+## [Bob's photo for members]({site}/2025/bobs-photo-for-members)
 
-*Bob Member, Tue, 02 Dec 2025 12:00:00 +0000*
+*Bob Member, Wed, 10 Dec 2025 12:00:00 +0000*
 
-Bob writes at length, and **says** so.
+[![Bob's photo for members]({site}/file/00000000000040008000000000000013/photo.png)]({site}/2025/bobs-photo-for-members)
 
-## [Bob replies to something elsewhere.]({site}/2025/bob-replies-to-something-elsewhere)
+For the members only.
 
-*Bob Member, Mon, 01 Dec 2025 12:00:00 +0000*
+## [Yes: Bob will be there.]({site}/2025/bob-will-be-there)
 
-In reply to <https://example.org/post/2>
+*Bob Member, Mon, 08 Dec 2025 12:00:00 +0000*
 
-Bob replies to something elsewhere.
+In reply to <https://example.org/event/2>
+
+**Yes:** Bob will be there.
+
+## [Bob's party]({site}/2025/bobs-party)
+
+*Bob Member, Sun, 07 Dec 2025 12:00:00 +0000*
+
+**A party**
+
+Location: Bob's house
+
+Sunday, 10th May 2026 06:00 PM - 08:00 PM
+
+Time zone: UTC
+
+Bob has a party.
+
+## [Checked into The Cafe]({site}/2025/bob-checked-into-the-cafe)
+
+*Bob Member, Sat, 06 Dec 2025 12:00:00 +0000*
+
+Location: **The Cafe** ([51.5033, -0.1195](https://www.openstreetmap.org/?mlat=51.5033&mlon=-0.1195#map=16/51.5033/-0.1195))
+
+Coffee with Bob.
+
+## [Bob's find]({site}/2025/bobs-find)
+
+*Bob Member, Fri, 05 Dec 2025 12:00:00 +0000*
+
+Bookmarked: [Bob's find](https://example.org/bobs-find)
+
+Bob found this.
+
+## [Bob's recording]({site}/2025/bobs-recording)
+
+*Bob Member, Thu, 04 Dec 2025 12:00:00 +0000*
+
+[Audio: Bob's recording]({site}/file/00000000000040008000000000000022/sound.mp3)
+
+Bob talks.
+
+---
+
+[Older]({site}/profile/bob?_t=markdown&offset=10)

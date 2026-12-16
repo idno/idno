@@ -56,13 +56,13 @@ msgstr "Kies of je komt voordat je je RSVP opslaat."
 msgid "RSVP"
 msgstr "RSVP"
 
-#: ./RSVPContentType.php:19
+#: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "New RSVP"
 msgstr "Nieuwe RSVP"
 
-#: ./RSVPContentType.php:22
+#: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:9
 msgid "Edit RSVP"

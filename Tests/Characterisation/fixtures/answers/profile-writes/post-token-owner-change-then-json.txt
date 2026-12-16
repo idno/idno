@@ -91,6 +91,20 @@ x-powered-by: https://idno.co
     ],
     "count": 2,
     "offset": 0,
+    "kinds": [
+        {
+            "url": "{site}\/profile\/bob",
+            "label": "All",
+            "icon": "",
+            "active": true
+        },
+        {
+            "url": "{site}\/profile\/bob\/statusupdates",
+            "label": "Status updates",
+            "icon": "message-square",
+            "active": false
+        }
+    ],
     "object": {
         "id": "00000000-0000-4000-8000-000000000018",
         "uuid": "{site}\/view\/00000000-0000-4000-8000-000000000018",

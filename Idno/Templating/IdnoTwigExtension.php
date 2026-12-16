@@ -152,6 +152,7 @@ final class IdnoTwigExtension extends AbstractExtension
             new TwigFunction('is_user', self::isUser(...)),
             new TwigFunction('is_entity', self::isEntity(...)),
             new TwigFunction('public_id', self::publicId(...)),
+            new TwigFunction('annotation_anchor', self::annotationAnchor(...)),
             new TwigFunction('random_id', self::randomId(...)),
             new TwigFunction('default_avatar', self::defaultAvatar(...)),
             new TwigFunction('visitor_message', $this->visitorMessage(...)),
@@ -711,6 +712,14 @@ final class IdnoTwigExtension extends AbstractExtension
     public static function publicId(mixed $value): string
     {
         return $value instanceof \Idno\Common\Entity ? $value->publicId() : '';
+    }
+
+    /**
+     * The id of the page anchor of an annotation (`Entity::annotationAnchor()`): the one a comment's link and its menu's "Copy link" end in.
+     */
+    public static function annotationAnchor(mixed $key): string
+    {
+        return \Idno\Common\Entity::annotationAnchor(self::text($key));
     }
 
     /**

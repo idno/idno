@@ -5,7 +5,7 @@
             <img class="idno-profile-avatar u-photo" src="{{ user.getIcon() }}"
                  alt="{{ user.getTitle() }}" />
         </a>
-        <div>
+        <div class="idno-profile-heading">
             <h1 class="idno-profile-name">
                 <a href="{{ user.getDisplayURL() }}" class="u-url p-name">
                     {{ user.getTitle()|striptags }}
@@ -16,6 +16,11 @@
                     {{ t('Edit profile') }}
                 </a>
             {% endif %}
+            {% set actions %}{{ idno_include('entity/User/profile/actions', {user: user}) }}{% endset %}
+            {% if actions|trim != '' %}<div class="idno-profile-actions">{{ actions }}</div>{% endif %}
+        </div>
+        <div class="idno-profile-menu">
+            {{ idno_include('entity/User/menu', {user: user}) }}
         </div>
     </div>
     {% set description = user.getDescription() %}{% if description %}

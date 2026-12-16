@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 04:40+0000\n"
+"POT-Creation-Date: 2026-12-16 11:09+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -230,14 +230,14 @@ msgstr "Idno 2026 (integrado)"
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "El aspecto con el que viene Idno. Un tema instalado sustituye sus plantillas."
 
-#: ./Idno/Core/Time.php:103
+#: ./Idno/Core/Time.php:111
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d hora"
 msgstr[1] "%d horas"
 
-#: ./Idno/Core/Time.php:104
+#: ./Idno/Core/Time.php:112
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -245,19 +245,19 @@ msgstr[0] "%d minuto"
 msgstr[1] "%d minutos"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:106
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s y %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:110
+#: ./Idno/Core/Time.php:118
 #, php-format
 msgid "%s ahead"
 msgstr "%s más"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:122
 #, php-format
 msgid "%s behind"
 msgstr "%s menos"
@@ -322,53 +322,53 @@ msgstr "Las clases GenericDataItem deben tener definida una etiqueta de tipo de 
 msgid "%s is not a parent or child of %s"
 msgstr "%s no es una clase padre ni hija de %s"
 
-#: ./Idno/Entities/User.php:1302
+#: ./Idno/Entities/User.php:1305
 msgid "Your picture was not changed."
 msgstr "No se cambió tu imagen."
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1308
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "No se cambió tu imagen: una imagen de perfil puede ser JPEG, PNG o GIF."
 
-#: ./Idno/Entities/User.php:1538
+#: ./Idno/Entities/User.php:1541
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Se están eliminando demasiadas cuentas a la vez. Espera a que se hayan eliminado algunas e inténtalo de nuevo."
 
-#: ./Idno/Entities/User.php:1543
+#: ./Idno/Entities/User.php:1546
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "No se pudo cerrar la cuenta de %s, así que no se eliminó nada. Inténtalo de nuevo."
 
-#: ./Idno/Entities/User.php:1549
+#: ./Idno/Entities/User.php:1552
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "La cuenta de %s está cerrada, pero no se pudo iniciar su eliminación. Vuelve a eliminarla para continuar."
 
-#: ./Idno/Entities/User.php:1551
+#: ./Idno/Entities/User.php:1554
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "La cuenta de %s está cerrada y se está eliminando: su contenido se elimina en segundo plano, y la cuenta cuando no quede nada."
 
-#: ./Idno/Entities/User.php:1574
+#: ./Idno/Entities/User.php:1577
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "La cuenta de %s está cerrada y se está eliminando: el resto de su contenido se está eliminando ahora."
 
-#: ./Idno/Entities/User.php:1576
+#: ./Idno/Entities/User.php:1579
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "La cuenta de %s ya la está eliminando otra tarea."
 
-#: ./Idno/Entities/User.php:1578
+#: ./Idno/Entities/User.php:1581
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "La cuenta de %s está cerrada y se está eliminando, pero no se pudo eliminar algo que le pertenece (puede que un complemento se haya negado). La lista de cuentas indica qué queda. Vuelve a eliminarla para intentarlo de nuevo."
 
-#: ./Idno/Entities/User.php:2035
+#: ./Idno/Entities/User.php:2092
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "No puedes quitarte tus propios permisos de administración ni eliminar tu propia cuenta desde aquí. Puede hacerlo otra persona con permisos de administración."
 
-#: ./Idno/Entities/User.php:2037
+#: ./Idno/Entities/User.php:2094
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s es la única persona administradora, así que no se cambió nada."
@@ -940,7 +940,7 @@ msgid "Share"
 msgstr "Compartir"
 
 #: ./Idno/Http/Controller/Member/MemberPages.php:38
-#: ./templates/default/shell/nav.html.twig:36
+#: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "Borradores"
 
@@ -1027,14 +1027,18 @@ msgstr "No pudimos iniciar tu importación. Inténtalo de nuevo."
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Tu importación ha comenzado. Te enviaremos un correo cuando termine."
 
+#: ./Idno/Http/Controller/Profile/ProfileKinds.php:38
+msgid "All"
+msgstr "Todos"
+
 #. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:76
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
 #: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
 #, php-format
 msgid "The %1$s profile for %2$s"
 msgstr "Perfil de %2$s en %1$s"
 
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:114
+#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
 #, php-format
 msgid "Edit profile: %s"
 msgstr "Editar perfil: %s"
@@ -1875,7 +1879,7 @@ msgstr "¿Olvidaste tu contraseña?"
 
 #: ./templates/classic/account/menu.tpl.php:3
 #: ./templates/default/account/menu.html.twig:5
-#: ./templates/default/shell/nav.html.twig:44
+#: ./templates/default/shell/nav.html.twig:49
 msgid "Settings"
 msgstr "Configuración"
 
@@ -2669,9 +2673,9 @@ msgid "Remove block"
 msgstr "Quitar el bloqueo"
 
 #: ./templates/classic/admin/users.tpl.php:177
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 #: ./templates/default/admin/users.html.twig:74
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Are you sure? The user will be able to log in and post again."
 msgstr "¿Quieres continuar? Esta persona podrá volver a iniciar sesión y publicar."
 
@@ -2703,24 +2707,24 @@ msgstr "Personas que sigo..."
 
 #: ./templates/classic/content/annotation/edit.tpl.php:5
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
 #: ./templates/default/content/annotation/edit.html.twig:2
-#: ./templates/default/content/edit.html.twig:11
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
+#: ./templates/default/entity/annotations/menu.html.twig:2
 #: ./templates/default/entity/edit/delete.html.twig:14
 #: ./templates/default/entity/edit/delete.html.twig:16
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Delete"
 msgstr "Eliminar"
 
 #: ./templates/classic/content/edit.tpl.php:8
-#: ./templates/default/content/edit.html.twig:9
+#: ./templates/default/content/menu.html.twig:2
 #: ./templates/default/drafts.html.twig:22
 msgid "Edit"
 msgstr "Editar"
 
 #: ./templates/classic/content/edit.tpl.php:9
-#: ./templates/default/content/edit.html.twig:12
+#: ./templates/default/content/menu.html.twig:3
 msgid "Are you sure you want to permanently delete this entry?"
 msgstr "¿Quieres eliminar esta publicación de forma permanente?"
 
@@ -2907,26 +2911,26 @@ msgid "Standard member"
 msgstr "Miembro estándar"
 
 #: ./templates/classic/forms/components/usersearch/user.tpl.php:72
-#: ./templates/default/forms/components/usersearch/user.html.twig:46
+#: ./templates/default/forms/components/usersearch/user.html.twig:47
 msgid "Make admin"
 msgstr "Dar permisos de administración"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:86
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
 msgid "Clear"
 msgstr "Quitar el bloqueo"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Block"
 msgstr "Bloquear"
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:88
-#: ./templates/default/forms/components/usersearch/user.html.twig:52
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
+#: ./templates/default/forms/components/usersearch/user.html.twig:53
 msgid "Are you sure? The user will be logged out and will no longer be able to log in or post."
 msgstr "¿Quieres continuar? Se cerrará la sesión de esta persona y ya no podrá iniciar sesión ni publicar."
 
-#: ./templates/classic/forms/components/usersearch/user.tpl.php:90
-#: ./templates/default/forms/components/usersearch/user.html.twig:54
+#: ./templates/classic/forms/components/usersearch/user.tpl.php:92
+#: ./templates/default/forms/components/usersearch/user.html.twig:55
 msgid "Are you sure? This will delete this user and all their content."
 msgstr "¿Quieres continuar? Se eliminará esta cuenta y todo su contenido."
 
@@ -3225,7 +3229,7 @@ msgid "Your API key"
 msgstr "Tu clave de API"
 
 #: ./templates/default/admin-shell.html.twig:9
-#: ./templates/default/shell/nav.html.twig:52
+#: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "Administración"
 
@@ -3850,6 +3854,7 @@ msgid "Copied"
 msgstr "Copiado"
 
 #: ./templates/default/admin/users/invitations.html.twig:48
+#: ./templates/default/shell/moremenu.html.twig:11
 msgid "Copy link"
 msgstr "Copiar enlace"
 
@@ -3950,9 +3955,10 @@ msgstr "y mantén en ejecución este comando en el servidor, en la carpeta donde
 msgid "Go to your site"
 msgstr "Ir a tu sitio"
 
-#: ./templates/default/content/edit.html.twig:3
-msgid "More actions"
-msgstr "Más acciones"
+#: ./templates/default/content/menu.html.twig:5
+#, php-format
+msgid "More options for this post by %s"
+msgstr "Más opciones para esta publicación de %s"
 
 #: ./templates/default/content/syndication/links.html.twig:3
 msgid "Also on:"
@@ -3974,11 +3980,11 @@ msgstr "Sin título"
 msgid "Edit profile"
 msgstr "Editar perfil"
 
-#: ./templates/default/entity/User.html.twig:28
+#: ./templates/default/entity/User.html.twig:33
 msgid "You haven't described yourself yet."
 msgstr "Todavía no te has descrito."
 
-#: ./templates/default/entity/User.html.twig:29
+#: ./templates/default/entity/User.html.twig:34
 msgid "Fill in your profile."
 msgstr "Completa tu perfil."
 
@@ -3998,9 +4004,23 @@ msgstr "Cuéntale a la gente algo sobre ti..."
 msgid "Add another website"
 msgstr "Añadir otro sitio web"
 
+#: ./templates/default/entity/User/menu.html.twig:3
+#, php-format
+msgid "More options for %s"
+msgstr "Más opciones para %s"
+
+#: ./templates/default/entity/User/profile/types.html.twig:3
+msgid "Kinds of post"
+msgstr "Tipos de publicación"
+
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "Comentar"
+
+#: ./templates/default/entity/annotations/menu.html.twig:4
+#, php-format
+msgid "More options for this comment by %s"
+msgstr "Más opciones para este comentario de %s"
 
 #: ./templates/default/entity/annotations/replies.html.twig:32
 #, php-format
@@ -4078,11 +4098,11 @@ msgstr "Seguir eliminando"
 msgid "Are you sure? This will go on deleting this user and all their content."
 msgstr "¿Quieres continuar? Se seguirá eliminando esta cuenta y todo su contenido."
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:44
+#: ./templates/default/forms/components/usersearch/user.html.twig:45
 msgid "Remove admin"
 msgstr "Quitar permisos de administración"
 
-#: ./templates/default/forms/components/usersearch/user.html.twig:50
+#: ./templates/default/forms/components/usersearch/user.html.twig:51
 msgid "Unblock"
 msgstr "Desbloquear"
 
@@ -4246,13 +4266,21 @@ msgid "This is a <a href=\"%s\">Webmention endpoint</a>. Hi!"
 msgstr "Este es un <a href=\"%s\">punto de conexión de Webmention</a>. ¡Hola!"
 
 #: ./templates/default/shell/compose.html.twig:9
-#: ./templates/default/shell/nav.html.twig:74
+#: ./templates/default/shell/nav.html.twig:79
 msgid "New Post"
 msgstr "Nueva publicación"
 
 #: ./templates/default/shell/messages/message.html.twig:5
 msgid "Dismiss"
 msgstr "Cerrar"
+
+#: ./templates/default/shell/moremenu.html.twig:7
+msgid "More"
+msgstr "Más"
+
+#: ./templates/default/shell/moremenu.html.twig:11
+msgid "Link copied"
+msgstr "Enlace copiado"
 
 #: ./templates/default/shell/nav.html.twig:2
 msgid "Main navigation"
@@ -4266,18 +4294,18 @@ msgstr "Inicio"
 msgid "Profile"
 msgstr "Perfil"
 
-#: ./templates/default/shell/nav.html.twig:28
+#: ./templates/default/shell/nav.html.twig:30
 #: ./templates/default/shell/search.html.twig:9
 #: ./templates/default/shell/search.html.twig:19
 #: ./templates/default/shell/search.html.twig:22
 msgid "Search"
 msgstr "Buscar"
 
-#: ./templates/default/shell/nav.html.twig:58
+#: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "Cerrar sesión"
 
-#: ./templates/default/shell/nav.html.twig:67
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Log in"
 msgstr "Iniciar sesión"
 
