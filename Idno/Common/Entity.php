@@ -1028,6 +1028,13 @@ namespace Idno\Common {
             // Save it to the database
 
             if (\Idno\Core\Idno::site()->events()->triggerEvent('save', array('object' => $this))) { // dispatch('save', $event)->response()) {
+                // A stored post's files are linked to it before it is written: a file the link failed for is served as one that names no post, to anyone, so a
+                // post that is not public is not written (a new one is linked once it has an id, below)
+                if (!empty($this->_id) && !$this->linkAttachedFiles() && !$this->showsItsFilesToEveryone()) {
+                    \Idno\Core\Idno::site()->logging()->error('A post was not saved: its files could not be linked to it.');
+
+                    return false;
+                }
                 $result = \Idno\Core\Idno::site()->db()->saveObject($this);
             } else {
                 $result = false;
@@ -1037,10 +1044,17 @@ namespace Idno\Common {
                     $this->_id = $result;
                     $this->uuid = $this->publicId();
                     \Idno\Core\Idno::site()->db()->saveObject($this);
-                    $this->linkAttachedFiles();
+                    if (!$this->linkAttachedFiles() && !$this->showsItsFilesToEveryone()) {
+                        // (the post is taken back: nobody has seen it, and its files would be served to anyone)
+                        \Idno\Core\db()->deleteRecord($this->_id, $this->collection);
+                        $this->_id  = null;
+                        $this->uuid = null;
+                        \Idno\Core\Idno::site()->logging()->error('A post was not saved: its files could not be linked to it.');
+
+                        return false;
+                    }
                     \Idno\Core\Idno::site()->events()->triggerEvent('saved', ['object' => $this]);
                 } else {
-                    $this->linkAttachedFiles();
                     // `annotations_only`: the save changed nothing but the annotations (see saveAnnotations()): the listeners that tell other servers
                     // about the post's content have nothing to tell
                     \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave]);
@@ -1385,30 +1399,51 @@ namespace Idno\Common {
          * and its record id as `attached_entity_id`), so that the file endpoint can enforce this entity's access permissions.
          * Called from save(), once the entity has an id.
          *
-         * @return void
+         * @return bool false when a file that is there could not be linked (the store failed); a file that is gone is nothing to link
          */
         public function linkAttachedFiles()
         {
             $uuid = $this->publicId();
             $id   = $this->getID();
             if ($uuid === '' || !is_string($id) || $id === '') {
-                return;
+                return true;
             }
             $ids = $this->getAttachedFileIDs();
             if (empty($ids)) {
-                return;
+                return true;
             }
             $fs = \Idno\Core\Idno::site()->filesystem();
             if (empty($fs)) {
-                return;
+                return true;
             }
+            $linked = true;
             foreach ($ids as $fileId) {
                 try {
-                    $fs->updateMetadata($fileId, ['attached_entity' => $uuid, 'attached_entity_id' => $id]);
+                    if ($fs->updateMetadata($fileId, ['attached_entity' => $uuid, 'attached_entity_id' => $id])) {
+                        continue;
+                    }
+                    // (false is a file that is gone, or a store that failed: only the second is a link that did not happen)
+                    $gone = method_exists($fs, 'findOneOrThrow') ? !$fs->findOneOrThrow($fileId) : !$fs->findOne($fileId);
+                    if (!$gone) {
+                        $linked = false;
+                    }
                 } catch (\Throwable $e) {
+                    $linked = false;
                     \Idno\Core\Idno::site()->logging()->warning('Could not link file ' . $fileId . ' to its entity: ' . $e->getMessage());
                 }
             }
+
+            return $linked;
+        }
+
+        /**
+         * Whether the file endpoint shows this entity's files to anyone: it is public and published.
+         */
+        private function showsItsFilesToEveryone(): bool
+        {
+            $status = $this->getPublishStatus();
+
+            return $this->access === 'PUBLIC' && (empty($status) || $status === 'published');
         }
 
         /**
