@@ -147,7 +147,7 @@ final class PluginRouteLoader extends Loader
     /** A message for the log: control characters replaced, at most 300 bytes. */
     private static function bounded(string $text): string
     {
-        $text = LogText::clean($text, PHP_INT_MAX);
+        $text = LogText::plain($text);
 
         return strlen($text) > 300 ? mb_strcut($text, 0, 297, 'UTF-8') . '...' : $text;
     }

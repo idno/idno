@@ -251,7 +251,7 @@ final class HttpClientFactory
                 continue;
             }
             if ($text !== '*' && !(is_string($entry) && self::isAddressOrRange($text))) {
-                $shown = substr((string) preg_replace('/[\x00-\x1f\x7f]/', '?', $text), 0, 100);
+                $shown = \Idno\Http\Page\LogText::clean($text, 100);
                 throw new \LogicException('The setting http_allow_private holds "' . $shown . '", which is not an IP address or a CIDR range with a prefix length of 1 or more; use "*" to switch the refusal off');
             }
             $entries[] = $text;

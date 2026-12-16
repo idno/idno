@@ -425,7 +425,7 @@ final class PluginIsolationPass implements CompilerPassInterface
      */
     public static function boundedReason(string $reason): string
     {
-        $reason = LogText::clean($reason, PHP_INT_MAX);
+        $reason = LogText::plain($reason);
 
         return strlen($reason) > self::MAX_REASON ? mb_strcut($reason, 0, self::MAX_REASON - 3, 'UTF-8') . '...' : $reason;
     }

@@ -13,13 +13,14 @@ use Symfony\Component\DependencyInjection\Definition;
  * names. An alias of any other id would replace the site's service of that id, or give a core service that asks for it a plugin's
  * object, for as long as the plugin is installed and whether or not it is on.
  *
- * Symfony sets such an alias while it loads the plugin's folders, and setting it drops the definition of the same id, so a pass could not
- * put the definition back: config/services.php calls begin() before the plugins load and refuse() after the last load.
+ * Symfony sets such an alias at the end of a load, and sets it again at the end of every later load (the loader keeps it), and setting it
+ * drops the definition of the same id, so a pass could not put the definition back: config/services.php calls begin() before each load of a
+ * folder and refuse() right after it.
  */
 final class PluginAliasGuard
 {
     /**
-     * What the container holds before a plugin's folder is loaded.
+     * What the container holds before a folder is loaded.
      *
      * @return array{definitions: array<string, Definition>, aliases: array<string, Alias>}
      */
@@ -29,8 +30,8 @@ final class PluginAliasGuard
     }
 
     /**
-     * Undoes every alias to a plugin's service whose id is not in that plugin's namespace, putting back what it replaced, and says which
-     * plugins that makes unusable. Called once every folder has loaded: Symfony sets the aliases it has collected again with each load.
+     * Undoes every alias to a plugin's service whose id is not in that plugin's namespace, putting back what it replaced (a core service, or
+     * another plugin's), and says which plugins that makes unusable. Called after each load: the aliases of an earlier load come back with it.
      *
      * @param array{definitions: array<string, Definition>, aliases: array<string, Alias>} $before
      *
@@ -46,7 +47,7 @@ final class PluginAliasGuard
             $container->removeAlias($id);
             if (isset($before['aliases'][$id])) {
                 $container->setAlias($id, $before['aliases'][$id]);
-            } elseif (isset($before['definitions'][$id])) {
+            } elseif (isset($before['definitions'][$id]) && !$container->hasDefinition($id)) {
                 $container->setDefinition($id, $before['definitions'][$id]);
             }
             $refused[$owner[1]] ??= sprintf(

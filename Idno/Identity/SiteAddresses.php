@@ -184,7 +184,7 @@ final class SiteAddresses
 
     private static function refusal(string $entry): string
     {
-        $shown = substr((string) preg_replace('/[\x00-\x1f\x7f]/', '?', $entry), 0, self::SHOWN);
+        $shown = \Idno\Http\Page\LogText::clean($entry, self::SHOWN);
 
         return 'The setting previous_addresses has an entry that is not an absolute http or https address: ' . $shown;
     }

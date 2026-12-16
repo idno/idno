@@ -803,8 +803,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
        the plugin's own (`IdnoPlugins\<Name>\`), since the site's pages ask for theirs by name whether or not the plugin is on; one under
        a core page's name leaves the plugin out. An alias a plugin's class asks for (`#[AsAlias]`, or an interface only one of its classes
        implements) to an id outside its own namespace would replace the site's service of that id: `config/services.php` undoes it after
-       the last folder has loaded (`Idno\Kernel\Compiler\PluginAliasGuard`, which also puts back the definition the alias dropped; Symfony
-       sets a plugin's aliases again with every later `load()`, so a pass could not) and leaves the plugin out. The tags, decided against the autoconfiguration of this kernel:
+       each folder has loaded (`Idno\Kernel\Compiler\PluginAliasGuard`, which also puts back the definition the alias dropped, a core service's or another plugin's, and is run after each folder's load, when the
+       loader is told to forget its aliases, as it would set them again with every later `load()`; a pass could not) and leaves the plugin out. The tags, decided against the autoconfiguration of this kernel:
 
        | Tag | Comes from | Decision |
        |---|---|---|

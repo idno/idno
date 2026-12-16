@@ -36,7 +36,7 @@ or whose services cannot be wired is left out (named in the parameter `idno.brok
 `external_plugin_path`, then `directloadplugins`). Those classes are loaded whether or not the plugin is enabled, and only routes,
 listeners, commands and webmention receivers ask whether it is on, so a plugin whose service decorates another (`#[AsDecorator]`) or
 carries a tag other than a controller's, a listener's, a command's, a webmention receiver's or a Twig extension's (tags that do nothing by themselves are let through) is left out as broken, with a reason naming the decorated service or the tag
-(`Idno\Kernel\Compiler\PluginContributionsPass`; the table of tags is in "Plugin services"). A plugin's Twig functions exist while the
+(`Idno\Kernel\Compiler\PluginContributionsPass`; the table of tags is in "Plugin services"). Two more rules, for the same reason: a plugin cannot replace a site service (an alias of its class to an id outside `IdnoPlugins\<Name>\` is undone and the plugin left out, `Idno\Kernel\Compiler\PluginAliasGuard`), and a webmention receiver cannot be registered under the name of a core page. A plugin's Twig functions exist while the
 plugin is off, so they must do nothing by themselves (the Styles plugin's `stylesheet_version()` only reads the stored stylesheet).
 
 A plugin's controllers in `Http/` are site pages, routed as `plugin_<name>_*` and served only while the plugin is enabled: while it is

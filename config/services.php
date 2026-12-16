@@ -26,12 +26,13 @@ use Idno\Storage\EntityRepository;
 use Idno\Storage\RecordStore;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service_closure;
 
-return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
+return static function (ContainerConfigurator $container, ContainerBuilder $builder, PhpFileLoader $loader): void {
     $container->parameters()->set('idno.kernel_secret_placeholder', 'idno-kernel-placeholder-not-a-secret');
 
     $services = $container->services()
@@ -120,7 +121,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     PluginAutoloader::register($plugins);
     $pluginCheckRecords = $builder->getParameter('kernel.cache_dir') . '/plugin-check';
     $brokenPlugins = [];
-    $beforePlugins = PluginAliasGuard::begin($builder);
     foreach ($plugins as $plugin) {
         $reason = PluginCodeCheck::check($plugin, $pluginCheckRecords);
         if ($reason === null) {
@@ -128,12 +128,19 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 foreach (InstalledPlugins::SERVICE_DIRECTORIES as $dir) {
                     $path = $plugin->directory . '/' . $dir;
                     if ($builder->fileExists($path)) {
+                        $before = PluginAliasGuard::begin($builder);
                         $services->load('IdnoPlugins\\' . $plugin->name . '\\' . $dir . '\\', $path . '/')
                             ->tag(PluginIsolationPass::TAG, ['name' => $plugin->name]);
+                        // An alias to another id than the plugin's own is undone, and the plugin left out. The loader keeps the aliases it has
+                        // seen and sets them again with every later load, so it is told to forget them.
+                        foreach (PluginAliasGuard::refuse($builder, $before) as $name => $why) {
+                            $brokenPlugins[$name] ??= str_replace('%', '%%', PluginIsolationPass::boundedReason($why));
+                        }
+                        $loader->registerAliasesForSinglyImplementedInterfaces();
                     }
                 }
             } catch (\Throwable $e) {
-                $reason = 'Its services could not be loaded: ' . LogText::clean(mb_strcut($e->getMessage(), 0, 250, 'UTF-8'), 250);
+                $reason = 'Its services could not be loaded: ' . LogText::plain(mb_strcut($e->getMessage(), 0, 250, 'UTF-8'));
             }
         }
         if ($reason !== null) {
@@ -152,11 +159,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         }
     }
 
-    // Symfony sets a plugin's aliases again with every later load, so the aliases to other ids than the plugin's own are undone, and the plugin
-    // left out, once the last folder has loaded.
-    foreach (PluginAliasGuard::refuse($builder, $beforePlugins) as $name => $reason) {
-        $brokenPlugins[$name] ??= str_replace('%', '%%', $reason);
-    }
     $container->parameters()->set(PluginIsolationPass::PARAMETER, $brokenPlugins);
 
     // Whether a plugin is on, for its routes, listeners, commands and webmention targets: the legacy application's loaded plugins, less the broken ones.

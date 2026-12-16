@@ -172,7 +172,7 @@ final class TrustedProxies
 
     private static function refusal(string $entry): string
     {
-        $shown = substr((string) preg_replace('/[\x00-\x1f\x7f]/', '?', $entry), 0, 100);
+        $shown = \Idno\Http\Page\LogText::clean($entry, 100);
 
         return 'The setting trusted_proxies has an entry that is not an IP address or range: ' . $shown;
     }

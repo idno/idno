@@ -141,7 +141,9 @@ Twig has one set of functions for the whole site, so your plugin's functions are
 A plugin's routes, listeners and commands are switched on and off with the plugin. Nothing else is, so a plugin cannot register anything the site would use on its own. Idno leaves a plugin out, and the plugins page says why, when one of its services:
 
 - decorates another service (`#[AsDecorator]`), such as the mailer or the HTTP client;
-- is tagged for anything but a controller, a listener, a command, a webmention receiver or a Twig extension: an argument value resolver, a security voter, a Messenger handler, a cache warmer, a Monolog processor or channel, a route loader, or a tag of your own.
+- is tagged for anything but a controller, a listener, a command, a webmention receiver or a Twig extension: an argument value resolver, a security voter, a Messenger handler, a cache warmer, a Monolog processor or channel, a route loader, or a tag of your own;
+- is aliased (`#[AsAlias]`) to an id that is not your plugin's own, which would put your service where one of the site's or another plugin's is: alias your own interfaces and classes (names that start `IdnoPlugins\YourPlugin\`), not a site service or a name like `my.service`;
+- is a webmention receiver for a page that is not your plugin's own: a receiver may take the webmentions of the pages your plugin adds (`IdnoPlugins\YourPlugin\...`), never those of a page of the site's.
 
 To change how the site behaves, listen to its events, which your plugin only hears while it is enabled.
 

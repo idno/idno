@@ -92,4 +92,36 @@ final class PluginReplacesServiceTest extends PrivateSiteTestCase
 
         $this->assertSame([], $this->siteParameter('idno.broken_plugins'));
     }
+
+    /**
+     * Catches: a plugin that aliases another plugin's service (loaded before or after it) taking that service away from the plugin that owns it,
+     * so a healthy plugin is silently broken by a neighbour.
+     */
+    public function testAPluginAliasingAnotherPluginsServiceLeavesTheOwnersServicesAlone(): void
+    {
+        $service = static fn (string $plugin, string $class, string $attribute = ''): string => "<?php\n\ndeclare(strict_types=1);\n\nnamespace IdnoPlugins\\{$plugin}\\Service;\n\n"
+            . "use Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias;\nuse Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure;\n\n{$attribute}final class {$class}\n{\n}\n";
+        $this->writePlugin('FixtureGamma', [
+            'Service/First.php' => $service('FixtureGamma', 'First', "#[Autoconfigure(public: true)]\n"),
+            'Service/Second.php' => $service('FixtureGamma', 'Second', "#[Autoconfigure(public: true)]\n"),
+        ]);
+        $this->writePlugin('FixtureAlpha', ['Service/Early.php' => $service('FixtureAlpha', 'Early', "#[AsAlias(\\IdnoPlugins\\FixtureGamma\\Service\\First::class, public: true)]\n")]);
+        $this->writePlugin('FixtureOmega', ['Service/Late.php' => $service('FixtureOmega', 'Late', "#[AsAlias(\\IdnoPlugins\\FixtureGamma\\Service\\Second::class, public: true)]\n")]);
+
+        $out = $this->runInSite(<<<'PHP'
+        $container = \Idno\Core\Idno::container();
+
+        return [
+            'cacheDir' => $container->getParameter('kernel.cache_dir'),
+            'first' => $container->has(\IdnoPlugins\FixtureGamma\Service\First::class) ? get_class($container->get(\IdnoPlugins\FixtureGamma\Service\First::class)) : null,
+            'second' => $container->has(\IdnoPlugins\FixtureGamma\Service\Second::class) ? get_class($container->get(\IdnoPlugins\FixtureGamma\Service\Second::class)) : null,
+            'broken' => array_keys($container->getParameter('idno.broken_plugins')),
+        ];
+        PHP);
+        $this->noteSiteContainer((string) $out['cacheDir']);
+
+        $this->assertSame(\IdnoPlugins\FixtureGamma\Service\First::class, $out['first']);
+        $this->assertSame(\IdnoPlugins\FixtureGamma\Service\Second::class, $out['second']);
+        $this->assertSame(['FixtureAlpha', 'FixtureOmega'], $out['broken']);
+    }
 }
