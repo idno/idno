@@ -389,7 +389,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   `getAdditionalPaths()` are a facade over the cascade. `Idno\Core\HybridTwigTemplate` is a class alias of `DefaultTemplate`
   (a `template` setting naming it builds `DefaultTemplate`); device template types, `Main::$cache`, `Bonita\Templates::drawList()`, `drawObject()` (its per-class lookup
   `object/<Class>` never matched) and `process()`, `Bonita\Forms::draw()` and `setTarget()`, and the `BonDrawable` interface file (never loaded) are gone:
-  nothing called them, and `docs/install/upgrade.md` says what replaces each. A `_t` request value that is not a string asks for no type.
+  nothing called them, and `docs/developers/plugins/upgrading.md` says what replaces each. A `_t` request value that is not a string asks for no type.
 - `Idno\Core\Purifier` keeps HTMLPurifier's serialised definitions in `<kernel cache dir>/htmlpurifier`, created on demand
   (never the upload path; with no writable directory the definition cache is off).
   `Purifier::purify()` keeps nothing: no output in the cache pool (a private post's body would stay on disk) and no memo (the site's template object, which holds the

@@ -308,7 +308,7 @@ the event `websub/received`, the tests, the recorded answers and the fixtures. W
   event when the earlier name is triggered (plugins do, and so does an event that was queued before the upgrade), and keeps a listener that is
   added under both names once; `PluginListenerPass` does the same for a container listener (`#[AsEventListener]`) of the earlier name. Rename an
   event by adding it there, never by triggering two events.
-- `docs/install/upgrade.md` ("Names that changed") and `docs/developers/plugins/upgrading.md` are the places that spell the earlier names, for the
+- `docs/developers/plugins/upgrading.md` ("Names that changed") and `docs/changelog.md` are the places that spell the earlier names, for the
   one who upgrades. The earlier names appear nowhere else, apart from the kept spellings above: not in code, templates, text, documentation or the
   names of tests (the stub, the alias, the dispatcher's list, the two upgrade documents and the compatibility test are the exceptions, and this section's
   heading is the one other place that tells the history). `Tests/Core/WebSubCompatibilityTest` checks

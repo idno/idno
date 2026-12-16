@@ -76,7 +76,7 @@ with `page_class` `Idno\Pages\Homepage` (one set of events and one set of `Link`
 the invalid-token redirect home). A webmention to one of these addresses is `target_not_found` (it was `source_not_supported` or `target_not_supported`): the endpoint asks `WebmentionTargets` ("Webmention targets" (docs/agents/pages/webmention-and-websub.md) below) for the target's
 page and there is none (`WebmentionToADeletedPageTest`). A plugin that `addRoute()`s the identical pattern, `hijackRoute()`s one that matches, or holds an exact key for one of these paths serves it, as it did when core's page was a class (mode
 `feeds` of `IDNO_TEST_CLAIM_ROUTES`); one registered after core's with another pattern does not take the path, as before. A plugin that EXTENDS one of the deleted classes stops the site booting until it is disabled
-(`docs/install/upgrade.md`).
+(`docs/install/upgrade.md`, "What you and your members may notice").
 
 **The small public endpoints.** `robots.txt`, the web app manifest, the service worker script, WebFinger, the mention search and the form token endpoint are controllers (`SiteFilesController`, `WebfingerController`,
 `MentionSearchController`, `FormTokenController`), and the seven page classes that served those addresses (and `/bookmarklet.js`) are DELETED (the table is in `docs/developers/plugins/upgrading.md`)

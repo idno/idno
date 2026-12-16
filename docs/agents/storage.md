@@ -15,7 +15,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   schema migrations (below), through `Idno\Storage\JsonRecordStore` and `SettingsRecordStore` on the
   DBAL connection; `db()` is `Idno\Legacy\RepositoryDataConcierge` over them (see the `db()` bullet
   under "Kernel and services" (docs/agents/kernel-and-services.md)). The hand-written SQL backend that preceded it has been removed;
-  `docs/install/upgrade.md` tells plugin authors what replaces it and what behaves differently.
+  `docs/developers/plugins/upgrading.md` tells plugin authors what replaces it and what behaves differently.
 - **SQLite** — the same stores with `SqliteDialect`; `database = sqlite` (with `dbname` the file's
   path) gives `db()` the same adapter. A supported production database for a small site on one server
   with a local disk (the default test rig runs on it; the installers can set up an SQLite site).
