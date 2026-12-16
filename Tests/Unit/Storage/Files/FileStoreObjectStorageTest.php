@@ -265,6 +265,26 @@ final class FileStoreObjectStorageTest extends TestCase
         $this->assertNull($store->find(self::ID));
     }
 
+    /** A delete while the service cannot be reached says so and leaves the file whole, so it can be deleted once the service is back. */
+    public function testDeletingWhileTheServiceIsDownThrowsAndLeavesTheFileWhole(): void
+    {
+        [$fake, $store] = $this->s3();
+        $store->storeAs(self::ID, $this->stream(self::BYTES), ['filename' => 'a']);
+        $fake->failWith = static fn (string $method): ?int => $method === 'DELETE' ? 503 : null;
+
+        try {
+            $store->delete(self::ID);
+            $this->fail('the failure was swallowed');
+        } catch (FileStoreException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->assertSame([self::DATA, self::FILE], array_values(array_intersect([self::DATA, self::FILE], array_keys($fake->objects))), 'nothing was removed');
+        $fake->failWith = null;
+        $store->delete(self::ID);
+        $this->assertSame([], $fake->objects);
+    }
+
     /** A file that is stored again under its id and fails leaves the id empty, not the old metadata over the half of new bytes. */
     public function testAFailedReplacementLeavesNoFile(): void
     {
