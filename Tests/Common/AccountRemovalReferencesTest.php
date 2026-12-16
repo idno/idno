@@ -238,4 +238,100 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         $this->assertNull(User::forgetFromFollowLists((string) $mia->getID(), 10, 60.0, null), 'run again, it finishes');
         $this->assertNotContains((string) $mia->getID(), $this->following($max));
     }
+
+    /** Catches: a replayed or stray clean-up event for an account that still exists stripping that member from everyone's follow lists. */
+    public function testTheCleanUpEventForAnAccountThatStillExistsChangesNoFollowList(): void
+    {
+        $mia = $this->member('mia');
+        $max = $this->member('max');
+        $this->follow($max, $mia);
+
+        \Idno\Core\Idno::site()->events()->triggerEvent(User::FORGET_EVENT, ['account_id' => (string) $mia->getID()]);
+
+        $this->assertContains((string) $mia->getID(), $this->following($max), 'Mia is still a member, Max still follows her');
+    }
+
+    /** Catches: one member whose list cannot be saved leaving every member after them with a dead entry, and the failure going unnoticed. */
+    public function testAMemberWhoseListCannotBeSavedDoesNotStopTheMembersAfterThem(): void
+    {
+        $mia = $this->member('mia');
+        $followers = [];
+        for ($i = 0; $i < 4; $i++) {
+            $followers[$i] = $this->member('g' . $i);
+            $this->follow($followers[$i], $mia);
+        }
+        $miaId = (string) $mia->getID();
+        $stuck = $followers[1];
+        $refuse = true;
+        \Idno\Core\Idno::site()->events()->addListener('save', function (\Idno\Core\Event $event) use ($stuck, &$refuse) {
+            $object = $event->data()['object'] ?? null;
+            if ($refuse && $object instanceof User && $object->getID() === $stuck->getID()) {
+                $event->setResponse(false);
+            }
+        });
+        try {
+            $failed = false;
+            try {
+                User::forgetFromFollowLists($miaId, 10, 60.0, null);
+            } catch (\RuntimeException $e) {
+                $failed = true;
+            }
+            $this->assertTrue($failed, 'the failure still reaches the queue, which tries again');
+        } finally {
+            $refuse = false;
+        }
+        foreach ($followers as $i => $follower) {
+            if ($i !== 1) {
+                $this->assertNotContains($miaId, $this->following($follower), "follower $i is cleaned although another one failed");
+            }
+        }
+    }
+
+    /** Catches: a member record with no `created` making the clean-up read the same members again for ever. */
+    public function testAMemberRecordWithoutCreatedCannotMakeTheCleanUpLoop(): void
+    {
+        $mia = $this->member('mia');
+        $store = \Idno\Core\Idno::container()->get(RecordStore::class);
+        $odd = [];
+        for ($i = 0; $i < 3; $i++) {
+            $id = $store->save('entities', ['entity_subtype' => User::class, 'handle' => 'odd' . $i . bin2hex(random_bytes(3)), 'email' => 'odd' . $i . bin2hex(random_bytes(3)) . '@example.com', 'owner' => '', 'created' => '']);
+            $this->assertNotFalse($id);
+            $odd[] = $id;
+        }
+        sleep(2); // (the records are older than the moment the walk reads them)
+        try {
+            $cursor = null;
+            $calls = 0;
+            do {
+                $cursor = User::forgetFromFollowLists((string) $mia->getID(), 1, 0.0, $cursor);
+            } while ($cursor !== null && ++$calls < 60);
+            $this->assertNull($cursor, 'the walk over members ends');
+        } finally {
+            foreach ($odd as $id) {
+                $store->delete('entities', $id);
+            }
+        }
+    }
+
+    /** Catches: the clean-up after a web response going on until PHP kills the request, with nothing in the log. */
+    public function testTheCleanUpAfterAResponseStopsAtItsTotalTimeLimit(): void
+    {
+        $mia = $this->member('mia');
+        $followers = [];
+        for ($i = 0; $i < 6; $i++) {
+            $followers[$i] = $this->member('h' . $i);
+            $this->follow($followers[$i], $mia);
+        }
+        $miaId = (string) $mia->getID();
+
+        $outcome = User::forgetFromFollowListsWithin($miaId, 2, 0.0);
+
+        $this->assertSame('time', $outcome);
+        $left = 0;
+        foreach ($followers as $follower) {
+            $left += in_array($miaId, $this->following($follower), true) ? 1 : 0;
+        }
+        $this->assertGreaterThan(0, $left, 'it stopped before the end');
+        $this->assertSame('done', User::forgetFromFollowListsWithin($miaId, 2, 60.0), 'with time it finishes');
+    }
 }

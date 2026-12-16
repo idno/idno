@@ -129,6 +129,9 @@ namespace Idno\Entities {
                     if (!is_string($id) || $id === '') {
                         return;
                     }
+                    if (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $id) !== null) {
+                        return; // the account is still there: a stray or repeated message changes no one's list
+                    }
                     if ($after !== null && !(is_array($after) && is_int($after['created'] ?? null) && is_string($after['id'] ?? null))) {
                         $after = null; // (a cursor that is none starts again: every step is safe to repeat)
                     }
@@ -1742,12 +1745,11 @@ namespace Idno\Entities {
 
                 return;
             }
-            $work = static function () use ($id) {
+            // After a web response the whole clean-up has a time limit; on the command line it has none
+            $limit = defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true) ? null : self::INLINE_FORGET_SECONDS;
+            $work  = static function () use ($id, $limit) {
                 try {
-                    $after = null;
-                    do {
-                        $after = self::forgetFromFollowLists($id, self::CONTENT_BATCH, 25.0, $after);
-                    } while ($after !== null);
+                    self::forgetFromFollowListsWithin($id, self::CONTENT_BATCH, $limit);
                 } catch (\Throwable $e) {
                     \Idno\Core\Idno::site()->logging()->warning('The follow lists of a deleted account could not all be cleaned: ' . get_class($e));
                 }
@@ -1759,35 +1761,80 @@ namespace Idno\Entities {
             }
         }
 
+        /// The most time the clean-up of follow lists takes after a web response
+        const INLINE_FORGET_SECONDS = 20.0;
+
+        /**
+         * Cleans every member's follow list of the account without a queue to retry, page after page: one member who cannot be saved does not stop the rest,
+         * and what could not be done is logged once at the end, as is a stop because the time was up.
+         *
+         * @param  string     $id      the record id of the account that is gone
+         * @param  int        $batch   members read at a time
+         * @param  float|null $seconds the total time to work for, null for no limit
+         * @return string 'done', 'failed' (some lists could not be saved) or 'time' (the time was up first)
+         */
+        public static function forgetFromFollowListsWithin($id, $batch, $seconds): string
+        {
+            $deadline = $seconds === null ? null : microtime(true) + $seconds;
+            $after    = null;
+            $failed   = 0;
+            do {
+                $left  = $deadline === null ? 25.0 : max(0.0, $deadline - microtime(true));
+                $after = self::forgetFromFollowLists($id, $batch, $left, $after, $failed);
+                if ($after !== null && $deadline !== null && microtime(true) >= $deadline) {
+                    \Idno\Core\Idno::site()->logging()->warning('The clean-up of the follow lists of a deleted account stopped when its time was up; the entries left name no one.');
+
+                    return 'time';
+                }
+            } while ($after !== null);
+            if ($failed > 0) {
+                \Idno\Core\Idno::site()->logging()->warning('The follow lists of ' . $failed . ' members could not be saved while a deleted account was taken out of them.');
+
+                return 'failed';
+            }
+
+            return 'done';
+        }
+
         /**
          * Takes the account out of the lists of the people other members follow, one page of members at a time, newest first by `created` and then `_id`, the place
-         * being a member and not a count (a member who goes or arrives meanwhile moves nobody past it). Safe to run twice. A member whose list cannot be saved
-         * raises a RuntimeException, so that whoever runs it tries again.
+         * being a member and not a count (a member who goes or arrives meanwhile moves nobody past it). Safe to run twice. A member whose list cannot be saved does
+         * not stop the members after them: when the call has read what it was to, it raises a RuntimeException (so that whoever runs it tries again), or, when a
+         * count is passed in $failed, adds the number of members to it and raises nothing.
          *
          * @param  string                                     $id      the record id of the account that is gone
          * @param  int                                        $batch   members read at a time
          * @param  float                                      $seconds the time to work for: when it is up the place reached is returned
          * @param  array{created: int, id: string}|null       $after   the place the last call reached, null to start
+         * @param  int|null                                   $failed  counts the members whose list could not be saved, instead of raising
          * @return array{created: int, id: string}|null the place to go on from, or null when every member has been read
          */
-        public static function forgetFromFollowLists($id, $batch, $seconds, $after = null)
+        public static function forgetFromFollowLists($id, $batch, $seconds, $after = null, &$failed = null)
         {
             $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
             $deadline = microtime(true) + $seconds;
             $db       = \Idno\Core\Idno::site()->db();
             $before   = $db->getIgnoreAccess();
             $db->setIgnoreAccess(true);
+            $count    = 0;
             try {
-                return \Idno\Core\AccountContent::whileRemoving(
-                    static function () use ($store, $id, $batch, $deadline, $after) {
+                $place = \Idno\Core\AccountContent::whileRemoving(
+                    static function () use ($store, $id, $batch, $deadline, $after, &$count) {
                         $batch = max(1, (int) $batch);
                         for (;;) {
                             $records = self::membersAfter($store, $after, $batch);
                             if ($records === []) {
                                 return null;
                             }
+                            $started = $after;
                             foreach ($records as $record) {
-                                $after = ['created' => \Idno\Storage\RecordIndex::created($record), 'id' => (string) ($record['_id'] ?? '')];
+                                // (a record without a usable `created` counts as the oldest, so that the place only ever moves on)
+                                try {
+                                    $created = \Idno\Storage\RecordIndex::created($record, 0);
+                                } catch (\InvalidArgumentException $e) {
+                                    $created = 0;
+                                }
+                                $after = ['created' => $created, 'id' => (string) ($record['_id'] ?? '')];
                                 $following = $record['following'] ?? null;
                                 // (a list written by 1.x holds some of the people as values, under number keys)
                                 if (!is_array($following) || (!array_key_exists($id, $following) && !in_array($id, $following, true))) {
@@ -1801,8 +1848,11 @@ namespace Idno\Entities {
                                 unset($people[$id]);
                                 $member->following = $people;
                                 if (!$member->save(true)) {
-                                    throw new \RuntimeException('A follow list could not be saved.');
+                                    $count++;
                                 }
+                            }
+                            if ($started !== null && ($after['created'] > $started['created'] || ($after['created'] === $started['created'] && strcmp($after['id'], $started['id']) >= 0))) {
+                                return null; // the place did not move on (a store that orders otherwise than this walk): it ends
                             }
                             if (microtime(true) >= $deadline) {
                                 return $after;
@@ -1813,6 +1863,13 @@ namespace Idno\Entities {
             } finally {
                 $db->setIgnoreAccess($before);
             }
+            if ($failed !== null) {
+                $failed += $count;
+            } else if ($count > 0) {
+                throw new \RuntimeException('A follow list could not be saved.');
+            }
+
+            return $place;
         }
 
         /**
