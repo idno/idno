@@ -73,6 +73,7 @@ Bob will come to a scripted party.</data></p>
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:rsvp-create-signed}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/rsvp/edit/{post-id:rsvp-create-signed}">Edit</a>
 <a data-form-id="{form-3}"  class="idno-more-item idno-more-item-danger"   href="{site}/rsvp/delete/{post-id:rsvp-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:rsvp-create-signed}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -127,6 +128,7 @@ Bob will come to a first party.</data></p>
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:rsvp-create}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/rsvp/edit/{post-id:rsvp-create}">Edit</a>
 <a data-form-id="{form-5}"  class="idno-more-item idno-more-item-danger"   href="{site}/rsvp/delete/{post-id:rsvp-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:rsvp-create}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -200,6 +202,7 @@ Time zone:
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:event-create-signed}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/event/edit/{post-id:event-create-signed}">Edit</a>
 <a data-form-id="{form-7}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/{post-id:event-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:event-create-signed}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -273,6 +276,7 @@ Time zone:
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:event-create}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/event/edit/{post-id:event-create}">Edit</a>
 <a data-form-id="{form-9}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/{post-id:event-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:event-create}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -335,6 +339,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:checkin-create-signed}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/checkin/edit/{post-id:checkin-create-signed}">Edit</a>
 <a data-form-id="{form-11}"  class="idno-more-item idno-more-item-danger"   href="{site}/checkin/delete/{post-id:checkin-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-11}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:checkin-create-signed}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -397,6 +402,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:checkin-create}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/checkin/edit/{post-id:checkin-create}">Edit</a>
 <a data-form-id="{form-13}"  class="idno-more-item idno-more-item-danger"   href="{site}/checkin/delete/{post-id:checkin-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-13}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:checkin-create}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -452,6 +458,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:like-create-signed}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/like/edit/{post-id:like-create-signed}">Edit</a>
 <a data-form-id="{form-15}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/{post-id:like-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-15}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:like-create-signed}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -507,6 +514,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:like-create}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/like/edit/{post-id:like-create}">Edit</a>
 <a data-form-id="{form-17}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/{post-id:like-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-17}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:like-create}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -565,6 +573,7 @@ Sorry, your browser does not support the audio tag.
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:media-create-signed}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/media/edit/{post-id:media-create-signed}">Edit</a>
 <a data-form-id="{form-19}"  class="idno-more-item idno-more-item-danger"   href="{site}/media/delete/{post-id:media-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-19}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:media-create-signed}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
@@ -623,6 +632,7 @@ Sorry, your browser does not support the audio tag.
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:media-create}">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/media/edit/{post-id:media-create}">Edit</a>
 <a data-form-id="{form-21}"  class="idno-more-item idno-more-item-danger"   href="{site}/media/delete/{post-id:media-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-21}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:media-create}">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>

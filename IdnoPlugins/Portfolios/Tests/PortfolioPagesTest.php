@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Portfolios\Tests;
+
+/**
+ * What members and visitors do with portfolios over HTTP.
+ */
+final class PortfolioPagesTest extends PortfoliosSiteTestCase
+{
+    // Catches: a member who cannot make, publish, unpublish and delete a portfolio, a draft that anyone can read, or a delete that takes the posts with it.
+    public function testAMemberMakesPublishesAndDeletesAPortfolioAndItsPostsStay(): void
+    {
+        $this->member('alice');
+        $post = $this->post('alice', 'A post worth showing');
+
+        $made = $this->submit('alice', 'portfolio/edit', ['name' => 'Best Work', 'description' => 'The pieces I am proudest of']);
+        $this->assertSame(302, $made->status, $made->body);
+        $this->assertStringEndsWith('/profile/alice/portfolio/best-work', (string) $made->header('Location'));
+        $id = (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \IdnoPlugins\Portfolios\Portfolio::getOne(["portfolio_slug" => "best-work"])->getID();');
+        $this->assertSame(404, $this->get('profile/alice/portfolio/best-work')->status, 'a new portfolio is a draft: a visitor does not find it');
+        $this->assertSame(200, $this->get('profile/alice/portfolio/best-work', 'alice')->status);
+
+        $this->assertSame(302, $this->submit('alice', 'portfolio/items/' . $id, ['action' => 'add', 'object' => $post])->status);
+        $this->assertSame(302, $this->submit('alice', 'portfolio/edit/' . $id, ['publish_status' => 'published'])->status);
+        $page = $this->get('profile/alice/portfolio/best-work');
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('h-feed', $page->body);
+        $this->assertStringContainsString('h-entry', $page->body, 'the posts in it are drawn as entries');
+        $this->assertStringContainsString('A post worth showing', $page->body);
+        $this->assertStringContainsString('The pieces I am proudest of', $page->body);
+        $this->assertStringContainsString('p-author h-card', $page->body);
+        $this->assertSame(200, $this->get('profile/alice/portfolios')->status);
+
+        $this->assertSame(302, $this->submit('alice', 'portfolio/edit/' . $id, ['publish_status' => 'draft'])->status);
+        $this->assertSame(404, $this->get('profile/alice/portfolio/best-work')->status, 'unpublished again');
+
+        $this->assertSame(302, $this->submit('alice', 'portfolio/delete/' . $id, [])->status);
+        $this->assertSame(404, $this->get('profile/alice/portfolio/best-work', 'alice')->status);
+        $this->assertSame('A post worth showing', $this->runInSite('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->body;'), 'deleting a portfolio deletes no post');
+    }
+
+    // Catches: someone other than the owner (another member, an administrator) changing or deleting a portfolio, or a member filing another member's post in theirs.
+    public function testOnlyTheOwnerChangesAPortfolioAndOnlyWithTheirOwnPosts(): void
+    {
+        $this->member('alice');
+        $this->member('bob');
+        $this->member('admin1', true);
+        $mine = $this->post('alice', 'Alice wrote this');
+        $theirs = $this->post('bob', 'Bob wrote this');
+        $id = $this->portfolio('alice', 'Alices work', [$mine]);
+
+        foreach (['bob', 'admin1'] as $other) {
+            $this->assertSame(403, $this->submit($other, 'portfolio/items/' . $id, ['action' => 'remove', 'object' => $mine])->status, $other . ' cannot change the list');
+            $this->assertSame(403, $this->submit($other, 'portfolio/edit/' . $id, ['name' => 'Taken over'])->status, $other . ' cannot rename it');
+            $this->assertSame(403, $this->submit($other, 'portfolio/delete/' . $id, [])->status, $other . ' cannot delete it');
+        }
+        $this->assertSame([$mine], $this->items($id));
+        $this->assertSame('Alices work', $this->runInSite('return \Idno\Common\Entity::getByID(' . $this->literal($id) . ')->getTitle();'));
+
+        $this->submit('alice', 'portfolio/items/' . $id, ['action' => 'add', 'object' => $theirs]);
+        $this->assertSame([$mine], $this->items($id));
+
+        $picker = $this->get('portfolio/pick?object=' . $mine, 'bob');
+        $this->assertSame(403, $picker->status, 'Bob cannot file Alice\'s post');
+        $this->assertSame([$mine], $this->items($id));
+    }
+
+    // Catches: a post the viewer may not read (private, a draft, taken down by a moderator) being drawn or counted in a published portfolio.
+    public function testAViewerSeesOnlyThePostsTheyMayReadAndTheyAreCounted(): void
+    {
+        $this->member('alice');
+        $this->member('bob');
+        $public = $this->post('alice', 'Public piece');
+        $site = $this->post('alice', 'Members only piece', 'SITE');
+        $private = $this->post('alice', 'Private piece', 'PRIVATE');
+        $draft = $this->post('alice', 'Draft piece', 'PUBLIC', 'draft');
+        $removed = $this->post('alice', 'Removed piece', 'PUBLIC', 'removed');
+        $this->portfolio('alice', 'Mixed', [$public, $site, $private, $draft, $removed]);
+
+        $visitor = $this->get('profile/alice/portfolio/mixed');
+        $this->assertStringContainsString('Public piece', $visitor->body);
+        foreach (['Members only piece', 'Private piece', 'Draft piece', 'Removed piece'] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $visitor->body, 'a visitor is not shown: ' . $hidden);
+        }
+        $this->assertStringContainsString('data-portfolio-count="1"', $visitor->body);
+        $this->assertStringContainsString('data-portfolio-count="1"', $this->get('profile/alice/portfolios')->body, 'the list counts what the viewer can see');
+
+        $member = $this->get('profile/alice/portfolio/mixed', 'bob');
+        $this->assertStringContainsString('Members only piece', $member->body);
+        $this->assertStringNotContainsString('Private piece', $member->body);
+        $this->assertStringContainsString('data-portfolio-count="2"', $member->body);
+
+        $owner = $this->get('profile/alice/portfolio/mixed', 'alice');
+        foreach (['Public piece', 'Members only piece', 'Private piece', 'Draft piece'] as $shown) {
+            $this->assertStringContainsString($shown, $owner->body, 'the owner sees: ' . $shown);
+        }
+        $this->assertStringNotContainsString('Removed piece', $owner->body, 'a post taken down is shown to no one in a portfolio');
+        $this->assertStringContainsString('data-portfolio-count="4"', $owner->body);
+    }
+
+    // Catches: a deleted post still listed in the portfolios (a dead entry that counts), and a post left in a portfolio of a member who no longer owns it.
+    public function testADeletedPostLeavesEveryPortfolio(): void
+    {
+        $this->member('alice');
+        $keep = $this->post('alice', 'Stays');
+        $gone = $this->post('alice', 'Goes');
+        $first = $this->portfolio('alice', 'First', [$keep, $gone]);
+        $second = $this->portfolio('alice', 'Second', [$gone], true);
+
+        $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::getByID(' . $this->literal($gone) . ')->delete();');
+
+        $this->assertSame([$keep], $this->items($first));
+        $this->assertSame([], $this->items($second));
+    }
+
+    // Catches: a banned member's portfolios still being served under a profile that is gone, and not coming back when the ban is lifted.
+    public function testABannedMembersPortfoliosAreNotFoundUnlessTheProfileIsShown(): void
+    {
+        $admin = $this->member('admin1', true);
+        $this->member('alice');
+        $this->portfolio('alice', 'Visible work', [$this->post('alice', 'A piece')]);
+        $this->assertSame(200, $this->get('profile/alice/portfolio/visible-work')->status);
+
+        $this->runInSite('$u = \Idno\Entities\User::getByHandle("alice"); return $u->ban("spam", ' . $this->literal($admin) . ', true) && $u->save(true);');
+        $this->assertSame(404, $this->get('profile/alice/portfolios')->status);
+        $this->assertSame(404, $this->get('profile/alice/portfolio/visible-work')->status);
+        $this->assertSame(200, $this->get('profile/alice/portfolio/visible-work', 'admin1')->status, 'an administrator can look');
+
+        $this->runInSite('$u = \Idno\Entities\User::getByHandle("alice"); $u->unban(); return $u->save(true);');
+        $this->assertSame(200, $this->get('profile/alice/portfolio/visible-work')->status);
+    }
+
+    // Catches: a form that changes a portfolio without the session's form token (a page that makes a member's browser post for them).
+    public function testNothingChangesWithoutAFormToken(): void
+    {
+        $this->member('alice');
+        $id = $this->portfolio('alice', 'Original', []);
+        $cookie = ['Cookie' => $this->cookie('alice')];
+
+        $this->assertGreaterThanOrEqual(300, $this->site()->request('POST', 'portfolio/edit', $cookie, ['name' => 'Sneaky'])->status);
+        $this->assertGreaterThanOrEqual(300, $this->site()->request('POST', 'portfolio/edit/' . $id, $cookie, ['name' => 'Changed'])->status);
+        $this->assertGreaterThanOrEqual(300, $this->site()->request('POST', 'portfolio/delete/' . $id, $cookie, [])->status);
+
+        $this->assertSame(['Original'], (array) $this->runInSite('return array_map(fn ($p) => $p->getTitle(), \IdnoPlugins\Portfolios\Portfolio::get([]));'));
+    }
+
+    // Catches: markup in a portfolio's name or description running in a visitor's page.
+    public function testAHostileNameAndDescriptionArePrintedAsText(): void
+    {
+        $this->member('alice');
+        $made = $this->submit('alice', 'portfolio/edit', ['name' => '<script>alert(1)</script> Mine', 'description' => '<img src=x onerror=alert(2)>', 'publish_status' => 'published']);
+        $this->assertSame(302, $made->status);
+        $page = $this->get((string) preg_replace('#^https?://[^/]+/#', '', (string) $made->header('Location')));
+
+        $this->assertSame(200, $page->status);
+        $this->assertStringNotContainsString('<script>alert(1)', $page->body);
+        $this->assertStringNotContainsString('<img src=x', $page->body);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt; Mine', $page->body);
+    }
+
+    // Catches: the menu of a post offering "Add to portfolio" on someone else's post, a profile without its Portfolios button, or no way to reach one's own list.
+    public function testTheMenuTheProfileAndTheNavigationOfferPortfolios(): void
+    {
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A post with a menu');
+        $permalink = (string) preg_replace('#^https?://[^/]+/#', '', (string) $this->runInSite('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getDisplayURL();'));
+
+        $this->assertStringContainsString('data-portfolio-pick', $this->get($permalink, 'alice')->body, 'on her own post');
+        $this->assertStringNotContainsString('data-portfolio-pick', $this->get($permalink, 'bob')->body, 'not on anyone else\'s');
+        $this->assertStringNotContainsString('data-portfolio-pick', $this->get($permalink)->body, 'not for a visitor');
+
+        $own = $this->get('profile/alice', 'alice');
+        $this->assertStringContainsString('data-portfolios-button', $own->body, 'a member always has the button on their own profile');
+        $this->assertStringContainsString('/profile/alice/portfolios', $own->body, 'and the navigation links to the list');
+        $this->assertStringNotContainsString('data-portfolios-button', $this->get('profile/alice', 'bob')->body, 'others see it only when there is something to see');
+        $this->assertStringNotContainsString('/profile/alice/portfolios', $this->get('profile/alice')->body, 'nor is there a link for a visitor');
+
+        $this->portfolio('alice', 'Shown', [$post]);
+        $this->assertStringContainsString('data-portfolios-button', $this->get('profile/alice', 'bob')->body);
+        $this->assertStringContainsString('aria-current="page"', $this->get('profile/alice/portfolios', 'alice')->body, 'the navigation marks the page as the member\'s own');
+    }
+
+    // Catches: the picker not filing a post into the chosen portfolios, not taking it out of the ones unticked, or filing it into someone else's.
+    public function testThePickerFilesAPostIntoSeveralPortfoliosAndTakesItOut(): void
+    {
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'Picked');
+        $one = $this->portfolio('alice', 'One');
+        $two = $this->portfolio('alice', 'Two', [$post]);
+        $others = $this->portfolio('bob', 'Bobs');
+
+        $form = $this->get('portfolio/pick?object=' . $post, 'alice');
+        $this->assertSame(200, $form->status);
+        $this->assertStringContainsString('data-portfolio-picker', $form->body);
+
+        $saved = $this->submit('alice', 'portfolio/pick', ['object' => $post, 'portfolios' => [$one, $others], 'new_name' => 'Fresh']);
+        $this->assertSame(302, $saved->status);
+        $this->assertSame([$post], $this->items($one));
+        $this->assertSame([], $this->items($two), 'unticked: taken out');
+        $this->assertSame([], $this->items($others), 'Bob\'s portfolio is not Alice\'s to change');
+        $fresh = (array) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $p = \IdnoPlugins\Portfolios\Portfolio::getOne(["portfolio_slug" => "fresh"]); return [$p->getPublishStatus(), $p->getItemIds()];');
+        $this->assertSame(['draft', [$post]], $fresh, 'a portfolio named in the picker starts as a draft with the post in it');
+    }
+
+    // Catches: the owner's buttons not moving a post up or down or taking it out, or moving the wrong one.
+    public function testPostsAreMovedAndRemovedOnThePortfolioPage(): void
+    {
+        $this->member('alice');
+        $a = $this->post('alice', 'Post A');
+        $b = $this->post('alice', 'Post B');
+        $c = $this->post('alice', 'Post C');
+        $id = $this->portfolio('alice', 'Ordered', [$a, $b, $c]);
+
+        $page = $this->get('profile/alice/portfolio/ordered', 'alice');
+        $this->assertSame(200, $page->status);
+        $this->assertSame(strpos($page->body, 'Post A') < strpos($page->body, 'Post C'), true, 'in the owner\'s order');
+        $this->assertStringContainsString('portfolio/items/' . $id, $page->body, 'the owner has the controls');
+        $this->assertStringNotContainsString('portfolio/items/', $this->get('profile/alice/portfolio/ordered')->body, 'a visitor has none');
+
+        $this->submit('alice', 'portfolio/items/' . $id, ['action' => 'down', 'object' => $a]);
+        $this->assertSame([$b, $a, $c], $this->items($id));
+        $this->submit('alice', 'portfolio/items/' . $id, ['action' => 'up', 'object' => $c]);
+        $this->assertSame([$b, $c, $a], $this->items($id));
+        $this->submit('alice', 'portfolio/items/' . $id, ['action' => 'remove', 'object' => $c]);
+        $this->assertSame([$b, $a], $this->items($id));
+    }
+}

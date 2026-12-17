@@ -378,7 +378,7 @@ final class RegistrationAnswersTest extends SignInSiteCase
         [$answeredHeaders, $answeredBody] = explode("\n\n", self::normalise(self::withoutLastModified($s($answer)), $this->baseUrl()), 2);
         [$plainHeaders] = explode("\n\n", self::normalise(self::withoutLastModified($s($plain)), $this->baseUrl()), 2);
         $this->assertSame($plainHeaders, $answeredHeaders);
-        $this->assertSame(explode("\n\n", (string) file_get_contents(self::recordedAnswersDirectory() . '/registration/form-open-xhr.txt'), 2)[1], $answeredBody, 'the form is what it was');
+        $this->assertSame(explode("\n\n", (string) file_get_contents(self::recordedAnswersDirectory() . '/registration/form-open-xhr.txt'), 2)[1], \Tests\Support\RedrawnPage::asRecorded($answeredBody), 'the form is what it was');
         $this->assertCount(1, $answer->lines('cache-control'));
     }
 

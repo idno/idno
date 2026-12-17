@@ -86,7 +86,9 @@ x-powered-by: https://idno.co
 <link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_user_view page-profile page-profile-bob page-profile-bob-all logged-in">
 <div class="idno-shell">
@@ -105,6 +107,12 @@ Fixture Site
 <a href="{site}/profile/carol" class="idno-nav-item">
 <svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
 <span class="idno-nav-label">Profile</span>
+</a>
+</li>
+<li>
+<a href="{site}/profile/carol/portfolios" class="idno-nav-item">
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="idno-nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+<span class="idno-nav-label">Portfolios</span>
 </a>
 </li>
 <li>

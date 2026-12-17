@@ -186,6 +186,13 @@ final class SitePageClaimsTest extends TestCase
             if ($page === null) {
                 continue;
             }
+            // A plugin that is off on this site serves none of its routes, so it holds no place (Portfolios is on for a new site and not in every
+            // configuration's list: its reservation is exercised on the private sites of its own tests). A plugin that is on may claim an address under a
+            // core catch-all (Portfolios' pages under /profile/) with a reservation of its own: no core registration is moved by it.
+            $ofPlugin = is_string($controller) && preg_match('/^IdnoPlugins\\\\([A-Za-z0-9]+)\\\\/', $controller, $plugin) === 1;
+            if ($ofPlugin && Idno::site()->plugins()->get($plugin[1]) === false) {
+                continue;
+            }
             if ($page->shell && is_a($page->name, \Idno\Common\MarkdownPermalink::class, true) && !$page->markdownPermalink) {
                 $found[] = $name . ': its shell ' . $page->name . ' is a Markdown permalink, and it does not say it is one (markdownPermalink)';
             }
@@ -216,7 +223,7 @@ final class SitePageClaimsTest extends TestCase
             $chosen = $chosenKey === null ? null : ltrim((string) $table[$chosenKey], '\\');
             if ($chosen === null || !in_array(strtolower($chosen), $own, true)) {
                 $found[] = $name . ': the legacy router chooses ' . ($chosen ?? 'no page') . ' under ' . ($chosenKey ?? 'no pattern') . ' for ' . $sample . ', not the route\'s placeholder or shell';
-            } elseif ($coreKeys !== [] && !in_array($chosenKey, $core, true)) {
+            } elseif (!$ofPlugin && $coreKeys !== [] && !in_array($chosenKey, $core, true)) {
                 $found[] = $name . ': the legacy router chooses ' . $chosen . ' under ' . $chosenKey . ' for ' . $sample . ', which is not one of the registrations core made before any page moved (fixtures/core-routes.php)';
             }
         }

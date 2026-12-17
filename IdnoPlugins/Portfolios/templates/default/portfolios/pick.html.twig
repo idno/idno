@@ -1,0 +1,36 @@
+{#- The picker: which of the member's portfolios one of their posts is in. post_id, about, portfolios (id, name, draft, in), return, heading, max_name. The plugin's script lifts the form out of this page into a dialog; everything the dialog needs is inside the form. -#}
+{%- set action = 'portfolio/pick' -%}
+<div class="idno-portfolio-form-page">
+    <form class="idno-portfolio-form idno-portfolio-picker" data-portfolio-picker action="{{ (site_url() ~ action)|http_url }}" method="post" data-saved-text="{{ t('Your portfolios were updated') }}">
+        <h1 class="idno-portfolios-title" id="portfolio-picker-title">{{ heading }}</h1>
+        {% if about != '' %}<p class="idno-portfolio-picker-about">{{ about }}</p>{% endif %}
+
+        <input type="hidden" name="object" value="{{ post_id }}">
+        <input type="hidden" name="return" value="{{ return }}">
+
+        {% if portfolios is not empty %}
+            <fieldset class="idno-portfolio-picker-list">
+                <legend class="idno-label">{{ t('Your portfolios') }}</legend>
+                {% for portfolio in portfolios %}
+                    <label class="idno-portfolio-choice">
+                        <input type="checkbox" name="portfolios[]" value="{{ portfolio.id }}"{% if portfolio.in %} checked{% endif %}>
+                        <span>{{ portfolio.name }}{% if portfolio.draft %} <span class="idno-portfolio-badge">{{ t('Draft') }}</span>{% endif %}</span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% else %}
+            <p class="idno-portfolio-picker-none">{{ t("You don't have a portfolio yet. Name one here and this post will be the first thing in it.") }}</p>
+        {% endif %}
+
+        <div class="idno-portfolio-field form-group">
+            <label class="idno-label" for="portfolio-new-name">{{ t('New portfolio') }}</label>
+            <input class="idno-input" type="text" id="portfolio-new-name" name="new_name" maxlength="{{ max_name }}" placeholder="{{ t('Name a new portfolio to add this post to') }}">
+        </div>
+
+        {{ form_token(action) }}
+        <div class="idno-portfolio-actions">
+            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+            <a class="idno-btn idno-btn-ghost" data-portfolio-picker-cancel href="{{ return|http_url }}">{{ t('Cancel') }}</a>
+        </div>
+    </form>
+</div>

@@ -23,3 +23,5 @@ Plugins:
 Version %s
 Shared Inbox:
 Token:
+Portfolio
+Portfolios

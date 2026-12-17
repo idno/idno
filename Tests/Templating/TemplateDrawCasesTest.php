@@ -359,6 +359,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->drawAdminCases();
         $this->drawPluginPageCases();
         $this->drawModerationCases();
+        $this->drawPortfolioCases();
         if (self::DRAWS === []) {
             return;
         }
@@ -1344,6 +1345,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site->plugins()->enable('StandardSiteSync');
         $site->plugins()->enable('HomepageTypes');
         $site->plugins()->enable('Moderation');
+        $site->plugins()->enable('Portfolios');
 
         return true;
         PHP;
@@ -1543,6 +1545,66 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out = $this->runInSite($code);
         $this->assertDrawn($out);
         $this->assertStringNotContainsString('<script>alert(1)', (string) $out['moderation case, open post'], 'what a member typed is escaped');
+    }
+
+    /**
+     * The Portfolios plugin's templates: the list (the owner's, a visitor's, with and without portfolios), a card (published, a draft, a hostile name), a
+     * portfolio as its owner and as a visitor sees it (empty, with posts), the form (new and changing), the picker and the menu items.
+     */
+    private function drawPortfolioCases(): void
+    {
+        $code = $this->siteDrawPrelude('/profile/ada/portfolios') . <<<'PHP'
+        \Idno\Core\Idno::container()->get('request_stack')->getCurrentRequest()->attributes->set('_route', 'plugin_portfolios_index');
+        $hostile = '"><script>alert(1)</script>\'';
+        $make = function (string $name, string $status, array $items) use ($ada, $hostile): \IdnoPlugins\Portfolios\Portfolio {
+            $portfolio = new \IdnoPlugins\Portfolios\Portfolio();
+            $portfolio->setOwner($ada);
+            $portfolio->setName($name);
+            $portfolio->setDescriptionText($name === 'Hostile' ? $hostile : "A description\non two lines");
+            $portfolio->setPublishStatus($status);
+            $portfolio->items = $items;
+            $portfolio->_id = '00000000-0000-4000-8000-0000000009' . substr(md5($name), 0, 2);
+            $portfolio->created = 1773000000;
+            $portfolio->updated = 1773000000;
+
+            return $portfolio;
+        };
+        $published = $make('Best work', 'published', []);
+        $draft = $make('Hostile', 'draft', []);
+        $out['portfolio card, published'] = $draw('portfolios/card', ['portfolio' => $published]);
+        $out['portfolio card, draft with a hostile name'] = $draw('portfolios/card', ['portfolio' => $draft]);
+
+        $list = ['portfolio_owner' => $ada, 'portfolios' => [$published, $draft], 'heading' => 'Ada\'s portfolios', 'mine' => true];
+        $out['portfolios, the owner\'s list'] = $draw('portfolios/list', $list);
+        $out['portfolios, the owner has none'] = $draw('portfolios/list', ['portfolios' => []] + $list);
+        $out['portfolios, a visitor, none published'] = $draw('portfolios/list', ['mine' => false, 'portfolios' => []] + $list);
+
+        $page = ['portfolio' => $published, 'portfolio_owner' => $ada, 'items' => [], 'count' => 0, 'offset' => 0, 'mine' => true, 'can_edit' => true];
+        $out['portfolio, owner, empty'] = $draw('portfolios/view', $page);
+        $out['portfolio, visitor, empty'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false] + $page);
+        $withPosts = ['items' => [$status], 'count' => 1] + $page;
+        $out['portfolio, owner, with a post'] = $draw('portfolios/view', $withPosts);
+        $out['portfolio, visitor, with a post'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false] + $withPosts);
+        $out['portfolio, a draft with a hostile name'] = $draw('portfolios/view', ['portfolio' => $draft] + $withPosts);
+
+        $form = ['portfolio' => $published, 'heading' => 'New portfolio', 'new' => true, 'name' => '', 'published' => false, 'action' => 'portfolio/edit', 'cancel' => 'https://example.com/profile/ada/portfolios', 'max_name' => 100, 'max_description' => 2000];
+        $out['portfolio form, new'] = $draw('portfolios/edit', $form);
+        $out['portfolio form, changing one with a hostile name'] = $draw('portfolios/edit', ['portfolio' => $draft, 'heading' => 'Edit portfolio', 'new' => false, 'name' => $hostile, 'published' => true, 'action' => 'portfolio/edit/abc'] + $form);
+
+        $pick = ['post_id' => 'p1', 'about' => $hostile, 'portfolios' => [['id' => 'a', 'name' => $hostile, 'draft' => true, 'in' => true], ['id' => 'b', 'name' => 'Second', 'draft' => false, 'in' => false]], 'return' => 'https://example.com/ada/post', 'heading' => 'Add to portfolio', 'max_name' => 100];
+        $out['portfolio picker, with portfolios'] = $draw('portfolios/pick', $pick);
+        $out['portfolio picker, with none'] = $draw('portfolios/pick', ['portfolios' => [], 'about' => ''] + $pick);
+
+        $site->session()->logUserOn($ada);
+        $out['portfolio menus, the owner'] = $draw('portfolios/menuitem', ['object' => $status]) . $draw('portfolios/nav') . $draw('portfolios/profilebutton', ['user' => $ada]) . $draw('portfolios/assets');
+        $site->session()->logUserOff();
+        $out['portfolio menus, a visitor'] = $draw('portfolios/menuitem', ['object' => $status]) . $draw('portfolios/nav') . $draw('portfolios/profilebutton', ['user' => $ada]) . '.';
+
+        return $out;
+        PHP;
+        $out = $this->runInSite($code);
+        $this->assertDrawn($out);
+        $this->assertStringNotContainsString('<script>alert(1)', (string) $out['portfolio, a draft with a hostile name'], 'what a member typed is escaped');
     }
 
     /**

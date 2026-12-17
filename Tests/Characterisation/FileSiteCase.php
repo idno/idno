@@ -252,7 +252,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
             $this->assertSame($plainHeaders, $answeredHeaders, $case . ': the headers of the same request that is not XHR');
             $recorded = (string) file_get_contents(static::recordedAnswersDirectory() . '/' . static::GROUP . '/' . $case . '.txt');
             $recordedBody = explode("\n\n", $recorded, 2)[1];
-            $this->assertSame($recordedBody, $answeredBody, $case . ': the body is what it was');
+            $this->assertSame($recordedBody, \Tests\Support\RedrawnPage::asRecorded($answeredBody), $case . ': the body is what it was');
             $this->assertCount(1, $answer->lines('cache-control'), $case . ': one Cache-Control line');
 
             return;

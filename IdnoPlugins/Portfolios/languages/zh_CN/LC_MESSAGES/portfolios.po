@@ -1,0 +1,280 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: portfolios\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/DeleteController.php:61
+msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
+msgstr "你的作品集已删除。其中的帖子仍保留在你的个人资料中。"
+
+#: ./Http/DeleteController.php:63
+msgid "We couldn't delete your portfolio."
+msgstr "无法删除你的作品集。"
+
+#: ./Http/EditController.php:68
+#: ./templates/default/portfolios/list.html.twig:13
+#: ./templates/default/portfolios/pick.html.twig:26
+msgid "New portfolio"
+msgstr "新建作品集"
+
+#: ./Http/EditController.php:68
+msgid "Edit portfolio"
+msgstr "编辑作品集"
+
+#: ./Http/EditController.php:97
+msgid "Give your portfolio a name."
+msgstr "请为你的作品集起个名字。"
+
+#: ./Http/EditController.php:112
+msgid "We couldn't save your portfolio."
+msgstr "无法保存你的作品集。"
+
+#: ./Http/EditController.php:118
+msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
+msgstr "你的作品集已创建。请通过每篇帖子的菜单把帖子加进去。"
+
+#: ./Http/EditController.php:119
+msgid "Your portfolio is published."
+msgstr "你的作品集已发布。"
+
+#: ./Http/EditController.php:120
+msgid "Your portfolio is a draft again. Only you can see it."
+msgstr "你的作品集又变回草稿。只有你能看到。"
+
+#: ./Http/EditController.php:121
+msgid "Your portfolio was saved."
+msgstr "你的作品集已保存。"
+
+#: ./Http/IndexController.php:45
+#: ./templates/default/portfolios/pick.html.twig:13
+#: ./templates/default/portfolios/view.html.twig:11
+msgid "Your portfolios"
+msgstr "你的作品集"
+
+#: ./Http/IndexController.php:45
+#: ./templates/default/portfolios/view.html.twig:11
+#, php-format
+msgid "%s's portfolios"
+msgstr "%s的作品集"
+
+#: ./Http/IndexController.php:49
+#, php-format
+msgid "Portfolios by %s"
+msgstr "%s的作品集"
+
+#: ./Http/ItemsController.php:72
+msgid "The post was taken out of this portfolio."
+msgstr "已将该帖子从此作品集中移除。"
+
+#: ./Http/ItemsController.php:75
+msgid "That post can't go into this portfolio."
+msgstr "该帖子无法加入此作品集。"
+
+#: ./Http/PickController.php:68
+#: ./templates/default/portfolios/menuitem.html.twig:4
+msgid "Add to portfolio"
+msgstr "加入作品集"
+
+#: ./Http/PickController.php:123
+msgid "Your new portfolio is a draft. Publish it when it is ready."
+msgstr "你的新作品集目前是草稿。准备好后再发布。"
+
+#: ./Http/PickController.php:128
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "每个作品集最多包含 %d 篇帖子。"
+
+#: ./Http/PickController.php:131
+msgid "Your portfolios were updated."
+msgstr "你的作品集已更新。"
+
+#: ./Http/ViewController.php:55
+#, php-format
+msgid "A portfolio by %s"
+msgstr "%s的作品集"
+
+#: ./Portfolio.php:360
+msgid "Portfolio"
+msgstr "作品集"
+
+#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/edit.html.twig:17
+#: ./templates/default/portfolios/pick.html.twig:17
+#: ./templates/default/portfolios/view.html.twig:15
+msgid "Draft"
+msgstr "草稿"
+
+#: ./templates/default/portfolios/card.html.twig:13
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "%d 篇帖子"
+
+#: ./templates/default/portfolios/card.html.twig:13
+msgid "only you can see it"
+msgstr "只有你能看到"
+
+#: ./templates/default/portfolios/edit.html.twig:6
+msgid "Name"
+msgstr "名称"
+
+#: ./templates/default/portfolios/edit.html.twig:7
+msgid "My best reporting"
+msgstr "我最好的报道"
+
+#: ./templates/default/portfolios/edit.html.twig:10
+msgid "Description"
+msgstr "描述"
+
+#: ./templates/default/portfolios/edit.html.twig:11
+msgid "What this collection is and why you chose these pieces (optional)"
+msgstr "这个合集是什么，以及你为什么选择这些作品（可选）"
+
+#: ./templates/default/portfolios/edit.html.twig:14
+msgid "Who can see it"
+msgstr "谁可以看到"
+
+#: ./templates/default/portfolios/edit.html.twig:17
+msgid "Only you can see it"
+msgstr "只有你能看到"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Published"
+msgstr "已发布"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Anyone can see it, and it is listed on your profile"
+msgstr "所有人都可以看到，并会显示在你的个人资料中"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+msgid "Create portfolio"
+msgstr "创建作品集"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+#: ./templates/default/portfolios/pick.html.twig:32
+msgid "Save"
+msgstr "保存"
+
+#: ./templates/default/portfolios/edit.html.twig:27
+#: ./templates/default/portfolios/pick.html.twig:33
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/default/portfolios/list.html.twig:20
+msgid "You don't have any portfolios yet"
+msgstr "你还没有任何作品集"
+
+#: ./templates/default/portfolios/list.html.twig:21
+msgid "A portfolio is a collection of your posts that you choose and put in order: your best videos, a series of articles, the work from one project. Make one, then add posts to it from the menu on each of your posts."
+msgstr "作品集是由你挑选并排好顺序的帖子合集，例如你最好的视频、一系列文章或某个项目的成果。创建一个作品集，然后通过每篇帖子的菜单把帖子加进去。"
+
+#: ./templates/default/portfolios/list.html.twig:22
+msgid "Make your first portfolio"
+msgstr "创建你的第一个作品集"
+
+#: ./templates/default/portfolios/list.html.twig:26
+msgid "No portfolios yet"
+msgstr "暂无作品集"
+
+#: ./templates/default/portfolios/list.html.twig:27
+#, php-format
+msgid "%s hasn't published a portfolio."
+msgstr "%s还没有发布作品集。"
+
+#: ./templates/default/portfolios/list.html.twig:27
+msgid "See their profile"
+msgstr "查看其个人资料"
+
+#: ./templates/default/portfolios/nav.html.twig:7
+#: ./templates/default/portfolios/profilebutton.html.twig:6
+msgid "Portfolios"
+msgstr "作品集"
+
+#: ./templates/default/portfolios/pick.html.twig:4
+msgid "Your portfolios were updated"
+msgstr "你的作品集已更新"
+
+#: ./templates/default/portfolios/pick.html.twig:22
+msgid "You don't have a portfolio yet. Name one here and this post will be the first thing in it."
+msgstr "你还没有作品集。在这里为它起个名字，这篇帖子将成为其中的第一项。"
+
+#: ./templates/default/portfolios/pick.html.twig:27
+msgid "Name a new portfolio to add this post to"
+msgstr "为要加入此帖子的新作品集命名"
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only you can see this portfolio. Publish it to show it on your profile."
+msgstr "只有你能看到这个作品集。发布后才会显示在你的个人资料中。"
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only its owner and administrators can see this portfolio."
+msgstr "只有所有者和管理员能看到这个作品集。"
+
+#: ./templates/default/portfolios/view.html.twig:27
+msgid "Link"
+msgstr "链接"
+
+#: ./templates/default/portfolios/view.html.twig:34
+msgid "Publish"
+msgstr "发布"
+
+#: ./templates/default/portfolios/view.html.twig:34
+msgid "Unpublish"
+msgstr "取消发布"
+
+#: ./templates/default/portfolios/view.html.twig:36
+msgid "Edit"
+msgstr "编辑"
+
+#: ./templates/default/portfolios/view.html.twig:37
+msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
+msgstr "要删除这个作品集吗？其中的帖子会保留在你的个人资料中。此操作无法撤销。"
+
+#: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete"
+msgstr "删除"
+
+#: ./templates/default/portfolios/view.html.twig:48
+msgid "Nothing in this portfolio yet"
+msgstr "此作品集中还没有内容"
+
+#: ./templates/default/portfolios/view.html.twig:49
+msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
+msgstr "打开你任意一篇帖子的菜单（三个点），然后选择“加入作品集”。"
+
+#: ./templates/default/portfolios/view.html.twig:50
+msgid "Go to your posts"
+msgstr "前往你的帖子"
+
+#: ./templates/default/portfolios/view.html.twig:54
+msgid "Nothing here yet"
+msgstr "这里还没有内容"
+
+#: ./templates/default/portfolios/view.html.twig:55
+msgid "There are no posts in this portfolio that you can see."
+msgstr "此作品集中没有你能看到的帖子。"
+
+#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:66
+msgid "Move up"
+msgstr "上移"
+
+#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:69
+msgid "Move down"
+msgstr "下移"
+
+#: ./templates/default/portfolios/view.html.twig:74
+msgid "Remove from portfolio"
+msgstr "从作品集中移除"
+

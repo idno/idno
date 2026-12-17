@@ -1,0 +1,35 @@
+{#- A member's portfolios: portfolio_owner, portfolios (those the viewer may see), heading, mine. -#}
+{%- set new_url = site_url() ~ 'portfolio/edit' -%}
+<div class="idno-portfolios">
+    <header class="idno-portfolios-header">
+        <div class="idno-portfolios-heading">
+            <a class="idno-portfolio-owner h-card" href="{{ portfolio_owner.getDisplayURL()|http_url }}">
+                <img class="idno-portfolio-owner-photo u-photo" src="{{ portfolio_owner.getIcon()|http_url }}" alt="">
+                <span class="p-name">{{ portfolio_owner.getTitle()|striptags }}</span>
+            </a>
+            <h1 class="idno-portfolios-title">{{ heading }}</h1>
+        </div>
+        {% if mine and can_write() %}
+            <a class="idno-btn idno-btn-primary" href="{{ new_url|http_url }}">{{ t('New portfolio') }}</a>
+        {% endif %}
+    </header>
+
+    {% if portfolios is empty %}
+        {% if mine %}
+            <div class="idno-portfolio-empty" data-portfolios-empty="owner">
+                <p class="idno-portfolio-empty-title">{{ t("You don't have any portfolios yet") }}</p>
+                <p>{{ t('A portfolio is a collection of your posts that you choose and put in order: your best videos, a series of articles, the work from one project. Make one, then add posts to it from the menu on each of your posts.') }}</p>
+                <p><a class="idno-btn idno-btn-primary" href="{{ new_url|http_url }}">{{ t('Make your first portfolio') }}</a></p>
+            </div>
+        {% else %}
+            <div class="idno-portfolio-empty" data-portfolios-empty="visitor">
+                <p class="idno-portfolio-empty-title">{{ t('No portfolios yet') }}</p>
+                <p>{{ t("%s hasn't published a portfolio.", [portfolio_owner.getTitle()|striptags]) }} <a href="{{ portfolio_owner.getDisplayURL()|http_url }}">{{ t('See their profile') }}</a></p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="idno-portfolio-grid">
+            {% for portfolio in portfolios %}{{ idno_include('portfolios/card', {portfolio: portfolio}) }}{% endfor %}
+        </div>
+    {% endif %}
+</div>

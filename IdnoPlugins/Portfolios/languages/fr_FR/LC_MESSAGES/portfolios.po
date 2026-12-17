@@ -1,0 +1,281 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: portfolios\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/DeleteController.php:61
+msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
+msgstr "Votre portfolio a été supprimé. Les publications qu’il contenait restent sur votre profil."
+
+#: ./Http/DeleteController.php:63
+msgid "We couldn't delete your portfolio."
+msgstr "Nous n’avons pas pu supprimer votre portfolio."
+
+#: ./Http/EditController.php:68
+#: ./templates/default/portfolios/list.html.twig:13
+#: ./templates/default/portfolios/pick.html.twig:26
+msgid "New portfolio"
+msgstr "Nouveau portfolio"
+
+#: ./Http/EditController.php:68
+msgid "Edit portfolio"
+msgstr "Modifier le portfolio"
+
+#: ./Http/EditController.php:97
+msgid "Give your portfolio a name."
+msgstr "Donnez un nom à votre portfolio."
+
+#: ./Http/EditController.php:112
+msgid "We couldn't save your portfolio."
+msgstr "Nous n’avons pas pu enregistrer votre portfolio."
+
+#: ./Http/EditController.php:118
+msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
+msgstr "Votre portfolio a été créé. Ajoutez-y des publications depuis le menu de chacune d’elles."
+
+#: ./Http/EditController.php:119
+msgid "Your portfolio is published."
+msgstr "Votre portfolio est publié."
+
+#: ./Http/EditController.php:120
+msgid "Your portfolio is a draft again. Only you can see it."
+msgstr "Votre portfolio est de nouveau un brouillon. Vous seul pouvez le voir."
+
+#: ./Http/EditController.php:121
+msgid "Your portfolio was saved."
+msgstr "Votre portfolio a été enregistré."
+
+#: ./Http/IndexController.php:45
+#: ./templates/default/portfolios/pick.html.twig:13
+#: ./templates/default/portfolios/view.html.twig:11
+msgid "Your portfolios"
+msgstr "Vos portfolios"
+
+#: ./Http/IndexController.php:45
+#: ./templates/default/portfolios/view.html.twig:11
+#, php-format
+msgid "%s's portfolios"
+msgstr "Portfolios de %s"
+
+#: ./Http/IndexController.php:49
+#, php-format
+msgid "Portfolios by %s"
+msgstr "Portfolios de %s"
+
+#: ./Http/ItemsController.php:72
+msgid "The post was taken out of this portfolio."
+msgstr "La publication a été retirée de ce portfolio."
+
+#: ./Http/ItemsController.php:75
+msgid "That post can't go into this portfolio."
+msgstr "Cette publication ne peut pas être ajoutée à ce portfolio."
+
+#: ./Http/PickController.php:68
+#: ./templates/default/portfolios/menuitem.html.twig:4
+msgid "Add to portfolio"
+msgstr "Ajouter au portfolio"
+
+#: ./Http/PickController.php:123
+msgid "Your new portfolio is a draft. Publish it when it is ready."
+msgstr "Votre nouveau portfolio est un brouillon. Publiez-le quand il sera prêt."
+
+#: ./Http/PickController.php:128
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "Un portfolio peut contenir au plus %d publications."
+
+#: ./Http/PickController.php:131
+msgid "Your portfolios were updated."
+msgstr "Vos portfolios ont été mis à jour."
+
+#: ./Http/ViewController.php:55
+#, php-format
+msgid "A portfolio by %s"
+msgstr "Un portfolio de %s"
+
+#: ./Portfolio.php:360
+msgid "Portfolio"
+msgstr "Portfolio"
+
+#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/edit.html.twig:17
+#: ./templates/default/portfolios/pick.html.twig:17
+#: ./templates/default/portfolios/view.html.twig:15
+msgid "Draft"
+msgstr "Brouillon"
+
+#: ./templates/default/portfolios/card.html.twig:13
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "%d publication"
+msgstr[1] "%d publications"
+
+#: ./templates/default/portfolios/card.html.twig:13
+msgid "only you can see it"
+msgstr "vous seul pouvez le voir"
+
+#: ./templates/default/portfolios/edit.html.twig:6
+msgid "Name"
+msgstr "Nom"
+
+#: ./templates/default/portfolios/edit.html.twig:7
+msgid "My best reporting"
+msgstr "Mes meilleurs reportages"
+
+#: ./templates/default/portfolios/edit.html.twig:10
+msgid "Description"
+msgstr "Description"
+
+#: ./templates/default/portfolios/edit.html.twig:11
+msgid "What this collection is and why you chose these pieces (optional)"
+msgstr "Ce qu’est cette collection et pourquoi vous avez choisi ces pièces (facultatif)"
+
+#: ./templates/default/portfolios/edit.html.twig:14
+msgid "Who can see it"
+msgstr "Qui peut le voir"
+
+#: ./templates/default/portfolios/edit.html.twig:17
+msgid "Only you can see it"
+msgstr "Vous seul pouvez le voir"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Published"
+msgstr "Publié"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Anyone can see it, and it is listed on your profile"
+msgstr "Tout le monde peut le voir et il figure sur votre profil"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+msgid "Create portfolio"
+msgstr "Créer le portfolio"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+#: ./templates/default/portfolios/pick.html.twig:32
+msgid "Save"
+msgstr "Enregistrer"
+
+#: ./templates/default/portfolios/edit.html.twig:27
+#: ./templates/default/portfolios/pick.html.twig:33
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ./templates/default/portfolios/list.html.twig:20
+msgid "You don't have any portfolios yet"
+msgstr "Vous n’avez pas encore de portfolio"
+
+#: ./templates/default/portfolios/list.html.twig:21
+msgid "A portfolio is a collection of your posts that you choose and put in order: your best videos, a series of articles, the work from one project. Make one, then add posts to it from the menu on each of your posts."
+msgstr "Un portfolio est une collection de vos publications que vous choisissez et ordonnez : vos meilleures vidéos, une série d’articles, le travail d’un projet. Créez-en un, puis ajoutez-y des publications depuis le menu de chacune d’elles."
+
+#: ./templates/default/portfolios/list.html.twig:22
+msgid "Make your first portfolio"
+msgstr "Créez votre premier portfolio"
+
+#: ./templates/default/portfolios/list.html.twig:26
+msgid "No portfolios yet"
+msgstr "Aucun portfolio pour l’instant"
+
+#: ./templates/default/portfolios/list.html.twig:27
+#, php-format
+msgid "%s hasn't published a portfolio."
+msgstr "%s n’a publié aucun portfolio."
+
+#: ./templates/default/portfolios/list.html.twig:27
+msgid "See their profile"
+msgstr "Voir son profil"
+
+#: ./templates/default/portfolios/nav.html.twig:7
+#: ./templates/default/portfolios/profilebutton.html.twig:6
+msgid "Portfolios"
+msgstr "Portfolios"
+
+#: ./templates/default/portfolios/pick.html.twig:4
+msgid "Your portfolios were updated"
+msgstr "Vos portfolios ont été mis à jour"
+
+#: ./templates/default/portfolios/pick.html.twig:22
+msgid "You don't have a portfolio yet. Name one here and this post will be the first thing in it."
+msgstr "Vous n’avez pas encore de portfolio. Nommez-en un ici et cette publication en sera le premier élément."
+
+#: ./templates/default/portfolios/pick.html.twig:27
+msgid "Name a new portfolio to add this post to"
+msgstr "Nommez un nouveau portfolio pour y ajouter cette publication"
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only you can see this portfolio. Publish it to show it on your profile."
+msgstr "Vous seul pouvez voir ce portfolio. Publiez-le pour l’afficher sur votre profil."
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only its owner and administrators can see this portfolio."
+msgstr "Seuls son propriétaire et les administrateurs peuvent voir ce portfolio."
+
+#: ./templates/default/portfolios/view.html.twig:27
+msgid "Link"
+msgstr "Lien"
+
+#: ./templates/default/portfolios/view.html.twig:34
+msgid "Publish"
+msgstr "Publier"
+
+#: ./templates/default/portfolios/view.html.twig:34
+msgid "Unpublish"
+msgstr "Dépublier"
+
+#: ./templates/default/portfolios/view.html.twig:36
+msgid "Edit"
+msgstr "Modifier"
+
+#: ./templates/default/portfolios/view.html.twig:37
+msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
+msgstr "Supprimer ce portfolio ? Les publications qu’il contient restent sur votre profil. Cette action est irréversible."
+
+#: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete"
+msgstr "Supprimer"
+
+#: ./templates/default/portfolios/view.html.twig:48
+msgid "Nothing in this portfolio yet"
+msgstr "Rien dans ce portfolio pour l’instant"
+
+#: ./templates/default/portfolios/view.html.twig:49
+msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
+msgstr "Ouvrez le menu (les trois points) de l’une de vos publications et choisissez « Ajouter au portfolio »."
+
+#: ./templates/default/portfolios/view.html.twig:50
+msgid "Go to your posts"
+msgstr "Aller à vos publications"
+
+#: ./templates/default/portfolios/view.html.twig:54
+msgid "Nothing here yet"
+msgstr "Rien ici pour l’instant"
+
+#: ./templates/default/portfolios/view.html.twig:55
+msgid "There are no posts in this portfolio that you can see."
+msgstr "Ce portfolio ne contient aucune publication que vous puissiez voir."
+
+#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:66
+msgid "Move up"
+msgstr "Monter"
+
+#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:69
+msgid "Move down"
+msgstr "Descendre"
+
+#: ./templates/default/portfolios/view.html.twig:74
+msgid "Remove from portfolio"
+msgstr "Retirer du portfolio"
+

@@ -88,7 +88,9 @@ x-powered-by: https://idno.co
 <link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_entity_view page-2026 page-2026-bob-writes-a-note-for-the-members-of-the-site logged-in">
 <div class="idno-shell">
@@ -107,6 +109,12 @@ Fixture Site
 <a href="{site}/profile/bob" class="idno-nav-item">
 <svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
 <span class="idno-nav-label">Profile</span>
+</a>
+</li>
+<li>
+<a href="{site}/profile/bob/portfolios" class="idno-nav-item">
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="idno-nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+<span class="idno-nav-label">Portfolios</span>
 </a>
 </li>
 <li>
@@ -183,6 +191,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2026/bob-writes-a-note-for-the-members-of-the-site">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/status/edit/00000000000040008000000000000042">Edit</a>
 <a data-form-id="{form-3}"  class="idno-more-item idno-more-item-danger"   href="{site}/status/delete/00000000000040008000000000000042" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object=00000000000040008000000000000042">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>

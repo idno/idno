@@ -251,7 +251,7 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
             $this->assertNotNull($menu, "the profile's menu holds the plugin's item for $who");
             $this->assertContains('Copy link', $this->items($menu));
             $this->assertMatchesRegularExpression('#<a class="idno-more-item" role="menuitem" data-idno-copy-link[^>]*href="[^"]*/profile/ada"#', $page, 'it copies the address of the profile');
-            $this->assertMatchesRegularExpression('#<div class="idno-profile-actions">\s*<a class="idno-btn" href="\#zz">ZZ-ACTION ada</a>\s*</div>#', $page, 'the profile\'s buttons have the plugin\'s');
+            $this->assertMatchesRegularExpression('#<div class="idno-profile-actions">(?:(?!</div>).)*<a class="idno-btn" href="\#zz">ZZ-ACTION ada</a>\s*</div>#s', $page, 'the profile\'s buttons have the plugin\'s');
         }
     }
 

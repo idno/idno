@@ -1,0 +1,84 @@
+{#- One portfolio: its name, description and owner, then the posts in it that the viewer may read, each drawn as it is in any list. An h-feed.
+    portfolio, portfolio_owner, items (this page's posts), count (all the posts the viewer may read), offset, mine, can_edit. -#}
+{%- set draft = portfolio.getPublishStatus() == 'draft' -%}
+{%- set description = portfolio.getDescriptionText() -%}
+{%- set all = portfolio.getItemIds() -%}
+{%- set first = all|first -%}
+{%- set last = all|last -%}
+<div class="idno-portfolio h-feed" data-portfolio="{{ portfolio.getID() }}" data-portfolio-status="{{ draft ? 'draft' : 'published' }}" data-portfolio-count="{{ count }}">
+    <header class="idno-portfolio-header">
+        <p class="idno-portfolio-crumb">
+            <a href="{{ portfolios_list_url(portfolio_owner)|http_url }}">&lsaquo; {% if mine %}{{ t('Your portfolios') }}{% else %}{{ t("%s's portfolios", [portfolio_owner.getTitle()|striptags]) }}{% endif %}</a>
+        </p>
+        {% if draft %}
+            <p class="idno-portfolio-draft-note">
+                <span class="idno-portfolio-badge">{{ t('Draft') }}</span>
+                {% if mine %}{{ t('Only you can see this portfolio. Publish it to show it on your profile.') }}{% else %}{{ t('Only its owner and administrators can see this portfolio.') }}{% endif %}
+            </p>
+        {% endif %}
+        <h1 class="idno-portfolio-name p-name">{{ portfolio.getTitle() }}</h1>
+        {% if description != '' %}<p class="idno-portfolio-description p-summary">{{ description|nl2br }}</p>{% endif %}
+        <div class="idno-portfolio-meta">
+            <a class="idno-portfolio-owner p-author h-card" href="{{ portfolio_owner.getDisplayURL()|http_url }}">
+                <img class="idno-portfolio-owner-photo u-photo" src="{{ portfolio_owner.getIcon()|http_url }}" alt="">
+                <span class="p-name">{{ portfolio_owner.getTitle()|striptags }}</span>
+            </a>
+            <span class="idno-portfolio-count">{{ t_plural('%d post', '%d posts', count, [count]) }}</span>
+            <a class="u-url idno-portfolio-permalink" href="{{ portfolio.getURL()|http_url }}" hidden>{{ t('Link') }}</a>
+        </div>
+        {% if can_edit %}
+            <div class="idno-portfolio-actions idno-portfolio-owner-actions">
+                <form action="{{ portfolio.getEditURL()|http_url }}" method="post">
+                    <input type="hidden" name="publish_status" value="{{ draft ? 'published' : 'draft' }}">
+                    {{ form_token('portfolio/edit/' ~ portfolio.getID()) }}
+                    <button type="submit" class="idno-btn idno-btn-sm {{ draft ? 'idno-btn-primary' : 'idno-btn-ghost' }}">{% if draft %}{{ t('Publish') }}{% else %}{{ t('Unpublish') }}{% endif %}</button>
+                </form>
+                <a class="idno-btn idno-btn-ghost idno-btn-sm" href="{{ portfolio.getEditURL()|http_url }}">{{ t('Edit') }}</a>
+                <form action="{{ portfolio.getDeleteURL()|http_url }}" method="post" data-portfolio-confirm="{{ t("Delete this portfolio? The posts in it stay on your profile. This can't be undone.") }}">
+                    {{ form_token('portfolio/delete/' ~ portfolio.getID()) }}
+                    <button type="submit" class="idno-btn idno-btn-ghost idno-btn-sm idno-portfolio-danger">{{ t('Delete') }}</button>
+                </form>
+            </div>
+        {% endif %}
+    </header>
+
+    {% if items is empty %}
+        {% if mine %}
+            <div class="idno-portfolio-empty" data-portfolio-empty="owner">
+                <p class="idno-portfolio-empty-title">{{ t('Nothing in this portfolio yet') }}</p>
+                <p>{{ t('Open the menu (the three dots) on any of your posts and choose "Add to portfolio".') }}</p>
+                <p><a class="idno-btn idno-btn-ghost" href="{{ portfolio_owner.getDisplayURL()|http_url }}">{{ t('Go to your posts') }}</a></p>
+            </div>
+        {% else %}
+            <div class="idno-portfolio-empty" data-portfolio-empty="visitor">
+                <p class="idno-portfolio-empty-title">{{ t('Nothing here yet') }}</p>
+                <p>{{ t('There are no posts in this portfolio that you can see.') }}</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="idno-portfolio-items">
+            {% for post in items %}
+                <div class="idno-portfolio-item">
+                    {% if can_edit %}
+                        <form class="idno-portfolio-item-controls" action="{{ portfolio.getItemsURL()|http_url }}" method="post">
+                            <input type="hidden" name="object" value="{{ post.getID() }}">
+                            {{ form_token('portfolio/items/' ~ portfolio.getID()) }}
+                            <button type="submit" name="action" value="up" class="idno-portfolio-item-button" title="{{ t('Move up') }}" aria-label="{{ t('Move up') }}"{% if post.getID() == first %} disabled{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                            </button>
+                            <button type="submit" name="action" value="down" class="idno-portfolio-item-button" title="{{ t('Move down') }}" aria-label="{{ t('Move down') }}"{% if post.getID() == last %} disabled{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                            </button>
+                            <button type="submit" name="action" value="remove" class="idno-portfolio-item-button idno-portfolio-item-remove">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                {{ t('Remove from portfolio') }}
+                            </button>
+                        </form>
+                    {% endif %}
+                    {{ idno_include('entity/shell', {object: post}) }}
+                </div>
+            {% endfor %}
+        </div>
+        {{ pagination(count) }}
+    {% endif %}
+</div>

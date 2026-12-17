@@ -27,3 +27,5 @@ Port
 Table
 Collection
 Version %s
+Portfolio
+Portfolios

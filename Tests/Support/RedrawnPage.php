@@ -11,7 +11,7 @@ final class RedrawnPage
 {
     /**
      * The page as the legacy page drew it, for the parts of it that were redrawn since the recording (the recording of an XHR case is not written again): the
-     * quick-create cards of audio and RSVP have icons of their own, a profile has its "More" menu and a heading class for it.
+     * quick-create cards of audio and RSVP have icons of their own, a profile has its "More" menu and a heading class for it, and the Portfolios plugin's head lines and navigation item.
      */
     public static function asRecorded(string $body): string
     {
@@ -22,6 +22,10 @@ final class RedrawnPage
             '<div class="idno-profile-heading">',
         ], [$file, $file, '<div>'], $body);
 
-        return (string) preg_replace('#<div class="idno-profile-menu">.*?</details>\n</div>\n#s', '', $body);
+        $body = (string) preg_replace('#<div class="idno-profile-menu">.*?</details>\n</div>\n#s', '', $body);
+        // the Portfolios plugin (on for a new site): its style sheet and script in the head, its item in the side navigation
+        $body = (string) preg_replace('#<link rel="stylesheet" href="[^"]*/IdnoPlugins/Portfolios/css/portfolios\.css">\n<script src="[^"]*/IdnoPlugins/Portfolios/js/portfolios\.js" defer></script>\n#', '', $body);
+
+        return (string) preg_replace('#<li>\n<a href="[^"]*/profile/[^"/]+/portfolios" class="idno-nav-item[^"]*"[^>]*>.*?</a>\n</li>\n#s', '', $body);
     }
 }

@@ -314,6 +314,35 @@ Simple photo uploader for Idno.
 </div>
 </div>
 </div>
+<div class="idno-admin-card" id="plugin-portfolios">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Portfolios
+<span class="idno-plugin-version">1.0.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://idno.co">Idno</a>
+</div>
+<div class="idno-plugin-description">
+Members collect their own posts into portfolios and show them from their profile.
+</div>
+</div>
+<div class="idno-plugin-action">
+<form action="{site}/admin/plugins/" method="post">
+<input type="hidden" name="plugin" value="Portfolios">
+<input type="hidden" name="container" value="plugin-portfolios">
+<input type="hidden" name="plugin_action" value="uninstall">
+<button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">Disable</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
+</form>
+</div>
+</div>
+</div>
 <div class="idno-admin-card" id="plugin-standardsitesync">
 <div class="idno-plugin-row">
 <div class="idno-plugin-info">

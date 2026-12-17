@@ -76,6 +76,7 @@ Bob Member
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2025/bob-checked-into-the-cafe">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/checkin/edit/00000000000040008000000000000066">Edit</a>
 <a data-form-id="{form-3}"  class="idno-more-item idno-more-item-danger"   href="{site}/checkin/delete/00000000000040008000000000000066" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object=00000000000040008000000000000066">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>

@@ -377,7 +377,7 @@ final class PasswordResetAnswersTest extends SignInSiteCase
             [$answeredHeaders, $answeredBody] = explode("\n\n", self::normalise(self::withoutLastModified($s($answer)), $this->baseUrl()), 2);
             [$plainHeaders] = explode("\n\n", self::normalise(self::withoutLastModified($s($plain)), $this->baseUrl()), 2);
             $this->assertSame($plainHeaders, $answeredHeaders, $case);
-            $this->assertSame(explode("\n\n", (string) file_get_contents(self::recordedAnswersDirectory() . '/' . static::GROUP . '/' . $case . '.txt'), 2)[1], $answeredBody, $case . ': the page is what it was');
+            $this->assertSame(explode("\n\n", (string) file_get_contents(self::recordedAnswersDirectory() . '/' . static::GROUP . '/' . $case . '.txt'), 2)[1], \Tests\Support\RedrawnPage::asRecorded($answeredBody), $case . ': the page is what it was');
             $this->assertCount(1, $answer->lines('cache-control'));
         }
 
