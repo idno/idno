@@ -11,25 +11,25 @@ Status updates, videos and audio are saved to your account too, as records of th
 <div class="idno-admin-card">
 <h2 class="idno-admin-card-title">You&#039;re connected!</h2>
 <p>New posts you publish will automatically be synced. You don&#039;t need to do anything else.</p>
-<details style="margin-top:1rem;">
-<summary style="cursor:pointer;font-size:0.875rem;color:var(--color-muted,#6b7280);">Show technical details</summary>
-<dl style="margin-top:0.5rem;font-size:0.875rem;">
-<div style="display:flex;gap:0.5rem;margin-bottom:0.25rem;">
-<dt style="font-weight:600;">Your identity:</dt>
+<details class="idno-details-spaced">
+<summary class="idno-details-summary">Show technical details</summary>
+<dl class="idno-details-facts">
+<div>
+<dt>Your identity:</dt>
 <dd><code>did:plc:abc123</code></dd>
 </div>
-<div style="display:flex;gap:0.5rem;">
-<dt style="font-weight:600;">Server:</dt>
+<div>
+<dt>Server:</dt>
 <dd><code>https://pds.example</code></dd>
 </div>
 </dl>
 </details>
-<form action="{site}/account/settings/atmosphere/disconnect/" method="post" style="margin-top:1.5rem;">
+<form action="{site}/account/settings/atmosphere/disconnect/" method="post" class="idno-form-spaced-more">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/account/settings/atmosphere/disconnect/" />
-<button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+<button type="submit" class="idno-btn idno-btn-danger"
                 onclick="return confirm('Are you sure you want to disconnect? Your posts will stop syncing.');">
 Disconnect
 </button>
@@ -56,7 +56,7 @@ Also post my status updates, videos and audio to Bluesky
 <div class="idno-admin-card">
 <h2 class="idno-admin-card-title">Sync older posts</h2>
 <p>Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it&#039;s safe to run this more than once.</p>
-<form action="{site}/account/settings/atmosphere/backfill/" method="post" style="margin-top:1rem;">
+<form action="{site}/account/settings/atmosphere/backfill/" method="post" class="idno-form-spaced">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />

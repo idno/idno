@@ -24,7 +24,7 @@
 
 <div class="idno-admin-card">
     <h2 class="idno-admin-card-title">{{ t('Status') }}</h2>
-    <div style="display:flex;gap:2rem;margin-top:0.5rem;">
+    <div class="idno-admin-stats">
         <div class="idno-admin-stat">
             <div class="idno-admin-stat-value">{{ total_users }}</div>
             <div class="idno-admin-stat-label">{{ t('Total users') }}</div>
@@ -39,26 +39,26 @@
 {% if user_stats %}
 <div class="idno-admin-card">
     <h2 class="idno-admin-card-title">{{ t('Users') }}</h2>
-    <table style="width:100%;border-collapse:collapse;">
+    <table class="idno-admin-table">
         <thead>
-            <tr style="border-bottom:2px solid var(--color-border,#e5e7eb);">
-                <th style="text-align:left;padding:0.5rem 0.5rem;font-weight:600;">{{ t('User') }}</th>
-                <th style="text-align:left;padding:0.5rem 0.5rem;font-weight:600;">{{ t('Handle') }}</th>
-                <th style="text-align:left;padding:0.5rem 0.5rem;font-weight:600;">{{ t('ActivityPub followers') }}</th>
-                <th style="text-align:left;padding:0.5rem 0.5rem;font-weight:600;">{{ t('Keys') }}</th>
+            <tr>
+                <th>{{ t('User') }}</th>
+                <th>{{ t('Handle') }}</th>
+                <th>{{ t('ActivityPub followers') }}</th>
+                <th>{{ t('Keys') }}</th>
             </tr>
         </thead>
         <tbody>
             {% for stat in user_stats %}
-            <tr style="border-bottom:1px solid var(--color-border,#e5e7eb);">
-                <td style="padding:0.5rem 0.5rem;">{{ stat.name }}</td>
-                <td style="padding:0.5rem 0.5rem;"><code>{{ stat.handle }}</code></td>
-                <td style="padding:0.5rem 0.5rem;">{{ stat.followers }}</td>
-                <td style="padding:0.5rem 0.5rem;">
+            <tr>
+                <td>{{ stat.name }}</td>
+                <td><code>{{ stat.handle }}</code></td>
+                <td>{{ stat.followers }}</td>
+                <td>
                     {% if stat.has_keys %}
-                        <span style="color:var(--color-success,#16a34a);">✓ {{ t('Generated') }}</span>
+                        <span class="idno-status-good">✓ {{ t('Generated') }}</span>
                     {% else %}
-                        <span style="color:var(--color-warning,#eab308);">⏳ {{ t('Pending') }}</span>
+                        <span class="idno-status-pending">⏳ {{ t('Pending') }}</span>
                     {% endif %}
                 </td>
             </tr>
@@ -71,17 +71,17 @@
 <div class="idno-admin-card">
     <h2 class="idno-admin-card-title">{{ t('Configuration') }}</h2>
     <p>{{ t('ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin.') }}</p>
-    <dl style="margin-top:0.75rem;">
-        <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem;">
-            <dt style="font-weight:600;min-width:8rem;">{{ t('WebFinger:') }}</dt>
+    <dl class="idno-admin-facts">
+        <div>
+            <dt>{{ t('WebFinger:') }}</dt>
             <dd><code>{{ site_url() }}.well-known/webfinger</code></dd>
         </div>
-        <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem;">
-            <dt style="font-weight:600;min-width:8rem;">{{ t('Shared inbox:') }}</dt>
+        <div>
+            <dt>{{ t('Shared inbox:') }}</dt>
             <dd><code>{{ site_url() }}inbox</code></dd>
         </div>
-        <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem;">
-            <dt style="font-weight:600;min-width:8rem;">{{ t('NodeInfo:') }}</dt>
+        <div>
+            <dt>{{ t('NodeInfo:') }}</dt>
             <dd><code>{{ site_url() }}.well-known/nodeinfo</code></dd>
         </div>
     </dl>

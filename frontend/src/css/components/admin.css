@@ -784,3 +784,114 @@
     }
   }
 }
+
+@layer components {
+  /* Lists and forms inside an admin or account settings card (the ActivityPub and Atmosphere pages) */
+  .idno-admin-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 0.5rem;
+  }
+
+  .idno-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .idno-admin-table thead tr {
+    border-bottom: 2px solid var(--color-border, #e5e7eb);
+  }
+
+  .idno-admin-table tbody tr {
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+  }
+
+  .idno-admin-table th,
+  .idno-admin-table td {
+    text-align: left;
+    padding: 0.5rem;
+  }
+
+  .idno-admin-table th {
+    font-weight: 600;
+  }
+
+  .idno-status-good {
+    color: var(--color-success, #16a34a);
+  }
+
+  .idno-status-pending {
+    color: var(--color-warning, #eab308);
+  }
+
+  .idno-admin-facts {
+    margin-top: 0.75rem;
+  }
+
+  .idno-admin-facts > div {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .idno-admin-facts dt {
+    font-weight: 600;
+    min-width: 8rem;
+  }
+
+  .idno-form-group-spaced,
+  .idno-form-spaced {
+    margin-top: 1rem;
+  }
+
+  .idno-form-spaced-more {
+    margin-top: 1.5rem;
+  }
+
+  .idno-check-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .idno-details-spaced {
+    margin-top: 1rem;
+  }
+
+  .idno-details-summary {
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--color-muted, #6b7280);
+  }
+
+  .idno-details-facts {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .idno-details-facts > div {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .idno-details-facts dt {
+    font-weight: 600;
+  }
+
+  .idno-btn-danger {
+    color: var(--color-danger, #dc2626);
+    border-color: var(--color-danger, #dc2626);
+  }
+
+  .idno-inline-form-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .idno-input-narrow {
+    max-width: 20rem;
+  }
+}

@@ -107,7 +107,7 @@ final class VideoPagesTest extends VideoSiteTestCase
         $this->assertSame(302, $blocked->status);
         $page = $this->get($path);
         $this->assertStringNotContainsString('<iframe', $page->body, 'the parent domain is blocked');
-        $this->assertStringContainsString('Watch the video', $page->body, 'the address stays as a link');
+        $this->assertStringContainsString('class="u-video"', $page->body, 'the address stays as a link');
         $this->assertStringContainsString('https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', $page->body);
 
         $this->submit('boss', 'admin/video/', ['video_open_services' => '1', 'video_blocked_hosts' => ''], 'admin/video/', 'admin/video/');
@@ -115,7 +115,7 @@ final class VideoPagesTest extends VideoSiteTestCase
 
         $this->submit('boss', 'admin/video/', ['video_blocked_hosts' => ''], 'admin/video/', 'admin/video/');
         $this->assertStringNotContainsString('<iframe', $this->get($path)->body, 'open services are off');
-        $this->assertStringContainsString('Watch the video', $this->get($path)->body);
+        $this->assertStringContainsString('class="u-video"', $this->get($path)->body);
 
         $youtube = $this->storedVideo('boss', 'On YouTube', self::YOUTUBE);
         $this->assertStringContainsString('<iframe', $this->get(parse_url($youtube['url'], PHP_URL_PATH))->body, 'the services with fixed hosts are not open services');

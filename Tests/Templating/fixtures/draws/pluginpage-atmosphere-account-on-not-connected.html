@@ -12,7 +12,7 @@ Status updates, videos and audio are saved to your account too, as records of th
 <h2 class="idno-admin-card-title">Get started</h2>
 <p>To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like
 <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here.</p>
-<form action="{site}/account/settings/atmosphere/" method="post" style="margin-top:1rem;">
+<form action="{site}/account/settings/atmosphere/" method="post" class="idno-form-spaced">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
@@ -20,8 +20,8 @@ Status updates, videos and audio are saved to your account too, as records of th
 <input type="hidden" name="action" value="connect">
 <div class="idno-form-group">
 <label class="idno-label" for="atproto-handle">Your handle</label>
-<div style="display:flex;gap:0.5rem;align-items:start;">
-<input type="text" id="atproto-handle" name="handle" placeholder="yourname.bsky.social" class="idno-input" style="max-width:20rem;" required>
+<div class="idno-inline-form-row">
+<input type="text" id="atproto-handle" name="handle" placeholder="yourname.bsky.social" class="idno-input idno-input-narrow" required>
 <button type="submit" class="idno-btn idno-btn-primary">Connect</button>
 </div>
 <p class="idno-form-help">Don't have one? You can create a free account at
