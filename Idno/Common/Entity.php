@@ -545,6 +545,7 @@ namespace Idno\Common {
         static function invalidateCache($uuid)
         {
             if (is_string($uuid) && isset(self::$entity_cache[$uuid])) unset(self::$entity_cache[$uuid]);
+            if (is_string($uuid)) unset(self::$entity_cache['!' . $uuid]);
         }
 
         /**
@@ -910,6 +911,9 @@ namespace Idno\Common {
         /// Put back from a takedown and not saved since (kept in memory only: it is not a stored field)
         private $restoredNotSaved = false;
 
+        /// moderate() or unmoderate() changed this object and it was not saved since: the only way a save writes the moderation fields it holds over the stored ones
+        private $moderationChangedNotSaved = false;
+
         /**
          * Have the moderators taken this entity down? It is then hidden like any unpublished entity (see isHiddenByPublishStatus()), its author can no
          * longer edit or delete it (see canEdit() and delete()), and saving it cannot change its publish status.
@@ -949,6 +953,7 @@ namespace Idno\Common {
             }
             $this->moderation_status = $status;
             $this->publish_status = $status;
+            $this->moderationChangedNotSaved = true;
         }
 
         /**
@@ -964,6 +969,7 @@ namespace Idno\Common {
             $this->moderation_prior_status = '';
             $this->publish_status = empty($prior) ? 'published' : $prior;
             $this->restoredNotSaved = true;
+            $this->moderationChangedNotSaved = true;
         }
 
         /**
@@ -1064,6 +1070,10 @@ namespace Idno\Common {
             // If you're not allowed to edit this entity, you shouldn't be able to save it
             if (!$overrideAccess && !$this->canEdit()) return false;
 
+            // A copy read before the moderators took this down (or put it back) must not undo them: what is stored wins, unless this very object was
+            // taken down or put back by moderate() or unmoderate()
+            if (!$this->keepStoredModeration($overrideAccess)) return false;
+
             // An entity the moderators have taken down stays hidden whatever a form, a request or a plugin set
             if ($this->isModerated()) {
                 $this->publish_status = $this->moderation_status;
@@ -1145,12 +1155,49 @@ namespace Idno\Common {
                     \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave]);
                 }
 
+                $this->moderationChangedNotSaved = false;
                 self::invalidateCache($this->uuid);
                 self::invalidateCache($this->_id);
                 return $this->_id;
             } else {
                 return false;
             }
+        }
+
+        /**
+         * The stored takedown of an entity that already exists wins over this copy's, unless moderate() or unmoderate() changed this copy (the read is
+         * one cheap row, and only for a record that exists). A save that is not given access over a takedown is refused for anyone who could not change
+         * it (see canEdit()).
+         *
+         * @param  bool $overrideAccess
+         * @return bool False if the save must not go on
+         */
+        private function keepStoredModeration($overrideAccess)
+        {
+            if ($this->moderationChangedNotSaved || $this instanceof User || empty($this->_id)) {
+                return true;
+            }
+            $stored = \Idno\Core\Idno::site()->db()->getRecord($this->_id);
+            if (!is_array($stored)) {
+                return true;
+            }
+            $status = $stored['moderation_status'] ?? '';
+            $moderated = in_array($status, [self::MODERATION_REMOVED, self::MODERATION_HIDDEN], true);
+            if (!$moderated && !$this->isModerated()) {
+                return true;
+            }
+            if ($moderated && !$overrideAccess) {
+                $session = \Idno\Core\Idno::site()->session();
+                if (!$session->isAdmin() || (string) $this->getOwnerID() === (string) $session->currentUserId()) {
+                    return false;
+                }
+            }
+            foreach (['moderation_status', 'moderation_prior_status'] as $field) {
+                $this->$field = $stored[$field] ?? '';
+            }
+            $this->publish_status = $moderated ? $status : ($stored['publish_status'] ?? 'published');
+
+            return true;
         }
 
         /**
@@ -2758,7 +2805,7 @@ namespace Idno\Common {
             }
 
             if (!empty($this->annotations)) {
-                $object['annotations'] = is_array($this->annotations) ? array_map(fn ($list) => is_array($list) ? $this->withCanonicalAnnotationAddresses($list) : $list, $this->annotations) : $this->annotations;
+                $object['annotations'] = is_array($this->annotations) ? array_map(fn ($list) => is_array($list) ? $this->withCanonicalAnnotationAddresses($this->withoutHiddenMembersAnnotations($list)) : $list, $this->annotations) : $this->annotations;
             }
 
             return $object;
@@ -3966,7 +4013,7 @@ namespace Idno\Common {
             if ($key !== null) {
                 foreach ($this->annotations as $subtype => $array) {
                     if (is_array($array) && isset($array[$key])) {
-                        return $array[$key];
+                        return $this->withoutHiddenMembersAnnotations([$key => $array[$key]]) === [] ? false : $array[$key];
                     }
                 }
             }
@@ -3984,7 +4031,7 @@ namespace Idno\Common {
         function getAnnotations($subtype, $rationalize = true)
         {
             if (!empty($this->annotations) && is_array($this->annotations) && !empty($this->annotations[$subtype])) {
-                return $this->withCanonicalAnnotationAddresses(self::rationalizeAnnotationSubArray($this->annotations[$subtype]));
+                return $this->withCanonicalAnnotationAddresses($this->withoutHiddenMembersAnnotations(self::rationalizeAnnotationSubArray($this->annotations[$subtype])));
             }
 
             return array();
@@ -4101,7 +4148,7 @@ namespace Idno\Common {
         function getAllAnnotations()
         {
             if (!empty($this->annotations) && is_array($this->annotations)) {
-                return $this->annotations;
+                return array_map(fn ($list) => is_array($list) ? $this->withoutHiddenMembersAnnotations($list) : $list, $this->annotations);
             }
 
             return array();
@@ -4116,10 +4163,67 @@ namespace Idno\Common {
         function countAnnotations($subtype)
         {
             if (!empty($this->annotations) && is_array($this->annotations) && !empty($this->annotations[$subtype])) {
-                return count($this->annotations[$subtype]);
+                return is_array($this->annotations[$subtype]) ? count($this->withoutHiddenMembersAnnotations($this->annotations[$subtype])) : count($this->annotations[$subtype]);
             }
 
             return 0;
+        }
+
+        /**
+         * The annotations that a viewer may be shown: those a member made who is banned with their profile hidden (see User::isHiddenByBan()) are left out for
+         * everyone but an administrator, as that member's posts and profile are. They stay stored, so lifting the ban brings them back. Annotations that
+         * came from other sites (webmentions) name no member and are not touched; the check costs nothing for a post that has none by a member.
+         *
+         * @param  array $annotations One subtype's annotations
+         * @return array
+         */
+        private function withoutHiddenMembersAnnotations($annotations)
+        {
+            if (!is_array($annotations)) {
+                return $annotations;
+            }
+            $admin = null;
+            foreach ($annotations as $key => $annotation) {
+                $owner = is_array($annotation) ? ($annotation['owner_id'] ?? null) : null;
+                if (!is_string($owner) || $owner === '') {
+                    continue;
+                }
+                $admin = $admin ?? (bool) \Idno\Core\Idno::site()->session()->isAdmin();
+                if ($admin) {
+                    return $annotations;
+                }
+                if (self::memberIsHiddenByBan($owner)) {
+                    unset($annotations[$key]);
+                }
+            }
+
+            return $annotations;
+        }
+
+        /**
+         * Whether the member with this record id is banned together with everything they posted, whoever asks (the answer is kept with the entity cache,
+         * and a save of the member drops it).
+         *
+         * @param string $id
+         * @return bool
+         */
+        private static function memberIsHiddenByBan($id)
+        {
+            $key = '!' . $id;
+            if (array_key_exists($key, self::$entity_cache)) {
+                return self::$entity_cache[$key] === true;
+            }
+            $db = \Idno\Core\Idno::site()->db();
+            $before = $db->setIgnoreAccess(true);
+            try {
+                $member = \Idno\Entities\User::getByID($id);
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+            $hidden = $member instanceof \Idno\Entities\User && $member->isHiddenByBan();
+            self::$entity_cache[$key] = $hidden;
+
+            return $hidden;
         }
 
         /**

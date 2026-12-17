@@ -131,6 +131,36 @@ final class PortfolioPagesTest extends PortfoliosSiteTestCase
         $this->assertSame(200, $this->get('profile/alice/portfolio/visible-work')->status);
     }
 
+    // Catches: a banned member's portfolio still read by anyone at its record address and in its JSON form (the profile address was hidden, this one was not), and gone for good after the ban is lifted.
+    public function testABannedMembersPortfolioIsNotFoundAtItsRecordAddressEither(): void
+    {
+        $admin = $this->member('admin1', true);
+        $this->member('alice');
+        $id = $this->portfolio('alice', 'Record address work', [$this->post('alice', 'A piece')]);
+        $this->assertSame(200, $this->get('view/' . $id)->status, 'control: it is read before the ban');
+
+        $this->runInSite('$u = \Idno\Entities\User::getByHandle("alice"); return $u->ban("spam", ' . $this->literal($admin) . ', true) && $u->save(true);');
+        foreach (['view/' . $id, 'view/' . $id . '?_t=json'] as $address) {
+            $this->assertSame(410, $this->get($address)->status, $address . ' answers as a post that is not there');
+        }
+        $this->assertSame(200, $this->get('view/' . $id, 'admin1')->status, 'an administrator can look');
+
+        $this->runInSite('$u = \Idno\Entities\User::getByHandle("alice"); $u->unban(); return $u->save(true);');
+        $this->assertSame(200, $this->get('view/' . $id)->status);
+    }
+
+    // Catches: a portfolio page whose head announces an ActivityPub version of it that nothing serves (the address instead led to the record page).
+    public function testAPortfolioPageDoesNotAnnounceAnActivityPubVersion(): void
+    {
+        $this->member('alice');
+        $this->portfolio('alice', 'No federation', [$this->post('alice', 'A piece')]);
+
+        $page = $this->get('profile/alice/portfolio/no-federation');
+
+        $this->assertSame(200, $page->status);
+        $this->assertStringNotContainsString('application/activity+json', $page->body);
+    }
+
     // Catches: a form that changes a portfolio without the session's form token (a page that makes a member's browser post for them).
     public function testNothingChangesWithoutAFormToken(): void
     {

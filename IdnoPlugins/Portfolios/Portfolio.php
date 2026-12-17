@@ -363,6 +363,33 @@ final class Portfolio extends Entity
         return $owner !== '' && (string) $user_id === $owner;
     }
 
+    /**
+     * A portfolio of a member who is banned together with everything they posted is for administrators alone, at every address it can be asked for
+     * (`/view/<id>` too, and so the page's Open Graph data and its JSON and feed forms), like the member's own profile. Lifting the ban brings it back.
+     */
+    public function canRead($user_id = '')
+    {
+        if (empty($user_id)) {
+            $user_id = Idno::site()->session()->currentUserId();
+        }
+        // (the owner is read whoever may see them: a member hidden by a ban cannot be read by the viewer this is asked about)
+        $db = Idno::site()->db();
+        $before = $db->setIgnoreAccess(true);
+        try {
+            $owner = User::getByID((string) $this->getOwnerID());
+        } finally {
+            $db->setIgnoreAccess($before);
+        }
+        if ($owner instanceof User && $owner->isHiddenByBan()) {
+            $viewer = $user_id ? User::getByIdCached((string) $user_id) : false;
+            if (!($viewer instanceof User && $viewer->isAdmin())) {
+                return false;
+            }
+        }
+
+        return parent::canRead($user_id);
+    }
+
     public function save($overrideAccess = false)
     {
         if (empty($this->getOwnerID()) && Idno::site()->session()->isLoggedIn()) {

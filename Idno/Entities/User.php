@@ -1323,6 +1323,9 @@ namespace Idno\Entities {
 
         }
 
+        /// ban() or unban() changed this object and it was not saved since: the only way a save writes the ban it holds over the stored one
+        private $banChangedNotSaved = false;
+
         /**
          * Wrapper for Entity::save()
          * @return false|\Idno\Core\id
@@ -1333,6 +1336,7 @@ namespace Idno\Entities {
             // profile or settings form) would write the OLD hash and marker back. The hash and the marker are written only
             // when THIS object changed them; otherwise an existing user takes both from the stored record, just before it is
             // written (one read for each save of a user, never for a request). A new user has no stored record.
+            $stored = null;
             if (!empty($this->_id) && !($this->passwordHashChanged && $this->passwordMarkerChanged)) {
                 $stored = \Idno\Core\Idno::site()->db()->getRecord($this->_id);
                 if (is_array($stored)) {
@@ -1344,8 +1348,20 @@ namespace Idno\Entities {
                     }
                 }
             }
+            // The same for a ban: a copy of this member read before an administrator banned them must not lift the ban (nor give back the administrator
+            // right it took) when it is saved. A stored ban wins unless ban() or unban() changed this object.
+            if (!empty($this->_id) && !$this->banChangedNotSaved) {
+                $stored = $stored ?? \Idno\Core\Idno::site()->db()->getRecord($this->_id);
+                if (is_array($stored) && !empty($stored['banned'])) {
+                    foreach (['banned', 'ban_reason', 'banned_by', 'ban_hides_profile'] as $field) {
+                        $this->$field = $stored[$field] ?? null;
+                    }
+                    $this->admin = !empty($stored['admin']);
+                }
+            }
             $result = parent::save($overrideAccess);
             if ($result) {
+                $this->banChangedNotSaved    = false;
                 $this->passwordHashChanged   = false;
                 $this->passwordMarkerChanged = false;
             }
@@ -1412,6 +1428,7 @@ namespace Idno\Entities {
                 return false;
             }
 
+            $this->banChangedNotSaved = true;
             $this->banned = time();
             $this->ban_reason = trim(mb_substr(strip_tags((string) $reason), 0, 2000));
             $this->banned_by = (string) $by_id;
@@ -1450,6 +1467,7 @@ namespace Idno\Entities {
          */
         function unban()
         {
+            $this->banChangedNotSaved = true;
             $this->banned = false;
             $this->ban_reason = '';
             $this->banned_by = '';
