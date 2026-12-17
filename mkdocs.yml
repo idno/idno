@@ -15,6 +15,7 @@ nav:
   - Choosing your site's language: 'install/site-language.md'
 - Plugins: 'plugins/index.md'
 - Portfolios: 'plugins/portfolios.md'
+- Video: 'plugins/video.md'
 - Moderating your site: 'admin/moderation.md'
 - Idno for Developers:
   - 'developers/index.md'

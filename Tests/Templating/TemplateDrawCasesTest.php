@@ -360,6 +360,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $this->drawPluginPageCases();
         $this->drawModerationCases();
         $this->drawPortfolioCases();
+        $this->drawVideoCases();
         if (self::DRAWS === []) {
             return;
         }
@@ -1346,6 +1347,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site->plugins()->enable('HomepageTypes');
         $site->plugins()->enable('Moderation');
         $site->plugins()->enable('Portfolios');
+        $site->plugins()->enable('Video');
 
         return true;
         PHP;
@@ -1606,6 +1608,65 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out = $this->runInSite($code);
         $this->assertDrawn($out);
         $this->assertStringNotContainsString('<script>alert(1)', (string) $out['portfolio, a draft with a hostile name'], 'what a member typed is escaped');
+    }
+
+    /**
+     * The Video plugin's templates: a post with a frame player (a service whose address is known, a host anybody can run, a hostile title), a Bluesky
+     * stream player, a record that is no longer a video and a feed's link only, the form (new, changing, with a hostile address), the icon, and the
+     * administration page and its menu item (open services on and off, fixed settings).
+     */
+    private function drawVideoCases(): void
+    {
+        $code = $this->siteDrawPrelude('/video/edit') . <<<'PHP'
+        $hostile = '"><script>alert(1)</script>\'';
+        $make = function (array $fields, string $title = 'A video') use ($ada): \IdnoPlugins\Video\Video {
+            $video = new \IdnoPlugins\Video\Video();
+            $video->setOwner($ada);
+            $video->title = $title;
+            foreach ($fields as $key => $value) {
+                $video->$key = $value;
+            }
+            $video->_id = '00000000-0000-4000-8000-0000000008' . substr(md5($title . json_encode($fields)), 0, 2);
+            $video->created = 1773000000;
+            $video->updated = 1773000000;
+
+            return $video;
+        };
+        $youtube = $make(['video_source' => 'link', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30', 'video_provider' => 'youtube', 'video_id' => 'dQw4w9WgXcQ', 'video_start' => 30]);
+        $short = $make(['video_source' => 'link', 'video_url' => 'https://www.youtube.com/shorts/aBc-_123XyZ', 'video_provider' => 'youtube', 'video_id' => 'aBc-_123XyZ', 'video_portrait' => true], 'A short');
+        $open = $make(['video_source' => 'link', 'video_url' => 'https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', 'video_provider' => 'peertube', 'video_id' => '913b145c-ab72-4bea-a2a0-6ee692616414', 'video_host' => 'tube.example.org'], $hostile);
+        $bluesky = $make(['video_source' => 'link', 'video_url' => 'https://bsky.app/profile/bsky.app/post/3n2opitysuc2j', 'video_provider' => 'bluesky', 'video_id' => '3n2opitysuc2j', 'video_did' => 'did:plc:z72i7hdynmk6r22z27h6tvur', 'video_cid' => 'bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um', 'video_ratio' => 0.6667, 'video_portrait' => true], 'On Bluesky');
+        $tampered = $make(['video_source' => 'link', 'video_url' => 'https://example.org/clip', 'video_provider' => 'youtube', 'video_id' => $hostile], 'Tampered');
+        $out['video player, a service with a known address'] = $draw('video/player', ['object' => $youtube, 'feed_view' => false]);
+        $out['video player, a portrait video'] = $draw('video/player', ['object' => $short, 'feed_view' => false]);
+        $out['video player, a host anybody can run'] = $draw('video/player', ['object' => $open, 'feed_view' => false]);
+        $out['video player, a Bluesky stream'] = $draw('video/player', ['object' => $bluesky, 'feed_view' => false]);
+        $out['video player, a record that is no video'] = $draw('video/player', ['object' => $tampered, 'feed_view' => false]);
+        $out['video player, in a feed'] = $draw('video/player', ['object' => $youtube, 'feed_view' => true]);
+        $out['video post'] = $draw('entity/Video', ['object' => $youtube, 'feed_view' => false]);
+        $out['video post, hostile title and tags'] = $draw('entity/Video', ['object' => $open, 'feed_view' => false]);
+        $out['video icon'] = $draw('entity/Video/icon');
+
+        $out['video form, new'] = $draw('entity/Video/edit', ['object' => new \IdnoPlugins\Video\Video(), 'url' => '']);
+        $out['video form, a shared address'] = $draw('entity/Video/edit', ['object' => new \IdnoPlugins\Video\Video(), 'url' => 'https://vimeo.com/76979871']);
+        $out['video form, changing one'] = $draw('entity/Video/edit', ['object' => $youtube, 'url' => '']);
+        $out['video form, a hostile shared address'] = $draw('entity/Video/edit', ['object' => new \IdnoPlugins\Video\Video(), 'url' => $hostile]);
+
+        $admin = ['url' => 'https://example.com/admin/video/', 'open' => true, 'blocked' => ['bad.example', $hostile], 'fixed' => false, 'services' => 'YouTube, Vimeo, Dailymotion, TikTok and Bluesky'];
+        $out['video administration'] = $draw('video/admin', $admin);
+        $out['video administration, open services off'] = $draw('video/admin', ['open' => false, 'blocked' => []] + $admin);
+        $out['video administration, fixed'] = $draw('video/admin', ['fixed' => true] + $admin);
+        $out['video administration menu item'] = $draw('video/admin/menu');
+
+        return $out;
+        PHP;
+        $out = $this->runInSite($code);
+        $this->assertDrawn($out);
+        foreach (['video post, hostile title and tags', 'video player, a host anybody can run', 'video form, a hostile shared address', 'video administration'] as $case) {
+            $this->assertStringNotContainsString('<script>alert(1)', (string) $out[$case], 'what a member typed is escaped');
+        }
+        $this->assertStringNotContainsString('<iframe', (string) $out['video player, a record that is no video'], 'a record that fails the check has no frame');
+        $this->assertStringNotContainsString('<iframe', (string) $out['video player, in a feed'], 'a feed gets the link only');
     }
 
     /**

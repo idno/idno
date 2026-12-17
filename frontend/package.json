@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",
-    "build": "vite build"
+    "build": "vite build",
+    "build:video": "vite build --config vite.video.config.js"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -22,6 +23,7 @@
     "@tiptap/pm": "^3.34.0",
     "@tiptap/starter-kit": "^3.34.0",
     "alpinejs": "^3.17.5",
+    "hls.js": "^1.7.4",
     "lucide": "^1.74.0"
   }
 }

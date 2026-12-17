@@ -1,0 +1,45 @@
+{#- The player of a video post, and a link to the video on its own service. The frame's address comes from VideoUrl, which builds it from the stored provider and id after checking them; nothing stored is printed into the frame except the title, escaped. Without a video that passes the check there is no frame, only the link. A feed gets the link alone. A player on a host that anybody can run (PeerTube, Loops) is sandboxed, sent no referrer, and named in the caption. A Bluesky video has no frame: the browser plays its stream (the plugin's player script helps the browsers that cannot), and the video itself is not fetched until a visitor presses play. The plugin's files are loaded where a video is drawn, once for the page. -#}
+{%- set video = object.getVideo() -%}
+{%- set address = object.getVideoAddress() -%}
+{%- set framed = video and not feed_view -%}
+{%- if framed -%}
+{%- if video_claim_asset('css') %}<link rel="stylesheet" href="{{ static_url('IdnoPlugins/Video/css/video.css') }}">
+{% endif -%}
+<div class="idno-video-frame{% if video.isPortrait() %} idno-video-frame-portrait{% endif %}">
+    <div class="idno-video-player{% if video.isPortrait() %} idno-video-player-portrait{% endif %}">
+    {%- if video.isNative() -%}
+        {%- if video_claim_asset('stream') %}<script src="{{ static_url('IdnoPlugins/Video/js/video-player.min.js') }}" defer></script>
+        {% endif -%}
+        <video src="{{ video.getStreamUrl()|http_url }}"
+               poster="{{ video.getPosterUrl()|http_url }}"
+               title="{{ t('Video player: %s', [object.getTitle()|striptags]) }}"
+               data-link="{{ address|http_url }}"
+               data-ratio="{{ video.getRatio()|number_format(4, '.', '') }}"
+               data-idno-hls
+               controls
+               playsinline
+               preload="none"
+               crossorigin="anonymous"></video>
+    {%- else -%}
+        <iframe src="{{ video.getEmbedUrl()|http_url }}"
+                title="{{ t('Video player: %s', [object.getTitle()|striptags]) }}"
+                loading="lazy"
+                allow="encrypted-media; fullscreen; picture-in-picture; web-share"
+                allowfullscreen
+                {% if video.getSandbox() != '' %}sandbox="{{ video.getSandbox() }}" referrerpolicy="no-referrer"{% else %}referrerpolicy="strict-origin-when-cross-origin"{% endif %}></iframe>
+    {%- endif -%}
+    </div>
+{%- endif -%}
+{%- if address != '' -%}
+    {%- if video and video.isOpen() -%}
+        {%- set label = t('Watch on %s', [video.getHost()]) -%}
+    {%- elseif video -%}
+        {%- set label = t('Watch on %s', [video.getProviderName()]) -%}
+    {%- else -%}
+        {%- set label = t('Watch the video') -%}
+    {%- endif %}
+    <p class="idno-video-link"><a href="{{ address|http_url }}" class="u-video" rel="noopener">{{ label }}</a></p>
+{% endif -%}
+{%- if framed %}
+</div>
+{% endif -%}

@@ -13,6 +13,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 | **Event** | Calendar events & RSVPs | `Event` | `/event/edit`, `/rsvp/edit` |
 | **Checkin** | Location check-ins (the location may be protected for 24 hours: see "Where a post is" (docs/agents/security.md) under Security) | `Note` + location | `/checkin/edit` |
 | **Like** | Bookmarks / likes | `Note` | `/like/edit` |
+| **Video** | A video on another service, shown with its player | `Note` + link | `/video/edit`, `/video/delete/{id}`, `/admin/video/` |
 | **StaticPages** | CMS-style static pages | N/A (not federated) | `/staticpages/edit`, `/pages/{slug}` |
 
 Each content plugin has an `Entry.php` entity class that defines
@@ -319,7 +320,19 @@ the event `websub/received`, the tests, the recorded answers and the fixtures. W
 ## What remains
 
 - StandardSiteSync still runs on legacy pages (the seven under `IdnoPlugins/StandardSiteSync/Pages/`, `$_SESSION` and its own listeners), and keeps working that way. It is to be replaced by the Atmosphere plugin from the `dev` branch, which ships its catalogue in each of the nine languages (`docs/agents/templates.md`, "Adding visible text"); StandardSiteSync itself has none (`ShippedCatalogues::NOT_TRANSLATED`).
-- Video is to be ported from `dev`. It ships its catalogues in the nine languages when it arrives, and replaces `editGatekeeper`, `deletableEntity` and `forwardToTarget` with `addContentEditRoute()`, `addContentDeleteRoute()` and `ContentType::formVariables()`.
+
+### Video (`IdnoPlugins/Video/`)
+
+A content type for a video that lives on another service: the post stores the address and what was made of it, and draws that service's player. Not on for a new site. It sets no Micropub type (`indieWebContentType` is empty) and federates as a `Note` with the link.
+
+- **Record** (`Video`, `#[AsEntity('video')]`, the 1.9 class name still finds old records): `video_source` (`link`), `video_url` (as typed; printed only as a link, through `UrlValidator::httpUrl()`), `video_provider`, `video_id`, `video_key`, `video_start`, `video_portrait`, `video_host` (PeerTube and Loops), `video_did`, `video_cid` and `video_ratio` (Bluesky). The player is never taken from the record directly: `Video::getVideo()` rebuilds a `VideoUrl` through `VideoUrl::fromStored()`, which refuses anything whose provider, id, key or host is not of the right shape, and answers nothing when open services are off or the host is blocked.
+- **`VideoUrl`** is a value class with no network: `parse()` recognises YouTube, Vimeo, Dailymotion and TikTok from an address; `candidate()` reads a PeerTube, Loops or Bluesky address as something to confirm (never as a video), holding the host to a domain name (no IP literal, no port or userinfo, no dotless name); `fromStored()` is the strict way back. Embed addresses are always `https` on a host of `EMBED_HOSTS`.
+- **`Service\OpenVideo`** confirms a candidate by asking its host (PeerTube's API, a Loops host's NodeInfo, Bluesky's public API). It is built on the injected remote client, which refuses private and loopback addresses on every hop, so no request ever reaches the site's own network; it takes `https` only, bounds the time, the redirects and the size of an answer, decodes JSON to a bounded depth and accepts an answer only if it is about the video that was asked for. The one text it takes, a title, is stripped of tags and cut to 200 characters, and escaped again where printed.
+- **Services** (`Service/`): `VideoSettings` (the two settings `video_open_services` and `video_blocked_hosts`; either can be fixed by the site's configuration), `PlayerAssets` (claims the style sheet and the script once per request), `VideoTwigExtension` (`video_claim_asset()`, `video_service_names()`).
+- **Pages**: `/video/edit`, `/video/edit/{id}` and `/video/delete/{id}` are the generic content pages (`addContentEditRoute()`, `addContentDeleteRoute()`, with `ContentType::formVariables()`); `/admin/video/` (`Http/SettingsController`, administrators only) saves the settings and is linked from `admin/menu/items`.
+- **Assets**: `css/video.css` and `js/video-player.min.js` load from the player template, on the page that draws a video and once; no inline script or style. The script plays a Bluesky stream in browsers that cannot (hls.js, built from `frontend/src/video/player.js` by `npm --prefix frontend run build:video`; the output is committed, as the look's bundle is) and sets a video's shape from `data-ratio`. A Bluesky video is a `<video>` with `preload="none"`, no frame.
+- **Templates**: Twig under `templates/default/`; `classic` has `.tpl.php` copies of the entity, its form and the player (a feed or JSON draws them), `markdown` has the entity. The post carries `u-video` inside the shell's `h-entry`.
+- **Tests**: `Tests/Unit/Plugins/Video/` (`VideoUrlTest`: every address form and refusal; `OpenVideoTest`: recorded answers, hostile titles, mismatched ids, oversized or malformed answers, a private address never asked) and `IdnoPlugins/Video/Tests/VideoPagesTest` (on a private site with the plugin enabled: a 1.9-shaped record is drawn, a tampered record is only a link, owner-only edit and delete with the form token, administrator-only settings).
 
 ### Moderation (`IdnoPlugins/Moderation/`)
 

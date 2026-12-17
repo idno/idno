@@ -17,6 +17,11 @@ return [
         'example' => 'part of the host name `smtp.example.com`, the example in the mail server field',
         'com' => 'part of the host name `smtp.example.com`, the example in the mail server field',
     ],
+    'IdnoPlugins/Video/templates/default/video/admin.html.twig' => [
+        'tube' => 'part of the host name `tube.example.org`, the example in the blocked hosts field',
+        'example' => 'part of the host name `tube.example.org`, the example in the blocked hosts field',
+        'org' => 'part of the host name `tube.example.org`, the example in the blocked hosts field',
+    ],
     'IdnoPlugins/Checkin/templates/default/entity/Checkin/edit.html.twig' => [
         'OpenStreetMap' => 'the name of the map data\'s source, in the credit its licence asks for',
     ],

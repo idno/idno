@@ -1,0 +1,164 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: video\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-17 03:44+0000\n"
+"Language: sw_KE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:8
+#: ./Http/SettingsController.php:54
+#: ./Video.php:76
+#: ./templates/default/video/admin.html.twig:1
+#: ./templates/default/video/admin/menu.html.twig:4
+#: ./templates/markdown/entity/Video.tpl.php:14
+msgid "Video"
+msgstr "Video"
+
+#: ./ContentType.php:9
+msgid "Videos"
+msgstr "Video"
+
+#: ./ContentType.php:18
+#: ./templates/classic/entity/Video/edit.tpl.php:22
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "New video"
+msgstr "Video mpya"
+
+#: ./ContentType.php:21
+#: ./templates/classic/entity/Video/edit.tpl.php:24
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Edit video"
+msgstr "Hariri video"
+
+#: ./ContentType.php:32
+msgid "Share a video link"
+msgstr "Shiriki kiungo cha video"
+
+#: ./Http/SettingsController.php:44
+#: ./templates/default/video/admin.html.twig:9
+msgid "These settings are fixed by the site's configuration."
+msgstr "Mipangilio hii imewekwa na usanidi wa tovuti."
+
+#: ./Http/SettingsController.php:47
+msgid "Your video settings were saved."
+msgstr "Mipangilio yako ya video imehifadhiwa."
+
+#: ./Video.php:73
+#, php-format
+msgid "Video on %s"
+msgstr "Video kwenye %s"
+
+#: ./Video.php:166
+msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
+msgstr "Hatukupata video katika chapisho hilo la Bluesky. Angalia anwani, au jaribu tena baada ya muda mfupi."
+
+#: ./Video.php:175
+#, php-format
+msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
+msgstr "Hatukupata video hiyo kwenye %s. Angalia anwani, au jaribu tena baada ya muda mfupi."
+
+#: ./Video.php:269
+#, php-format
+msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
+msgstr "Hiyo haionekani kuwa anwani ya video tunayoweza kuonyesha. Bandika anwani ya video kwenye mojawapo ya: %s."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:30
+#: ./templates/default/entity/Video/edit.html.twig:10
+msgid "Video address"
+msgstr "Anwani ya video"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:40
+#: ./templates/default/entity/Video/edit.html.twig:20
+#, php-format
+msgid "Paste the address of a video on one of: %s."
+msgstr "Bandika anwani ya video kwenye mojawapo ya: %s."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:43
+#: ./templates/default/entity/Video/edit.html.twig:24
+msgid "Title"
+msgstr "Kichwa"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:47
+#: ./templates/default/entity/Video/edit.html.twig:28
+msgid "Give it a title (optional)"
+msgstr "Ipe jina (si lazima)"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:58
+#: ./templates/default/entity/Video/edit.html.twig:40
+msgid "Describe your video..."
+msgstr "Eleza video yako..."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:59
+#: ./templates/default/entity/Video/edit.html.twig:41
+msgid "Description"
+msgstr "Maelezo"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:72
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "Ghairi"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:73
+#: ./templates/default/video/admin.html.twig:23
+msgid "Save"
+msgstr "Hifadhi"
+
+#: ./templates/classic/video/player.tpl.php:17
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:35
+#: ./templates/default/video/player.html.twig:37
+#, php-format
+msgid "Watch on %s"
+msgstr "Tazama kwenye %s"
+
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:39
+msgid "Watch the video"
+msgstr "Tazama video"
+
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Draft"
+msgstr "Rasimu"
+
+#: ./templates/default/entity/Video/edit.html.twig:54
+msgid "Publish"
+msgstr "Chapisha"
+
+#: ./templates/default/entity/Video/edit.html.twig:57
+msgid "Save as draft"
+msgstr "Hifadhi kama rasimu"
+
+#: ./templates/default/video/admin.html.twig:3
+#, php-format
+msgid "Members can post videos from %s."
+msgstr "Wanachama wanaweza kuchapisha video kutoka %s."
+
+#: ./templates/default/video/admin.html.twig:4
+msgid "PeerTube and Loops are different: anybody can run one, on any address. When a member posts a video from one, this site asks that address whether it has the video, and shows its player in a restricted frame that cannot take visitors away from your site."
+msgstr "PeerTube na Loops ni tofauti: mtu yeyote anaweza kuendesha moja, kwenye anwani yoyote. Mwanachama anapochapisha video kutoka kwa mojawapo, tovuti hii huuliza anwani hiyo kama ina video, na kuonyesha kicheza chake katika fremu yenye vikwazo isiyoweza kuwaondoa wageni kwenye tovuti yako."
+
+#: ./templates/default/video/admin.html.twig:13
+msgid "Allow videos from PeerTube and Loops sites"
+msgstr "Ruhusu video kutoka tovuti za PeerTube na Loops"
+
+#: ./templates/default/video/admin.html.twig:17
+msgid "Sites to block"
+msgstr "Tovuti za kuzuia"
+
+#: ./templates/default/video/admin.html.twig:19
+msgid "One address to a line. Videos from these sites, and from sites under them, can't be posted, and ones already posted are shown as a link only."
+msgstr "Anwani moja kwa kila mstari. Video kutoka tovuti hizi, na kutoka tovuti zilizo chini yake, haziwezi kuchapishwa, na zile zilizochapishwa tayari huonyeshwa kama kiungo tu."
+
+#: ./templates/default/video/player.html.twig:15
+#: ./templates/default/video/player.html.twig:25
+#, php-format
+msgid "Video player: %s"
+msgstr "Kicheza video: %s"
+

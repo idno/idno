@@ -25,3 +25,4 @@ Shared Inbox:
 Token:
 Portfolio
 Portfolios
+Videos

@@ -77,6 +77,7 @@ final class IdentityReferenceGuardTest extends TestCase
             ['file' => 'Idno/Templating/IdnoTwigExtension.php', 'kinds' => ['publicId'], 'within' => ['getFunctions', 'publicId'], 'why' => 'the public_id() function the templates that publish an id use'],
             ['file' => 'templates/default/entity/User/icon.html.twig', 'kinds' => ['publicId'], 'why' => 'the default avatar is drawn from the public id, which does not change when the site moves'],
             ['file' => 'templates/default/shell/activitypub.html.twig', 'kinds' => ['publicId'], 'why' => 'the page tells ActivityPub clients the public id'],
+            ['file' => 'IdnoPlugins/Video/Service/OpenVideo.php', 'kinds' => ['uuidKey'], 'within' => ['resolvePeerTube'], 'why' => 'the `uuid` of a PeerTube video in that server\'s own answer: a remote video\'s id, not a record of this site'],
             ['file' => 'templates/jsonfeed/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the JSON feed item id is the public id readers know it by'],
             ['file' => 'templates/markdown/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the guid of a Markdown feed item is the public id'],
             ['file' => 'IdnoPlugins/ActivityPub/ActivityBuilder.php', 'kinds' => ['publicId'], 'within' => ['buildObject', 'buildCreate', 'buildUpdate', 'buildDelete', 'buildQuoteAuthorization'], 'why' => 'the id of an activity and of its object: what other servers hold'],

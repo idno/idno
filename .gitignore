@@ -74,6 +74,7 @@ IdnoPlugins/*
 !IdnoPlugins/StandardSiteSync
 !IdnoPlugins/Moderation
 !IdnoPlugins/Portfolios
+!IdnoPlugins/Video
 
 ConsolePlugins/*
 !ConsolePlugins/BuildLanguage

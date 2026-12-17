@@ -432,6 +432,35 @@ A lightweight blogging engine.
 </div>
 </div>
 </div>
+<div class="idno-admin-card" id="plugin-video">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Video
+<span class="idno-plugin-version">1.0.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://idno.co">Idno</a>
+</div>
+<div class="idno-plugin-description">
+Post a video from Bluesky, PeerTube, Loops, YouTube, Vimeo, Dailymotion or TikTok in Idno.
+</div>
+</div>
+<div class="idno-plugin-action">
+<form action="{site}/admin/plugins/" method="post">
+<input type="hidden" name="plugin" value="Video">
+<input type="hidden" name="container" value="plugin-video">
+<input type="hidden" name="plugin_action" value="install">
+<button type="submit" class="idno-btn idno-btn-sm idno-btn-enable">Enable</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
+</form>
+</div>
+</div>
+</div>
 <div class="idno-admin-card" id="plugin-webhooks">
 <div class="idno-plugin-row">
 <div class="idno-plugin-info">
