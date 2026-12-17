@@ -35,7 +35,7 @@ Idno/
                                PermalinkController, with Permalink/PermalinkPages, the one implementation of a post's permalink, and Permalinks, the interface of what it asks the site;
                                ContentController, with Content/ContentPages, the one implementation of a content type's form and delete (for every content type registered with addContentEditRoute() and addContentDeleteRoute()), ContentEditing, the interface of what it asks the site, and Permalink/PostDeletion, the one rule of who may delete a post;
                                ShortlinkController and AnnotationController, with Permalink/ShortlinkPages and AnnotationPages and Annotations, the interface of what the annotation pages ask the site;
-                               ProfileController, with Profile/ProfilePages, the one implementation of a member's profile page, and Profiles, the interface of what it asks the site;
+                               ProfileController, with Profile/ProfilePages, the one implementation of a member's profile page, Profiles, the interface of what it asks the site, and ProfileKinds with ProfileKind and ProfileKindLink (the kinds of page a profile address can name, which a plugin adds to);
                                MemberPagesController, with Member/MemberPages, the one implementation of the member's drafts page, and MemberLists, the interface of what it asks the site;
                                AdminController, with Admin/AdminPages, the one implementation of the administrator's About, Welcome, Statistics and Diagnostics pages, the site settings and the home page settings, and the version check's JSON, Admin/DiagnosticsChecks (which fact is a problem), SiteSettingsForm, Admin/ReleaseCheck and ReleaseVersion (whether a newer Idno exists), and SiteAdministration, the interface of what they ask the site;
                                ExtensionsController, with Admin/ExtensionPages, the one implementation of the plugins and themes pages, and Extensions, the interface of what they ask the site;
@@ -61,7 +61,7 @@ Idno/
                                AdminCreateCommand, SetupLinkCommand, ConvertFieldCommand, FilesMoveCommand; PluginCommandLoader (the commands of the plugins that
                                are on, registered by PluginCommandPass) and CommandTranslator (what a command says, translated
                                when the site is there)
-  Config/                      BootConfig, LegacyConfigLoader, SiteSettings (modern style, Symfony-wired)
+  Config/                      BootConfig, LegacyConfigLoader, SiteSettings (modern style, Symfony-wired), RenamedPlugins (a renamed bundled plugin's earlier name => its name now, applied to every list of plugin names)
   Legacy/                      Shims between the kernel and the legacy application (see below), among them
                                MessengerEventQueue (the site's queue), LegacyEventTrigger / LegacyUserContext and
                                the shims of the site pages controllers serve: ControllerPage (the current page of such a request),
@@ -133,7 +133,7 @@ Idno/
                                SettingsRedactor, ImportMode, PortabilityJobs (the jobs and their state), and the
                                five small interfaces its Idno\Legacy adapters implement (SiteFacts, FeedShell,
                                ExportState, ResultNotifier, PostWriter). See "Import and export" (docs/agents/portability.md)
-  Templating/                  Template lookup and rendering (modern style): TemplateCascade, TemplateLocator,
+  Templating/                  Template lookup and rendering (modern style): NavigationItem (one entry of a menu a plugin extends), TemplateCascade, TemplateLocator,
                                TemplateRenderer, SlotRegistry, the two engines (PhpTemplateEngine, TwigTemplateEngine with CascadeTwigLoader and
                                IdnoTwigExtension) and their helpers. See "Templates" (docs/agents/templates.md)
   Security/                    Passwords (the password service on symfony/password-hasher) and what lets Symfony Security know who is
@@ -213,7 +213,7 @@ Themes/                        Third-party themes only (a directory of template 
                                IdnoPlugins/ of the directory the boot-only `external_plugin_path` names, and in the folders the
                                boot-only `directloadplugins` names, in that order: Idno\Kernel\InstalledPlugins)
                                (no per-host directories)
-Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), console commands (Tests/Console), Support (Tests/Support: PrivateSiteTestCase),
+Tests/                         Unit (Tests/Unit, dependency-free), kernel (Tests/Kernel), console commands (Tests/Console), Support (Tests/Support: PrivateSiteTestCase, RedrawnPage),
                                Templating (Tests/Templating: the golden pages), storage (Tests/Storage,
                                with the contracts in Tests/Storage/Contract), upgrade (Tests/Upgrade, on
                                private 1.x databases), the MongoDB import (Tests/Import, with its fixture captured

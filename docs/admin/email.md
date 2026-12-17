@@ -87,7 +87,7 @@ STARTTLS, 465 for TLS) whenever you set `smtp_secure`. See [the configuration re
 Idno waits up to 30 seconds for the mail server before it gives up on a message.
 
 Mail that is sent by the queue worker (the results of an export or an import) reads the settings when the worker
-starts. After you change them, restart the worker (see [Advanced options](../install/advanced.md)).
+starts. After you change them, restart the worker (see [Running background services](../install/advanced.md)).
 
 ## Sending a test email
 

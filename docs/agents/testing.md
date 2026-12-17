@@ -77,6 +77,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
 - Test tiers. **Unit** (`Tests/Unit/`, `composer test:unit`): runs with nothing but PHP and Composer's
   autoloader (and the PHP extensions `composer.json` requires, `pdo_sqlite` included).
   The services of the bundled plugins have their unit tests in `Tests/Unit/Plugins/<Plugin>/`.
+  A plugin's own tests (`IdnoPlugins/<Name>/Tests/`) that the rig's plugin list cannot serve (Moderation, Portfolios, Video, Atmosphere are not on in it) run on a private site with the plugin enabled (`Tests\Support\PrivateSiteTestCase`); `Tests\Support\RedrawnPage` undoes, before a comparison, what the pages that were redrawn since changed in the XHR recordings (those recordings are the legacy pages', and are not written again).
   `Tests/_bootstrap_unit.php` loads only `vendor/autoload.php`: a unit test must not use
   `Idno::site()`, boot the kernel, read `configuration/` or the environment's site settings,
   connect to a database SERVER, open a database FILE outside a temporary directory it creates and

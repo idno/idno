@@ -15,6 +15,7 @@ site's address, host, temporary directory, download limit, content types, who is
 work). `Idno\Core\Migration`'s static methods are deprecated delegates for one release.
 
 - `ArchiveExporter::export($requestedById)` (only for an administrator: a `\RuntimeException` otherwise) writes the
+  A record whose class implements `Idno\Portability\ExportRestricted` is asked `isHiddenFromExportBy($administratorId)` and left out of `entities.json` and `exported_data.sql` (`CollectionDump::inserts()` takes a row filter) when the answer is yes: the Moderation records about the administrator who exports (a case about them or their content, its reports and log lines). `exportToFolder()` (the operator's archive) is made for nobody and holds every record.
   archive's files to a private working directory (`<temporary>/idno-export-<32 hex>`, mode 0700, files 0600,
   removed on success and on failure), reads entities a few at a time (keyset paging on the store's own order, `created` then `_id` descending: never an
   offset, so an entity added or removed between two pages neither repeats nor skips one) through

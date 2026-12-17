@@ -84,8 +84,10 @@ You never see a case about yourself, whether you are the person reported or the 
   form you can:
 
     - **Also remove this post** (or comment), which is ticked for you;
-    - **Also hide everything they have posted**, so that their profile and posts disappear for everyone but
-      moderators until the ban is lifted;
+    - **Also hide everything they have posted**, so that their profile, posts, portfolios, and the comments and likes
+      they left on other people's posts disappear for everyone but administrators until the ban is lifted (nothing is
+      deleted: lifting the ban brings it all back). Other servers are not sent a deletion for each post, so a copy they
+      already received may stay there;
     - write a **Reason**, which only moderators see;
     - choose whether to **Email them to say their account was banned, with the reason category**.
 
@@ -122,7 +124,7 @@ you ban them or lift their ban directly. Open it from:
 
 ## Exports
 
-The full export of your site includes the moderation records: the reports, the names of those who made them and what they wrote, the notes and the log. Keep an export private, as you would the database itself.
+The full archive of your site includes the moderation records: the reports, the names of those who made them and what they wrote, the notes and the log. The archive an administrator downloads leaves out the cases about that administrator, the reports on them and their log lines, as no page of the plugin shows them either; the other administrators' archives have them. Keep an archive private, as you would the database itself.
 
 ## Settings
 

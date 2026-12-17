@@ -828,7 +828,7 @@ The rest of what plugin, theme and code authors may meet. Site owners find what 
 
 ### The installer and onboarding
 
-`Idno\Core\Installer`, `WebInstaller`, `CLIInstaller` and the `Idno\Pages\Onboarding\*` pages are removed; the installation is `Idno\Install\*` (see `AGENTS.md`). The template `shell/simple` and its partials, the templates under `onboarding/`, and `DefaultTemplate::sendSimpleShellHeaders()` are removed: a plugin that drew a page in the simple shell draws it in the ordinary page shell (`drawPage()`). The `onboarding/connect/networks` extension point no longer exists. The registration page no longer takes `onboarding` or `set_name`, and no longer triggers `site/firstadmin` (the installation's last step does); the list of required PHP extensions is `Idno\Install\ServerChecks::EXTENSIONS`. A plugin that created the first user by posting to `begin/register` (a test helper, a provisioning script) uses `php bin/console idno:admin:create`, or the service `Idno\Install\FirstAdministrator`.
+`Idno\Core\Installer`, `WebInstaller`, `CLIInstaller` and the `Idno\Pages\Onboarding\*` pages are removed; the installation is `Idno\Install\*` (see [Installing Idno](../../install/instructions.md) for what a site owner sees). The template `shell/simple` and its partials, the templates under `onboarding/`, and `DefaultTemplate::sendSimpleShellHeaders()` are removed: a plugin that drew a page in the simple shell draws it in the ordinary page shell (`drawPage()`). The `onboarding/connect/networks` extension point no longer exists. The registration page no longer takes `onboarding` or `set_name`, and no longer triggers `site/firstadmin` (the installation's last step does); the list of required PHP extensions is `Idno\Install\ServerChecks::EXTENSIONS`. A plugin that created the first user by posting to `begin/register` (a test helper, a provisioning script) uses `php bin/console idno:admin:create`, or the service `Idno\Install\FirstAdministrator`.
 
 ### The new tables
 
@@ -869,7 +869,7 @@ meanwhile.
 **Raw SQL against these tables is not supported.** Their layout belongs to Idno and changes through
 migrations from one release to the next. Legacy plugin code keeps using `Idno::site()->db()` and the
 entity finders (`Entity::getOne()`, `getFromX()`, ...); new code takes `Idno\Storage\EntityRepository`
-(entities) or `Idno\Storage\RecordStore` (raw records) as a constructor argument. See `AGENTS.md`.
+(entities) or `Idno\Storage\RecordStore` (raw records) as a constructor argument. See [Services](services.md).
 
 ### The old SQL backend is gone
 

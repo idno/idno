@@ -56,7 +56,7 @@ There is nothing to set on this page. To turn ActivityPub off, disable the plugi
   whose location is protected is sent without its location.
 - **Changes and deletions.** When a member edits or deletes a public post, followers' servers are told.
 - **Takedowns.** When a moderator removes a post, followers' servers are told to delete it; if it is restored, it is
-  sent again. A banned member can no longer be followed or fetched. See [Moderation](moderation.md).
+  sent again. A banned member can no longer be followed or fetched, but banning does not send a deletion for each of their earlier posts, so copies that other servers already hold may stay there. See [Moderation](moderation.md).
 - **Deleted accounts.** When an account is deleted, its followers' servers are told once that the account is gone.
 - **Quotes.** People on other servers can quote your members' public posts.
 

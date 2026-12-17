@@ -26,7 +26,7 @@ Large sites can take a while to export: keep the page open until the download st
 ### The full archive
 
 **Full archive** makes a complete copy of your site as one zip file: every post and its files, the settings, and the
-records of the database. It is what you restore your site from, and it is the copy to keep as a backup.
+records of the database. It is a complete copy to keep as an extra backup; to move a site, copy its database and uploads (see [Moving your site](../install/data_migration.md)).
 
 Press **Create archive**. It is made in the background, so you can leave the page, and you get an email when it is
 ready (so set up [Email](email.md) first). The page then shows **Download your data** with the date it was made.
@@ -35,7 +35,7 @@ Pressing **Re-archive your data** makes a new one, which replaces the old.
 !!! warning "Keep the archive as carefully as the database itself"
     The archive holds every member's password hash and the private keys that sign each member's posts to the
     fediverse, so whoever has it can sign as any member. It holds every private post, and, with the Moderation plugin,
-    the reports and who made them. Only administrators can download it. Idno removes it from the site when you make a
+    the reports and who made them, except the ones about the administrator who makes the archive. Only administrators can download it. Idno removes it from the site when you make a
     new one and after a week. Look through `config.json` in it before you share it: it leaves settings out by their
     names.
 
