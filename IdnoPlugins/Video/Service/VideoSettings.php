@@ -35,6 +35,11 @@ final class VideoSettings
     {
         $blocked = $this->settings->get(self::BLOCKED_HOSTS);
 
+        if (is_string($blocked)) {
+            // a value fixed by the configuration or the environment is one string: names separated by spaces, commas or lines
+            return self::cleanHosts($blocked);
+        }
+
         return is_array($blocked) ? array_values(array_filter($blocked, static fn ($host): bool => is_string($host) && $host !== '')) : [];
     }
 

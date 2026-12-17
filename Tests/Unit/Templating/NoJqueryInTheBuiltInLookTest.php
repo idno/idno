@@ -48,7 +48,12 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
         foreach (array_keys($scripts) as $script) {
             // a vendor library under external/ is the library's own; the look's own bundle is built from frontend/
             // the Video plugin's player is built from frontend/ with hls.js inside; its minified names are not jQuery calls
-            if (str_contains($script, '/external/') || $script === 'js/idno-2026.min.js' || $script === 'IdnoPlugins/Video/js/video-player.min.js') {
+            if ($script === 'IdnoPlugins/Video/js/video-player.min.js') {
+                // the bundle holds hls.js: the source of the plugin's own part is what is read
+                $this->assertSame([], self::calls((string) file_get_contents($root . '/frontend/src/video/player.js')), 'the Video player\'s source calls no jQuery');
+                continue;
+            }
+            if (str_contains($script, '/external/') || $script === 'js/idno-2026.min.js') {
                 continue;
             }
             $this->assertFileExists($root . '/' . $script, 'a script a template loads');

@@ -215,4 +215,17 @@ final class OpenVideoTest extends TestCase
         $this->assertNull($this->service([$handle => [200, ['did' => 'did:evil:x']], $post => [200, $answer($embed)]])->resolve($candidate), 'a handle that resolves to something that is no identity');
         $this->assertNull($this->service([$handle => [200, ['did' => self::DID]], $post => [200, $answer(['cid' => '"><script>'] + $embed)]])->resolve($candidate), 'a content id with markup');
     }
+
+    /**
+     * Catches: an answer that arrives after a redirect off https or to another host (a host a member named sending the site elsewhere) being read as that host's own.
+     */
+    public function testAnAnswerFromAnotherHostOrOverPlainHttpAfterARedirectIsNotAccepted(): void
+    {
+        $candidate = VideoUrl::candidate('https://tube.example.org/videos/watch/' . self::UUID);
+        $body = json_encode(self::peertubeVideo(['embedPath' => '/videos/embed/' . self::UUID]), JSON_THROW_ON_ERROR);
+        foreach (['http://tube.example.org/api/v1/videos/' . self::UUID, 'https://evil.example/api/v1/videos/' . self::UUID] as $finalUrl) {
+            $service = new OpenVideo(new MockHttpClient(static fn (): MockResponse => new MockResponse($body, ['http_code' => 200, 'response_headers' => [], 'url' => $finalUrl])));
+            $this->assertNull($service->resolve($candidate), $finalUrl);
+        }
+    }
 }

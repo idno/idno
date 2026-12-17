@@ -35,6 +35,7 @@ final class Video extends \Idno\Common\Entity
     /** Why the last address given to setVideoAddress() was refused, in words for the member */
     private string $refusal = '';
 
+    // The entity is drawn and saved by legacy code that has no way to hand it the settings, so it asks the container; the service is always registered
     private static function settings(): VideoSettings
     {
         return Idno::container()->get(VideoSettings::class);
@@ -66,7 +67,8 @@ final class Video extends \Idno\Common\Entity
     function getTitle()
     {
         if (!empty($this->title) && is_string($this->title)) {
-            return $this->title;
+            // what the record holds may not have been written by this class: a title is text
+            return strip_tags($this->title);
         }
         $video = $this->getVideo();
         if ($video !== null) {
@@ -222,6 +224,9 @@ final class Video extends \Idno\Common\Entity
     public function jsonSerialize(): mixed
     {
         $object = parent::jsonSerialize();
+        // the description is cleaned as for other servers, not printed as the record holds it
+        $template = Idno::site()->template();
+        $object['formattedContent'] = $template->autop($template->sanitize_html($this->getDescription()));
         $address = $this->getVideoAddress();
         if ($address !== '') {
             $object['video'] = $address;

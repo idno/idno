@@ -1,7 +1,7 @@
 <?php
 
 /*
- * A video post for the Markdown form: the title, a link to the video, then the description.
+ * A video post for the Markdown form: a link to the video, then the description.
  */
 
 $object = $vars['object'];

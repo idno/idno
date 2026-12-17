@@ -228,6 +228,13 @@ final class OpenVideo
 
                 return null;
             }
+            // a redirect may not leave https or the host that was asked: the answer is that host's own
+            $final = parse_url((string) $response->getInfo('url'));
+            if (($final['scheme'] ?? '') !== 'https' || strtolower((string) ($final['host'] ?? '')) !== strtolower((string) parse_url($url, PHP_URL_HOST))) {
+                $response->cancel();
+
+                return null;
+            }
             $content = BoundedBody::read($this->remoteClient, $response, self::MAX_ANSWER + 1);
         } catch (\Throwable) {
             return null;

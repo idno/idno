@@ -1634,7 +1634,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         };
         $youtube = $make(['video_source' => 'link', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30', 'video_provider' => 'youtube', 'video_id' => 'dQw4w9WgXcQ', 'video_start' => 30]);
         $short = $make(['video_source' => 'link', 'video_url' => 'https://www.youtube.com/shorts/aBc-_123XyZ', 'video_provider' => 'youtube', 'video_id' => 'aBc-_123XyZ', 'video_portrait' => true], 'A short');
-        $open = $make(['video_source' => 'link', 'video_url' => 'https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', 'video_provider' => 'peertube', 'video_id' => '913b145c-ab72-4bea-a2a0-6ee692616414', 'video_host' => 'tube.example.org'], $hostile);
+        $open = $make(['video_source' => 'link', 'video_url' => 'https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', 'video_provider' => 'peertube', 'video_id' => '913b145c-ab72-4bea-a2a0-6ee692616414', 'video_host' => 'tube.example.org', 'tags' => $hostile], $hostile);
         $bluesky = $make(['video_source' => 'link', 'video_url' => 'https://bsky.app/profile/bsky.app/post/3n2opitysuc2j', 'video_provider' => 'bluesky', 'video_id' => '3n2opitysuc2j', 'video_did' => 'did:plc:z72i7hdynmk6r22z27h6tvur', 'video_cid' => 'bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um', 'video_ratio' => 0.6667, 'video_portrait' => true], 'On Bluesky');
         $tampered = $make(['video_source' => 'link', 'video_url' => 'https://example.org/clip', 'video_provider' => 'youtube', 'video_id' => $hostile], 'Tampered');
         $out['video player, a service with a known address'] = $draw('video/player', ['object' => $youtube, 'feed_view' => false]);

@@ -69,7 +69,6 @@ if ($address === '' && !empty($vars['url']) && is_string($vars['url'])) {
 
             <p class="button-bar">
                 <?php echo \Idno\Core\Idno::site()->actions()->signForm('/video/edit') ?>
-                <input type="button" class="btn btn-cancel" value="<?php echo $lang->_('Cancel'); ?>" onclick="hideContentCreateForm();"/>
                 <input type="submit" class="btn btn-primary" value="<?php echo $lang->_('Save'); ?>"/>
             </p>
         </div>
