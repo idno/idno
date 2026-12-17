@@ -71,7 +71,7 @@ IdnoPlugins/*
 !IdnoPlugins/Text
 !IdnoPlugins/Webhooks
 !IdnoPlugins/ActivityPub
-!IdnoPlugins/StandardSiteSync
+!IdnoPlugins/Atmosphere
 !IdnoPlugins/Moderation
 !IdnoPlugins/Portfolios
 !IdnoPlugins/Video

@@ -22,7 +22,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   data) when it cannot be sent; otherwise it triggers the event at once, catching and logging an exception
   as `SynchronousQueue` did, and returns an opaque 32-hex id whose result `isComplete()`/`getResult()` keep
   for the request (false and null for any other id: nothing reports on an asynchronous event). Bundled code
-  asks `queue()->isAsynchronous()` (ActivityPub, StandardSiteSync's backfill); a plugin must not test a class.
+  asks `queue()->isAsynchronous()` (ActivityPub, Atmosphere's backfill); a plugin must not test a class.
   The legacy queue name (`default`, the first argument, kept in `QueuedEvent::$queue`) is NOT the transport's
   `queue_name` (`idno`, `failed`): every legacy queue name shares the one `idno` transport; nothing bundled
   enqueues to a name but `default`.

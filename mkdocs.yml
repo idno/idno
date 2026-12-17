@@ -14,6 +14,7 @@ nav:
   - Keeping files in object storage: 'install/object_storage.md'
   - Choosing your site's language: 'install/site-language.md'
 - Plugins: 'plugins/index.md'
+- Atmosphere: 'plugins/atmosphere.md'
 - Portfolios: 'plugins/portfolios.md'
 - Video: 'plugins/video.md'
 - Moderating your site: 'admin/moderation.md'

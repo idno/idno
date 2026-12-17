@@ -91,7 +91,7 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   and `blogspot.com` (Blogger's pictures on `blogger.googleusercontent.com` stay hot-linked).
 - Nothing an import brings in is announced. `Idno\Portability\ImportMode` (a public service) holds a depth
   counter; the importers wrap their work in `during()` (reset in a `finally`: a worker lives on). The places
-  that would announce ask `Idno::importInProgress()`: the ActivityPub and StandardSiteSync `saved`/`updated`
+  that would announce ask `Idno::importInProgress()`: the ActivityPub and Atmosphere `saved`/`updated`
   hooks, `Entity::syndicate()`, the WebSub `published` hook and `Webmention::pingMentions()` (the
   `IDNO_NOMENTION` constant still works for scripts). Pinned by `ImportTest` (a follower's sink on the rig)
   and `QueuedPortabilityTest` (the worker).

@@ -26,3 +26,4 @@ Token:
 Portfolio
 Portfolios
 Videos
+Server:

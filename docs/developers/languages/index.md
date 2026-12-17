@@ -130,7 +130,6 @@ A spreadsheet is the way to translate and to review a language, for people who a
 ### What is not translated
 
 * **The address of a content type.** A content type's displayed name is translated, but its address is built from the English name: `/content/photo/`, the `idno-photo` class on its entries, the WebSub topic addresses and the values of the home page settings are the same in every language. Matching an address accepts the English name first, then the name in the reader's language, then the name in any shipped language, so a link shared from a page in another language still works. Do not build an address from a translated name (`getCategoryTitle()` is for display; `getCategoryTitleSlug()` is for addresses).
-* **StandardSiteSync.** This bundled plugin has no catalogue and is left out of `build-lang`'s merging and of the checks (`ShippedCatalogues::NOT_TRANSLATED`): its menu item and pages stay English, and a string it shares with core, such as `Save`, takes core's translation.
 * **Console plugins and themes.** Idno writes no catalogues for them; `build-lang theme:Name` makes a `.pot` template for a theme's own strings.
 * **Numbers.** They are written as PHP writes them. The nine languages all use the digits 0 to 9.
 

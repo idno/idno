@@ -34,3 +34,4 @@ Internet Explorer:
 WebFinger:
 NodeInfo:
 RSVP:
+Atmosphere

@@ -1449,8 +1449,8 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
             'activitypub' => $draw('activitypub/admin', ['queue_ok' => true, 'total_users' => 1, 'total_followers' => 1, 'user_stats' => [['handle' => $hostile, 'name' => $hostile, 'followers' => 0, 'has_keys' => true]]]),
             'micropub accounts' => $draw('account/indiepub', ['tokens' => $ada->indieauth_tokens]),
             'authorization' => $draw('indiepub/auth', ['me' => $hostile, 'client_id' => $hostile, 'redirect_uri' => 'javascript:alert(3)', 'scope' => $hostile, 'state' => $hostile]),
-            'standard.site sync' => $draw('standardsitesync/account/settings', ['sync_enabled' => true, 'connected' => true, 'did' => $hostile, 'pds' => $hostile]),
-            'standard.site sync head' => $draw('standardsitesync/head', ['object' => $entity]),
+            'atmosphere' => $draw('atmosphere/account/settings', ['sync_enabled' => true, 'connected' => true, 'did' => $hostile, 'pds' => $hostile]),
+            'atmosphere head' => $draw('atmosphere/head', ['object' => $entity]),
             'static pages' => $draw('staticpages/admin', ['pages' => [$hostile => [$docs]], 'categories' => [$hostile], 'category_counts' => [$hostile => 1]]),
             'styles' => $draw('styles/admin', ['css' => '</textarea><script>alert(1)</script>']),
             'webhooks' => $draw('webhooks/admin/home', ['webhooks' => $site->config()->webhook_syndication]),
@@ -1679,13 +1679,13 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
      * PHP that makes the process a request for $uri served by a page: what the shell's templates read.
      */
     /**
-     * Styles and StandardSiteSync are not on in the rig or in CI: enabled here, in a process of their own, so that the next draw finds them.
+     * Styles and Atmosphere are not on in the rig or in CI: enabled here, in a process of their own, so that the next draw finds them.
      */
     private function enableOptionalPlugins(): void
     {
         $this->assertTrue($this->runInSite(<<<'PHP'
         \Idno\Core\Idno::site()->plugins()->enable('Styles');
-        \Idno\Core\Idno::site()->plugins()->enable('StandardSiteSync');
+        \Idno\Core\Idno::site()->plugins()->enable('Atmosphere');
 
         return true;
         PHP));

@@ -23,8 +23,9 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
   platforms, and delivers your posts to followers. Works best with the asynchronous event queue: without it, each post is delivered while the member waits.
 * **IndiePub** – Support for IndieAuth and Micropub for every member of the site, so apps such as Micropub clients can sign in and post for them.
 * **Webhooks** – Syndicate via webhooks.
-* **StandardSiteSync** – Sync your writing to standard.site records on an AT Protocol PDS. Supports OAuth
-  authentication, automatic sync of new content, and backfill of existing posts.
+* **Atmosphere** – Save members' posts to their own accounts on the Atmosphere (the AT Protocol network) as
+  standard.site records. Supports OAuth authentication, automatic sync of new content, and backfill of existing
+  posts. See [Atmosphere](atmosphere.md).
 
 ### Appearance
 

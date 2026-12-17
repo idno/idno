@@ -665,8 +665,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     through `Webservice` (the clients are wrapped in `LocalOnlyHttpClient`): the default hub ping to
     `withknown.superfeedr.com` after a publish is refused inside the site and logged. A test that needs
     another origin lists it in `IDNO_TEST_HTTP_ALLOW`.
-- `IdnoPlugins\StandardSiteSync\ATProtoClient` (the AT Protocol OAuth and XRPC client; tests in
-  `IdnoPlugins/StandardSiteSync/Tests/ATProtoClientTest.php` on a `MockHttpClient`) uses the HTTP client
+- `IdnoPlugins\Atmosphere\ATProtoClient` (the AT Protocol OAuth and XRPC client; tests in
+  `IdnoPlugins/Atmosphere/Tests/ATProtoClientTest.php` on a `MockHttpClient`) uses the HTTP client
   directly, not `Webservice`, because it needs exact control of methods, headers (DPoP proofs, `Authorization:
   DPoP ...`), raw bodies and response headers (`DPoP-Nonce`). It uses `idno.http_client.remote` for every
   request, fetched from the container at each request: the URLs it requests are `https://<handle>/.well-known/atproto-did`

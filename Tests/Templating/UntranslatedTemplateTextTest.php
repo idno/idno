@@ -15,7 +15,7 @@ use Twig\Token;
 /**
  * Every word a reader sees in the built-in look and in mail goes through `t()`, `t_html()` or `t_plural()`, so that a site set to
  * another language does not show a label, a button or a sentence in English. The guard reads each Twig template of the types
- * `default`, `email` and `email-text` of core and the bundled plugins (StandardSiteSync is another party's) with Twig's own lexer
+ * `default`, `email` and `email-text` of core and the bundled plugins with Twig's own lexer
  * and reports each run of two or more letters that Twig did not print through a function: the text between tags, and the
  * values of `title`, `alt`, `placeholder` and `aria-label` (and the `value` of a submit, button or reset input); in a plain-text mail, all the text.
  * The `.tpl.php` templates (the `classic` ones, which feeds and ActivityPub draw, and a third party's) are not read, and neither is a word
@@ -196,15 +196,12 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
-     * @return array<string, string> the Twig templates of the three types, of core and the bundled plugins but StandardSiteSync: project-relative path => path
+     * @return array<string, string> the Twig templates of the three types, of core and the bundled plugins: project-relative path => path
      */
     private static function templates(string $root): array
     {
         $found = [];
         foreach (BundledTemplates::twigTemplates($root) as $logical => $path) {
-            if (str_starts_with($logical, 'IdnoPlugins/StandardSiteSync:')) {
-                continue;
-            }
             $found[substr($path, strlen($root) + 1)] = $path;
         }
         ksort($found);

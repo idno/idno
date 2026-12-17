@@ -1,0 +1,27 @@
+<h1 class="idno-admin-page-title">{{ t('Atmosphere') }}</h1>
+<p class="idno-admin-description">
+    {{ t_html('Lets members save what they publish here to their own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). Articles become <a href="https://standard.site">standard.site</a> documents, which apps like Leaflet and Frontpage read.') -}}
+</p>
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Site-wide setting') }}</h2>
+    <p>{{ t('Turn syncing to the Atmosphere on or off for this site. When it is on, members can connect their own AT Protocol accounts from their account settings.') }}</p>
+    {% if fixed %}
+    <p>{{ t("This setting is fixed by the site's configuration.") }}</p>
+    {% endif %}
+
+    <form action="{{ site_url() }}admin/atmosphere/" method="post">
+        {{ form_token('/admin/atmosphere/') }}
+
+        <div class="idno-form-group" style="margin-top:1rem;">
+            <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                <input type="checkbox" name="sync_enabled" value="1" {% if sync_enabled %}checked{% endif %}{% if fixed %} disabled{% endif %}>
+                {{ t("Sync members' posts to the Atmosphere") }}
+            </label>
+        </div>
+
+        <div class="idno-form-actions">
+            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+        </div>
+    </form>
+</div>

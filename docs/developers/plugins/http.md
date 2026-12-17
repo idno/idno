@@ -45,7 +45,7 @@ The Like plugin's `PageTitles` takes only `$remoteClient`, because the address i
 
 An injected `$remoteClient` is a new client for each object that receives it, and keeps a DNS cache for as long as that
 object lives. A service that lives for hours (a queue worker's) should ask the container for `idno.http_client.remote` at
-each use instead, as the StandardSiteSync plugin's `ATProtoClient` does.
+each use instead, as the Atmosphere plugin's `ATProtoClient` does.
 
 `Main` and other classes of your plugin that the container does not build ask the container when they need the client, and do not keep it:
 
@@ -70,7 +70,7 @@ instead of `getContent()`: it stops reading at `$limit` bytes, whether or not th
 `send()` does not throw when a request fails: `response` is 0, `content` is empty and `error` says why (a refused
 connection, a timeout, a certificate that does not verify, a host the remote client refuses). Check `error`, not only the
 status. Code that needs exact control of methods, headers and raw bodies (a signed request, an OAuth flow) is better off
-using the client directly, as `IdnoPlugins\StandardSiteSync\ATProtoClient` does.
+using the client directly, as `IdnoPlugins\Atmosphere\ATProtoClient` does.
 
 Headers are given as `'Name: value'` lines or as `Name => value`; both are sent.
 

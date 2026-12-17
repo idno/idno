@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Atmosphere\Service;
+
+use Idno\Core\UrlValidator;
+use Idno\Entities\User;
+use IdnoPlugins\Atmosphere\ATProtoClient;
+use IdnoPlugins\Atmosphere\Main;
+
+/**
+ * A member's connection to their AT Protocol account: starting the approval at their own server, finishing it when the browser comes back, and
+ * ending it.
+ */
+final class Connection
+{
+    public const CONNECTED = 'connected';
+
+    /** No approval was waiting for this browser (it was never started, or was used, or the session ended) */
+    public const EXPIRED = 'expired';
+
+    /** The `state` the browser came back with is not the one it left with: the request did not start here */
+    public const WRONG_STATE = 'wrong state';
+
+    public function __construct(private readonly PendingAuthorisation $pending)
+    {
+    }
+
+    /**
+     * Starts the approval for a handle and keeps what the return needs in the session.
+     *
+     * @return string the address of the member's own server to send the browser to (an http or https address)
+     *
+     * @throws \Exception when the handle cannot be resolved or the server refuses
+     */
+    public function begin(string $handle): string
+    {
+        $authorisation = ATProtoClient::startOAuthFlow($handle);
+        $address = UrlValidator::httpUrl((string) ($authorisation['url'] ?? ''));
+        if ($address === '') {
+            throw new \Idno\Exceptions\TechnicalException('The authorization server gave no address to send the browser to');
+        }
+        $this->pending->keep($authorisation);
+
+        return $address;
+    }
+
+    /**
+     * Gives up an approval that was started: the member said no at their server.
+     */
+    public function abandon(): void
+    {
+        $this->pending->take();
+    }
+
+    /**
+     * Finishes the approval: checks the `state`, exchanges the code for tokens and keeps them on the member. Any failure the member's earlier
+     * connection had reported is over.
+     *
+     * @return array{outcome: string, did: string} the outcome (one of the constants) and, when connected, the member's identity
+     *
+     * @throws \Exception when the exchange fails
+     */
+    public function complete(User $member, string $code, string $state): array
+    {
+        $pending = $this->pending->take();
+        if ($pending === null) {
+            return ['outcome' => self::EXPIRED, 'did' => ''];
+        }
+        if (!is_string($pending['state'] ?? null) || !hash_equals($pending['state'], $state)) {
+            return ['outcome' => self::WRONG_STATE, 'did' => ''];
+        }
+
+        $session = ATProtoClient::completeOAuthFlow($code, $pending);
+        $member->standardsitesync_failure = null;
+        Main::saveATProtoSessionForUser($member, $session);
+
+        return ['outcome' => self::CONNECTED, 'did' => (string) ($session['did'] ?? '')];
+    }
+
+    public function disconnect(User $member): void
+    {
+        $member->standardsitesync_failure = null;
+        Main::saveATProtoSessionForUser($member, []);
+    }
+}

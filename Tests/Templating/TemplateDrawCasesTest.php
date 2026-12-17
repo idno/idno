@@ -65,9 +65,9 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         'tags, an empty string' => 'a tag list that is empty has no tag row',
         'tags, null' => 'a tag list that is empty has no tag row',
         'tags, false' => 'a tag list that is empty has no tag row',
-        'standard.site sync head, no address' => 'a post with no address on the network has no link to put in the head',
-        'standard.site sync head, something that is not an entity' => 'a value that is not an entity has no link to put in the head',
-        'standard.site sync head, no object' => 'with no post there is no link to put in the head',
+        'atmosphere head, no address' => 'a post with no address on the network has no link to put in the head',
+        'atmosphere head, something that is not an entity' => 'a value that is not an entity has no link to put in the head',
+        'atmosphere head, no object' => 'with no post there is no link to put in the head',
         'tags, zero' => 'a tag list that is empty has no tag row',
         'tags, the string zero' => 'a tag list that is empty has no tag row',
         'user row, not a user' => 'a value that is not a user has no row',
@@ -152,8 +152,8 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['admin', 'account/export/'],
         ['admin', 'account/indiepub/'],
         ['admin', 'admin/styles/'],
-        ['admin', 'admin/standardsitesync/'],
-        ['admin', 'account/settings/standardsitesync/'],
+        ['admin', 'admin/atmosphere/'],
+        ['admin', 'account/settings/atmosphere/'],
         ['admin', 'indieauth/auth?me={site}&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1&scope=create'],
         ['admin', 'indieauth/auth?me={site}&client_id=https%3A%2F%2Fclient.example%2F&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&state=s1'],
         ['admin', 'share/?share_url=https%3A%2F%2Fexample.org%2Fshared&share_title=Shared'],
@@ -1324,7 +1324,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     }
 
     /**
-     * Styles, StandardSiteSync and HomepageTypes are not on in the rig or in CI: the pages and the head and menu templates they add are compared with
+     * Styles, Atmosphere and HomepageTypes are not on in the rig or in CI: the pages and the head and menu templates they add are compared with
      * them enabled (Styles with a stylesheet, which is what makes it add its link to the head), and one post carries the address a
      * sync records, so that the head of its page holds the link.
      */
@@ -1343,7 +1343,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $site->config()->styles = ['css' => 'body { color: #123456; }'];
         $site->config()->save();
         $site->plugins()->enable('Styles');
-        $site->plugins()->enable('StandardSiteSync');
+        $site->plugins()->enable('Atmosphere');
         $site->plugins()->enable('HomepageTypes');
         $site->plugins()->enable('Moderation');
         $site->plugins()->enable('Portfolios');
@@ -1357,7 +1357,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     /**
      * The branches of the bundled plugins' admin and account pages that the visits do not reach: ActivityPub's page with and without the
      * queue, users and keys; the Micropub accounts with and without tokens (and a hostile one); the
-     * authorization page asking for a scope and not; both StandardSiteSync pages (off, on, connected); the static pages with categories
+     * authorization page asking for a scope and not; both Atmosphere pages (off, on, connected); the static pages with categories
      * and a homepage; the categories form; the custom CSS page; the webhooks with none, some and a hostile one.
      */
     private function drawPluginPageCases(): void
@@ -1399,10 +1399,10 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             'connected' => ['sync_enabled' => true, 'connected' => true, 'did' => 'did:plc:abc123', 'pds' => 'https://pds.example'],
             'connected, hostile' => ['sync_enabled' => true, 'connected' => true, 'did' => $hostile, 'pds' => $hostile],
         ] as $label => $vars) {
-            $out['standard.site sync account, ' . $label] = $draw('standardsitesync/account/settings', $vars);
+            $out['atmosphere account, ' . $label] = $draw('atmosphere/account/settings', $vars);
         }
-        $out['standard.site sync admin, off'] = $draw('standardsitesync/admin/settings', ['sync_enabled' => false]);
-        $out['standard.site sync admin, on'] = $draw('standardsitesync/admin/settings', ['sync_enabled' => true]);
+        $out['atmosphere admin, off'] = $draw('atmosphere/admin/settings', ['sync_enabled' => false]);
+        $out['atmosphere admin, on'] = $draw('atmosphere/admin/settings', ['sync_enabled' => true]);
         $withUri = clone $status;
         $withUri->standardsitesync_uri = 'at://did:plc:abc/site.standard.document/1';
         $withHostileUri = clone $status;
@@ -1410,10 +1410,10 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $withoutUri = clone $status;
         $withoutUri->standardsitesync_uri = '';
         foreach (['an address' => $withUri, 'a hostile address' => $withHostileUri, 'no address' => $withoutUri] as $label => $object) {
-            $out['standard.site sync head, ' . $label] = $draw('standardsitesync/head', ['object' => $object]);
+            $out['atmosphere head, ' . $label] = $draw('atmosphere/head', ['object' => $object]);
         }
-        $out['standard.site sync head, something that is not an entity'] = $draw('standardsitesync/head', ['object' => 'not an entity']);
-        $out['standard.site sync head, no object'] = $draw('standardsitesync/head', []);
+        $out['atmosphere head, something that is not an entity'] = $draw('atmosphere/head', ['object' => 'not an entity']);
+        $out['atmosphere head, no object'] = $draw('atmosphere/head', []);
 
         $about = null;
         foreach (\IdnoPlugins\StaticPages\StaticPage::get([], [], 20) as $candidate) {

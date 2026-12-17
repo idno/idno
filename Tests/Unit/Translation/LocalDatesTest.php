@@ -94,9 +94,6 @@ final class LocalDatesTest extends TestCase
         $this->assertNotEmpty($files);
         $used = 0;
         foreach ($files as $file) {
-            if (str_contains($file, '/StandardSiteSync/')) {
-                continue;
-            }
             $source = (string) file_get_contents($file);
             $calls = preg_match_all('/\blocal_date\(/', $source);
             $literal = preg_match_all('/\blocal_date\(\s*\'((?:[^\'\\\\]|\\\\.)*)\'/', $source, $found);
@@ -110,9 +107,6 @@ final class LocalDatesTest extends TestCase
 
         // The classic look prints its dates with `language()->localDate($when, 'format')`
         foreach (array_merge(glob($root . '/templates/classic/{,*/,*/*/,*/*/*/}*.tpl.php', GLOB_BRACE) ?: [], glob($root . '/IdnoPlugins/*/templates/classic/{,*/,*/*/,*/*/*/}*.tpl.php', GLOB_BRACE) ?: []) as $file) {
-            if (str_contains($file, '/StandardSiteSync/')) {
-                continue;
-            }
             $source = (string) file_get_contents($file);
             // (a format held in a variable, `$timeformat`, is one of the literals the same file assigns)
             preg_match_all('/->localDate\([^;]*?,\s*\'((?:[^\'\\\\]|\\\\.)*)\'\s*\)/', $source, $classic);

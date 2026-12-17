@@ -12,9 +12,6 @@ use Idno\Exceptions\TechnicalException;
  */
 final class ShippedCatalogues
 {
-    /** @var list<string> bundled plugins that have no catalogues (they still use the core's words, which the site looks up for every registration) */
-    public const NOT_TRANSLATED = ['StandardSiteSync'];
-
     /**
      * @return list<CatalogueDomain> the core first, then the plugins by name
      */
@@ -25,7 +22,7 @@ final class ShippedCatalogues
 
         $names = [];
         foreach (@file($root . '/.gitignore', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
-            if (preg_match('~^!IdnoPlugins/([A-Za-z0-9_]+)/?\s*$~', $line, $match) === 1 && !in_array($match[1], self::NOT_TRANSLATED, true) && is_dir($root . '/IdnoPlugins/' . $match[1])) {
+            if (preg_match('~^!IdnoPlugins/([A-Za-z0-9_]+)/?\s*$~', $line, $match) === 1 && is_dir($root . '/IdnoPlugins/' . $match[1])) {
                 $names[$match[1]] = true;
             }
         }

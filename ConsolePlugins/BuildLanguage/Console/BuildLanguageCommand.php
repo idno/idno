@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * `build-lang [core|all|plugin:Name|theme:Name]`: extracts the translatable strings of the code and templates into `.pot` files, in the
  * `languages/` folder of what they belong to, and brings the locale catalogues of the core and of the bundled plugins in step with their
  * template: a new string arrives empty, one the code no longer has goes, what translators wrote stays, and a language of `SiteLanguages::LOCALES`
- * that has no catalogue gets one. A bundled plugin that is not translated (`ShippedCatalogues::NOT_TRANSLATED`) gets no template.
+ * that has no catalogue gets one.
  */
 #[AsCommand(name: 'build-lang')]
 final class BuildLanguageCommand extends Command
@@ -119,12 +119,6 @@ final class BuildLanguageCommand extends Command
                 $output->writeln("<error>Plugin directory not found: {$name}</error>");
                 return;
             }
-        }
-
-        if (str_starts_with($pluginDir, $basePath . '/IdnoPlugins/') && in_array($name, ShippedCatalogues::NOT_TRANSLATED, true)) {
-            $output->writeln("{$name}: not translated, skipped");
-
-            return;
         }
 
         $domain = strtolower($name);

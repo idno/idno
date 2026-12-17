@@ -138,6 +138,7 @@ final class NonHtmlReachTest extends TestCase
      * `classic` copy where JSON needs what it left, a place in this list where it leaves nothing.
      */
     private const PORTED_BODIES_THAT_LEAVE_NOTHING = [
+        'IdnoPlugins/Atmosphere/templates/default/atmosphere/head.html.twig',
         'IdnoPlugins/Checkin/templates/default/entity/Checkin/icon.html.twig',
         'IdnoPlugins/Event/templates/default/entity/Event/icon.html.twig',
         'IdnoPlugins/Event/templates/default/entity/RSVP/icon.html.twig',
@@ -171,7 +172,6 @@ final class NonHtmlReachTest extends TestCase
         'IdnoPlugins/Portfolios/templates/default/portfolios/pick.html.twig',
         'IdnoPlugins/Portfolios/templates/default/portfolios/profilebutton.html.twig',
         'IdnoPlugins/Portfolios/templates/default/portfolios/view.html.twig',
-        'IdnoPlugins/StandardSiteSync/templates/default/standardsitesync/head.html.twig',
         'IdnoPlugins/StaticPages/templates/default/staticpages/page.html.twig',
         'IdnoPlugins/Status/templates/default/entity/Reply/icon.html.twig',
         'IdnoPlugins/Status/templates/default/entity/Status/icon.html.twig',

@@ -127,21 +127,21 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
     public function testADirectLoadFolderDoesNotReplaceABundledPlugin(): void
     {
         // A bundled plugin the test site does not enable, so that nothing has loaded its class before the loader runs.
-        $copy = $this->makePluginDirectory('StandardSiteSync');
-        $out = $this->runInSite('$folder = ' . $this->literal($copy . '/IdnoPlugins/StandardSiteSync') . ';' . <<<'PHP'
-        $loadedBefore = class_exists('IdnoPlugins\StandardSiteSync\Main', false);
+        $copy = $this->makePluginDirectory('Atmosphere');
+        $out = $this->runInSite('$folder = ' . $this->literal($copy . '/IdnoPlugins/Atmosphere') . ';' . <<<'PHP'
+        $loadedBefore = class_exists('IdnoPlugins\Atmosphere\Main', false);
         $config = \Idno\Core\Idno::site()->config();
-        $config->config['directloadplugins'] = ['StandardSiteSync' => $folder];
+        $config->config['directloadplugins'] = ['Atmosphere' => $folder];
         \Idno\Core\Idno::site()->plugins()->init();
 
         return [
             'loadedBefore' => $loadedBefore,
-            'file' => (new \ReflectionClass('IdnoPlugins\StandardSiteSync\Main'))->getFileName(),
+            'file' => (new \ReflectionClass('IdnoPlugins\Atmosphere\Main'))->getFileName(),
         ];
         PHP);
 
         $this->assertFalse($out['loadedBefore']);
-        $this->assertSame(realpath(dirname(__DIR__, 2) . '/IdnoPlugins/StandardSiteSync/Main.php'), $out['file']);
+        $this->assertSame(realpath(dirname(__DIR__, 2) . '/IdnoPlugins/Atmosphere/Main.php'), $out['file']);
     }
 
     /**

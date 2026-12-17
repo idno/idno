@@ -108,7 +108,7 @@ final class PasswordCompatibilityTest extends PrivateSiteTestCase
 
     public function testASaveOfTheUpgradedHashAnnouncesNothingToFollowers(): void
     {
-        // The ActivityPub and StandardSiteSync `updated` hooks ignore a User; the upgrade stores through save(true), as a
+        // The ActivityPub and Atmosphere `updated` hooks ignore a User; the upgrade stores through save(true), as a
         // password change does, so it adds no kind of event beyond what that already fires.
         $this->addUser('ada', 'placeholder-words-1');
         $this->runInSite('$u = \Idno\Entities\User::getByHandle("ada"); $u->setPasswordHash(' . $this->literal(password_hash('x-words-12345', PASSWORD_BCRYPT, ['cost' => 10])) . '); $u->save(true); return true;');

@@ -22,6 +22,35 @@ ActivityPub federation support. Allows profiles to be followed from Mastodon and
 </div>
 </div>
 </div>
+<div class="idno-admin-card" id="plugin-atmosphere">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Atmosphere
+<span class="idno-plugin-version">0.1.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://withknown.com">Known</a>
+</div>
+<div class="idno-plugin-description">
+Save what you publish to your own account on the Atmosphere (the AT Protocol network, Bluesky among its apps) as standard.site records. Members connect their own account; new posts sync automatically and older ones in one click.
+</div>
+</div>
+<div class="idno-plugin-action">
+<form action="{site}/admin/plugins/" method="post">
+<input type="hidden" name="plugin" value="Atmosphere">
+<input type="hidden" name="container" value="plugin-atmosphere">
+<input type="hidden" name="plugin_action" value="uninstall">
+<button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">Disable</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
+</form>
+</div>
+</div>
+</div>
 <div class="idno-admin-card" id="plugin-media">
 <div class="idno-plugin-row">
 <div class="idno-plugin-info">
@@ -230,35 +259,6 @@ Members collect their own posts into portfolios and show them from their profile
 <form action="{site}/admin/plugins/" method="post">
 <input type="hidden" name="plugin" value="Portfolios">
 <input type="hidden" name="container" value="plugin-portfolios">
-<input type="hidden" name="plugin_action" value="uninstall">
-<button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">Disable</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
-</form>
-</div>
-</div>
-</div>
-<div class="idno-admin-card" id="plugin-standardsitesync">
-<div class="idno-plugin-row">
-<div class="idno-plugin-info">
-<div class="idno-plugin-name">
-StandardSiteSync
-<span class="idno-plugin-version">0.1.0</span>
-</div>
-<div class="idno-plugin-author">
-by
-<a href="https://withknown.com">Known</a>
-</div>
-<div class="idno-plugin-description">
-Sync your writing to standard.site records on an AT Protocol PDS. Supports OAuth authentication, automatic sync of new content, and one-click backfill of existing posts.
-</div>
-</div>
-<div class="idno-plugin-action">
-<form action="{site}/admin/plugins/" method="post">
-<input type="hidden" name="plugin" value="StandardSiteSync">
-<input type="hidden" name="container" value="plugin-standardsitesync">
 <input type="hidden" name="plugin_action" value="uninstall">
 <button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">Disable</button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>

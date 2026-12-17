@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The messages and form errors a page leaves for a reader go through translation, so that a site set to another language does not
  * show a confirmation or an error in English. The guard reads the PHP of the site's pages (`Idno/Http/`, `Idno/Install/`, a
- * bundled plugin's `Http/` and `Service/`; StandardSiteSync is another party's) and, everywhere in the core and the bundled plugins,
+ * bundled plugin's `Http/` and `Service/`) and, everywhere in the core and the bundled plugins,
  * the legacy session's `addMessage()`, `addErrorMessage()` and `addMessageAtStart()`, and reports a message that starts with English: a call of
  * `add`, `addError` or `addAtStart` on the site's message list (`$messages`), or of the session's three, whose first argument is a string
  * literal, the start of a concatenation, a `sprintf()` format or a string with a variable in it. It also reports a page's code that translates a bare
@@ -393,7 +393,7 @@ PHP;
                     continue;
                 }
                 $relative = substr($file->getPathname(), strlen($root) + 1);
-                if (str_contains($relative, 'IdnoPlugins/StandardSiteSync/') || str_contains($relative, '/Tests/') || str_ends_with($relative, '.tpl.php')) {
+                if (str_contains($relative, '/Tests/') || str_ends_with($relative, '.tpl.php')) {
                     continue;
                 }
                 // the pages of the site: every message call; anywhere else, the legacy session's own two

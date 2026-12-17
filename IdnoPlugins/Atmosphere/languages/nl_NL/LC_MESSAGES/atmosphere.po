@@ -1,0 +1,266 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: atmosphere\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-17 04:59+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:73
+#: ./Http/AdminController.php:56
+#: ./templates/classic/atmosphere/account/menu.tpl.php:5
+#: ./templates/classic/atmosphere/account/settings.tpl.php:5
+#: ./templates/classic/atmosphere/admin/menu.tpl.php:5
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:5
+#: ./templates/default/atmosphere/account/menu.html.twig:4
+#: ./templates/default/atmosphere/account/settings.html.twig:1
+#: ./templates/default/atmosphere/admin/menu.html.twig:4
+#: ./templates/default/atmosphere/admin/settings.html.twig:1
+msgid "Atmosphere"
+msgstr "Atmosphere"
+
+#: ./Http/AccountController.php:95
+#: ./templates/classic/atmosphere/account/settings.tpl.php:20
+#: ./templates/default/atmosphere/account/settings.html.twig:12
+msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
+msgstr "Synchroniseren is momenteel niet beschikbaar. Een beheerder van de website moet het inschakelen voordat je kunt koppelen."
+
+#: ./Http/AccountController.php:100
+msgid "Please enter your AT Protocol handle."
+msgstr "Voer je AT Protocol-handle in."
+
+#: ./Http/AccountController.php:109
+#, php-format
+msgid "Failed to start authentication: %s"
+msgstr "Authenticatie kon niet worden gestart: %s"
+
+#: ./Http/AccountController.php:131
+#, php-format
+msgid "Authentication denied: %s"
+msgstr "Authenticatie geweigerd: %s"
+
+#: ./Http/AccountController.php:138
+msgid "No authorization code received."
+msgstr "Geen autorisatiecode ontvangen."
+
+#: ./Http/AccountController.php:147
+#, php-format
+msgid "Authentication failed: %s"
+msgstr "Authenticatie mislukt: %s"
+
+#: ./Http/AccountController.php:153
+msgid "Authentication session expired. Please try again."
+msgstr "De authenticatiesessie is verlopen. Probeer het opnieuw."
+
+#: ./Http/AccountController.php:155
+msgid "Invalid authentication state. Please try again."
+msgstr "Ongeldige authenticatiestatus. Probeer het opnieuw."
+
+#: ./Http/AccountController.php:157
+#, php-format
+msgid "Successfully connected to your AT Protocol account (%s)."
+msgstr "Je AT Protocol-account is gekoppeld (%s)."
+
+#: ./Http/AccountController.php:173
+msgid "Disconnected from your AT Protocol account."
+msgstr "De koppeling met je AT Protocol-account is verbroken."
+
+#: ./Http/AccountController.php:190
+msgid "This site is private, so its posts are not synced to a PDS."
+msgstr "Deze website is privé, dus de berichten worden niet met een PDS gesynchroniseerd."
+
+#: ./Http/AccountController.php:193
+msgid "Not connected to an AT Protocol account."
+msgstr "Niet gekoppeld aan een AT Protocol-account."
+
+#: ./Http/AccountController.php:196
+#, php-format
+msgid "Failed to create publication record: %s"
+msgstr "Het publicatierecord kon niet worden aangemaakt: %s"
+
+#: ./Http/AccountController.php:199
+msgid "No content found to backfill."
+msgstr "Geen inhoud gevonden om te synchroniseren."
+
+#: ./Http/AccountController.php:203
+#, php-format
+msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
+msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
+msgstr[0] "Synchronisatie gestart: %d bericht staat in de wachtrij om met je account te worden gesynchroniseerd. Het wordt op de achtergrond verwerkt."
+msgstr[1] "Synchronisatie gestart: %d berichten staan in de wachtrij om met je account te worden gesynchroniseerd. Ze worden op de achtergrond verwerkt."
+
+#: ./Http/AccountController.php:210
+#, php-format
+msgid "Backfill complete: %d post processed."
+msgid_plural "Backfill complete: %d posts processed."
+msgstr[0] "Synchronisatie voltooid: %d bericht verwerkt."
+msgstr[1] "Synchronisatie voltooid: %d berichten verwerkt."
+
+#: ./Http/AdminController.php:43
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:17
+#: ./templates/default/atmosphere/admin/settings.html.twig:10
+msgid "This setting is fixed by the site's configuration."
+msgstr "Deze instelling wordt bepaald door de configuratie van de website."
+
+#: ./Http/AdminController.php:48
+msgid "Syncing to the Atmosphere is on for this site. Members can now connect their accounts from their account settings."
+msgstr "Synchroniseren met Atmosphere is ingeschakeld voor deze website. Leden kunnen nu hun account koppelen via hun accountinstellingen."
+
+#: ./Http/AdminController.php:49
+msgid "Syncing to the Atmosphere is off."
+msgstr "Synchroniseren met Atmosphere is uitgeschakeld."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:9
+#: ./templates/default/atmosphere/account/settings.html.twig:3
+msgid "Save what you publish here to your own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). When you connect your account, your articles will also appear on apps like <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a>, and other readers that support <a href=\"https://standard.site\">standard.site</a>."
+msgstr "Sla wat je hier publiceert op in je eigen account op Atmosphere, het netwerk van apps gebouwd op het AT Protocol (Bluesky is de bekendste). Als je je account koppelt, verschijnen je artikelen ook in apps zoals <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a> en andere lezers die <a href=\"https://standard.site\">standard.site</a> ondersteunen."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:12
+#: ./templates/default/atmosphere/account/settings.html.twig:6
+msgid "Your content stays on your site &mdash; syncing just makes it discoverable in more places."
+msgstr "Je inhoud blijft op je website &mdash; synchroniseren maakt het alleen op meer plekken vindbaar."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:29
+#: ./templates/default/atmosphere/account/settings.html.twig:19
+msgid "Your connection has expired"
+msgstr "Je koppeling is verlopen"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:30
+#: ./templates/default/atmosphere/account/settings.html.twig:20
+msgid "This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed."
+msgstr "Deze website kan je berichten niet meer in je account opslaan, dus niets wat je publiceert wordt gesynchroniseerd. Verbreek hieronder de koppeling en koppel opnieuw. Daarna verstuurt “Al mijn berichten synchroniseren” wat is gemist."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:32
+#: ./templates/default/atmosphere/account/settings.html.twig:22
+msgid "You're connected!"
+msgstr "Je bent gekoppeld!"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:34
+#: ./templates/default/atmosphere/account/settings.html.twig:23
+msgid "New posts you publish will automatically be synced. You don't need to do anything else."
+msgstr "Nieuwe berichten die je publiceert, worden automatisch gesynchroniseerd. Je hoeft verder niets te doen."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:37
+#: ./templates/default/atmosphere/account/settings.html.twig:25
+#, php-format
+msgid "The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again."
+msgstr "De laatste poging om een bericht in je account op te slaan is mislukt, op %s. Het wordt opnieuw geprobeerd zodra dat bericht weer wordt opgeslagen. Blijft dit gebeuren, verbreek dan de koppeling en koppel opnieuw."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:41
+#: ./templates/default/atmosphere/account/settings.html.twig:29
+#, php-format
+msgid "What the server answered: %s"
+msgstr "Antwoord van de server: %s"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:45
+#: ./templates/classic/atmosphere/account/settings.tpl.php:45
+#: ./templates/default/atmosphere/account/settings.html.twig:33
+msgid "Show technical details"
+msgstr "Technische details tonen"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:45
+msgid "Hide technical details"
+msgstr "Technische details verbergen"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+msgid "Your identity"
+msgstr "Je identiteit"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:50
+msgid "Server"
+msgstr "Server"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:56
+#: ./templates/default/atmosphere/account/settings.html.twig:49
+msgid "Are you sure you want to disconnect? Your posts will stop syncing."
+msgstr "Weet je zeker dat je de koppeling wilt verbreken? Je berichten worden dan niet meer gesynchroniseerd."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:57
+#: ./templates/default/atmosphere/account/settings.html.twig:50
+msgid "Disconnect"
+msgstr "Verbreken"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:64
+#: ./templates/default/atmosphere/account/settings.html.twig:56
+msgid "Sync older posts"
+msgstr "Oudere berichten synchroniseren"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:66
+#: ./templates/default/atmosphere/account/settings.html.twig:57
+msgid "Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once."
+msgstr "Heb je al berichten op deze website? Je kunt ze allemaal in één keer synchroniseren. Berichten die al gesynchroniseerd zijn, worden overgeslagen, dus je kunt dit gerust vaker uitvoeren."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:71
+#: ./templates/default/atmosphere/account/settings.html.twig:62
+msgid "This will sync all your existing posts. Continue?"
+msgstr "Hiermee worden al je bestaande berichten gesynchroniseerd. Doorgaan?"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:72
+#: ./templates/default/atmosphere/account/settings.html.twig:63
+msgid "Sync all my posts"
+msgstr "Al mijn berichten synchroniseren"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:81
+#: ./templates/default/atmosphere/account/settings.html.twig:71
+msgid "Get started"
+msgstr "Aan de slag"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:83
+#: ./templates/default/atmosphere/account/settings.html.twig:72
+msgid "To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here."
+msgstr "Voer om te beginnen de handle van je AT Protocol-account in (meestal is dat je Bluesky-handle, zoals <strong>yourname.bsky.social</strong>). Je gaat naar je server om de koppeling goed te keuren en komt daarna hier terug."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:90
+#: ./templates/default/atmosphere/account/settings.html.twig:79
+msgid "Your handle"
+msgstr "Je handle"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:97
+#: ./templates/default/atmosphere/account/settings.html.twig:82
+msgid "Connect"
+msgstr "Koppelen"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:102
+#: ./templates/default/atmosphere/account/settings.html.twig:84
+msgid "Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider."
+msgstr "Heb je er geen? Je kunt een gratis account aanmaken op <a href=\"https://bsky.app\">bsky.app</a> of bij een andere AT Protocol-aanbieder."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:8
+#: ./templates/default/atmosphere/admin/settings.html.twig:3
+msgid "Lets members save what they publish here to their own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). Articles become <a href=\"https://standard.site\">standard.site</a> documents, which apps like Leaflet and Frontpage read."
+msgstr "Laat leden opslaan wat ze hier publiceren in hun eigen account op Atmosphere, het netwerk van apps gebouwd op het AT Protocol (Bluesky is de bekendste). Artikelen worden <a href=\"https://standard.site\">standard.site</a>-documenten, die apps zoals Leaflet en Frontpage lezen."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:12
+#: ./templates/default/atmosphere/admin/settings.html.twig:7
+msgid "Site-wide setting"
+msgstr "Instelling voor de hele website"
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:14
+#: ./templates/default/atmosphere/admin/settings.html.twig:8
+msgid "Turn syncing to the Atmosphere on or off for this site. When it is on, members can connect their own AT Protocol accounts from their account settings."
+msgstr "Zet synchroniseren met Atmosphere voor deze website aan of uit. Als het aanstaat, kunnen leden hun eigen AT Protocol-accounts koppelen via hun accountinstellingen."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:32
+#: ./templates/default/atmosphere/admin/settings.html.twig:19
+msgid "Sync members' posts to the Atmosphere"
+msgstr "Berichten van leden met Atmosphere synchroniseren"
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
+#: ./templates/default/atmosphere/admin/settings.html.twig:24
+msgid "Save"
+msgstr "Opslaan"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:36
+msgid "Your identity:"
+msgstr "Je identiteit:"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:40
+msgid "Server:"
+msgstr "Server:"
+

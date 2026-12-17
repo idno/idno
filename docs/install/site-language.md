@@ -47,7 +47,7 @@ If you leave the choice to each visitor, mail is written in English, because the
 
 * What your members write. Posts, comments and profiles stay in the language they were written in.
 * The addresses of your pages. A content type's address is the same in every language (`/content/photo/`), so links, feeds and bookmarks keep working when the language changes.
-* Plugins that have no translation. A plugin shows its own words in English until its author translates them. The plugins that come with Idno are translated, except the StandardSiteSync plugin.
+* Plugins that have no translation. A plugin shows its own words in English until its author translates them. The plugins that come with Idno are translated.
 * A member's own choice. Members cannot choose a language for themselves yet; there is no such setting on the account pages.
 * The command line. Commands you run in a terminal are not affected by the site language.
 

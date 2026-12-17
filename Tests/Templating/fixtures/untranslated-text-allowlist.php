@@ -22,6 +22,11 @@ return [
         'example' => 'part of the host name `tube.example.org`, the example in the blocked hosts field',
         'org' => 'part of the host name `tube.example.org`, the example in the blocked hosts field',
     ],
+    'IdnoPlugins/Atmosphere/templates/default/atmosphere/account/settings.html.twig' => [
+        'yourname' => 'part of the handle `yourname.bsky.social`, the example in the handle field',
+        'bsky' => 'part of the handle `yourname.bsky.social`, the example in the handle field',
+        'social' => 'part of the handle `yourname.bsky.social`, the example in the handle field',
+    ],
     'IdnoPlugins/Checkin/templates/default/entity/Checkin/edit.html.twig' => [
         'OpenStreetMap' => 'the name of the map data\'s source, in the credit its licence asks for',
     ],

@@ -113,8 +113,8 @@ docs/agents/                    The area reference files this file points to
 
 Four kinds of request take four paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
 
-- A **legacy page** (`Idno\Common\Page`: a third-party plugin's page, or one of StandardSiteSync's; no core
-  page and no other bundled plugin's is one): the router, the catch-all route, `LegacyController`, a
+- A **legacy page** (`Idno\Common\Page`: a third-party plugin's page; no core
+  page and no bundled plugin's is one): the router, the catch-all route, `LegacyController`, a
   `LegacyResponse`. The page writes with `header()`, `echo` and `exit`, and its exceptions are the legacy
   handler's.
 - A **site page** (a controller marked `#[SitePage]`): the controller calls a page service, which draws

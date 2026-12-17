@@ -937,7 +937,7 @@ final class ImportTest extends PortabilityTestCase
     {
         $events = [];
         $armed = true;
-        foreach (['websub/ping', 'standardsitesync/sync'] as $name) {
+        foreach (['websub/ping', 'atmosphere/sync'] as $name) {
             // There is no way to remove a listener: these record only while the test runs.
             Idno::site()->events()->addListener($name, static function () use (&$events, &$armed, $name): void {
                 if ($armed) {
@@ -953,15 +953,15 @@ final class ImportTest extends PortabilityTestCase
             return new MockResponse('<html></html>', ['response_headers' => ['Content-Type: text/html']]);
         });
         \Idno\Core\Webservice::useClient($recorder($siteRequests), $recorder($remoteRequests));
-        // Standard.site sync is not one of the rig's plugins: its hooks are registered here, and given what the plugin
+        // Atmosphere is not one of the rig's plugins: its hooks are registered here, and given what the plugin
         // needs to decide to queue a sync (site-wide switch on, an AT Protocol session on the owner; the queueing
         // needs no network). Listeners cannot be removed: with the switch off again they do nothing.
         $config = Idno::site()->config();
-        $switch = $config->standardsitesync_enabled ?? null;
+        $switch = $config->atmosphere_enabled ?? null;
         $admin = $this->admin();
         $session = $admin->standardsitesync_session ?? null;
-        (new \IdnoPlugins\StandardSiteSync\Main())->registerEventHooks();
-        $config->standardsitesync_enabled = true;
+        (new \IdnoPlugins\Atmosphere\Main())->registerEventHooks();
+        $config->atmosphere_enabled = true;
         $admin->standardsitesync_session = ['did' => 'did:plc:testadmin', 'access_token' => 'not-a-real-token'];
         $admin->save(true);
         try {
@@ -983,10 +983,10 @@ final class ImportTest extends PortabilityTestCase
             $this->assertContains('websub/ping', $events, 'a post published normally pings the hub (the queue here is the synchronous one)');
             \Idno\Core\Webmention::pingMentions(Idno::site()->config()->getURL() . 'x', '<a href="http://target.example/post">a link</a>');
             $this->assertNotSame([], [...$siteRequests, ...$remoteRequests], 'and a webmention is looked for outside one');
-            $this->assertContains('standardsitesync/sync', $events, 'and a post saved normally is queued for the PDS: the absence during the import is the guard\'s');
+            $this->assertContains('atmosphere/sync', $events, 'and a post saved normally is queued for the PDS: the absence during the import is the guard\'s');
         } finally {
             $armed = false;
-            $config->standardsitesync_enabled = $switch;
+            $config->atmosphere_enabled = $switch;
             $admin->standardsitesync_session = $session;
             $admin->save(true);
             \Idno\Core\Webservice::useClient(null);
