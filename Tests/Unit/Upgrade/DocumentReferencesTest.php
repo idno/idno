@@ -227,14 +227,26 @@ final class DocumentReferencesTest extends TestCase
         self::assertSame([], $gone->unresolved, 'an administrator who has since been deleted is the expected state');
     }
 
-    // Catches: a record of a plugin that is not part of this code (1.9's portfolio) being dropped, rewritten or reported as unresolved
-    // by the upgrade: the plugin finds it as it was when it arrives.
-    public function testARecordOfAClassThisCodeDoesNotHaveIsKeptByteForByteApartFromTheFieldsEveryRecordHas(): void
+    // Catches: an upgraded portfolio listing nothing (its posts were named by public id and are found by record id), losing the order of its posts, or the upgrade
+    // listing as a failure a post that was deleted since (the expected state).
+    public function testAPortfolioNamesItsPostsByIdInTheOrderTheyWereIn(): void
     {
-        $portfolio = ['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA_URL, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'];
-        $converted = DocumentReferences::convert($portfolio, $this->map());
-        self::assertSame(['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA, 'access' => 'PUBLIC', 'items' => [self::BO_URL, self::CLUB_URL], 'portfolio_slug' => 'best'], $converted->document, 'the owner every record has is converted and the plugin\'s own fields are exactly as they were');
-        self::assertSame([], $converted->unresolved);
+        $first = 'https://example.test/2023/first';
+        $second = 'https://example.test/2023/second';
+        $gone = 'https://example.test/2023/deleted';
+        $map = ReferenceMap::of([
+            self::ADA_URL => ['id' => self::ADA, 'type' => 'user'],
+            $first => ['id' => 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1', 'type' => 'entity'],
+            $second => ['id' => 's2s2s2s2s2s2s2s2s2s2s2s2s2s2s2s2', 'type' => 'entity'],
+        ]);
+        $portfolio = ['entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio', 'owner' => self::ADA_URL, 'access' => 'PUBLIC', 'items' => [$second, $gone, $first], 'portfolio_slug' => 'best'];
+
+        $converted = DocumentReferences::convert($portfolio, $map);
+
+        self::assertSame(['s2s2s2s2s2s2s2s2s2s2s2s2s2s2s2s2', $gone, 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1'], $converted->document['items']);
+        self::assertSame([self::ADA, 'best'], [$converted->document['owner'], $converted->document['portfolio_slug']]);
+        self::assertSame([], $converted->unresolved, 'a post deleted since is the expected state');
+        self::assertFalse(DocumentReferences::convert($converted->document, $map)->changed, 'converting a converted portfolio changes nothing');
     }
 
     private const CASE = 'IdnoPlugins\\Moderation\\Entities\\ModerationCase';

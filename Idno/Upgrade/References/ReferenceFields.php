@@ -8,9 +8,8 @@ namespace Idno\Upgrade\References;
  * The fields of a stored record that name another record by its public id (`uuid`) in a site made by Idno 1.x, and what the upgrade turns each into: the
  * record id (`_id`). One list, read by DocumentReferences (the conversion of a document) and by the docs and tests that say what is converted.
  *
- * It lists the fields of the classes this code has, as release 1.9 stored them, and no more. A class this code does not have (the portfolio plugin of 1.9)
- * is not here: its records are kept as they are, apart from the `owner` and `access` every record has, and `docs/agents/upgrade.md` lists what that plugin
- * must add when it arrives. The stored sets of closed accounts are not fields of a record: ClosedAccounts builds them.
+ * It lists the fields of the classes this code has, as release 1.9 stored them, and no more: a plugin class this code does not have keeps its records as
+ * they are, apart from the `owner` and `access` every record has. The stored sets of closed accounts are not fields of a record: ClosedAccounts builds them.
  *
  * An entry holds:
  *  - `class`: the `entity_subtype` the field belongs to, or null for a field every record can have;
@@ -74,6 +73,8 @@ final class ReferenceFields
 
     public const LOG_ENTRY = 'IdnoPlugins\\Moderation\\Entities\\LogEntry';
 
+    public const PORTFOLIO = 'IdnoPlugins\\Portfolios\\Portfolio';
+
     /**
      * The `entity_subtype`s of the records 1.9 made for the site itself, which have no member as their owner: their `owner` is an address of the site
      * (`<site>accounts`, `<site>moderation`), not a reference, so it is neither converted nor listed.
@@ -115,6 +116,8 @@ final class ReferenceFields
             self::entry(self::REPORT, 'reporter_uuid', self::SCALAR, null, self::USER, [], true),
             self::entry(self::LOG_ENTRY, 'actor_uuid', self::SCALAR, null, self::USER, [], true),
             self::entry(self::LOG_ENTRY, 'subject_uuid', self::SCALAR, null, self::USER, [], true),
+            // A portfolio's posts, in order. A post deleted since is the expected state, so none is listed.
+            self::entry(self::PORTFOLIO, 'items', self::LIST, null, self::POST, [], true),
         ];
     }
 

@@ -265,18 +265,25 @@ final class ReferenceConversionTest extends TestCase
         $this->assertSame(['event' => 'websub/received', 'subscriber' => 'dana', 'subscription' => 'bob'], array_intersect_key(json_decode($lines[0], true), array_flip(['event', 'subscriber', 'subscription'])));
     }
 
-    // Catches: the fields 1.9 stored that a plugin this code does not have yet will read (a portfolio's items) being lost, rewritten or listed as a failure by
-    // the upgrade, and the ban of a member no longer naming the administrator who made it.
-    public function testWhatTheUpgradeDoesNotConvertIsKeptAsItWasAndTheBanIsNamedById(): void
+    // Catches: the ban of a member no longer naming the administrator who made it, or the ban itself being lost by the upgrade.
+    public function testTheBanOfAMemberIsKeptAndNamesItsAdministratorById(): void
     {
         $world = $this->world();
         $this->upgrade();
 
         $this->assertSame($world->ids['alice'], $this->document('gina')['banned_by'], 'the administrator who banned the member');
         $this->assertSame(1_700_000_600, $this->document('gina')['banned'], 'and the ban is as it was');
-        $kept = $this->document('portfolio');
-        $this->assertSame($world->ids['alice'], $kept['owner'], 'a portfolio has an owner like every record');
-        $this->assertSame([$world->uuid('public-file-post'), $world->uuid('group-post')], $kept['items'], 'and its own list is as it was');
+    }
+
+    // Catches: an upgraded portfolio listing nothing (it named its posts by public id; the plugin finds them by record id), or losing the order of its posts.
+    public function testAPortfolioNamesItsPostsByIdInTheirOrderAfterTheUpgrade(): void
+    {
+        $world = $this->world();
+        $this->upgrade();
+
+        $portfolio = $this->document('portfolio');
+        $this->assertSame($world->ids['alice'], $portfolio['owner']);
+        $this->assertSame([$world->ids['public-file-post'], $world->ids['group-post']], $portfolio['items']);
         $this->assertSame([], $this->db()->fetchAllAssociative('select record_id, field from ' . UnresolvedReferences::TABLE . ' where record_id = ?', [$world->ids['portfolio']]), 'it is not listed');
     }
 
@@ -562,7 +569,6 @@ final class ReferenceConversionTest extends TestCase
         $notHereYet = [
             'Idno\\Entities\\ClosedAccount' => ['account_uuid'],
             'IdnoPlugins\\Moderation\\Entities\\ModerationCase' => ['target_uuid', 'subject_uuid', 'resolved_by', 'notes'],
-            'IdnoPlugins\\Portfolios\\Portfolio' => ['items'],
         ];
         $walk = function (mixed $value, string $where) use (&$walk, $public, $world): void {
             if (is_string($value)) {
