@@ -104,6 +104,7 @@ final class ArchiveExporter
             throw new \RuntimeException('Only an administrator can export the site.');
         }
         $work = $this->makeDirectory($this->site->temporaryDirectory(), 'idno-export-');
+        $this->exportedFor = $requestedById;
         try {
             $folder = $this->buildFolder($work, $report ?? new ExportReport());
             $filename = $this->archiveName();
@@ -126,8 +127,29 @@ final class ArchiveExporter
                 fclose($stream);
             }
         } finally {
+            $this->exportedFor = null;
             self::removeTree($work);
         }
+    }
+
+    /// The administrator an archive is being made for on the site's pages; null for the archive the operator makes at the command line, which holds every record
+    private ?string $exportedFor = null;
+
+    /**
+     * Whether a record is left out of the archive being made: a kind of record that some administrators must not find in theirs
+     * (see ExportRestricted: the moderation records about the administrator) is, for the administrator it is hidden from.
+     *
+     * @param array<string, mixed> $record
+     */
+    private function isHiddenFromExporter(array $record): bool
+    {
+        $class = $record['entity_subtype'] ?? null;
+        if ($this->exportedFor === null || !is_string($class) || !is_subclass_of($class, ExportRestricted::class)) {
+            return false;
+        }
+        $entity = $this->entities->hydrate($record);
+
+        return $entity instanceof ExportRestricted && $entity->isHiddenFromExportBy($this->exportedFor);
     }
 
     /**
@@ -250,6 +272,9 @@ final class ArchiveExporter
                     break;
                 }
                 foreach ($records as $record) {
+                    if ($this->isHiddenFromExporter($record)) {
+                        continue;
+                    }
                     $entity = $this->entities->hydrate($record);
                     if ($entity === null) {
                         continue;
@@ -529,7 +554,12 @@ final class ArchiveExporter
         }
         @chmod($folder . '/exported_data.sql', 0600);
         try {
-            foreach ($this->dump->inserts('entities') as $inserts) {
+            $skip = $this->exportedFor === null ? null : function (array $row): bool {
+                $document = json_decode((string) ($row['data'] ?? ''), true);
+
+                return is_array($document) && $this->isHiddenFromExporter($document);
+            };
+            foreach ($this->dump->inserts('entities', 20, $skip) as $inserts) {
                 fwrite($out, $inserts);
             }
         } finally {

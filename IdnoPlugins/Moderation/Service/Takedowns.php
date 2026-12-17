@@ -30,11 +30,16 @@ final class Takedowns
         if ($entity->isModerated()) {
             return true;
         }
+        // (asked before the post is marked: a post that is taken down no longer announces anything)
+        $announced = $entity->announcesMentions();
         $entity->moderate(Entity::MODERATION_REMOVED);
         if (!$entity->save(true)) {
             return false;
         }
         $this->events->triggerEvent('moderation/takedown', ['object' => $entity]);
+        if ($announced) {
+            $this->events->triggerEvent('moderation/announce-removal', ['object' => $entity]);
+        }
 
         return true;
     }

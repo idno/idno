@@ -49,6 +49,13 @@ namespace IdnoPlugins\Moderation {
                 }
                 \Idno\Core\Idno::container()->get(Service\Notices::class)->send($data);
             });
+            // A post that was announced and is taken down tells the pages it linked to, as a deletion does
+            \Idno\Core\Idno::site()->events()->addListener('moderation/announce-removal', function (\Idno\Core\Event $event) {
+                $entity = $event->data()['object'] ?? null;
+                if ($entity instanceof \Idno\Common\Entity) {
+                    \Idno\Core\Webmention::queueMentions($entity->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($entity->getTitle() . ' ' . $entity->getDescription()));
+                }
+            });
         }
 
         function getAdminIcon()

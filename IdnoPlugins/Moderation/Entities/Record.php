@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
@@ -10,7 +12,7 @@ namespace IdnoPlugins\Moderation\Entities {
      * record of a report. The plugin's own lookups go through `Service\Records`, which reads them whoever is signed in; what it returns is shown to
      * administrators only. Their references (the reported post, the member a case is about, who reported, who acted) are record ids.
      */
-    abstract class Record extends \Idno\Common\Entity
+    abstract class Record extends \Idno\Common\Entity implements \Idno\Portability\ExportRestricted
     {
         const ACCESS = 'MODERATION';
 
@@ -47,6 +49,15 @@ namespace IdnoPlugins\Moderation\Entities {
             $user = \Idno\Entities\User::getByIdCached($user_id);
 
             return $user && $user->isAdmin();
+        }
+
+        /**
+         * An administrator never sees a record about themselves (the member reported, or the author of what was reported), and so does not find it in the
+         * archive of the site they export on its pages either.
+         */
+        public function isHiddenFromExportBy(string $administratorId): bool
+        {
+            return $administratorId !== '' && (string) $this->subject_uuid === $administratorId;
         }
 
         function getTitle()

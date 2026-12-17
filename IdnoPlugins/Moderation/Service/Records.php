@@ -86,6 +86,24 @@ final class Records
         return null;
     }
 
+    /**
+     * The revision a case has in the store this moment (a read of the stored record, not of a copy loaded earlier), or null when it is gone: an
+     * action asks right before it writes, so that two administrators who both opened a case cannot both decide it.
+     */
+    public function storedRevision(string $id): ?int
+    {
+        if (!Text::isId($id)) {
+            return null;
+        }
+        $record = $this->unrestricted(fn (): mixed => $this->db->getRecord($id));
+        if (!is_array($record) && !is_object($record)) {
+            return null;
+        }
+        $record = (array) $record;
+
+        return (int) ($record['revision'] ?? 0);
+    }
+
     /** Saves a case that changes what an action depends on: the revision goes up. */
     public function saveCase(ModerationCase $case): bool
     {
@@ -114,9 +132,20 @@ final class Records
         return $cases;
     }
 
+    /**
+     * How many open cases an administrator handles, counted by the store (every page of the plugin's menu asks): the open cases, less those about the
+     * administrator themself, which they are never shown (see Handling).
+     */
     public function countOpen(User $viewer): int
     {
-        return count($this->cases(ModerationCase::OPEN, $viewer));
+        if (empty($viewer->admin) || $viewer->isBanned() || $viewer->isClosed()) {
+            return 0;
+        }
+        // (counted on the records, which are counted whoever is signed in: an entity count would apply the viewer's access)
+        $open = (int) $this->db->countRecords(['entity_subtype' => ModerationCase::class, 'status' => ModerationCase::OPEN]);
+        $about = (int) $this->db->countRecords(['entity_subtype' => ModerationCase::class, 'status' => ModerationCase::OPEN, 'subject_uuid' => (string) $viewer->getID()]);
+
+        return max(0, $open - $about);
     }
 
     /**
@@ -177,13 +206,17 @@ final class Records
      *
      * @return array{filed: int, dismissed: int}
      */
-    public function reporterRecord(string $reporterId): array
+    public function reporterRecord(string $reporterId, ?User $viewer = null): array
     {
         $filed = 0;
         $dismissed = 0;
         foreach ($this->find(Report::class, ['reporter_uuid' => $reporterId], 1000) as $report) {
-            $filed++;
             $case = $this->load((string) $report->case_id);
+            // (a report about the administrator who is looking is not counted: they are never shown it, and a count would tell them it exists)
+            if ($viewer !== null && $case !== null && !$this->handling->canHandle($viewer, $case)) {
+                continue;
+            }
+            $filed++;
             if ($case !== null && $case->outcome === 'dismissed') {
                 $dismissed++;
             }
@@ -193,14 +226,15 @@ final class Records
     }
 
     /**
-     * Every banned member, most recently banned first
+     * One page of the banned members, most recently banned first within the page. The store finds them (a query on the ban), so a site with many members
+     * loads none of the others.
      *
      * @return list<User>
      */
-    public function bannedMembers(): array
+    public function bannedMembers(int $limit = 50, int $offset = 0): array
     {
         $banned = [];
-        foreach (User::get([], [], 100000) ?: [] as $user) {
+        foreach ($this->unrestricted(static fn (): mixed => User::get(['banned' => ['$gt' => 0]], [], max(1, $limit), max(0, $offset))) ?: [] as $user) {
             if ($user instanceof User && $user->isBanned()) {
                 $banned[] = $user;
             }
@@ -208,6 +242,12 @@ final class Records
         usort($banned, static fn (User $a, User $b): int => (int) $b->banned <=> (int) $a->banned);
 
         return $banned;
+    }
+
+    /** How many members are banned (counted by the store) */
+    public function countBanned(): int
+    {
+        return (int) $this->db->countRecords(['entity_subtype' => User::class, 'banned' => ['$gt' => 0]]);
     }
 
     /**

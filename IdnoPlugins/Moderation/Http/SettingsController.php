@@ -71,7 +71,7 @@ final class SettingsController
                 'notify' => $this->settings->notifiesAdmins(),
                 'fixed' => $this->settings->isFixed(),
                 'open_count' => $this->records->countOpen($admin),
-                'banned_count' => count($this->records->bannedMembers()),
+                'banned_count' => $this->records->countBanned(),
             ]),
         ]);
     }

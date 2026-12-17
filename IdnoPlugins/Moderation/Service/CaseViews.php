@@ -73,7 +73,7 @@ final class CaseViews
         $reports = [];
         foreach ($this->records->reportsOf($case) as $report) {
             $reporter = $this->records->reporterOf($report);
-            $record = $this->records->reporterRecord((string) $report->reporter_uuid);
+            $record = $this->records->reporterRecord((string) $report->reporter_uuid, $admin);
             $entries = is_array($report->entries) && $report->entries !== [] ? $report->entries : [['time' => $report->created, 'reason' => $report->reason, 'description' => $report->description]];
             $reports[] = [
                 'name' => $reporter !== null ? strip_tags((string) $reporter->getTitle()) : (string) $report->reporter_name,
@@ -168,6 +168,7 @@ final class CaseViews
             $action === 'report' && isset($this->reasons->all()[$detail]) => $this->reasons->label($detail),
             $detail === 'already-gone' => $this->translation->translate('Already gone'),
             $detail === 'posts-hidden' => $this->translation->translate('Posts hidden'),
+            preg_match('/^posts-hidden:(\d{1,9})$/', $detail, $count) === 1 => $this->translation->translate('Posts hidden') . ' (' . $count[1] . ')',
             default => $detail,
         };
     }

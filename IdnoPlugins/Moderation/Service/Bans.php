@@ -50,10 +50,9 @@ final class Bans
             return ['ok' => false, 'message' => $this->translation->translate("The last administrator can't be banned.")];
         }
         $member->save(true);
-        if ($hide) {
-            $this->takedowns->hideAllBy($member);
-        }
-        $this->records->log($admin, 'ban', $case, $hide ? 'posts-hidden' : '', $member);
+        // (hiding runs in this request and does not resume if it stops: the log line says how many posts it hid, so a ban that stopped short shows)
+        $hidden = $hide ? $this->takedowns->hideAllBy($member) : 0;
+        $this->records->log($admin, 'ban', $case, $hide ? 'posts-hidden:' . $hidden : '', $member);
         if (!empty($options['notify']) && !empty($member->email)) {
             $this->notices->deliver('banned', (string) $member->email, ['category' => (string) ($options['category'] ?? '')]);
         }

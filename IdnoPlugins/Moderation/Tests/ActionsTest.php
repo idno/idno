@@ -49,6 +49,23 @@ final class ActionsTest extends ModerationSiteTestCase
         return (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($postId) . ')->getModerationStatus();');
     }
 
+    // Catches: two administrators who both opened a case both deciding it (the second must be refused and change nothing).
+    public function testASecondDecisionOnTheSameCaseIsRefusedAndChangesNothing(): void
+    {
+        [$post, $case] = $this->reportedPost('A post two administrators decide');
+        $this->member('admin2', true);
+        $seen = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
+
+        $this->assertSame(302, $this->act($case, 'dismiss', [], $seen)->status);
+        $after = $this->case($case);
+        $this->assertSame('dismissed', $after['outcome']);
+
+        // The second administrator saw the case before it was dismissed and asks for the post to be removed
+        $this->act($case, 'remove', [], $seen, 'admin2');
+        $this->assertSame($after, $this->case($case), 'the case is as the first decision left it');
+        $this->assertNotSame('removed', $this->postStatus($post));
+    }
+
     // Catches: remove not hiding the post, or restore not bringing it back as it was (and back to being published).
     public function testRemovingAPostHidesItAndRestoringPutsItBack(): void
     {

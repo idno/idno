@@ -29,9 +29,11 @@ final class CollectionDump
     }
 
     /**
+     * @param \Closure|null $skip Asked about each row (its columns by name), true to leave the row out
+     *
      * @return \Generator<int, string> the lines of SQL of each batch of rows
      */
-    public function inserts(string $collection, int $batch = 20): \Generator
+    public function inserts(string $collection, int $batch = 20, ?\Closure $skip = null): \Generator
     {
         $table = JsonRecordStore::tableName($collection);
         if ($table === null || !$this->catalog->hasTable($table)) {
@@ -49,6 +51,9 @@ final class CollectionDump
             }
             $output = '';
             foreach ($rows as $row) {
+                if ($skip !== null && $skip($row)) {
+                    continue;
+                }
                 $values = array_map(fn (mixed $value): string => $this->connection->quote((string) $value), array_values($row));
                 $output .= 'insert into ' . $table . ' ' . $names . ' values (' . implode(',', $values) . ");\n\n";
             }

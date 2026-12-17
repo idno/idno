@@ -78,13 +78,11 @@ final class QueueController
             $tab = 'unresolved';
         }
 
-        $open = $this->records->cases(ModerationCase::OPEN, $admin);
-        $banned = $this->records->bannedMembers();
         $offset = max(0, (int) $page->text('offset'));
         $vars = [
             'tab' => $tab,
-            'open_count' => count($open),
-            'banned_count' => count($banned),
+            'open_count' => $this->records->countOpen($admin),
+            'banned_count' => $this->records->countBanned(),
             'offset' => $offset,
             'per_page' => self::PER_PAGE,
             'cases' => [],
@@ -95,6 +93,7 @@ final class QueueController
         ];
         switch ($tab) {
             case 'unresolved':
+                $open = $this->records->cases(ModerationCase::OPEN, $admin);
                 $vars['total'] = count($open);
                 $vars['cases'] = $this->items(array_slice($open, $offset, self::PER_PAGE), $case);
                 break;
@@ -104,8 +103,8 @@ final class QueueController
                 $vars['cases'] = $this->items(array_slice($resolved, $offset, self::PER_PAGE), $case);
                 break;
             case 'banned':
-                $vars['total'] = count($banned);
-                $vars['banned'] = array_map($this->views->banned(...), array_slice($banned, $offset, self::PER_PAGE));
+                $vars['total'] = $vars['banned_count'];
+                $vars['banned'] = array_map($this->views->banned(...), $this->records->bannedMembers(self::PER_PAGE, $offset));
                 break;
             case 'log':
                 // Nothing about a case this administrator must not see

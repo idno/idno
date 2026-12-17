@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
@@ -12,7 +14,7 @@ namespace IdnoPlugins\Moderation\Entities {
      */
     #[\Idno\Storage\Attribute\AsEntity('moderation_log_entry')]
     #[\Idno\Storage\Attribute\IndexedField('case_id')]
-    class LogEntry extends Record
+    final class LogEntry extends Record
     {
     }
 

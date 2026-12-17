@@ -71,7 +71,7 @@ final class MemberController
             'body' => $this->renderer->templateOnACopy('moderation/admin/member', [
                 'tab' => 'member',
                 'open_count' => $this->records->countOpen($admin),
-                'banned_count' => count($this->records->bannedMembers()),
+                'banned_count' => $this->records->countBanned(),
                 'url' => $this->addresses->displayUrl() . 'admin/moderation/member/' . $member->getID(),
                 'name' => strip_tags((string) $member->getTitle()),
                 'handle' => (string) $member->getHandle(),
@@ -83,7 +83,7 @@ final class MemberController
                 'banned' => $ban !== null,
                 'ban' => $ban === null ? null : $this->views->banned($member),
                 'hidden' => $member->isHiddenByBan(),
-                'record' => $this->records->reporterRecord((string) $member->getID()),
+                'record' => $this->records->reporterRecord((string) $member->getID(), $admin),
                 'cases' => array_map(fn ($case): array => $this->views->item($case), $cases),
                 'log' => $this->views->logLines($this->records->logEntries(['subject_uuid' => (string) $member->getID()], 200), true),
             ]),

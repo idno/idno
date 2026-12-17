@@ -78,6 +78,11 @@ final class Decisions
             return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
         }
 
+        // Right before anything is changed: another administrator may have decided the case since it was read
+        if ($this->records->storedRevision((string) $case->getID()) !== (int) $case->revision) {
+            return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+        }
+
         $entity = $this->records->targetEntityOf($case);
 
         switch ($action) {

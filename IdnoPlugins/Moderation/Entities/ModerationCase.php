@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
@@ -30,7 +32,7 @@ namespace IdnoPlugins\Moderation\Entities {
      */
     #[\Idno\Storage\Attribute\AsEntity('moderation_case')]
     #[\Idno\Storage\Attribute\IndexedField('target_key')]
-    class ModerationCase extends Record
+    final class ModerationCase extends Record
     {
         const OPEN = 'open';
         const RESOLVED = 'resolved';

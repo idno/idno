@@ -133,6 +133,65 @@ final class ArchiveExporterTest extends PortabilityTestCase
         $zip->close();
     }
 
+    // Catches: an administrator downloading the reports about themselves, and the names of those who made them, in the full export.
+    public function testTheExportAnAdministratorMakesHasNoModerationRecordAboutThem(): void
+    {
+        $admin = $this->admin();
+        $other = $this->user();
+        $made = [];
+        foreach ([[$admin, 'about the administrator'], [$other, 'about another member']] as [$subject, $words]) {
+            $case = new \IdnoPlugins\Moderation\Entities\ModerationCase();
+            $case->subject_uuid = (string) $subject->getID();
+            $case->save(true);
+            $report = new \IdnoPlugins\Moderation\Entities\Report();
+            $report->case_id = (string) $case->getID();
+            $report->reporter_name = 'Reporter ' . $words;
+            $report->description = 'Words ' . $words;
+            $report->save(true);
+            $entry = new \IdnoPlugins\Moderation\Entities\LogEntry();
+            $entry->case_id = (string) $case->getID();
+            $entry->subject_uuid = (string) $subject->getID();
+            $entry->detail = 'Log ' . $words;
+            $entry->save(true);
+            $made[$words] = [$case, $report, $entry];
+        }
+
+        try {
+            $id = $this->exporter()->export((string) $admin->getID());
+            $this->removeFileAfterwards($id);
+            $path = (string) tempnam(sys_get_temp_dir(), 'idno-portability-');
+            $this->removeAfterwards($path);
+            file_put_contents($path, stream_get_contents(Idno::container()->get(FileStore::class)->readStream($id)));
+            $zip = new \ZipArchive();
+            $this->assertTrue($zip->open($path) === true);
+            $entities = (string) $zip->getFromName('entities.json');
+            $sql = (string) $zip->getFromName('exported_data.sql');
+            $zip->close();
+
+            $this->assertStringContainsString('Words about another member', $sql, 'the other reports are still in the dump');
+            $this->assertStringContainsString('Log about another member', $sql);
+            $this->assertStringContainsString((string) $made['about another member'][0]->getID(), $sql);
+            foreach (['entities.json' => $entities, 'exported_data.sql' => $sql] as $name => $contents) {
+                $this->assertStringNotContainsString('Words about the administrator', $contents, $name);
+                $this->assertStringNotContainsString('Log about the administrator', $contents, $name);
+                $this->assertStringNotContainsString('Reporter about the administrator', $contents, $name);
+                $this->assertStringNotContainsString((string) $made['about the administrator'][0]->getID(), $contents, $name);
+            }
+
+            // The archive the server's operator makes at the command line holds everything
+            [$folder] = $this->exportAndRead($this->exporter());
+            $this->assertStringContainsString('Words about the administrator', (string) file_get_contents($folder . '/exported_data.sql'));
+        } finally {
+            Idno::site()->db()->setIgnoreAccess(true);
+            foreach ($made as $records) {
+                foreach ($records as $record) {
+                    $record->delete();
+                }
+            }
+            Idno::site()->db()->setIgnoreAccess(false);
+        }
+    }
+
     public function testOnlyAnAdministratorCanExport(): void
     {
         $before = $this->workingDirectories();

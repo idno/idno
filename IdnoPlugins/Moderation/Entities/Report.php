@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
@@ -13,8 +15,21 @@ namespace IdnoPlugins\Moderation\Entities {
      */
     #[\Idno\Storage\Attribute\AsEntity('moderation_report')]
     #[\Idno\Storage\Attribute\IndexedField('case_id')]
-    class Report extends Record
+    final class Report extends Record
     {
+        /** A report is about whoever its case is about. */
+        public function isHiddenFromExportBy(string $administratorId): bool
+        {
+            $db = \Idno\Core\Idno::site()->db();
+            $before = $db->setIgnoreAccess(true);
+            try {
+                $case = ModerationCase::getByID((string) $this->case_id);
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+
+            return $case instanceof ModerationCase && $case->isHiddenFromExportBy($administratorId);
+        }
     }
 
 }
