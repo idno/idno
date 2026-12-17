@@ -104,6 +104,50 @@ final class Records
         return (int) ($record['revision'] ?? 0);
     }
 
+    /**
+     * Saves the outcome of an administrator's action on a case, only if the case is still as it was when they began (nobody decided it meanwhile): the
+     * stored revision is read again here, after the slow steps of the action, right before the write. Notes added meanwhile are kept.
+     *
+     * @return bool false when the case was changed by someone else: nothing is written
+     */
+    public function saveDecision(ModerationCase $case): bool
+    {
+        if ($this->storedRevision((string) $case->getID()) !== (int) $case->revision) {
+            return false;
+        }
+        $this->mergeStoredNotes($case);
+
+        return $this->saveCase($case);
+    }
+
+    /** Saves a case after a note was added to it, keeping the notes others added meanwhile (the revision stays) */
+    public function saveNote(ModerationCase $case): bool
+    {
+        $this->mergeStoredNotes($case);
+
+        return (bool) $case->save();
+    }
+
+    /** Adds to the case's notes those the store has and it lacks (a note is told by its time, author and text), oldest first */
+    private function mergeStoredNotes(ModerationCase $case): void
+    {
+        $id = (string) $case->getID();
+        $record = Text::isId($id) ? $this->unrestricted(fn (): mixed => $this->db->getRecord($id)) : null;
+        $stored = is_array($record) || is_object($record) ? ((array) $record)['notes'] ?? [] : [];
+        $notes = is_array($case->notes) ? $case->notes : [];
+        $known = [];
+        foreach ($notes as $note) {
+            $known[($note['time'] ?? '') . '|' . ($note['by'] ?? '') . '|' . ($note['text'] ?? '')] = true;
+        }
+        foreach (is_array($stored) ? $stored : [] as $note) {
+            if (is_array($note) && !isset($known[($note['time'] ?? '') . '|' . ($note['by'] ?? '') . '|' . ($note['text'] ?? '')])) {
+                $notes[] = $note;
+            }
+        }
+        usort($notes, static fn ($a, $b): int => (int) ($a['time'] ?? 0) <=> (int) ($b['time'] ?? 0));
+        $case->notes = $notes;
+    }
+
     /** Saves a case that changes what an action depends on: the revision goes up. */
     public function saveCase(ModerationCase $case): bool
     {

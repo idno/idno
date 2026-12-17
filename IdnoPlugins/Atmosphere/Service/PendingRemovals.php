@@ -40,8 +40,11 @@ final class PendingRemovals
     /** The event the queue runs to try a member's removals again */
     public const RETRY_EVENT = 'atmosphere/removals';
 
-    /** @var list<array{did: string, collection: string, rkey: string}> removals that failed in this call and are to be kept */
+    /** @var list<array{did: string, collection: string, rkey: string, entity: string}> removals that failed in this call and are to be kept */
     private array $failed = [];
+
+    /** The id of the post the take-away in progress is for ('' when it is not for one post) */
+    private string $entityId = '';
 
     private ?\Throwable $firstFailure = null;
 
@@ -52,10 +55,11 @@ final class PendingRemovals
     /**
      * Starts a take-away: whatever an earlier one that never reached settle() left is forgotten.
      */
-    public function begin(): void
+    public function begin(string $entityId = ''): void
     {
         $this->failed = [];
         $this->firstFailure = null;
+        $this->entityId = $entityId;
     }
 
     /**
@@ -70,7 +74,7 @@ final class PendingRemovals
             if (self::isGone($e)) {
                 return;
             }
-            $this->failed[] = ['did' => $client->getDid(), 'collection' => $collection, 'rkey' => $rkey];
+            $this->failed[] = ['did' => $client->getDid(), 'collection' => $collection, 'rkey' => $rkey, 'entity' => $this->entityId];
             $this->firstFailure ??= $e;
         }
     }
@@ -106,9 +110,12 @@ final class PendingRemovals
      * Tries the removals the member has waiting. Called with a client the caller already made, at the member's next write, by the queued retry, and
      * when they disconnect (`$all`: whether or not their pause is over).
      *
+     * @param \Closure(string): bool|null $isLive Told the id of the post an entry was kept for: true when that post is public and published again, whose
+     *                                     record was written again since, so the entry is dropped and the record is not deleted
+     *
      * @return int how many removals are still waiting
      */
-    public function drain(User $user, ATProtoClient $client, bool $all = false): int
+    public function drain(User $user, ATProtoClient $client, bool $all = false, ?\Closure $isLive = null): int
     {
         $waiting = self::listOf($user);
         if ($waiting === []) {
@@ -125,6 +132,11 @@ final class PendingRemovals
                 // (another account's, or too old: nothing this connection can still do)
                 $done[$key] = true;
                 $gaveUp = $gaveUp || $entry['did'] === $did;
+                continue;
+            }
+            if ($entry['entity'] !== '' && $isLive !== null && $isLive($entry['entity'])) {
+                // (the post is public and published again: what is on the account is its record, not one to take away)
+                $done[$key] = true;
                 continue;
             }
             if (!$all && $entry['after'] > $now) {
@@ -177,14 +189,16 @@ final class PendingRemovals
     /**
      * The queued retry: the member's waiting removals are tried again, if they are still connected.
      */
-    public function retryFor(string $memberId): void
+    public function retryFor(string $memberId, ?\Closure $isLive = null): void
     {
+        // A removal only takes content away: it is tried for a member who is banned (what a ban hid must come off their account, and they can write
+        // nothing that would try it) and for one whose account is being deleted, for as long as their connection is stored
         $member = Main::storedMemberById($memberId);
-        if ($member === null || $member->isBanned() || $member->isClosed() || !Main::isUserConnected($member)) {
+        if ($member === null || !Main::isUserConnected($member)) {
             return;
         }
         try {
-            $this->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)));
+            $this->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), false, $isLive);
         } catch (\Throwable $e) {
             $this->logger->error('Atmosphere: removals could not be tried again: ' . LogText::clean($e->getMessage()));
         }
@@ -226,7 +240,7 @@ final class PendingRemovals
     /**
      * What the member has stored, cut to what the entries are (anything else in the field is dropped).
      *
-     * @return list<array{did: string, collection: string, rkey: string, tries: int, at: int, after: int}>
+     * @return list<array{did: string, collection: string, rkey: string, entity: string, tries: int, at: int, after: int}>
      */
     private static function listOf(User $user): array
     {
@@ -243,6 +257,7 @@ final class PendingRemovals
                 'did'        => $entry['did'],
                 'collection' => $entry['collection'],
                 'rkey'       => $entry['rkey'],
+                'entity'     => is_string($entry['entity'] ?? null) ? $entry['entity'] : '',
                 'tries'      => (int) ($entry['tries'] ?? 0),
                 'at'         => (int) ($entry['at'] ?? 0),
                 'after'      => (int) ($entry['after'] ?? 0),
@@ -253,7 +268,7 @@ final class PendingRemovals
     }
 
     /**
-     * @param list<array{did: string, collection: string, rkey: string, tries?: int, at?: int, after?: int}> $list
+     * @param list<array{did: string, collection: string, rkey: string, entity?: string, tries?: int, at?: int, after?: int}> $list
      * @return list<array<string, mixed>> the newest entries, one for each record
      */
     private static function bounded(array $list): array

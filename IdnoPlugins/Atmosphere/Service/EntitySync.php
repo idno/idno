@@ -189,7 +189,7 @@ final class EntitySync
         try {
             $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
             // Whatever an earlier take-away could not remove is tried again now that the account answers
-            $this->removals->drain($user, $client);
+            $this->removals->drain($user, $client, false, $this->liveCheck());
 
             if ($this->posts->handles($entity)) {
                 return $this->syncPost($client, $entity, $user, $skipExisting);
@@ -288,10 +288,10 @@ final class EntitySync
         $client = null;
         try {
             $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
-            $this->removals->drain($user, $client);
+            $this->removals->drain($user, $client, false, $this->liveCheck());
 
             // A record the PDS does not take away now is kept on the member's list of removals to try again, so the post can forget it
-            $this->removals->begin();
+            $this->removals->begin((string) $entity->getID());
             $changed = $this->posts->remove($client, $entity, $this->removals);
             if ($this->feed->remove($client, $entity, $this->removals)) {
                 $changed = true;
@@ -328,6 +328,20 @@ final class EntitySync
         $user = $entity->getOwner();
 
         return ($user instanceof User && !empty(Main::getATProtoSessionForUser($user))) ? $user : null;
+    }
+
+    /**
+     * Asks whether a post is public and published as it is stored now: a removal kept for a post that is, is no longer wanted.
+     *
+     * @return \Closure(string): bool
+     */
+    public function liveCheck(): \Closure
+    {
+        return function (string $id): bool {
+            $post = $this->stored($id);
+
+            return $post !== null && $this->shouldSync($post);
+        };
     }
 
     /**

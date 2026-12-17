@@ -39,6 +39,15 @@ final class Bans
         }
         $member = $found;
         if ($member->isBanned()) {
+            if (!empty($options['hide_all'])) {
+                // Hiding everything that was asked for with the ban may have stopped part way: asking again does the rest (what is hidden is skipped).
+                // No second mail, and the ban is not lifted.
+                $member->hideByBan();
+                $member->save(true);
+                $hidden = $this->takedowns->hideAllBy($member);
+                $this->records->log($admin, 'ban', $case, 'posts-hidden:' . $hidden, $member);
+            }
+
             return ['ok' => true, 'message' => $this->translation->translate('That member is already banned.'), 'already' => true];
         }
         $hide = !empty($options['hide_all']);

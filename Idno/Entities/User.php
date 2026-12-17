@@ -1480,6 +1480,21 @@ namespace Idno\Entities {
          *
          * @return bool
          */
+        /**
+         * Makes a ban that is in force hide the member's profile and everything they made (what "hide everything" asks for). Nothing else of the ban
+         * changes. False when the member is not banned.
+         */
+        function hideByBan()
+        {
+            if (!$this->isBanned()) {
+                return false;
+            }
+            $this->banChangedNotSaved = true;
+            $this->ban_hides_profile = true;
+
+            return true;
+        }
+
         function isHiddenByBan()
         {
             return $this->isBanned() && !empty($this->ban_hides_profile);

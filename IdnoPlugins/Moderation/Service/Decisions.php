@@ -68,18 +68,13 @@ final class Decisions
             $notes[] = ['time' => time(), 'by' => (string) $admin->getID(), 'by_name' => Text::clean($admin->getTitle(), 200), 'text' => $text];
             $case->notes = $notes;
             // A note changes nothing an action depends on, so the revision stays
-            $case->save();
+            $this->records->saveNote($case);
             $this->records->log($admin, 'note', $case);
 
             return $done($t->translate('Your note was added.'));
         }
 
         if ((int) ($options['revision'] ?? -1) !== (int) $case->revision) {
-            return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
-        }
-
-        // Right before anything is changed: another administrator may have decided the case since it was read
-        if ($this->records->storedRevision((string) $case->getID()) !== (int) $case->revision) {
             return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
         }
 
@@ -90,7 +85,9 @@ final class Decisions
                 if (!$case->isOpen()) {
                     return $refuse($t->translate('This report is already resolved.'));
                 }
-                $this->resolve($case, $admin, 'dismissed');
+                if (!$this->resolve($case, $admin, 'dismissed')) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->records->log($admin, 'dismiss', $case);
                 $this->tellReporters($case, false);
 
@@ -104,7 +101,14 @@ final class Decisions
                     return $refuse($t->translate("A profile can't be removed. You can ban the member instead."), 400);
                 }
                 $removed = $this->removeContent($case, $entity);
-                $this->resolve($case, $admin, 'removed');
+                if (!$this->resolve($case, $admin, 'removed')) {
+                    // The content is put back: the other administrator's decision stands, and this one was not recorded
+                    if ($removed) {
+                        $this->restoreContent($case, $entity);
+                    }
+
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->records->log($admin, 'remove', $case, $removed ? '' : 'already-gone');
                 $this->tellReporters($case, true);
                 if ($removed) {
@@ -147,7 +151,9 @@ final class Decisions
                     $this->records->log($admin, 'remove', $case);
                     $this->tellSubject($case, 'content-removed');
                 }
-                $this->resolve($case, $admin, 'banned');
+                if (!$this->resolve($case, $admin, 'banned')) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->tellReporters($case, true);
 
                 return $done($result['message']);
@@ -163,7 +169,9 @@ final class Decisions
                 $case->outcome = '';
                 $case->resolved_at = 0;
                 $case->resolved_by = '';
-                $this->records->saveCase($case);
+                if (!$this->records->saveDecision($case)) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->records->log($admin, 'reopen', $case);
 
                 return $done($t->translate('The report is back in the unresolved queue.'));
@@ -179,7 +187,9 @@ final class Decisions
                 if ($case->outcome === 'removed') {
                     $case->outcome = 'restored';
                 }
-                $this->records->saveCase($case);
+                if (!$this->records->saveDecision($case)) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->records->log($admin, 'restore', $case);
                 $this->tellSubject($case, 'restored');
 
@@ -194,7 +204,9 @@ final class Decisions
                 }
                 $case->kept_comment = null;
                 $case->content_deleted = true;
-                $this->records->saveCase($case);
+                if (!$this->records->saveDecision($case)) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
                 $this->records->log($admin, 'delete', $case);
 
                 return $done($t->translate('The content was deleted permanently.'));
@@ -208,7 +220,9 @@ final class Decisions
                 if ($case->outcome === 'banned') {
                     $case->outcome = 'ban_lifted';
                 }
-                $this->records->saveCase($case);
+                if (!$this->records->saveDecision($case)) {
+                    return $refuse($t->translate('Another moderator has already handled this report, or it has changed. Have another look before you act.'));
+                }
 
                 return $done($result['message']);
         }
@@ -216,14 +230,16 @@ final class Decisions
         return $refuse($t->translate("That isn't something you can do with a report."), 400);
     }
 
-    private function resolve(ModerationCase $case, User $admin, string $outcome): void
+    /** Records the outcome; false when the case was decided by someone else meanwhile (nothing is written) */
+    private function resolve(ModerationCase $case, User $admin, string $outcome): bool
     {
         $case->status = ModerationCase::RESOLVED;
         $case->outcome = $outcome;
         $case->resolved_at = time();
         $case->resolved_by = (string) $admin->getID();
         $case->resolved_by_name = Text::clean($admin->getTitle(), 200);
-        $this->records->saveCase($case);
+
+        return $this->records->saveDecision($case);
     }
 
     /** Takes down what a case is about. False if it is no longer there. */

@@ -606,7 +606,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame('failed', Main::getSyncFailure($member)['kind']);
         $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($status->getID())), 'the post no longer claims the record');
         $waiting = $member->standardsitesync_pending_removals[0];
-        $this->assertSame(['collection', 'did', 'rkey', 'tries', 'at', 'after'], array_keys(array_merge(array_flip(['collection', 'did', 'rkey', 'tries', 'at', 'after']), $waiting)), 'only the key of the record is kept, nothing of its content');
+        $this->assertSame(['collection', 'did', 'rkey', 'entity', 'tries', 'at', 'after'], array_keys(array_merge(array_flip(['collection', 'did', 'rkey', 'entity', 'tries', 'at', 'after']), $waiting)), 'only the key of the record and the id of its post are kept, nothing of its content');
         $this->assertSame($rkey, $waiting['rkey']);
 
         // The PDS is back; the member writes something else, and the waiting removal is done first (its pause is over)
@@ -619,6 +619,68 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $deletes = $this->sent('com.atproto.repo.deleteRecord');
         $this->assertSame($rkey, $deletes[count($deletes) - 1]['rkey']);
         $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())), 'nothing is left waiting');
+    }
+
+    /** A post hidden by a ban whose removal failed is taken off the account by the queued retry alone: a banned member writes nothing that would try it. */
+    public function testARemovalThatFailedDuringABanIsDoneByTheQueuedRetry(): void
+    {
+        $this->connect();
+        $status = $this->status('Hidden by a ban while the PDS is down');
+        $this->sync()->sync($status);
+        $rkey = $this->sent('com.atproto.repo.putRecord')[0]['rkey'];
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [500, ['error' => 'InternalServerError']];
+        $this->change($status->getID(), fn (Entity $entity) => $entity->setAccess($this->user()->getID()));
+        $this->sync()->handleQueued($status);
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(1, PendingRemovals::count($member));
+        $waiting = $member->standardsitesync_pending_removals;
+        $waiting[0]['after'] = time() - 1;
+        $member->standardsitesync_pending_removals = $waiting;
+        $member->banned = 1234567890;
+        $member->save(true);
+        try {
+            $this->answers = [];
+            Idno::container()->get(PendingRemovals::class)->retryFor((string) $member->getID(), $this->sync()->liveCheck());
+
+            $deletes = $this->sent('com.atproto.repo.deleteRecord');
+            $this->assertSame($rkey, $deletes[count($deletes) - 1]['rkey']);
+            $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())), 'nothing is left waiting');
+        } finally {
+            $banned = \Idno\Entities\User::getByID($this->user()->getID());
+            $banned->unban();
+            $banned->save(true);
+        }
+    }
+
+    /** A post that went private (its removal failed) and is public again is not taken off the account by the retry that was waiting. */
+    public function testAWaitingRemovalOfAPostThatIsPublicAgainDeletesNothing(): void
+    {
+        $this->connect();
+        $status = $this->status('Private for a moment');
+        $this->sync()->sync($status);
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [500, ['error' => 'InternalServerError']];
+        $this->change($status->getID(), fn (Entity $entity) => $entity->setAccess($this->user()->getID()));
+        $this->sync()->handleQueued($status);
+        $entry = \Idno\Entities\User::getByID($this->user()->getID())->standardsitesync_pending_removals;
+        $this->assertCount(1, $entry);
+        $before = count($this->sent('com.atproto.repo.deleteRecord'));
+
+        // Public again, and written: the entry for its record goes
+        $this->answers = [];
+        $this->change($status->getID(), fn (Entity $entity) => $entity->setAccess('PUBLIC'));
+        $this->sync()->sync($this->storedPost($status->getID()));
+        $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())));
+
+        // And an entry that is still there when the retry runs is dropped, not carried out, while the post is public and published
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $entry[0]['after'] = time() - 1;
+        $member->standardsitesync_pending_removals = $entry;
+        $member->save(true);
+        Idno::container()->get(PendingRemovals::class)->retryFor((string) $member->getID(), $this->sync()->liveCheck());
+
+        $this->assertSame($before, count($this->sent('com.atproto.repo.deleteRecord')), 'no record of the public post was deleted');
+        $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())));
     }
 
     /** A PDS that says the record is not there has nothing to remove: the waiting removal ends. */

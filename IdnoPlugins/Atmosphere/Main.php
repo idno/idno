@@ -92,6 +92,11 @@ class Main extends Plugin
 
         // A post is being deleted: delete its record (via the queue)
         $events->addListener('delete', function (\Idno\Core\Event $event) {
+            // The account itself goes: what is still waiting to come off its PDS can no longer be tried, so the count is logged (nothing else)
+            $account = $event->data()['object'] ?? null;
+            if ($account instanceof User && ($waiting = Service\PendingRemovals::count($account)) > 0) {
+                \Idno\Core\Idno::site()->logging()->warning('Atmosphere: an account was deleted with ' . $waiting . ' record(s) still waiting to be removed from its PDS');
+            }
             // The posts of an account that is being deleted are not taken off its PDS one by one: the PDS is the member's own, and the connection
             // goes with the account
             if (\Idno\Core\Idno::announcementsSuppressed()) {
@@ -131,7 +136,7 @@ class Main extends Plugin
         $events->addListener(Service\PendingRemovals::RETRY_EVENT, function (\Idno\Core\Event $event) {
             $id = $event->data()['member_id'] ?? null;
             if (is_string($id) && $id !== '' && self::sync()->enabled()) {
-                \Idno\Core\Idno::container()->get(Service\PendingRemovals::class)->retryFor($id);
+                \Idno\Core\Idno::container()->get(Service\PendingRemovals::class)->retryFor($id, self::sync()->liveCheck());
             }
         });
 

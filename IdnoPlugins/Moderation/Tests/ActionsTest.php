@@ -49,21 +49,54 @@ final class ActionsTest extends ModerationSiteTestCase
         return (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($postId) . ')->getModerationStatus();');
     }
 
-    // Catches: two administrators who both opened a case both deciding it (the second must be refused and change nothing).
-    public function testASecondDecisionOnTheSameCaseIsRefusedAndChangesNothing(): void
+    // Catches: an administrator's action overwriting a decision another administrator made while it ran (the removal, the ban and the mails take time),
+    // and losing the note that was added meanwhile.
+    public function testADecisionMadeWhileAnActionRunsIsNotOverwritten(): void
     {
         [$post, $case] = $this->reportedPost('A post two administrators decide');
-        $this->member('admin2', true);
-        $seen = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
+        $result = (array) $this->inPlugin(
+            '$id = ' . $this->literal($case) . '; $records = $c(\\IdnoPlugins\\Moderation\\Service\\Records::class);'
+            . ' $k = $records->load($id); $admin = \\Idno\\Entities\\User::getByHandle("admin1"); $seen = $k->revision;'
+            . ' \\Idno\\Core\\Idno::site()->events()->addListener("moderation/takedown", function () use ($id) {'
+            . '   $db = \\Idno\\Core\\Idno::site()->db(); $row = $db->getRecord($id);'
+            . '   $row["status"] = "resolved"; $row["outcome"] = "dismissed"; $row["revision"] = (int) $row["revision"] + 1;'
+            . '   $row["notes"] = [["time" => time(), "by" => "other", "by_name" => "Other", "text" => "Added by the other administrator"]];'
+            . '   $db->saveRecord("entities", $row); });'
+            . ' $r = $c(\\IdnoPlugins\\Moderation\\Service\\Decisions::class)->act($k, $admin, "remove", ["revision" => $seen]);'
+            . ' \\Idno\\Common\\Entity::clearEntityCache();'
+            . ' $after = $records->load($id);'
+            . ' return ["ok" => $r["ok"], "outcome" => $after->outcome, "notes" => count((array) $after->notes)];'
+        );
 
-        $this->assertSame(302, $this->act($case, 'dismiss', [], $seen)->status);
-        $after = $this->case($case);
-        $this->assertSame('dismissed', $after['outcome']);
+        $this->assertFalse($result['ok'], 'the second decision is refused');
+        $this->assertSame('dismissed', $result['outcome'], 'the first decision stands');
+        $this->assertSame(1, $result['notes'], 'the note added meanwhile is kept');
+        $this->assertNotSame('removed', $this->postStatus($post), 'the post the refused action took down is put back');
+    }
 
-        // The second administrator saw the case before it was dismissed and asks for the post to be removed
-        $this->act($case, 'remove', [], $seen, 'admin2');
-        $this->assertSame($after, $this->case($case), 'the case is as the first decision left it');
-        $this->assertNotSame('removed', $this->postStatus($post));
+    // Catches: "hide everything" that stopped part way being impossible to finish (asking again only said "already banned"), or finishing it mailing
+    // the member again or lifting the ban.
+    public function testAskingAgainToHideEverythingFinishesAnInterruptedBanWithoutAMail(): void
+    {
+        [$post, $case] = $this->reportedPost('A post an interrupted ban left public');
+        $this->act($case, 'ban', ['ban_reason' => 'Harassing members', 'hide_all' => '1', 'notify' => '1']);
+        $this->assertSame('hidden', $this->postStatus($post));
+        // The hiding stopped before this post
+        $this->inPlugin('$p = \\Idno\\Common\\Entity::getByID(' . $this->literal($post) . '); $p->unmoderate(); $p->save(true); return true;');
+        $this->assertSame('', $this->postStatus($post));
+        $this->mail();
+
+        $result = (array) $this->inPlugin(
+            '$b = $c(\\IdnoPlugins\\Moderation\\Service\\Bans::class); $m = \\Idno\\Entities\\User::getByHandle("alice");'
+            . ' $r = $b->ban($m, \\Idno\\Entities\\User::getByHandle("admin1"), ["hide_all" => true, "notify" => true]);'
+            . ' return ["ok" => $r["ok"], "already" => !empty($r["already"]), "banned" => \\Idno\\Entities\\User::getByHandle("alice")->isBanned()];'
+        );
+
+        $this->assertTrue($result['ok']);
+        $this->assertTrue($result['already']);
+        $this->assertTrue($result['banned'], 'the ban is still in force');
+        $this->assertSame('hidden', $this->postStatus($post), 'the post that was left public is hidden now');
+        $this->assertSame([], $this->mail(), 'no second mail');
     }
 
     // Catches: remove not hiding the post, or restore not bringing it back as it was (and back to being published).
