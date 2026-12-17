@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 05:49+0000\n"
+"POT-Creation-Date: 2026-12-17 06:57+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -26,7 +26,7 @@ msgid "Atmosphere"
 msgstr "Atmosphere"
 
 #: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:214
+#: ./Http/AccountController.php:222
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
@@ -76,30 +76,36 @@ msgstr "AT Protocol のアカウントに接続しました（%s）。"
 msgid "Disconnected from your AT Protocol account."
 msgstr "AT Protocol のアカウントとの接続を解除しました。"
 
-#: ./Http/AccountController.php:211
+#: ./Http/AccountController.php:197
+#, php-format
+msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
+msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
+msgstr[0] "切断する前にアカウントから削除できなかった記録が%d件あります。ご自身のアカウントから削除するまで、そこに残ります。"
+
+#: ./Http/AccountController.php:219
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "このサイトは非公開のため、投稿は PDS に同期されません。"
 
-#: ./Http/AccountController.php:217
+#: ./Http/AccountController.php:225
 msgid "Not connected to an AT Protocol account."
 msgstr "AT Protocol のアカウントに接続されていません。"
 
-#: ./Http/AccountController.php:220
+#: ./Http/AccountController.php:228
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "パブリケーションのレコードを作成できませんでした: %s"
 
-#: ./Http/AccountController.php:223
+#: ./Http/AccountController.php:231
 msgid "No content found to backfill."
 msgstr "同期する投稿が見つかりませんでした。"
 
-#: ./Http/AccountController.php:227
+#: ./Http/AccountController.php:235
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "同期を開始しました: %d 件の投稿を、アカウントへの同期待ちにしました。バックグラウンドで処理されます。"
 
-#: ./Http/AccountController.php:234
+#: ./Http/AccountController.php:242
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

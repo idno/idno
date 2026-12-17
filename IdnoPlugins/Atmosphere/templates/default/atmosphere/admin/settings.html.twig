@@ -13,8 +13,8 @@
     <form action="{{ site_url() }}admin/atmosphere/" method="post">
         {{ form_token('/admin/atmosphere/') }}
 
-        <div class="idno-form-group" style="margin-top:1rem;">
-            <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+        <div class="idno-form-group idno-form-group-spaced">
+            <label class="idno-check-label">
                 <input type="checkbox" name="sync_enabled" value="1" {% if sync_enabled %}checked{% endif %}{% if fixed %} disabled{% endif %}>
                 {{ t("Sync members' posts to the Atmosphere") }}
             </label>

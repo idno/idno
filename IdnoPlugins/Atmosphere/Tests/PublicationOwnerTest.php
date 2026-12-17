@@ -25,7 +25,7 @@ final class PublicationOwnerTest extends PrivateSiteTestCase
     {
         $this->runInSite(
             '$user = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');' . "\n"
-            . '$user->banned = ' . ($banned ? 'time()' : '0') . ';' . "\n"
+            . ($banned ? '$user->banned = time();' : '$user->unban();') . "\n"
             . '$user->save(true);'
         );
     }

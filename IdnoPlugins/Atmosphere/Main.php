@@ -127,6 +127,14 @@ class Main extends Plugin
             });
         }
 
+        // Queued: try again to remove records from a member's account that it would not take away
+        $events->addListener(Service\PendingRemovals::RETRY_EVENT, function (\Idno\Core\Event $event) {
+            $id = $event->data()['member_id'] ?? null;
+            if (is_string($id) && $id !== '' && self::sync()->enabled()) {
+                \Idno\Core\Idno::container()->get(Service\PendingRemovals::class)->retryFor($id);
+            }
+        });
+
         // Queued: delete the record of a post that has been deleted
         $events->addListener('atmosphere/delete', function (\Idno\Core\Event $event) {
             $object = $event->data()['object'] ?? null;
@@ -211,11 +219,14 @@ class Main extends Plugin
      *
      * A sync can run for a long time, and the member may have disconnected, or been banned, while it did. So the member is read again, and only these
      * fields are written onto what is stored now, and only while the member is still connected to the same account: a disconnect is never undone by a
-     * sync that began before it, and nothing else of the member's record is written back.
+     * sync that began before it, and nothing else of the member's record is written back. The tokens are written only if this client refreshed them or
+     * the stored ones are still the ones it started with: another job may have refreshed them meanwhile, and an older refresh token written back would
+     * end the connection.
      *
-     * @param array|null $failure The failure to note, or null when the write succeeded (the earlier failure is cleared)
+     * @param array|null    $failure The failure to note, or null when the write succeeded (the earlier failure is cleared)
+     * @param \Closure|null $edit    Called with the member as stored now, to change what else of the plugin's own the caller keeps on them (the list of removals still to do)
      */
-    public static function keepSession(User $worked, ?ATProtoClient $client, ?array $failure): void
+    public static function keepSession(User $worked, ?ATProtoClient $client, ?array $failure, ?\Closure $edit = null): void
     {
         $fresh = self::storedMember($worked);
         if ($fresh === null) {
@@ -226,12 +237,44 @@ class Main extends Plugin
         if (empty($stored['access_token']) || empty($stored['did']) || ($mine['did'] ?? null) !== $stored['did']) {
             return;
         }
-        $fresh->standardsitesync_session = $mine;
+        if ($client === null || $client->hasRefreshed() || self::sameTokens($stored, $client->startedWith())) {
+            $fresh->standardsitesync_session = $mine;
+        }
         $fresh->standardsitesync_failure = $failure;
         foreach (['uri', 'cid', 'hash'] as $field) {
             $fresh->{'standardsitesync_series_' . $field} = $worked->{'standardsitesync_series_' . $field};
         }
+        if ($edit !== null) {
+            $edit($fresh);
+        }
         $fresh->save(true);
+    }
+
+    /**
+     * Whether a stored session holds the tokens a client started with.
+     *
+     * @param array $session
+     * @param array $tokens  'access_token' and 'refresh_token'
+     */
+    private static function sameTokens(array $session, array $tokens): bool
+    {
+        return ($session['refresh_token'] ?? null) === $tokens['refresh_token'] && ($session['access_token'] ?? null) === $tokens['access_token'];
+    }
+
+    /**
+     * The member as stored now, by record id (the queue's retry of a removal knows nobody else).
+     */
+    public static function storedMemberById(string $id): ?User
+    {
+        $db = \Idno\Core\Idno::site()->db();
+        $before = $db->setIgnoreAccess(true);
+        try {
+            $fresh = User::getByID($id);
+        } finally {
+            $db->setIgnoreAccess($before);
+        }
+
+        return $fresh instanceof User ? $fresh : null;
     }
 
     /**
@@ -286,6 +329,27 @@ class Main extends Plugin
     {
         $user->standardsitesync_session = $session;
         $user->save();
+    }
+
+    /**
+     * Put a connection on a member, or end it ($session is empty), onto the member as stored now and nothing else of them: the request that holds
+     * the member may have been slow, and the member may have been banned or closed since it read them. A banned or closed member is not connected.
+     *
+     * @return bool Whether the member was saved
+     */
+    public static function storeConnection(User $member, array $session): bool
+    {
+        $fresh = self::storedMember($member);
+        if ($fresh === null || $fresh->isBanned() || $fresh->isClosed()) {
+            return false;
+        }
+        $fresh->standardsitesync_session = $session;
+        $fresh->standardsitesync_failure = null;
+        if ($session === []) {
+            $fresh->standardsitesync_pending_removals = null;
+        }
+
+        return (bool) $fresh->save(true);
     }
 
     /**

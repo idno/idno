@@ -110,7 +110,7 @@ final class FeedSync
      *
      * @return bool Whether the entity was changed (it had a record)
      */
-    public function remove(ATProtoClient $client, Entity $entity): bool
+    public function remove(ATProtoClient $client, Entity $entity, PendingRemovals $removals): bool
     {
         if (!self::hasRecord($entity)) {
             return false;
@@ -120,7 +120,7 @@ final class FeedSync
         if (str_starts_with($uri, $prefix)) {
             [$collection, $rkey] = explode('/', substr($uri, strlen($prefix)), 2) + [1 => ''];
             if (in_array($collection, [FeedRecord::STATUS, FeedRecord::VIDEO, FeedRecord::AUDIO], true) && Tid::isValid($rkey)) {
-                $client->deleteRecord($collection, $rkey);
+                $removals->delete($client, $collection, $rkey);
             }
         }
         $this->forget($entity);

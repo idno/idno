@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Atmosphere;
 
 /**
@@ -12,7 +14,7 @@ namespace IdnoPlugins\Atmosphere;
  *  - Token exchange and refresh
  *  - XRPC procedure calls (createRecord, putRecord, getRecord, deleteRecord)
  */
-class ATProtoClient
+final class ATProtoClient
 {
     /** @var array Session data (tokens, DID, PDS URL, DPoP keys, nonces) */
     private $session;
@@ -29,6 +31,32 @@ class ATProtoClient
     public function __construct(array $session = [])
     {
         $this->session = $session;
+        $this->started = $session;
+    }
+
+    /** @var array The session as it was when this client was made */
+    private $started = [];
+
+    /**
+     * Whether this client changed the member's tokens since it was made (it refreshed them). A client that did not has nothing newer than what it was given.
+     */
+    public function hasRefreshed(): bool
+    {
+        return ($this->session['refresh_token'] ?? null) !== ($this->started['refresh_token'] ?? null)
+            || ($this->session['access_token'] ?? null) !== ($this->started['access_token'] ?? null);
+    }
+
+    /**
+     * The tokens the client was made with.
+     *
+     * @return array 'access_token' and 'refresh_token' (null when the session had none)
+     */
+    public function startedWith(): array
+    {
+        return [
+            'access_token'  => $this->started['access_token'] ?? null,
+            'refresh_token' => $this->started['refresh_token'] ?? null,
+        ];
     }
 
     /**

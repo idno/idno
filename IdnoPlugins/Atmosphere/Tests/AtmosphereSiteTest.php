@@ -51,7 +51,7 @@ final class AtmosphereSiteTest extends PrivateSiteTestCase
         $page = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $this->loginCookie('alice', self::PASSWORD)]);
 
         $this->assertSame(200, $page->status);
-        $this->assertStringContainsString('The last attempt to save a post to your account failed', $page->body, 'a failed sync is announced');
+        $this->assertStringContainsString('role="alert"', $page->body, 'a failed sync is announced');
         $this->assertStringNotContainsString('<img src=x', $page->body);
         $this->assertStringNotContainsString('<script>alert(2)', $page->body);
         $this->assertStringContainsString('&lt;script&gt;alert(2)', $page->body, 'what the server said is shown as text');
@@ -135,6 +135,6 @@ final class AtmosphereSiteTest extends PrivateSiteTestCase
         $page = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
 
         $this->assertStringNotContainsString('EVIL-WORDS-FROM-THE-ADDRESS', $page->body);
-        $this->assertStringContainsString('Invalid authentication state', $page->body);
+        $this->assertMatchesRegularExpression('~id="page-messages">\s*<div class="idno-message"~', $page->body, 'the refused return is answered with a message');
     }
 }

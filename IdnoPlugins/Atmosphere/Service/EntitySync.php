@@ -41,10 +41,19 @@ final class EntitySync
         private readonly PostSync $posts,
         private readonly FeedSync $feed,
         private readonly EpisodeSync $episodes,
+        private readonly PendingRemovals $removals,
         private readonly Failures $failures,
         private readonly LoggerInterface $logger,
     )
     {
+    }
+
+    /**
+     * Whether syncing is turned on for the site.
+     */
+    public function enabled(): bool
+    {
+        return $this->settings->enabled();
     }
 
     /**
@@ -179,6 +188,8 @@ final class EntitySync
         $client = null;
         try {
             $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
+            // Whatever an earlier take-away could not remove is tried again now that the account answers
+            $this->removals->drain($user, $client);
 
             if ($this->posts->handles($entity)) {
                 return $this->syncPost($client, $entity, $user, $skipExisting);
@@ -277,22 +288,25 @@ final class EntitySync
         $client = null;
         try {
             $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
+            $this->removals->drain($user, $client);
 
-            $changed = $this->posts->remove($client, $entity);
-            if ($this->feed->remove($client, $entity)) {
+            // A record the PDS does not take away now is kept on the member's list of removals to try again, so the post can forget it
+            $this->removals->begin();
+            $changed = $this->posts->remove($client, $entity, $this->removals);
+            if ($this->feed->remove($client, $entity, $this->removals)) {
                 $changed = true;
             }
-            if ($this->episodes->remove($client, $entity)) {
+            if ($this->episodes->remove($client, $entity, $this->removals)) {
                 $changed = true;
             }
             if (!$this->posts->isRecordClass($entity) || !empty($entity->standardsitesync_uri)) {
-                $client->deleteDocument($entity);
+                $this->removals->delete($client, 'site.standard.document', $client->entityToRkey($entity));
                 if (!empty($entity->standardsitesync_uri)) {
                     $entity->standardsitesync_uri = null;
                     $changed = true;
                 }
             }
-            Main::saveAfterSuccess($user, $client);
+            $this->removals->settle($user, $client);
             if ($changed && $save) {
                 $this->keep($entity, false);
             }

@@ -190,8 +190,16 @@ final class AccountController
             return $this->renderer->denied($page);
         }
 
-        $this->connection->disconnect($member);
+        $left = $this->connection->disconnect($member);
         $this->messages->add(htmlspecialchars($this->translation->translate('Disconnected from your AT Protocol account.'), ENT_QUOTES));
+        if ($left > 0) {
+            $this->messages->addError(htmlspecialchars($this->translation->plural(
+                '%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account.',
+                '%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account.',
+                $left,
+                [$left],
+            ), ENT_QUOTES));
+        }
 
         return $this->back($page);
     }

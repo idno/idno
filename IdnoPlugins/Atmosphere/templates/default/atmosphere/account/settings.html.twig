@@ -33,23 +33,23 @@
     <p>{{ t('What the server answered: %s', [failure.detail]) }}</p>
     {% endif %}
 
-    <details style="margin-top:1rem;">
-        <summary style="cursor:pointer;font-size:0.875rem;color:var(--color-muted,#6b7280);">{{ t('Show technical details') }}</summary>
-        <dl style="margin-top:0.5rem;font-size:0.875rem;">
-            <div style="display:flex;gap:0.5rem;margin-bottom:0.25rem;">
-                <dt style="font-weight:600;">{{ t('Your identity:') }}</dt>
+    <details class="idno-details-spaced">
+        <summary class="idno-details-summary">{{ t('Show technical details') }}</summary>
+        <dl class="idno-details-facts">
+            <div>
+                <dt>{{ t('Your identity:') }}</dt>
                 <dd><code>{{ did }}</code></dd>
             </div>
-            <div style="display:flex;gap:0.5rem;">
-                <dt style="font-weight:600;">{{ t('Server:') }}</dt>
+            <div>
+                <dt>{{ t('Server:') }}</dt>
                 <dd><code>{{ pds }}</code></dd>
             </div>
         </dl>
     </details>
 
-    <form action="{{ site_url() }}account/settings/atmosphere/disconnect/" method="post" style="margin-top:1.5rem;">
+    <form action="{{ site_url() }}account/settings/atmosphere/disconnect/" method="post" class="idno-form-spaced-more">
         {{ form_token('/account/settings/atmosphere/disconnect/') }}
-        <button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+        <button type="submit" class="idno-btn idno-btn-danger"
                 onclick="return confirm({{ js_string(t('Are you sure you want to disconnect? Your posts will stop syncing.')) }});">
             {{ t('Disconnect') }}
         </button>
@@ -76,7 +76,7 @@
     <h2 class="idno-admin-card-title">{{ t('Sync older posts') }}</h2>
     <p>{{ t("Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once.") }}</p>
 
-    <form action="{{ site_url() }}account/settings/atmosphere/backfill/" method="post" style="margin-top:1rem;">
+    <form action="{{ site_url() }}account/settings/atmosphere/backfill/" method="post" class="idno-form-spaced">
         {{ form_token('/account/settings/atmosphere/backfill/') }}
         <button type="submit" class="idno-btn idno-btn-primary"
                 onclick="return confirm({{ js_string(t('This will sync all your existing posts. Continue?')) }});">
@@ -91,14 +91,14 @@
     <h2 class="idno-admin-card-title">{{ t('Get started') }}</h2>
     <p>{{ t_html("To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here.") }}</p>
 
-    <form action="{{ site_url() }}account/settings/atmosphere/" method="post" style="margin-top:1rem;">
+    <form action="{{ site_url() }}account/settings/atmosphere/" method="post" class="idno-form-spaced">
         {{ form_token('/account/settings/atmosphere/') }}
         <input type="hidden" name="action" value="connect">
 
         <div class="idno-form-group">
             <label class="idno-label" for="atproto-handle">{{ t('Your handle') }}</label>
-            <div style="display:flex;gap:0.5rem;align-items:start;">
-                <input type="text" id="atproto-handle" name="handle" placeholder="yourname.bsky.social" class="idno-input" style="max-width:20rem;" required>
+            <div class="idno-inline-form-row">
+                <input type="text" id="atproto-handle" name="handle" placeholder="yourname.bsky.social" class="idno-input idno-input-narrow" required>
                 <button type="submit" class="idno-btn idno-btn-primary">{{ t('Connect') }}</button>
             </div>
             <p class="idno-form-help">{{ t_html("Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider.") }}</p>

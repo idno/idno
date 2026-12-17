@@ -23,7 +23,7 @@ final class Connection
     /** The `state` the browser came back with is not the one it left with: the request did not start here */
     public const WRONG_STATE = 'wrong state';
 
-    public function __construct(private readonly PendingAuthorisation $pending)
+    public function __construct(private readonly PendingAuthorisation $pending, private readonly PendingRemovals $removals)
     {
     }
 
@@ -86,15 +86,33 @@ final class Connection
         }
 
         $session = ATProtoClient::completeOAuthFlow($code, $pending);
-        $member->standardsitesync_failure = null;
-        Main::saveATProtoSessionForUser($member, $session);
+        // The exchange took a while: the member is read again, and only the connection is written onto them. One who was banned or closed meanwhile is
+        // not connected, and is not changed.
+        if (!Main::storeConnection($member, $session)) {
+            return ['outcome' => self::EXPIRED, 'did' => ''];
+        }
 
         return ['outcome' => self::CONNECTED, 'did' => (string) ($session['did'] ?? '')];
     }
 
-    public function disconnect(User $member): void
+    /**
+     * Ends the connection. Records the member's posts left on their account that it would not take away earlier are tried once more first, while the
+     * connection still lets them be.
+     *
+     * @return int how many records could not be removed and stay on the account: with the connection gone nothing here can remove them
+     */
+    public function disconnect(User $member): int
     {
-        $member->standardsitesync_failure = null;
-        Main::saveATProtoSessionForUser($member, []);
+        $remaining = 0;
+        if (Main::isUserConnected($member) && PendingRemovals::count($member) > 0) {
+            try {
+                $remaining = $this->removals->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), true);
+            } catch (\Throwable) {
+                $remaining = PendingRemovals::count($member);
+            }
+        }
+        Main::storeConnection($member, []);
+
+        return $remaining;
     }
 }

@@ -126,13 +126,13 @@ final class EpisodeSync
      *
      * @return bool Whether the entity was changed (it had an episode record)
      */
-    public function remove(ATProtoClient $client, Entity $entity): bool
+    public function remove(ATProtoClient $client, Entity $entity, PendingRemovals $removals): bool
     {
         if (!self::hasRecord($entity)) {
             return false;
         }
         if (($rkey = $this->storedKey($client, $entity->standardsitesync_episode_uri, EpisodeRecord::EPISODE)) !== null) {
-            $client->deleteRecord(EpisodeRecord::EPISODE, $rkey);
+            $removals->delete($client, EpisodeRecord::EPISODE, $rkey);
         }
         $this->forget($entity);
 

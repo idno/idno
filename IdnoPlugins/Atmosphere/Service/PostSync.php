@@ -165,13 +165,13 @@ final class PostSync
      *
      * @return bool Whether the entity was changed (it had a record)
      */
-    public function remove(ATProtoClient $client, Entity $entity): bool
+    public function remove(ATProtoClient $client, Entity $entity, PendingRemovals $removals): bool
     {
         if (!self::hasRecord($entity)) {
             return false;
         }
         if (($rkey = $this->storedKey($client, $entity)) !== null) {
-            $client->deleteRecord(PostRecord::COLLECTION, $rkey);
+            $removals->delete($client, PostRecord::COLLECTION, $rkey);
         }
         $this->forget($entity);
 

@@ -12,7 +12,10 @@ use IdnoPlugins\Atmosphere\Main;
 use IdnoPlugins\Atmosphere\Record\Tid;
 use IdnoPlugins\Atmosphere\Service\BlueskyLookup;
 use IdnoPlugins\Atmosphere\Service\EntitySync;
+use IdnoPlugins\Atmosphere\Service\Connection;
 use IdnoPlugins\Atmosphere\Service\FeedSync;
+use IdnoPlugins\Atmosphere\Service\PendingAuthorisation;
+use IdnoPlugins\Atmosphere\Service\PendingRemovals;
 use IdnoPlugins\Atmosphere\Service\PostSource;
 use IdnoPlugins\Atmosphere\Service\PostSync;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -90,6 +93,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         }
         $user->standardsitesync_bluesky = null;
         $user->standardsitesync_failure = null;
+        $user->standardsitesync_pending_removals = null;
         $user->save(true);
         foreach ($this->toDelete as $entity) {
             $entity->delete();
@@ -581,9 +585,148 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         // And what the sync learned is kept: it did succeed
         $this->assertNull($member->standardsitesync_failure);
 
-        $member->banned = null;
-        $member->ban_reason = null;
+        $member->unban();
         $member->save(true);
+    }
+
+    /** A removal the PDS would not take is kept on the member and done at their next write; once it is, nothing is left waiting. */
+    public function testARemovalThatFailedIsDoneAtTheNextWrite(): void
+    {
+        $this->connect();
+        $status = $this->status('To be taken away while the PDS is down');
+        $this->sync()->sync($status);
+        $rkey = $this->sent('com.atproto.repo.putRecord')[0]['rkey'];
+
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [500, ['error' => 'InternalServerError']];
+        $this->change($status->getID(), fn (Entity $entity) => $entity->setAccess($this->user()->getID()));
+        $this->sync()->handleQueued($status);
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(1, PendingRemovals::count($member), 'the removal is kept');
+        $this->assertSame('failed', Main::getSyncFailure($member)['kind']);
+        $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($status->getID())), 'the post no longer claims the record');
+        $waiting = $member->standardsitesync_pending_removals[0];
+        $this->assertSame(['collection', 'did', 'rkey', 'tries', 'at', 'after'], array_keys(array_merge(array_flip(['collection', 'did', 'rkey', 'tries', 'at', 'after']), $waiting)), 'only the key of the record is kept, nothing of its content');
+        $this->assertSame($rkey, $waiting['rkey']);
+
+        // The PDS is back; the member writes something else, and the waiting removal is done first (its pause is over)
+        $this->answers = [];
+        $member->standardsitesync_pending_removals = [array_merge($waiting, ['after' => time() - 1])];
+        $member->save(true);
+        $other = $this->status('Another post');
+        $this->sync()->sync($other);
+
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertSame($rkey, $deletes[count($deletes) - 1]['rkey']);
+        $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())), 'nothing is left waiting');
+    }
+
+    /** A PDS that says the record is not there has nothing to remove: the waiting removal ends. */
+    public function testAWaitingRemovalEndsWhenThePdsSaysTheRecordIsGone(): void
+    {
+        $this->connect();
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $member->standardsitesync_pending_removals = [['did' => self::DID, 'collection' => 'co.idno.feed.status', 'rkey' => Tid::forEntity(1700000000, 'abc'), 'tries' => 1, 'at' => time() - 60, 'after' => time() - 1]];
+        $member->save(true);
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [404, ['error' => 'RecordNotFound']];
+
+        $left = Idno::container()->get(PendingRemovals::class)->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)));
+
+        $this->assertSame(0, $left);
+        $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())));
+    }
+
+    /** A removal that keeps failing is tried again later and later, and given up after six tries, with the failure noted for the member. */
+    public function testARemovalThatKeepsFailingIsGivenUp(): void
+    {
+        $this->connect();
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $member->standardsitesync_pending_removals = [['did' => self::DID, 'collection' => 'co.idno.feed.status', 'rkey' => Tid::forEntity(1700000000, 'abc'), 'tries' => 0, 'at' => time() - 60, 'after' => time() - 1]];
+        $member->save(true);
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [500, ['error' => 'InternalServerError']];
+        $removals = Idno::container()->get(PendingRemovals::class);
+
+        $pauses = [];
+        for ($try = 1; $try < PendingRemovals::MAX_RETRIES; $try++) {
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $this->assertSame(1, $removals->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), true));
+            $pauses[] = \Idno\Entities\User::getByID($this->user()->getID())->standardsitesync_pending_removals[0]['after'] - time();
+        }
+        $this->assertSame($pauses, array_values(array_unique($pauses)), 'each pause is longer than the one before');
+        $this->assertSame($pauses, [1200, 4800, 19200, 76800, 307200], 'twenty minutes after the first failed try, then four times as long each time');
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(0, $removals->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), true));
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(0, PendingRemovals::count($member), 'given up');
+        $this->assertSame('failed', Main::getSyncFailure($member)['kind'], 'the member is told');
+    }
+
+    /** Disconnecting tries the waiting removals first, and says how many could not be removed. */
+    public function testDisconnectingTriesTheWaitingRemovalsFirst(): void
+    {
+        $this->connect();
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $member->standardsitesync_pending_removals = [
+            ['did' => self::DID, 'collection' => 'co.idno.feed.status', 'rkey' => Tid::forEntity(1700000000, 'abc'), 'tries' => 0, 'at' => time(), 'after' => time() + 3600],
+            ['did' => self::DID, 'collection' => 'co.idno.feed.status', 'rkey' => Tid::forEntity(1700000001, 'abd'), 'tries' => 0, 'at' => time(), 'after' => time() + 3600],
+        ];
+        $member->save(true);
+        $first = true;
+        $this->answers['com.atproto.repo.deleteRecord'] = function () use (&$first): array {
+            $answer = $first ? [200, []] : [500, ['error' => 'InternalServerError']];
+            $first = false;
+
+            return $answer;
+        };
+
+        $left = (new Connection(new PendingAuthorisation(Idno::site()->session()), Idno::container()->get(PendingRemovals::class)))->disconnect($member);
+
+        $this->assertSame(1, $left);
+        $this->assertCount(2, $this->sent('com.atproto.repo.deleteRecord'), 'both were tried although their pause was not over');
+        $this->assertFalse(Main::isUserConnected(\Idno\Entities\User::getByID($this->user()->getID())));
+    }
+
+    /** A job that started with older tokens and never refreshed them does not put them back over the ones another job stored since. */
+    public function testASyncDoesNotWriteOlderTokensBackOverNewerOnes(): void
+    {
+        $this->connect();
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $client = new ATProtoClient(Main::getATProtoSessionForUser($member));
+
+        $other = \Idno\Entities\User::getByID($this->user()->getID());
+        $session = Main::getATProtoSessionForUser($other);
+        $session['access_token'] = 'newer-access-token';
+        $session['refresh_token'] = 'newer-refresh-token';
+        $other->standardsitesync_session = $session;
+        $other->save(true);
+
+        Main::keepSession($member, $client, ['kind' => 'failed', 'detail' => '', 'at' => time()]);
+
+        $stored = Main::getATProtoSessionForUser(\Idno\Entities\User::getByID($this->user()->getID()));
+        $this->assertSame('newer-refresh-token', $stored['refresh_token']);
+        $this->assertSame('failed', Main::getSyncFailure(\Idno\Entities\User::getByID($this->user()->getID()))['kind'], 'the failure is still noted');
+    }
+
+    /** A connection that finishes after the member was banned does not connect them or lift the ban. */
+    public function testAConnectionFinishedAfterABanIsNotStored(): void
+    {
+        $stale = \Idno\Entities\User::getByID($this->user()->getID());
+        $admin = $this->admin();
+        $banned = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertTrue($banned->ban('test', (string) $admin->getID()));
+        $banned->save(true);
+
+        try {
+            $this->assertFalse(Main::storeConnection($stale, ['did' => self::DID, 'access_token' => 't']));
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $this->assertTrue($member->isBanned());
+            $this->assertFalse(Main::isUserConnected($member));
+        } finally {
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $member->unban();
+            $member->save(true);
+        }
     }
 
     /** With the Video plugin off, a video writes nothing new (not a record, not a document), and what was written while it was on is still taken away when the video goes private. */

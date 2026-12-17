@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 05:49+0000\n"
+"POT-Creation-Date: 2026-12-17 06:57+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -26,7 +26,7 @@ msgid "Atmosphere"
 msgstr "Atmosphere"
 
 #: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:214
+#: ./Http/AccountController.php:222
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
@@ -76,31 +76,38 @@ msgstr "Connexion à votre compte AT Protocol réussie (%s)."
 msgid "Disconnected from your AT Protocol account."
 msgstr "Connexion à votre compte AT Protocol interrompue."
 
-#: ./Http/AccountController.php:211
+#: ./Http/AccountController.php:197
+#, php-format
+msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
+msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
+msgstr[0] "%d enregistrement n’a pas pu être retiré de votre compte avant la déconnexion. Il y reste jusqu’à ce que vous le retiriez depuis votre propre compte."
+msgstr[1] "%d enregistrements n’ont pas pu être retirés de votre compte avant la déconnexion. Ils y restent jusqu’à ce que vous les retiriez depuis votre propre compte."
+
+#: ./Http/AccountController.php:219
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Ce site est privé : ses publications ne sont donc pas synchronisées avec un PDS."
 
-#: ./Http/AccountController.php:217
+#: ./Http/AccountController.php:225
 msgid "Not connected to an AT Protocol account."
 msgstr "Non connecté à un compte AT Protocol."
 
-#: ./Http/AccountController.php:220
+#: ./Http/AccountController.php:228
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "Impossible de créer l’enregistrement de publication : %s"
 
-#: ./Http/AccountController.php:223
+#: ./Http/AccountController.php:231
 msgid "No content found to backfill."
 msgstr "Aucun contenu à synchroniser."
 
-#: ./Http/AccountController.php:227
+#: ./Http/AccountController.php:235
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Synchronisation lancée : %d publication a été mise en file d’attente pour votre compte. Elle sera traitée en arrière-plan."
 msgstr[1] "Synchronisation lancée : %d publications ont été mises en file d’attente pour votre compte. Elles seront traitées en arrière-plan."
 
-#: ./Http/AccountController.php:234
+#: ./Http/AccountController.php:242
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."
