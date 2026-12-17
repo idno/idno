@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 05:28+0000\n"
+"POT-Creation-Date: 2026-12-17 05:49+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -25,78 +25,82 @@ msgstr ""
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: ./Http/AccountController.php:93
-#: ./Http/AccountController.php:194
-#: ./templates/classic/atmosphere/account/settings.tpl.php:20
-#: ./templates/default/atmosphere/account/settings.html.twig:12
+#: ./Http/AccountController.php:97
+#: ./Http/AccountController.php:214
+#: ./templates/classic/atmosphere/account/settings.tpl.php:23
+#: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
 msgstr "La sincronización no está disponible por ahora. Una persona administradora del sitio debe activarla antes de que puedas conectarte."
 
-#: ./Http/AccountController.php:98
+#: ./Http/AccountController.php:102
 msgid "Please enter your AT Protocol handle."
 msgstr "Introduce tu handle de AT Protocol."
 
-#: ./Http/AccountController.php:107
+#: ./Http/AccountController.php:111
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "No se pudo iniciar la autenticación: %s"
 
-#: ./Http/AccountController.php:129
+#: ./Http/AccountController.php:128
+msgid "Your choice has been saved."
+msgstr "Tu elección se ha guardado."
+
+#: ./Http/AccountController.php:149
 msgid "Your server did not approve the connection."
 msgstr "Tu servidor no aprobó la conexión."
 
-#: ./Http/AccountController.php:131
-#: ./Http/AccountController.php:156
+#: ./Http/AccountController.php:151
+#: ./Http/AccountController.php:176
 msgid "Invalid authentication state. Please try again."
 msgstr "Estado de autenticación no válido. Inténtalo de nuevo."
 
-#: ./Http/AccountController.php:139
+#: ./Http/AccountController.php:159
 msgid "No authorization code received."
 msgstr "No se recibió ningún código de autorización."
 
-#: ./Http/AccountController.php:148
+#: ./Http/AccountController.php:168
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "Error de autenticación: %s"
 
-#: ./Http/AccountController.php:154
+#: ./Http/AccountController.php:174
 msgid "Authentication session expired. Please try again."
 msgstr "La sesión de autenticación ha caducado. Inténtalo de nuevo."
 
-#: ./Http/AccountController.php:158
+#: ./Http/AccountController.php:178
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "Conectado correctamente a tu cuenta de AT Protocol (%s)."
 
-#: ./Http/AccountController.php:174
+#: ./Http/AccountController.php:194
 msgid "Disconnected from your AT Protocol account."
 msgstr "Desconectado de tu cuenta de AT Protocol."
 
-#: ./Http/AccountController.php:191
+#: ./Http/AccountController.php:211
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Este sitio es privado, así que sus publicaciones no se sincronizan con un PDS."
 
-#: ./Http/AccountController.php:197
+#: ./Http/AccountController.php:217
 msgid "Not connected to an AT Protocol account."
 msgstr "No estás conectado a una cuenta de AT Protocol."
 
-#: ./Http/AccountController.php:200
+#: ./Http/AccountController.php:220
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "No se pudo crear el registro de publicación: %s"
 
-#: ./Http/AccountController.php:203
+#: ./Http/AccountController.php:223
 msgid "No content found to backfill."
 msgstr "No se encontró contenido que sincronizar."
 
-#: ./Http/AccountController.php:207
+#: ./Http/AccountController.php:227
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Sincronización iniciada: %d publicación en cola para sincronizar con tu cuenta. Se procesará en segundo plano."
 msgstr[1] "Sincronización iniciada: %d publicaciones en cola para sincronizar con tu cuenta. Se procesarán en segundo plano."
 
-#: ./Http/AccountController.php:214
+#: ./Http/AccountController.php:234
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."
@@ -127,108 +131,135 @@ msgstr "Guarda lo que publicas aquí en tu propia cuenta de Atmosphere, la red d
 msgid "Your content stays on your site &mdash; syncing just makes it discoverable in more places."
 msgstr "Tu contenido sigue en tu sitio &mdash; sincronizar solo hace que se pueda descubrir en más lugares."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:29
-#: ./templates/default/atmosphere/account/settings.html.twig:19
+#: ./templates/classic/atmosphere/account/settings.tpl.php:15
+#: ./templates/default/atmosphere/account/settings.html.twig:10
+msgid "Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "Las actualizaciones de estado, los vídeos y el audio también se guardan en tu cuenta, cada uno como un registro propio. No aparecen en Bluesky a menos que lo pidas abajo. Cuando editas o eliminas una publicación aquí, su registro también se cambia o se elimina. Solo se comparten las publicaciones públicas y publicadas: nunca los borradores ni las publicaciones privadas."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:32
+#: ./templates/default/atmosphere/account/settings.html.twig:23
 msgid "Your connection has expired"
 msgstr "Tu conexión ha caducado"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:30
-#: ./templates/default/atmosphere/account/settings.html.twig:20
+#: ./templates/classic/atmosphere/account/settings.tpl.php:33
+#: ./templates/default/atmosphere/account/settings.html.twig:24
 msgid "This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed."
 msgstr "Este sitio ya no puede guardar tus publicaciones en tu cuenta, así que nada de lo que publicas se está sincronizando. Desconecta más abajo y vuelve a conectar. Después, «Sincronizar todas mis publicaciones» enviará lo que se haya perdido."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:32
-#: ./templates/default/atmosphere/account/settings.html.twig:22
+#: ./templates/classic/atmosphere/account/settings.tpl.php:35
+#: ./templates/default/atmosphere/account/settings.html.twig:26
 msgid "You're connected!"
 msgstr "¡Estás conectado!"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:34
-#: ./templates/default/atmosphere/account/settings.html.twig:23
+#: ./templates/classic/atmosphere/account/settings.tpl.php:37
+#: ./templates/default/atmosphere/account/settings.html.twig:27
 msgid "New posts you publish will automatically be synced. You don't need to do anything else."
 msgstr "Las publicaciones nuevas que hagas se sincronizarán automáticamente. No tienes que hacer nada más."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:37
-#: ./templates/default/atmosphere/account/settings.html.twig:25
+#: ./templates/classic/atmosphere/account/settings.tpl.php:40
+#: ./templates/default/atmosphere/account/settings.html.twig:29
 #, php-format
 msgid "The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again."
 msgstr "El último intento de guardar una publicación en tu cuenta falló el %s. Se volverá a intentar la próxima vez que se guarde esa publicación. Si sigue ocurriendo, desconecta y vuelve a conectar."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:41
-#: ./templates/default/atmosphere/account/settings.html.twig:29
+#: ./templates/classic/atmosphere/account/settings.tpl.php:44
+#: ./templates/default/atmosphere/account/settings.html.twig:33
 #, php-format
 msgid "What the server answered: %s"
 msgstr "Respuesta del servidor: %s"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:45
-#: ./templates/classic/atmosphere/account/settings.tpl.php:45
-#: ./templates/default/atmosphere/account/settings.html.twig:33
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/default/atmosphere/account/settings.html.twig:37
 msgid "Show technical details"
 msgstr "Mostrar detalles técnicos"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:45
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
 msgid "Hide technical details"
 msgstr "Ocultar detalles técnicos"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/classic/atmosphere/account/settings.tpl.php:51
 msgid "Your identity"
 msgstr "Tu identidad"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:50
+#: ./templates/classic/atmosphere/account/settings.tpl.php:53
 msgid "Server"
 msgstr "Servidor"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:56
-#: ./templates/default/atmosphere/account/settings.html.twig:49
+#: ./templates/classic/atmosphere/account/settings.tpl.php:59
+#: ./templates/default/atmosphere/account/settings.html.twig:53
 msgid "Are you sure you want to disconnect? Your posts will stop syncing."
 msgstr "¿Seguro que quieres desconectar? Tus publicaciones dejarán de sincronizarse."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:57
-#: ./templates/default/atmosphere/account/settings.html.twig:50
+#: ./templates/classic/atmosphere/account/settings.tpl.php:60
+#: ./templates/default/atmosphere/account/settings.html.twig:54
 msgid "Disconnect"
 msgstr "Desconectar"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:64
-#: ./templates/default/atmosphere/account/settings.html.twig:56
+#: ./templates/classic/atmosphere/account/settings.tpl.php:67
+#: ./templates/default/atmosphere/account/settings.html.twig:60
+msgid "Bluesky"
+msgstr "Bluesky"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:74
+#: ./templates/default/atmosphere/account/settings.html.twig:67
+msgid "Also post my status updates, videos and audio to Bluesky"
+msgstr "Publicar también mis actualizaciones de estado, vídeos y audio en Bluesky"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:77
+#: ./templates/default/atmosphere/account/settings.html.twig:69
+msgid "Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there."
+msgstr "Tus seguidores en Bluesky verán cada uno como una publicación, con un enlace de vuelta aquí cuando haga falta. Si lo desactivas, no se publicará nada más allí; las publicaciones que ya están se quedan hasta que las elimines aquí o allí."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:78
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
+#: ./templates/default/atmosphere/account/settings.html.twig:71
+#: ./templates/default/atmosphere/admin/settings.html.twig:24
+msgid "Save"
+msgstr "Guardar"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:84
+#: ./templates/default/atmosphere/account/settings.html.twig:76
 msgid "Sync older posts"
 msgstr "Sincronizar publicaciones anteriores"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:66
-#: ./templates/default/atmosphere/account/settings.html.twig:57
+#: ./templates/classic/atmosphere/account/settings.tpl.php:86
+#: ./templates/default/atmosphere/account/settings.html.twig:77
 msgid "Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once."
 msgstr "¿Ya tienes publicaciones en este sitio? Puedes sincronizarlas todas de una vez. Las que ya se hayan sincronizado se omitirán, así que es seguro ejecutarlo más de una vez."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:71
-#: ./templates/default/atmosphere/account/settings.html.twig:62
+#: ./templates/classic/atmosphere/account/settings.tpl.php:91
+#: ./templates/default/atmosphere/account/settings.html.twig:82
 msgid "This will sync all your existing posts. Continue?"
 msgstr "Se sincronizarán todas tus publicaciones existentes. ¿Continuar?"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:72
-#: ./templates/default/atmosphere/account/settings.html.twig:63
+#: ./templates/classic/atmosphere/account/settings.tpl.php:92
+#: ./templates/default/atmosphere/account/settings.html.twig:83
 msgid "Sync all my posts"
 msgstr "Sincronizar todas mis publicaciones"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:81
-#: ./templates/default/atmosphere/account/settings.html.twig:71
+#: ./templates/classic/atmosphere/account/settings.tpl.php:101
+#: ./templates/default/atmosphere/account/settings.html.twig:91
 msgid "Get started"
 msgstr "Primeros pasos"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:83
-#: ./templates/default/atmosphere/account/settings.html.twig:72
+#: ./templates/classic/atmosphere/account/settings.tpl.php:103
+#: ./templates/default/atmosphere/account/settings.html.twig:92
 msgid "To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here."
 msgstr "Para empezar a sincronizar, introduce el handle de tu cuenta de AT Protocol (suele ser tu handle de Bluesky, como <strong>yourname.bsky.social</strong>). Te llevaremos a tu servidor para aprobar la conexión y después volverás aquí."
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:90
-#: ./templates/default/atmosphere/account/settings.html.twig:79
+#: ./templates/classic/atmosphere/account/settings.tpl.php:110
+#: ./templates/default/atmosphere/account/settings.html.twig:99
 msgid "Your handle"
 msgstr "Tu handle"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:97
-#: ./templates/default/atmosphere/account/settings.html.twig:82
+#: ./templates/classic/atmosphere/account/settings.tpl.php:117
+#: ./templates/default/atmosphere/account/settings.html.twig:102
 msgid "Connect"
 msgstr "Conectar"
 
-#: ./templates/classic/atmosphere/account/settings.tpl.php:102
-#: ./templates/default/atmosphere/account/settings.html.twig:84
+#: ./templates/classic/atmosphere/account/settings.tpl.php:122
+#: ./templates/default/atmosphere/account/settings.html.twig:104
 msgid "Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider."
 msgstr "¿No tienes uno? Puedes crear una cuenta gratuita en <a href=\"https://bsky.app\">bsky.app</a> o en cualquier proveedor de AT Protocol."
 
@@ -252,16 +283,11 @@ msgstr "Activa o desactiva la sincronización con Atmosphere en este sitio. Cuan
 msgid "Sync members' posts to the Atmosphere"
 msgstr "Sincronizar las publicaciones de los miembros con Atmosphere"
 
-#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
-#: ./templates/default/atmosphere/admin/settings.html.twig:24
-msgid "Save"
-msgstr "Guardar"
-
-#: ./templates/default/atmosphere/account/settings.html.twig:36
+#: ./templates/default/atmosphere/account/settings.html.twig:40
 msgid "Your identity:"
 msgstr "Tu identidad:"
 
-#: ./templates/default/atmosphere/account/settings.html.twig:40
+#: ./templates/default/atmosphere/account/settings.html.twig:44
 msgid "Server:"
 msgstr "Servidor:"
 

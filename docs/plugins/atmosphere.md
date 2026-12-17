@@ -1,9 +1,8 @@
 # Atmosphere
 
 The Atmosphere plugin saves what members publish on your site to their own accounts on the Atmosphere: the
-network of apps built on the AT Protocol, of which Bluesky is the best known. Posts become
-[standard.site](https://standard.site) records in the member's account, so readers such as Leaflet and Frontpage
-can find them. The posts stay on your site; syncing only makes them easier to discover.
+network of apps built on the AT Protocol, of which Bluesky is the best known. The posts stay on your site;
+syncing only makes them easier to discover and gives members a copy in an account they own.
 
 The plugin used to be called StandardSiteSync. A site that had it switched on has Atmosphere switched on after
 the upgrade.
@@ -23,6 +22,36 @@ account. Choose **Disconnect** to stop.
 
 If you already have posts, **Sync all my posts** sends them too. Posts that are already in your account are skipped,
 so it is safe to run it again.
+
+## What is published where
+
+| A member publishes | What is saved to their account | Seen on Bluesky |
+|---|---|---|
+| An article | A [standard.site](https://standard.site) document, so readers such as Leaflet and Frontpage can find it | No |
+| A status update | A record of its own (`co.idno.feed.status`) with the text, the link back to the post and the time | Only if the member asks (see below) |
+| A video (while the Video plugin is on) | A record of its own (`co.idno.feed.video`) with the title, the description, a link to the video and a picture when there is one | Only if the member asks |
+| Audio | A record of its own (`co.idno.feed.audio`), and, as a podcast episode, an entry in the member's podcast series (`live.voxport.podcast.episode` and `.series`) | Only if the member asks |
+
+The records of Idno's own kinds are described in the plugin's `lexicons` folder. They are not Bluesky posts, so
+nothing in them shows up in a Bluesky timeline.
+
+### Also post to Bluesky
+
+On the Atmosphere page a member can choose **Also post my status updates, videos and audio to Bluesky**. Each one is
+then also written as a Bluesky post, with a link back to the post here where one is needed. Links, `@mentions` and
+`#tags` in the text become clickable in the Bluesky post. A status update that replies to a Bluesky post is posted
+as a reply in that thread, and one that links to a Bluesky post quotes it. A post that was already syndicated to
+Bluesky by another plugin is not posted twice. Turning the choice off posts nothing more; what is already on
+Bluesky stays until it is deleted.
+
+### Editing, deleting and taking posts down
+
+* Editing a post changes its record in the member's account. If the member changed that record
+  themselves in the meantime, it is replaced by the version on your site. If they deleted it, it stays deleted.
+* Deleting a post, making it private or draft, or a moderator taking it down or hiding it (a ban hides all of a
+  member's posts) deletes its record, and its Bluesky post, from the member's account. Restoring the post
+  publishes it again.
+* A private site writes nothing, and a post that is not public and published is never written.
 
 ## When the connection stops working
 

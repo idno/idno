@@ -6,6 +6,10 @@
     {{ t_html('Your content stays on your site &mdash; syncing just makes it discoverable in more places.') -}}
 </p>
 
+<p class="idno-admin-description">
+    {{ t("Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.") -}}
+</p>
+
 {% if not sync_enabled %}
 
 <div class="idno-admin-card">
@@ -49,6 +53,22 @@
                 onclick="return confirm({{ js_string(t('Are you sure you want to disconnect? Your posts will stop syncing.')) }});">
             {{ t('Disconnect') }}
         </button>
+    </form>
+</div>
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Bluesky') }}</h2>
+    <form action="{{ site_url() }}account/settings/atmosphere/" method="post">
+        {{ form_token('/account/settings/atmosphere/') }}
+        <input type="hidden" name="action" value="options">
+        <div class="idno-form-group">
+            <label for="atproto-bluesky">
+                <input type="checkbox" id="atproto-bluesky" name="bluesky" value="1"{% if bluesky %} checked{% endif %}>
+                {{ t('Also post my status updates, videos and audio to Bluesky') }}
+            </label>
+            <p class="idno-form-help">{{ t('Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there.') }}</p>
+        </div>
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
     </form>
 </div>
 

@@ -1,0 +1,472 @@
+<?php
+
+declare(strict_types=1);
+
+namespace IdnoPlugins\Atmosphere\Tests;
+
+use Idno\Common\Entity;
+use Idno\Core\Idno;
+use Idno\Core\Plugins;
+use IdnoPlugins\Atmosphere\ATProtoClient;
+use IdnoPlugins\Atmosphere\Main;
+use IdnoPlugins\Atmosphere\Record\Tid;
+use IdnoPlugins\Atmosphere\Service\BlueskyLookup;
+use IdnoPlugins\Atmosphere\Service\EntitySync;
+use IdnoPlugins\Atmosphere\Service\FeedSync;
+use IdnoPlugins\Atmosphere\Service\PostSource;
+use IdnoPlugins\Atmosphere\Service\PostSync;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+
+/**
+ * What a member's posts become on their own PDS, and when: written once, replaced under the same key when edited, deleted when the post is deleted,
+ * made private, or taken down, and never written from a private site. The PDS and Bluesky's public API are stubbed at the HTTP client: every request
+ * the plugin makes is recorded here, and none leaves the machine.
+ */
+final class EntitySyncTest extends \Tests\IdnoTestCase
+{
+    private const DID = 'did:plc:ewvi7nxzyoun6zhxrhs64oiz';
+    private const PDS = 'https://pds.example';
+    private const TOKEN = 'secret-access-token-value';
+
+    private static LexiconValidator $validator;
+
+    private static array $dpopKey;
+
+    private static bool $hooked = false;
+
+    /** @var list<array{method: string, url: string, nsid: string, json: ?array, headers: array}> every request made to the PDS */
+    private array $requests = [];
+
+    /** @var array<string, callable(array): array{0: int, 1: array}> answers of the PDS by XRPC method; the default is a PDS where all is well */
+    private array $answers = [];
+
+    /** @var list<Entity> */
+    private array $toDelete = [];
+
+    private array $settings = [];
+
+    private mixed $session = null;
+
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        self::$validator = new LexiconValidator([__DIR__ . '/fixtures/lexicons', dirname(__DIR__) . '/lexicons']);
+        self::$dpopKey = ATProtoClient::generateDPoPKeyPair();
+    }
+
+    protected function setUp(): void
+    {
+        $this->requests = [];
+        $this->answers = [];
+        $user = $this->user();
+        $this->swapUser($user);
+        $this->session = $user->standardsitesync_session;
+        $this->settings = [
+            'atmosphere_enabled' => Idno::site()->config()->atmosphere_enabled,
+            'walled_garden'      => Idno::site()->config()->walled_garden ?? null,
+        ];
+        Idno::site()->config()->walled_garden = false;
+        // Off, so that the plugin's hooks (once a test has registered them) do nothing unless a test turns them on
+        Idno::site()->config()->atmosphere_enabled = false;
+
+        ATProtoClient::useClient(new MockHttpClient(fn (string $method, string $url, array $options): MockResponse => $this->pds($method, $url, $options)));
+    }
+
+    protected function tearDown(): void
+    {
+        ATProtoClient::useClient(null);
+        foreach ($this->settings as $name => $value) {
+            Idno::site()->config()->$name = $value;
+        }
+        $user = $this->user();
+        $user->standardsitesync_session = $this->session;
+        foreach (['uri', 'cid', 'hash'] as $field) {
+            $user->{'standardsitesync_series_' . $field} = null;
+        }
+        $user->standardsitesync_bluesky = null;
+        $user->standardsitesync_failure = null;
+        $user->save(true);
+        foreach ($this->toDelete as $entity) {
+            $entity->delete();
+        }
+        $this->toDelete = [];
+    }
+
+    private function pds(string $method, string $url, array $options): MockResponse
+    {
+        $body = $options['body'] ?? null;
+        $request = [
+            'method'  => $method,
+            'url'     => $url,
+            'nsid'    => basename((string) parse_url($url, PHP_URL_PATH)),
+            'json'    => is_string($body) ? json_decode($body, true) : null,
+            'headers' => $options['normalized_headers'] ?? [],
+        ];
+        $this->requests[] = $request;
+        [$status, $answer] = isset($this->answers[$request['nsid']]) ? ($this->answers[$request['nsid']])($request) : $this->defaultAnswer($request);
+
+        return new MockResponse(json_encode($answer), ['http_code' => $status]);
+    }
+
+    private function defaultAnswer(array $request): array
+    {
+        if ($request['nsid'] === 'putRecord' || $request['nsid'] === 'com.atproto.repo.putRecord') {
+            $json = $request['json'];
+
+            return [200, ['uri' => 'at://' . $json['repo'] . '/' . $json['collection'] . '/' . $json['rkey'], 'cid' => $this->cidOf($json['record'])]];
+        }
+
+        return [200, []];
+    }
+
+    private function cidOf(mixed $value): string
+    {
+        return 'bafyrei' . substr(strtr(hash('sha256', (string) json_encode($value)), '0189', 'abcd'), 0, 52);
+    }
+
+    /** The member connects an account, and the administrator turns syncing on. */
+    private function connect(bool $bluesky = false): void
+    {
+        $user = $this->user();
+        $user->standardsitesync_session = [
+            'did'          => self::DID,
+            'pds'          => self::PDS,
+            'access_token' => self::TOKEN,
+            'expires_at'   => time() + 3600,
+            'dpop_key'     => self::$dpopKey,
+        ];
+        $user->standardsitesync_bluesky = $bluesky;
+        $user->save(true);
+        Idno::site()->config()->atmosphere_enabled = true;
+    }
+
+    private function sync(): EntitySync
+    {
+        return Idno::container()->get(EntitySync::class);
+    }
+
+    /** @return list<array> the bodies of the requests to one XRPC method */
+    private function sent(string $method): array
+    {
+        return array_values(array_map(
+            static fn (array $request): array => $request['json'],
+            array_filter($this->requests, static fn (array $request): bool => $request['nsid'] === $method)
+        ));
+    }
+
+    private function status(string $body, array $more = []): \IdnoPlugins\Status\Status
+    {
+        $status = new \IdnoPlugins\Status\Status();
+        $status->body = $body;
+        foreach ($more as $name => $value) {
+            $status->$name = $value;
+        }
+        $status->setAccess('PUBLIC');
+        $status->setPublishStatus('published');
+        $this->store($status);
+
+        return $status;
+    }
+
+    /** Save a post as a member would, with the plugin's hooks (once a test has registered them) seeing nothing: a test follows them on purpose, not by chance. */
+    private function store(Entity $entity): void
+    {
+        $enabled = Idno::site()->config()->atmosphere_enabled;
+        Idno::site()->config()->atmosphere_enabled = false;
+        try {
+            $this->assertNotFalse($entity->save());
+        } finally {
+            Idno::site()->config()->atmosphere_enabled = $enabled;
+        }
+        $this->toDelete[] = $entity;
+    }
+
+    /** A status update is written to the PDS as a record in Idno's own lexicon, once; nothing goes to Bluesky unless the member asked. */
+    public function testAStatusUpdateIsWrittenOnceInIdnosOwnLexiconAndNotToBluesky(): void
+    {
+        $this->connect();
+        $status = $this->status('Hello from the newsroom #first');
+
+        $this->assertTrue($this->sync()->sync($status));
+
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(1, $puts);
+        $this->assertSame([], self::$validator->validateInput('com.atproto.repo.putRecord', $puts[0]));
+        $this->assertSame([], self::$validator->validateRecord($puts[0]['record']));
+        $this->assertSame('co.idno.feed.status', $puts[0]['collection']);
+        $this->assertSame(self::DID, $puts[0]['repo']);
+        $this->assertTrue(Tid::isValid($puts[0]['rkey']));
+        $this->assertArrayNotHasKey('swapRecord', $puts[0]);
+        $this->assertSame('Hello from the newsroom #first', $puts[0]['record']['text']);
+        $this->assertSame($status->getURL(), $puts[0]['record']['url']);
+        $this->assertSame('at://' . self::DID . '/co.idno.feed.status/' . $puts[0]['rkey'], $status->standardsitesync_record_uri);
+        $this->assertFalse(PostSync::hasRecord($status));
+
+        // Written again with nothing changed: nothing is sent
+        $this->assertFalse($this->sync()->sync($status));
+        $this->assertCount(1, $this->sent('com.atproto.repo.putRecord'));
+    }
+
+    /** A member who asked for Bluesky posts gets one, and the record of their own lexicon names it. */
+    public function testAMemberWhoAsksGetsABlueskyPostAndTheRecordNamesIt(): void
+    {
+        $this->connect(true);
+        $status = $this->status('Both places');
+
+        $this->sync()->sync($status);
+
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['app.bsky.feed.post', 'co.idno.feed.status'], array_column($puts, 'collection'));
+        $this->assertSame([], self::$validator->validateRecord($puts[0]['record']));
+        $this->assertSame([], self::$validator->validateRecord($puts[1]['record']));
+        $this->assertSame($status->standardsitesync_post_uri, $puts[1]['record']['bskyPostRef']['uri']);
+        $this->assertSame('https://bsky.app/profile/' . self::DID . '/post/' . $puts[0]['rkey'], $status->getPosseLinks()['bluesky'][0]['url']);
+    }
+
+    /** An edit replaces the record under the same key, written against the version this site wrote last. */
+    public function testAnEditReplacesTheRecordUnderTheSameKeyAgainstTheVersionWritten(): void
+    {
+        $this->connect();
+        $status = $this->status('First version');
+        $this->sync()->sync($status);
+        $first = $this->sent('com.atproto.repo.putRecord')[0];
+        $cid = $status->standardsitesync_record_cid;
+
+        $status->body = 'Second version';
+        $this->assertTrue($this->sync()->sync($status));
+
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(2, $puts);
+        $this->assertSame($first['rkey'], $puts[1]['rkey']);
+        $this->assertSame($cid, $puts[1]['swapRecord']);
+        $this->assertSame('Second version', $puts[1]['record']['text']);
+    }
+
+    /** A record the member changed on their PDS is replaced by this site's version; one they deleted there is not put back. */
+    public function testARecordChangedOnThePdsIsReplacedAndOneDeletedThereIsNotPutBack(): void
+    {
+        $this->connect();
+        $status = $this->status('Original');
+        $this->sync()->sync($status);
+
+        // Changed elsewhere: the swap is refused, the record is still there, so this site's version is written without the swap
+        $this->answers['com.atproto.repo.putRecord'] = function (array $request): array {
+            return isset($request['json']['swapRecord']) ? [400, ['error' => 'InvalidSwap', 'message' => 'Record was at someothercid']] : $this->defaultAnswer($request);
+        };
+        $this->answers['com.atproto.repo.getRecord'] = fn (): array => [200, ['uri' => 'x', 'cid' => 'y', 'value' => []]];
+        $status->body = 'Edited here';
+        $this->sync()->sync($status);
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(3, $puts);
+        $this->assertArrayNotHasKey('swapRecord', $puts[2]);
+        $this->assertSame('Edited here', $puts[2]['record']['text']);
+
+        // Deleted elsewhere: nothing is written, and the post remembers it so it is not tried again
+        $this->answers['com.atproto.repo.getRecord'] = fn (): array => [400, ['error' => 'RecordNotFound']];
+        $status->body = 'Edited again';
+        $this->sync()->sync($status);
+        $this->assertCount(4, $this->sent('com.atproto.repo.putRecord'), 'Only the refused swap was sent');
+        $this->assertTrue($status->standardsitesync_record_gone);
+        $this->assertNull($status->standardsitesync_record_uri);
+        $status->body = 'Edited a third time';
+        $this->sync()->sync($status);
+        $this->assertCount(4, $this->sent('com.atproto.repo.putRecord'));
+    }
+
+    /** Nothing is written from a private site, whoever asks, and nothing is put forward for it. */
+    public function testNothingIsWrittenFromAPrivateSite(): void
+    {
+        $this->connect();
+        $status = $this->status('A private site speaks to nobody');
+        Idno::site()->config()->walled_garden = true;
+
+        $this->assertFalse($this->sync()->sync($status));
+        $this->assertNull($this->sync()->actionFor($status));
+        $this->assertSame([], $this->requests);
+    }
+
+    /** Only a public, published post is written: a draft and a post for members only are not. */
+    public function testOnlyPublicPublishedPostsAreWritten(): void
+    {
+        $this->connect();
+        $members = $this->status('Members only');
+        $members->setAccess('SITE');
+        $draft = new \IdnoPlugins\Status\Status();
+        $draft->body = 'Not ready';
+        $draft->setAccess('PUBLIC');
+        $draft->setPublishStatus('draft');
+
+        $this->assertNull($this->sync()->actionFor($members));
+        $this->assertFalse($this->sync()->shouldSync($draft));
+        $this->assertSame([], $this->requests);
+    }
+
+    /** Saving, editing, making private, publishing again, taking down and deleting a post, through the plugin's hooks. */
+    public function testSavingEditingHidingTakingDownAndDeletingAPostThroughTheHooks(): void
+    {
+        if (!self::$hooked && !Idno::site()->plugins()->get('Atmosphere')) {
+            // The plugin is not among the ones this process loaded: made here once, which registers its hooks
+            new Main();
+        }
+        self::$hooked = true;
+        if (Idno::site()->queue()->isAsynchronous()) {
+            $this->markTestSkipped('The hooks are followed through a queue that runs events at once.');
+        }
+        $this->connect();
+
+        // Saved: written
+        $status = new \IdnoPlugins\Status\Status();
+        $status->body = 'Through the hooks';
+        $status->setAccess('PUBLIC');
+        $this->assertNotFalse($status->save());
+        $this->toDelete[] = $status;
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(1, $puts);
+        $rkey = $puts[0]['rkey'];
+        $this->assertNotNull(Entity::getByID($status->getID())->standardsitesync_record_uri);
+        $this->assertSame($status->standardsitesync_record_uri, Entity::getByID($status->getID())->standardsitesync_record_uri, 'The copy that was saved knows its record');
+        $this->assertCount(1, $this->requests, 'Remembering the record on the post is not a change to write');
+
+        // Saved again without a change: nothing
+        $status->save();
+        $this->assertCount(1, $this->requests);
+
+        // Edited: replaced under the same key
+        $status->body = 'Through the hooks, edited';
+        $status->save();
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(2, $puts);
+        $this->assertSame($rkey, $puts[1]['rkey']);
+        $this->assertSame([], $this->sent('com.atproto.repo.deleteRecord'));
+
+        // Made private: deleted, and the post no longer claims a record
+        $status->setAccess('SITE');
+        $status->save();
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertCount(1, $deletes);
+        $this->assertSame($rkey, $deletes[0]['rkey']);
+        $this->assertFalse($this->sync()->hasRemoteRecord(Entity::getByID($status->getID())));
+
+        // Public again: written under the key it had
+        $status->setAccess('PUBLIC');
+        $status->save();
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertCount(3, $puts);
+        $this->assertSame($rkey, $puts[2]['rkey']);
+
+        // Taken down by the moderators: the copy on the member's PDS is deleted too; put back, it is written again
+        $stored = Entity::getByID($status->getID());
+        $stored->moderate(Entity::MODERATION_REMOVED);
+        $stored->save(true);
+        $this->assertCount(2, $this->sent('com.atproto.repo.deleteRecord'));
+        $stored->unmoderate();
+        $stored->save(true);
+        $this->assertCount(4, $this->sent('com.atproto.repo.putRecord'));
+
+        // Deleted: deleted
+        array_shift($this->toDelete);
+        Entity::getByID($status->getID())->delete();
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertCount(3, $deletes);
+        $this->assertSame($rkey, $deletes[2]['rkey']);
+    }
+
+    /** A refusal by the PDS is noted for the member without what the server said, and the post is saved all the same. */
+    public function testARefusalIsNotedForTheMemberWithoutTheServersWordsAndDoesNotStopTheSave(): void
+    {
+        $this->connect();
+        $this->answers['com.atproto.repo.putRecord'] = fn (): array => [500, ['error' => 'InternalServerError', 'message' => 'secret-access-token-value leaked']];
+        $status = $this->status('Will be refused');
+
+        $this->assertFalse($this->sync()->sync($status));
+
+        $failure = Main::getSyncFailure(\Idno\Entities\User::getByID($this->user()->getID()));
+        $this->assertSame('failed', $failure['kind']);
+        $this->assertSame('500 InternalServerError', $failure['detail']);
+        $this->assertStringNotContainsString('leaked', (string) json_encode($failure));
+        $this->assertNotEmpty($status->getID());
+    }
+
+    /** A reply to a Bluesky post names its parent and the root of its thread; a reply to anything else is not written as a Bluesky post. */
+    public function testAReplyToABlueskyPostNamesItsParentAndRoot(): void
+    {
+        $this->connect(true);
+        $parent = 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kkrxs4nxvk2a';
+        $root = ['uri' => 'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3kkrxs4nxvk25', 'cid' => 'bafyreig2fjxi3rptqdgylg7e5hmjl6mcke7rn2b6cugzlqq3i4zu6rq52q'];
+        $lookup = new BlueskyLookup(new MockHttpClient(function (string $method, string $url) use ($parent, $root): MockResponse {
+            $this->assertStringStartsWith(BlueskyLookup::API . 'app.bsky.feed.getPosts?uris=', $url);
+
+            return new MockResponse((string) json_encode(['posts' => [[
+                'uri'    => $parent,
+                'cid'    => 'bafyreidfayvfuwqa7qlnopdjiqrxzs6blmoeu4rujcjtnci5beludirz2a',
+                'record' => ['reply' => ['root' => $root, 'parent' => $root]],
+            ]]]));
+        }));
+        $posts = new PostSync($lookup, new PostSource(Idno::site()->config(), Idno::site()->language(), Idno::site()->plugins()));
+        $client = new ATProtoClient(Main::getATProtoSessionForUser($this->user()));
+
+        $reply = $this->status('Agreed', ['inreplyto' => ['https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3kkrxs4nxvk2a']]);
+        $posts->sync($client, $reply);
+        $elsewhere = $this->status('Agreed with somebody else', ['inreplyto' => ['https://elsewhere.example/post/1']]);
+
+        $record = $this->sent('com.atproto.repo.putRecord')[0]['record'];
+        $this->assertSame([], self::$validator->validateRecord($record));
+        $this->assertSame($parent, $record['reply']['parent']['uri']);
+        $this->assertSame($root, $record['reply']['root']);
+        $this->assertSame(PostSync::SKIPPED, $posts->sync($client, $elsewhere));
+        $this->assertCount(1, $this->sent('com.atproto.repo.putRecord'));
+    }
+
+    /** A video post is written as a record only while the Video plugin is enabled, and as one that names the Bluesky post it came from. */
+    public function testAVideoIsWrittenOnlyWhileTheVideoPluginIsOn(): void
+    {
+        $this->connect();
+        $video = new \IdnoPlugins\Video\Video();
+        foreach ([
+            'video_source'   => 'link',
+            'title'          => 'Watch this',
+            'body'           => '<p>From <a href="https://city.example/">the city</a>.</p>',
+            'video_url'      => 'https://bsky.app/profile/bsky.app/post/3n2opitysuc2j',
+            'video_provider' => 'bluesky',
+            'video_id'       => '3n2opitysuc2j',
+            'video_did'      => 'did:plc:z72i7hdynmk6r22z27h6tvur',
+            'video_cid'      => 'bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um',
+            'video_ratio'    => 1.5,
+        ] as $name => $value) {
+            $video->$name = $value;
+        }
+        $video->setAccess('PUBLIC');
+        $video->setPublishStatus('published');
+        $this->store($video);
+
+        $plugins = new class extends Plugins {
+            public bool $videoOn = false;
+
+            public function __construct()
+            {
+            }
+
+            public function get($plugin)
+            {
+                return $plugin === 'Video' && $this->videoOn;
+            }
+        };
+        $source = new PostSource(Idno::site()->config(), Idno::site()->language(), $plugins);
+        $feed = new FeedSync($source);
+        $client = new ATProtoClient(Main::getATProtoSessionForUser($this->user()));
+
+        $this->assertNull($source->kind($video));
+        $this->assertSame(PostSync::SKIPPED, $feed->sync($client, $video));
+        $this->assertSame([], $this->requests, 'Nothing is written for a video while the plugin is off');
+
+        $plugins->videoOn = true;
+        $this->assertSame('video', $source->kind($video));
+        $this->assertSame(PostSync::CREATED, $feed->sync($client, $video));
+
+        $record = $this->sent('com.atproto.repo.putRecord')[0]['record'];
+        $this->assertSame('co.idno.feed.video', $record['$type']);
+        $this->assertSame([], self::$validator->validateRecord($record));
+        $this->assertSame('at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitysuc2j', $record['videoRecord']);
+    }
+}

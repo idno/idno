@@ -11,6 +11,9 @@
             <p>
                 <?php echo \Idno\Core\Idno::site()->language()->_('Your content stays on your site &mdash; syncing just makes it discoverable in more places.'); ?>
             </p>
+            <p>
+                <?php echo \Idno\Core\Idno::site()->language()->_('Status updates, videos and audio are saved to your account too, as records of their own. They don\'t appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.'); ?>
+            </p>
         </div>
 
         <?php if (empty($vars['sync_enabled'])) { ?>
@@ -56,6 +59,23 @@
                 <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm(<?php echo htmlspecialchars(json_encode(\Idno\Core\Idno::site()->language()->_('Are you sure you want to disconnect? Your posts will stop syncing.')), ENT_QUOTES); ?>);">
                     <?php echo \Idno\Core\Idno::site()->language()->_('Disconnect'); ?>
                 </button>
+            </form>
+        </div>
+
+        <!-- Bluesky -->
+        <div class="well">
+            <h3><?php echo \Idno\Core\Idno::site()->language()->_('Bluesky'); ?></h3>
+            <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>account/settings/atmosphere/" method="post">
+                <?php echo \Idno\Core\Idno::site()->actions()->signForm('/account/settings/atmosphere/') ?>
+                <input type="hidden" name="action" value="options">
+                <div class="checkbox">
+                    <label for="atproto-bluesky">
+                        <input type="checkbox" id="atproto-bluesky" name="bluesky" value="1"<?php echo !empty($vars['bluesky']) ? ' checked' : ''; ?>>
+                        <?php echo \Idno\Core\Idno::site()->language()->_('Also post my status updates, videos and audio to Bluesky'); ?>
+                    </label>
+                </div>
+                <p class="help-block"><?php echo \Idno\Core\Idno::site()->language()->_('Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there.'); ?></p>
+                <button type="submit" class="btn btn-primary"><?php echo \Idno\Core\Idno::site()->language()->_('Save'); ?></button>
             </form>
         </div>
 

@@ -3,6 +3,7 @@
 namespace IdnoPlugins\Atmosphere\Tests {
 
     use IdnoPlugins\Atmosphere\ATProtoClient;
+    use IdnoPlugins\Atmosphere\XrpcException;
     use PHPUnit\Framework\TestCase;
     use Symfony\Component\HttpClient\MockHttpClient;
     use Symfony\Component\HttpClient\Response\MockResponse;
@@ -549,12 +550,12 @@ namespace IdnoPlugins\Atmosphere\Tests {
             $this->assertSame('REFRESH-TOKEN', $session['refresh_token'], 'The old refresh token stays when none is returned.');
         }
 
-        public function testRefreshTokensThrowsTheErrorDocumentsMessage()
+        public function testRefreshTokensThrowsTheStatusAndTheErrorsName()
         {
             $this->respondWith([self::json(['error' => 'invalid_grant', 'error_description' => 'Revoked'], 400)]);
 
             $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('Token refresh failed: Revoked');
+            $this->expectExceptionMessage('Token refresh failed (400): invalid_grant');
             (new ATProtoClient(self::session()))->refreshTokens();
         }
 
@@ -618,12 +619,12 @@ namespace IdnoPlugins\Atmosphere\Tests {
             $this->assertSame('pds-nonce-2', $client->getSession()['dpop_nonce_pds']);
         }
 
-        public function testXrpcPostThrowsTheErrorDocumentsMessage()
+        public function testXrpcPostThrowsTheStatusAndTheErrorsName()
         {
             $this->respondWith([self::json(['error' => 'InvalidRequest', 'message' => 'Bad record'], 400)]);
 
             $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('XRPC error (400): Bad record');
+            $this->expectExceptionMessage('XRPC error (400): InvalidRequest');
             (new ATProtoClient(self::session()))->xrpcPost('com.atproto.repo.putRecord', []);
         }
 
@@ -726,12 +727,12 @@ namespace IdnoPlugins\Atmosphere\Tests {
             (new ATProtoClient(self::session()))->xrpcGet('com.atproto.server.getSession');
         }
 
-        public function testXrpcGetThrowsTheErrorDocumentsMessage()
+        public function testXrpcGetThrowsTheStatusAndTheErrorsName()
         {
             $this->respondWith([self::json(['error' => 'RecordNotFound', 'message' => 'Could not locate record'], 400)]);
 
             $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('XRPC error (400): Could not locate record');
+            $this->expectExceptionMessage('XRPC error (400): RecordNotFound');
             (new ATProtoClient(self::session()))->xrpcGet('com.atproto.repo.getRecord');
         }
 
@@ -765,13 +766,13 @@ namespace IdnoPlugins\Atmosphere\Tests {
                 $client->xrpcPost('com.atproto.repo.putRecord', []);
                 $this->fail('An exception was expected.');
             } catch (\RuntimeException $e) {
-                $this->assertSame('XRPC error (502): HTTP 502', $e->getMessage());
+                $this->assertSame('XRPC error (502)', $e->getMessage());
             }
             try {
                 $client->refreshTokens();
                 $this->fail('An exception was expected.');
             } catch (\RuntimeException $e) {
-                $this->assertSame('Token refresh failed: HTTP 400', $e->getMessage());
+                $this->assertSame('Token refresh failed (400)', $e->getMessage());
             }
             try {
                 ATProtoClient::completeOAuthFlow('AUTHORIZATION-CODE', self::pending());
@@ -781,17 +782,46 @@ namespace IdnoPlugins\Atmosphere\Tests {
             }
         }
 
-        public function testAnErrorDocumentsTextIsBoundedAndHasNoControlCharacters()
+        /** Catches a PDS's own words (or a token it echoed) reaching a log line or the member's settings page through an exception's message. */
+        public function testARefusalCarriesItsStatusAndErrorNameButNeverTheServersText()
         {
-            $this->respondWith([self::json(['message' => "line\nbreak" . str_repeat('x', 500)], 400)]);
+            $this->respondWith([
+                self::json(['error' => 'InvalidSwap', 'message' => "line\nbreak ACCESS-TOKEN"], 409),
+                self::json(['error' => "not a name\n<script>", 'message' => 'ACCESS-TOKEN'], 400),
+            ]);
+            $client = new ATProtoClient(self::session());
 
             try {
-                (new ATProtoClient(self::session()))->xrpcPost('com.atproto.repo.putRecord', []);
+                $client->xrpcPost('com.atproto.repo.putRecord', []);
                 $this->fail('An exception was expected.');
-            } catch (\RuntimeException $e) {
-                $this->assertStringNotContainsString("\n", $e->getMessage());
-                $this->assertLessThan(260, strlen($e->getMessage()));
+            } catch (XrpcException $e) {
+                $this->assertSame(409, $e->getStatus());
+                $this->assertSame('InvalidSwap', $e->getErrorName());
+                $this->assertSame('XRPC error (409): InvalidSwap', $e->getMessage());
             }
+            try {
+                $client->xrpcPost('com.atproto.repo.putRecord', []);
+                $this->fail('An exception was expected.');
+            } catch (XrpcException $e) {
+                $this->assertSame('', $e->getErrorName(), 'Something that is not the shape of a name is left out');
+                $this->assertSame('XRPC error (400)', $e->getMessage());
+            }
+        }
+
+        public function testUploadBlobSendsTheFileWithItsTypeAndRefusesOneThatIsTooLarge()
+        {
+            $this->respondWith([self::json(['blob' => ['$type' => 'blob', 'mimeType' => 'image/png', 'size' => 3]])]);
+            $client = new ATProtoClient(self::session());
+
+            $blob = $client->uploadBlob('abc', 'image/png');
+
+            $this->assertSame('image/png', $blob['mimeType']);
+            $this->assertSame('https://pds.example/xrpc/com.atproto.repo.uploadBlob', $this->requests[0]['url']);
+            $this->assertSame('image/png', $this->header(0, 'content-type'));
+            $this->assertSame('abc', $this->body(0));
+
+            $this->expectException(\RuntimeException::class);
+            $client->uploadBlob(str_repeat('x', ATProtoClient::MAX_BLOB_BYTES + 1), 'image/png');
         }
 
         public function testATransportFailureMessageHasNoQueryString()
@@ -866,7 +896,7 @@ namespace IdnoPlugins\Atmosphere\Tests {
             $this->respondWith([self::json(['error' => 'X', 'message' => 'Refused'], 400)]);
 
             $this->expectException(\RuntimeException::class);
-            $this->expectExceptionMessage('XRPC error (400): Refused');
+            $this->expectExceptionMessage('XRPC error (400): X');
             (new ATProtoClient(self::session()))->putDocument(self::entity());
         }
 

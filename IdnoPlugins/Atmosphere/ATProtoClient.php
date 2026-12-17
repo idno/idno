@@ -525,7 +525,8 @@ class ATProtoClient
 
         if ($response['status'] !== 200) {
             $err = json_decode($response['body'], true);
-            throw new \Idno\Exceptions\TechnicalException('Token refresh failed: ' . self::errorText($err, ['error_description', 'error'], $response['status']));
+            // The server's own words are not repeated: only its status and the name of its error
+            throw new XrpcException('Token refresh failed', (int) $response['status'], is_array($err) ? ($err['error'] ?? null) : null);
         }
 
         $tokenData = json_decode($response['body'], true);
@@ -594,7 +595,7 @@ class ATProtoClient
     /**
      * Make an authenticated request with DPoP proof and automatic nonce retry.
      */
-    private function authenticatedRequest(string $method, string $url, ?string $body = null): array
+    private function authenticatedRequest(string $method, string $url, ?string $body = null, string $contentType = 'application/json'): array
     {
         $dpopKey = $this->session['dpop_key'];
         $dpopNonce = $this->session['dpop_nonce_pds'] ?? null;
@@ -614,7 +615,7 @@ class ATProtoClient
         ];
 
         if ($body !== null) {
-            $headers[] = 'Content-Type: application/json';
+            $headers[] = 'Content-Type: ' . $contentType;
         }
 
         if ($method === 'POST') {
@@ -646,7 +647,7 @@ class ATProtoClient
             ];
 
             if ($body !== null) {
-                $headers[] = 'Content-Type: application/json';
+                $headers[] = 'Content-Type: ' . $contentType;
             }
 
             if ($method === 'POST') {
@@ -661,15 +662,109 @@ class ATProtoClient
             }
         }
 
-        if ($response['status'] >= 400) {
+        if ($response['status'] >= 400 || $response['status'] < 200) {
+            // The server's own words are not repeated: only its status and the name of its error
             $err = json_decode($response['body'], true);
-            throw new \Idno\Exceptions\TechnicalException(
-                'XRPC error (' . $response['status'] . '): ' .
-                self::errorText($err, ['message', 'error'], $response['status'])
-            );
+            throw new XrpcException('XRPC error', (int) $response['status'], is_array($err) ? ($err['error'] ?? null) : null);
         }
 
         return json_decode($response['body'], true) ?: [];
+    }
+
+    // ------------------------------------------------------------------
+    // Records of any collection
+    // ------------------------------------------------------------------
+
+    /** The largest file uploadBlob() sends, in bytes: what a card's picture may be, and no more */
+    public const MAX_BLOB_BYTES = 1000000;
+
+    /**
+     * The DID of the account this client writes to.
+     */
+    public function getDid(): string
+    {
+        return is_string($this->session['did'] ?? null) ? $this->session['did'] : '';
+    }
+
+    /**
+     * Write a record under a key: it is created, or the record that has the key is replaced (com.atproto.repo.putRecord). Writing the same record
+     * twice leaves one.
+     *
+     * @param  string      $collection The NSID of the collection
+     * @param  string      $rkey       The record key
+     * @param  array       $record     The record
+     * @param  string|null $swapRecord When given, the write is refused (error "InvalidSwap") unless the record now under the key has this CID
+     * @return array 'uri' and 'cid' of the record
+     */
+    public function putRecord(string $collection, string $rkey, array $record, ?string $swapRecord = null): array
+    {
+        $body = [
+            'repo'       => $this->session['did'],
+            'collection' => $collection,
+            'rkey'       => $rkey,
+            'record'     => $record,
+        ];
+        if ($swapRecord !== null) {
+            $body['swapRecord'] = $swapRecord;
+        }
+
+        return $this->xrpcPost('com.atproto.repo.putRecord', $body);
+    }
+
+    /**
+     * Delete a record (com.atproto.repo.deleteRecord). Deleting a record that is not there is not an error.
+     */
+    public function deleteRecord(string $collection, string $rkey): array
+    {
+        return $this->xrpcPost('com.atproto.repo.deleteRecord', [
+            'repo'       => $this->session['did'],
+            'collection' => $collection,
+            'rkey'       => $rkey,
+        ]);
+    }
+
+    /**
+     * Read a record of the account's own repository.
+     *
+     * @return array|null 'uri', 'cid' and 'value'; null when there is no such record
+     */
+    public function getRecord(string $collection, string $rkey): ?array
+    {
+        try {
+            return $this->xrpcGet('com.atproto.repo.getRecord', [
+                'repo'       => $this->session['did'],
+                'collection' => $collection,
+                'rkey'       => $rkey,
+            ]);
+        } catch (XrpcException $e) {
+            if ($e->getErrorName() === 'RecordNotFound' || $e->getStatus() === 404) {
+                return null;
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Upload a file to be referenced from a record (com.atproto.repo.uploadBlob). The bytes are given, not read here: the caller has them from
+     * the file store or from a bounded fetch, and nothing larger than MAX_BLOB_BYTES is sent.
+     *
+     * @param  string $bytes    The file
+     * @param  string $mimeType Its type
+     * @return array|null The blob, to be put into a record as it is; null when the answer had none
+     */
+    public function uploadBlob(string $bytes, string $mimeType): ?array
+    {
+        if ($bytes === '' || strlen($bytes) > self::MAX_BLOB_BYTES) {
+            throw new \Idno\Exceptions\TechnicalException('A file to upload must hold between 1 and ' . self::MAX_BLOB_BYTES . ' bytes');
+        }
+        if (preg_match('~\A[a-z]+/[a-z0-9.+-]{1,100}\z~', $mimeType) !== 1) {
+            throw new \Idno\Exceptions\TechnicalException('A file to upload needs a type of the form type/subtype');
+        }
+        $this->ensureValidToken();
+
+        $answer = $this->authenticatedRequest('POST', $this->session['pds'] . '/xrpc/com.atproto.repo.uploadBlob', $bytes, $mimeType);
+
+        return is_array($answer['blob'] ?? null) ? $answer['blob'] : null;
     }
 
     // ------------------------------------------------------------------

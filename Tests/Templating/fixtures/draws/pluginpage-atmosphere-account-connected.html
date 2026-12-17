@@ -6,6 +6,8 @@ Save what you publish here to your own account on the Atmosphere, the network of
 <a href="https://standard.site">standard.site</a>.</p>
 <p class="idno-admin-description">
 Your content stays on your site &mdash; syncing just makes it discoverable in more places.</p>
+<p class="idno-admin-description">
+Status updates, videos and audio are saved to your account too, as records of their own. They don&#039;t appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.</p>
 <div class="idno-admin-card">
 <h2 class="idno-admin-card-title">You&#039;re connected!</h2>
 <p>New posts you publish will automatically be synced. You don&#039;t need to do anything else.</p>
@@ -31,6 +33,24 @@ Your content stays on your site &mdash; syncing just makes it discoverable in mo
                 onclick="return confirm('Are you sure you want to disconnect? Your posts will stop syncing.');">
 Disconnect
 </button>
+</form>
+</div>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Bluesky</h2>
+<form action="{site}/account/settings/atmosphere/" method="post">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/account/settings/atmosphere/" />
+<input type="hidden" name="action" value="options">
+<div class="idno-form-group">
+<label for="atproto-bluesky">
+<input type="checkbox" id="atproto-bluesky" name="bluesky" value="1">
+Also post my status updates, videos and audio to Bluesky
+</label>
+<p class="idno-form-help">Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there.</p>
+</div>
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
 </form>
 </div>
 <div class="idno-admin-card">

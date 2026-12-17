@@ -75,6 +75,9 @@ IdnoPlugins/*
 !IdnoPlugins/Moderation
 !IdnoPlugins/Portfolios
 !IdnoPlugins/Video
+# The lexicons the Atmosphere plugin ships, and the published ones its tests check records against (*.json is ignored above)
+!IdnoPlugins/Atmosphere/lexicons/*.json
+!IdnoPlugins/Atmosphere/Tests/fixtures/lexicons/*.json
 
 ConsolePlugins/*
 !ConsolePlugins/BuildLanguage

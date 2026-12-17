@@ -74,6 +74,7 @@ final class AccountController
                 'sync_enabled' => $this->settings->enabled(),
                 'did' => is_string($session['did'] ?? null) ? $session['did'] : '',
                 'pds' => is_string($session['pds'] ?? null) ? $session['pds'] : '',
+                'bluesky' => Main::postsToBluesky($member),
                 'failure' => $connected ? Main::getSyncFailure($member) : null,
             ]),
         ]);
@@ -86,6 +87,9 @@ final class AccountController
     {
         $handle = trim($page->text('handle'));
 
+        if ($page->text('action') === 'options') {
+            return $this->options($page);
+        }
         if ($page->text('action') !== 'connect') {
             return $this->back($page);
         }
@@ -108,6 +112,22 @@ final class AccountController
 
             return $this->back($page);
         }
+    }
+
+    /**
+     * Whether the member's status updates, videos and audio are also posted to Bluesky. It changes only the signed-in member's own setting.
+     */
+    private function options(PageContext $page): Response
+    {
+        $member = $this->members->current();
+        if ($member === null) {
+            return $this->renderer->denied($page);
+        }
+        $member->standardsitesync_bluesky = $page->text('bluesky') !== '';
+        $member->save();
+        $this->messages->add(htmlspecialchars($this->translation->translate('Your choice has been saved.'), ENT_QUOTES));
+
+        return $this->back($page);
     }
 
     /**

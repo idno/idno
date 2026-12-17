@@ -7,7 +7,6 @@ namespace IdnoPlugins\Atmosphere\Service;
 use Idno\Common\Entity;
 use Idno\Core\Config;
 use Idno\Core\EventQueue;
-use Idno\Entities\AsynchronousQueuedEvent;
 use Idno\Entities\User;
 use IdnoPlugins\Atmosphere\ATProtoClient;
 use IdnoPlugins\Atmosphere\Main;
@@ -37,7 +36,13 @@ final class Backfill
     /** The posts were written */
     public const DONE = 'done';
 
-    public function __construct(private readonly Config $config, private readonly EventQueue $queue, private readonly SyncSettings $settings)
+    public function __construct(
+        private readonly Config $config,
+        private readonly EventQueue $queue,
+        private readonly SyncSettings $settings,
+        private readonly EntitySync $sync,
+        private readonly Failures $failures,
+    )
     {
     }
 
@@ -67,7 +72,7 @@ final class Backfill
             $client->putPublication();
             Main::saveAfterSuccess($user, $client);
         } catch (\Exception $e) {
-            Main::logFailure('Failed to create publication for backfill', $e, $user, $client);
+            $this->failures->record('Failed to create publication for backfill', $e, $user, $client);
 
             return $this->result(self::PUBLICATION_FAILED, 0, $e);
         }
@@ -91,18 +96,8 @@ final class Backfill
         $count = 0;
 
         foreach ($entities as $entity) {
-            // Skip non-content entities
-            if ($entity instanceof User || $entity instanceof AsynchronousQueuedEvent) {
-                continue;
-            }
-
-            $type = $entity->getActivityStreamsObjectType();
-            if (empty($type) || $type === 'entity') {
-                continue;
-            }
-
-            // Only sync public content
-            if (method_exists($entity, 'isPublic') && !$entity->isPublic()) {
+            // Only posts that are public and published are ever written to a PDS
+            if (!$this->sync->shouldSync($entity)) {
                 continue;
             }
 
@@ -111,18 +106,8 @@ final class Backfill
                     'entity_id' => $entity->getID(),
                 ], $user->getID());
             } else {
-                // Synchronous fallback: sync directly
-                $client = null;
-                try {
-                    $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
-
-                    if (!$client->documentExists($entity)) {
-                        $client->putDocument($entity);
-                        Main::saveAfterSuccess($user, $client);
-                    }
-                } catch (\Exception $e) {
-                    Main::logFailure('Backfill error for entity ' . $entity->getID(), $e, $user, $client);
-                }
+                // Synchronous fallback: sync directly. A post that has its record is left alone.
+                $this->sync->sync($entity, true);
             }
 
             $count++;
