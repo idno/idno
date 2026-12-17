@@ -33,7 +33,7 @@ final class RecordWriter
             try {
                 $result = $client->putRecord($collection, $rkey, $record, $known);
             } catch (XrpcException $e) {
-                if ($e->getStatus() !== 400 && $e->getStatus() !== 409) {
+                if ($e->getStatus() !== 409 && !($e->getStatus() === 400 && $e->getErrorName() === 'InvalidSwap')) {
                     throw $e;
                 }
                 if ($client->getRecord($collection, $rkey) === null) {

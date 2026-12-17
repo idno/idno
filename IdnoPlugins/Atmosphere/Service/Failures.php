@@ -30,13 +30,9 @@ final class Failures
         $this->logger->error('Atmosphere: ' . $what . ': ' . LogText::clean($e->getMessage()));
 
         try {
-            // Tell the member on their settings page, and keep what the client learned (a refreshed token, a new nonce)
-            $user->standardsitesync_failure = Main::describeFailure($e) + ['at' => time()];
-            if ($client !== null) {
-                Main::saveATProtoSessionForUser($user, $client->getSession());
-            } else {
-                $user->save();
-            }
+            // Tell the member on their settings page, and keep what the client learned (a refreshed token, a new nonce). Written onto the member as
+            // stored now, and only while they are still connected: see Main::keepSession().
+            Main::keepSession($user, $client, Main::describeFailure($e) + ['at' => time()]);
         } catch (\Throwable) {
             // Nothing more can be done here
         }

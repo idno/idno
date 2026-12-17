@@ -203,8 +203,51 @@ class Main extends Plugin
      */
     public static function saveAfterSuccess(User $user, ATProtoClient $client): void
     {
-        $user->standardsitesync_failure = null;
-        self::saveATProtoSessionForUser($user, $client->getSession());
+        self::keepSession($user, $client, null);
+    }
+
+    /**
+     * Keep what a sync learned (a refreshed token, a new nonce, the member's series record) and whether the last write failed.
+     *
+     * A sync can run for a long time, and the member may have disconnected, or been banned, while it did. So the member is read again, and only these
+     * fields are written onto what is stored now, and only while the member is still connected to the same account: a disconnect is never undone by a
+     * sync that began before it, and nothing else of the member's record is written back.
+     *
+     * @param array|null $failure The failure to note, or null when the write succeeded (the earlier failure is cleared)
+     */
+    public static function keepSession(User $worked, ?ATProtoClient $client, ?array $failure): void
+    {
+        $fresh = self::storedMember($worked);
+        if ($fresh === null) {
+            return;
+        }
+        $stored = self::getATProtoSessionForUser($fresh);
+        $mine = $client !== null ? $client->getSession() : $stored;
+        if (empty($stored['access_token']) || empty($stored['did']) || ($mine['did'] ?? null) !== $stored['did']) {
+            return;
+        }
+        $fresh->standardsitesync_session = $mine;
+        $fresh->standardsitesync_failure = $failure;
+        foreach (['uri', 'cid', 'hash'] as $field) {
+            $fresh->{'standardsitesync_series_' . $field} = $worked->{'standardsitesync_series_' . $field};
+        }
+        $fresh->save(true);
+    }
+
+    /**
+     * The member as stored now, whoever may see them (a sync acts for a member who may have been closed since).
+     */
+    public static function storedMember(User $user): ?User
+    {
+        $db = \Idno\Core\Idno::site()->db();
+        $before = $db->setIgnoreAccess(true);
+        try {
+            $fresh = User::getByID((string) $user->getID());
+        } finally {
+            $db->setIgnoreAccess($before);
+        }
+
+        return $fresh instanceof User ? $fresh : null;
     }
 
     /**

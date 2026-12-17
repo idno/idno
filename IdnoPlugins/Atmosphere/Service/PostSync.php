@@ -43,6 +43,9 @@ final class PostSync
     /** How many mentioned handles are looked up for one post */
     private const MAX_MENTIONS = 5;
 
+    /** How many of the addresses a post replies to are looked up: each can cost two requests to Bluesky */
+    private const MAX_REPLY_ADDRESSES = 3;
+
     /** The fields this class keeps on an entity */
     public const FIELDS = [
         'standardsitesync_post_uri',
@@ -62,6 +65,14 @@ final class PostSync
     }
 
     /**
+     * Whether an entity is of a class that is written as a record while its plugin is on (see PostSource::isRecordClass()).
+     */
+    public function isRecordClass(mixed $entity): bool
+    {
+        return $this->source->isRecordClass($entity);
+    }
+
+    /**
      * @return bool Whether a post record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool
@@ -75,10 +86,11 @@ final class PostSync
      * Write the record of an entity: create it, or replace it when the post has changed.
      *
      * @param Entity $entity A public, published status update, video or audio post
+     * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string CREATED, UPDATED or GONE (the entity was changed and is to be saved), UNCHANGED or SKIPPED
      */
-    public function sync(ATProtoClient $client, Entity $entity): string
+    public function sync(ATProtoClient $client, Entity $entity, ?\Closure $stillWanted = null): string
     {
         $source = $this->source->fromEntity($entity);
         $did = $client->getDid();
@@ -105,12 +117,20 @@ final class PostSync
             }
         }
         $source['dids'] = $this->mentions($source);
+        if ($stillWanted !== null && !$stillWanted()) {
+            return self::SKIPPED;
+        }
+
         if (!empty($source['quote_of'])) {
             if (($quoted = $this->lookup->post($source['quote_of'])) !== null) {
                 $source['quote'] = ['uri' => $quoted['uri'], 'cid' => $quoted['cid']];
             }
         } elseif (!empty($source['thumb_url'])) {
             $source['thumb'] = $this->thumb($client, $source['thumb_url']);
+        }
+
+        if ($stillWanted !== null && !$stillWanted()) {
+            return self::SKIPPED;
         }
 
         $record = PostRecord::build($source);
@@ -207,7 +227,7 @@ final class PostSync
      */
     private function replyTo(array $addresses): ?array
     {
-        foreach ($addresses as $address) {
+        foreach (array_slice($addresses, 0, self::MAX_REPLY_ADDRESSES) as $address) {
             try {
                 $local = Entity::getByURL($address);
             } catch (\Throwable) {
@@ -265,6 +285,30 @@ final class PostSync
         } catch (\Exception) {
             return null;
         }
+    }
+
+    /**
+     * Put the Bluesky link this plugin wrote for `$from` onto `$to`, and take away the ones it wrote earlier that `$from` no longer has. Links that
+     * another plugin or the member added are not touched.
+     */
+    public static function copyLinks(Entity $from, Entity $to): void
+    {
+        $own = static fn (mixed $link): bool => is_array($link) && is_string($link['account_id'] ?? null) && str_starts_with($link['account_id'], 'did:')
+            && ($link['url'] ?? null) === 'https://bsky.app/profile/' . $link['account_id'] . '/post/' . ($link['item_id'] ?? '');
+
+        $posse = is_array($to->posse) ? $to->posse : [];
+        $links = array_values(array_filter((array) ($posse['bluesky'] ?? []), static fn (mixed $link): bool => !$own($link)));
+        foreach ((array) (is_array($from->posse) ? ($from->posse['bluesky'] ?? []) : []) as $link) {
+            if ($own($link)) {
+                $links[] = $link;
+            }
+        }
+        if ($links) {
+            $posse['bluesky'] = $links;
+        } else {
+            unset($posse['bluesky']);
+        }
+        $to->posse = $posse;
     }
 
     private function forget(Entity $entity): void

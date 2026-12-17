@@ -48,6 +48,9 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
 
     private mixed $session = null;
 
+    /** @var array<string, callable> run once, as the PDS receives its next request of that XRPC method: what happens on the site while a sync is waiting for the PDS */
+    private array $meanwhile = [];
+
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -59,6 +62,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     {
         $this->requests = [];
         $this->answers = [];
+        $this->meanwhile = [];
         $user = $this->user();
         $this->swapUser($user);
         $this->session = $user->standardsitesync_session;
@@ -104,6 +108,11 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
             'headers' => $options['normalized_headers'] ?? [],
         ];
         $this->requests[] = $request;
+        if (isset($this->meanwhile[$request['nsid']])) {
+            $happens = $this->meanwhile[$request['nsid']];
+            unset($this->meanwhile[$request['nsid']]);
+            $happens();
+        }
         [$status, $answer] = isset($this->answers[$request['nsid']]) ? ($this->answers[$request['nsid']])($request) : $this->defaultAnswer($request);
 
         return new MockResponse(json_encode($answer), ['http_code' => $status]);
@@ -123,6 +132,32 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     private function cidOf(mixed $value): string
     {
         return 'bafyrei' . substr(strtr(hash('sha256', (string) json_encode($value)), '0189', 'abcd'), 0, 52);
+    }
+
+    /** Change a post as stored, as somebody else on the site would while a sync waits for the PDS. The plugin's hooks see nothing: the sync under test is the only one. */
+    private function change(string $id, callable $change): void
+    {
+        $enabled = Idno::site()->config()->atmosphere_enabled;
+        Idno::site()->config()->atmosphere_enabled = false;
+        $before = Idno::site()->db()->setIgnoreAccess(true);
+        try {
+            $entity = Entity::getByID($id);
+            $change($entity);
+            $entity->save(true);
+        } finally {
+            Idno::site()->db()->setIgnoreAccess($before);
+            Idno::site()->config()->atmosphere_enabled = $enabled;
+        }
+    }
+
+    private function storedPost(string $id): Entity
+    {
+        $before = Idno::site()->db()->setIgnoreAccess(true);
+        try {
+            return Entity::getByID($id);
+        } finally {
+            Idno::site()->db()->setIgnoreAccess($before);
+        }
     }
 
     /** The member connects an account, and the administrator turns syncing on. */
@@ -468,5 +503,119 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame('co.idno.feed.video', $record['$type']);
         $this->assertSame([], self::$validator->validateRecord($record));
         $this->assertSame('at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitysuc2j', $record['videoRecord']);
+    }
+
+    /** A member who disconnects while a sync is waiting for the PDS stays disconnected: the sync does not write their old session back, and writes nothing more. */
+    public function testAMemberWhoDisconnectsDuringASyncStaysDisconnected(): void
+    {
+        $this->connect(true);
+        $status = $this->status('Written while the member disconnects');
+        $this->meanwhile['com.atproto.repo.putRecord'] = function (): void {
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $member->standardsitesync_session = [];
+            $member->save(true);
+        };
+
+        $this->sync()->sync($status);
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertFalse(Main::isUserConnected($member));
+        $this->assertEmpty($member->standardsitesync_session);
+        $this->assertCount(1, $this->sent('com.atproto.repo.putRecord'), 'Nothing is written after the member disconnected');
+    }
+
+    /** A post made private while its Bluesky post was being written ends with no record left, stays private, and nothing more is written for it. */
+    public function testAPostMadePrivateDuringASyncEndsWithNoRecordAndStaysPrivate(): void
+    {
+        $this->connect(true);
+        $status = $this->status('Made private in the middle');
+        $this->meanwhile['com.atproto.repo.putRecord'] = function () use ($status): void {
+            $this->change($status->getID(), fn (Entity $entity) => $entity->setAccess($this->user()->getID()));
+        };
+
+        $this->sync()->sync($status);
+
+        $this->assertCount(1, $this->sent('com.atproto.repo.putRecord'), 'The Bluesky post was written; the record of the post itself was not');
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertCount(1, $deletes);
+        $this->assertSame('app.bsky.feed.post', $deletes[0]['collection']);
+        $stored = $this->storedPost($status->getID());
+        $this->assertFalse($stored->isPublic(), 'The post is still private');
+        $this->assertFalse($this->sync()->hasRemoteRecord($stored));
+        $this->assertEmpty($stored->getPosseLinks()['bluesky'] ?? []);
+    }
+
+    /** A takedown made while a sync is running is not undone by it: the post stays taken down and its record is removed. */
+    public function testATakedownDuringASyncIsNotUndone(): void
+    {
+        $this->connect();
+        $status = $this->status('Taken down in the middle');
+        $this->meanwhile['com.atproto.repo.putRecord'] = function () use ($status): void {
+            $this->change($status->getID(), fn (Entity $entity) => $entity->moderate(Entity::MODERATION_REMOVED));
+        };
+
+        $this->sync()->sync($status);
+
+        $stored = $this->storedPost($status->getID());
+        $this->assertNotSame('published', $stored->getPublishStatus(), 'The post stays taken down');
+        $this->assertFalse($this->sync()->hasRemoteRecord($stored));
+        $this->assertCount(1, $this->sent('com.atproto.repo.deleteRecord'));
+    }
+
+    /** A ban made while a sync is running is not overwritten by the member's copy that the sync read first. */
+    public function testABanDuringASyncIsNotUndone(): void
+    {
+        $this->connect();
+        $status = $this->status('Member banned in the middle');
+        $this->meanwhile['com.atproto.repo.putRecord'] = function (): void {
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $member->banned = 1234567890;
+            $member->ban_reason = 'test';
+            $member->save(true);
+        };
+
+        $this->sync()->sync($status);
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(1234567890, (int) $member->banned);
+        // And what the sync learned is kept: it did succeed
+        $this->assertNull($member->standardsitesync_failure);
+
+        $member->banned = null;
+        $member->ban_reason = null;
+        $member->save(true);
+    }
+
+    /** With the Video plugin off, a video writes nothing new (not a record, not a document), and what was written while it was on is still taken away when the video goes private. */
+    public function testAVideoWithThePluginOffWritesNothingNewButItsRecordsAreStillRemoved(): void
+    {
+        if (Idno::site()->plugins()->get('Video')) {
+            $this->markTestSkipped('The rig has the Video plugin on');
+        }
+        $this->connect(true);
+        $video = new \IdnoPlugins\Video\Video();
+        $video->title = 'Was posted while the plugin was on';
+        $video->setAccess('PUBLIC');
+        $video->setPublishStatus('published');
+        $this->store($video);
+        $tid = Tid::forEntity((int) $video->created, (string) $video->getID());
+        $video->standardsitesync_post_uri = 'at://' . self::DID . '/app.bsky.feed.post/' . $tid;
+        $video->standardsitesync_post_cid = 'bafyreig2fjxi3rptqdgylg7e5hmjl6mcke7rn2b6cugzlqq3i4zu6rq52q';
+        $video->standardsitesync_record_uri = 'at://' . self::DID . '/co.idno.feed.video/' . $tid;
+        $video->standardsitesync_record_cid = 'bafyreig2fjxi3rptqdgylg7e5hmjl6mcke7rn2b6cugzlqq3i4zu6rq52q';
+        $this->store($video);
+
+        $this->assertFalse($this->sync()->sync($video));
+        $this->assertSame([], $this->requests, 'Nothing is written for a video while the plugin is off');
+
+        $this->change($video->getID(), fn (Entity $entity) => $entity->setAccess($this->user()->getID()));
+        Idno::site()->config()->atmosphere_enabled = true;
+        $this->sync()->handleQueued($video);
+
+        $deleted = array_column($this->sent('com.atproto.repo.deleteRecord'), 'collection');
+        sort($deleted);
+        $this->assertSame(['app.bsky.feed.post', 'co.idno.feed.video'], $deleted);
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+        $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($video->getID())));
     }
 }

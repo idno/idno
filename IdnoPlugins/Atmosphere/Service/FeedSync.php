@@ -48,10 +48,11 @@ final class FeedSync
      * Write the record of an entity: create it, or replace it when the post has changed.
      *
      * @param Entity $entity A public, published status update, video or audio post
+     * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string PostSync::CREATED, UPDATED or GONE (the entity was changed), UNCHANGED or SKIPPED
      */
-    public function sync(ATProtoClient $client, Entity $entity): string
+    public function sync(ATProtoClient $client, Entity $entity, ?\Closure $stillWanted = null): string
     {
         $source = $this->source->fromEntity($entity);
         $did = $client->getDid();
@@ -83,6 +84,10 @@ final class FeedSync
         $created = $rkey === null;
         $known = !$created && is_string($entity->standardsitesync_record_cid) ? $entity->standardsitesync_record_cid : null;
         $rkey ??= Tid::forEntity((int) $entity->created, (string) $entity->getID());
+
+        if ($stillWanted !== null && !$stillWanted()) {
+            return PostSync::SKIPPED;
+        }
 
         $cid = RecordWriter::put($client, $collection, $rkey, (array) FeedRecord::build($source), $known);
         if ($cid === null) {

@@ -64,10 +64,11 @@ final class EpisodeSync
      *
      * @param Entity $entity A public, published audio post
      * @param User   $user   Its owner
+     * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string PostSync::CREATED, UPDATED or GONE (the entity was changed), UNCHANGED or SKIPPED
      */
-    public function sync(ATProtoClient $client, Entity $entity, User $user): string
+    public function sync(ATProtoClient $client, Entity $entity, User $user, ?\Closure $stillWanted = null): string
     {
         $source = $this->source->fromEntity($entity);
         $did = $client->getDid();
@@ -77,6 +78,10 @@ final class EpisodeSync
 
         $rkey = $this->storedKey($client, $entity->standardsitesync_episode_uri, EpisodeRecord::EPISODE);
         if ($rkey === null && !empty($entity->standardsitesync_episode_gone)) {
+            return PostSync::SKIPPED;
+        }
+
+        if ($stillWanted !== null && !$stillWanted()) {
             return PostSync::SKIPPED;
         }
 
@@ -95,6 +100,10 @@ final class EpisodeSync
         $created = $rkey === null;
         $known = !$created && is_string($entity->standardsitesync_episode_cid) ? $entity->standardsitesync_episode_cid : null;
         $rkey ??= Tid::forEntity((int) $entity->created, (string) $entity->getID());
+
+        if ($stillWanted !== null && !$stillWanted()) {
+            return PostSync::SKIPPED;
+        }
 
         $cid = RecordWriter::put($client, EpisodeRecord::EPISODE, $rkey, EpisodeRecord::episode($source), $known);
         if ($cid === null) {

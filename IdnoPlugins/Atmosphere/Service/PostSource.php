@@ -54,6 +54,21 @@ final class PostSource
     }
 
     /**
+     * Whether an entity is of a class that is written as a record when its kind is on (a video is, even while the Video plugin is off, though it is
+     * then written as nothing). Decided by the class alone: the class's file need not be loadable, and nothing of the plugin is asked.
+     */
+    public function isRecordClass(mixed $entity): bool
+    {
+        foreach (array_keys(self::KINDS) as $class) {
+            if ($entity instanceof $class) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return array<string, mixed>|null The source of the entity's record; null when it is not a kind written as a record
      */
     public function fromEntity(Entity $entity): ?array

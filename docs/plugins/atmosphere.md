@@ -41,8 +41,8 @@ On the Atmosphere page a member can choose **Also post my status updates, videos
 then also written as a Bluesky post, with a link back to the post here where one is needed. Links, `@mentions` and
 `#tags` in the text become clickable in the Bluesky post. A status update that replies to a Bluesky post is posted
 as a reply in that thread, and one that links to a Bluesky post quotes it. A post that was already syndicated to
-Bluesky by another plugin is not posted twice. Turning the choice off posts nothing more; what is already on
-Bluesky stays until it is deleted.
+Bluesky by another plugin is not posted twice. Turning the choice off posts nothing new; a post that is already on Bluesky is still updated when it is edited, and removed when it is
+deleted, made private or taken down.
 
 ### Editing, deleting and taking posts down
 
@@ -51,6 +51,7 @@ Bluesky stays until it is deleted.
 * Deleting a post, making it private or draft, or a moderator taking it down or hiding it (a ban hides all of a
   member's posts) deletes its record, and its Bluesky post, from the member's account. Restoring the post
   publishes it again.
+* If the Video plugin is switched off, videos are not saved to the account any more. The records already written for them are still deleted when the video is deleted, made private or taken down.
 * A private site writes nothing, and a post that is not public and published is never written.
 
 ## When the connection stops working

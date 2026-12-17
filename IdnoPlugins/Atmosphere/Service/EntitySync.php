@@ -169,6 +169,11 @@ final class EntitySync
         if ($user === null) {
             return false;
         }
+        // A kind that is written as a record only while its plugin is on (a video): while it is off nothing new is written for it, not as a record and
+        // not as a document. What was written before is still taken away (remove()).
+        if ($this->posts->isRecordClass($entity) && !$this->posts->handles($entity)) {
+            return false;
+        }
         $entityId = (string) $entity->getID();
 
         $client = null;
@@ -186,6 +191,9 @@ final class EntitySync
                 return false;
             }
 
+            if (!$this->stillWanted((string) $entity->getID(), $client->getDid())()) {
+                return false;
+            }
             $result = $client->putDocument($entity);
             Main::saveAfterSuccess($user, $client);
 
@@ -193,7 +201,7 @@ final class EntitySync
             $changed = false;
             if (!empty($result['uri']) && ($entity->standardsitesync_uri ?? null) !== $result['uri']) {
                 $entity->standardsitesync_uri = $result['uri'];
-                $this->saveQuietly($entity);
+                $this->keep($entity, true);
                 $changed = true;
             }
             $this->logger->debug('Atmosphere: Synced entity ' . $entityId);
@@ -209,6 +217,7 @@ final class EntitySync
     private function syncPost(ATProtoClient $client, Entity $entity, User $user, bool $skipExisting): bool
     {
         $bluesky = Main::postsToBluesky($user);
+        $wanted = $this->stillWanted((string) $entity->getID(), $client->getDid());
         $audio = $this->episodes->handles($entity);
         if (
             $skipExisting && FeedSync::hasRecord($entity)
@@ -220,29 +229,30 @@ final class EntitySync
         $changes = [PostSync::CREATED, PostSync::UPDATED, PostSync::GONE];
         $changed = false;
 
-        // Only for a member who asked for it: a Bluesky post, which their followers there see
-        if ($bluesky && in_array($this->posts->sync($client, $entity), $changes, true)) {
+        // Only for a member who asked for it (a post already on Bluesky is kept in step whatever the member chooses now): a Bluesky post, which
+        // their followers there see
+        if (($bluesky || PostSync::hasRecord($entity)) && in_array($this->posts->sync($client, $entity, $wanted), $changes, true)) {
             $changed = true;
         }
 
         // The record of the post itself, in Idno's own lexicons, which Bluesky does not show
-        $outcome = $this->feed->sync($client, $entity);
+        $outcome = $this->feed->sync($client, $entity, $wanted);
         $changed = $changed || in_array($outcome, $changes, true);
 
         // An audio post is also an episode of the member's podcast series
-        if ($audio && in_array($this->episodes->sync($client, $entity, $user), $changes, true)) {
+        if ($audio && in_array($this->episodes->sync($client, $entity, $user, $wanted), $changes, true)) {
             $changed = true;
         }
 
         // Earlier versions wrote these posts as standard.site documents: that record is replaced
-        if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri)) {
+        if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri) && $wanted()) {
             $client->deleteDocument($entity);
             $entity->standardsitesync_uri = null;
             $changed = true;
         }
         Main::saveAfterSuccess($user, $client);
         if ($changed) {
-            $this->saveQuietly($entity);
+            $this->keep($entity, true);
         }
         $this->logger->debug('Atmosphere: Post for entity ' . $entity->getID() . ': ' . $outcome);
 
@@ -259,7 +269,8 @@ final class EntitySync
     public function remove(Entity $entity, bool $save): bool
     {
         $user = self::isContent($entity) ? $this->memberFor($entity) : null;
-        if ($user === null || ($this->posts->handles($entity) && !$this->hasRemoteRecord($entity))) {
+        // Nothing here depends on the plugin of a kind of post being on: what is taken away is found from the fields stored on the post
+        if ($user === null || ($this->posts->isRecordClass($entity) && !$this->hasRemoteRecord($entity))) {
             return false;
         }
 
@@ -267,14 +278,14 @@ final class EntitySync
         try {
             $client = new ATProtoClient(Main::getATProtoSessionForUser($user));
 
-            $changed = $this->posts->handles($entity) && $this->posts->remove($client, $entity);
+            $changed = $this->posts->remove($client, $entity);
             if ($this->feed->remove($client, $entity)) {
                 $changed = true;
             }
             if ($this->episodes->remove($client, $entity)) {
                 $changed = true;
             }
-            if (!$this->posts->handles($entity) || !empty($entity->standardsitesync_uri)) {
+            if (!$this->posts->isRecordClass($entity) || !empty($entity->standardsitesync_uri)) {
                 $client->deleteDocument($entity);
                 if (!empty($entity->standardsitesync_uri)) {
                     $entity->standardsitesync_uri = null;
@@ -283,7 +294,7 @@ final class EntitySync
             }
             Main::saveAfterSuccess($user, $client);
             if ($changed && $save) {
-                $this->saveQuietly($entity);
+                $this->keep($entity, false);
             }
             $this->logger->debug('Atmosphere: Deleted record for entity ' . $entity->getID());
 
@@ -335,6 +346,62 @@ final class EntitySync
         }
 
         return $entity instanceof Entity ? $entity : null;
+    }
+
+    /**
+     * What a sync or a take-away leaves on the post, written onto the post as it is stored NOW and nothing else.
+     *
+     * The work before this makes requests that take seconds, and the member or an administrator may have changed the post meanwhile (made it private,
+     * taken it down, edited it). Saving the copy that was read first would undo that, so the post is read again and only the plugin's own fields (the
+     * stored record addresses and the Bluesky link) are copied onto it. A post that has been deleted meanwhile is not saved; what was just written
+     * for it is taken away. A post that is no longer public and published, or whose site is no longer public, has what was just written taken away too.
+     *
+     * @param bool $takeAwayWhenNotWanted Whether to delete the records just written when the post is no longer to be on the PDS (false when the
+     *                                    work was itself a take-away)
+     */
+    private function keep(Entity $worked, bool $takeAwayWhenNotWanted): void
+    {
+        $fresh = $this->stored($worked->getID());
+        if ($fresh === null) {
+            if ($takeAwayWhenNotWanted) {
+                $this->remove($worked, false);
+            }
+
+            return;
+        }
+        foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, ['standardsitesync_uri']) as $field) {
+            $fresh->$field = $worked->$field;
+        }
+        PostSync::copyLinks($worked, $fresh);
+        $this->saveQuietly($fresh);
+
+        if ($takeAwayWhenNotWanted && !$this->shouldSync($fresh) && $this->hasRemoteRecord($fresh)) {
+            $this->remove($fresh, true);
+        }
+    }
+
+    /**
+     * Whether a post is still to be on the account `$did`, asked again after a slow step: the site is public, the post is public and published as it
+     * is stored now, and its owner is still connected to that account. A sync that began before the member disconnected, made the post private, or
+     * was taken down must write nothing more.
+     *
+     * @return \Closure(): bool
+     */
+    private function stillWanted(string $id, string $did): \Closure
+    {
+        return function () use ($id, $did): bool {
+            if (!$this->config->isPublicSite() || $did === '') {
+                return false;
+            }
+            $fresh = $this->stored($id);
+            if ($fresh === null || !$this->shouldSync($fresh)) {
+                return false;
+            }
+            $owner = $fresh->getOwner();
+            $session = $owner instanceof User ? Main::getATProtoSessionForUser($owner) : [];
+
+            return !empty($session['access_token']) && ($session['did'] ?? null) === $did;
+        };
     }
 
     /**
