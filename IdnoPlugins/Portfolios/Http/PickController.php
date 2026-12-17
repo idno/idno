@@ -114,7 +114,9 @@ final class PickController
         }
 
         $newName = $page->text('new_name');
-        if (trim($newName) !== '') {
+        if (trim($newName) !== '' && !$this->portfolios->mayMakeAnother($member)) {
+            $this->messages->addError(htmlspecialchars($this->translation->translate('You can have %d portfolios at most. Delete one to make another.', [Portfolio::MAX_PORTFOLIOS]), ENT_QUOTES));
+        } elseif (trim($newName) !== '') {
             $portfolio = new Portfolio();
             $portfolio->setOwner($member);
             $portfolio->setPublishStatus('draft');

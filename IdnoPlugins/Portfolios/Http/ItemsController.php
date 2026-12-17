@@ -10,6 +10,7 @@ use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateTranslation;
+use IdnoPlugins\Portfolios\Portfolio;
 use IdnoPlugins\Portfolios\Service\Members;
 use IdnoPlugins\Portfolios\Service\Portfolios;
 use Symfony\Component\HttpFoundation\Response;
@@ -60,8 +61,8 @@ final class ItemsController
         if ($object !== '') {
             $changed = match ($action) {
                 'remove' => $portfolio->removeItem($object),
-                'up' => $portfolio->moveItem($object, -1),
-                'down' => $portfolio->moveItem($object, 1),
+                'up' => $portfolio->moveItemPastVisible($object, -1),
+                'down' => $portfolio->moveItemPastVisible($object, 1),
                 'add' => $this->add($portfolio, $object),
                 default => false,
             };
@@ -72,13 +73,17 @@ final class ItemsController
                 $this->messages->add(htmlspecialchars($this->translation->translate('The post was taken out of this portfolio.'), ENT_QUOTES));
             }
         } elseif ($action === 'add') {
-            $this->messages->addError(htmlspecialchars($this->translation->translate("That post can't go into this portfolio."), ENT_QUOTES));
+            $full = count($portfolio->getItemIds()) >= Portfolio::MAX_ITEMS;
+            $text = $full
+                ? $this->translation->translate('A portfolio holds %d posts at most.', [Portfolio::MAX_ITEMS])
+                : $this->translation->translate("That post can't go into this portfolio.");
+            $this->messages->addError(htmlspecialchars($text, ENT_QUOTES));
         }
 
         return $this->renderer->redirect($page, $portfolio->getURL());
     }
 
-    private function add(\IdnoPlugins\Portfolios\Portfolio $portfolio, string $id): bool
+    private function add(Portfolio $portfolio, string $id): bool
     {
         $post = $this->portfolios->post($id);
 

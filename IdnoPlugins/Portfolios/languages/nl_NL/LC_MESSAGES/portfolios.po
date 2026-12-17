@@ -6,51 +6,61 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"POT-Creation-Date: 2026-12-17 02:58+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:61
+#: ./Http/DeleteController.php:64
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "Je portfolio is verwijderd. De berichten erin staan nog op je profiel."
 
-#: ./Http/DeleteController.php:63
-msgid "We couldn't delete your portfolio."
-msgstr "We konden je portfolio niet verwijderen."
+#: ./Http/DeleteController.php:65
+msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
+msgstr "Het portfolio is verwijderd. De berichten erin staan nog op het profiel van het lid."
 
-#: ./Http/EditController.php:68
+#: ./Http/DeleteController.php:68
+msgid "We couldn't delete the portfolio."
+msgstr "We konden het portfolio niet verwijderen."
+
+#: ./Http/EditController.php:71
+#: ./Http/PickController.php:118
+#, php-format
+msgid "You can have %d portfolios at most. Delete one to make another."
+msgstr "Je kunt maximaal %d portfolio's hebben. Verwijder er een om een nieuw te maken."
+
+#: ./Http/EditController.php:78
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "Nieuw portfolio"
 
-#: ./Http/EditController.php:68
+#: ./Http/EditController.php:78
 msgid "Edit portfolio"
 msgstr "Portfolio bewerken"
 
-#: ./Http/EditController.php:97
+#: ./Http/EditController.php:107
 msgid "Give your portfolio a name."
 msgstr "Geef je portfolio een naam."
 
-#: ./Http/EditController.php:112
+#: ./Http/EditController.php:122
 msgid "We couldn't save your portfolio."
 msgstr "We konden je portfolio niet opslaan."
 
-#: ./Http/EditController.php:118
+#: ./Http/EditController.php:128
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "Je portfolio is gemaakt. Voeg er berichten aan toe via het menu bij elk van je berichten."
 
-#: ./Http/EditController.php:119
+#: ./Http/EditController.php:129
 msgid "Your portfolio is published."
 msgstr "Je portfolio is gepubliceerd."
 
-#: ./Http/EditController.php:120
+#: ./Http/EditController.php:130
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "Je portfolio is weer een concept. Alleen jij kunt het zien."
 
-#: ./Http/EditController.php:121
+#: ./Http/EditController.php:131
 msgid "Your portfolio was saved."
 msgstr "Je portfolio is opgeslagen."
 
@@ -71,11 +81,17 @@ msgstr "Portfolio’s van %s"
 msgid "Portfolios by %s"
 msgstr "Portfolio’s van %s"
 
-#: ./Http/ItemsController.php:72
+#: ./Http/ItemsController.php:73
 msgid "The post was taken out of this portfolio."
 msgstr "Het bericht is uit dit portfolio gehaald."
 
-#: ./Http/ItemsController.php:75
+#: ./Http/ItemsController.php:78
+#: ./Http/PickController.php:130
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "Een portfolio bevat maximaal %d berichten."
+
+#: ./Http/ItemsController.php:79
 msgid "That post can't go into this portfolio."
 msgstr "Dat bericht kan niet in dit portfolio."
 
@@ -84,16 +100,11 @@ msgstr "Dat bericht kan niet in dit portfolio."
 msgid "Add to portfolio"
 msgstr "Aan portfolio toevoegen"
 
-#: ./Http/PickController.php:123
+#: ./Http/PickController.php:125
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "Je nieuwe portfolio is een concept. Publiceer het als het klaar is."
 
-#: ./Http/PickController.php:128
-#, php-format
-msgid "A portfolio holds %d posts at most."
-msgstr "Een portfolio bevat maximaal %d berichten."
-
-#: ./Http/PickController.php:131
+#: ./Http/PickController.php:133
 msgid "Your portfolios were updated."
 msgstr "Je portfolio’s zijn bijgewerkt."
 
@@ -102,28 +113,16 @@ msgstr "Je portfolio’s zijn bijgewerkt."
 msgid "A portfolio by %s"
 msgstr "Een portfolio van %s"
 
-#: ./Portfolio.php:360
+#: ./Portfolio.php:393
 msgid "Portfolio"
 msgstr "Portfolio"
 
-#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/card.html.twig:10
 #: ./templates/default/portfolios/edit.html.twig:17
 #: ./templates/default/portfolios/pick.html.twig:17
 #: ./templates/default/portfolios/view.html.twig:15
 msgid "Draft"
 msgstr "Concept"
-
-#: ./templates/default/portfolios/card.html.twig:13
-#: ./templates/default/portfolios/view.html.twig:26
-#, php-format
-msgid "%d post"
-msgid_plural "%d posts"
-msgstr[0] "%d bericht"
-msgstr[1] "%d berichten"
-
-#: ./templates/default/portfolios/card.html.twig:13
-msgid "only you can see it"
-msgstr "alleen jij kunt het zien"
 
 #: ./templates/default/portfolios/edit.html.twig:6
 msgid "Name"
@@ -221,61 +220,72 @@ msgstr "Alleen jij kunt dit portfolio zien. Publiceer het om het op je profiel t
 msgid "Only its owner and administrators can see this portfolio."
 msgstr "Alleen de eigenaar en beheerders kunnen dit portfolio zien."
 
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "%d bericht"
+msgstr[1] "%d berichten"
+
 #: ./templates/default/portfolios/view.html.twig:27
 msgid "Link"
 msgstr "Link"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Publish"
 msgstr "Publiceren"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Unpublish"
 msgstr "Depubliceren"
 
-#: ./templates/default/portfolios/view.html.twig:36
+#: ./templates/default/portfolios/view.html.twig:37
 msgid "Edit"
 msgstr "Bewerken"
 
-#: ./templates/default/portfolios/view.html.twig:37
+#: ./templates/default/portfolios/view.html.twig:39
 msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
 msgstr "Dit portfolio verwijderen? De berichten erin blijven op je profiel staan. Dit kan niet ongedaan worden gemaakt."
 
 #: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone."
+msgstr "Dit portfolio verwijderen? De berichten erin blijven op het profiel van het lid staan. Dit kan niet ongedaan worden gemaakt."
+
+#: ./templates/default/portfolios/view.html.twig:41
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: ./templates/default/portfolios/view.html.twig:48
+#: ./templates/default/portfolios/view.html.twig:50
 msgid "Nothing in this portfolio yet"
 msgstr "Nog niets in dit portfolio"
 
-#: ./templates/default/portfolios/view.html.twig:49
+#: ./templates/default/portfolios/view.html.twig:51
 msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
 msgstr "Open het menu (de drie puntjes) bij een van je berichten en kies “Aan portfolio toevoegen”."
 
-#: ./templates/default/portfolios/view.html.twig:50
+#: ./templates/default/portfolios/view.html.twig:52
 msgid "Go to your posts"
 msgstr "Naar je berichten"
 
-#: ./templates/default/portfolios/view.html.twig:54
+#: ./templates/default/portfolios/view.html.twig:56
 msgid "Nothing here yet"
 msgstr "Hier is nog niets"
 
-#: ./templates/default/portfolios/view.html.twig:55
+#: ./templates/default/portfolios/view.html.twig:57
 msgid "There are no posts in this portfolio that you can see."
 msgstr "Er staan geen berichten in dit portfolio die je kunt zien."
 
-#: ./templates/default/portfolios/view.html.twig:66
-#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:68
+#: ./templates/default/portfolios/view.html.twig:68
 msgid "Move up"
 msgstr "Omhoog"
 
-#: ./templates/default/portfolios/view.html.twig:69
-#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:71
+#: ./templates/default/portfolios/view.html.twig:71
 msgid "Move down"
 msgstr "Omlaag"
 
-#: ./templates/default/portfolios/view.html.twig:74
+#: ./templates/default/portfolios/view.html.twig:76
 msgid "Remove from portfolio"
 msgstr "Uit portfolio halen"
 

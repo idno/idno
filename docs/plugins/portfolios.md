@@ -16,13 +16,19 @@ Give it a name, add a description if you like, and decide who can see it:
 - **Published**: anyone can see it, and it is listed on your profile.
 
 You can publish and unpublish a portfolio, edit it or delete it from its own page. Deleting a portfolio does not
-delete the posts in it.
+delete the posts in it. You can have up to 50 portfolios.
 
 ## Adding posts
 
 Open the **More** menu on any of your own posts and choose **Add to portfolio**. Tick the portfolios the post
 belongs in, or type a name to start a new one. On a portfolio's page you can move a post up or down and take it
 out of the portfolio. A portfolio holds your own posts only, each once, and up to 500 of them.
+
+## Who can do what
+
+Only the member who made a portfolio can edit it, add posts to it or put them in order. An administrator can read
+any portfolio (a draft too) and can delete one that breaks the site's rules, from its page; the posts in it stay
+where they are. An administrator cannot rename or reorder someone else's portfolio.
 
 ## Who sees what
 

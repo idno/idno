@@ -37,6 +37,7 @@ final class PortfoliosTwigExtension extends AbstractExtension
             new TwigFunction('portfolios_pick_url', $this->pickUrl(...)),
             new TwigFunction('portfolios_profile_url', $this->profileUrl(...)),
             new TwigFunction('portfolios_page_is_mine', $this->pageIsMine(...)),
+            new TwigFunction('portfolios_needs_assets', $this->needsAssets(...)),
         ];
     }
 
@@ -80,6 +81,17 @@ final class PortfoliosTwigExtension extends AbstractExtension
         $own = (string) $user->getID() === (string) $this->members->current()?->getID();
 
         return $own || $this->portfolios->hasPublished($user) ? Portfolio::listURL($user) : '';
+    }
+
+    /**
+     * Whether the plugin's style sheet and script belong on this page: the portfolio pages and the profile (which has the "Portfolios" button), and any page
+     * for a signed-in member (the "Add to portfolio" item of the menu of their own posts opens the picker in a dialog). A visitor's other pages do not load them.
+     */
+    public function needsAssets(): bool
+    {
+        $route = (string) $this->requests->getCurrentRequest()?->attributes->get('_route', '');
+
+        return in_array($route, self::BUTTON_ROUTES, true) || $this->members->current() !== null;
     }
 
     /** Whether the page is the signed-in member's own list of portfolios, or one of them: the item of the navigation is then the current one. */

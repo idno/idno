@@ -1,10 +1,10 @@
 {#- One portfolio: its name, description and owner, then the posts in it that the viewer may read, each drawn as it is in any list. An h-feed.
-    portfolio, portfolio_owner, items (this page's posts), count (all the posts the viewer may read), offset, mine, can_edit. -#}
+    portfolio, portfolio_owner, items (this page's posts), count (all the posts the viewer may read), offset, mine, can_edit (the owner), can_delete (the owner or an administrator). -#}
 {%- set draft = portfolio.getPublishStatus() == 'draft' -%}
 {%- set description = portfolio.getDescriptionText() -%}
-{%- set all = portfolio.getItemIds() -%}
-{%- set first = all|first -%}
-{%- set last = all|last -%}
+{%- set shown = portfolio.getVisibleItems() -%}
+{%- set first = shown|first ? (shown|first).getID() : '' -%}
+{%- set last = shown|last ? (shown|last).getID() : '' -%}
 <div class="idno-portfolio h-feed" data-portfolio="{{ portfolio.getID() }}" data-portfolio-status="{{ draft ? 'draft' : 'published' }}" data-portfolio-count="{{ count }}">
     <header class="idno-portfolio-header">
         <p class="idno-portfolio-crumb">
@@ -26,15 +26,17 @@
             <span class="idno-portfolio-count">{{ t_plural('%d post', '%d posts', count, [count]) }}</span>
             <a class="u-url idno-portfolio-permalink" href="{{ portfolio.getURL()|http_url }}" hidden>{{ t('Link') }}</a>
         </div>
-        {% if can_edit %}
+        {% if can_edit or can_delete %}
             <div class="idno-portfolio-actions idno-portfolio-owner-actions">
-                <form action="{{ portfolio.getEditURL()|http_url }}" method="post">
-                    <input type="hidden" name="publish_status" value="{{ draft ? 'published' : 'draft' }}">
-                    {{ form_token('portfolio/edit/' ~ portfolio.getID()) }}
-                    <button type="submit" class="idno-btn idno-btn-sm {{ draft ? 'idno-btn-primary' : 'idno-btn-ghost' }}">{% if draft %}{{ t('Publish') }}{% else %}{{ t('Unpublish') }}{% endif %}</button>
-                </form>
-                <a class="idno-btn idno-btn-ghost idno-btn-sm" href="{{ portfolio.getEditURL()|http_url }}">{{ t('Edit') }}</a>
-                <form action="{{ portfolio.getDeleteURL()|http_url }}" method="post" data-portfolio-confirm="{{ t("Delete this portfolio? The posts in it stay on your profile. This can't be undone.") }}">
+                {% if can_edit %}
+                    <form action="{{ portfolio.getEditURL()|http_url }}" method="post">
+                        <input type="hidden" name="publish_status" value="{{ draft ? 'published' : 'draft' }}">
+                        {{ form_token('portfolio/edit/' ~ portfolio.getID()) }}
+                        <button type="submit" class="idno-btn idno-btn-sm {{ draft ? 'idno-btn-primary' : 'idno-btn-ghost' }}">{% if draft %}{{ t('Publish') }}{% else %}{{ t('Unpublish') }}{% endif %}</button>
+                    </form>
+                    <a class="idno-btn idno-btn-ghost idno-btn-sm" href="{{ portfolio.getEditURL()|http_url }}">{{ t('Edit') }}</a>
+                {% endif %}
+                <form action="{{ portfolio.getDeleteURL()|http_url }}" method="post" data-portfolio-confirm="{% if can_edit %}{{ t("Delete this portfolio? The posts in it stay on your profile. This can't be undone.") }}{% else %}{{ t("Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone.") }}{% endif %}">
                     {{ form_token('portfolio/delete/' ~ portfolio.getID()) }}
                     <button type="submit" class="idno-btn idno-btn-ghost idno-btn-sm idno-portfolio-danger">{{ t('Delete') }}</button>
                 </form>

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: portfolios\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"POT-Creation-Date: 2026-12-17 02:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,45 +12,55 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Http/DeleteController.php:61
+#: ./Http/DeleteController.php:64
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr ""
 
-#: ./Http/DeleteController.php:63
-msgid "We couldn't delete your portfolio."
+#: ./Http/DeleteController.php:65
+msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
 msgstr ""
 
-#: ./Http/EditController.php:68
+#: ./Http/DeleteController.php:68
+msgid "We couldn't delete the portfolio."
+msgstr ""
+
+#: ./Http/EditController.php:71
+#: ./Http/PickController.php:118
+#, php-format
+msgid "You can have %d portfolios at most. Delete one to make another."
+msgstr ""
+
+#: ./Http/EditController.php:78
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr ""
 
-#: ./Http/EditController.php:68
+#: ./Http/EditController.php:78
 msgid "Edit portfolio"
 msgstr ""
 
-#: ./Http/EditController.php:97
+#: ./Http/EditController.php:107
 msgid "Give your portfolio a name."
 msgstr ""
 
-#: ./Http/EditController.php:112
+#: ./Http/EditController.php:122
 msgid "We couldn't save your portfolio."
 msgstr ""
 
-#: ./Http/EditController.php:118
+#: ./Http/EditController.php:128
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr ""
 
-#: ./Http/EditController.php:119
+#: ./Http/EditController.php:129
 msgid "Your portfolio is published."
 msgstr ""
 
-#: ./Http/EditController.php:120
+#: ./Http/EditController.php:130
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr ""
 
-#: ./Http/EditController.php:121
+#: ./Http/EditController.php:131
 msgid "Your portfolio was saved."
 msgstr ""
 
@@ -71,11 +81,17 @@ msgstr ""
 msgid "Portfolios by %s"
 msgstr ""
 
-#: ./Http/ItemsController.php:72
+#: ./Http/ItemsController.php:73
 msgid "The post was taken out of this portfolio."
 msgstr ""
 
-#: ./Http/ItemsController.php:75
+#: ./Http/ItemsController.php:78
+#: ./Http/PickController.php:130
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr ""
+
+#: ./Http/ItemsController.php:79
 msgid "That post can't go into this portfolio."
 msgstr ""
 
@@ -84,16 +100,11 @@ msgstr ""
 msgid "Add to portfolio"
 msgstr ""
 
-#: ./Http/PickController.php:123
+#: ./Http/PickController.php:125
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr ""
 
-#: ./Http/PickController.php:128
-#, php-format
-msgid "A portfolio holds %d posts at most."
-msgstr ""
-
-#: ./Http/PickController.php:131
+#: ./Http/PickController.php:133
 msgid "Your portfolios were updated."
 msgstr ""
 
@@ -102,27 +113,15 @@ msgstr ""
 msgid "A portfolio by %s"
 msgstr ""
 
-#: ./Portfolio.php:360
+#: ./Portfolio.php:393
 msgid "Portfolio"
 msgstr ""
 
-#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/card.html.twig:10
 #: ./templates/default/portfolios/edit.html.twig:17
 #: ./templates/default/portfolios/pick.html.twig:17
 #: ./templates/default/portfolios/view.html.twig:15
 msgid "Draft"
-msgstr ""
-
-#: ./templates/default/portfolios/card.html.twig:13
-#: ./templates/default/portfolios/view.html.twig:26
-#, php-format
-msgid "%d post"
-msgid_plural "%d posts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ./templates/default/portfolios/card.html.twig:13
-msgid "only you can see it"
 msgstr ""
 
 #: ./templates/default/portfolios/edit.html.twig:6
@@ -221,61 +220,72 @@ msgstr ""
 msgid "Only its owner and administrators can see this portfolio."
 msgstr ""
 
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] ""
+msgstr[1] ""
+
 #: ./templates/default/portfolios/view.html.twig:27
 msgid "Link"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Publish"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Unpublish"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:36
+#: ./templates/default/portfolios/view.html.twig:37
 msgid "Edit"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:37
+#: ./templates/default/portfolios/view.html.twig:39
 msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
 msgstr ""
 
 #: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone."
+msgstr ""
+
+#: ./templates/default/portfolios/view.html.twig:41
 msgid "Delete"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:48
+#: ./templates/default/portfolios/view.html.twig:50
 msgid "Nothing in this portfolio yet"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:49
+#: ./templates/default/portfolios/view.html.twig:51
 msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:50
+#: ./templates/default/portfolios/view.html.twig:52
 msgid "Go to your posts"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:54
+#: ./templates/default/portfolios/view.html.twig:56
 msgid "Nothing here yet"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:55
+#: ./templates/default/portfolios/view.html.twig:57
 msgid "There are no posts in this portfolio that you can see."
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:66
-#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:68
+#: ./templates/default/portfolios/view.html.twig:68
 msgid "Move up"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:69
-#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:71
+#: ./templates/default/portfolios/view.html.twig:71
 msgid "Move down"
 msgstr ""
 
-#: ./templates/default/portfolios/view.html.twig:74
+#: ./templates/default/portfolios/view.html.twig:76
 msgid "Remove from portfolio"
 msgstr ""
 

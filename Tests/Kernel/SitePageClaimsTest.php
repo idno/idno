@@ -172,11 +172,36 @@ final class SitePageClaimsTest extends TestCase
     }
 
     /**
-     * @param list<string> $expected the snapshot's keys (as the table keys them) with the marker
+     * The one allowance a bundled plugin has: a route (by its exact path pattern) whose addresses a core catch-all also matches, and that the plugin
+     * registers ahead of it with `reserveForController()`, so the catch-all (which reads the rest of a member's profile address as kinds of post) does not
+     * answer them. Each entry names the core keys (as the snapshot writes them) the route may be chosen ahead of. A route that is not listed here is held
+     * to core's registrations whatever plugin it is of; a listed one must still be chosen as its own placeholder or shell, and the key it may precede must
+     * really match its path (an entry that no longer shadows anything fails, so the list does not outlive its need).
+     *
+     * @var array<string, list<string>>
+     */
+    public const PLUGIN_MAY_PRECEDE = [
+        '/{lead}profile/{handle}/portfolios{slash}' => ['/profile/([^\\/]+)/([A-Za-z\\-\\/]+)+'],
+        '/{lead}profile/{handle}/portfolio/{key}{slash}' => ['/profile/([^\\/]+)/([A-Za-z\\-\\/]+)+'],
+    ];
+
+    /**
+     * Whether the plugin a controller belongs to is off on this site: such a plugin serves none of its routes, so the registrations its pages need are not
+     * in the table (only what does not depend on the plugin being on is checked for its routes).
+     */
+    private static function pluginIsOff(mixed $controller): bool
+    {
+        return is_string($controller) && preg_match('/^IdnoPlugins\\\\([A-Za-z0-9]+)\\\\/', $controller, $plugin) === 1 && Idno::site()->plugins()->get($plugin[1]) === false;
+    }
+
+    /**
+     * @param list<string>                $expected   the snapshot's keys (as the table keys them) with the marker
+     * @param array<string, list<string>> $mayPrecede route path => the core keys a plugin's reservation may be chosen ahead of (`PLUGIN_MAY_PRECEDE`)
+     * @param \Closure|null               $pluginOff  (controller) => whether its plugin is off; the site's plugin list by default
      *
      * @return list<string> what is wrong with the site page routes, given the legacy router's table
      */
-    public static function violations(RouteCollection $routes, PageHandler $table, array $expected): array
+    public static function violations(RouteCollection $routes, PageHandler $table, array $expected, array $mayPrecede = self::PLUGIN_MAY_PRECEDE, ?\Closure $pluginOff = null): array
     {
         $core = array_values(array_filter($expected, static fn (string $key): bool => $key !== self::MARKER));
         $found = [];
@@ -186,19 +211,16 @@ final class SitePageClaimsTest extends TestCase
             if ($page === null) {
                 continue;
             }
-            // A plugin that is off on this site serves none of its routes, so it holds no place (Portfolios is on for a new site and not in every
-            // configuration's list: its reservation is exercised on the private sites of its own tests). A plugin that is on may claim an address under a
-            // core catch-all (Portfolios' pages under /profile/) with a reservation of its own: no core registration is moved by it.
-            $ofPlugin = is_string($controller) && preg_match('/^IdnoPlugins\\\\([A-Za-z0-9]+)\\\\/', $controller, $plugin) === 1;
-            if ($ofPlugin && Idno::site()->plugins()->get($plugin[1]) === false) {
-                continue;
-            }
             if ($page->shell && is_a($page->name, \Idno\Common\MarkdownPermalink::class, true) && !$page->markdownPermalink) {
                 $found[] = $name . ': its shell ' . $page->name . ' is a Markdown permalink, and it does not say it is one (markdownPermalink)';
             }
             $sample = self::sampleOf($route);
             if ($sample === null) {
                 $found[] = $name . ': no sample path matches the route, so the legacy router was not asked about it';
+                continue;
+            }
+            // A plugin that is off serves none of its routes, so the registrations its pages need are not in the table: nothing more to check
+            if ($pluginOff !== null ? $pluginOff($controller) : self::pluginIsOff($controller)) {
                 continue;
             }
             // Its own: the placeholder, and its shell when it has one. Derived from the attribute's name, never from a list of patterns.
@@ -223,8 +245,14 @@ final class SitePageClaimsTest extends TestCase
             $chosen = $chosenKey === null ? null : ltrim((string) $table[$chosenKey], '\\');
             if ($chosen === null || !in_array(strtolower($chosen), $own, true)) {
                 $found[] = $name . ': the legacy router chooses ' . ($chosen ?? 'no page') . ' under ' . ($chosenKey ?? 'no pattern') . ' for ' . $sample . ', not the route\'s placeholder or shell';
-            } elseif (!$ofPlugin && $coreKeys !== [] && !in_array($chosenKey, $core, true)) {
-                $found[] = $name . ': the legacy router chooses ' . $chosen . ' under ' . $chosenKey . ' for ' . $sample . ', which is not one of the registrations core made before any page moved (fixtures/core-routes.php)';
+            } elseif ($coreKeys !== [] && !in_array($chosenKey, $core, true)) {
+                // Only a listed route may be chosen ahead of core's catch-all, and only of the keys listed for it, every one of which must still match its path
+                $allowed = array_map(static fn (string $key): string => self::keyOf(str_replace('{permalink}', \Idno\Common\Entity::getPermalinkRoute(), $key)), $mayPrecede[$route->getPath()] ?? []);
+                if ($allowed === [] || array_diff($coreKeys, $allowed) !== []) {
+                    $found[] = $name . ': the legacy router chooses ' . $chosen . ' under ' . $chosenKey . ' for ' . $sample . ', which is not one of the registrations core made before any page moved (fixtures/core-routes.php)';
+                } elseif (array_diff($allowed, $coreKeys) !== []) {
+                    $found[] = $name . ': it is allowed to precede ' . implode(', ', array_diff($allowed, $coreKeys)) . ', which does not match ' . $sample . ': drop it from PLUGIN_MAY_PRECEDE';
+                }
             }
         }
 
@@ -648,6 +676,82 @@ final class SitePageClaimsTest extends TestCase
 
         $this->assertStringContainsString('shadow: core\'s pattern /feed\.xml matches /feed.xml, a path the route serves, and no placeholder or shell of the route is registered for it', $found);
         $this->assertStringNotContainsString('elsewhere:', $found, 'a path no snapshot pattern matches');
+    }
+
+    /**
+     * A plugin's page under a member's profile, as Portfolios registers them: the route, the core catch-all that also matches it, and the table with the
+     * plugin's own placeholder registered where the plugin's reservation puts it.
+     *
+     * @return array{0: RouteCollection, 1: list<string>, 2: array<string, list<string>>}
+     */
+    private static function profileCase(): array
+    {
+        $routes = new RouteCollection();
+        $routes->add('plugin_profile_list', new Route('/{lead}profile/{handle}/things{slash}', ['_controller' => MovedController::class . '::page', 'lead' => '', 'slash' => ''], ['lead' => '/?', 'slash' => '/?', 'handle' => '[^/]+']));
+        $catchAll = '/profile/([^\\/]+)/([A-Za-z\\-\\/]+)+';
+
+        return [$routes, [$catchAll, self::MARKER], ['/{lead}profile/{handle}/things{slash}' => [$catchAll]]];
+    }
+
+    // Catches: a plugin that puts its own pages ahead of a core page (here the member's profile) being waved through: only the listed address may precede
+    // the catch-all it is listed for.
+    public function testAPluginRouteAheadOfACoreCatchAllPassesOnlyWhenItIsListed(): void
+    {
+        [$routes, $snapshot, $listed] = self::profileCase();
+        $ahead = new PageHandler();
+        $ahead->addRoute('/profile/([^/]+)/things/?', ControllerRoute::class);
+        $ahead->addRoute($snapshot[0], ClaimingPage::class);
+
+        $this->assertSame([], self::violations($routes, $ahead, $snapshot, $listed), 'listed, and chosen ahead of the catch-all');
+        $this->assertStringContainsString('the legacy router chooses ' . ControllerRoute::class . ' under /profile/([^/]+)/things/? for /profile/abc/things, which is not one of the registrations core made', implode("\n", self::violations($routes, $ahead, $snapshot, [])), 'not listed');
+        $this->assertStringContainsString('not one of the registrations core made', implode("\n", self::violations($routes, $ahead, $snapshot, ['/{lead}profile/{handle}/other{slash}' => [$snapshot[0]]])), 'another route\'s entry is no allowance');
+
+        $behind = new PageHandler();
+        $behind->addRoute($snapshot[0], ClaimingPage::class);
+        $behind->addRoute('/profile/([^/]+)/things/?', ControllerRoute::class);
+        $this->assertStringContainsString('the legacy router chooses ' . ClaimingPage::class . ' under ' . $snapshot[0], implode("\n", self::violations($routes, $behind, $snapshot, $listed)), 'listed but registered behind the catch-all');
+
+        $this->assertStringContainsString('it is allowed to precede /elsewhere/(.*), which does not match /profile/abc/things', implode("\n", self::violations($routes, $ahead, $snapshot, ['/{lead}profile/{handle}/things{slash}' => [$snapshot[0], '/elsewhere/(.*)']])), 'an entry that shadows nothing is dropped');
+    }
+
+    // Catches: a route of a plugin that is off hiding a defect that does not depend on the plugin being on (here a route no sample path matches), or being
+    // asked for the registrations only an enabled plugin makes.
+    public function testARouteOfAPluginThatIsOffIsStillCheckedForWhatDoesNotNeedIt(): void
+    {
+        [$routes, $snapshot, $listed] = self::profileCase();
+        $routes->add('plugin_profile_never', new Route('/{lead}profile/{handle}/never/{id}{slash}', ['_controller' => MovedController::class . '::page', 'lead' => '', 'slash' => ''], ['lead' => '/?', 'slash' => '/?', 'handle' => '[^/]+', 'id' => '[A-Z]{3}']));
+        $off = static fn (mixed $controller): bool => $controller === MovedController::class . '::page';
+
+        $found = implode("\n", self::violations($routes, new PageHandler(), $snapshot, $listed, $off));
+
+        $this->assertStringContainsString('plugin_profile_never: no sample path matches the route', $found);
+        $this->assertStringNotContainsString('plugin_profile_list:', $found, 'its placeholder is not registered while the plugin is off, and that is not a violation');
+        $this->assertStringContainsString('plugin_profile_list: core\'s pattern', implode("\n", self::violations($routes, new PageHandler(), $snapshot, $listed, static fn (): bool => false)), 'the same route of a plugin that is on needs its placeholder');
+    }
+
+    // Catches: the allowance outliving the plugin page it was made for, or the page not really being chosen ahead of the catch-all on the booted site.
+    public function testEveryAllowanceIsExercisedOnTheBootedSite(): void
+    {
+        $routes = Idno::container()->get('router')->getRouteCollection();
+        $table = Idno::site()->routes();
+        $byPath = [];
+        foreach ($routes as $route) {
+            $byPath[$route->getPath()] = $route;
+        }
+        foreach (self::PLUGIN_MAY_PRECEDE as $path => $keys) {
+            $this->assertArrayHasKey($path, $byPath, $path . ' is a route');
+            if (self::pluginIsOff($byPath[$path]->getDefault('_controller'))) {
+                continue;
+            }
+            $sample = (string) self::sampleOf($byPath[$path]);
+            $chosen = self::chosenKey($table, $sample);
+            $this->assertNotNull($chosen, $sample);
+            foreach ($keys as $key) {
+                $key = self::keyOf($key);
+                $this->assertNotNull(PageHandler::handlerFor([$key => 'x'], $sample), $key . ' matches ' . $sample);
+                $this->assertLessThan(array_search($key, self::keysOf($table), true), array_search($chosen, self::keysOf($table), true), $sample . ' is chosen ahead of ' . $key);
+            }
+        }
     }
 
     public function testTheChosenKeyIsTheOneHandlerForChooses(): void

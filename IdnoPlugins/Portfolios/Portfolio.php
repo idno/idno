@@ -35,6 +35,9 @@ final class Portfolio extends Entity
     /** Most posts in one portfolio */
     public const MAX_ITEMS = 500;
 
+    /** Most portfolios one member has: so that a member's list, and the picker that offers every one of them, stay a page of the same size */
+    public const MAX_PORTFOLIOS = 50;
+
     /** Longest slug made from a name */
     public const MAX_SLUG = 60;
 
@@ -46,6 +49,9 @@ final class Portfolio extends Entity
 
     /** Who and what $visible was worked out for */
     private ?string $visibleFor = null;
+
+    /** Whether the JSON form names the posts: only the portfolio a page is about does, so that a list of portfolios loads no post */
+    private bool $itemsInJson = false;
 
     /**
      * Set the name: plain text on one line, at most MAX_NAME characters.
@@ -199,6 +205,29 @@ final class Portfolio extends Entity
     }
 
     /**
+     * Move a post up (-1) or down (1) past the next post the viewer can see: a stored id that shows nothing (a post taken down, or one deleted and not yet
+     * cleaned out) is stepped over, so that the button always changes what the owner sees. Does not save.
+     *
+     * @return bool False when it is not there, or no visible post is left in that direction
+     */
+    public function moveItemPastVisible(string $id, int $direction): bool
+    {
+        $items = $this->getItemIds();
+        $position = array_search($id, $items, true);
+        if ($position === false || ($direction !== -1 && $direction !== 1)) {
+            return false;
+        }
+        $shown = array_map(static fn (Entity $post): string => (string) $post->getID(), $this->getVisibleItems());
+        for ($at = $position + $direction; $at >= 0 && $at < count($items); $at += $direction) {
+            if (in_array($items[$at], $shown, true)) {
+                return $this->moveItem($id, $at - $position);
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The posts of this portfolio that the current viewer may read, in order. A post that is a draft the viewer may not see, is private to someone else, was
      * taken down by a moderator, has been deleted or is no longer the owner's is left out.
      *
@@ -225,11 +254,6 @@ final class Portfolio extends Entity
         $this->visibleFor = $key;
 
         return $visible;
-    }
-
-    public function countVisibleItems(): int
-    {
-        return count($this->getVisibleItems());
     }
 
     /** The part of the address that names this portfolio: its slug, or its id when its name gave no slug. */
@@ -308,7 +332,7 @@ final class Portfolio extends Entity
             while (static::getOne(['owner' => (string) $this->getOwnerID(), 'portfolio_slug' => $slug])) {
                 $number++;
                 $slug = $base . '-' . $number;
-                if ($number > 200) {
+                if ($number > self::MAX_PORTFOLIOS + 1) {
                     $slug = '';
                     break;
                 }
@@ -319,7 +343,16 @@ final class Portfolio extends Entity
         $this->portfolio_slug = $slug;
     }
 
-    /** Only its owner changes a portfolio (not an administrator: what an administrator may do about one is take down a post or ban its member). */
+    /**
+     * May the current viewer delete this portfolio? Its owner, and an administrator: a portfolio's name and description are public text, and an administrator
+     * who finds one that breaks the site's rules removes it (the posts in it are not touched). An administrator changes nothing else about it.
+     */
+    public function canDelete(): bool
+    {
+        return $this->canEdit() || Idno::site()->session()->isAdmin();
+    }
+
+    /** Only its owner changes a portfolio: an administrator reads it, may delete it (`canDelete()`), and may take down a post in it or ban its member. */
     public function canEdit($user_id = '')
     {
         if (empty($user_id)) {
@@ -366,12 +399,19 @@ final class Portfolio extends Entity
         return nl2br(htmlspecialchars($this->getDescriptionText(), ENT_QUOTES, 'UTF-8'));
     }
 
+    /** The JSON form of this portfolio names the posts the viewer may read (the page of one portfolio asks for it). */
+    public function namePostsInJson(): void
+    {
+        $this->itemsInJson = true;
+    }
+
     /**
-     * Only what the current viewer may see: the name, the description, the address and the ids of the posts they may read.
+     * Only what the current viewer may see: the name, the description, the address and, when asked (`namePostsInJson()`), the ids of the posts they may read.
      */
     public function jsonSerialize(): mixed
     {
         $owner = $this->getOwner();
+        $items = $this->itemsInJson ? ['items' => array_map(static fn (Entity $post): string => (string) $post->getID(), $this->getVisibleItems())] : [];
 
         return [
             'id' => (string) $this->getID(),
@@ -383,7 +423,6 @@ final class Portfolio extends Entity
             'updated' => date(\DateTime::RFC3339, (int) $this->updated),
             'url' => $this->getURL(),
             'owner' => $owner instanceof User ? (string) $owner->getDisplayURL() : null,
-            'items' => array_map(static fn (Entity $post): string => (string) $post->getID(), $this->getVisibleItems()),
-        ];
+        ] + $items;
     }
 }

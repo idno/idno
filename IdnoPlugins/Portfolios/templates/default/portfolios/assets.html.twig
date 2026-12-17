@@ -1,2 +1,5 @@
+{#- The plugin's style sheet and script, in the head of the pages that use them (portfolios_needs_assets). -#}
+{%- if portfolios_needs_assets() -%}
 <link rel="stylesheet" href="{{ static_url('IdnoPlugins/Portfolios/css/portfolios.css') }}">
 <script src="{{ static_url('IdnoPlugins/Portfolios/js/portfolios.js') }}" defer></script>
+{% endif -%}

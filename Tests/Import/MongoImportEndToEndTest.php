@@ -208,6 +208,34 @@ final class MongoImportEndToEndTest extends TestCase
         $this->assertStringNotContainsString('A post only the team may read', $this->request('/')['body']);
     }
 
+    /** Catches: an imported portfolio that lists none of its posts (it named them by address and the plugin finds them by record id), or loses their order. */
+    public function testAnImportedPortfolioNamesItsPostsByIdInTheirOrder(): void
+    {
+        $alice = 'http://capture.example/view/6aff363205f911b45804a106';
+        $site = 'http://capture.example/view/';
+        $first = '7b00000000000000000000e1';
+        $second = '7b00000000000000000000e2';
+        $portfolio = '7b00000000000000000000e3';
+        $deleted = $site . '7b00000000000000000000ee';
+        $documents = new \MongoDB\Driver\BulkWrite();
+        foreach ([
+            ['_id' => ['$oid' => $first], 'access' => 'PUBLIC', 'owner' => $alice, 'body' => 'First post', 'slug' => 'first-post', 'created' => 1795110461, 'updated' => 1795110461, 'publish_status' => 'published', 'uuid' => $site . $first, 'entity_subtype' => 'IdnoPlugins\\Status\\Status'],
+            ['_id' => ['$oid' => $second], 'access' => 'PUBLIC', 'owner' => $alice, 'body' => 'Second post', 'slug' => 'second-post', 'created' => 1795110462, 'updated' => 1795110462, 'publish_status' => 'published', 'uuid' => $site . $second, 'entity_subtype' => 'IdnoPlugins\\Status\\Status'],
+            ['_id' => ['$oid' => $portfolio], 'access' => 'PUBLIC', 'owner' => $alice, 'title' => 'Best work', 'portfolio_slug' => 'best-work', 'items' => [$site . $second, $deleted, $site . $first], 'slug' => 'best-work', 'created' => 1795110463, 'updated' => 1795110463, 'publish_status' => 'published', 'uuid' => $site . $portfolio, 'entity_subtype' => 'IdnoPlugins\\Portfolios\\Portfolio'],
+        ] as $document) {
+            $documents->insert(\MongoDB\BSON\Document::fromJSON((string) json_encode($document)));
+        }
+        $this->manager?->executeBulkWrite($this->mongoDatabase . '.entities', $documents);
+
+        [$code, $stdout, $stderr] = $this->import();
+        $this->assertSame(0, $code, $stdout . $stderr);
+
+        $record = PrivateDatabase::recordStore($this->target)->findById('entities', $portfolio);
+        $this->assertSame([$second, $deleted, $first], $record['items'] ?? null, 'the posts that exist by record id, in order; a post deleted before the import is left as it was');
+        $this->assertSame('6aff363205f911b45804a106', $record['owner'] ?? null);
+        $this->assertSame(0, (int) $this->target->fetchOne("select count(*) from idno_upgrade_unresolved where record_id = ?", [$portfolio]), 'a post deleted since is the expected state, not a failure');
+    }
+
     public function testBsonValuesAreConvertedOrTheDocumentIsARejectNamingTheType(): void
     {
         $this->importSite();

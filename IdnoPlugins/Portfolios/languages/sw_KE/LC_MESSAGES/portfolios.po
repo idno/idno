@@ -6,51 +6,61 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"POT-Creation-Date: 2026-12-17 02:58+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:61
+#: ./Http/DeleteController.php:64
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "Jalada lako la kazi limefutwa. Machapisho yaliyokuwa ndani yake bado yako kwenye wasifu wako."
 
-#: ./Http/DeleteController.php:63
-msgid "We couldn't delete your portfolio."
-msgstr "Hatukuweza kufuta jalada lako la kazi."
+#: ./Http/DeleteController.php:65
+msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
+msgstr "Jalada la kazi limefutwa. Machapisho yaliyokuwa ndani yake bado yako kwenye wasifu wa mwanachama."
 
-#: ./Http/EditController.php:68
+#: ./Http/DeleteController.php:68
+msgid "We couldn't delete the portfolio."
+msgstr "Hatukuweza kufuta jalada la kazi."
+
+#: ./Http/EditController.php:71
+#: ./Http/PickController.php:118
+#, php-format
+msgid "You can have %d portfolios at most. Delete one to make another."
+msgstr "Unaweza kuwa na majalada ya kazi %d kwa upeo. Futa moja ili kutengeneza jingine."
+
+#: ./Http/EditController.php:78
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "Jalada jipya la kazi"
 
-#: ./Http/EditController.php:68
+#: ./Http/EditController.php:78
 msgid "Edit portfolio"
 msgstr "Hariri jalada la kazi"
 
-#: ./Http/EditController.php:97
+#: ./Http/EditController.php:107
 msgid "Give your portfolio a name."
 msgstr "Lipe jalada lako la kazi jina."
 
-#: ./Http/EditController.php:112
+#: ./Http/EditController.php:122
 msgid "We couldn't save your portfolio."
 msgstr "Hatukuweza kuhifadhi jalada lako la kazi."
 
-#: ./Http/EditController.php:118
+#: ./Http/EditController.php:128
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "Jalada lako la kazi limeundwa. Liwekee machapisho kutoka kwenye menyu ya kila chapisho lako."
 
-#: ./Http/EditController.php:119
+#: ./Http/EditController.php:129
 msgid "Your portfolio is published."
 msgstr "Jalada lako la kazi limechapishwa."
 
-#: ./Http/EditController.php:120
+#: ./Http/EditController.php:130
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "Jalada lako la kazi ni rasimu tena. Wewe pekee unaweza kuliona."
 
-#: ./Http/EditController.php:121
+#: ./Http/EditController.php:131
 msgid "Your portfolio was saved."
 msgstr "Jalada lako la kazi limehifadhiwa."
 
@@ -71,11 +81,17 @@ msgstr "Majalada ya kazi ya %s"
 msgid "Portfolios by %s"
 msgstr "Majalada ya kazi ya %s"
 
-#: ./Http/ItemsController.php:72
+#: ./Http/ItemsController.php:73
 msgid "The post was taken out of this portfolio."
 msgstr "Chapisho limeondolewa kwenye jalada hili la kazi."
 
-#: ./Http/ItemsController.php:75
+#: ./Http/ItemsController.php:78
+#: ./Http/PickController.php:130
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "Jalada la kazi lina machapisho %d kwa upeo."
+
+#: ./Http/ItemsController.php:79
 msgid "That post can't go into this portfolio."
 msgstr "Chapisho hilo haliwezi kuwekwa kwenye jalada hili la kazi."
 
@@ -84,16 +100,11 @@ msgstr "Chapisho hilo haliwezi kuwekwa kwenye jalada hili la kazi."
 msgid "Add to portfolio"
 msgstr "Weka kwenye jalada la kazi"
 
-#: ./Http/PickController.php:123
+#: ./Http/PickController.php:125
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "Jalada lako jipya la kazi ni rasimu. Lichapishe likiwa tayari."
 
-#: ./Http/PickController.php:128
-#, php-format
-msgid "A portfolio holds %d posts at most."
-msgstr "Jalada la kazi lina machapisho %d kwa upeo."
-
-#: ./Http/PickController.php:131
+#: ./Http/PickController.php:133
 msgid "Your portfolios were updated."
 msgstr "Majalada yako ya kazi yamesasishwa."
 
@@ -102,28 +113,16 @@ msgstr "Majalada yako ya kazi yamesasishwa."
 msgid "A portfolio by %s"
 msgstr "Jalada la kazi la %s"
 
-#: ./Portfolio.php:360
+#: ./Portfolio.php:393
 msgid "Portfolio"
 msgstr "Jalada la kazi"
 
-#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/card.html.twig:10
 #: ./templates/default/portfolios/edit.html.twig:17
 #: ./templates/default/portfolios/pick.html.twig:17
 #: ./templates/default/portfolios/view.html.twig:15
 msgid "Draft"
 msgstr "Rasimu"
-
-#: ./templates/default/portfolios/card.html.twig:13
-#: ./templates/default/portfolios/view.html.twig:26
-#, php-format
-msgid "%d post"
-msgid_plural "%d posts"
-msgstr[0] "chapisho %d"
-msgstr[1] "machapisho %d"
-
-#: ./templates/default/portfolios/card.html.twig:13
-msgid "only you can see it"
-msgstr "wewe pekee unaweza kuliona"
 
 #: ./templates/default/portfolios/edit.html.twig:6
 msgid "Name"
@@ -221,61 +220,72 @@ msgstr "Wewe pekee unaweza kuliona jalada hili la kazi. Lichapishe ili lionekane
 msgid "Only its owner and administrators can see this portfolio."
 msgstr "Mmiliki wake na wasimamizi pekee wanaweza kuliona jalada hili la kazi."
 
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "chapisho %d"
+msgstr[1] "machapisho %d"
+
 #: ./templates/default/portfolios/view.html.twig:27
 msgid "Link"
 msgstr "Kiungo"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Publish"
 msgstr "Chapisha"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Unpublish"
 msgstr "Ondoa uchapishaji"
 
-#: ./templates/default/portfolios/view.html.twig:36
+#: ./templates/default/portfolios/view.html.twig:37
 msgid "Edit"
 msgstr "Hariri"
 
-#: ./templates/default/portfolios/view.html.twig:37
+#: ./templates/default/portfolios/view.html.twig:39
 msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
 msgstr "Ufute jalada hili la kazi? Machapisho yaliyomo yanabaki kwenye wasifu wako. Hatua hii haiwezi kutenguliwa."
 
 #: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone."
+msgstr "Ufute jalada hili la kazi? Machapisho yaliyomo yanabaki kwenye wasifu wa mwanachama. Hatua hii haiwezi kutenguliwa."
+
+#: ./templates/default/portfolios/view.html.twig:41
 msgid "Delete"
 msgstr "Futa"
 
-#: ./templates/default/portfolios/view.html.twig:48
+#: ./templates/default/portfolios/view.html.twig:50
 msgid "Nothing in this portfolio yet"
 msgstr "Bado hakuna kitu kwenye jalada hili la kazi"
 
-#: ./templates/default/portfolios/view.html.twig:49
+#: ./templates/default/portfolios/view.html.twig:51
 msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
 msgstr "Fungua menyu (nukta tatu) kwenye chapisho lako lolote na uchague \"Weka kwenye jalada la kazi\"."
 
-#: ./templates/default/portfolios/view.html.twig:50
+#: ./templates/default/portfolios/view.html.twig:52
 msgid "Go to your posts"
 msgstr "Nenda kwenye machapisho yako"
 
-#: ./templates/default/portfolios/view.html.twig:54
+#: ./templates/default/portfolios/view.html.twig:56
 msgid "Nothing here yet"
 msgstr "Bado hakuna kitu hapa"
 
-#: ./templates/default/portfolios/view.html.twig:55
+#: ./templates/default/portfolios/view.html.twig:57
 msgid "There are no posts in this portfolio that you can see."
 msgstr "Hakuna machapisho kwenye jalada hili la kazi unayoweza kuyaona."
 
-#: ./templates/default/portfolios/view.html.twig:66
-#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:68
+#: ./templates/default/portfolios/view.html.twig:68
 msgid "Move up"
 msgstr "Hamisha juu"
 
-#: ./templates/default/portfolios/view.html.twig:69
-#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:71
+#: ./templates/default/portfolios/view.html.twig:71
 msgid "Move down"
 msgstr "Hamisha chini"
 
-#: ./templates/default/portfolios/view.html.twig:74
+#: ./templates/default/portfolios/view.html.twig:76
 msgid "Remove from portfolio"
 msgstr "Ondoa kwenye jalada la kazi"
 

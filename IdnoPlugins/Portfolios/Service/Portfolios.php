@@ -16,21 +16,42 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Portfolios
 {
+    /** The most portfolios of one member that are looked at together: a wide margin above what a member may make (a site upgraded from 1.x may hold more) */
+    private const LIMIT = 200;
+
     public function __construct(private readonly DataConcierge $db)
     {
     }
 
     /**
      * A member's portfolios that the current viewer may see (all of them for the member and for administrators, the published ones for anyone else), newest
-     * first.
+     * first. A member makes at most `Portfolio::MAX_PORTFOLIOS`; the limit is a wide margin above that.
      *
      * @return list<Portfolio>
      */
-    public function forOwner(User $owner, int $limit = 200): array
+    public function forOwner(User $owner, int $limit = self::LIMIT): array
     {
         $found = Portfolio::get(['owner' => (string) $owner->getID()], [], $limit) ?: [];
 
         return array_values(array_filter($found, static fn ($portfolio): bool => $portfolio instanceof Portfolio && $portfolio->canRead()));
+    }
+
+    /** How many portfolios this member has, drafts too. */
+    public function countFor(User $owner): int
+    {
+        $before = $this->db->getIgnoreAccess();
+        $this->db->setIgnoreAccess(true);
+        try {
+            return Portfolio::count(['owner' => (string) $owner->getID()]);
+        } finally {
+            $this->db->setIgnoreAccess($before);
+        }
+    }
+
+    /** May this member make another portfolio? At most `Portfolio::MAX_PORTFOLIOS`. */
+    public function mayMakeAnother(User $owner): bool
+    {
+        return $this->countFor($owner) < Portfolio::MAX_PORTFOLIOS;
     }
 
     /** Has this member a published portfolio? */
@@ -79,26 +100,20 @@ final class Portfolios
     }
 
     /**
-     * Take a post out of every portfolio, whoever is asking: called when the post is deleted.
+     * Take a deleted post out of the portfolios that hold it. A portfolio holds only its owner's own posts, so only the portfolios of the post's owner are
+     * looked at: a member has at most `Portfolio::MAX_PORTFOLIOS` of them (the lookup is by owner, an indexed field, and is as wide as the list of portfolios).
      */
-    public function removeEverywhere(string $postId): void
+    public function removeFromOwnersPortfolios(string $postId, string $ownerId): void
     {
-        if (!Portfolio::isId($postId)) {
+        if (!Portfolio::isId($postId) || !Portfolio::isId($ownerId)) {
             return;
         }
         $before = $this->db->getIgnoreAccess();
         $this->db->setIgnoreAccess(true);
         try {
-            $rounds = 0;
-            while (($found = Portfolio::get(['items' => $postId], [], 50)) && $rounds++ < 100) {
-                $changed = false;
-                foreach ($found as $portfolio) {
-                    if ($portfolio instanceof Portfolio && $portfolio->removeItem($postId) && $portfolio->save(true)) {
-                        $changed = true;
-                    }
-                }
-                if (!$changed) {
-                    break;
+            foreach (Portfolio::get(['owner' => $ownerId], [], self::LIMIT) ?: [] as $portfolio) {
+                if ($portfolio instanceof Portfolio && $portfolio->removeItem($postId)) {
+                    $portfolio->save(true);
                 }
             }
         } finally {

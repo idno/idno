@@ -11,7 +11,7 @@ use IdnoPlugins\Portfolios\Portfolio;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 
 /**
- * A post that is deleted leaves every portfolio it was in.
+ * A post that is deleted leaves the portfolios it was in (its owner's: a portfolio holds only its owner's posts).
  */
 #[Autoconfigure(public: true)]
 final class Removal
@@ -25,7 +25,7 @@ final class Removal
         $data = $event->data();
         $object = is_array($data) ? ($data['object'] ?? null) : null;
         if ($object instanceof Entity && !($object instanceof Portfolio) && !($object instanceof User)) {
-            $this->portfolios->removeEverywhere((string) $object->getID());
+            $this->portfolios->removeFromOwnersPortfolios((string) $object->getID(), (string) $object->getOwnerID());
         }
     }
 }

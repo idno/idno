@@ -45,10 +45,10 @@ final class ViewController
         // The page of the portfolio: the posts on it are drawn as items of a list
         $page->setPermalink(true, $portfolio);
 
+        $portfolio->namePostsInJson();
         $visible = $portfolio->getVisibleItems();
         $perPage = max(1, (int) $this->settings->get('items_per_page', 10));
         $offset = max(0, (int) $page->input('offset'));
-        $page->setLastModified((int) $portfolio->updated);
 
         $description = trim((string) preg_replace('/\s+/u', ' ', $portfolio->getDescriptionText()));
         if ($description === '') {
@@ -66,6 +66,7 @@ final class ViewController
                 'offset' => $offset,
                 'mine' => (string) $member->getID() === (string) $this->members->current()?->getID(),
                 'can_edit' => $portfolio->canEdit(),
+                'can_delete' => $portfolio->canDelete(),
             ]),
         ]);
     }

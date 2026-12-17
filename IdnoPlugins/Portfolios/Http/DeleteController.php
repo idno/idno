@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Deletes a portfolio: `POST /portfolio/delete/<id>` with the form token, by its owner. The posts in it are not touched. A GET only sends the member back.
+ * Deletes a portfolio: `POST /portfolio/delete/<id>` with the form token, by its owner or an administrator. The posts in it are not touched. A GET only sends the member back.
  */
 #[AsController]
 #[IsGranted('ROLE_USER')]
@@ -52,15 +52,20 @@ final class DeleteController
         if ($portfolio === null) {
             return $this->renderer->notFound($page);
         }
-        if (!$portfolio->canEdit()) {
+        if (!$portfolio->canDelete()) {
             return $this->renderer->denied($page);
         }
-        $list = Portfolio::listURL($member);
+        $own = $portfolio->canEdit();
+        $owner = $portfolio->getOwner();
+        $list = $own || !($owner instanceof \Idno\Entities\User) ? Portfolio::listURL($member) : Portfolio::listURL($owner);
 
         if ($portfolio->delete()) {
-            $this->messages->add(htmlspecialchars($this->translation->translate('Your portfolio was deleted. The posts that were in it are still on your profile.'), ENT_QUOTES));
+            $text = $own
+                ? $this->translation->translate('Your portfolio was deleted. The posts that were in it are still on your profile.')
+                : $this->translation->translate("The portfolio was deleted. The posts that were in it are still on their owner's profile.");
+            $this->messages->add(htmlspecialchars($text, ENT_QUOTES));
         } else {
-            $this->messages->addError(htmlspecialchars($this->translation->translate("We couldn't delete your portfolio."), ENT_QUOTES));
+            $this->messages->addError(htmlspecialchars($this->translation->translate("We couldn't delete the portfolio."), ENT_QUOTES));
         }
 
         return $this->renderer->redirect($page, $list);

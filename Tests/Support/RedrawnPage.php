@@ -23,9 +23,9 @@ final class RedrawnPage
         ], [$file, $file, '<div>'], $body);
 
         $body = (string) preg_replace('#<div class="idno-profile-menu">.*?</details>\n</div>\n#s', '', $body);
-        // the Portfolios plugin (on for a new site): its style sheet and script in the head, its item in the side navigation
+        // the Portfolios plugin (on for a new site): its style sheet and script in the head (a signed-in member's pages have them), its item in the side navigation
         $body = (string) preg_replace('#<link rel="stylesheet" href="[^"]*/IdnoPlugins/Portfolios/css/portfolios\.css">\n<script src="[^"]*/IdnoPlugins/Portfolios/js/portfolios\.js" defer></script>\n#', '', $body);
 
-        return (string) preg_replace('#<li>\n<a href="[^"]*/profile/[^"/]+/portfolios" class="idno-nav-item[^"]*"[^>]*>.*?</a>\n</li>\n#s', '', $body);
+        return (string) preg_replace('#<li>\n<a href="[^"]*/profile/[^"/]+/portfolios" class="idno-nav-item[^"]*"[^>]*>(?:(?!</a>).)*?<span class="idno-nav-label">Portfolios</span>\s*</a>\n</li>\n#s', '', $body);
     }
 }

@@ -6,51 +6,61 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"POT-Creation-Date: 2026-12-17 02:58+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:61
+#: ./Http/DeleteController.php:64
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "Portfolio anda telah dipadam. Siaran di dalamnya masih ada pada profil anda."
 
-#: ./Http/DeleteController.php:63
-msgid "We couldn't delete your portfolio."
-msgstr "Kami tidak dapat memadam portfolio anda."
+#: ./Http/DeleteController.php:65
+msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
+msgstr "Portfolio telah dipadam. Siaran di dalamnya masih ada pada profil ahli itu."
 
-#: ./Http/EditController.php:68
+#: ./Http/DeleteController.php:68
+msgid "We couldn't delete the portfolio."
+msgstr "Kami tidak dapat memadam portfolio itu."
+
+#: ./Http/EditController.php:71
+#: ./Http/PickController.php:118
+#, php-format
+msgid "You can have %d portfolios at most. Delete one to make another."
+msgstr "Anda boleh mempunyai paling banyak %d portfolio. Padam satu untuk membuat yang baharu."
+
+#: ./Http/EditController.php:78
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "Portfolio baharu"
 
-#: ./Http/EditController.php:68
+#: ./Http/EditController.php:78
 msgid "Edit portfolio"
 msgstr "Sunting portfolio"
 
-#: ./Http/EditController.php:97
+#: ./Http/EditController.php:107
 msgid "Give your portfolio a name."
 msgstr "Berikan nama kepada portfolio anda."
 
-#: ./Http/EditController.php:112
+#: ./Http/EditController.php:122
 msgid "We couldn't save your portfolio."
 msgstr "Kami tidak dapat menyimpan portfolio anda."
 
-#: ./Http/EditController.php:118
+#: ./Http/EditController.php:128
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "Portfolio anda telah dicipta. Tambahkan siaran ke dalamnya daripada menu pada setiap siaran anda."
 
-#: ./Http/EditController.php:119
+#: ./Http/EditController.php:129
 msgid "Your portfolio is published."
 msgstr "Portfolio anda telah diterbitkan."
 
-#: ./Http/EditController.php:120
+#: ./Http/EditController.php:130
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "Portfolio anda kembali menjadi draf. Hanya anda yang boleh melihatnya."
 
-#: ./Http/EditController.php:121
+#: ./Http/EditController.php:131
 msgid "Your portfolio was saved."
 msgstr "Portfolio anda telah disimpan."
 
@@ -71,11 +81,17 @@ msgstr "Portfolio %s"
 msgid "Portfolios by %s"
 msgstr "Portfolio oleh %s"
 
-#: ./Http/ItemsController.php:72
+#: ./Http/ItemsController.php:73
 msgid "The post was taken out of this portfolio."
 msgstr "Siaran itu telah dikeluarkan daripada portfolio ini."
 
-#: ./Http/ItemsController.php:75
+#: ./Http/ItemsController.php:78
+#: ./Http/PickController.php:130
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "Satu portfolio boleh memuatkan paling banyak %d siaran."
+
+#: ./Http/ItemsController.php:79
 msgid "That post can't go into this portfolio."
 msgstr "Siaran itu tidak boleh dimasukkan ke dalam portfolio ini."
 
@@ -84,16 +100,11 @@ msgstr "Siaran itu tidak boleh dimasukkan ke dalam portfolio ini."
 msgid "Add to portfolio"
 msgstr "Tambah ke portfolio"
 
-#: ./Http/PickController.php:123
+#: ./Http/PickController.php:125
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "Portfolio baharu anda ialah draf. Terbitkannya apabila sudah siap."
 
-#: ./Http/PickController.php:128
-#, php-format
-msgid "A portfolio holds %d posts at most."
-msgstr "Satu portfolio boleh memuatkan paling banyak %d siaran."
-
-#: ./Http/PickController.php:131
+#: ./Http/PickController.php:133
 msgid "Your portfolios were updated."
 msgstr "Portfolio anda telah dikemas kini."
 
@@ -102,27 +113,16 @@ msgstr "Portfolio anda telah dikemas kini."
 msgid "A portfolio by %s"
 msgstr "Portfolio oleh %s"
 
-#: ./Portfolio.php:360
+#: ./Portfolio.php:393
 msgid "Portfolio"
 msgstr "Portfolio"
 
-#: ./templates/default/portfolios/card.html.twig:11
+#: ./templates/default/portfolios/card.html.twig:10
 #: ./templates/default/portfolios/edit.html.twig:17
 #: ./templates/default/portfolios/pick.html.twig:17
 #: ./templates/default/portfolios/view.html.twig:15
 msgid "Draft"
 msgstr "Draf"
-
-#: ./templates/default/portfolios/card.html.twig:13
-#: ./templates/default/portfolios/view.html.twig:26
-#, php-format
-msgid "%d post"
-msgid_plural "%d posts"
-msgstr[0] "%d siaran"
-
-#: ./templates/default/portfolios/card.html.twig:13
-msgid "only you can see it"
-msgstr "hanya anda yang boleh melihatnya"
 
 #: ./templates/default/portfolios/edit.html.twig:6
 msgid "Name"
@@ -220,61 +220,71 @@ msgstr "Hanya anda yang boleh melihat portfolio ini. Terbitkannya untuk dipapark
 msgid "Only its owner and administrators can see this portfolio."
 msgstr "Hanya pemiliknya dan pentadbir yang boleh melihat portfolio ini."
 
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "%d siaran"
+
 #: ./templates/default/portfolios/view.html.twig:27
 msgid "Link"
 msgstr "Pautan"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Publish"
 msgstr "Terbitkan"
 
-#: ./templates/default/portfolios/view.html.twig:34
+#: ./templates/default/portfolios/view.html.twig:35
 msgid "Unpublish"
 msgstr "Nyahterbit"
 
-#: ./templates/default/portfolios/view.html.twig:36
+#: ./templates/default/portfolios/view.html.twig:37
 msgid "Edit"
 msgstr "Sunting"
 
-#: ./templates/default/portfolios/view.html.twig:37
+#: ./templates/default/portfolios/view.html.twig:39
 msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
 msgstr "Padam portfolio ini? Siaran di dalamnya kekal pada profil anda. Tindakan ini tidak boleh dibatalkan."
 
 #: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone."
+msgstr "Padam portfolio ini? Siaran di dalamnya kekal pada profil ahli itu. Tindakan ini tidak boleh dibatalkan."
+
+#: ./templates/default/portfolios/view.html.twig:41
 msgid "Delete"
 msgstr "Padam"
 
-#: ./templates/default/portfolios/view.html.twig:48
+#: ./templates/default/portfolios/view.html.twig:50
 msgid "Nothing in this portfolio yet"
 msgstr "Belum ada apa-apa dalam portfolio ini"
 
-#: ./templates/default/portfolios/view.html.twig:49
+#: ./templates/default/portfolios/view.html.twig:51
 msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
 msgstr "Buka menu (tiga titik) pada mana-mana siaran anda dan pilih \"Tambah ke portfolio\"."
 
-#: ./templates/default/portfolios/view.html.twig:50
+#: ./templates/default/portfolios/view.html.twig:52
 msgid "Go to your posts"
 msgstr "Pergi ke siaran anda"
 
-#: ./templates/default/portfolios/view.html.twig:54
+#: ./templates/default/portfolios/view.html.twig:56
 msgid "Nothing here yet"
 msgstr "Belum ada apa-apa di sini"
 
-#: ./templates/default/portfolios/view.html.twig:55
+#: ./templates/default/portfolios/view.html.twig:57
 msgid "There are no posts in this portfolio that you can see."
 msgstr "Tiada siaran dalam portfolio ini yang boleh anda lihat."
 
-#: ./templates/default/portfolios/view.html.twig:66
-#: ./templates/default/portfolios/view.html.twig:66
+#: ./templates/default/portfolios/view.html.twig:68
+#: ./templates/default/portfolios/view.html.twig:68
 msgid "Move up"
 msgstr "Alih ke atas"
 
-#: ./templates/default/portfolios/view.html.twig:69
-#: ./templates/default/portfolios/view.html.twig:69
+#: ./templates/default/portfolios/view.html.twig:71
+#: ./templates/default/portfolios/view.html.twig:71
 msgid "Move down"
 msgstr "Alih ke bawah"
 
-#: ./templates/default/portfolios/view.html.twig:74
+#: ./templates/default/portfolios/view.html.twig:76
 msgid "Remove from portfolio"
 msgstr "Keluarkan daripada portfolio"
 

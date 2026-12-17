@@ -1579,12 +1579,13 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out['portfolios, the owner has none'] = $draw('portfolios/list', ['portfolios' => []] + $list);
         $out['portfolios, a visitor, none published'] = $draw('portfolios/list', ['mine' => false, 'portfolios' => []] + $list);
 
-        $page = ['portfolio' => $published, 'portfolio_owner' => $ada, 'items' => [], 'count' => 0, 'offset' => 0, 'mine' => true, 'can_edit' => true];
+        $page = ['portfolio' => $published, 'portfolio_owner' => $ada, 'items' => [], 'count' => 0, 'offset' => 0, 'mine' => true, 'can_edit' => true, 'can_delete' => true];
         $out['portfolio, owner, empty'] = $draw('portfolios/view', $page);
-        $out['portfolio, visitor, empty'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false] + $page);
+        $out['portfolio, visitor, empty'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false, 'can_delete' => false] + $page);
         $withPosts = ['items' => [$status], 'count' => 1] + $page;
         $out['portfolio, owner, with a post'] = $draw('portfolios/view', $withPosts);
-        $out['portfolio, visitor, with a post'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false] + $withPosts);
+        $out['portfolio, visitor, with a post'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false, 'can_delete' => false] + $withPosts);
+        $out['portfolio, an administrator, with a post'] = $draw('portfolios/view', ['mine' => false, 'can_edit' => false, 'can_delete' => true] + $withPosts);
         $out['portfolio, a draft with a hostile name'] = $draw('portfolios/view', ['portfolio' => $draft] + $withPosts);
 
         $form = ['portfolio' => $published, 'heading' => 'New portfolio', 'new' => true, 'name' => '', 'published' => false, 'action' => 'portfolio/edit', 'cancel' => 'https://example.com/profile/ada/portfolios', 'max_name' => 100, 'max_description' => 2000];

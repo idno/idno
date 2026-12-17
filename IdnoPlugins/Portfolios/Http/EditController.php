@@ -48,6 +48,9 @@ final class EditController
         }
         $new = $id === '';
         if ($new) {
+            if (!$this->portfolios->mayMakeAnother($member)) {
+                return $this->tooMany($page, $member);
+            }
             $portfolio = new Portfolio();
             $portfolio->setOwner($member);
         } else {
@@ -61,6 +64,13 @@ final class EditController
         }
 
         return $page->request()->isMethod('POST') ? $this->save($page, $portfolio, $new) : $this->form($page, $portfolio, $new);
+    }
+
+    private function tooMany(PageContext $page, \Idno\Entities\User $member): Response
+    {
+        $this->messages->addError(htmlspecialchars($this->translation->translate('You can have %d portfolios at most. Delete one to make another.', [Portfolio::MAX_PORTFOLIOS]), ENT_QUOTES));
+
+        return $this->renderer->redirect($page, Portfolio::listURL($member));
     }
 
     private function form(PageContext $page, Portfolio $portfolio, bool $new): Response

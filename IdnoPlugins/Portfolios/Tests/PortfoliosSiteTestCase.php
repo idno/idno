@@ -90,15 +90,16 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
     }
 
     /**
-     * A POST by the member with the session's form token, read from a page that holds a form (the new-portfolio form).
+     * A POST by the member with the session's form token, read from a page that holds a form (the new-portfolio form, or the form of `$tokenPage` that posts to
+     * `$tokenAction`: a member who has all the portfolios they may have is not given the new-portfolio form).
      *
      * @param array<string, string|list<string>> $fields
      */
-    protected function submit(string $handle, string $path, array $fields): SiteResponse
+    protected function submit(string $handle, string $path, array $fields, string $tokenPage = 'portfolio/edit', string $tokenAction = 'portfolio/edit'): SiteResponse
     {
         $cookie = $this->cookie($handle);
-        $page = $this->site()->request('GET', 'portfolio/edit', ['Cookie' => $cookie]);
+        $page = $this->site()->request('GET', $tokenPage, ['Cookie' => $cookie]);
 
-        return $this->site()->request('POST', $path, ['Cookie' => $cookie], self::formToken($page->body, 'portfolio/edit') + $fields);
+        return $this->site()->request('POST', $path, ['Cookie' => $cookie], self::formToken($page->body, $tokenAction) + $fields);
     }
 }
