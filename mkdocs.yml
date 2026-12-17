@@ -2,6 +2,7 @@ site_name: Idno Documentation
 theme: readthedocs
 markdown_extensions:
  - admonition
+ - def_list
 repo_url: https://github.com/idno/idno/
 # Files in docs/ that are not part of the published site.
 exclude_docs: |
@@ -10,30 +11,64 @@ exclude_docs: |
 nav:
 - Home: 'index.md'
 - Installing and Upgrading Idno:
-  - 'install/index.md'
+  - Overview: 'install/index.md'
+  - System requirements: 'install/requirements.md'
+  - Installation instructions: 'install/instructions.md'
+  - Command line installer: 'install/cliinstaller.md'
+  - Configuration reference: 'install/config.md'
   - Keeping files in object storage: 'install/object_storage.md'
   - Choosing your site's language: 'install/site-language.md'
-- Plugins: 'plugins/index.md'
-- Atmosphere: 'plugins/atmosphere.md'
-- Portfolios: 'plugins/portfolios.md'
-- Video: 'plugins/video.md'
-- Moderating your site: 'admin/moderation.md'
+  - The event queue and periodic execution: 'install/advanced.md'
+  - Upgrading: 'install/upgrade.md'
+  - Logs and diagnostics: 'install/debugging.md'
+  - Moving from a hosted site: 'install/data_migration.md'
+- Administering an Idno Site:
+  - Overview: 'admin/index.md'
+  - Site settings: 'admin/site-settings.md'
+  - Members and invitations: 'admin/users.md'
+  - Email: 'admin/email.md'
+  - Private sites: 'admin/private-sites.md'
+  - Plugins and themes: 'admin/plugins-and-themes.md'
+  - Plugin settings: 'admin/plugin-settings.md'
+  - Federation and the IndieWeb: 'admin/federation.md'
+  - Moderation: 'admin/moderation.md'
+  - Import and export: 'admin/import-export.md'
+- Plugins:
+  - Overview: 'plugins/index.md'
+  - Bundled plugins: 'plugins/project.md'
+  - Atmosphere: 'plugins/atmosphere.md'
+  - Portfolios: 'plugins/portfolios.md'
+  - Video: 'plugins/video.md'
+  - Community plugins: 'plugins/community.md'
 - Idno for Developers:
-  - 'developers/index.md'
-  - Plugins:
-    - Getting started: 'developers/plugins/index.md'
+  - Overview: 'developers/index.md'
+  - Writing plugins:
+    - How a plugin is laid out: 'developers/plugins/index.md'
     - The plugin class: 'developers/plugins/class.md'
-    - Pages: 'developers/plugins/pages.md'
-    - Forms: 'developers/plugins/forms.md'
+    - Pages and routes: 'developers/plugins/pages.md'
+    - Forms and tokens: 'developers/plugins/forms.md'
     - Services: 'developers/plugins/services.md'
     - Events: 'developers/plugins/events.md'
     - Console commands: 'developers/plugins/console.md'
-    - API calls: 'developers/plugins/api.md'
     - Outbound HTTP requests: 'developers/plugins/http.md'
     - Indexed fields: 'developers/plugins/indexed-fields.md'
+    - The API and Micropub: 'developers/plugins/api.md'
     - Upgrading a plugin or theme: 'developers/plugins/upgrading.md'
-  - Languages:
+  - Templates and themes:
+    - Templates: 'developers/templating/index.md'
+    - Extending templates: 'developers/templating/extending.md'
+    - Themes: 'developers/themes/index.md'
     - Translating Idno: 'developers/languages/index.md'
     - Reviewing a translation: 'developers/languages/reviewing.md'
-- Open Source Community: 'community/index.md'
+  - Contributing:
+    - Building JavaScript and CSS: 'developers/build.md'
+    - Running the tests: 'developers/testing.md'
+    - Coding standards: 'developers/standards.md'
+    - Commit messages: 'developers/commit-messages.md'
+    - Submitting a pull request: 'developers/pull-requests.md'
+    - The release checklist: 'developers/release-checklist.md'
+- Open Source Community:
+  - Overview: 'community/index.md'
+  - Anti-harassment policy: 'community/harassment.md'
+  - Contributors: 'community/contributors.md'
 - What's New in Idno?: 'changelog.md'

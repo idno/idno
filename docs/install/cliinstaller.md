@@ -59,3 +59,9 @@ The command creates files as the user who runs it and changes no permissions, an
 * `php bin/console idno:upgrade` creates or upgrades the tables.
 
 On a site that is not installed, every other command says `Idno is not installed yet: run php bin/console idno:install`.
+
+## Where next
+
+* [Installing Idno](instructions.md)
+* [Configuration reference](config.md)
+* [Running background services](advanced.md)

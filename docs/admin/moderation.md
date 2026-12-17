@@ -6,7 +6,7 @@ and take posts down or ban accounts when you need to.
 ## Turning moderation on
 
 Moderation comes with Idno as the **Moderation** plugin. It is not on for a new site: turn it on from the
-Plugins page of the administration. A "Moderation" item then appears in the administration
+[Plugins page](plugins-and-themes.md#turning-a-plugin-on-or-off). A "Moderation" item then appears in the administration
 menu, with a count of the reports waiting for you.
 
 ## How members report something
@@ -117,7 +117,7 @@ A member's moderation record lists every report about them or anything they post
 you ban them or lift their ban directly. Open it from:
 
 - the "More" menu on their profile (**Moderation record**, shown to other administrators);
-- the **Moderation record** link on their row of the Users page;
+- the **Moderation record** link on their row of the [Users page](users.md);
 - the **About** part of any case about them.
 
 ## Exports
@@ -130,7 +130,7 @@ Open the **Settings** tab (`/admin/moderation/settings`).
 
 **Contact address for appeals**
 : Members whose post was removed, or who were banned, are told they can write to this address. Leave it empty to use
-  your site's From address (see the Email page of the administration).
+  your site's From address (see [Email](email.md)).
 
 **Email administrators about each new report**
 : On unless you turn it off. Reports about child safety, threats or self-harm are marked urgent in the email's subject.
@@ -144,4 +144,6 @@ Press **Save settings**.
 
 ## Where next
 
-- Make sure moderation emails arrive: the Email page of the administration.
+- Managing accounts: [Members and invitations](users.md).
+- How removals reach other servers: [Federation](federation.md).
+- Make sure moderation emails arrive: [Email](email.md).

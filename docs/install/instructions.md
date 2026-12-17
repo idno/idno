@@ -38,7 +38,7 @@ Things to know:
 * **The SQLite database is always `data/idno.sqlite`, and uploads always go to `Uploads/`**, when you install in the browser: the installer of a site that is not set up can be reached by anyone, so it takes no path. To put them elsewhere, install from the command line or by hand.
 * **A code from the server, where an earlier site was.** If the server holds what an earlier Idno site left (a database file that is not empty under `data/`, uploaded files under `Uploads/`, or any file in `configuration/` besides the shipped `.htaccess`), the installer sets up nothing, a new site on another database included, until you type the code it writes to `configuration/install-code` (read it on the server, for example `sudo cat configuration/install-code` from Idno's folder). The code shows that you can reach the server's files: a site whose configuration file was lost would otherwise be anyone's to take over, on your server and your address, beside your data. It lasts an hour and works once; nothing but the code is written until it is given. A server as shipped asks for no code. The installer sees only this server's disk: a site whose data is all elsewhere (a MySQL or MariaDB server, an `s3://` upload path) leaves nothing here, so the installer cannot tell it from a new site. If its `configuration/config.ini` is lost, put it back before the site is reachable again, and keep a copy of that file. Putting back the lost `configuration/config.ini` is simpler still.
 * **A database that already holds an Idno site is never overwritten, and only someone who can reach the server's files can take it over.** The installer says so and writes a code to the file `configuration/install-code` in Idno's folder (readable only by the web server's user; the web server never serves it). Read it on the server, for example `sudo cat configuration/install-code` from Idno's folder, type it in, check the site's address, and tick the box to use the site. The code lasts an hour and works once; a new one is written when it has expired. Nothing but that file is written until the code is given. This keeps a visitor from taking over a site whose configuration file was lost (after a deploy that left out `configuration/`, say) and pointing it at an address of theirs. A site from Idno 1.x is then upgraded (see [Upgrading](upgrade.md)), and its own accounts sign in as before. With a shell, `php bin/console idno:install --use-existing` does the same without a code; restoring the lost `configuration/config.ini` is simpler still.
-* **Email is not set up by the installer.** Until you enter a mail server under Site configuration, Email, the site cannot send mail, including password reset messages.
+* **Email is not set up by the installer.** Until you enter a mail server on the Email page of the administration, the site cannot send mail, including password reset messages. See [Email](../admin/email.md).
 * MongoDB is no longer supported (see [Upgrading](upgrade.md) to move a MongoDB site).
 
 ## By hand
@@ -118,6 +118,16 @@ The web installer checks this on its first page by asking for `Uploads/readme.tx
 
 ## After installing
 
-* **Site configuration** (in the menu, once you are signed in) has the site's name and description, who can sign up, plugins, and email.
-* **Background tasks** are needed to federate with Mastodon and the rest of the Fediverse. See [the asynchronous event queue](advanced.md).
+* **Look through the administration pages** at `/admin/` (the "Dashboard" in the side bar once you are signed in): the site's name and description, who can sign up, plugins, and email. See [Administering a site](../admin/index.md).
+* **Set up email**, so that password resets and invitations reach people. See [Email](../admin/email.md).
+* **Start the background worker**, especially if you will federate with Mastodon and the rest of the Fediverse. See [Running background services](advanced.md).
+* **Back up** the database and the upload folder regularly. The full archive on the Export page of the administration is a good extra copy.
 * **If you installed from a terminal**, the files it created belong to the user who ran the commands. The web server must be able to read `configuration/config.ini` and to write to the upload folder and, for SQLite, to the database's folder (for example `chown -R www-data configuration data Uploads`). Run later console commands as the web server's user.
+
+## Where next
+
+* [Configuration reference](config.md)
+* [Running background services](advanced.md)
+* [Logs and diagnostics](debugging.md)
+* [Upgrading Idno](upgrade.md)
+* [Administering a site](../admin/index.md)

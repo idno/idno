@@ -27,6 +27,10 @@ and live in the main repository under `IdnoPlugins/`. They are listed here so yo
   standard.site records. Supports OAuth authentication, automatic sync of new content, and backfill of existing
   posts. See [Atmosphere](atmosphere.md).
 
+* **Video** – Share videos from PeerTube and Loops sites. Not switched on for a new site. See [Video](video.md).
+* **Portfolios** – Collect your posts into named lists shown from your profile. Switched on for a new site. See [Portfolios](portfolios.md).
+* **Moderation** – Members report posts and comments; administrators review reports and take things down. Not switched on for a new site. See [Moderation](../admin/moderation.md).
+
 ### Appearance
 
 * **Custom CSS** – A stylesheet editor to modify the visual style of your site (the `Styles` plugin).

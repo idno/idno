@@ -15,7 +15,7 @@ Idno _requires_ the following server components:
   has no full-text index. It does not work on a network filesystem or with several web servers.
   The web installer and `php bin/console idno:install` can both set up an SQLite site (the web installer always puts the database in `data/idno.sqlite`); see [the installation instructions](instructions.md).
 
-Idno can either be installed at the root of a domain or subdomain, or in a subdirectory.
+Idno is installed at the top of a domain or subdomain, such as `notes.example.com`. The web installer checks for this and will not go on from a folder of a domain.
 
 If you use Apache 2.4, you either must install and activate:
 
@@ -63,6 +63,14 @@ The `zip` extension is optional too: the administrator's full export archive is 
 !!! note "Note" 
     You may need to restart the web server after installing these components. Idno's installer will tell you if a required module isn't available.
 
+## nginx and Caddy
+
+`warmup/webserver-configs/nginx.conf` is a complete sample configuration for nginx with PHP-FPM. Change the `root` to
+your installation's folder and the `upstream` to your PHP-FPM address or socket. It sends addresses to `index.php`
+and closes `configuration/`, `Uploads/`, `Tests/` and `docs/`, the command-line scripts and the PHP files under
+`vendor/`, in any letter case. `docker/caddy/Caddyfile` and the `.htaccess` files close the same paths. If you copied
+one of these samples earlier, compare it with the current one when you upgrade.
+
 ## Recommendations
 
 Idno _recommends_ the following extra server components:
@@ -70,6 +78,7 @@ Idno _recommends_ the following extra server components:
 + Linux or UNIX-based server
 + mod_headers (see [http://httpd.apache.org/docs/current/mod/mod_headers.html](http://httpd.apache.org/docs/current/mod/mod_headers.html))
 + A PHP accelerator like OPcache
++ A way to keep a long-running process going (systemd, for example), or cron, for the [background worker](advanced.md)
 + A secure certificate (so connections to Idno can be made secure)
 + The PHP exif extension: when it is there, Idno uses it to turn uploaded photos the right way up (their orientation)
 + The PHP `intl` extension: when it is there, a page in another language shows its dates in that language (month names and order). Without it, dates are written in English on every page.
