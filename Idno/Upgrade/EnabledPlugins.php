@@ -94,6 +94,6 @@ final class EnabledPlugins
             return [];
         }
 
-        return array_values(array_filter($value, static fn (mixed $name): bool => is_string($name) && preg_match('/^[A-Za-z0-9_]+$/', $name) === 1));
+        return \Idno\Config\RenamedPlugins::current(array_filter($value, static fn (mixed $name): bool => is_string($name) && preg_match('/^[A-Za-z0-9_]+$/', $name) === 1));
     }
 }

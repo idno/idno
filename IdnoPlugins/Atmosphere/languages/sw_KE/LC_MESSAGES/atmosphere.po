@@ -6,13 +6,13 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 04:59+0000\n"
+"POT-Creation-Date: 2026-12-17 05:28+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AccountController.php:73
+#: ./Http/AccountController.php:71
 #: ./Http/AdminController.php:56
 #: ./templates/classic/atmosphere/account/menu.tpl.php:5
 #: ./templates/classic/atmosphere/account/settings.tpl.php:5
@@ -25,77 +25,78 @@ msgstr ""
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: ./Http/AccountController.php:95
+#: ./Http/AccountController.php:93
+#: ./Http/AccountController.php:194
 #: ./templates/classic/atmosphere/account/settings.tpl.php:20
 #: ./templates/default/atmosphere/account/settings.html.twig:12
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
 msgstr "Usawazishaji haupatikani kwa sasa. Msimamizi wa tovuti anahitaji kuuwasha kabla ya kuweza kuunganisha."
 
-#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:98
 msgid "Please enter your AT Protocol handle."
 msgstr "Tafadhali weka kitambulisho chako cha AT Protocol (handle)."
 
-#: ./Http/AccountController.php:109
+#: ./Http/AccountController.php:107
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "Imeshindwa kuanza uthibitishaji: %s"
 
-#: ./Http/AccountController.php:131
-#, php-format
-msgid "Authentication denied: %s"
-msgstr "Uthibitishaji umekataliwa: %s"
+#: ./Http/AccountController.php:129
+msgid "Your server did not approve the connection."
+msgstr "Seva yako haikuidhinisha muunganisho."
 
-#: ./Http/AccountController.php:138
+#: ./Http/AccountController.php:131
+#: ./Http/AccountController.php:156
+msgid "Invalid authentication state. Please try again."
+msgstr "Hali ya uthibitishaji si sahihi. Tafadhali jaribu tena."
+
+#: ./Http/AccountController.php:139
 msgid "No authorization code received."
 msgstr "Hakuna msimbo wa idhini uliopokelewa."
 
-#: ./Http/AccountController.php:147
+#: ./Http/AccountController.php:148
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "Uthibitishaji umeshindwa: %s"
 
-#: ./Http/AccountController.php:153
+#: ./Http/AccountController.php:154
 msgid "Authentication session expired. Please try again."
 msgstr "Kipindi cha uthibitishaji kimeisha muda. Tafadhali jaribu tena."
 
-#: ./Http/AccountController.php:155
-msgid "Invalid authentication state. Please try again."
-msgstr "Hali ya uthibitishaji si sahihi. Tafadhali jaribu tena."
-
-#: ./Http/AccountController.php:157
+#: ./Http/AccountController.php:158
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "Umeunganishwa kwa mafanikio kwenye akaunti yako ya AT Protocol (%s)."
 
-#: ./Http/AccountController.php:173
+#: ./Http/AccountController.php:174
 msgid "Disconnected from your AT Protocol account."
 msgstr "Muunganisho na akaunti yako ya AT Protocol umeondolewa."
 
-#: ./Http/AccountController.php:190
+#: ./Http/AccountController.php:191
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Tovuti hii ni ya faragha, kwa hivyo posti zake hazisawazishwi kwenye PDS."
 
-#: ./Http/AccountController.php:193
+#: ./Http/AccountController.php:197
 msgid "Not connected to an AT Protocol account."
 msgstr "Haujaunganishwa kwenye akaunti ya AT Protocol."
 
-#: ./Http/AccountController.php:196
+#: ./Http/AccountController.php:200
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "Imeshindwa kuunda rekodi ya uchapishaji: %s"
 
-#: ./Http/AccountController.php:199
+#: ./Http/AccountController.php:203
 msgid "No content found to backfill."
 msgstr "Hakuna maudhui yaliyopatikana ya kusawazisha."
 
-#: ./Http/AccountController.php:203
+#: ./Http/AccountController.php:207
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Usawazishaji umeanza: posti %d imewekwa kwenye foleni ya kusawazishwa kwenye akaunti yako. Itachakatwa chinichini."
 msgstr[1] "Usawazishaji umeanza: posti %d zimewekwa kwenye foleni ya kusawazishwa kwenye akaunti yako. Zitachakatwa chinichini."
 
-#: ./Http/AccountController.php:210
+#: ./Http/AccountController.php:214
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

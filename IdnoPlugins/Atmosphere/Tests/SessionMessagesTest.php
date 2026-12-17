@@ -19,9 +19,9 @@ namespace IdnoPlugins\Atmosphere\Tests {
             $this->assertStringNotContainsString('<x-canary', $message);
         }
 
-        public function testTheTextAroundItIsLeftAlone(): void
+        public function testTheTextAroundItIsEscapedToo(): void
         {
-            $this->assertSame('Failed: <b>one</b> &amp; two', Main::sessionMessage('Failed: <b>one</b> &amp; %s', 'two'));
+            $this->assertSame('Failed: &lt;b&gt;one&lt;/b&gt; &amp;amp; two', Main::sessionMessage('Failed: <b>one</b> &amp; %s', 'two'));
         }
 
         /**

@@ -94,7 +94,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const SEARCH_DOOR_WHY = 'a visitor refused at the door of a private site is answered in the page\'s own type, JSON (the legacy page was not asked yet, so the refusal was the HTML page)';
 
-    private const MODERATION_PLUGIN_WHY = 'the plugins page lists the bundled Moderation, Portfolios and Video plugins, which are switched off here';
+    private const MODERATION_PLUGIN_WHY = 'the plugins page lists the bundled Moderation, Portfolios and Video plugins, which are switched off here, and lists the Atmosphere plugin (once called StandardSiteSync) by its new name';
 
     private const LANGUAGE_WHY = 'the site settings form has the site language field, with the sentences under it';
 

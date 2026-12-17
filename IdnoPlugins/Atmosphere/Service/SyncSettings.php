@@ -30,7 +30,8 @@ final class SyncSettings
     /** Is the setting fixed by the site's configuration (so a page cannot change it)? */
     public function isFixed(): bool
     {
-        return $this->settings->isOverridden(self::KEY);
+        return $this->settings->isOverridden(self::KEY)
+            || ($this->settings->get(self::KEY) === null && $this->settings->isOverridden(self::EARLIER_KEY));
     }
 
     public function save(bool $enabled): void

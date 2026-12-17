@@ -15,11 +15,6 @@ namespace Idno\Core {
     {
         public $plugins = array(); // Property containing instantiated plugin classes
 
-        /// Bundled plugins that have been renamed: the old name, and the name the plugin has now
-        const RENAMED = [
-            'StandardSiteSync' => 'Atmosphere',
-        ];
-
         /**
          * On initialization, the plugin management class loads plugins from the system
          * configuration and saves an instantiated copy of each one in its local $plugins
@@ -31,6 +26,12 @@ namespace Idno\Core {
             // A plugin the kernel left out because its code does not load or its services cannot be wired is out as a whole: its Main is
             // not built, so it registers no pages, listeners or reserved addresses (the plugins page says why).
             $broken = $this->brokenPlugins();
+
+            // A bundled plugin that was renamed is meant by its earlier name too, in every list the server and the settings hold.
+            $config = \Idno\Core\Idno::site()->config();
+            foreach (['prerequisiteplugins', 'antiplugins', 'alwaysplugins'] as $list) {
+                $config->$list = \Idno\Config\RenamedPlugins::current($config->$list);
+            }
 
             // A plugin's code comes from the checkout, then from the boot-only external_plugin_path, then from a folder of the server's
             // directloadplugins, as Idno\Kernel\InstalledPlugins finds it: a direct-load folder never replaces a plugin found earlier.
@@ -68,7 +69,7 @@ namespace Idno\Core {
                 \Idno\Core\Idno::site()->config()->plugins = array_merge(\Idno\Core\Idno::site()->config()->plugins, \Idno\Core\Idno::site()->config()->alwaysplugins);
             }
             if (!empty(\Idno\Core\Idno::site()->config()->plugins)) {
-                \Idno\Core\Idno::site()->config()->plugins = self::currentNames(\Idno\Core\Idno::site()->config()->plugins);
+                \Idno\Core\Idno::site()->config()->plugins = \Idno\Config\RenamedPlugins::current(\Idno\Core\Idno::site()->config()->plugins);
                 foreach (\Idno\Core\Idno::site()->config()->plugins as $plugin) {
                     if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins) && !isset($broken[(string) $plugin])) {
                         $this->loadFromExternalPath((string)$plugin);
@@ -102,25 +103,6 @@ namespace Idno\Core {
             }
 
             return $container->has(\Idno\Kernel\BrokenPlugins::class) ? $container->get(\Idno\Kernel\BrokenPlugins::class)->all() : [];
-        }
-
-        /**
-         * A list of plugin names with every renamed plugin under the name it has now, once each: a site that enabled a plugin under its old
-         * name still has it enabled, and its administration page shows the plugin as on.
-         *
-         * @param  mixed $plugins
-         * @return string[]
-         */
-        public static function currentNames($plugins): array
-        {
-            $names = [];
-            foreach ((array) $plugins as $plugin) {
-                if (is_string($plugin) && $plugin !== '') {
-                    $names[] = self::RENAMED[$plugin] ?? $plugin;
-                }
-            }
-
-            return array_values(array_unique($names));
         }
 
         /**

@@ -6,8 +6,8 @@ namespace Tests\Core {
      * Pages that catch an exception and put its message in a session message (which the
      * visitor is shown) go through \Idno\Core\ExceptionMessage::forVisitor(), so that a
      * technical message (see ExceptionMessageTest) is shown only in debug mode. The
-     * Atmosphere pages cannot be driven over HTTP on the rig (the plugin is not
-     * enabled there), so these call sites are pinned by their source.
+     * Atmosphere's failures are driven over HTTP in its own tests, which cannot make the
+     * remote server fail, so these call sites are also pinned by their source.
      */
     class ExceptionMessageCallSitesTest extends \Tests\IdnoTestCase
     {

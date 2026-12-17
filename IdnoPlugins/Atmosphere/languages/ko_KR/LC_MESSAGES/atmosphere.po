@@ -6,13 +6,13 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 04:59+0000\n"
+"POT-Creation-Date: 2026-12-17 05:28+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AccountController.php:73
+#: ./Http/AccountController.php:71
 #: ./Http/AdminController.php:56
 #: ./templates/classic/atmosphere/account/menu.tpl.php:5
 #: ./templates/classic/atmosphere/account/settings.tpl.php:5
@@ -25,76 +25,77 @@ msgstr ""
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: ./Http/AccountController.php:95
+#: ./Http/AccountController.php:93
+#: ./Http/AccountController.php:194
 #: ./templates/classic/atmosphere/account/settings.tpl.php:20
 #: ./templates/default/atmosphere/account/settings.html.twig:12
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
 msgstr "지금은 동기화를 사용할 수 없습니다. 연결하려면 사이트 관리자가 먼저 켜야 합니다."
 
-#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:98
 msgid "Please enter your AT Protocol handle."
 msgstr "AT Protocol 핸들을 입력해 주세요."
 
-#: ./Http/AccountController.php:109
+#: ./Http/AccountController.php:107
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "인증을 시작하지 못했습니다: %s"
 
-#: ./Http/AccountController.php:131
-#, php-format
-msgid "Authentication denied: %s"
-msgstr "인증이 거부되었습니다: %s"
+#: ./Http/AccountController.php:129
+msgid "Your server did not approve the connection."
+msgstr "서버에서 연결을 승인하지 않았습니다."
 
-#: ./Http/AccountController.php:138
+#: ./Http/AccountController.php:131
+#: ./Http/AccountController.php:156
+msgid "Invalid authentication state. Please try again."
+msgstr "인증 상태가 올바르지 않습니다. 다시 시도해 주세요."
+
+#: ./Http/AccountController.php:139
 msgid "No authorization code received."
 msgstr "인증 코드를 받지 못했습니다."
 
-#: ./Http/AccountController.php:147
+#: ./Http/AccountController.php:148
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "인증에 실패했습니다: %s"
 
-#: ./Http/AccountController.php:153
+#: ./Http/AccountController.php:154
 msgid "Authentication session expired. Please try again."
 msgstr "인증 세션이 만료되었습니다. 다시 시도해 주세요."
 
-#: ./Http/AccountController.php:155
-msgid "Invalid authentication state. Please try again."
-msgstr "인증 상태가 올바르지 않습니다. 다시 시도해 주세요."
-
-#: ./Http/AccountController.php:157
+#: ./Http/AccountController.php:158
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "AT Protocol 계정에 연결했습니다(%s)."
 
-#: ./Http/AccountController.php:173
+#: ./Http/AccountController.php:174
 msgid "Disconnected from your AT Protocol account."
 msgstr "AT Protocol 계정과의 연결을 해제했습니다."
 
-#: ./Http/AccountController.php:190
+#: ./Http/AccountController.php:191
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "이 사이트는 비공개라서 게시물이 PDS에 동기화되지 않습니다."
 
-#: ./Http/AccountController.php:193
+#: ./Http/AccountController.php:197
 msgid "Not connected to an AT Protocol account."
 msgstr "AT Protocol 계정에 연결되어 있지 않습니다."
 
-#: ./Http/AccountController.php:196
+#: ./Http/AccountController.php:200
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "게시 레코드를 만들지 못했습니다: %s"
 
-#: ./Http/AccountController.php:199
+#: ./Http/AccountController.php:203
 msgid "No content found to backfill."
 msgstr "동기화할 콘텐츠가 없습니다."
 
-#: ./Http/AccountController.php:203
+#: ./Http/AccountController.php:207
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "동기화를 시작했습니다: 게시물 %d개를 계정으로 동기화하도록 대기열에 넣었습니다. 백그라운드에서 처리됩니다."
 
-#: ./Http/AccountController.php:210
+#: ./Http/AccountController.php:214
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

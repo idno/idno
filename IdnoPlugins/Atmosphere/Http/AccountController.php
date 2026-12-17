@@ -37,8 +37,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class AccountController
 {
     /** A remote server's explanation of a refusal is shown cut to this many characters */
-    private const DENIAL_LENGTH = 200;
-
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -126,9 +124,12 @@ final class AccountController
 
         $error = $page->text('error');
         if ($error !== '') {
-            $this->connection->abandon();
-            $said = $page->text('error_description') !== '' ? $page->text('error_description') : $error;
-            $this->messages->addError(Main::sessionMessage($this->translation->translate('Authentication denied: %s', ['%s']), mb_substr($said, 0, self::DENIAL_LENGTH)));
+            // What the address says is never shown: it is the member's own server's word, or anybody's who sent the browser here.
+            if ($this->connection->abandon($page->text('state'))) {
+                $this->messages->addError(htmlspecialchars($this->translation->translate('Your server did not approve the connection.'), ENT_QUOTES));
+            } else {
+                $this->messages->addError(htmlspecialchars($this->translation->translate('Invalid authentication state. Please try again.'), ENT_QUOTES));
+            }
 
             return $this->back($page);
         }
@@ -188,6 +189,9 @@ final class AccountController
         switch ($result['outcome']) {
             case Backfill::PRIVATE_SITE:
                 $this->messages->addError(htmlspecialchars($this->translation->translate('This site is private, so its posts are not synced to a PDS.'), ENT_QUOTES));
+                break;
+            case Backfill::DISABLED:
+                $this->messages->addError(htmlspecialchars($this->translation->translate('Syncing is not currently available. A site administrator needs to enable it before you can connect.'), ENT_QUOTES));
                 break;
             case Backfill::NOT_CONNECTED:
                 $this->messages->addError(htmlspecialchars($this->translation->translate('Not connected to an AT Protocol account.'), ENT_QUOTES));

@@ -502,14 +502,14 @@ class Main extends Plugin
 
     /**
      * A session message with a value that is not fixed text in it. Session messages are printed as markup, so a value from a
-     * remote server, the request or an exception is escaped; the text around it is the plugin's own.
+     * remote server, the request or an exception is escaped, and so is the text around it (a translator's string).
      *
      * @param string $format    fixed text with one %s
      * @param string $untrusted the value for it
      */
     public static function sessionMessage(string $format, string $untrusted): string
     {
-        return str_replace('%s', htmlspecialchars($untrusted, ENT_QUOTES), $format);
+        return str_replace('%s', htmlspecialchars($untrusted, ENT_QUOTES), htmlspecialchars($format, ENT_QUOTES));
     }
 
     /**

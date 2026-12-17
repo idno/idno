@@ -47,11 +47,24 @@ final class Connection
     }
 
     /**
-     * Gives up an approval that was started: the member said no at their server.
+     * Gives up an approval that was started, when the browser comes back with the `state` it left with (the member said no at their server).
+     * A return that does not carry it did not start here, and leaves what is waiting as it is.
+     *
+     * @return bool whether the approval was the one that was waiting and is now given up
      */
-    public function abandon(): void
+    public function abandon(string $state): bool
     {
-        $this->pending->take();
+        $pending = $this->pending->take();
+        if ($pending === null) {
+            return false;
+        }
+        if (!is_string($pending['state'] ?? null) || !hash_equals($pending['state'], $state)) {
+            $this->pending->keep($pending);
+
+            return false;
+        }
+
+        return true;
     }
 
     /**

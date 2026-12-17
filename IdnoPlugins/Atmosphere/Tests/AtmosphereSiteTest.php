@@ -91,4 +91,50 @@ final class AtmosphereSiteTest extends PrivateSiteTestCase
         $this->assertFalse($connected('bob'), 'a member with the token ends their own connection');
         $this->assertTrue($connected('alice'), 'and not another member\'s');
     }
+
+    /** An operator who barred StandardSiteSync in `config.ini` has Atmosphere barred: it is not loaded, and the plugins page shows it as barred. */
+    public function testABarOnTheEarlierNameStillBarsThePlugin(): void
+    {
+        $this->registerUser('alice');
+
+        $out = $this->runInSite(
+            '$site = \Idno\Core\Idno::site(); $config = $site->config();'
+            . ' $config->antiplugins = ["StandardSiteSync"]; $config->config["plugins"] = ["StandardSiteSync"]; $config->ini_config = ["antiplugins" => ["StandardSiteSync"]];'
+            . ' $plugins = new \Idno\Core\Plugins(); $plugins->init();'
+            . ' return ["loaded" => array_key_exists("Atmosphere", $plugins->plugins), "barred" => (new \Idno\Legacy\LegacyExtensions())->pluginIsBarred("Atmosphere")];'
+        );
+
+        $this->assertFalse($out['loaded'], 'the plugin the operator barred is not loaded');
+        $this->assertTrue($out['barred'], 'and the plugins page knows it is barred');
+    }
+
+    /** A site that had syncing on under the earlier setting keeps it on after the upgrade, and a site that never did is offered nothing to connect. */
+    public function testSyncingTurnedOnUnderTheEarlierSettingStaysOn(): void
+    {
+        $this->registerUser('alice');
+        $cookie = $this->loginCookie('alice', self::PASSWORD);
+        $this->runInSite('\Idno\Core\Idno::site()->plugins()->enable("Atmosphere"); return true;');
+
+        $off = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
+        $this->assertStringNotContainsString('name="handle"', $off->body, 'with nothing turned on there is nothing to connect');
+
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->standardsitesync_enabled = true; $config->save(); return true;');
+        $on = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
+
+        $this->assertStringContainsString('name="handle"', $on->body, 'the member can connect');
+    }
+
+    /** A return from the member\'s server that carries the wrong state shows none of the words in its address and does not end a sign-in that is waiting. */
+    public function testADeniedReturnWithoutTheStateShowsNoWordsFromTheAddress(): void
+    {
+        $this->registerUser('alice');
+        $cookie = $this->loginCookie('alice', self::PASSWORD);
+        $this->runInSite('\Idno\Core\Idno::site()->plugins()->enable("Atmosphere"); \Idno\Core\Idno::site()->config()->atmosphere_enabled = true; \Idno\Core\Idno::site()->config()->save(); return true;');
+
+        $this->site()->request('GET', 'account/settings/atmosphere/callback/?error=access_denied&error_description=EVIL-WORDS-FROM-THE-ADDRESS&state=nothing', ['Cookie' => $cookie]);
+        $page = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
+
+        $this->assertStringNotContainsString('EVIL-WORDS-FROM-THE-ADDRESS', $page->body);
+        $this->assertStringContainsString('Invalid authentication state', $page->body);
+    }
 }

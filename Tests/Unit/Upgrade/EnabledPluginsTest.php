@@ -25,6 +25,16 @@ final class EnabledPluginsTest extends TestCase
         self::assertSame(['Styles', 'Status', 'Text', 'ActivityPub'], (new EnabledPlugins($config, $connection))->names(), 'prerequisites first, antiplugins left out (not from the prerequisites)');
     }
 
+    /** The upgrade enables, and indexes, a renamed plugin under its name now, and an operator's bar on the earlier name still bars it. */
+    public function testARenamedPluginIsEnabledAndBarredUnderItsNameNow(): void
+    {
+        $connection = PrivateDatabase::sqliteMemory();
+        $connection->insert('idno_settings', ['name' => 'plugins', 'value' => '["Status","StandardSiteSync","Text"]', 'position' => 0]);
+
+        self::assertSame(['Status', 'Atmosphere', 'Text'], (new EnabledPlugins(new BootConfig(['database' => 'sqlite'], false), $connection))->names());
+        self::assertSame(['Status', 'Text'], (new EnabledPlugins(new BootConfig(['database' => 'sqlite', 'antiplugins' => ['StandardSiteSync']], false), $connection))->names());
+    }
+
     /**
      * Idno\Core\Config merges the boot configuration over the stored settings with
      * array_replace_recursive(): a boot `plugins` list replaces the stored one index by index.

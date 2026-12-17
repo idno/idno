@@ -42,7 +42,7 @@
             <?php } ?>
 
             <p style="margin-top: 1em;">
-                <a href="#" onclick="var el = document.getElementById('atmosphere-details'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; this.textContent = el.style.display === 'none' ? '<?php echo \Idno\Core\Idno::site()->language()->_('Show technical details'); ?>' : '<?php echo \Idno\Core\Idno::site()->language()->_('Hide technical details'); ?>'; return false;"><?php echo \Idno\Core\Idno::site()->language()->_('Show technical details'); ?></a>
+                <a href="#" onclick="var el = document.getElementById('atmosphere-details'); el.style.display = el.style.display === 'none' ? 'block' : 'none'; this.textContent = el.style.display === 'none' ? <?php echo htmlspecialchars(json_encode(\Idno\Core\Idno::site()->language()->_('Show technical details')), ENT_QUOTES); ?> : <?php echo htmlspecialchars(json_encode(\Idno\Core\Idno::site()->language()->_('Hide technical details')), ENT_QUOTES); ?>; return false;"><?php echo \Idno\Core\Idno::site()->language()->_('Show technical details'); ?></a>
             </p>
             <dl id="atmosphere-details" class="dl-horizontal" style="display: none;">
                 <dt><?php echo \Idno\Core\Idno::site()->language()->_('Your identity'); ?></dt>
@@ -53,7 +53,7 @@
 
             <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>account/settings/atmosphere/disconnect/" method="post" style="margin-top: 1.5em;">
                 <?php echo \Idno\Core\Idno::site()->actions()->signForm('/account/settings/atmosphere/disconnect/') ?>
-                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('<?php echo \Idno\Core\Idno::site()->language()->_('Are you sure you want to disconnect? Your posts will stop syncing.'); ?>');">
+                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm(<?php echo htmlspecialchars(json_encode(\Idno\Core\Idno::site()->language()->_('Are you sure you want to disconnect? Your posts will stop syncing.')), ENT_QUOTES); ?>);">
                     <?php echo \Idno\Core\Idno::site()->language()->_('Disconnect'); ?>
                 </button>
             </form>
@@ -68,7 +68,7 @@
 
             <form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>account/settings/atmosphere/backfill/" method="post" style="margin-top: 1em;">
                 <?php echo \Idno\Core\Idno::site()->actions()->signForm('/account/settings/atmosphere/backfill/') ?>
-                <button type="submit" class="btn btn-primary" onclick="return confirm('<?php echo \Idno\Core\Idno::site()->language()->_('This will sync all your existing posts. Continue?'); ?>');">
+                <button type="submit" class="btn btn-primary" onclick="return confirm(<?php echo htmlspecialchars(json_encode(\Idno\Core\Idno::site()->language()->_('This will sync all your existing posts. Continue?')), ENT_QUOTES); ?>);">
                     <?php echo \Idno\Core\Idno::site()->language()->_('Sync all my posts'); ?>
                 </button>
             </form>

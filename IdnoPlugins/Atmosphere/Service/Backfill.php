@@ -21,6 +21,9 @@ final class Backfill
     /** The site is private (`walled_garden`): its posts are written to no PDS */
     public const PRIVATE_SITE = 'private site';
 
+    /** An administrator has not turned syncing on for the site */
+    public const DISABLED = 'disabled';
+
     public const NOT_CONNECTED = 'not connected';
 
     /** The member's publication record could not be made; the exception is in the result */
@@ -34,7 +37,7 @@ final class Backfill
     /** The posts were written */
     public const DONE = 'done';
 
-    public function __construct(private readonly Config $config, private readonly EventQueue $queue)
+    public function __construct(private readonly Config $config, private readonly EventQueue $queue, private readonly SyncSettings $settings)
     {
     }
 
@@ -46,6 +49,10 @@ final class Backfill
         // Nothing posted on a private site is written to a PDS
         if (!$this->config->isPublicSite()) {
             return $this->result(self::PRIVATE_SITE);
+        }
+
+        if (!$this->settings->enabled()) {
+            return $this->result(self::DISABLED);
         }
 
         $session = Main::getATProtoSessionForUser($user);

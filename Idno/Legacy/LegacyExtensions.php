@@ -97,7 +97,7 @@ final class LegacyExtensions implements Extensions
     {
         $value = Idno::site()->config()->ini_config[$key] ?? [];
 
-        return is_array($value) ? array_values($value) : [];
+        return \Idno\Config\RenamedPlugins::current($value);
     }
 
     public function enablePlugin(string $name): bool
