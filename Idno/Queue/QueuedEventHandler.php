@@ -7,7 +7,7 @@ namespace Idno\Queue;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Triggers a queued event as the user it was queued for, in the site's language. A user that no longer exists is an error
+ * Triggers a queued event as the user it was queued for, in the site's language, after reading again whether the site is private. A user that no longer exists is an error
  * and nothing is triggered. Whatever is thrown (\Error included) is thrown on, so that Messenger
  * moves the message to the failure transport; nobody is left logged on either way.
  */
@@ -18,12 +18,16 @@ final class QueuedEventHandler
         private readonly EventTrigger $events,
         private readonly UserContext $users,
         private readonly SiteLanguageContext $language,
+        private readonly SitePrivacyContext $privacy,
     )
     {
     }
 
     public function __invoke(QueuedEvent $message): mixed
     {
+        // What the event may announce to other servers depends on whether the site is private NOW, not when the worker started
+        $this->privacy->refresh();
+
         return $this->users->runAs($message->runAs, fn (): mixed => $this->language->run(fn (): mixed => $this->events->trigger($message->event, $message->data)));
     }
 }

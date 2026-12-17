@@ -15,7 +15,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testItTriggersTheEventWithItsData(): void
     {
         $trigger = new RecordingEventTrigger('result');
-        $handler = new QueuedEventHandler($trigger, new RecordingUserContext(), new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler($trigger, new RecordingUserContext(), new RecordingSiteLanguageContext(), new RecordingSitePrivacyContext());
 
         $result = $handler(new QueuedEvent('default', 'syndicate', ['a' => 1, 'b' => [2]], null));
 
@@ -23,10 +23,22 @@ final class QueuedEventHandlerTest extends TestCase
         $this->assertSame('result', $result, 'what the listeners returned is the handler\'s result');
     }
 
+    // Catches: a job that acts on the site's privacy as it was when the worker started, not as an administrator has set it since.
+    public function testTheSitesPrivacyIsReadAgainBeforeEachEvent(): void
+    {
+        $privacy = new RecordingSitePrivacyContext();
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true), new RecordingUserContext(), new RecordingSiteLanguageContext(), $privacy);
+
+        $handler(new QueuedEvent('default', 'syndicate', [], null));
+        $handler(new QueuedEvent('default', 'syndicate', [], null));
+
+        $this->assertSame(2, $privacy->refreshed);
+    }
+
     public function testItLogsTheUserOnAndOffAroundTheEvent(): void
     {
         $log = new \ArrayObject();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext($log));
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext($log), new RecordingSitePrivacyContext());
 
         $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/1'));
 
@@ -36,7 +48,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testAnEventWithNoUserRunsAsNobody(): void
     {
         $log = new \ArrayObject();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, $log), new RecordingUserContext($log), new RecordingSiteLanguageContext(), new RecordingSitePrivacyContext());
 
         $handler(new QueuedEvent('default', 'syndicate', [], null));
 
@@ -48,7 +60,7 @@ final class QueuedEventHandlerTest extends TestCase
         $log = new \ArrayObject();
         $trigger = new RecordingEventTrigger(true, $log, new \RuntimeException('listener failed'));
         $context = new RecordingUserContext($log);
-        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext(), new RecordingSitePrivacyContext());
 
         try {
             $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/1'));
@@ -64,7 +76,7 @@ final class QueuedEventHandlerTest extends TestCase
     public function testAnErrorIsNotSwallowedEither(): void
     {
         $context = new RecordingUserContext();
-        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, null, new \TypeError('wrong type')), $context, new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler(new RecordingEventTrigger(true, null, new \TypeError('wrong type')), $context, new RecordingSiteLanguageContext(), new RecordingSitePrivacyContext());
 
         $this->expectException(\TypeError::class);
         try {
@@ -78,7 +90,7 @@ final class QueuedEventHandlerTest extends TestCase
     {
         $trigger = new RecordingEventTrigger();
         $context = new RecordingUserContext(null, ['https://example.com/user/1']);
-        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext());
+        $handler = new QueuedEventHandler($trigger, $context, new RecordingSiteLanguageContext(), new RecordingSitePrivacyContext());
 
         try {
             $handler(new QueuedEvent('default', 'syndicate', [], 'https://example.com/user/gone'));

@@ -23,6 +23,21 @@ abstract class EventQueue extends \Idno\Common\Component
     abstract function enqueue($queueName, $eventName, array $eventData, $runAsUser = null);
 
     /**
+     * Enqueue an event for a worker to run after a delay (a retry that must not hammer a server that is down). Where events run at once there is no
+     * later: nothing is queued and false is returned, and the caller tries again at its next natural opportunity.
+     *
+     * @param  string $eventName    the name of the event
+     * @param  array  $eventData    the data sent to the event when it is triggered
+     * @param  int    $delaySeconds how long the worker waits before it takes the event
+     * @param  string|null|false $runAsUser as for enqueue(); nobody by default
+     * @return string|false the job's ID, or false when it was not queued
+     */
+    function enqueueLater($eventName, array $eventData, $delaySeconds, $runAsUser = false)
+    {
+        return false;
+    }
+
+    /**
      * Whether events are queued for a worker to run later (true) or run at once, in the caller's
      * request (false). A plugin that needs the worker (ActivityPub) asks this.
      *

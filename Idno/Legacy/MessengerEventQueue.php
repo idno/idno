@@ -8,6 +8,7 @@ use Idno\Core\EventQueue;
 use Idno\Queue\QueuedEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 
 /**
@@ -89,11 +90,31 @@ final class MessengerEventQueue extends EventQueue
             return $this->runAtOnce((string) $eventName, $eventData);
         }
 
+        return $this->send($queueName, $eventName, $eventData, $runAsUser, []);
+    }
+
+    /**
+     * The event waits `$delaySeconds` in the queue before a worker takes it; where events run at once nothing is queued (false).
+     */
+    public function enqueueLater($eventName, array $eventData, $delaySeconds, $runAsUser = false)
+    {
+        if (!$this->isAsynchronous()) {
+            return false;
+        }
+
+        return $this->send('default', $eventName, $eventData, $runAsUser, [new DelayStamp(max(0, (int) $delaySeconds) * 1000)]);
+    }
+
+    /**
+     * @param list<\Symfony\Component\Messenger\Stamp\StampInterface> $stamps
+     */
+    private function send($queueName, $eventName, array $eventData, $runAsUser, array $stamps)
+    {
         $queueName = empty($queueName) ? 'default' : (string) $queueName;
         $user = $runAsUser === false ? null : ($runAsUser ?: ($this->currentUser)());
         $message = new QueuedEvent($queueName, (string) $eventName, $eventData, $user ? (string) $user : null);
         try {
-            $envelope = ($this->bus)()->dispatch($message);
+            $envelope = ($this->bus)()->dispatch($message, $stamps);
         } catch (\Throwable $e) {
             // Never the event's data, and the exception's class only: its message may quote a statement.
             $this->logger->error('Failed to enqueue asynchronous event ' . self::printable((string) $eventName) . ' on queue ' . self::printable($queueName) . ': ' . $e::class);

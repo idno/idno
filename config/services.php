@@ -79,7 +79,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         'Upgrade' => ['ConfigCopier.php', 'Mongo', 'References', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
         // The message is a value object; the three interfaces are implemented by Idno\Legacy adapters, aliased below;
         // ResilientTransport decorates the idno transport (below).
-        'Queue' => ['EventTrigger.php', 'EntityCache.php', 'EntityReloader.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'SiteLanguageContext.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],
+        'Queue' => ['EventTrigger.php', 'EntityCache.php', 'EntityReloader.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'SiteLanguageContext.php', 'SitePrivacyContext.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],
         // MailTransportDsn is a pure function of the settings, InvalidMailSetting an exception; MailDesign (the colours and
         // text helpers of every mail), MailFailure (why a mail was not sent) and MailSettingsInput (the email settings form's
         // checks) are static and pure; MailerFactory and the transport factory are wired below.
@@ -88,7 +88,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // ImportResult are value objects, ImportedImages is a helper the importers call; the interfaces are
         // implemented by Idno\Legacy adapters (aliased below); ImportedMedia takes a closure that fetches the
         // remote client, so it is wired by hand below.
-        'Portability' => ['ExportReport.php', 'ExportState.php', 'FeedShell.php', 'ImportResult.php', 'ImportedComment.php', 'ImportedImages.php', 'ImportedMedia.php', 'ImportedPost.php', 'PostWriter.php', 'ResultNotifier.php', 'SafeXml.php', 'SettingsRedactor.php', 'SiteFacts.php'],
+        'Portability' => ['ExportReport.php', 'ExportRestricted.php', 'ExportState.php', 'FeedShell.php', 'ImportResult.php', 'ImportedComment.php', 'ImportedImages.php', 'ImportedMedia.php', 'ImportedPost.php', 'PostWriter.php', 'ResultNotifier.php', 'SafeXml.php', 'SettingsRedactor.php', 'SiteFacts.php'],
         // Template names, type chains and located files are value objects and static helpers; the cascade, the
         // registry, the renderer, the Twig loader and the Twig engine are wired below.
         'Templating' => ['CascadeTwigLoader.php', 'EmbedFinder.php', 'LocatedTemplate.php', 'MethodCallExpression.php', 'MethodCallNodeVisitor.php', 'OutputBuffers.php', 'ProfileLink.php', 'ShellHeaders.php', 'SlotRegistry.php', 'TemplateCascade.php', 'TemplateName.php', 'TemplateRenderer.php', 'TolerantTwigCache.php', 'TwigCacheWarmer.php', 'TwigTemplateEngine.php', 'TypeChain.php'],
@@ -681,6 +681,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(\Idno\Legacy\LegacyEventTrigger::class);
     $services->set(\Idno\Legacy\LegacyUserContext::class);
     $services->set(\Idno\Legacy\LegacySiteLanguageContext::class);
+    $services->set(\Idno\Legacy\LegacySitePrivacyContext::class);
     $services->set(\Idno\Legacy\LegacyEntityCache::class);
     $services->set(\Idno\Legacy\LegacyEntityReloader::class);
     $services->alias(\Idno\Queue\EntityReloader::class, \Idno\Legacy\LegacyEntityReloader::class);
@@ -688,6 +689,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(\Idno\Queue\EventTrigger::class, \Idno\Legacy\LegacyEventTrigger::class);
     $services->alias(\Idno\Queue\UserContext::class, \Idno\Legacy\LegacyUserContext::class);
     $services->alias(\Idno\Queue\SiteLanguageContext::class, \Idno\Legacy\LegacySiteLanguageContext::class);
+    $services->alias(\Idno\Queue\SitePrivacyContext::class, \Idno\Legacy\LegacySitePrivacyContext::class);
     // The middleware config/packages/messenger.php names, and the handler (set explicitly, like the
     // services above, so the definitions exist whatever the scan finds).
     $services->set(\Idno\Queue\WorkerHygiene::class);
