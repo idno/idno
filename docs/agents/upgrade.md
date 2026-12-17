@@ -261,8 +261,9 @@ it at boot only on a MySQL or MariaDB database that has 1.x or `legacy_` tables)
 new: `LegacySource` (every statement that reads a 1.x table), `RowWriter` (writes `idno_<c>` and the
 rejects, verifies), `ConfigCopier` (the settings) and `DocumentCheck` (what a row's contents allow).
 
-It never writes to a 1.x table (no UPDATE, DELETE, ALTER or marker column); its only change to them
-is ONE `RENAME TABLE`. `testTheOneXTablesAreNeverWritten` compares `CHECKSUM TABLE` of every 1.x
+It never writes a row of a 1.x table (no UPDATE, DELETE or marker column); its only change to them
+is ONE `RENAME TABLE`, and, only on a server that refuses it, the drop of some foreign keys first
+(next paragraph). `testTheOneXTablesAreNeverWritten` compares `CHECKSUM TABLE` of every 1.x
 table before the first step with every `legacy_` table after completion.
 
 The phases (each resumable at any point; the state is in `idno_upgrade_progress`, one row per
@@ -301,6 +302,31 @@ failure: an exception's class and message; null for an impossible state), `compl
    has finished), and the next step, the progress rows still marked ready, tries again. Pinned by
    `LegacyDataCopierTest::testARenameThatWaitsForTheOneXTablesGivesUpAndTheNextStepRenames` and
    `UpgradeEndToEndTest::testTablesInUseHoldUpTheRenameWithoutStoppingTheUpgrade`.
+   **MySQL 8.4 and later** (`restrict_fk_on_non_standard_key`, on by default; 8.0 and MariaDB
+   have no such rule): a real 1.x schema's `site` and `config` index their `_id` column without a
+   unique key, and `site_metadata`, `site_search`, `config_metadata` and `config_search` have
+   foreign keys to it (`sm_id_id`, `ss_id_id`, `cm_id_id`, `cs_id_id`). 8.4 refuses to rename such a
+   table (error 6125, "Missing unique key for constraint", from the rename of the parent, and
+   the same when the keys are checked off with `foreign_key_checks = 0`, or the child is
+   renamed first). The database user of a managed service may not be allowed to set
+   `restrict_fk_on_non_standard_key`, so the upgrade does not ask. `LegacySource::rename()` makes the
+   rename; on error 6125 only, it drops, one `ALTER TABLE ... DROP FOREIGN KEY` each, the foreign
+   keys among the renamed tables whose referenced columns no unique index covers
+   (`refusedForeignKeys()`, read from `information_schema`), logs them on the `upgrade` channel, and
+   makes the rename again. No row and no index is touched; keys to a unique column
+   (`entities`, `reader`) and every key on a server that accepts them stay. A step that stops
+   between the drops and the rename leaves the 1.x tables under their names, and the next step's
+   rename is refused again, drops the keys that are left and renames: it resumes, and after the
+   rename nothing is asked again. Nothing assumes a key exists: the keys are read from
+   `information_schema` when the server refuses, so a key to a unique column (new installs make
+   `site._id` and `config._id` unique) stays, a key that is gone (dropped by hand or stripped by a
+   host) is simply not there to drop, and any mix of the eight works. Pinned by
+   `LegacyDataCopierTest::testAOneXSiteIsUpgradedWhateverStateItsForeignKeysAreIn`,
+   `testTheForeignKeysOfTheOldTablesAreKeptWhereTheServerAcceptsThem` and
+   `testAnInterruptedRemovalOfTheOldForeignKeysIsFinishedByTheNextStep`; `LegacyFixture` asks its
+   own session to allow such keys while it builds the 1.x schema (8.4 refuses to create them) and
+   puts the setting back before the code under test runs. Run these on `mysql:8.4`
+   (`docs/agents/testing.md`).
 3. **Verify**: a second keyset pass by `uuid` over the now immutable `legacy_<c>`, `VERIFY_BATCH`
    (2,000) uuids at a time, with its own cursor: the uuids that are neither in `idno_<c>` nor among the
    collection's rejects, by EXACT bytes, are copied or rejected by the same code as phase 1 (at most

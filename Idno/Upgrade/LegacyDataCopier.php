@@ -24,7 +24,8 @@ use Psr\Log\NullLogger;
  * `versions` and `session`) into the new schema, in bounded, resumable steps. MySQL and MariaDB
  * only (no 1.x site runs on SQLite). The new schema must exist (the schema migrations and the
  * declared field indexes); the copier creates no table. It never writes to a 1.x table: it reads
- * them (LegacySource), and its only change to them is ONE RENAME TABLE.
+ * them (LegacySource), and its only change to them is ONE RENAME TABLE (and, on a server that
+ * refuses foreign keys to a column that is not unique, the drop of those keys first).
  *
  * The phases, each resumable at any point:
  *
@@ -578,7 +579,9 @@ final class LegacyDataCopier
                     $names[$table] = 'legacy_' . $table;
                 }
             }
-            if (!$source->rename($names, self::RENAME_WAIT_SECONDS)) {
+            if (!$source->rename($names, self::RENAME_WAIT_SECONDS, function (array $keys): void {
+                $this->logger->info('This server refuses foreign keys to a column that is not unique, so the 1.x tables lost these internal foreign keys (no row was changed): ' . implode(', ', $keys) . '.');
+            })) {
                 // Something holds the 1.x tables (a backup's transaction, an old process's query):
                 // not an error, nothing was renamed, and the next step tries again.
                 $this->logger->info('The rename of the 1.x tables waited ' . self::RENAME_WAIT_SECONDS . ' seconds for them and gave up: something else is using them. The next step tries again.');

@@ -543,6 +543,116 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{list<string>, ?list<string>}>
+     */
+    public static function stateOfTheForeignKeys(): iterable
+    {
+        // [tables given a unique `_id` key, constraints dropped (null: all)]
+        yield '1.x as it was: site and config not unique, every key there' => [[], []];
+        yield 'new installs: unique keys, every key there' => [['site', 'config'], []];
+        yield 'every key dropped' => [[], null];
+        yield 'mixed: site unique, config not, two keys dropped' => [['site'], ['cm_id_id', 'ss_id_id']];
+        yield 'mixed: only the keys to the non-unique tables remain' => [[], ['es_id_id', 'em_id_id', 'rs_id_id', 'rm_id_id', 'ss_id_id']];
+    }
+
+    /**
+     * A 1.x schema has foreign keys from every `_metadata` and `_search` table to an `_id` column
+     * that `site` and `config` only index (not unique) and the other tables make unique. MySQL 8.4
+     * refuses to rename such a table (error 6125, `restrict_fk_on_non_standard_key`), which stopped
+     * the upgrade of a real site after its copy had finished. Whatever the keys' state (there on a
+     * non-unique column, there on a unique one, gone, or any mix) the site must complete with
+     * every row of the old tables kept.
+     *
+     * @dataProvider stateOfTheForeignKeys
+     *
+     * @param list<string>      $unique
+     * @param list<string>|null $dropped
+     */
+    public function testAOneXSiteIsUpgradedWhateverStateItsForeignKeysAreIn(array $unique, ?array $dropped): void
+    {
+        $fixture = $this->fixture();
+        $fixture->makeIdsUnique($unique);
+        $fixture->dropForeignKeys($dropped);
+        $fixture->insert('entities', ['title' => 'A post']);
+        $fixture->insert('config', ['title' => 'Site']);
+        $fixture->insertSite('https://legacy.example/');
+        $before = $this->legacyRows();
+
+        $progress = $this->complete($this->copier());
+
+        self::assertTrue($progress->complete);
+        self::assertNull($progress->error);
+        $tables = $this->tables();
+        foreach (LegacyDataCopier::LEGACY_TABLES as $table) {
+            self::assertContains('legacy_' . $table, $tables);
+            self::assertNotContains($table, $tables);
+        }
+        self::assertEquals($before, $this->legacyRows('legacy_'), 'every row of the old tables is kept');
+        self::assertTrue($this->copier()->step(microtime(true) + self::FAR)->complete, 'a step after completion changes nothing');
+        self::assertEquals($before, $this->legacyRows('legacy_'));
+    }
+
+    /**
+     * A server that accepts keys to non-unique columns (MySQL 8.0, MariaDB) keeps the old tables
+     * exactly as they were: their foreign keys are dropped only where the server refuses them.
+     */
+    public function testTheForeignKeysOfTheOldTablesAreKeptWhereTheServerAcceptsThem(): void
+    {
+        $fixture = $this->fixture();
+        if ($fixture->connection->fetchFirstColumn("show variables like 'restrict_fk_on_non_standard_key'") !== [] && (string) $fixture->connection->fetchOne('select @@restrict_fk_on_non_standard_key') !== '0') {
+            self::markTestSkipped('This server refuses foreign keys to non-unique columns.');
+        }
+        $fixture->insert('config', ['title' => 'Site']);
+        $keys = $this->foreignKeyCount();
+        self::assertGreaterThan(0, $keys);
+
+        $this->complete($this->copier());
+
+        self::assertSame($keys, $this->foreignKeyCount());
+    }
+
+    /**
+     * A step that stops between dropping the old tables' unusable foreign keys and the rename (or
+     * part-way through the drops) leaves the 1.x tables under their names, with every row; the next
+     * step carries on, and the upgrade completes.
+     */
+    public function testAnInterruptedRemovalOfTheOldForeignKeysIsFinishedByTheNextStep(): void
+    {
+        $fixture = $this->fixture();
+        if ((string) $fixture->connection->fetchOne("select count(*) from information_schema.referential_constraints where constraint_schema = database() and referenced_table_name in ('site', 'config')") === '0'
+            || $fixture->connection->fetchFirstColumn("show variables like 'restrict_fk_on_non_standard_key'") === []
+            || (string) $fixture->connection->fetchOne('select @@restrict_fk_on_non_standard_key') === '0') {
+            self::markTestSkipped('This server accepts foreign keys to non-unique columns: nothing is dropped.');
+        }
+        $fixture->insert('config', ['title' => 'Site']);
+        $fixture->insertSite('https://legacy.example/');
+        $before = $this->legacyRows();
+        $failing = new FailingStatementMiddleware();
+        $copier = $this->copier($this->connect($failing));
+        $failing->failOn('/^alter table .* drop foreign key/i', 2);
+        try {
+            for ($i = 0; $i < 10; ++$i) {
+                $copier->step(microtime(true) + self::FAR);
+            }
+            self::fail('The second drop fails.');
+        } catch (\Doctrine\DBAL\Exception) {
+        }
+        foreach (LegacyDataCopier::LEGACY_TABLES as $table) {
+            self::assertContains($table, $this->tables(), 'nothing is renamed');
+        }
+        $failing->disarm();
+
+        $progress = $this->complete($copier);
+
+        self::assertTrue($progress->complete);
+        $after = [];
+        foreach ($before as $table => $rows) {
+            $after[$table] = $fixture->connection->fetchAllAssociative('select * from `legacy_' . $table . '` order by 1, 2');
+        }
+        self::assertEquals($before, $after);
+    }
+
+    /**
      * @return iterable<string, array{list<string>}>
      */
     public static function recreatedInTheVerifyPass(): iterable
@@ -868,7 +978,7 @@ final class LegacyDataCopierTest extends TestCase
         $fixture->insertMany('entities', 600);
         $copier = $this->copier();
         $copier->step(microtime(true) - 1);
-        $fixture->connection->executeStatement('rename table ' . implode(', ', array_map(static fn (string $t): string => $t . ' to legacy_' . $t, LegacyDataCopier::LEGACY_TABLES)));
+        LegacyFixture::renameToLegacy($fixture->connection);
         $before = $this->rowCounts();
 
         $progress = $copier->step(microtime(true) + self::FAR);
@@ -1404,7 +1514,7 @@ final class LegacyDataCopierTest extends TestCase
     {
         $fixture = $this->fixture();
         $fixture->insertMany('entities', 10);
-        $fixture->connection->executeStatement('rename table ' . implode(', ', array_map(static fn (string $t): string => $t . ' to legacy_' . $t, LegacyDataCopier::LEGACY_TABLES)));
+        LegacyFixture::renameToLegacy($fixture->connection);
         $copier = $this->copier();
 
         foreach ([$copier->progress(), $copier->step(microtime(true) + self::FAR), $copier->progress()] as $progress) {
@@ -1876,6 +1986,26 @@ final class LegacyDataCopierTest extends TestCase
         $this->connection()->executeStatement('set foreign_key_checks = 0');
         $this->connection()->executeStatement('drop table ' . $table);
         $this->connection()->executeStatement('set foreign_key_checks = 1');
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>> every 1.x table's rows, by table
+     */
+    private function legacyRows(string $prefix = ''): array
+    {
+        $rows = [];
+        foreach (LegacyDataCopier::LEGACY_TABLES as $table) {
+            if (in_array($prefix . $table, $this->tables(), true)) {
+                $rows[$table] = $this->connection()->fetchAllAssociative('select * from `' . $prefix . $table . '` order by 1, 2');
+            }
+        }
+
+        return $rows;
+    }
+
+    private function foreignKeyCount(): int
+    {
+        return (int) $this->connection()->fetchOne('select count(*) from information_schema.referential_constraints where constraint_schema = database()');
     }
 
     /**

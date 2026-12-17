@@ -85,7 +85,7 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
 * **Nothing is deleted.** Idno copies your 1.x data into new tables (`idno_entities`, `idno_settings`
   and others). When the copy is done, it renames all your old tables at once, adding `legacy_` in
   front of their names (`entities` becomes `legacy_entities`), checks the copy against them, and then
-  opens the site. Nothing in the old tables is changed. They stay until you delete them (see
+  opens the site. No row of the old tables is changed (on MySQL 8.4 or later they lose their internal foreign keys, which that server refuses to rename). They stay until you delete them (see
   "Afterwards").
 * **Rows that cannot be carried over are kept and listed.** A row of the old database that the new
   one cannot hold is not copied. It is kept, with its full contents, in the table

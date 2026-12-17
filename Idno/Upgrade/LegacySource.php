@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Idno\Upgrade;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use Idno\Storage\Platform\Dialect;
 
 /**
  * The 1.x tables of a database as one step of the upgrade sees them, and every statement that
- * reads them. Nothing here writes to a 1.x table.
+ * reads them. Nothing here writes to a 1.x table: the only change to them is rename(), which, on a
+ * server that refuses it otherwise, first drops the foreign keys of the 1.x tables that it refuses
+ * to carry along (no row is touched).
  *
  *  - Built by read(): the database's tables, and the character set and collation of every `uuid`
  *    and `_id` column (one statement each on information_schema).
@@ -31,6 +34,13 @@ use Idno\Storage\Platform\Dialect;
 final class LegacySource
 {
     private const NAME = '/^[a-z0-9_]{1,64}$/';
+
+    /**
+     * MySQL 8.4's error for a table whose foreign key refers to a column that is indexed but not
+     * unique (`restrict_fk_on_non_standard_key`, on by default there), raised by RENAME TABLE too.
+     * MySQL 8.0 and MariaDB never raise it.
+     */
+    private const FOREIGN_KEY_TO_NON_UNIQUE_KEY = 6125;
 
     /**
      * @param list<string>                                              $tables
@@ -237,9 +247,19 @@ final class LegacySource
      * and MariaDB both raise error 1205 for a RENAME TABLE that waited for a metadata lock): nothing
      * was renamed. Every other failure is thrown.
      *
-     * @param array<string, string> $names old name => new name
+     * A 1.x schema's `site_metadata`, `site_search`, `config_metadata` and `config_search` have
+     * foreign keys to an `_id` column that is only indexed, not unique. MySQL 8.4 refuses to rename
+     * a table with such a key (nothing is renamed), and the database user may not be allowed to
+     * change that setting, so the server is not asked to allow it. Only then, and only for the keys
+     * it refuses, the keys are dropped (one metadata-only statement each, no row is touched) and the
+     * rename is made again. Keys to a unique column, and every key on a server that accepts them,
+     * stay. A step that stops after some of the drops leaves the rest to the next step's first
+     * refusal.
+     *
+     * @param array<string, string>        $names   old name => new name
+     * @param (\Closure(list<string>): void)|null $dropped called with `<table>.<constraint>` of the keys dropped
      */
-    public function rename(array $names, int $waitSeconds): bool
+    public function rename(array $names, int $waitSeconds, ?\Closure $dropped = null): bool
     {
         if ($names === []) {
             return true;
@@ -248,11 +268,31 @@ final class LegacySource
         foreach ($names as $from => $to) {
             $pairs[] = $this->q($from) . ' to ' . $this->q($to);
         }
+        $statement = 'rename table ' . implode(', ', $pairs);
         $previous = (int) $this->connection->fetchOne('select @@session.lock_wait_timeout');
         $this->connection->executeStatement('set session lock_wait_timeout = ' . max(1, $waitSeconds));
         $failure = null;
         try {
-            $this->connection->executeStatement('rename table ' . implode(', ', $pairs));
+            try {
+                $this->connection->executeStatement($statement);
+            } catch (DriverException $e) {
+                if ($e->getCode() !== self::FOREIGN_KEY_TO_NON_UNIQUE_KEY) {
+                    throw $e;
+                }
+                $keys = $this->refusedForeignKeys(array_keys($names));
+                if ($keys === []) {
+                    throw $e;
+                }
+                $done = [];
+                foreach ($keys as [$table, $constraint]) {
+                    $this->connection->executeStatement('alter table ' . $this->q($table) . ' drop foreign key ' . $this->q($constraint));
+                    $done[] = $table . '.' . $constraint;
+                }
+                if ($dropped !== null) {
+                    $dropped($done);
+                }
+                $this->connection->executeStatement($statement);
+            }
 
             return true;
         } catch (LockWaitTimeoutException) {
@@ -271,6 +311,61 @@ final class LegacySource
                 // The failure of the rename is what the caller needs (a lost connection fails both).
             }
         }
+    }
+
+    /**
+     * The foreign keys of these tables to a column of one of them that no unique index covers
+     * alone: `[table, constraint]` of each, the ones MySQL 8.4 refuses to carry through a rename.
+     *
+     * @param list<string> $tables
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function refusedForeignKeys(array $tables): array
+    {
+        $wanted = array_flip(array_map('strtolower', $tables));
+        /** @var array<string, array{table: string, constraint: string, parent: string, columns: list<string>}> $keys */
+        $keys = [];
+        foreach ($this->connection->fetchAllNumeric(
+            'select table_name, constraint_name, referenced_table_name, referenced_column_name from information_schema.key_column_usage'
+            . ' where table_schema = database() and referenced_table_schema = database() and referenced_table_name is not null order by table_name, constraint_name, ordinal_position',
+        ) as [$table, $constraint, $parent, $column]) {
+            if (!isset($wanted[strtolower((string) $table)]) || !isset($wanted[strtolower((string) $parent)])) {
+                continue;
+            }
+            $key = strtolower((string) $table) . '.' . (string) $constraint;
+            $keys[$key] ??= ['table' => (string) $table, 'constraint' => (string) $constraint, 'parent' => (string) $parent, 'columns' => []];
+            $keys[$key]['columns'][] = strtolower((string) $column);
+        }
+        if ($keys === []) {
+            return [];
+        }
+        // The unique indexes of each parent, as the sorted list of their columns.
+        $unique = [];
+        $indexes = [];
+        foreach ($this->connection->fetchAllNumeric(
+            'select table_name, index_name, non_unique, column_name from information_schema.statistics where table_schema = database() order by table_name, index_name, seq_in_index',
+        ) as [$table, $index, $nonUnique, $column]) {
+            if ((int) $nonUnique === 0) {
+                $indexes[strtolower((string) $table)][(string) $index][] = strtolower((string) $column);
+            }
+        }
+        foreach ($indexes as $table => $byIndex) {
+            foreach ($byIndex as $columns) {
+                sort($columns);
+                $unique[$table][] = $columns;
+            }
+        }
+        $refused = [];
+        foreach ($keys as $key) {
+            $columns = $key['columns'];
+            sort($columns);
+            if (!in_array($columns, $unique[strtolower($key['parent'])] ?? [], true)) {
+                $refused[] = [$key['table'], $key['constraint']];
+            }
+        }
+
+        return $refused;
     }
 
     private function after(string $table, ?string $after): string

@@ -53,6 +53,11 @@ final class LegacyFixture
         }
         $connection = PrivateDatabase::mysql($purpose, false);
         try {
+            // A real 1.x schema has foreign keys to `_id` columns that are only indexed, not unique
+            // (`site`, `config`). MySQL 8.4 refuses to make such a key, so the fixture asks it to
+            // allow them while it builds the old schema, and puts the setting back before the code
+            // under test uses the connection: the upgrade must work with the server's own default.
+            $restricted = self::allowKeysToNonUniqueColumns($connection);
             foreach (self::statements(__DIR__ . '/fixtures/mysql-schema-2020120301.sql') as $statement) {
                 $connection->executeStatement($statement);
             }
@@ -84,6 +89,9 @@ final class LegacyFixture
                     );
                 }
             }
+            if ($restricted) {
+                $connection->executeStatement('set session restrict_fk_on_non_standard_key = default');
+            }
         } catch (\Throwable $e) {
             PrivateDatabase::drop($connection);
 
@@ -91,6 +99,65 @@ final class LegacyFixture
         }
 
         return new self($connection);
+    }
+
+    /**
+     * Renames every 1.x table to `legacy_<name>` as an operator with the privilege would (a server
+     * that refuses foreign keys to non-unique columns is asked, for this statement only, to accept
+     * them), to put a database in the state the upgrade's rename leaves.
+     */
+    public static function renameToLegacy(Connection $connection): void
+    {
+        $restricted = self::allowKeysToNonUniqueColumns($connection);
+        try {
+            $connection->executeStatement('rename table ' . implode(', ', array_map(static fn (string $t): string => $t . ' to legacy_' . $t, \Idno\Upgrade\LegacyDataCopier::LEGACY_TABLES)));
+        } finally {
+            if ($restricted) {
+                $connection->executeStatement('set session restrict_fk_on_non_standard_key = default');
+            }
+        }
+    }
+
+    /**
+     * Gives `site` and/or `config` a unique key on `_id`, as a new 1.x-compatible install has
+     * (the plain key stays beside it).
+     *
+     * @param list<string> $tables
+     */
+    public function makeIdsUnique(array $tables): void
+    {
+        foreach ($tables as $table) {
+            $this->connection->executeStatement('alter table `' . $table . '` add unique key `_id_unique` (`_id`)');
+        }
+    }
+
+    /**
+     * Drops foreign keys the way a person or a host would; null drops every one, else the named
+     * constraints (`sm_id_id`, ...).
+     *
+     * @param list<string>|null $constraints
+     */
+    public function dropForeignKeys(?array $constraints = null): void
+    {
+        foreach ($this->connection->fetchAllNumeric('select table_name, constraint_name from information_schema.referential_constraints where constraint_schema = database()') as [$table, $name]) {
+            if ($constraints === null || in_array(strtolower((string) $name), $constraints, true)) {
+                $this->connection->executeStatement('alter table `' . $table . '` drop foreign key `' . $name . '`');
+            }
+        }
+    }
+
+    /**
+     * Lets this session make foreign keys to columns that are not unique, on a server that refuses
+     * them by default (MySQL 8.4). True when it did; false on a server that never refused.
+     */
+    private static function allowKeysToNonUniqueColumns(Connection $connection): bool
+    {
+        if ($connection->fetchFirstColumn("show variables like 'restrict_fk_on_non_standard_key'") === []) {
+            return false;
+        }
+        $connection->executeStatement('set session restrict_fk_on_non_standard_key = 0');
+
+        return true;
     }
 
     /**

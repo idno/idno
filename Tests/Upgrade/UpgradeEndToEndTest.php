@@ -445,7 +445,7 @@ final class UpgradeEndToEndTest extends TestCase
     public function testRenamedOneXTablesWithoutARecordStopEverything(bool $migrated): void
     {
         $this->oneXSite(30);
-        $this->db()->executeStatement('rename table ' . implode(', ', array_map(static fn (string $t): string => $t . ' to legacy_' . $t, LegacyDataCopier::LEGACY_TABLES)));
+        LegacyFixture::renameToLegacy($this->db());
         if ($migrated) {
             (new SchemaMigrator($this->db()))->migrate();
         }

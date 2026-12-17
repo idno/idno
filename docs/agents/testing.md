@@ -146,6 +146,12 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
     (the schema is created again, below), and the previous test data is gone; a re-run that needs no
     new container keeps its data. `down.sh` removes the container's data volume
     (`docker compose down -v`). The whole suite passes on MySQL 8.0 and MariaDB 10.6 alike.
+    **MySQL 8.4** (`IDNO_RIG_MYSQL_IMAGE=mysql:8.4 composer test:up:mysql`) refuses foreign keys to a
+    column that is not unique (`restrict_fk_on_non_standard_key` is on), as a managed 8.4 service does
+    for a real 1.x database: run `Tests/Upgrade` (and `Tests/Storage`, `Tests/Console`) on it whenever the
+    upgrade's table handling changes. The 1.x fixture (`Tests/Upgrade/LegacyFixture`) allows such keys
+    in its own session while it builds the old schema and restores the default after, so the code
+    under test meets the server as it is. CI does not run 8.4 yet.
   - In both modes, once the database is up and before the web server starts, `up.sh` creates the
     schema with `bin/console idno:upgrade` (the tables and the field indexes; see "Console
     commands"), in the rig's environment (`APP_ENV=test`, `APP_DEBUG=1`, deprecations excluded, as
