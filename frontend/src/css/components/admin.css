@@ -880,11 +880,6 @@
     font-weight: 600;
   }
 
-  .idno-btn-danger {
-    color: var(--color-danger, #dc2626);
-    border-color: var(--color-danger, #dc2626);
-  }
-
   .idno-inline-form-row {
     display: flex;
     gap: 0.5rem;
