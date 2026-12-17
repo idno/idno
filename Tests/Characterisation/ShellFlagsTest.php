@@ -281,13 +281,20 @@ final class ShellFlagsTest extends PrivateSiteTestCase
         $this->assertSame((string) $size, $shell->header('Content-Length'));
         $this->assertSame($size, strlen($shell->body));
         $this->assertSame(hash_file('sha256', self::$largeFile), hash('sha256', $shell->body));
+        // The runner holds one body at a time: late in a whole run it has little room left under its own memory limit.
+        unset($shell);
 
         $from = 5 * 1048576 + 123;
         $to = 50 * 1048576 + 456;
         $range = $client->request('GET', '/_test/fixture-shell-sub/?case=file', ['Range' => 'bytes=' . $from . '-' . $to]);
         $this->assertSame(206, $range->status);
         $this->assertSame($to - $from + 1, strlen($range->body));
-        $this->assertSame(hash('sha256', substr((string) file_get_contents(self::$largeFile), $from, $to - $from + 1)), hash('sha256', $range->body));
+        $expected = hash_init('sha256');
+        $handle = fopen(self::$largeFile, 'rb');
+        fseek($handle, $from);
+        hash_update_stream($expected, $handle, $to - $from + 1);
+        fclose($handle);
+        $this->assertSame(hash_final($expected), hash('sha256', $range->body));
     }
 
     public function testTheHomepageShellIsTheHomePageNotTheFeed(): void
