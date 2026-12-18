@@ -80,7 +80,7 @@ final class IdentityReferenceGuardTest extends TestCase
             ['file' => 'IdnoPlugins/Video/Service/OpenVideo.php', 'kinds' => ['uuidKey'], 'within' => ['resolvePeerTube'], 'why' => 'the `uuid` of a PeerTube video in that server\'s own answer: a remote video\'s id, not a record of this site'],
             ['file' => 'templates/jsonfeed/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the JSON feed item id is the public id readers know it by'],
             ['file' => 'templates/markdown/shell.tpl.php', 'kinds' => ['publicId'], 'why' => 'the guid of a Markdown feed item is the public id'],
-            ['file' => 'IdnoPlugins/ActivityPub/ActivityBuilder.php', 'kinds' => ['publicId'], 'within' => ['buildObject', 'buildCreate', 'buildUpdate', 'buildDelete', 'buildQuoteAuthorization'], 'why' => 'the id of an activity and of its object: what other servers hold'],
+            ['file' => 'IdnoPlugins/ActivityPub/ActivityBuilder.php', 'kinds' => ['publicId'], 'within' => ['genericObject', 'buildCreate', 'buildUpdate', 'buildDelete', 'buildQuoteAuthorization'], 'why' => 'the id of an activity and of its object: what other servers hold'],
             ['file' => 'IdnoPlugins/ActivityPub/ActivityHandler.php', 'kinds' => ['publicId'], 'within' => ['acceptQuoteRequest'], 'why' => 'a quote stamp names the post as other servers know it'],
             ['file' => 'IdnoPlugins/ActivityPub/Http/DiscoveryController.php', 'kinds' => ['publicId'], 'within' => ['quoteStamp'], 'why' => 'a remote server asks for a post by the public id it holds'],
             ['file' => 'IdnoPlugins/Media/Media.php', 'kinds' => ['publicId'], 'within' => ['jsonLDSerialise'], 'why' => 'the structured data @id of a media post'],

@@ -43,6 +43,18 @@ namespace IdnoPlugins\Status {
             return 'note';
         }
 
+        /**
+         * A status update is written to the member's AT Protocol account as its text, with the addresses it replies to.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $source['kind']     = 'status';
+            $source['text']     = is_string($this->body) ? $this->body : '';
+            $source['reply_to'] = array_values((array) $this->inreplyto);
+
+            return $source;
+        }
+
         function getMetadataForFeed()
         {
             $meta = array('type' => 'status');

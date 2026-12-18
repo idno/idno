@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 00:34+0000\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -144,8 +144,8 @@ msgstr "Je inhoud blijft op je website &mdash; synchroniseren maakt het alleen o
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:15
 #: ./templates/default/atmosphere/account/settings.html.twig:10
-msgid "Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
-msgstr "Statusupdates, video's en audio worden ook in je account opgeslagen, elk als een eigen record. Ze verschijnen niet op Bluesky, tenzij je dat hieronder vraagt. Als je hier een bericht bewerkt of verwijdert, wordt het record ook gewijzigd of verwijderd. Alleen openbare, gepubliceerde berichten worden gedeeld: concepten en privéberichten nooit."
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "Statusupdates, video's, audio en foto's worden ook in je account opgeslagen, elk als een eigen record. Ze verschijnen niet op Bluesky, tenzij je dat hieronder vraagt. Als je hier een bericht bewerkt of verwijdert, wordt het record ook gewijzigd of verwijderd. Alleen openbare, gepubliceerde berichten worden gedeeld: concepten en privéberichten nooit."
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:32
 #: ./templates/default/atmosphere/account/settings.html.twig:23
@@ -214,8 +214,8 @@ msgstr "Bluesky"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:74
 #: ./templates/default/atmosphere/account/settings.html.twig:67
-msgid "Also post my status updates, videos and audio to Bluesky"
-msgstr "Mijn statusupdates, video's en audio ook op Bluesky plaatsen"
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr "Mijn statusupdates, video's, audio en foto's ook op Bluesky plaatsen"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:77
 #: ./templates/default/atmosphere/account/settings.html.twig:69

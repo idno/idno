@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 00:34+0000\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -144,8 +144,8 @@ msgstr "Tu contenido sigue en tu sitio &mdash; sincronizar solo hace que se pued
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:15
 #: ./templates/default/atmosphere/account/settings.html.twig:10
-msgid "Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
-msgstr "Las actualizaciones de estado, los vídeos y el audio también se guardan en tu cuenta, cada uno como un registro propio. No aparecen en Bluesky a menos que lo pidas abajo. Cuando editas o eliminas una publicación aquí, su registro también se cambia o se elimina. Solo se comparten las publicaciones públicas y publicadas: nunca los borradores ni las publicaciones privadas."
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "Las actualizaciones de estado, los vídeos, el audio y las fotos también se guardan en tu cuenta, cada uno como un registro propio. No aparecen en Bluesky a menos que lo pidas abajo. Cuando editas o eliminas una publicación aquí, su registro también se cambia o se elimina. Solo se comparten las publicaciones públicas y publicadas: nunca los borradores ni las publicaciones privadas."
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:32
 #: ./templates/default/atmosphere/account/settings.html.twig:23
@@ -214,8 +214,8 @@ msgstr "Bluesky"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:74
 #: ./templates/default/atmosphere/account/settings.html.twig:67
-msgid "Also post my status updates, videos and audio to Bluesky"
-msgstr "Publicar también mis actualizaciones de estado, vídeos y audio en Bluesky"
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr "Publicar también mis actualizaciones de estado, vídeos, audio y fotos en Bluesky"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:77
 #: ./templates/default/atmosphere/account/settings.html.twig:69

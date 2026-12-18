@@ -71,6 +71,25 @@ namespace IdnoPlugins\Checkin {
             return 'place';
         }
 
+        /**
+         * A check-in is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * A check-in goes to other servers as its title ("Checked into ...") and what the member wrote. The title is the public one, so
+         * a place that is kept from visitors is not named here either (the location itself is the generic object's, from publicLocation()).
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $object['content'] = '<p>' . htmlspecialchars($this->getPublicTitle(), ENT_QUOTES) . '</p>' . (string) ($object['content'] ?? '');
+
+            return $object;
+        }
+
         function isAnonymous() : bool
         {
             return $this->anonymity == 'Yes';

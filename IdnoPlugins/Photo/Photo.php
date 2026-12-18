@@ -32,6 +32,87 @@ namespace IdnoPlugins\Photo {
             return 'image';
         }
 
+        /**
+         * A photo goes to other servers as its title and description with its pictures attached. The description is the only
+         * alt text the post has, so each picture carries it as its name, as plain text.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $content = '';
+            if (!empty($this->title)) {
+                $content = '<p>' . htmlspecialchars((string) $this->title, ENT_QUOTES) . '</p>';
+            }
+            $object['content'] = $content . (string) ($object['content'] ?? '');
+
+            $alt = $this->altText();
+            $images = [];
+            foreach ($this->getAttachments(false) as $attachment) {
+                if (empty($attachment['url'])) {
+                    continue;
+                }
+                $mediaType = (string) ($attachment['mime-type'] ?? 'image/jpeg');
+                $image = ['type' => 'Image', 'mediaType' => $mediaType, 'url' => $attachment['url']];
+                if ($alt !== '') {
+                    $image['name'] = $alt;
+                }
+                $images[] = $image;
+            }
+            if (!empty($images)) {
+                $object['attachment'] = $images;
+            }
+
+            return $object;
+        }
+
+        /**
+         * The alt text of the pictures: a photo post has no field for it, so it is the description as plain text.
+         */
+        private function altText(): string
+        {
+            return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->body), ENT_QUOTES | ENT_HTML5)));
+        }
+
+        /**
+         * A photo is written to the member's AT Protocol account with its pictures: for each, its address on this site, its type, its alt text,
+         * the stored file's id, and the ids of its smaller thumbnails (largest first) for a place that takes only small pictures.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $alt   = $this->altText();
+            $sizes = \Idno\Core\Idno::site()->events()->dispatch('photo/thumbnail/getsizes', new \Idno\Core\Event([
+                'sizes' => ['large' => 800, 'medium' => 400, 'small' => 200],
+            ]))->data()['sizes'];
+            arsort($sizes);
+            $attachments = array_values(array_filter($this->getAttachments(false), static fn ($attachment): bool => is_array($attachment) && !empty($attachment['url'])));
+
+            $images = [];
+            foreach ($attachments as $attachment) {
+                $renditions = [];
+                foreach (array_keys($sizes) as $label) {
+                    $thumbs = $this->{'thumbs_' . $label};
+                    if (!is_array($thumbs)) {
+                        continue;
+                    }
+                    // A thumbnail is kept under the name of the file it was made from; a post with one picture has the only one there is
+                    $thumb = $thumbs[(string) ($attachment['filename'] ?? '')] ?? (count($attachments) === 1 && count($thumbs) === 1 ? reset($thumbs) : null);
+                    if (is_array($thumb) && !empty($thumb['id']) && is_scalar($thumb['id'])) {
+                        $renditions[] = (string) $thumb['id'];
+                    }
+                }
+                $images[] = [
+                    'url'        => $attachment['url'],
+                    'type'       => (string) ($attachment['mime-type'] ?? ''),
+                    'alt'        => $alt,
+                    'file'       => (string) ($attachment['_id'] ?? ''),
+                    'renditions' => $renditions,
+                ];
+            }
+            $source['kind']   = 'photo';
+            $source['images'] = $images;
+
+            return $source;
+        }
+
         function getMetadataForFeed()
         {
             return array('type' => 'photo');

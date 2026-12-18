@@ -61,6 +61,22 @@ namespace IdnoPlugins\StaticPages {
             return 'article';
         }
 
+        /**
+         * A static page is part of the site, not a post: it is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * A static page is part of the site, not a post: it is not announced to other servers.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            return null;
+        }
+
         function getURL()
         {
 

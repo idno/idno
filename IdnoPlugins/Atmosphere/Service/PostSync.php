@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace IdnoPlugins\Atmosphere\Service;
 
 use Idno\Common\Entity;
+use Idno\Storage\Files\FileStore;
 use IdnoPlugins\Atmosphere\ATProtoClient;
 use IdnoPlugins\Atmosphere\Record\PostRecord;
 use IdnoPlugins\Atmosphere\Record\RichText;
 use IdnoPlugins\Atmosphere\Record\Tid;
 
 /**
- * Writes status updates, videos and audio to a member's PDS as app.bsky.feed.post records (see `PostRecord` for what each becomes), and removes them
+ * Writes status updates, videos, audio and photos to a member's PDS as app.bsky.feed.post records (see `PostRecord` for what each becomes), and removes them
  * again. Only for a member who asked for Bluesky posts (`Main::postsToBluesky()`).
  *
  * What is remembered on the entity:
@@ -55,7 +56,7 @@ final class PostSync
         'standardsitesync_post_gone',
     ];
 
-    public function __construct(private readonly BlueskyLookup $lookup, private readonly PostSource $source)
+    public function __construct(private readonly BlueskyLookup $lookup, private readonly PostSource $source, private readonly FileStore $files)
     {
     }
 
@@ -65,11 +66,27 @@ final class PostSync
     }
 
     /**
-     * Whether an entity is of a class that is written as a record while its plugin is on (see PostSource::isRecordClass()).
+     * Whether an entity says it is written as a record while its plugin is on (see PostSource::isRecordKind()).
      */
-    public function isRecordClass(mixed $entity): bool
+    public function isRecordKind(mixed $entity): bool
     {
-        return $this->source->isRecordClass($entity);
+        return $this->source->isRecordKind($entity);
+    }
+
+    /**
+     * Whether the entity's content type failed to say what it becomes (see PostSource::isUnknown()): nothing is written for it, and nothing is taken away.
+     */
+    public function isUnknown(mixed $entity): bool
+    {
+        return $this->source->isUnknown($entity);
+    }
+
+    /**
+     * What the entity says it becomes: "document", "status", "video", "media" or "photo"; null when it is not written to the member's account at all.
+     */
+    public function sourceKind(mixed $entity): ?string
+    {
+        return $this->source->sourceKind($entity);
     }
 
     /**
@@ -85,7 +102,7 @@ final class PostSync
     /**
      * Write the record of an entity: create it, or replace it when the post has changed.
      *
-     * @param Entity $entity A public, published status update, video or audio post
+     * @param Entity $entity A public, published status update, video, audio or photo post
      * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string CREATED, UPDATED or GONE (the entity was changed and is to be saved), UNCHANGED or SKIPPED
@@ -127,6 +144,9 @@ final class PostSync
             }
         } elseif (!empty($source['thumb_url'])) {
             $source['thumb'] = $this->thumb($client, $source['thumb_url']);
+        } elseif (($source['kind'] ?? null) === 'photo') {
+            // (what was uploaded is not part of the fingerprint above: it is the same pictures each time, and a sync that changes nothing uploads nothing)
+            $source['image_blobs'] = $this->images($client, $entity, (array) ($source['images'] ?? []), $stillWanted);
         }
 
         if ($stillWanted !== null && !$stillWanted()) {
@@ -285,6 +305,70 @@ final class PostSync
         } catch (\Exception) {
             return null;
         }
+    }
+
+    /**
+     * The pictures of a photo, uploaded to the PDS, in order, each with its alt text. The bytes come from the site's own file store, never from the
+     * address on the web: the picture itself when it is small enough for a post, otherwise the largest stored thumbnail that is. A picture that has no
+     * stored file that fits and is a JPEG, PNG or WebP, or that the PDS does not take, is left out; what goes wrong here never stops the post.
+     *
+     * @param list<array{file?: string, renditions?: list<string>, alt: string}> $images
+     *
+     * @return list<array{blob: array, alt: string}>
+     */
+    private function images(ATProtoClient $client, Entity $entity, array $images, ?\Closure $stillWanted): array
+    {
+        // Only a file the post itself holds is read: what a content type names beyond its own files is not sent anywhere
+        $own = array_flip($entity->getAttachedFileIDs());
+        $uploaded = [];
+        foreach (array_slice($images, 0, PostRecord::MAX_IMAGES) as $image) {
+            if ($stillWanted !== null && !$stillWanted()) {
+                break;
+            }
+            foreach (array_merge([$image['file'] ?? ''], $image['renditions'] ?? []) as $id) {
+                if (!is_string($id) || !isset($own[$id]) || ($bytes = $this->storedImage($id)) === null) {
+                    continue;
+                }
+                try {
+                    $blob = $client->uploadBlob($bytes['bytes'], $bytes['type'], PostRecord::MAX_IMAGE);
+                } catch (\Exception) {
+                    $blob = null;
+                }
+                if (PostRecord::isImageBlob($blob, PostRecord::MAX_IMAGE)) {
+                    $uploaded[] = ['blob' => $blob, 'alt' => (string) ($image['alt'] ?? '')];
+                }
+                // (a picture the PDS did not take is left out: a smaller one of it would be a different picture to the member)
+                break;
+            }
+        }
+
+        return $uploaded;
+    }
+
+    /**
+     * A stored file that is a picture a post may carry: a JPEG, PNG or WebP of at most `PostRecord::MAX_IMAGE` bytes, read as stored.
+     *
+     * @return array{bytes: string, type: string}|null
+     */
+    private function storedImage(string $id): ?array
+    {
+        try {
+            $stored = $this->files->find($id);
+            if ($stored === null || $stored->size < 1 || $stored->size > PostRecord::MAX_IMAGE) {
+                return null;
+            }
+            $stream = $this->files->readStream($id);
+            try {
+                $bytes = stream_get_contents($stream, PostRecord::MAX_IMAGE + 1);
+            } finally {
+                fclose($stream);
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+        $type = is_string($bytes) && strlen($bytes) <= PostRecord::MAX_IMAGE ? BlueskyLookup::imageType($bytes) : null;
+
+        return $type !== null ? ['bytes' => $bytes, 'type' => $type] : null;
     }
 
     /**

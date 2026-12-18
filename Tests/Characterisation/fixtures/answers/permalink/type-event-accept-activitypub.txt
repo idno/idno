@@ -66,5 +66,13 @@ x-powered-by: https://idno.co
                 "https://www.w3.org/ns/activitystreams#Public"
             ]
         }
+    },
+    "name": "Fixture meetup",
+    "summary": "A meetup",
+    "startTime": "2026-04-10T18:00:00+00:00",
+    "endTime": "2026-04-10T20:00:00+00:00",
+    "location": {
+        "type": "Place",
+        "name": "The Library, Springfield"
     }
 }

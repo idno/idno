@@ -58,7 +58,7 @@ x-powered-by: https://idno.co
     "cc": [
         "{site}/actor/ada/followers"
     ],
-    "content": "Listen to the recording.",
+    "content": "<p><strong>A fixture recording</strong></p>Listen to the recording.",
     "updated": "2026-03-20T12:00:00+00:00",
     "interactionPolicy": {
         "canQuote": {
@@ -66,5 +66,13 @@ x-powered-by: https://idno.co
                 "https://www.w3.org/ns/activitystreams#Public"
             ]
         }
-    }
+    },
+    "attachment": [
+        {
+            "type": "Audio",
+            "mediaType": "audio/mpeg",
+            "url": "{site}/file/00000000000040008000000000000022/sound.mp3",
+            "name": "A fixture recording"
+        }
+    ]
 }

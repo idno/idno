@@ -110,8 +110,9 @@ final class PendingRemovals
      * Tries the removals the member has waiting. Called with a client the caller already made, at the member's next write, by the queued retry, and
      * when they disconnect (`$all`: whether or not their pause is over).
      *
-     * @param \Closure(string): bool|null $isLive Told the id of the post an entry was kept for: true when that post is public and published again, whose
-     *                                     record was written again since, so the entry is dropped and the record is not deleted
+     * @param \Closure(string): ?bool $isLive Told the id of the post an entry was kept for: true when that post is public and published again, whose
+     *                                     record was written again since, so the entry is dropped and the record is not deleted; null when it
+     *                                     cannot be told (the post's content type did not answer), and the entry is kept as it is, not tried
      *
      * @return int how many removals are still waiting
      */
@@ -134,7 +135,12 @@ final class PendingRemovals
                 $gaveUp = $gaveUp || $entry['did'] === $did;
                 continue;
             }
-            if ($entry['entity'] !== '' && $isLive !== null && $isLive($entry['entity'])) {
+            $live = $entry['entity'] !== '' && $isLive !== null ? $isLive($entry['entity']) : false;
+            if ($live === null) {
+                // (nothing can be told of the post just now: the entry waits, as it was)
+                continue;
+            }
+            if ($live) {
                 // (the post is public and published again: what is on the account is its record, not one to take away)
                 $done[$key] = true;
                 continue;

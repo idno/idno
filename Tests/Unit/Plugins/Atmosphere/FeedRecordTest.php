@@ -149,6 +149,28 @@ final class FeedRecordTest extends TestCase
         ], $record);
     }
 
+    // A photo becomes a co.idno.feed.photo record that names each picture by its address, with its alt text and type, and keeps its title and description.
+    public function testAPhoto()
+    {
+        $record = FeedRecord::build([
+            'kind' => 'photo', 'title' => 'The archive reopens', 'html' => '<p>Shelves.</p>', 'url' => 'https://students.example/2026/archive',
+            'created' => 1795564800,
+            'images' => [
+                ['url' => 'https://students.example/file/abc/a.jpg', 'type' => 'image/jpeg', 'alt' => 'Shelves of old papers', 'file' => 'abc'],
+                ['url' => 'https://students.example/file/def/b.png', 'type' => 'image/png', 'alt' => '', 'file' => 'def'],
+            ],
+        ]);
+
+        $this->assertValid($record);
+        $this->assertSame('co.idno.feed.photo', $record['$type']);
+        $this->assertSame([
+            ['image' => 'https://students.example/file/abc/a.jpg', 'alt' => 'Shelves of old papers', 'mimeType' => 'image/jpeg'],
+            ['image' => 'https://students.example/file/def/b.png', 'alt' => '', 'mimeType' => 'image/png'],
+        ], $record['images']);
+        $this->assertSame('Shelves.', $record['text']);
+        $this->assertSame('The archive reopens', $record['title']);
+    }
+
     public function testWhatHasNothingToRecordIsNotARecord()
     {
         foreach ([
@@ -156,6 +178,7 @@ final class FeedRecordTest extends TestCase
             'a post without address'  => ['kind' => 'status', 'text' => 'x', 'url' => ''],
             'a video without address' => ['kind' => 'video', 'video_url' => 'javascript:alert(1)', 'url' => 'https://students.example/p'],
             'media without a file'    => ['kind' => 'media', 'title' => 'x', 'url' => 'https://students.example/p'],
+            'a photo without pictures' => ['kind' => 'photo', 'title' => 'x', 'images' => [], 'url' => 'https://students.example/p'],
             'another kind'            => ['kind' => 'article', 'url' => 'https://students.example/p'],
         ] as $what => $source) {
             $this->assertNull(FeedRecord::build($source + ['created' => 1795564800]), $what);

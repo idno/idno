@@ -58,7 +58,7 @@ x-powered-by: https://idno.co
     "cc": [
         "{site}/actor/ada/followers"
     ],
-    "content": "<p>Hello world: a note about gardens, with a link to <a href=\"https://example.org/garden\" target=\"_blank\">https://example.org/garden</a> in it.</p>",
+    "content": "<p>Hello world: a note about gardens, with a link to <a href=\"https://example.org/garden\">https://example.org/garden</a> in it.</p>",
     "updated": "2026-03-20T12:00:00+00:00",
     "interactionPolicy": {
         "canQuote": {

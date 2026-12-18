@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace IdnoPlugins\Atmosphere\Record;
 
 /**
- * Builds app.bsky.feed.post records (Bluesky posts) for status updates, videos and
- * audio. A record of this collection is a post in the member's Bluesky feed, so these
+ * Builds app.bsky.feed.post records (Bluesky posts) for status updates, videos,
+ * audio and photos. A record of this collection is a post in the member's Bluesky feed, so these
  * are only written for a member who has asked for that (Main::postsToBluesky()); the
  * post itself is recorded with FeedRecord either way.
  *
@@ -18,6 +18,9 @@ namespace IdnoPlugins\Atmosphere\Record;
  * |        |                               | for the video's address (app.bsky.embed.external)   |
  * | media  | the title and the description | a card for the post on this site (embed.external).  |
  * |        |                               | Bluesky has no record for audio.                    |
+ * | photo  | the title and the description | the pictures, up to four, each with its alt text    |
+ * |        |                               | (app.bsky.embed.images); a card for the post on     |
+ * |        |                               | this site when none of them could be uploaded       |
  *
  * app.bsky.embed.video is for a video file kept on the member's PDS, and is not used:
  * the site keeps no video files to give it.
@@ -41,6 +44,10 @@ final class PostRecord
     /// The largest picture a card may have, in bytes
     const MAX_THUMB = 1000000;
 
+    /// The largest picture a post may carry (the published lexicon app.bsky.embed.images), in bytes, and how many it may carry
+    const MAX_IMAGE = 2000000;
+    const MAX_IMAGES = 4;
+
     const AT_URI_PATTERN = '#\Aat://did:[a-z]+:[a-zA-Z0-9._:%-]+/[a-zA-Z0-9.-]+/[a-zA-Z0-9._:~-]{1,512}\z#';
     const CID_PATTERN = '/\A[a-zA-Z0-9+=]{8,256}\z/';
     const LANGUAGE_PATTERN = '/\A[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*\z/';
@@ -63,6 +70,7 @@ final class PostRecord
      *   - quote: for a video in a Bluesky post, that post: ['uri', 'cid']
      *   - video_url: the address of the video
      *   - thumb: a picture for the card, as uploadBlob returned it
+     *   - image_blobs: for a photo, its pictures as uploaded, in order: [['blob' => as uploadBlob returned it, 'alt' => text], ...]
      * @return array The record
      */
     public static function build(array $source): array
@@ -135,6 +143,10 @@ final class PostRecord
             ];
         }
 
+        if ($kind === 'photo' && ($images = self::images($source['image_blobs'] ?? null)) !== []) {
+            return ['$type' => 'app.bsky.embed.images', 'images' => $images];
+        }
+
         $uri = $url;
         if ($kind === 'video' && RichText::isHttpUri($source['video_url'] ?? null)) {
             $uri = $source['video_url'];
@@ -153,6 +165,23 @@ final class PostRecord
         }
 
         return ['$type' => 'app.bsky.embed.external', 'external' => $external];
+    }
+
+    /**
+     * The pictures of a photo, as the embed names them: those that are uploaded pictures, at most four.
+     *
+     * @return list<array{image: array, alt: string}>
+     */
+    private static function images(mixed $uploaded): array
+    {
+        $images = [];
+        foreach (is_array($uploaded) ? $uploaded : [] as $one) {
+            if (is_array($one) && self::isImageBlob($one['blob'] ?? null, self::MAX_IMAGE)) {
+                $images[] = ['image' => $one['blob'], 'alt' => RichText::truncate(self::plain($one['alt'] ?? ''), FeedRecord::MAX_ALT_GRAPHEMES, FeedRecord::MAX_ALT_BYTES)];
+            }
+        }
+
+        return array_slice($images, 0, self::MAX_IMAGES);
     }
 
     /**
@@ -184,15 +213,16 @@ final class PostRecord
 
     /**
      * @param  mixed $blob
+     * @param  int   $max  The largest size it may have: a card's picture by default
      * @return bool Whether this is a picture a card can have, as uploadBlob returns one
      */
-    public static function isImageBlob($blob): bool
+    public static function isImageBlob($blob, int $max = self::MAX_THUMB): bool
     {
         return is_array($blob)
             && ($blob['$type'] ?? null) === 'blob'
             && is_string($blob['ref']['$link'] ?? null) && preg_match(self::CID_PATTERN, $blob['ref']['$link'])
             && is_string($blob['mimeType'] ?? null) && strpos($blob['mimeType'], 'image/') === 0
-            && is_int($blob['size'] ?? null) && $blob['size'] > 0 && $blob['size'] <= self::MAX_THUMB;
+            && is_int($blob['size'] ?? null) && $blob['size'] > 0 && $blob['size'] <= $max;
     }
 
     /**

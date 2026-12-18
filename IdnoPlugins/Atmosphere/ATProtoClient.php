@@ -706,6 +706,9 @@ final class ATProtoClient
     /** The largest file uploadBlob() sends, in bytes: what a card's picture may be, and no more */
     public const MAX_BLOB_BYTES = 1000000;
 
+    /** The most uploadBlob() sends when it is told a larger limit: what Bluesky takes for a picture in a post (app.bsky.embed.images) */
+    public const MAX_IMAGE_BLOB_BYTES = 2000000;
+
     /**
      * The DID of the account this client writes to.
      */
@@ -774,16 +777,19 @@ final class ATProtoClient
 
     /**
      * Upload a file to be referenced from a record (com.atproto.repo.uploadBlob). The bytes are given, not read here: the caller has them from
-     * the file store or from a bounded fetch, and nothing larger than MAX_BLOB_BYTES is sent.
+     * the file store or from a bounded fetch, and nothing larger than MAX_BLOB_BYTES (or the limit the caller names, for a kind of file that may be
+     * larger) is sent.
      *
      * @param  string $bytes    The file
      * @param  string $mimeType Its type
+     * @param  int    $limit    The most it may hold; never more than MAX_IMAGE_BLOB_BYTES
      * @return array|null The blob, to be put into a record as it is; null when the answer had none
      */
-    public function uploadBlob(string $bytes, string $mimeType): ?array
+    public function uploadBlob(string $bytes, string $mimeType, int $limit = self::MAX_BLOB_BYTES): ?array
     {
-        if ($bytes === '' || strlen($bytes) > self::MAX_BLOB_BYTES) {
-            throw new \Idno\Exceptions\TechnicalException('A file to upload must hold between 1 and ' . self::MAX_BLOB_BYTES . ' bytes');
+        $limit = min($limit, self::MAX_IMAGE_BLOB_BYTES);
+        if ($bytes === '' || strlen($bytes) > $limit) {
+            throw new \Idno\Exceptions\TechnicalException('A file to upload must hold between 1 and ' . $limit . ' bytes');
         }
         if (preg_match('~\A[a-z]+/[a-z0-9.+-]{1,100}\z~', $mimeType) !== 1) {
             throw new \Idno\Exceptions\TechnicalException('A file to upload needs a type of the form type/subtype');

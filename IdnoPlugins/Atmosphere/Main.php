@@ -9,7 +9,7 @@ use IdnoPlugins\Atmosphere\Service\EntitySync;
 /**
  * Atmosphere: saves what members publish to their own account on the AT Protocol network.
  *
- * Articles and other posts are written as standard.site documents; status updates, videos and audio as records of Idno's own lexicons (and, for a
+ * Articles and other posts are written as standard.site documents; status updates, videos, audio and photos as records of Idno's own lexicons (and, for a
  * member who asks, as Bluesky posts). A member's connection is made with OAuth; new, edited and deleted posts are followed automatically (through the
  * queue, by `Service\EntitySync`), and one click sends the posts that were already there.
  *
@@ -311,7 +311,7 @@ class Main extends Plugin
     }
 
     /**
-     * Whether a member has asked for their status updates, videos and audio to be posted to Bluesky as well. Nobody has unless they turned it on in
+     * Whether a member has asked for their status updates, videos, audio and photos to be posted to Bluesky as well. Nobody has unless they turned it on in
      * their settings.
      */
     public static function postsToBluesky(User $user): bool

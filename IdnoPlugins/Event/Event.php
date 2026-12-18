@@ -45,6 +45,42 @@ namespace IdnoPlugins\Event {
         }
 
         /**
+         * An event is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * An event goes to other servers as an Event with its name, its start and end, its place and its description.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $object['type'] = 'Event';
+            $object['name'] = (string) $this->title;
+            if (!empty($this->summary)) {
+                $object['summary'] = htmlspecialchars((string) $this->summary, ENT_QUOTES);
+            }
+            foreach (['startTime' => $this->starttime, 'endTime' => $this->endtime] as $key => $time) {
+                if (!is_string($time) || trim($time) === '') {
+                    continue;
+                }
+                try {
+                    $zone = new \DateTimeZone(!empty($this->timezone) ? (string) $this->timezone : date_default_timezone_get());
+                    $object[$key] = (new \DateTimeImmutable(trim($time), $zone))->format(\DateTime::RFC3339);
+                } catch (\Exception $e) {
+                    // a time that is not one is left out
+                }
+            }
+            if (!empty($this->location) && is_string($this->location)) {
+                $object['location'] = ['type' => 'Place', 'name' => $this->location];
+            }
+
+            return $object;
+        }
+
+        /**
          * Event objects show up as h-event in a Microformats stream
          * @return string
          */

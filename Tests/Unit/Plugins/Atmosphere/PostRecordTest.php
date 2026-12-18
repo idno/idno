@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use IdnoPlugins\Atmosphere\Record\PostRecord;
 
 /**
- * The app.bsky.feed.post records built for status updates, videos and audio. Each
+ * The app.bsky.feed.post records built for status updates, videos, audio and photos. Each
  * record is checked against the published Lexicon files (fixtures/lexicons), so a
  * wrong field name or type fails here and not on a member's PDS.
  */
@@ -251,6 +251,48 @@ final class PostRecordTest extends TestCase
             ],
         ], $record['embed']);
         $this->assertSame(['podcast'], $record['tags']);
+    }
+
+    // A photo is a Bluesky post with its pictures, each with its alt text, and Bluesky shows no more than four.
+    public function testAPhotoIsAPostWithItsPicturesAndTheirAltText()
+    {
+        $images = [];
+        foreach (range(1, 5) as $n) {
+            $images[] = ['blob' => $this->blob(['size' => 100000 * $n]), 'alt' => 'Picture ' . $n];
+        }
+        $record = PostRecord::build([
+            'kind'        => 'photo',
+            'title'       => 'The archive reopens',
+            'html'        => '<p>Shelves and <a href="https://library.example/">the library</a>.</p>',
+            'url'         => 'https://students.example/2026/archive',
+            'created'     => 1795564800,
+            'image_blobs' => $images,
+        ]);
+
+        $this->assertValid($record);
+        $this->assertSame("The archive reopens\n\nShelves and the library.", $record['text']);
+        $this->assertSame('app.bsky.embed.images', $record['embed']['$type']);
+        $this->assertCount(4, $record['embed']['images']);
+        $this->assertSame('Picture 1', $record['embed']['images'][0]['alt']);
+        $this->assertSame($this->blob(['size' => 100000]), $record['embed']['images'][0]['image']);
+    }
+
+    // A photo none of whose pictures could be uploaded is a post with a card for its page, so the post still reaches Bluesky.
+    public function testAPhotoWithoutUploadedPicturesIsACardForItsPage()
+    {
+        $record = PostRecord::build([
+            'kind'           => 'photo',
+            'title'          => 'The archive reopens',
+            'fallback_title' => 'Photo',
+            'html'           => '<p>Shelves.</p>',
+            'url'            => 'https://students.example/2026/archive',
+            'created'        => 1795564800,
+            'image_blobs'    => [],
+        ]);
+
+        $this->assertValid($record);
+        $this->assertSame('app.bsky.embed.external', $record['embed']['$type']);
+        $this->assertSame('https://students.example/2026/archive', $record['embed']['external']['uri']);
     }
 
     public function testAtMostEightTagsAndThreeLanguages()

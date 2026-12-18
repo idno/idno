@@ -23,19 +23,6 @@ namespace IdnoPlugins\ActivityPub\Tests {
         // -----------------------------------------------------------------
 
         /**
-         * Test that TYPE_MAP contains the expected Idno to ActivityPub mappings.
-         */
-        public function testTypeMapMapsCorrectly()
-        {
-            $this->assertEquals('Note', ActivityBuilder::TYPE_MAP['note']);
-            $this->assertEquals('Article', ActivityBuilder::TYPE_MAP['article']);
-            $this->assertEquals('Note', ActivityBuilder::TYPE_MAP['image']);
-            $this->assertEquals('Event', ActivityBuilder::TYPE_MAP['event']);
-            $this->assertArrayHasKey('bookmark', ActivityBuilder::TYPE_MAP);
-            $this->assertArrayHasKey('rsvp', ActivityBuilder::TYPE_MAP);
-        }
-
-        /**
          * Test that NON_CONTENT_SUBTYPES constant contains expected exclusion entries.
          */
         public function testNonContentSubtypesConstant()

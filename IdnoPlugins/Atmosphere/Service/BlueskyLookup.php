@@ -122,16 +122,28 @@ final class BlueskyLookup
         }
 
         // The type is read from the file itself, not from what the server calls it
-        $type = null;
-        if (str_starts_with($bytes, "\xFF\xD8\xFF")) {
-            $type = 'image/jpeg';
-        } elseif (str_starts_with($bytes, "\x89PNG\r\n\x1A\n")) {
-            $type = 'image/png';
-        } elseif (str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP') {
-            $type = 'image/webp';
-        }
+        $type = self::imageType($bytes);
 
         return $type !== null ? ['bytes' => $bytes, 'type' => $type] : null;
+    }
+
+    /**
+     * What a file is, read from its first bytes: "image/jpeg", "image/png" or "image/webp", and null for anything else (what a name or a server
+     * calls a file is not asked).
+     */
+    public static function imageType(string $bytes): ?string
+    {
+        if (str_starts_with($bytes, "\xFF\xD8\xFF")) {
+            return 'image/jpeg';
+        }
+        if (str_starts_with($bytes, "\x89PNG\r\n\x1A\n")) {
+            return 'image/png';
+        }
+        if (str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP') {
+            return 'image/webp';
+        }
+
+        return null;
     }
 
     /**

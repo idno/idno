@@ -96,8 +96,8 @@ audio is also saved as a podcast episode. Articles are saved as standard.site do
 
 !!! note "Nothing goes to Bluesky unless a member asks"
     These records are stored in the member's account, but they don't appear in their Bluesky feed. A member who wants
-    their status updates, videos and audio to appear on Bluesky as posts turns on **Also post my status updates,
-    videos and audio to Bluesky** in their Atmosphere settings. It is off for everyone until they do.
+    their status updates, videos, audio and photos to appear on Bluesky as posts turns on **Also post my status updates,
+    videos, audio and photos to Bluesky** in their Atmosphere settings. It is off for everyone until they do.
 
 Only public, published posts are saved, and only while your site is public. A post that stops being public is removed
 from the member's account. If a member deletes a record on the AT Protocol side, your site doesn't put it back.

@@ -9,113 +9,245 @@ use Idno\Core\Config;
 use Idno\Core\Language;
 use Idno\Core\Plugins;
 use Idno\Core\UrlValidator;
+use IdnoPlugins\Atmosphere\Record\FeedRecord;
 use IdnoPlugins\Atmosphere\Record\PostRecord;
+use IdnoPlugins\Atmosphere\Record\RichText;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads from an entity what `PostRecord::build()`, `FeedRecord::build()` and `EpisodeRecord::episode()` need. Nothing is asked of any server here; what
  * has to be looked up is named ("reply_to", "quote_of", "thumb_url") for `PostSync` to resolve.
  *
- * A video is a kind of post only while the Video plugin is enabled: the plugin's classes are never needed to be loadable for the others.
+ * What an entity becomes is the entity's own to say: this class builds the source every post has (kind "document", with its address, time, tags,
+ * title and body), hands it to `Entity::asAtProtoSource()`, and checks what comes back, trusting nothing about its shape. A content type answers with
+ * another kind and that kind's values, or null when it is not written at all. The kinds are:
+ *
+ * - document: a standard.site document (`ATProtoClient::putDocument()`); the source is the generic one
+ * - status: text, reply_to
+ * - video: title, fallback_title, html, video_url, and optionally provider, quote_of, thumb_url
+ * - media: title, fallback_title, html, file (url, type, length), and audio when the file is audio
+ * - photo: title, fallback_title, html, and images: up to four of url, type, alt, and optionally file (the stored file's id) and renditions (the ids
+ *   of smaller stored files of the same picture, largest first)
+ *
+ * An override cannot change where the record points (url) or when the post was made (created), and what a value names is checked again here: a
+ * file's address, the Bluesky post a video quotes, and the picture, which is only ever one from the fixed host of a YouTube thumbnail. A photo with no
+ * picture that passes is written as a document, like any post the type has nothing better to say about.
+ *
+ * Only a deliberate null means "not written": it is what takes an earlier write away. An override that throws, answers with something that is not an
+ * array, or answers with a kind this plugin does not know has not said anything: `isUnknown()` is true for it, nothing is written for it, and
+ * nothing is removed because of it. It is logged once for the entity, with the class of the failure and nothing the failure said.
+ *
+ * A video is a kind of post only while the Video plugin is enabled (`kind()`): nothing here loads a class of a plugin that may not be there.
  */
 final class PostSource
 {
-    /** The kinds of entity that are written as records, by the class of the entity */
-    private const KINDS = [
-        'IdnoPlugins\Status\Status' => 'status',
-        'IdnoPlugins\Video\Video'   => 'video',
-        'IdnoPlugins\Media\Media'   => 'media',
-    ];
+    /** The kinds that are written as records of Idno's own lexicons (and as Bluesky posts) */
+    private const RECORD_KINDS = ['status', 'video', 'media', 'photo'];
+
+    /** The kinds an entity may ask for: those, and the standard.site document every other post is */
+    private const KINDS = ['document', 'status', 'video', 'media', 'photo'];
+
+    /** The types of picture a photo may name */
+    private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+    /** How many pictures a photo is written with (what Bluesky shows), and how many smaller files of one picture are kept */
+    private const MAX_IMAGES = 4;
+    private const MAX_RENDITIONS = 6;
+
+    /** A picture for a video's card is fetched from this host only: the thumbnail of a YouTube video, whose id has the shape of one */
+    private const THUMB_PATTERN = '#\Ahttps://i\.ytimg\.com/vi/[A-Za-z0-9_-]{11}/hqdefault\.jpg\z#';
+
+    /** @var \WeakMap<Entity, true> the entities whose content type has been reported for answering badly */
+    private \WeakMap $reported;
 
     public function __construct(
         private readonly Config $config,
         private readonly Language $language,
         private readonly Plugins $plugins,
+        private readonly LoggerInterface $logger,
     )
     {
+        $this->reported = new \WeakMap();
     }
 
     /**
-     * @return string|null "status", "video" or "media"; null for anything that is not written as a record
+     * Whether the entity's content type has failed to say what the post becomes: it threw, or answered with something that is not a source. That is not
+     * the same as saying the post is not written (null), and nothing may be taken away on the strength of it.
+     */
+    public function isUnknown(mixed $entity): bool
+    {
+        return $entity instanceof Entity && $this->answer($entity) === false;
+    }
+
+    /**
+     * What the entity says it becomes, checked, whatever plugins are on: "document", "status", "video", "media" or "photo", and null for a post that is not
+     * written to the member's account at all.
+     */
+    public function sourceKind(mixed $entity): ?string
+    {
+        $source = $entity instanceof Entity ? $this->source($entity) : null;
+
+        return $source['kind'] ?? null;
+    }
+
+    /**
+     * @return string|null "status", "video", "media" or "photo"; null for anything that is not written as a record (a document, a post that is not written
+     *                     at all, and a video while the Video plugin is off)
      */
     public function kind(mixed $entity): ?string
     {
-        foreach (self::KINDS as $class => $kind) {
-            if ($entity instanceof $class) {
-                // A video post is written only while the plugin that makes and draws them is on
-                if ($kind === 'video' && !$this->plugins->get('Video')) {
-                    return null;
-                }
-
-                return $kind;
-            }
+        $kind = $this->sourceKind($entity);
+        if ($kind === null || !in_array($kind, self::RECORD_KINDS, true)) {
+            return null;
         }
-
-        return null;
-    }
-
-    /**
-     * Whether an entity is of a class that is written as a record when its kind is on (a video is, even while the Video plugin is off, though it is
-     * then written as nothing). Decided by the class alone: the class's file need not be loadable, and nothing of the plugin is asked.
-     */
-    public function isRecordClass(mixed $entity): bool
-    {
-        foreach (array_keys(self::KINDS) as $class) {
-            if ($entity instanceof $class) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @return array<string, mixed>|null The source of the entity's record; null when it is not a kind written as a record
-     */
-    public function fromEntity(Entity $entity): ?array
-    {
-        $kind = $this->kind($entity);
-        if ($kind === null) {
+        // A video post is written only while the plugin that makes and draws them is on
+        if ($kind === 'video' && !$this->plugins->get('Video')) {
             return null;
         }
 
+        return $kind;
+    }
+
+    /**
+     * Whether an entity is a kind that is written as a record when its kind is on (a video is, even while the Video plugin is off, though it is
+     * then written as nothing). Decided by what the entity says: nothing of the plugin is asked, and no class of it is loaded.
+     */
+    public function isRecordKind(mixed $entity): bool
+    {
+        return in_array($this->sourceKind($entity), self::RECORD_KINDS, true);
+    }
+
+    /**
+     * @return array<string, mixed>|null The source of the entity's record; null when it is not a kind written as a record (see `kind()`)
+     */
+    public function fromEntity(Entity $entity): ?array
+    {
+        return $this->kind($entity) !== null ? $this->source($entity) : null;
+    }
+
+    /**
+     * The source the entity gives, checked and in one shape; null when it is not written to the member's account: it says so, or it has not said
+     * (`isUnknown()`), and either way nothing is written for it. Free of side effects: it may be asked as often as needed.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function source(Entity $entity): ?array
+    {
+        $answer = $this->answer($entity);
+
+        return $answer === false ? null : $answer;
+    }
+
+    /**
+     * @return array<string, mixed>|null|false false when the content type did not say
+     */
+    private function answer(Entity $entity): array|null|false
+    {
         // The address of the post is what the record tells other servers: they come to the page it names
+        $generic = [
+            'kind'           => 'document',
+            'url'            => (string) $entity->getURL(),
+            'created'        => (int) $entity->created,
+            'tags'           => self::tags($entity->tags),
+            'langs'          => $this->langs(),
+            'title'          => is_string($entity->title) ? $entity->title : '',
+            'fallback_title' => (string) $entity->getPublicTitle(),
+            'html'           => is_string($entity->body) ? $entity->body : '',
+        ];
+
+        try {
+            $given = $entity->asAtProtoSource($generic);
+        } catch (\Throwable $e) {
+            $this->report($entity, 'threw ' . $e::class);
+
+            return false;
+        }
+        if ($given === null) {
+            return null;
+        }
+        $checked = is_array($given) ? $this->checked($given, $generic) : null;
+        if ($checked === null) {
+            $this->report($entity, 'answered with something that is not a source');
+
+            return false;
+        }
+
+        return $checked;
+    }
+
+    private function report(Entity $entity, string $what): void
+    {
+        if (isset($this->reported[$entity])) {
+            return;
+        }
+        $this->reported[$entity] = true;
+        $this->logger->warning('Atmosphere: the content type ' . $entity::class . ' ' . $what . ' when asked how a post is written; what the post has on the account is left as it is');
+    }
+
+    /**
+     * What an entity gave, in the shape the builders take: the values of its kind and no others, each of the type it must be.
+     *
+     * @param array<string, mixed> $given
+     * @param array<string, mixed> $generic
+     *
+     * @return array<string, mixed>|null null when what was given is not a source: no kind, or one this plugin does not know
+     */
+    private function checked(array $given, array $generic): ?array
+    {
+        $kind = $given['kind'] ?? null;
+        if (!is_string($kind) || !in_array($kind, self::KINDS, true)) {
+            return null;
+        }
+
         $source = [
             'kind'    => $kind,
-            'url'     => (string) $entity->getURL(),
-            'created' => (int) $entity->created,
-            'tags'    => self::tags($entity->tags),
-            'langs'   => $this->langs(),
+            'url'     => $generic['url'],
+            'created' => $generic['created'],
+            'tags'    => array_key_exists('tags', $given) ? self::tags($given['tags']) : $generic['tags'],
+            'langs'   => array_key_exists('langs', $given) ? self::filterLangs($given['langs']) : $generic['langs'],
         ];
 
         if ($kind === 'status') {
-            $source['text'] = is_string($entity->body) ? $entity->body : '';
-            $source['reply_to'] = self::addresses($entity->inreplyto);
+            $source['text'] = is_string($given['text'] ?? null) ? $given['text'] : '';
+            $source['reply_to'] = self::addresses($given['reply_to'] ?? []);
 
             return $source;
         }
 
-        $source['title'] = is_string($entity->title) ? $entity->title : '';
-        $source['fallback_title'] = (string) $entity->getPublicTitle();
-        $source['html'] = is_string($entity->body) ? $entity->body : '';
+        foreach (['title', 'fallback_title', 'html'] as $name) {
+            $source[$name] = is_string($given[$name] ?? null) ? $given[$name] : '';
+        }
 
-        if ($kind === 'media' && ($file = $this->file($entity)) !== null) {
+        if ($kind === 'media' && ($file = $this->file($given['file'] ?? null)) !== null) {
             $source['file'] = $file;
             if (str_starts_with($file['type'], 'audio/')) {
                 $source['audio'] = $file;
             }
         }
 
+        if ($kind === 'photo') {
+            $source['images'] = $this->images($given['images'] ?? null);
+            // A photo with no picture that passes is still a post: it is written as the document every other post is
+            if ($source['images'] === []) {
+                return $generic;
+            }
+        }
+
         if ($kind === 'video') {
-            $source['video_url'] = (string) $entity->getVideoAddress();
-            if (($video = $entity->getVideo()) !== null) {
-                $source['provider'] = $video->getProvider();
-                if ($video->getProvider() === 'bluesky' && $video->getDid() !== '') {
-                    $source['quote_of'] = 'at://' . $video->getDid() . '/' . PostRecord::COLLECTION . '/' . $video->getId();
-                }
-                if ($video->getProvider() === 'youtube') {
-                    // The id has been checked against the pattern of a YouTube id
-                    $source['thumb_url'] = 'https://i.ytimg.com/vi/' . $video->getId() . '/hqdefault.jpg';
-                }
+            $source['video_url'] = is_string($given['video_url'] ?? null) ? UrlValidator::httpUrl($given['video_url']) : '';
+            if (is_string($given['provider'] ?? null) && preg_match('/\A[a-z0-9_-]{1,64}\z/', $given['provider']) === 1) {
+                $source['provider'] = $given['provider'];
+            }
+            // The post of Bluesky's own that the video is: what PostSync asks the public API about
+            if (
+                is_string($given['quote_of'] ?? null)
+                && preg_match(PostRecord::AT_URI_PATTERN, $given['quote_of']) === 1
+                && str_contains($given['quote_of'], '/' . PostRecord::COLLECTION . '/')
+            ) {
+                $source['quote_of'] = $given['quote_of'];
+            }
+            if (is_string($given['thumb_url'] ?? null) && preg_match(self::THUMB_PATTERN, $given['thumb_url']) === 1) {
+                $source['thumb_url'] = $given['thumb_url'];
             }
         }
 
@@ -127,19 +259,97 @@ final class PostSource
      *
      * @return array{url: string, type: string, length: int}|null null when the post has no file
      */
-    private function file(Entity $entity): ?array
+    private function file(mixed $file): ?array
     {
-        $attachment = $entity->getAttachments()[0] ?? null;
-        if (!is_array($attachment) || !is_string($attachment['url'] ?? null)) {
+        if (!is_array($file) || !is_string($file['url'] ?? null)) {
             return null;
         }
-        $url = (string) preg_replace('/^(https?:\/\/\/)/', $this->config->getDisplayURL(), $attachment['url']);
-        $url = UrlValidator::httpUrl((string) $this->config->sanitizeAttachmentURL($url));
+        $url = $this->address($file['url']);
         if ($url === '') {
             return null;
         }
 
-        return ['url' => $url, 'type' => is_string($entity->media_type) ? $entity->media_type : '', 'length' => (int) ($attachment['length'] ?? 0)];
+        return [
+            'url'    => $url,
+            'type'   => is_string($file['type'] ?? null) ? $file['type'] : '',
+            'length' => is_numeric($file['length'] ?? null) ? max(0, (int) $file['length']) : 0,
+        ];
+    }
+
+    /**
+     * The address of a file of this site, as a page may show it: an http or https address, or '' when it is not one.
+     */
+    private function address(string $address): string
+    {
+        $address = (string) preg_replace('/^(https?:\/\/\/)/', $this->config->getDisplayURL(), $address);
+
+        return UrlValidator::httpUrl((string) $this->config->sanitizeAttachmentURL($address));
+    }
+
+    /**
+     * The pictures of a photo: those that have an address and a type of picture, with the alt text cleaned and cut to what a record holds, at most four.
+     *
+     * @return list<array{url: string, type: string, alt: string, file?: string, renditions?: list<string>}>
+     */
+    private function images(mixed $given): array
+    {
+        $kept = [];
+        foreach (is_array($given) ? $given : [] as $image) {
+            if (!is_array($image) || !is_string($image['url'] ?? null) || ($url = $this->address($image['url'])) === '') {
+                continue;
+            }
+            $type = is_string($image['type'] ?? null) ? strtolower(trim($image['type'])) : '';
+            // (stored types of old uploads, which browsers and phones once sent under these names)
+            if ($type === 'image/jpg' || $type === 'image/pjpeg') {
+                $type = 'image/jpeg';
+            }
+            if (!in_array($type, self::IMAGE_TYPES, true)) {
+                continue;
+            }
+            $entry = [
+                'url'  => $url,
+                'type' => $type,
+                'alt'  => is_string($image['alt'] ?? null)
+                    ? RichText::truncate(PostRecord::plain($image['alt']), FeedRecord::MAX_ALT_GRAPHEMES, FeedRecord::MAX_ALT_BYTES) : '',
+            ];
+            if (self::isFileId($image['file'] ?? null)) {
+                $entry['file'] = $image['file'];
+            }
+            $renditions = [];
+            foreach (is_array($image['renditions'] ?? null) ? $image['renditions'] : [] as $id) {
+                if (self::isFileId($id) && !in_array($id, $renditions, true)) {
+                    $renditions[] = $id;
+                }
+            }
+            if ($renditions !== []) {
+                $entry['renditions'] = array_slice($renditions, 0, self::MAX_RENDITIONS);
+            }
+            $kept[] = $entry;
+        }
+
+        return array_slice($kept, 0, self::MAX_IMAGES);
+    }
+
+    private static function isFileId(mixed $id): bool
+    {
+        return is_string($id) && $id !== '' && strlen($id) <= 128;
+    }
+
+    /**
+     * Language tags an entity gave: the strings among them, as many as the builders keep.
+     *
+     * @return list<string>
+     */
+    private static function filterLangs(mixed $langs): array
+    {
+        $kept = [];
+        foreach ((array) $langs as $lang) {
+            if (is_string($lang) && preg_match('/\A[A-Za-z0-9-]{1,35}\z/', $lang) === 1) {
+                $kept[] = $lang;
+            }
+        }
+
+        return $kept;
     }
 
     /**

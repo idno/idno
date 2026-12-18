@@ -51,8 +51,9 @@ class PageDocument
             return ['status' => 200, 'document' => ActivityBuilder::buildActor($entity)];
         }
 
-        if ($entity instanceof Entity && ActivityBuilder::isFederated($entity)) {
-            return ['status' => 200, 'document' => ActivityBuilder::buildDocument($entity)];
+        $document = $entity instanceof Entity && ActivityBuilder::isFederated($entity) ? ActivityBuilder::buildDocument($entity) : null;
+        if ($document !== null) {
+            return ['status' => 200, 'document' => $document];
         }
 
         // The page is there for this visitor, but there is nothing to give another server

@@ -75,13 +75,18 @@ final class ActorController
         if ($number > 0) {
             $entities = Entity::getFromX(ActivityBuilder::NON_CONTENT_SUBTYPES, $criteria, [], self::OUTBOX_PAGE, ($number - 1) * self::OUTBOX_PAGE);
             $items = [];
+            $fetched = is_array($entities) ? count($entities) : 0;
             if (is_array($entities)) {
                 foreach ($entities as $entity) {
-                    $items[] = ActivityBuilder::buildCreate($entity);
+                    // only a post other servers may have: a record that is no post (a link preview) or a type that is not announced (a static page) is not listed
+                    if (ActivityBuilder::isFederated($entity)) {
+                        $items[] = ActivityBuilder::buildCreate($entity);
+                    }
                 }
             }
 
-            return $this->federation->document($page, $this->collectionPage($outboxUrl, $number, $items, self::OUTBOX_PAGE));
+            // a page of fewer items is still followed by the next when the query found a full page
+            return $this->federation->document($page, $this->collectionPage($outboxUrl, $number, $items, self::OUTBOX_PAGE, $fetched));
         }
 
         return $this->federation->document($page, [
@@ -150,10 +155,11 @@ final class ActorController
      * and to the previous one when this is not the first.
      *
      * @param list<mixed> $items
+     * @param int|null    $fetched How many records the page's query returned, when some of them were left out of `$items`: the next page is decided from this
      *
      * @return array<string, mixed>
      */
-    private function collectionPage(string $url, int $number, array $items, int $size): array
+    private function collectionPage(string $url, int $number, array $items, int $size, ?int $fetched = null): array
     {
         $collection = [
             '@context' => 'https://www.w3.org/ns/activitystreams',
@@ -162,7 +168,7 @@ final class ActorController
             'partOf' => $url,
             'orderedItems' => $items,
         ];
-        if (count($items) >= $size) {
+        if (($fetched ?? count($items)) >= $size) {
             $collection['next'] = $url . '?page=' . ($number + 1);
         }
         if ($number > 1) {

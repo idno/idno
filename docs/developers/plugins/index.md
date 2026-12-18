@@ -129,3 +129,50 @@ Nothing in these methods may send a header or output, or read the request, the s
 ## Templates
 
 A plugin's `templates/` folder overrides [Idno's templates](../templating/index.md) of the same name. You could replace the whole page shell by saving a template as `IdnoPlugins/Recipe/templates/default/shell.html.twig`.
+
+## How your content type appears on the fediverse
+
+When the ActivityPub plugin is on, each public post of your content type is sent to the people who follow its author on Mastodon and other servers. Every post is sent as a Note, or as an Article if its `getActivityStreamsObjectType()` is `article`, with the text of its `body`, its hashtags and the images in its body. That is enough for most content types.
+
+If your type has more to say, override `asActivityPubObject()` on your entity class. It receives the object the site would send and returns it changed:
+
+    public function asActivityPubObject(array $object): ?array
+    {
+        $object['content'] = '<p><strong>' . htmlspecialchars((string) $this->title, ENT_QUOTES) . '</strong></p>' . $object['content'];
+        $object['attachment'] = [[
+            'type'      => 'Image',
+            'mediaType' => 'image/png',
+            'url'       => $this->diagramUrl(),
+            'name'      => 'A diagram of the recipe',
+        ]];
+
+        return $object;
+    }
+
+* `$object` holds `id`, `type`, `url`, `attributedTo`, `published`, `to`, `cc` and `content`, and, where they apply, `name`, `updated`, `tag`, `attachment`, `inReplyTo` and `location`. Add whatever else other servers understand, such as `startTime` for an event.
+* Escape anything that is not already clean HTML. A title is plain text, so `htmlspecialchars()` it before it goes into `content`.
+* Return `null` for a record that is not a post (a settings page, a page of the site): nothing is sent for it, and it is not in the member's outbox.
+* You cannot change who the post is by or who it is for. `id`, `attributedTo`, `to`, `cc`, `published` and `interactionPolicy` are put back after your method runs.
+* The `content` is cleaned like the rest of the site's HTML before it is sent, so scripts and event-handler attributes never leave the site, and some attributes (`target`, `rel`) are removed.
+* The place a post has in general (`location` in `$object`) follows the post's privacy rule, so a protected place is never sent. If your type has a place of its own (an event's), you may set `location` yourself; a type that keeps its place from visitors (see `Checkin`) should give it through `locationFor()`.
+* If your method throws, the post is treated as not federated: nothing is sent for it and it stays out of the outbox, and the rest of the site carries on.
+
+
+## How your content type is written to AT Protocol
+
+When the Atmosphere plugin is on and a member has connected an account, each public post of your content type is written to their AT Protocol account. By default a post becomes a standard.site document, which suits a text post. If your type is something else, override `asAtProtoSource()` on your entity class. It receives what the site would write and returns it changed:
+
+    public function asAtProtoSource(array $source): ?array
+    {
+        $source['kind'] = 'status';
+        $source['text'] = (string) $this->body;
+        $source['reply_to'] = [];
+
+        return $source;
+    }
+
+* `$source` holds `kind` (`document`), `title`, `fallback_title`, `html`, `url`, `created`, `tags` and `langs`.
+* The kinds are `document` (the default), `status` (give `text`, and `reply_to` for the addresses it answers), `video` (give `video_url`, and optionally `provider`, and `quote_of` for a Bluesky post the video is) `media` (give `file` with `url`, `type` and `length`; an audio file also becomes a podcast episode) and `photo` (give `images`: up to four pictures in order, each with `url` (its address on this site), `type` (`image/jpeg`, `image/png`, `image/webp` or `image/gif`), `alt` (its description as plain text), and `file` (the id of the stored file) with `renditions` (the ids of smaller stored files of the same picture, largest first) so Bluesky can be given a picture within its 2 MB limit; a photo with no valid picture is written as a document instead; `image/jpg` and `image/pjpeg` count as `image/jpeg`). Only files that your post holds (`getAttachedFileIDs()`) are ever read.
+* Return `null` for something that is not a post to share (a settings page, a bookmark): nothing is written, and a record written for it earlier is removed the next time it is saved.
+* You cannot change the address the record points to or when the post was made. A value that is not the type its kind needs is left out. Only `null` means "do not write this". If your method throws, or gives a kind Atmosphere does not know, Atmosphere cannot tell what you meant: it writes nothing for that post and leaves everything the post already has on the member's account as it is.
+* Do not refer to Atmosphere's classes: the plugin may be off or not installed, and your type must work without it.

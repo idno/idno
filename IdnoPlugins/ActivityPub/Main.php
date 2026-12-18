@@ -93,26 +93,18 @@ class Main extends Plugin
             // An import brings in history, not news: nothing it imports is federated
             if (\Idno\Core\Idno::announcementsSuppressed()) return;
 
-            // Skip non-content entities
-            if ($object instanceof User) return;
-            if ($object instanceof ActivityPubFollower) return;
-            if ($object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
-
-            // Only federate public, published content
-            if (!$object->isPublic()) return;
+            // Only a public, published post of a content type that is announced (and not a member, a follower, a queued event)
+            if (!ActivityBuilder::isFederated($object)) return;
             if ($object->getPublishStatus() !== 'published') return;
-
-            // Must have a real content type
-            $type = $object->getActivityStreamsObjectType();
-            if (empty($type) || $type === 'entity') return;
 
             $user = $object->getOwner();
             if (!$user || !($user instanceof User)) return;
 
             try {
                 $activity = ActivityBuilder::buildCreate($object);
+                if ($activity === null) return;
                 Delivery::deliverToFollowers($user, $activity);
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building Create activity: ' . $e->getMessage());
             }
         });
@@ -131,26 +123,20 @@ class Main extends Plugin
             // A like, a reply or a webmention is no change of the post (the activity does not carry them): followers are not told of an Update
             if (!empty($eventdata['annotations_only'])) return;
 
-            if ($object instanceof User) return;
-            if ($object instanceof ActivityPubFollower) return;
-            if ($object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
-
-            if (!$object->isPublic()) return;
+            if (!ActivityBuilder::isFederated($object)) return;
             if ($object->getPublishStatus() !== 'published') return;
 
             // The save that puts a post back from a takedown is announced by the restoration's Create (moderation/restore below), not by an Update of a post the servers deleted
             if ($object->takeRestoredNotSaved()) return;
-
-            $type = $object->getActivityStreamsObjectType();
-            if (empty($type) || $type === 'entity') return;
 
             $user = $object->getOwner();
             if (!$user || !($user instanceof User)) return;
 
             try {
                 $activity = ActivityBuilder::buildUpdate($object);
+                if ($activity === null) return;
                 Delivery::deliverToFollowers($user, $activity);
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building Update activity: ' . $e->getMessage());
             }
         });
@@ -167,21 +153,17 @@ class Main extends Plugin
             // The posts of an account that is being deleted are not announced one by one: its followers are sent one Delete of the actor
             if (\Idno\Core\Idno::announcementsSuppressed()) return;
 
-            if ($object instanceof User) return;
-            if ($object instanceof ActivityPubFollower) return;
-            if ($object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
+            if (!ActivityBuilder::isPost($object)) return;
 
             // A draft was never sent to anyone, so there is nothing to take back
             if (!self::shouldFederateDeletion($object)) return;
-
-            $type = $object->getActivityStreamsObjectType();
-            if (empty($type) || $type === 'entity') return;
 
             $user = $object->getOwner();
             if (!$user || !($user instanceof User)) return;
 
             try {
                 $activity = ActivityBuilder::buildDelete($object);
+                if ($activity === null) return;
                 Delivery::deliverToFollowers($user, $activity);
             } catch (\Exception $e) {
                 \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building Delete activity: ' . $e->getMessage());
@@ -197,21 +179,19 @@ class Main extends Plugin
             \Idno\Core\Idno::site()->events()->addListener($moderationEvent, function (\Idno\Core\Event $event) use ($builder) {
 
                 $object = $event->data()['object'] ?? null;
-                if (!$object instanceof \Idno\Common\Entity || $object instanceof User) return;
-                if ($object instanceof ActivityPubFollower || $object instanceof \Idno\Entities\AsynchronousQueuedEvent) return;
+                if (!ActivityBuilder::isPost($object)) return;
                 if (!$object->isPublic()) return;
                 // Only a post that other servers have (or may have): a draft taken down, or put back as a draft, was never sent to anyone and is not now
                 if (!self::wasPublished($object, $builder === 'buildCreate')) return;
-
-                $type = $object->getActivityStreamsObjectType();
-                if (empty($type) || $type === 'entity') return;
 
                 $user = $object->getOwner();
                 if (!$user instanceof User) return;
 
                 try {
-                    Delivery::deliverToFollowers($user, ActivityBuilder::$builder($object));
-                } catch (\Exception $e) {
+                    $activity = ActivityBuilder::$builder($object);
+                    if ($activity === null) return;
+                    Delivery::deliverToFollowers($user, $activity);
+                } catch (\Throwable $e) {
                     \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building moderation activity: ' . $e->getMessage());
                 }
             });

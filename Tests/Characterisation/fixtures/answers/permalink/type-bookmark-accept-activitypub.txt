@@ -58,7 +58,7 @@ x-powered-by: https://idno.co
     "cc": [
         "{site}/actor/ada/followers"
     ],
-    "content": "<a href=\"https://example.org/interesting\" target=\"_blank\" >https://example.org/interesting</a>",
+    "content": "<p>Worth reading, hello.</p><p><a href=\"https://example.org/interesting\">An interesting page</a></p>",
     "updated": "2026-03-20T12:00:00+00:00",
     "interactionPolicy": {
         "canQuote": {

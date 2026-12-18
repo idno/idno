@@ -78,6 +78,27 @@ namespace IdnoPlugins\Event {
         }
 
         /**
+         * An RSVP is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * An RSVP goes to other servers as a note that says the answer and then what the member wrote, in reply to the event.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $language = \Idno\Core\Idno::site()->language();
+            $answers  = ['yes' => $language->_('Yes:'), 'no' => $language->_('No:'), 'maybe' => $language->_('Maybe:')];
+            $answer   = $answers[strtolower((string) $this->rsvp)] ?? $language->_('RSVP:');
+            $object['content'] = '<p><strong>' . htmlspecialchars($answer, ENT_QUOTES) . '</strong></p>' . (string) ($object['content'] ?? '');
+
+            return $object;
+        }
+
+        /**
          * Event objects show up as h-event in a Microformats stream
          * @return string
          */

@@ -94,6 +94,28 @@ final class Video extends \Idno\Common\Entity
     }
 
     /**
+     * A video post is written to the member's AT Protocol account with its title, its description and the address of the video. A video in a
+     * Bluesky post is written as a quote of that post, and one on YouTube with the video's own picture.
+     */
+    public function asAtProtoSource(array $source): ?array
+    {
+        $source['kind']      = 'video';
+        $source['video_url'] = $this->getVideoAddress();
+        if (($video = $this->getVideo()) !== null) {
+            $source['provider'] = $video->getProvider();
+            if ($video->getProvider() === 'bluesky' && $video->getDid() !== '') {
+                $source['quote_of'] = 'at://' . $video->getDid() . '/app.bsky.feed.post/' . $video->getId();
+            }
+            if ($video->getProvider() === 'youtube') {
+                // The id has been checked against the pattern of a YouTube id
+                $source['thumb_url'] = 'https://i.ytimg.com/vi/' . $video->getId() . '/hqdefault.jpg';
+            }
+        }
+
+        return $source;
+    }
+
+    /**
      * The video, from the stored provider and id. They are checked again here, because what is stored may not have been written by this class.
      *
      * @return VideoUrl|null null when there is no video that can be played

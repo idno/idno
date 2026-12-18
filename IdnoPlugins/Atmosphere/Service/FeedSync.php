@@ -11,7 +11,7 @@ use IdnoPlugins\Atmosphere\Record\PostRecord;
 use IdnoPlugins\Atmosphere\Record\Tid;
 
 /**
- * Writes a status update, a video or an audio post to the member's PDS as a record of Idno's own lexicons (see `FeedRecord`), and removes it again.
+ * Writes a status update, a video, an audio post or a photo to the member's PDS as a record of Idno's own lexicons (see `FeedRecord`), and removes it again.
  *
  * What is remembered on the entity: standardsitesync_record_uri, _cid, _hash and _gone, as `PostSync` does for a Bluesky post. The key of the record
  * comes from the entity (`Tid::forEntity`), so writing a post twice writes one record. The entity is not saved here: the caller saves it when the answer
@@ -47,7 +47,7 @@ final class FeedSync
     /**
      * Write the record of an entity: create it, or replace it when the post has changed.
      *
-     * @param Entity $entity A public, published status update, video or audio post
+     * @param Entity $entity A public, published status update, video, audio or photo post
      * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string PostSync::CREATED, UPDATED or GONE (the entity was changed), UNCHANGED or SKIPPED
@@ -119,7 +119,7 @@ final class FeedSync
         $uri = $entity->standardsitesync_record_uri;
         if (str_starts_with($uri, $prefix)) {
             [$collection, $rkey] = explode('/', substr($uri, strlen($prefix)), 2) + [1 => ''];
-            if (in_array($collection, [FeedRecord::STATUS, FeedRecord::VIDEO, FeedRecord::AUDIO], true) && Tid::isValid($rkey)) {
+            if (in_array($collection, [FeedRecord::STATUS, FeedRecord::VIDEO, FeedRecord::AUDIO, FeedRecord::PHOTO], true) && Tid::isValid($rkey)) {
                 $removals->delete($client, $collection, $rkey);
             }
         }

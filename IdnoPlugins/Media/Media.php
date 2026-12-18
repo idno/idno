@@ -30,6 +30,59 @@ namespace IdnoPlugins\Media {
         }
 
         /**
+         * An audio or video post is written to the member's AT Protocol account with its title, its description and its file.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $source['kind'] = 'media';
+            $attachment     = $this->getAttachments()[0] ?? null;
+            if (is_array($attachment) && is_string($attachment['url'] ?? null)) {
+                $source['file'] = [
+                    'url'    => $attachment['url'],
+                    'type'   => is_string($this->media_type) ? $this->media_type : '',
+                    'length' => (int) ($attachment['length'] ?? 0),
+                ];
+            }
+
+            return $source;
+        }
+
+        /**
+         * An audio or video post goes to other servers as its title and description with its file attached, as Audio or as Video.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $content = '';
+            if (!empty($this->title)) {
+                $content = '<p><strong>' . htmlspecialchars((string) $this->title, ENT_QUOTES) . '</strong></p>';
+            }
+            $object['content'] = $content . (string) ($object['content'] ?? '');
+
+            $files = [];
+            foreach ($this->getAttachments(false) as $attachment) {
+                if (empty($attachment['url'])) {
+                    continue;
+                }
+                $mediaType = (string) ($attachment['mime-type'] ?? $this->media_type);
+                $file = [
+                    'type'      => str_starts_with(strtolower($mediaType !== '' ? $mediaType : (string) $this->media_type), 'video') ? 'Video' : 'Audio',
+                    'mediaType' => $mediaType,
+                    'url'       => $attachment['url'],
+                ];
+                if (!empty($this->title)) {
+                    $file['name'] = (string) $this->title;
+                }
+                $files[] = $file;
+                break;
+            }
+            if (!empty($files)) {
+                $object['attachment'] = $files;
+            }
+
+            return $object;
+        }
+
+        /**
          * Saves changes to this object based on user input
          * @return bool
          */

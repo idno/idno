@@ -18,6 +18,7 @@ use IdnoPlugins\Atmosphere\Service\PendingAuthorisation;
 use IdnoPlugins\Atmosphere\Service\PendingRemovals;
 use IdnoPlugins\Atmosphere\Service\PostSource;
 use IdnoPlugins\Atmosphere\Service\PostSync;
+use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -38,7 +39,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
 
     private static bool $hooked = false;
 
-    /** @var list<array{method: string, url: string, nsid: string, json: ?array, headers: array}> every request made to the PDS */
+    /** @var list<array{method: string, url: string, nsid: string, json: ?array, body: string, headers: array}> every request made to the PDS */
     private array $requests = [];
 
     /** @var array<string, callable(array): array{0: int, 1: array}> answers of the PDS by XRPC method; the default is a PDS where all is well */
@@ -109,6 +110,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
             'url'     => $url,
             'nsid'    => basename((string) parse_url($url, PHP_URL_PATH)),
             'json'    => is_string($body) ? json_decode($body, true) : null,
+            'body'    => is_string($body) ? $body : '',
             'headers' => $options['normalized_headers'] ?? [],
         ];
         $this->requests[] = $request;
@@ -128,6 +130,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
             $json = $request['json'];
 
             return [200, ['uri' => 'at://' . $json['repo'] . '/' . $json['collection'] . '/' . $json['rkey'], 'cid' => $this->cidOf($json['record'])]];
+        }
+
+        if ($request['nsid'] === 'com.atproto.repo.uploadBlob') {
+            return [200, ['blob' => ['$type' => 'blob', 'ref' => ['$link' => 'bafkrei' . substr(strtr(hash('sha256', $request['body']), '0189', 'abcd'), 0, 52)], 'mimeType' => 'image/jpeg', 'size' => strlen($request['body'])]]];
         }
 
         return [200, []];
@@ -209,12 +215,12 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     }
 
     /** Save a post as a member would, with the plugin's hooks (once a test has registered them) seeing nothing: a test follows them on purpose, not by chance. */
-    private function store(Entity $entity): void
+    private function store(Entity $entity, bool $overrideAccess = false): void
     {
         $enabled = Idno::site()->config()->atmosphere_enabled;
         Idno::site()->config()->atmosphere_enabled = false;
         try {
-            $this->assertNotFalse($entity->save());
+            $this->assertNotFalse($entity->save($overrideAccess));
         } finally {
             Idno::site()->config()->atmosphere_enabled = $enabled;
         }
@@ -442,7 +448,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
                 'record' => ['reply' => ['root' => $root, 'parent' => $root]],
             ]]]));
         }));
-        $posts = new PostSync($lookup, new PostSource(Idno::site()->config(), Idno::site()->language(), Idno::site()->plugins()));
+        $posts = new PostSync($lookup, new PostSource(Idno::site()->config(), Idno::site()->language(), Idno::site()->plugins(), new NullLogger()), Idno::container()->get(\Idno\Storage\Files\FileStore::class));
         $client = new ATProtoClient(Main::getATProtoSessionForUser($this->user()));
 
         $reply = $this->status('Agreed', ['inreplyto' => ['https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3kkrxs4nxvk2a']]);
@@ -491,7 +497,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
                 return $plugin === 'Video' && $this->videoOn;
             }
         };
-        $source = new PostSource(Idno::site()->config(), Idno::site()->language(), $plugins);
+        $source = new PostSource(Idno::site()->config(), Idno::site()->language(), $plugins, new NullLogger());
         $feed = new FeedSync($source);
         $client = new ATProtoClient(Main::getATProtoSessionForUser($this->user()));
 
@@ -822,5 +828,344 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame(['app.bsky.feed.post', 'co.idno.feed.video'], $deleted);
         $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
         $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($video->getID())));
+    }
+
+    /** A static page or a bookmark is not an article: nothing of it goes to the PDS, while an article is still written as its document. */
+    public function testATypeThatIsNotWrittenWritesNothingWhileAnArticleStillWritesItsDocument(): void
+    {
+        $this->connect(true);
+        $page = new \IdnoPlugins\StaticPages\StaticPage();
+        $page->title = 'About';
+        $page->body = '<p>About this site</p>';
+        $bookmark = new \IdnoPlugins\Like\Like();
+        $bookmark->body = 'https://example.org/read';
+        $article = new \IdnoPlugins\Text\Entry();
+        $article->title = 'An article';
+        $article->body = '<p>Text</p>';
+        foreach ([$page, $bookmark, $article] as $post) {
+            $post->setAccess('PUBLIC');
+            $post->setPublishStatus('published');
+            $this->store($post, true);
+        }
+
+        foreach ([$page, $bookmark] as $post) {
+            $this->assertFalse($this->sync()->shouldSync($post));
+            $this->assertNull($this->sync()->actionFor($post));
+            $this->assertFalse($this->sync()->sync($post));
+        }
+        $this->assertSame([], $this->requests, 'Nothing is written for a static page or a bookmark');
+
+        $this->assertSame('sync', $this->sync()->actionFor($article));
+        $this->sync()->sync($article);
+        $this->assertSame(['site.standard.document'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
+    }
+
+    /** A bookmark that got a document from an earlier version has it taken away the next time it is saved. */
+    public function testABookmarkThatHasADocumentFromBeforeLosesItWhenSavedAgain(): void
+    {
+        $this->connect();
+        $bookmark = new \IdnoPlugins\Like\Like();
+        $bookmark->body = 'https://example.org/read';
+        $bookmark->setAccess('PUBLIC');
+        $bookmark->setPublishStatus('published');
+        $this->store($bookmark);
+        $rkey = (new ATProtoClient(Main::getATProtoSessionForUser($this->user())))->entityToRkey($bookmark);
+        $bookmark->standardsitesync_uri = 'at://' . self::DID . '/site.standard.document/' . $rkey;
+        $this->store($bookmark);
+
+        $this->assertSame('unsync', $this->sync()->actionFor($bookmark));
+        $this->sync()->handleQueued($bookmark);
+
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertCount(1, $deletes);
+        $this->assertSame('site.standard.document', $deletes[0]['collection']);
+        $this->assertSame($rkey, $deletes[0]['rkey']);
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+        $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($bookmark->getID())));
+        $this->assertNull($this->sync()->actionFor($this->storedPost($bookmark->getID())), 'Nothing more is asked of it');
+    }
+
+    /** A stored file with the first bytes of a JPEG and the given size: what the site's file store holds for a picture. */
+    private function storedPicture(string $name, int $size): string
+    {
+        $path = sys_get_temp_dir() . '/' . uniqid('picture', true) . '-' . $name;
+        file_put_contents($path, "\xFF\xD8\xFF\xE0" . str_repeat('x', $size - 4));
+        try {
+            $file = \Idno\Entities\File::createFromFile($path, $name, 'image/jpeg', true);
+        } finally {
+            unlink($path);
+        }
+        $this->assertNotFalse($file);
+
+        return (string) $file->file['_id'];
+    }
+
+    /**
+     * A published photo post of a member. `$pictures` are the sizes in bytes of the stored files of each picture: the picture, then its thumbnails (large
+     * first), as the Photo plugin keeps them.
+     *
+     * @param list<list<int>> $pictures
+     */
+    private function photo(array $pictures, string $body = '<p>Shelves of <em>old</em> papers</p>'): \IdnoPlugins\Photo\Photo
+    {
+        $photo = new \IdnoPlugins\Photo\Photo();
+        $photo->title = 'The archive reopens';
+        $photo->body = $body;
+        $labels = ['large', 'medium', 'small'];
+        foreach ($pictures as $n => $sizes) {
+            $name = 'picture' . $n . '.jpg';
+            $original = \Idno\Entities\File::getByID($this->storedPicture($name, array_shift($sizes)));
+            $photo->attachFile($original, true);
+            foreach ($sizes as $i => $size) {
+                $thumbs = $photo->{'thumbs_' . $labels[$i]} ?: [];
+                $thumbs[$name] = ['id' => $this->storedPicture('thumb' . $n . $i . '.jpg', $size), 'name' => 'thumb.jpg'];
+                $photo->{'thumbs_' . $labels[$i]} = $thumbs;
+            }
+        }
+        $photo->setAccess('PUBLIC');
+        $photo->setPublishStatus('published');
+        $this->store($photo);
+
+        return $photo;
+    }
+
+    /** A photo is written as a photo record, and for a member who chose Bluesky as a post whose pictures were uploaded from the site's own files: a picture too large for a post goes as its largest thumbnail that fits. */
+    public function testAPhotoIsWrittenAsAPhotoRecordAndAsABlueskyPostWithItsPicturesUploaded(): void
+    {
+        $this->connect(true);
+        $photo = $this->photo([[2500000, 900000, 400000, 100000], [30000]]);
+
+        $this->assertTrue($this->sync()->sync($photo));
+
+        $uploads = array_column(array_filter($this->requests, static fn (array $request): bool => $request['nsid'] === 'com.atproto.repo.uploadBlob'), 'body');
+        $this->assertSame([900000, 30000], array_map('strlen', $uploads), 'The files came from the file store: the thumbnail that fits, and the small picture as it is');
+        foreach ($this->requests as $request) {
+            $this->assertStringNotContainsString('/file/', $request['url'], 'The site is not asked for its own pictures');
+        }
+
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['app.bsky.feed.post', 'co.idno.feed.photo'], array_column($puts, 'collection'));
+        foreach ($puts as $put) {
+            $this->assertSame([], self::$validator->validateRecord($put['record']));
+        }
+        $images = $puts[0]['record']['embed']['images'];
+        $this->assertSame('app.bsky.embed.images', $puts[0]['record']['embed']['$type']);
+        $this->assertCount(2, $images);
+        $this->assertSame('Shelves of old papers', $images[0]['alt']);
+        $this->assertSame("The archive reopens\n\nShelves of old papers", $puts[0]['record']['text']);
+        $this->assertCount(2, $puts[1]['record']['images']);
+        $this->assertSame('Shelves of old papers', $puts[1]['record']['images'][1]['alt']);
+        $this->assertSame(900000, $images[0]['image']['size']);
+        $this->assertSame(30000, $images[1]['image']['size']);
+        $this->assertStringContainsString('/co.idno.feed.photo/', $photo->standardsitesync_record_uri);
+
+        // Nothing changed: nothing is uploaded or written again
+        $this->requests = [];
+        $this->assertFalse($this->sync()->sync($photo));
+        $this->assertSame([], $this->requests);
+    }
+
+    /** A photo whose only file is too large for a post, with no smaller thumbnail, still reaches Bluesky, as a card for its page. */
+    public function testAPhotoWhosePictureCannotBeUploadedIsStillAPostWithACard(): void
+    {
+        $this->connect(true);
+        $photo = $this->photo([[2500000]]);
+
+        $this->assertTrue($this->sync()->sync($photo));
+
+        $this->assertSame([], $this->sent('com.atproto.repo.uploadBlob'));
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['app.bsky.feed.post', 'co.idno.feed.photo'], array_column($puts, 'collection'));
+        $this->assertSame([], self::$validator->validateRecord($puts[0]['record']));
+        $this->assertSame('app.bsky.embed.external', $puts[0]['record']['embed']['$type']);
+        $this->assertSame($photo->getURL(), $puts[0]['record']['embed']['external']['uri']);
+    }
+
+    /** A photo that an earlier version wrote as a document loses that document when it is next synced, and a backfill does not take it for done. */
+    public function testAPhotoThatHadADocumentFromBeforeLosesItWhenSynced(): void
+    {
+        $this->connect();
+        $photo = $this->photo([[30000]]);
+        $rkey = (new ATProtoClient(Main::getATProtoSessionForUser($this->user())))->entityToRkey($photo);
+        $photo->standardsitesync_uri = 'at://' . self::DID . '/site.standard.document/' . $rkey;
+        $this->store($photo);
+
+        $this->sync()->handleBackfill((string) $photo->getID());
+
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertCount(1, $deletes);
+        $this->assertSame('site.standard.document', $deletes[0]['collection']);
+        $this->assertSame($rkey, $deletes[0]['rkey']);
+        $this->assertSame(['co.idno.feed.photo'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
+        $stored = $this->storedPost($photo->getID());
+        $this->assertEmpty($stored->standardsitesync_uri);
+        $this->assertNotEmpty($stored->standardsitesync_record_uri);
+    }
+
+    /** A document that the PDS would not take away is kept to try again, and the photo is still written. */
+    public function testADocumentOfAPhotoThatCannotBeRemovedNowIsKeptToTryAgain(): void
+    {
+        $this->connect();
+        $photo = $this->photo([[30000]]);
+        $photo->standardsitesync_uri = 'at://' . self::DID . '/site.standard.document/' . $photo->getID();
+        $this->store($photo);
+        $this->answers['com.atproto.repo.deleteRecord'] = fn (): array => [500, ['error' => 'InternalServerError']];
+
+        $this->assertTrue($this->sync()->sync($photo));
+
+        $this->assertSame(['co.idno.feed.photo'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $this->assertSame(1, PendingRemovals::count($member));
+        $this->assertSame('site.standard.document', $member->standardsitesync_pending_removals[0]['collection']);
+        $this->assertEmpty($this->storedPost($photo->getID())->standardsitesync_uri);
+    }
+
+    /** A content type's photo pictures are checked: only pictures of a kind Bluesky shows and with a web address are written, at most four (a photo whose stored type is image/jpg or image/pjpeg keeps its picture), and a photo with none is written as a document, not lost. */
+    public function testThePicturesAContentTypeNamesAreCheckedAndAPhotoWithNoneIsWrittenAsADocument(): void
+    {
+        $this->connect();
+        $post = new SaysItIsAPost();
+        $post->setAccess('PUBLIC');
+        $post->setPublishStatus('published');
+        $this->store($post);
+        $sources = new PostSource(Idno::site()->config(), Idno::site()->language(), Idno::site()->plugins(), new NullLogger());
+        $good = static fn (int $n): array => ['url' => 'https://elsewhere.example/file/' . $n . '/a.jpg', 'type' => 'image/jpeg', 'alt' => "  <b>Shelf</b>\n number $n ", 'file' => 'f' . $n];
+
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'photo'] + $source + ['images' => [
+            ['url' => 'javascript:alert(1)', 'type' => 'image/jpeg'],
+            ['url' => 'https://elsewhere.example/a.svg', 'type' => 'image/svg+xml'],
+            'not a picture',
+            $good(1), $good(2), $good(3), $good(4), $good(5),
+        ]];
+        $source = $sources->source($post);
+        $this->assertSame(['f1', 'f2', 'f3', 'f4'], array_column($source['images'], 'file'));
+        $this->assertSame('Shelf number 1', $source['images'][0]['alt']);
+
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'photo', 'images' => [['url' => 'javascript:alert(1)', 'type' => 'image/jpeg'], ['url' => 'https://elsewhere.example/a.gif', 'type' => 'text/html']]];
+        $this->assertSame('document', $sources->source($post)['kind']);
+        $this->assertFalse($sources->isUnknown($post));
+        $this->assertTrue($this->sync()->shouldSync($post), 'a photo with no usable picture is still a post that is written');
+
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'photo', 'images' => [
+            ['url' => 'https://elsewhere.example/a.jpg', 'type' => 'image/jpg'],
+            ['url' => 'https://elsewhere.example/b.jpg', 'type' => 'IMAGE/PJPEG'],
+        ]];
+        $source = $sources->source($post);
+        $this->assertSame('photo', $source['kind']);
+        $this->assertSame(['image/jpeg', 'image/jpeg'], array_column($source['images'], 'type'));
+    }
+
+    /** A content type from a third-party plugin that says it is a status update is written as one, and cannot point the record at another address. */
+    public function testAContentTypeCanBeWrittenAsAStatusButCannotChangeTheRecordsAddress(): void
+    {
+        $this->connect();
+        $post = new SaysItIsAPost();
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'status', 'text' => 'Said by a plugin', 'url' => 'https://elsewhere.example/phish', 'created' => 1];
+        $post->setAccess('PUBLIC');
+        $post->setPublishStatus('published');
+        $this->store($post);
+
+        $this->assertTrue($this->sync()->sync($post));
+
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['co.idno.feed.status'], array_column($puts, 'collection'));
+        $this->assertSame([], self::$validator->validateRecord($puts[0]['record']));
+        $this->assertSame('Said by a plugin', $puts[0]['record']['text']);
+        $this->assertSame($post->getURL(), $puts[0]['record']['url']);
+    }
+
+    /** A content type that answers with a kind nobody knows, or something that is not an array of values, or throws, writes nothing and breaks nothing. */
+    public function testAContentTypeThatAnswersBadlyWritesNothingAndDoesNotThrow(): void
+    {
+        $this->connect(true);
+        $post = new SaysItIsAPost();
+        $post->setAccess('PUBLIC');
+        $post->setPublishStatus('published');
+        $this->store($post);
+
+        foreach ([
+            static fn (array $source): array => ['kind' => 'poem', 'text' => 'Roses'],
+            static fn (array $source): array => ['text' => 'No kind'],
+            static fn (array $source): array => ['kind' => ['status']],
+            static function (array $source): array {
+                throw new \RuntimeException('Broken');
+            },
+        ] as $gives) {
+            SaysItIsAPost::$gives = $gives;
+            $this->assertFalse($this->sync()->shouldSync($post));
+            $this->assertFalse($this->sync()->sync($post));
+        }
+        $this->assertSame([], $this->requests);
+    }
+
+    /** A content type that fails while answering (throws, or gives no usable kind) leaves a post that already has its records alone: nothing is deleted, nothing is written, and a removal waiting for the post is kept and not tried. */
+    public function testAContentTypeThatFailsWhileAnsweringKeepsTheRecordsItHad(): void
+    {
+        $this->connect(true);
+        $post = new SaysItIsAPost();
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'status', 'text' => 'Written before'];
+        $post->setAccess('PUBLIC');
+        $post->setPublishStatus('published');
+        $this->store($post);
+        $this->assertTrue($this->sync()->sync($post));
+        $before = $this->storedPost($post->getID());
+        $fields = [];
+        foreach (array_merge(\IdnoPlugins\Atmosphere\Service\FeedSync::FIELDS, PostSync::FIELDS) as $field) {
+            $fields[$field] = $before->$field;
+        }
+        $this->assertNotEmpty($fields['standardsitesync_record_uri']);
+        $this->assertNotEmpty($fields['standardsitesync_post_uri']);
+
+        $member = \Idno\Entities\User::getByID($this->user()->getID());
+        $member->standardsitesync_pending_removals = [[
+            'did' => self::DID, 'collection' => 'co.idno.feed.status', 'rkey' => Tid::forEntity(1700000000, 'abc'),
+            'entity' => (string) $post->getID(), 'tries' => 0, 'at' => time(), 'after' => time() - 1,
+        ]];
+        $member->save(true);
+        $this->requests = [];
+
+        foreach ([
+            static function (array $source): array {
+                throw new \RuntimeException('Broken');
+            },
+            static fn (array $source): array => ['kind' => 'poem', 'text' => 'Roses'],
+            static fn (array $source): array => ['text' => 'No kind'],
+        ] as $gives) {
+            SaysItIsAPost::$gives = $gives;
+            $this->assertNull($this->sync()->actionFor($post));
+            $this->sync()->handleQueued($post);
+            $this->sync()->handleQueued($this->storedPost($post->getID()));
+
+            $member = \Idno\Entities\User::getByID($this->user()->getID());
+            $removals = Idno::container()->get(PendingRemovals::class);
+            $this->assertSame(1, $removals->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), false, $this->sync()->liveCheck()));
+            $this->assertSame(1, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())), 'the waiting removal is neither run nor dropped');
+        }
+
+        $this->assertSame([], $this->sent('com.atproto.repo.deleteRecord'));
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+        $after = $this->storedPost($post->getID());
+        foreach ($fields as $field => $value) {
+            $this->assertSame($value, $after->$field, $field . ' is kept');
+        }
+    }
+}
+
+/**
+ * A content type as a third-party plugin might write one: what it is written as is set by the test.
+ */
+final class SaysItIsAPost extends Entity
+{
+    /** @var \Closure(array): mixed */
+    public static \Closure $gives;
+
+    public function getActivityStreamsObjectType()
+    {
+        return 'note';
+    }
+
+    public function asAtProtoSource(array $source): ?array
+    {
+        return (self::$gives)($source);
     }
 }

@@ -128,7 +128,7 @@ final class AccountController
     }
 
     /**
-     * Whether the member's status updates, videos and audio are also posted to Bluesky. It changes only the signed-in member's own setting.
+     * Whether the member's status updates, videos, audio and photos are also posted to Bluesky. It changes only the signed-in member's own setting.
      */
     private function options(PageContext $page): Response
     {

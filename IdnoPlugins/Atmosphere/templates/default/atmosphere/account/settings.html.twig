@@ -7,7 +7,7 @@
 </p>
 
 <p class="idno-admin-description">
-    {{ t("Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.") -}}
+    {{ t("Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.") -}}
 </p>
 
 {% if not sync_enabled %}
@@ -64,7 +64,7 @@
         <div class="idno-form-group">
             <label for="atproto-bluesky">
                 <input type="checkbox" id="atproto-bluesky" name="bluesky" value="1"{% if bluesky %} checked{% endif %}>
-                {{ t('Also post my status updates, videos and audio to Bluesky') }}
+                {{ t('Also post my status updates, videos, audio and photos to Bluesky') }}
             </label>
             <p class="idno-form-help">{{ t('Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there.') }}</p>
         </div>

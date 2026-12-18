@@ -52,6 +52,35 @@ namespace IdnoPlugins\Like {
         }
 
         /**
+         * A bookmark, like or repost is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * A bookmark, like or repost goes to other servers as what the member wrote about it and a link to the page, named by the page's title.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $content = '';
+            if (!empty($this->description)) {
+                // The description is rich text, stored as HTML (it is not cleaned when saved): it is used as HTML here, and made safe with the rest of the
+                // content before it leaves the site (ActivityBuilder::buildObject())
+                $content .= preg_replace('/\R+/', '', \Idno\Core\Idno::site()->template()->autop((string) $this->description));
+            }
+            $address = \Idno\Core\UrlValidator::httpUrl((string) $this->body);
+            if ($address !== '') {
+                $name = !empty($this->pageTitle) ? (string) $this->pageTitle : $address;
+                $content .= '<p><a href="' . htmlspecialchars($address, ENT_QUOTES) . '">' . htmlspecialchars($name, ENT_QUOTES) . '</a></p>';
+            }
+            $object['content'] = $content;
+
+            return $object;
+        }
+
+        /**
          * Given a URL, returns the page title.
          * @param $Url
          * @return mixed

@@ -89,8 +89,14 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         \Idno\Core\Idno::site()->config()->attachment_base_host = 'cdn.example';
         $photo = new \IdnoPlugins\Photo\Photo();
         $photo->attachments = [['_id' => '0000000000004000800000000000aa01', 'filename' => 'p.png', 'mime-type' => 'image/png', 'url' => \Idno\Core\Idno::site()->config()->getURL() . 'file/0000000000004000800000000000aa01/p.png']];
-        $formatted = array_map(fn ($image) => $image->url, $photo->getFormattedAttachments());
+        $photo->setOwner(\Idno\Entities\User::getByHandle('ada'));
+        $photo->setAccess('PUBLIC');
+        $photo->setPublishStatus('published');
+        $photo->save(true);
+        // what other servers are given is the object the site builds for the post
+        $formatted = array_map(fn ($attachment) => $attachment['url'], \IdnoPlugins\ActivityPub\ActivityBuilder::buildObject($photo)['attachment'] ?? []);
         $shown = array_map(fn ($attachment) => $attachment['url'], $photo->getAttachments());
+        $photo->delete();
         return ['federated' => array_values($formatted), 'shown' => array_values($shown), 'site' => \Idno\Core\Idno::site()->config()->getURL()];
         PHP);
 

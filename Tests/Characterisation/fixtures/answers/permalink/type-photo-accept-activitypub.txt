@@ -58,8 +58,15 @@ x-powered-by: https://idno.co
     "cc": [
         "{site}/actor/ada/followers"
     ],
-    "content": "A fixture photo",
+    "content": "<p>A fixture photo</p>The caption of the photo.",
     "updated": "2026-03-20T12:00:00+00:00",
+    "interactionPolicy": {
+        "canQuote": {
+            "automaticApproval": [
+                "https://www.w3.org/ns/activitystreams#Public"
+            ]
+        }
+    },
     "attachment": [
         {
             "type": "Image",
@@ -67,12 +74,5 @@ x-powered-by: https://idno.co
             "url": "{site}/file/00000000000040008000000000000013/photo.png",
             "name": "The caption of the photo."
         }
-    ],
-    "interactionPolicy": {
-        "canQuote": {
-            "automaticApproval": [
-                "https://www.w3.org/ns/activitystreams#Public"
-            ]
-        }
-    }
+    ]
 }

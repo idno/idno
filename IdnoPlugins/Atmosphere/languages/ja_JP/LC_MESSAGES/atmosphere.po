@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 00:34+0000\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -141,8 +141,8 @@ msgstr "コンテンツはあなたのサイトに残ります &mdash; 同期は
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:15
 #: ./templates/default/atmosphere/account/settings.html.twig:10
-msgid "Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
-msgstr "ステータス更新、動画、音声は、それぞれ独立したレコードとしてあなたのアカウントにも保存されます。下で希望しない限り、Bluesky には表示されません。ここで投稿を編集または削除すると、そのレコードも変更または削除されます。共有されるのは公開済みの投稿だけで、下書きや非公開の投稿は共有されません。"
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "ステータス更新、動画、音声、写真は、それぞれ独立したレコードとしてあなたのアカウントにも保存されます。下で希望しない限り、Bluesky には表示されません。ここで投稿を編集または削除すると、そのレコードも変更または削除されます。共有されるのは公開済みの投稿だけで、下書きや非公開の投稿は共有されません。"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:32
 #: ./templates/default/atmosphere/account/settings.html.twig:23
@@ -211,8 +211,8 @@ msgstr "Bluesky"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:74
 #: ./templates/default/atmosphere/account/settings.html.twig:67
-msgid "Also post my status updates, videos and audio to Bluesky"
-msgstr "ステータス更新、動画、音声を Bluesky にも投稿する"
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr "ステータス更新、動画、音声、写真を Bluesky にも投稿する"
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:77
 #: ./templates/default/atmosphere/account/settings.html.twig:69

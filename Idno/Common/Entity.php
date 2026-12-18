@@ -1715,29 +1715,41 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns an array of activitypub formatted attachments for this entity.
+         * Returns an array of activitypub formatted attachments for this entity: the images in its body.
+         * A content type that attaches files (a photo, an audio post) says so in asActivityPubObject().
          * @return array
          */
         function getFormattedAttachments()
         {
-            $images = [];
-            if ( 'image' === $this?->getActivityStreamsObjectType() &&
-             !empty($this->attachments)) {
-                foreach ($this->getAttachments(false) as $attachment) {
-                    if (!empty($attachment['url'])) {
-                        $image = (object)[
-                            'type' => ucfirst(explode('/', $attachment['mime-type'])[0]),
-                            'mediaType' => $attachment['mime-type'],
-                            'url' => $attachment['url'],
-                            'name' => $this->getShortDescription()
-                        ];
-                        $images[] = $image;
-                    }
-                }
-            } else {
-                $images = $this->getFormattedImagesFromBody();
-            }
-            return $images;
+            return $this->getFormattedImagesFromBody();
+        }
+
+        /**
+         * This post as an ActivityPub object. $object is what the site sends for any post
+         * (id, type, url, attributedTo, published, to, cc, content, and where they apply name,
+         * updated, tag, attachment, inReplyTo, location). A content type overrides this to return
+         * it changed, or null when the type is not something to announce to other servers.
+         *
+         * @param  array $object
+         * @return array|null
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            return $object;
+        }
+
+        /**
+         * This post as what is written to the member's AT Protocol account. $source is what the site
+         * writes for any post: 'kind' => 'document' with 'title', 'fallback_title', 'html', 'url',
+         * 'created', 'tags' and 'langs'. A content type overrides this to return it changed (another
+         * kind and that kind's values), or null when the type is not written there at all.
+         *
+         * @param  array $source
+         * @return array|null
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return $source;
         }
 
         /**
@@ -2096,8 +2108,12 @@ namespace Idno\Common {
         {
             $src = array();
             if ($body = $this->getBody()) {
+                // What a person wrote is not always HTML a parser is happy with: its complaints are not this post's failure
                 $doc = new \DOMDocument();
+                $before = libxml_use_internal_errors(true);
                 $doc->loadHTML($body);
+                libxml_clear_errors();
+                libxml_use_internal_errors($before);
                 if ($images = $doc->getElementsByTagName('img')) {
                     foreach ($images as $image) {
                         if ($source = $image->getAttribute('src')) {
@@ -2134,8 +2150,12 @@ namespace Idno\Common {
         {
             $images_arr = array();
             if ($body = $this->getBody()) {
+                // What a person wrote is not always HTML a parser is happy with: its complaints are not this post's failure
                 $doc = new \DOMDocument();
+                $before = libxml_use_internal_errors(true);
                 $doc->loadHTML($body);
+                libxml_clear_errors();
+                libxml_use_internal_errors($before);
                 if ($images = $doc->getElementsByTagName('img')) {
                     foreach ($images as $image) {
                         if ($source = $image->getAttribute('src')) {

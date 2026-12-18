@@ -6,7 +6,7 @@ namespace IdnoPlugins\Atmosphere\Record;
 
 /**
  * Builds the records of Idno's own lexicons (the files in lexicons/), which a member's
- * status updates, videos and audio are written to their PDS as:
+ * status updates, videos, audio and photos are written to their PDS as:
  *
  * | Post                                  | Collection          |
  * |---------------------------------------|---------------------|
@@ -14,6 +14,7 @@ namespace IdnoPlugins\Atmosphere\Record;
  * | a video by its address (Video plugin) | co.idno.feed.video  |
  * | a video file (Media plugin)           | co.idno.feed.video  |
  * | an audio file (Media plugin)          | co.idno.feed.audio  |
+ * | a photo (Photo plugin)                | co.idno.feed.photo  |
  *
  * These are not Bluesky records: nothing written with them appears in Bluesky. A member
  * who wants their posts there as well turns that on, and PostRecord builds those.
@@ -25,6 +26,7 @@ final class FeedRecord
     const STATUS = 'co.idno.feed.status';
     const VIDEO = 'co.idno.feed.video';
     const AUDIO = 'co.idno.feed.audio';
+    const PHOTO = 'co.idno.feed.photo';
 
     /// What the lexicons allow
     const MAX_TEXT_GRAPHEMES = 10000;
@@ -33,6 +35,9 @@ final class FeedRecord
     const MAX_TITLE_BYTES = 3000;
     const MAX_TAGS = 50;
     const MAX_REPLIES = 10;
+    const MAX_IMAGES = 4;
+    const MAX_ALT_GRAPHEMES = 1000;
+    const MAX_ALT_BYTES = 10000;
 
     /**
      * The collection a post is written to.
@@ -56,9 +61,37 @@ final class FeedRecord
                 }
 
                 return empty($source['audio']) ? self::VIDEO : self::AUDIO;
+            case 'photo':
+                return self::images($source) !== [] ? self::PHOTO : null;
             default:
                 return null;
         }
+    }
+
+    /**
+     * The pictures of a photo post that a record can name: those with an address, at most as many as the lexicon allows.
+     *
+     * @return list<array{image: string, alt: string, mimeType?: string}>
+     */
+    private static function images(array $source): array
+    {
+        $images = [];
+        foreach ((array) ($source['images'] ?? []) as $image) {
+            if (!is_array($image) || !RichText::isHttpUri($image['url'] ?? null)) {
+                continue;
+            }
+            $entry = [
+                'image' => $image['url'],
+                'alt'   => RichText::truncate(PostRecord::plain($image['alt'] ?? ''), self::MAX_ALT_GRAPHEMES, self::MAX_ALT_BYTES),
+            ];
+            $type = is_string($image['type'] ?? null) ? strtolower(trim($image['type'])) : '';
+            if (preg_match('~\Aimage/[a-z0-9.+-]{1,100}\z~', $type) === 1) {
+                $entry['mimeType'] = $type;
+            }
+            $images[] = $entry;
+        }
+
+        return array_slice($images, 0, self::MAX_IMAGES);
     }
 
     /**
@@ -95,6 +128,8 @@ final class FeedRecord
         } elseif ($collection === self::AUDIO) {
             $record['audio'] = $file['url'];
             $record += self::fileFacts($file);
+        } elseif ($collection === self::PHOTO) {
+            $record['images'] = self::images($source);
         }
 
         if ($collection !== self::STATUS) {

@@ -18,9 +18,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
  * What a member's posts become on their own PDS, and when. Called from the plugin's listeners and from the queue, never from a request that a visitor
  * controls: it acts for the owner of a post, with the connection that owner made, whoever saved the post.
  *
- * - A status update, a video or an audio post is written as a record of Idno's own lexicons (`FeedSync`); an audio post is also an episode of the
- *   member's series (`EpisodeSync`); and, for a member who asked for it, each is also a Bluesky post (`PostSync`). Any other post is a standard.site
- *   document, as it always was.
+ * - What a post becomes is the post's own to say (`Entity::asAtProtoSource()`, read by `PostSource`). A status update, a video or an audio post is
+ *   written as a record of Idno's own lexicons (`FeedSync`; so is a photo); an audio post is also an episode of the member's series (`EpisodeSync`); and, for a
+ *   member who asked for it, each is also a Bluesky post (`PostSync`). An article is a standard.site document. A type that says it is not written
+ *   (a static page, a bookmark) writes nothing, and has what an earlier version wrote taken away when it is next saved. A type that fails to say
+ *   (it throws, or answers with something that is not a source) has not said "not written": its posts are left exactly as they are, whatever they
+ *   have on the account, and a removal that is waiting for one is neither tried nor dropped until the type answers again.
  * - Only a post that is public and published, on a public site, is written (`shouldSync()`). A private site writes nothing.
  * - When a post that has a record stops being that (it is deleted, made private, turned into a draft, or taken down by moderation or by a ban), the
  *   record is deleted, and written again when the post is public and published again. A site made private deletes the records it had written.
@@ -74,6 +77,10 @@ final class EntitySync
         if ($this->memberFor($object) === null) {
             return null;
         }
+        // A type that has not said what the post becomes: nothing is written and nothing is taken away
+        if ($this->isUndecided($object)) {
+            return null;
+        }
         if ($this->shouldSync($object)) {
             return 'sync';
         }
@@ -90,12 +97,33 @@ final class EntitySync
         if (!self::isContent($object)) {
             return false;
         }
+        // A post of a type that is not written to the member's account (a static page, a bookmark) never is
+        if ($this->posts->sourceKind($object) === null) {
+            return false;
+        }
+        return $this->isPublicNow($object);
+    }
+
+    /**
+     * Whether a post is public and published on a public site, whatever its type says it becomes.
+     */
+    private function isPublicNow(mixed $object): bool
+    {
         // Nothing posted on a private site is public, whatever the post's own access says
-        if (!$this->config->isPublicSite()) {
+        if (!self::isContent($object) || !$this->config->isPublicSite()) {
             return false;
         }
 
         return $object->isPublic() && $object->getPublishStatus() === 'published';
+    }
+
+    /**
+     * Whether nothing can be decided for a post: it is public and published, and its type failed to say what it becomes. Its records are then left as
+     * they are. A post that is no longer public is never undecided: its records are taken away whatever its type answers.
+     */
+    private function isUndecided(mixed $object): bool
+    {
+        return $this->isPublicNow($object) && $this->posts->isUnknown($object);
     }
 
     /**
@@ -132,6 +160,10 @@ final class EntitySync
                 $this->remove($object, false);
             }
 
+            return;
+        }
+        // A type that has not said what the post becomes leaves it as it is: not written, and not taken away either
+        if ($this->isUndecided($entity)) {
             return;
         }
         $changed = $this->shouldSync($entity) ? $this->sync($entity) : $this->remove($entity, true);
@@ -178,9 +210,14 @@ final class EntitySync
         if ($user === null) {
             return false;
         }
+        // A post of a type that is not written (a static page, a bookmark) writes nothing; what was written before is taken away (remove())
+        $kind = $this->posts->sourceKind($entity);
+        if ($kind === null) {
+            return false;
+        }
         // A kind that is written as a record only while its plugin is on (a video): while it is off nothing new is written for it, not as a record and
         // not as a document. What was written before is still taken away (remove()).
-        if ($this->posts->isRecordClass($entity) && !$this->posts->handles($entity)) {
+        if ($this->posts->isRecordKind($entity) && !$this->posts->handles($entity)) {
             return false;
         }
         $entityId = (string) $entity->getID();
@@ -255,13 +292,21 @@ final class EntitySync
             $changed = true;
         }
 
-        // Earlier versions wrote these posts as standard.site documents: that record is replaced
+        // A post that was a standard.site document before it was this kind (an earlier version wrote a photo as one) has that document taken away: a
+        // removal the PDS does not take now is kept on the member's list to try again, so the post forgets the document either way (the list does not
+        // name the post: the document is never written again, so a post that is public and published is no reason to drop the removal)
+        $removedDocument = false;
         if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri) && $wanted()) {
-            $client->deleteDocument($entity);
+            $this->removals->begin();
+            $this->removals->delete($client, 'site.standard.document', $client->entityToRkey($entity));
             $entity->standardsitesync_uri = null;
-            $changed = true;
+            $changed = $removedDocument = true;
         }
-        Main::saveAfterSuccess($user, $client);
+        if ($removedDocument) {
+            $this->removals->settle($user, $client);
+        } else {
+            Main::saveAfterSuccess($user, $client);
+        }
         if ($changed) {
             $this->keep($entity, true);
         }
@@ -280,8 +325,10 @@ final class EntitySync
     public function remove(Entity $entity, bool $save): bool
     {
         $user = self::isContent($entity) ? $this->memberFor($entity) : null;
-        // Nothing here depends on the plugin of a kind of post being on: what is taken away is found from the fields stored on the post
-        if ($user === null || ($this->posts->isRecordClass($entity) && !$this->hasRemoteRecord($entity))) {
+        // Nothing here depends on the plugin of a kind of post being on: what is taken away is found from the fields stored on the post. Only a post
+        // that is a standard.site document is also looked for blind, by its key; a record kind or a type that is not written has what it stored.
+        $document = $this->posts->sourceKind($entity) === 'document';
+        if ($user === null || (!$document && !$this->hasRemoteRecord($entity))) {
             return false;
         }
 
@@ -299,7 +346,7 @@ final class EntitySync
             if ($this->episodes->remove($client, $entity, $this->removals)) {
                 $changed = true;
             }
-            if (!$this->posts->isRecordClass($entity) || !empty($entity->standardsitesync_uri)) {
+            if ($document || !empty($entity->standardsitesync_uri)) {
                 $this->removals->delete($client, 'site.standard.document', $client->entityToRkey($entity));
                 if (!empty($entity->standardsitesync_uri)) {
                     $entity->standardsitesync_uri = null;
@@ -331,16 +378,20 @@ final class EntitySync
     }
 
     /**
-     * Asks whether a post is public and published as it is stored now: a removal kept for a post that is, is no longer wanted.
+     * Asks whether a post is public and published as it is stored now: a removal kept for a post that is, is no longer wanted. The answer is null
+     * for a post whose content type has not said what it becomes: its removal is neither run nor dropped.
      *
-     * @return \Closure(string): bool
+     * @return \Closure(string): ?bool
      */
     public function liveCheck(): \Closure
     {
-        return function (string $id): bool {
+        return function (string $id): ?bool {
             $post = $this->stored($id);
+            if ($post === null) {
+                return false;
+            }
 
-            return $post !== null && $this->shouldSync($post);
+            return $this->isUndecided($post) ? null : $this->shouldSync($post);
         };
     }
 
@@ -403,7 +454,7 @@ final class EntitySync
         PostSync::copyLinks($worked, $fresh);
         $this->saveQuietly($fresh);
 
-        if ($takeAwayWhenNotWanted && !$this->shouldSync($fresh) && $this->hasRemoteRecord($fresh)) {
+        if ($takeAwayWhenNotWanted && !$this->shouldSync($fresh) && $this->hasRemoteRecord($fresh) && !$this->isUndecided($fresh)) {
             $this->remove($fresh, true);
         }
     }

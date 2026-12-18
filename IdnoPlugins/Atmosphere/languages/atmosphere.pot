@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: atmosphere\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 00:34+0000\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -144,7 +144,7 @@ msgstr ""
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:15
 #: ./templates/default/atmosphere/account/settings.html.twig:10
-msgid "Status updates, videos and audio are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
 msgstr ""
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:32
@@ -214,7 +214,7 @@ msgstr ""
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:74
 #: ./templates/default/atmosphere/account/settings.html.twig:67
-msgid "Also post my status updates, videos and audio to Bluesky"
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
 msgstr ""
 
 #: ./templates/classic/atmosphere/account/settings.tpl.php:77
