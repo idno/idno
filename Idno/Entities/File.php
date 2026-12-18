@@ -1,7 +1,12 @@
 <?php
 
 /**
- * User-created file representation
+ * Helpers for stored files: saving an upload to the site's file store, making thumbnails, checking that a file is
+ * safe to serve, and finding a file again from its id or address.
+ *
+ * It is not an entity. The bytes and the lookup belong to the file store (Idno\Files\FileSystem); what
+ * getByID() returns is an Idno\Files\File. The methods that read properties of `$this` (getMimeType(), getURL(),
+ * passThroughBytes()) are left from an earlier design and have nothing to read here.
  *
  * @package    idno
  * @subpackage core
@@ -13,10 +18,10 @@ namespace Idno\Entities {
     {
 
         /**
-         * Write data to temporary file.
-         * This function writes a temporary file, returning filename on success.
+         * Writes data to a new temporary file in the site's temp folder. The caller deletes the file when done.
          *
-         * @param type $data
+         * @param  string $data The bytes to write
+         * @return string|false The path of the new file, or false when no temporary file could be made
          */
         public static function writeTmpFile($data)
         {
@@ -32,13 +37,18 @@ namespace Idno\Entities {
         }
 
         /**
-         * Given a path to an image on disk, generates and saves a thumbnail with maximum dimension $max_dimension.
+         * Given a path to a JPEG, PNG or GIF on disk, makes a smaller copy, stores it in the file store and returns where it is.
+         * A JPEG that records a rotation is turned the right way up first.
          *
-         * @param string $file_path Path to the file.
-         * @param string $filename Filename that the file should have on download.
-         * @param int $max_dimension The maximum number of pixels the thumbnail image should be along its longest side.
-         * @param bool $square If this is set to true, the thumbnail will be made square.
-         * @return bool|id
+         * Nothing is made when the image is already no larger than `$max_dimension` on both sides, or is of another type.
+         *
+         * @param string $file_path     Path to the file.
+         * @param string $filename      Filename that the thumbnail should have on download (the extension is added).
+         * @param int    $max_dimension The maximum number of pixels the thumbnail image should be along its longest side.
+         * @param bool   $square        If this is set to true, the thumbnail will be made square by cropping the centre.
+         * @return string|false The stored thumbnail's id followed by `/thumb.<ext>`. False when the file is not an image
+         *                      at all. An image that is small enough, or of an unsupported type, gives false
+         *                      for the thumbnail too (the function then returns the unset thumbnail value, false).
          */
         public static function createThumbnailFromFile($file_path, $filename, $max_dimension = 800, $square = false)
         {
@@ -159,14 +169,19 @@ namespace Idno\Entities {
         }
 
         /**
-         * Save a file to the filesystem and return the ID
+         * Saves a file from disk into the site's file store.
          *
-         * @param string $file_path Full local path to the file
-         * @param string $filename Filename to store
-         * @param string $mime_type MIME type associated with the file
-         * @param bool $return_object Return the file object? If set to false (as is default), will return the ID
-         * @param bool $destroy_exif When true, if an image is uploaded the exif data will be destroyed.
-         * @return bool|\id Depending on success
+         * For an image, the stored MIME type comes from the image itself rather than from the caller, and a missing
+         * or wrong extension is corrected (`.jpg`, `.gif`, `.png`, `.svg` or `.webp`). With `$destroy_exif`, a JPEG is
+         * rewritten without its EXIF data (turned the right way up first) in place, so the file at `$file_path` changes.
+         *
+         * @param string $file_path     Full local path to the file
+         * @param string $filename      Filename to store
+         * @param string $mime_type     MIME type associated with the file
+         * @param bool   $return_object Return the stored file instead of its id (default false: the id)
+         * @param bool   $destroy_exif  When true and the file is a JPEG, the EXIF data is removed.
+         * @return mixed The file's id (or the file when `$return_object` is true). False when the path does not exist, the
+         *               filename is empty, there is no file store, or the store could not save it.
          */
         public static function createFromFile($file_path, $filename, $mime_type = 'application/octet-stream', $return_object = false, $destroy_exif = false)
         {
@@ -269,7 +284,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Determines whether a file is an image or not.
+         * Determines whether a file is an image PHP can read the size of (so an SVG, which has no pixel size, is not).
          *
          * @param string $file_path The path to a file
          * @return bool
@@ -286,10 +301,13 @@ namespace Idno\Entities {
         }
 
         /**
-         * Detects whether the file contains PHP or script tags, eg to check for embedded code in GIFs
-         * @param $file_path
-         * @param $file_name? Optionally, the file name
-         * @return bool
+         * Checks that an upload carries nothing that could run if the file were opened in a browser: script or PHP tags,
+         * event-handler attributes (`onclick=`, `onerror=` and the like) and `javascript:` addresses, in the file's
+         * contents or in its name. This catches code hidden in an image or SVG.
+         *
+         * @param  string $file_path The path to the file to read
+         * @param  string $file_name Optionally, the name the file will be stored under, checked the same way
+         * @return bool True when nothing suspect was found
          */
         public static function isFileFreeFromScriptTags($file_path, $file_name = '')
         {
@@ -312,10 +330,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a file by ID
+         * Finds a stored file by its id.
          *
-         * @param string $id
-         * @return \Idno\Common\Entity|null
+         * @param  string $id The file's id; anything but a non-empty string finds nothing
+         * @return \Idno\Files\File|false The file, or false when it does not exist, there is no file store or the store failed (the failure is logged)
          */
         static function getByID($id)
         {
@@ -334,9 +352,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Given a file and an original file path, determines whether this file is an SVG
+         * Says whether an upload is an SVG, going by the extension of the name it was uploaded as. The contents are not looked at.
          *
-         * @param  $file_path
+         * @param  string $file_path          The path of the file (not used)
+         * @param  string $original_file_path The name or path the file had when it was uploaded
          * @return bool
          */
         public static function isSVG($file_path, $original_file_path)
@@ -349,10 +368,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a file by UUID
+         * Finds a stored file by the id the file store gave it, with no processing of the id.
          *
-         * @param string $uuid
-         * @return bool|\Idno\Common\Entity
+         * @param  string $uuid
+         * @return mixed The file, or false when there is no file store
          */
         static function getByUUID($uuid)
         {
@@ -364,11 +383,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Attempt to extract a file from a URL to it. Will fail with false if the file is external or otherwise
-         * can't be retrieved.
+         * Finds the stored file an address of this site points to (`https://example.com/file/<id>/name.jpg`).
          *
-         * @param  $url
-         * @return \Idno\Common\Entity|null
+         * @param  string $url
+         * @return \Idno\Files\File|false The file, or false when the address is not a file of this site (an external address included) or the file is gone
          */
         static function getByURL($url)
         {
@@ -382,9 +400,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Return the MIME type associated with this file
+         * The MIME type recorded on the object, or `application/octet-stream` when it has none.
          *
-         * @return null|string
+         * @return string
          */
         function getMimeType()
         {
@@ -397,7 +415,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the publicly visible filename associated with this file
+         * The public address of the file, `<site>/file/<id>/<name>`, or an empty string when the object has no id.
          *
          * @return string
          */
@@ -410,18 +428,24 @@ namespace Idno\Entities {
             return '';
         }
 
+        /**
+         * The same as delete().
+         */
         function remove()
         {
             return $this->delete();
         }
 
+        /**
+         * Does nothing: deleting a stored file is not implemented here.
+         */
         function delete()
         {
             // TODO deleting files would be good ...
         }
 
         /**
-         * Passes through the contents of this file.
+         * Prints the contents of this file.
          */
         function passThroughBytes()
         {

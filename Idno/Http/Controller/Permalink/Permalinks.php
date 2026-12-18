@@ -66,6 +66,9 @@ interface Permalinks
      */
     public function owner(Entity $entity): ?User;
 
+    /**
+     * The title of the entity's page.
+     */
     public function title(Entity $entity): string;
 
     /**

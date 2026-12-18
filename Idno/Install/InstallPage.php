@@ -228,11 +228,18 @@ JS;
         );
     }
 
+    /**
+     * The `Content-Security-Policy` header the installer's pages are sent with: nothing loads from anywhere except the
+     * page's own styles and script (named by the nonce), requests to the site itself and forms that post back to it.
+     */
     public static function contentSecurityPolicy(string $nonce): string
     {
         return "default-src 'none'; style-src 'nonce-" . $nonce . "'; script-src 'nonce-" . $nonce . "'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
     }
 
+    /**
+     * Escapes text for use inside HTML, in an element or in a quoted attribute.
+     */
     public static function e(string $text): string
     {
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');

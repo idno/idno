@@ -9,10 +9,14 @@ use Idno\Entities\User;
 use Idno\Http\Controller\Discovery\WebfingerDirectory;
 
 /**
- * The members WebFinger describes (none on a private site), over the legacy application: a user found by handle, the links the `webfinger` event's listeners give.
+ * Adapts the WebFinger endpoint to the legacy application: it finds the member an `acct:` address names, and gives their aliases and the links that the
+ * listeners of the `webfinger` event add. A private site describes no member, and neither does a closed or banned account.
  */
 final class LegacyWebfingerDirectory implements WebfingerDirectory
 {
+    /**
+     * The aliases and links for an `acct:handle@host` resource, or null when it names no member the site may describe.
+     */
     public function find(string $resource): ?array
     {
         // A private site names no member to anybody

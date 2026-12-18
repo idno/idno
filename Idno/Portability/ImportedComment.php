@@ -9,6 +9,12 @@ namespace Idno\Portability;
  */
 final class ImportedComment
 {
+    /**
+     * @param string $author  the name the commenter gave
+     * @param string $url     the commenter's address, as safeUrl() leaves it
+     * @param string $content the comment's text
+     * @param int    $time    when it was written, as a Unix timestamp
+     */
     public function __construct(
         public readonly string $author,
         public readonly string $url,

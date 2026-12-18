@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Idno\Legacy\VerbatimLogFormatter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// Log channels and where each is written.
 return static function (ContainerConfigurator $container): void {
     // Idno\Core\Logging builds the complete line ("Idno (host): level - message") and
     // filters by the site's log level, so this channel writes the message verbatim.

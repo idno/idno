@@ -9,7 +9,7 @@ use Idno\Core\Idno;
 use Idno\Queue\SitePrivacyContext;
 
 /**
- * The queue's SitePrivacyContext over the legacy settings: the stored `walled_garden` replaces the worker's copy of it, with one read of the stored
+ * Keeps a queue worker's idea of whether the site is private current, over the legacy settings: the stored `walled_garden` replaces the worker's copy of it, with one read of the stored
  * settings, so a job that starts after the site went private (or public) acts on that.
  */
 final class LegacySitePrivacyContext implements SitePrivacyContext
@@ -18,6 +18,9 @@ final class LegacySitePrivacyContext implements SitePrivacyContext
     {
     }
 
+    /**
+     * Reads the stored `walled_garden` setting again and uses it in place of the worker's copy, unless the boot configuration sets it.
+     */
     public function refresh(): void
     {
         if ($this->settings->isOverridden('walled_garden')) {

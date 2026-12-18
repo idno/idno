@@ -13,5 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 interface ForbiddenPage
 {
+    /**
+     * The 403 page for this request, or null when it cannot be drawn.
+     */
     public function render(Request $request): ?Response;
 }

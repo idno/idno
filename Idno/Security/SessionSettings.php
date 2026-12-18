@@ -9,6 +9,9 @@ namespace Idno\Security;
  */
 final class SessionSettings
 {
+    /**
+     * @param bool $secure whether the site is served over https, so that the session cookie is marked `Secure`
+     */
     public function __construct(
         public readonly bool $secure,
     )

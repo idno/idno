@@ -16,13 +16,12 @@ use Idno\Storage\Files\FileStoreException;
 use League\Flysystem\FilesystemException;
 
 /**
- * The stored files over the legacy application: the file page's rules of who may have a file, as the legacy page held them.
+ * Adapts the file page to the legacy application: it looks a stored file up and decides who may be given it, and how long a cache may keep it.
  *
  * A file that carries `restricted` metadata (an export archive, an upload waiting for its import) is for administrators only, whoever has its address. It
  * fails closed: the key being there restricts, whatever it holds, and without an administrator's session the answer is a refusal, before anything of the
- * file is read or sent. `site_export` is the mark an earlier 2.0 development build put on an archive: it restricts the same way. An archive made by an
- * earlier release has no mark: the one the settings record is an archive, and restricted all the same (the setting is the request's own, loaded from the
- * database, not an entity).
+ * file is read or sent. A file marked `site_export` restricts the same way. An archive made by an earlier release has no mark: the one the settings
+ * record is an archive, and restricted all the same (the setting is the request's own, loaded from the database, not an entity).
  *
  * On a private site (`walled_garden`) a visitor who is not signed in is given no file at all (the outcome of a missing file), before any rule below is asked.
  *
@@ -34,6 +33,10 @@ use League\Flysystem\FilesystemException;
  */
 final class LegacyStoredFiles implements StoredFiles
 {
+    /**
+     * Finds the file and decides what the visitor is given: the file with how it may be cached, or the reason it is not served (missing, administrators only,
+     * or the store cannot be read). The rules are above.
+     */
     public function lookUp(string $id): FileLookup
     {
         // A private site gives a visitor (nobody signed in) no stored file: the files are those of the members' posts and the members' pictures, and the
@@ -155,6 +158,9 @@ final class LegacyStoredFiles implements StoredFiles
         ));
     }
 
+    /**
+     * Closes the browser's session for the rest of the request, because a file can take a long time to send.
+     */
     public function releaseSession(): void
     {
         // Close the session early: the file may be a long time in the sending

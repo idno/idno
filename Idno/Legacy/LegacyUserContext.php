@@ -20,6 +20,10 @@ final class LegacyUserContext implements UserContext
     {
     }
 
+    /**
+     * Runs the work as the member with this id, signed in for the duration, and signs them out afterwards. With no id the work runs as nobody. When the member is
+     * closed, banned or deleted the event is dropped with a warning and null is returned. Throws a `\RuntimeException` when the member cannot be signed in.
+     */
     public function runAs(?string $id, callable $work): mixed
     {
         // What an earlier message authenticated statelessly must not shadow the user this one runs as.
@@ -51,6 +55,9 @@ final class LegacyUserContext implements UserContext
         }
     }
 
+    /**
+     * Signs out any member (session or stateless) left over from an earlier message.
+     */
     public function ensureNobodyLoggedOn(): void
     {
         // Neither a session user nor a stateless one (a listener may have authenticated one) stays for the next message.

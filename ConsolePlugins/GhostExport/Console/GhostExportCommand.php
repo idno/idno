@@ -49,6 +49,8 @@ final class GhostExportCommand extends Command
     private array $tags = [];
 
     /**
+     * @param CommandTranslator $translator translates the command's texts
+     * @param string $projectDir the project's root; the default output folder is `var/export/` under it
      * @param \Closure(): Template $template
      * @param \Closure(): \Idno\Core\DataConcierge $database
      */
@@ -73,6 +75,10 @@ final class GhostExportCommand extends Command
             ->addOption('include-private', null, InputOption::VALUE_NONE, $this->translator->translate('Also write the posts that are not public, as drafts that are not public (they are left out otherwise)'));
     }
 
+    /**
+     * Writes the export files and prints the path of each. Returns failure, without writing, when the folder is unusable or
+     * already holds export files and `--force` was not given. Status updates are never exported, and neither is a post with no text.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $directory = $this->directory($input, $output);
@@ -252,7 +258,11 @@ final class GhostExportCommand extends Command
     }
 
     /**
+     * Writes one export file (mode 0600) with the tags and members collected so far, and prints its path.
+     *
      * @param array<string, mixed> $export
+     *
+     * @throws \RuntimeException when the file cannot be opened for writing
      */
     private function write(array $export, string $file, OutputInterface $output): void
     {
@@ -270,6 +280,10 @@ final class GhostExportCommand extends Command
         $output->writeln($file);
     }
 
+    /**
+     * The export's own number for the member with this record id, adding them to the `users` list the first time they are seen.
+     * Null when no such member exists.
+     */
     private function safeAuthorId(string $userId): ?int
     {
         $user = User::getByID($userId);
@@ -298,6 +312,9 @@ final class GhostExportCommand extends Command
         return $this->authorMap[$userId];
     }
 
+    /**
+     * The export's own number for a tag (its `#` removed), adding it to the `tags` list the first time it is seen.
+     */
     private function safeTagId(string $tag): int
     {
         $tag = str_replace('#', '', $tag);

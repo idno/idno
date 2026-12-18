@@ -14,10 +14,16 @@ use League\Flysystem\Visibility;
  */
 final class NoAclS3Adapter extends AsyncAwsS3Adapter
 {
+    /**
+     * Does nothing: the bucket decides who can read an object.
+     */
     public function setVisibility(string $path, string $visibility): void
     {
     }
 
+    /**
+     * Always private, because a bucket without ACLs cannot say otherwise.
+     */
     public function visibility(string $path): FileAttributes
     {
         return new FileAttributes($path, null, Visibility::PRIVATE);

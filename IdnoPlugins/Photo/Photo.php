@@ -4,11 +4,27 @@ namespace IdnoPlugins\Photo {
 
     use Idno\Entities\File;
 
+    /**
+     * A photo post: one or more pictures with a title and a description.
+     *
+     * The stored fields that matter are `title`, `body` (the description, as sanitized HTML), `tags`, and
+     * `attachments`: one entry for each picture, with its `url`, `mime-type`, `length`, the id of its file
+     * record (`_id`) and its `alt` text, which describes the picture to someone who cannot see it. The
+     * thumbnails are kept in `thumbs_large`, `thumbs_medium` and `thumbs_small`, each keyed by the picture's
+     * file name and holding the thumbnail's file `id` and `name` (use `thumbnailUrl()` to get an address).
+     * `exif` holds the camera data of a JPEG, so the picture can be turned the right way up.
+     *
+     * Other servers get it as its pictures attached to a note, each named by its alt text. It is written to
+     * AT Protocol with its pictures.
+     */
     #[\Idno\Storage\Attribute\AsEntity('photo')]
     class Photo extends \Idno\Common\Entity
         implements \Idno\Common\JSONLDSerialisable
     {
 
+        /**
+         * The title, or "Untitled" when it has none.
+         */
         function getTitle()
         {
             if (empty($this->title)) {
@@ -18,14 +34,17 @@ namespace IdnoPlugins\Photo {
             }
         }
 
+        /**
+         * The description of the post, as HTML.
+         */
         function getDescription()
         {
             return $this->body;
         }
 
         /**
-         * Photo objects have type 'image'
-         * @return 'image'
+         * A photo post is an `image` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -155,14 +174,17 @@ namespace IdnoPlugins\Photo {
             return $source;
         }
 
+        /**
+         * Tells feed readers this item is a photo.
+         */
         function getMetadataForFeed()
         {
             return array('type' => 'photo');
         }
 
         /**
-         * Retrieve icon
-         * @return mixed|string
+         * The picture that stands for this post where an icon is wanted: its first large thumbnail, or the default icon.
+         * @return string
          */
         function getIcon()
         {
@@ -199,7 +221,7 @@ namespace IdnoPlugins\Photo {
         }
 
         /**
-         * Extend json serialisable to include some extra data
+         * The post as JSON, with the addresses of its thumbnails added under `thumbnails`, by size and file name.
          */
         public function jsonSerialize(): mixed
         {
@@ -231,7 +253,7 @@ namespace IdnoPlugins\Photo {
 
 
         /**
-         * Include thumbnails, so they get the same access control as the photo itself
+         * The ids of every stored file that belongs to this post: its pictures and its thumbnails, so that they get the same access control as the post itself.
          *
          * @return array
          */
@@ -254,8 +276,12 @@ namespace IdnoPlugins\Photo {
         }
 
         /**
-         * Saves changes to this object based on user input
-         * @return bool
+         * Reads the post from the request, stores the uploaded pictures and their thumbnails, and saves it.
+         *
+         * Every upload is checked before any is stored, so a post never ends up with only some of its photos. It
+         * returns false, with an error message for the member, when a file was not received in full, is not an
+         * image the site can show, seems to contain a script, or cannot be stored, and when a post has no picture at
+         * all. Pictures stored by a save that then fails are removed again. A public post is announced by webmention.
          */
         function saveDataFromInput()
         {
@@ -428,6 +454,9 @@ namespace IdnoPlugins\Photo {
             return true;
         }
 
+        /**
+         * The post as a schema.org `Photograph`, with its pictures.
+         */
         public function jsonLDSerialise(array $params = array())
         {
             $json = [

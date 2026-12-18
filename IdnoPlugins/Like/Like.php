@@ -4,10 +4,25 @@ namespace IdnoPlugins\Like {
 
     use IdnoPlugins\Like\Service\PageTitles;
 
+    /**
+     * A bookmark: a saved link to a page, with its title and a note of your own. The same class holds likes and reposts.
+     *
+     * The stored fields that matter are `body` (the address of the page, always an http or https one),
+     * `pageTitle` (the page's title, fetched when the member leaves it empty), `description` (the
+     * member's note, as HTML), `tags`, and one of `bookmarkof`, `likeof` or `repostof` (the same address,
+     * which says what kind of link it is; a post with none of them is a bookmark). When the address
+     * belongs to a post on this site, `object_context_id` holds that post's record id.
+     *
+     * Other servers get it as a note with the member's note and a link named by the page title. It is
+     * not written to AT Protocol.
+     */
     #[\Idno\Storage\Attribute\AsEntity('like')]
     class Like extends \Idno\Common\Entity
     {
 
+        /**
+         * The title of the page, or the stored address when the page has no title.
+         */
         function getTitle()
         {
             if (!empty($this->pageTitle)) {
@@ -16,6 +31,9 @@ namespace IdnoPlugins\Like {
             return strip_tags($this->body);
         }
 
+        /**
+         * The address followed by the member's note, as the post's text.
+         */
         function getDescription()
         {
             $body = $this->body;
@@ -25,6 +43,9 @@ namespace IdnoPlugins\Like {
             return $body;
         }
 
+        /**
+         * The address of the post: an address set on it, its canonical one, or `/bookmark/<id>/<title>` on this site.
+         */
         function getURL()
         {
             // If we have a URL override, use it
@@ -128,8 +149,14 @@ namespace IdnoPlugins\Like {
         }
 
         /**
-         * Saves changes to this object based on user input
-         * @return true|false
+         * Reads the bookmark from the request and saves it.
+         *
+         * Returns true when it was saved or published. It returns false, with an error message for the
+         * member, when there is no address, when the address is not an http or https one, or when no title
+         * was given and none could be fetched from the page. A public bookmark is announced to the page's
+         * site by webmention.
+         *
+         * @return bool
          */
         function saveDataFromInput()
         {
@@ -237,6 +264,9 @@ namespace IdnoPlugins\Like {
 
         }
 
+        /**
+         * Tells the page this bookmark linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {

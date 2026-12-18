@@ -60,11 +60,17 @@ final class PluginRouteLoader extends Loader
         parent::__construct();
     }
 
+    /**
+     * Whether this loader handles the resource type: only `idno_plugins`.
+     */
     public function supports(mixed $resource, ?string $type = null): bool
     {
         return $type === self::TYPE;
     }
 
+    /**
+     * Collects the attribute routes of every installed plugin's `Http/` folder, named and marked as that plugin's. A plugin that is broken, or whose routes cannot be imported, adds none, and the reason is logged.
+     */
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
         $collection = new RouteCollection();

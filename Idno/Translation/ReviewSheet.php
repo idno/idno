@@ -71,6 +71,7 @@ final class ReviewSheet
         'Idno/Legacy/' => 'Messages from the site',
     ];
 
+    /** The area a string gets when none of AREAS matches its reference. */
     public const ELSEWHERE = 'Elsewhere on the site';
 
     /** The largest sheet the import reads, in bytes: a sheet with every string and its context is about one megabyte. */
@@ -87,6 +88,9 @@ final class ReviewSheet
     /** The most refusals the import lists one by one. */
     private const MAX_REPORTED = 50;
 
+    /**
+     * @param CatalogueCheck $check judges each correction on import, so a sheet cannot put a broken string into a catalogue
+     */
     public function __construct(private readonly CatalogueCheck $check)
     {
     }
@@ -138,7 +142,8 @@ final class ReviewSheet
     }
 
     /**
-     * Reads a returned sheet and writes the corrections it holds into the catalogues of the locale.
+     * Reads a returned sheet and writes the corrections it holds into the catalogues of the locale. This changes the `.po` files:
+     * each catalogue that takes at least one correction is rewritten, and a catalogue that does not exist yet is created from its template.
      *
      * @param list<CatalogueDomain> $domains
      * @param list<string> $sameAsEnglish the strings this language may translate as themselves

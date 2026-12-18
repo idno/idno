@@ -162,6 +162,9 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
         }
     }
 
+    /**
+     * Logs a failed upload and tells the member (and an administrator, how to fix the upload directory) in the session messages.
+     */
     private function storeFailed(\Throwable $e): void
     {
         ($this->logger)()->error('Exception while uploading file', ['error' => $e]);

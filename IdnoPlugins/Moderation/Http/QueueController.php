@@ -42,6 +42,9 @@ final class QueueController
     {
     }
 
+    /**
+     * The moderation queue, in the tab the request asks for: unresolved, resolved, banned or the log.
+     */
     #[Route('/{lead}admin/moderation{slash}', name: 'queue', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Admin\Queue', settingsPage: true)]
     public function queue(PageContext $page): Response
@@ -49,6 +52,9 @@ final class QueueController
         return $this->draw($page, null);
     }
 
+    /**
+     * One case's page: its reports, its history, and the actions an administrator can take. A case that does not exist, or that the administrator may not handle, is a 404.
+     */
     #[Route('/{lead}admin/moderation/case/{id}{slash}', name: 'case', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Admin\Case', settingsPage: true)]
     public function case(PageContext $page, string $id): Response

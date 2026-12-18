@@ -12,9 +12,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * `robots.txt`, the web app manifest and the service worker script: three pages that were
- * legacy classes (each `#[SitePage]` names the class whose page it is). The manifest and the service worker are public on a private site (a browser fetches them
- * without the visitor's cookie); `robots.txt` is not, as it was.
+ * `robots.txt`, the web app manifest and the service worker script. The manifest and the service worker are public on a private site (a browser fetches them
+ * without the visitor's cookie); `robots.txt` is not.
  */
 #[AsController]
 final class SiteFilesController
@@ -23,6 +22,9 @@ final class SiteFilesController
     {
     }
 
+    /**
+     * The site's `robots.txt`, drawn from a template so a plugin can add to it. A private site does not show it to visitors who are not signed in.
+     */
     #[Route('/{lead}robots.txt{slash}', name: 'idno_robots', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Txt\Robots')]
     public function robots(PageContext $page): Response
@@ -30,6 +32,9 @@ final class SiteFilesController
         return $this->files->robots($page);
     }
 
+    /**
+     * The web app manifest: the site's name, its icons and where the app starts. Public even on a private site, because a browser asks for it without the visitor's cookie.
+     */
     #[Route('/{lead}chrome/manifest.json{slash}', name: 'idno_manifest', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Chrome\Manifest', publicOnPrivateSite: true)]
     public function manifest(PageContext $page): Response

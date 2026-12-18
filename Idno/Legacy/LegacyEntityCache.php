@@ -12,6 +12,9 @@ use Idno\Queue\EntityCache;
  */
 final class LegacyEntityCache implements EntityCache
 {
+    /**
+     * Forgets every entity the legacy entity cache holds, so the next read goes to the store.
+     */
     public function clear(): void
     {
         Entity::clearEntityCache();

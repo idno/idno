@@ -30,6 +30,9 @@ final class WebSubController
         methods: ['GET', 'POST'],
         formTokenReplacedBy: 'WebSub content distribution: the hub is another server with no session; a delivery is accepted only for a subscription the subscriber really has, and one made with a secret only with a valid X-Hub-Signature; the body is only handed to the listeners of websub/received'
     )]
+    /**
+     * The WebSub callback for one subscription. A hub's GET verifies a subscription, and its POST delivers new content. `$subscriber` and `$subscription` are the record ids of the two members the callback address names.
+     */
     public function __invoke(PageContext $page, string $subscriber, string $subscription): Response
     {
         $request = $page->request();

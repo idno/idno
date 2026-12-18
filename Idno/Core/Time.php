@@ -1,7 +1,8 @@
 <?php
 
     /**
-     * Time and time manipulation functions.
+     * Static helpers for HTTP dates and time zone offsets: used for headers, and for showing a post's
+     * time zone next to the viewer's own.
      *
      * @package    idno
      * @subpackage core
@@ -13,9 +14,10 @@ namespace Idno\Core {
     {
 
         /**
-         * Convert an epoch timestamp into an RFC2616 (HTTP) compatible date.
+         * Converts a Unix timestamp into an HTTP date, such as `Fri, 18 Dec 2026 09:30:00 GMT`.
          *
-         * @param type $timestamp Optionally, an epoch timestamp. Defaults to the current time.
+         * @param  int|false $timestamp Seconds since the epoch. Defaults to now.
+         * @return string
          */
         public static function timestampToRFC2616($timestamp = false)
         {
@@ -27,10 +29,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Get the GMT offset from a timezone.
+         * The current offset from UTC of a time zone, daylight saving included.
          *
-         * @param  string $timezone E.g as returned by $user->getTimezone()
-         * @return int Offset in seconds
+         * @param  string $timezone A zone name such as `America/Los_Angeles`, as `$user->getTimezone()` returns.
+         * @return int Offset in seconds. A value that is not a time zone counts as UTC (0).
          */
         public static function timezoneToGMTOffset($timezone)
         {
@@ -48,9 +50,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Take the offset produced by timezoneToGMTOffset() and display it as a printable version.
+         * Formats an offset from timezoneToGMTOffset() as `+05:30` or `-08:00`.
          *
-         * @param  int $offset
+         * @param  int $offset Seconds.
          * @return string
          */
         public static function printTimezoneOffset($offset)
@@ -62,11 +64,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Work out the difference between two timezones.
+         * The difference between two time zones, as the first one's offset minus the second's.
          *
-         * @param  type $timezone1
-         * @param  type $timezone2
-         * @return type
+         * @param  string $timezone1 A zone name.
+         * @param  string $timezone2 A zone name.
+         * @return int|false Seconds, or false when either is empty or not a time zone.
          */
         public static function timezoneDiff($timezone1, $timezone2)
         {
@@ -93,10 +95,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Print the difference between two timezones in a human readable way.
+         * Describes a difference from timezoneDiff() in words, such as "5 hours 30 minutes ahead"
+         * or "2 hours behind", in the site's language.
          *
-         * @param  type $diff
-         * @return string
+         * @param  int $diff Seconds.
+         * @return string Empty when the difference is zero.
          */
         public static function printTimezoneDiff($diff)
         {

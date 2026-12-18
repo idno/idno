@@ -30,11 +30,12 @@ use Idno\Core\QueryRedactor;
  */
 final class SettingsRedactor
 {
+    /** What replaces the value of a secret setting. */
     public const MARKER = '** REDACTED **';
 
     private const SECRET = '/pass(?:word|wd|phrase)|[A-Za-z0-9]pass$|secret|token|api_?key|(?:^|[_.\-])private(?:$|[_.\-])|credential|signature|jwt|hmac|csrf|xsrf|authoriz|bearer|oauth|indieauth|cookie|salt|dsn$|^dbuser$|^dbstring$|^proxy_string$|pass(?:code|key)|(?:^|[_.\-])(?:pass|pw|pwd|key|keys|auth|sig|username)(?:$|[_.\-])|(?-i:[A-Za-z0-9](?:Key|Pass|Auth|Salt)$)/i';
 
-    /** The shell's working-directory variables are no secret, though `PWD` ends like `MYSQL_PWD`, the MySQL client's password variable (dev's rule redacts `PWD` too; it shows nothing worth hiding, and is shown here). */
+    /** The shell's working-directory variables are no secret, though `PWD` ends like `MYSQL_PWD`, the MySQL client's password variable. They show nothing worth hiding, so they are shown. */
     private const WORKING_DIRECTORY = '/^(?:OLD)?PWD$/';
 
     private const WEBHOOK = '/webhook/i';
@@ -49,6 +50,9 @@ final class SettingsRedactor
     private const DURATION = '/(?:expiry|expires?|lifetime|ttl|timeout|duration)$/i';
 
     /**
+     * Whether a setting's name says its value is a secret, whatever the spelling (`smtp_password` and `smtpPassword`
+     * both are).
+     *
      * @param mixed $value the key's value, when known: a number under a key that names a duration is not a secret
      */
     public static function isSecretKey(string $key, mixed $value = null): bool
@@ -62,7 +66,7 @@ final class SettingsRedactor
 
     /**
      * The tree with the value of every secret key replaced by $replacement, or the key removed when
-     * $replacement is null.
+     * $replacement is null. The rules are the ones in the description of the class. The tree passed in is not changed.
      *
      * @param array<array-key, mixed> $settings
      *

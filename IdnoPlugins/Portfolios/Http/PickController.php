@@ -42,6 +42,9 @@ final class PickController
     {
     }
 
+    /**
+     * Draws the picker on a GET, and on a POST puts the post into the ticked portfolios and takes it out of the others.
+     */
     #[Route('/{lead}portfolio/pick{slash}', name: 'pick', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\Pick', methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

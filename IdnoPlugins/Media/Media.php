@@ -2,10 +2,24 @@
 
 namespace IdnoPlugins\Media {
 
+    /**
+     * An audio or video post: one uploaded file with a title and a description.
+     *
+     * The stored fields that matter are `title`, `body` (the description, as sanitized HTML), `tags`,
+     * `media_type` (the file's MIME type, such as `audio/mpeg` or `video/mp4`, which decides whether the
+     * post is audio or video), and `attachments` (the one stored file: its `url`, `length` in bytes
+     * and the id of its file record).
+     *
+     * Other servers get it as an ActivityPub `Audio` or `Video` attachment. It is written to AT Protocol
+     * as a media post with its file.
+     */
     #[\Idno\Storage\Attribute\AsEntity('media')]
     class Media extends \Idno\Common\Entity implements \Idno\Common\JSONLDSerialisable
     {
 
+        /**
+         * The title, or "Untitled" when it has none.
+         */
         function getTitle()
         {
             if (empty($this->title)) {
@@ -15,14 +29,17 @@ namespace IdnoPlugins\Media {
             }
         }
 
+        /**
+         * The description of the post, as HTML.
+         */
         function getDescription()
         {
             return $this->body;
         }
 
         /**
-         * Media objects have type 'media'
-         * @return 'media'
+         * An audio or video post is a `media` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -83,7 +100,14 @@ namespace IdnoPlugins\Media {
         }
 
         /**
-         * Saves changes to this object based on user input
+         * Reads the post from the request, stores the uploaded file and saves it.
+         *
+         * A new post needs a file. When a file is replaced, the old one is kept until the new post is
+         * saved, then deleted, so a failed save leaves the post as it was. Returns false, with an error
+         * message for the member, when there is no file, the file is refused (it is not one of the
+         * accepted audio or video types, or PHP did not receive all of it), or the save fails. A public
+         * post is announced by webmention.
+         *
          * @return bool
          */
         function saveDataFromInput()
@@ -261,6 +285,9 @@ namespace IdnoPlugins\Media {
             return false;
         }
 
+        /**
+         * The post as a schema.org `AudioObject` or `VideoObject`, with the file's address as `contentUrl`.
+         */
         public function jsonLDSerialise(array $params = array())
         {
 

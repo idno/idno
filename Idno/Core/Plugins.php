@@ -11,14 +11,25 @@ namespace Idno\Core {
 
     use Idno\Common\Plugin;
 
+    /**
+     * The plugin manager: loads the plugins the site has switched on, and enables, disables and lists them.
+     *
+     * Loading builds each plugin's `Main` class once, so its pages, listeners and content types are registered. Which
+     * plugins load comes from the site settings (`plugins`), the boot configuration (`alwaysplugins`,
+     * `prerequisiteplugins`, `directloadplugins`) and the `antiplugins` list, which keeps a plugin out. The loaded plugin
+     * is read as a property: `$plugins->Photo` is that plugin's `Main` object, or null when it is not loaded.
+     */
     class Plugins extends \Idno\Common\Component
     {
-        public $plugins = array(); // Property containing instantiated plugin classes
+        /** @var array The loaded plugins' `Main` objects, by plugin name */
+        public $plugins = array();
 
         /**
-         * On initialization, the plugin management class loads plugins from the system
-         * configuration and saves an instantiated copy of each one in its local $plugins
-         * array property.
+         * Loads the plugins named in the configuration and keeps one instance of each in $plugins.
+         *
+         * Order: plugins in `directloadplugins`, then `prerequisiteplugins`, then the stored `plugins` list together
+         * with `alwaysplugins`, leaving out any in `antiplugins`. A plugin the kernel found broken is skipped. When it has
+         * finished it tells the site its plugins and triggers the `plugins/loaded` event.
          */
         public function init()
         {
@@ -125,11 +136,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Magic method to return the instantiated plugin object when
-         * $Plugins->plugin_name is accessed
+         * Lets a loaded plugin be read as a property: `$plugins->Photo`.
          *
-         * @param  $name
-         * @return mixed
+         * @param  string $name The plugin's name.
+         * @return mixed The plugin's object, or null when it is not loaded.
          */
         public function __get($name)
         {
@@ -141,10 +151,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Magic method to check for the existence of plugin objects as properties
-         * on the plugin handler object
+         * Whether a plugin is loaded, for `isset($plugins->Photo)`.
          *
-         * @param  $name
+         * @param  string $name The plugin's name.
          * @return bool
          */
         public function __isset($name)
@@ -157,9 +166,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the array of loaded plugin objects
+         * The loaded plugins.
          *
-         * @return array
+         * @return array The plugins' `Main` objects, by plugin name.
          */
         public function getLoaded()
         {
@@ -167,10 +176,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the Plugin object associated with a loaded plugin
+         * The object of a loaded plugin.
          *
          * @param  string $plugin Plugin name
-         * @return bool|\Idno\Common\Plugin
+         * @return bool|\Idno\Common\Plugin The plugin, or false when it is not loaded.
          */
         public function get($plugin)
         {
@@ -182,9 +191,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Is the specified plugin allowed to be displayed?
+         * Whether the plugin may be shown on the plugins page: false only when it is in the `hiddenplugins` setting.
          *
-         * @param  $plugin
+         * @param  string $plugin The plugin's name.
          * @return bool
          */
         public function isVisible($plugin)
@@ -200,10 +209,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a list of stored plugins (but not necessarily loaded ones): every installed plugin, from the checkout,
-         * external_plugin_path and directloadplugins, as Idno\Kernel\InstalledPlugins finds them
+         * Lists the installed plugins (not only the loaded ones): those in the checkout, in `external_plugin_path` and in
+         * `directloadplugins`, as Idno\Kernel\InstalledPlugins finds them, apart from any that isAllowed() refuses.
          *
-         * @return array
+         * @return array Each plugin's description by name, sorted by name: from its `plugin.ini` and, under
+         *               `Plugin description`, its `package.json`. A plugin with neither file is left out of the list.
          */
         public function getStored()
         {
@@ -231,9 +241,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Is the specified plugin allowed to be loaded?
+         * Whether the plugin may be loaded: not in `antiplugins`, unless it is also in `prerequisiteplugins` or `alwaysplugins`.
          *
-         * @param  $plugin
+         * @param  string $plugin The plugin's name.
          * @return bool
          */
         public function isAllowed($plugin)
@@ -259,9 +269,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the number of bytes stored by all plugins in the system.
+         * The number of bytes of files stored by all loaded plugins together.
          *
-         * @return int
+         * @return int Zero when no plugin reports any.
          */
         public function getTotalFileUsage()
         {
@@ -273,9 +283,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the file bytes stored by each plugin
+         * The bytes of files stored by each loaded plugin.
          *
-         * @return array
+         * @return array<string,int> The usage by plugin class name.
          */
         public function getFileUsageByPlugin()
         {
@@ -292,10 +302,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Enable a specific plugin
+         * Switches a plugin on: triggers `plugin/load/<name>`, adds it to the stored `plugins` list and saves the site's settings.
          *
-         * @param  string $plugin
-         * @return boolean
+         * The plugin is loaded from the next request on, not in this one.
+         *
+         * @param  string $plugin The plugin's name.
+         * @return boolean False when no such plugin is installed, otherwise true.
          */
         public function enable($plugin)
         {
@@ -315,10 +327,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Disable a plugin
+         * Switches a plugin off: triggers `plugin/unload/<name>`, takes it out of the stored `plugins` list and saves the site's settings.
          *
-         * @param  string $plugin The plugin
-         * @return boolean
+         * @param  string $plugin The plugin's name.
+         * @return boolean|null True when it was switched off. Null (no value) when it was not in the stored list, in which
+         *                      case nothing is saved and no event is triggered.
          */
         public function disable($plugin)
         {
@@ -341,9 +354,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns whether the selected plugin exists.
+         * Whether a plugin of this name is installed, in the checkout, in `external_plugin_path` or among the installed
+         * plugins the kernel discovers. A name that is not letters and digits starting with a letter is never a plugin.
          *
-         * @param  string $plugin
+         * @param  string $plugin The plugin's name.
          * @return boolean
          */
         public function exists($plugin)

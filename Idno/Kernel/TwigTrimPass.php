@@ -35,6 +35,10 @@ final class TwigTrimPass implements CompilerPassInterface
     /** @var list<string> */
     private const REMOVED_SERVICES = ['twig.error_renderer.html', 'twig.mailer.message_listener', 'twig.mime_body_renderer', 'twig.extension.httpkernel', 'twig.runtime.httpkernel', 'twig.template_cache_warmer'];
 
+    /**
+     * Removes the listed Twig services and aliases, swaps in the tolerant template cache, and takes the bundle's
+     * own file loader out of the loader chain.
+     */
     public function process(ContainerBuilder $container): void
     {
         foreach (self::REMOVED_SERVICES as $id) {

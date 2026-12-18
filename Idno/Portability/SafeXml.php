@@ -18,6 +18,10 @@ final class SafeXml
     private const PROLOG_BYTES = 65536;
 
     /**
+     * Reads the file at $path as XML.
+     *
+     * @param int $maxBytes the largest file accepted, in bytes
+     *
      * @throws \RuntimeException with a message safe to show, naming no path
      */
     public static function load(string $path, int $maxBytes): \SimpleXMLElement

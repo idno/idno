@@ -5,6 +5,8 @@ addresses, and delete accounts safely.
 
 Everything here happens on the Users page: open `/admin/users/` ("Users" in the menu).
 
+![The Users page with the member list, search box and the form for inviting people](../img/screens/admin-users.png)
+
 ## Finding a member
 
 Under "Manage site users" the page says how many accounts the site has and lists them. Type in the search box
@@ -65,6 +67,7 @@ they lose their rights, are banned, or their account is deleted, the link stops 
 make it yours.
 
 ### Invitations waiting to be accepted
+
 
 Invitations that have not been used are listed under "Invitations waiting to be accepted". Each one shows the address, the role, who invited them, when the email went out, and when the
 invitation expires, or "Expired". The invitation's link is in a box you can copy from (with a **Copy link** button in

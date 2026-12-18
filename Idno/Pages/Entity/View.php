@@ -1,7 +1,7 @@
 <?php
 
     /**
-     * Generic, backup viewer for entities
+     * The generic viewer of a post (legacy file header; the class below explains what it is now).
      */
 
 namespace Idno\Pages\Entity {
@@ -28,29 +28,35 @@ namespace Idno\Pages\Entity {
 
         public const ACTION = [\Idno\Http\Controller\PermalinkController::class, 'view'];
 
-        // Handle GET requests to the entity
-
+        /**
+         * Handles GET requests to a post's permalink.
+         */
         function getContent()
         {
             return $this->delegate(fn (PageContext $page): Response => Idno::container()->get(PermalinkPages::class)->view($page));
         }
 
-        // Get webmention content and handle it
-
+        /**
+         * A webmention to a post's permalink means someone mentioned the post.
+         *
+         * @return bool Whether the mention was accepted
+         */
         function webmentionContent($source, $target, $source_response, $source_mf2)
         {
             return $this->delegateWebmention(fn (): bool => Idno::container()->get(PermalinkPages::class)->receiveWebmention('idno_permalink', array_map('strval', array_values($this->arguments)), new ReceivedWebmention($source, $target, $source_response, $source_mf2)));
         }
 
-        // Handle POST requests to the entity
-
+        /**
+         * Handles POST requests to a post's permalink (saving the post).
+         */
         function postContent()
         {
             return $this->delegate(fn (PageContext $page): Response => Idno::container()->get(PermalinkPages::class)->save($page));
         }
 
-        // Handle DELETE requests to the entity
-
+        /**
+         * Handles DELETE requests to a post's permalink (deleting the post).
+         */
         function deleteContent()
         {
             return $this->delegate(fn (PageContext $page): Response => Idno::container()->get(PermalinkPages::class)->delete($page));

@@ -26,8 +26,8 @@ use Symfony\Component\Routing\RouterInterface;
  * Finds the page of this site that an address is, for a webmention aimed at it, as a GET of the address is routed, and builds no page to do it. A target is a page
  * that takes mentions: an address whose page cannot receive one is no target, so a caller answers "no such target" before it fetches the source.
  *
- * The endpoint used to ask the legacy router for the page CLASS of the target (`PageHandler::getRoute()`), which builds the class (its constructor's side
- * effects included) and cannot find a page that has no class. This asks what serves the address:
+ * It never builds a page class to find the target, because building one runs its constructor and its side effects, and a page with no class (a
+ * controller's) could not be found that way. It asks what serves the address:
  *
  * 1. Whose address it is (`SiteAddresses`, over `TargetHosts`). An http or https address, with no user information, no control character and no dot segment, on the site's own host and no
  *    other (not its `www.` or bare counterpart; or on the host of an address in the boot setting `previous_addresses`), on the site's port (when its address names one that is not its scheme's default) or its scheme's default port; for a
@@ -77,6 +77,9 @@ final class LegacyWebmentionTargets implements WebmentionTargets
         $this->routes = new LegacyRouteLookup($router, $dispatcher, $plugins);
     }
 
+    /**
+     * The page of this site that the address is, when that page takes webmentions, or null: the address is not the site's, nothing serves it, or its page takes none.
+     */
     public function resolve(string $target): ?WebmentionTarget
     {
         if (!$this->kernel->legacyBooted()) {

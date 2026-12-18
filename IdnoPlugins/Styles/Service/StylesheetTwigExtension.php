@@ -17,6 +17,9 @@ final class StylesheetTwigExtension extends AbstractExtension
     {
     }
 
+    /**
+     * The template function `stylesheet_version()`, which gives the version string the stylesheet's link carries, so a change to the CSS is fetched at once.
+     */
     public function getFunctions(): array
     {
         return [new TwigFunction('stylesheet_version', $this->version(...))];

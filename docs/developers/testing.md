@@ -181,6 +181,41 @@ You can also run the tests against your own Idno instance. In that case, set `ID
 
 Tests must not make requests to the public internet (see "No network in tests" above). A test of code that fetches a URL supplied by a remote party installs two mock clients with `Idno\Core\Webservice::useClient($siteClient, $remoteClient)`, built with Symfony's `MockHttpClient`, and asserts which of them received the request. Call `Webservice::useClient(null)` in `tearDown()`. The mock does not refuse private addresses, so a test can show that a call site sends its request through the remote client (the one that refuses private networks on every hop) and that its own first check (`UrlValidator::isSafeUrl()`) refuses an address on the server itself before any request is made. `Tests/Kernel/RemoteFetchCallSitesTest.php` and `Tests/Kernel/RemoteFetchRefusalTest.php` show how; what the remote client itself refuses is tested in `Tests/Kernel/WebserviceAdapterTest.php`.
 
+## Testing a plugin
+
+A plugin keeps its tests in its own `Tests/` folder, `IdnoPlugins/<Name>/Tests/`. The `Plugins` test suite finds every `IdnoPlugins/*/Tests/` folder, so `composer test` runs them with the rest, and you can run only yours:
+
+```bash
+composer test:up                              # once: the rig and the site
+composer test -- IdnoPlugins/Recipe/Tests     # your plugin's tests
+```
+
+A test class sits in the namespace `IdnoPlugins\Recipe\Tests` and extends `\Tests\IdnoTestCase`, which gives it `$this->user()` and `$this->admin()` (a member and an administrator, made on first use). Two kinds of test cover most plugins.
+
+**A test of one class** (an entity, a service) needs no web server. Build the object, call it, assert. The Status plugin's `StatusTitleTest` is a short example:
+
+    namespace IdnoPlugins\Recipe\Tests {
+
+        class RecipeTitleTest extends \Tests\IdnoTestCase
+        {
+            // A recipe with no title is titled by an empty string, not by an object: feeds and Open Graph tags print it
+            public function testARecipeWithoutATitleHasAnEmptyTitle(): void
+            {
+                $this->assertSame('', (new \IdnoPlugins\Recipe\Recipe())->getTitle());
+            }
+        }
+    }
+
+**A test of a page** needs a site that has your plugin on. The rig's site enables only the bundled plugins named in its configuration, so a plugin of your own starts a site of the test's own: extend `\Tests\Support\PrivateSiteTestCase` (see "A site of the test's own" above), enable the plugin in `setUp()` and use `$this->site()->request()` to make requests. `IdnoPlugins/Video/Tests/VideoSiteTestCase.php` does exactly this, and also shows how to sign a member in (the `LogsIn` trait) and how to post a form with its token:
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("Recipe");'));
+    }
+
+What to test: the part someone using the plugin would notice if it broke. A form that saves what was typed, a page that refuses a visitor who may not see it, a listener that does what it promises. Write the reason in the test's name or a one-line comment. Code that calls another site must not reach the public internet: see "No network in tests" and "Testing code that fetches URLs" below. Before you open a pull request, `vendor/bin/phpcs -n` must pass.
+
 # Code style testing
 
 Idno includes a PHP Codesniffer ruleset.

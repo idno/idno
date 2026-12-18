@@ -1,17 +1,16 @@
 <?php
 
 // No strict_types here, on purpose: this is legacy backend code, and it passes database values to
-// PHP functions as the legacy backend did.
+// PHP functions loosely.
 
 namespace Idno\Legacy;
 
 use Doctrine\DBAL\Connection;
 
 /**
- * The SQL the legacy db() API needs beyond the record store, for RepositoryDataConcierge:
- * optimize() (statistics, not a rebuild), exportRecords() and the connection check of reconnectIfNeeded() (from the old
- * backend, Idno\Data\MySQL, since removed), on the tables of the schema migrations. It runs on the
- * native PDO of the shared DBAL connection.
+ * The SQL the legacy db() API needs beyond the record store, for RepositoryDataConcierge: optimize() (a statistics refresh, not a rebuild), export()
+ * of table rows as SQL, and the connection check of reconnectIfNeeded(), on the tables of the schema migrations. It runs on the native PDO of the
+ * shared DBAL connection.
  *
  * Not a container service: RepositoryDataConcierge builds it.
  */
@@ -21,13 +20,11 @@ final class LegacySqlMaintenance
     public const TABLES = ['idno_entities', 'idno_reader', 'idno_site', 'idno_settings', 'idno_sessions'];
 
     /**
-     * The statistics refresh the old daily "optimise" ran (nothing calls it on a schedule now):
-     * on MySQL and MariaDB `analyze table` on each of TABLES, which refreshes the index statistics
+     * Refreshes the statistics the database keeps about its tables: on MySQL and MariaDB `analyze table` on each of TABLES, which refreshes the index statistics
      * the query planner uses without rebuilding the table or blocking writes; SQLite's
      * `pragma optimize`. Not `optimize table`: on InnoDB that rebuilds the whole table (a copy that
      * holds up writes, and with the full-text index and the generated columns of the collection
-     * tables a long one). A failure is written to PHP's error log and ends the work. Always false,
-     * as the old backend's.
+     * tables a long one). A failure is written to PHP's error log and ends the work. Always returns false.
      *
      * @return bool
      */
@@ -49,8 +46,7 @@ final class LegacySqlMaintenance
     }
 
     /**
-     * Export a page of a table's rows as SQL (as Idno\Data\MySQL::exportRecords() did for its own
-     * tables): one `insert into <table> (<columns>) values (<values>);` line per row, each followed by
+     * Exports a page of a table's rows as SQL: one `insert into <table> (<columns>) values (<values>);` line per row, each followed by
      * an empty line, in the table's own order; '' for a page past the end. Only the columns given are
      * exported (never a generated column, which an insert cannot set). The table and the columns
      * must already be sanitised. Values are quoted by the same PDO. False, logged through $logger,
@@ -106,10 +102,10 @@ final class LegacySqlMaintenance
     }
 
     /**
-     * Idno\Data\MySQL::reconnectIfNeeded(): checks that the connection is alive and, when it is not
+     * Checks that the connection is alive and, when it is not
      * (a long-running worker can outlive the server's wait_timeout), closes it so that DBAL opens a
      * new one. Returns the native PDO to use from now on (the same one when the connection was alive).
-     * A failure to reconnect propagates, as it did.
+     * A failure to reconnect is thrown.
      */
     public function reconnectIfNeeded(Connection $connection): \PDO
     {

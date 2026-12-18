@@ -63,6 +63,8 @@ finds:
 
 It also lists what Idno needs from the server, with what yours has.
 
+![The Diagnostics page with the result of the basic checks, the PHP requirements and the Generate detailed report button](../img/screens/admin-diagnostics.png)
+
 **Generate detailed report** adds a full report: the checks, the running configuration, the session, and PHP's server
 variables. Secrets in the configuration, such as passwords and keys, are replaced with `** REDACTED **` (see
 [Keeping secrets safe](config.md#keeping-secrets-safe)). The rule goes by the names of settings, so read a report before

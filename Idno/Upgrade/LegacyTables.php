@@ -183,6 +183,9 @@ final class LegacyTables
         ], $rows);
     }
 
+    /**
+     * How many rows the copy refused so far (0 when nothing has been rejected yet).
+     */
     public function rejectCount(): int
     {
         if (!$this->hasRejectsTable()) {

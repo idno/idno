@@ -32,6 +32,9 @@ final class MicropubController
     {
     }
 
+    /**
+     * Answers a Micropub query (`q=config` or `q=syndicate-to`) for an app that holds a valid token. Without one the answer is 401.
+     */
     #[Route('/{lead}micropub/endpoint{slash}', name: 'endpoint', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\MicroPub\Endpoint', publicOnPrivateSite: true)]
     public function query(PageContext $page): Response
@@ -68,6 +71,9 @@ final class MicropubController
         methods: ['POST'],
         formTokenReplacedBy: 'a member\'s IndieAuth access token (the `Authorization` header or the `access_token` field), the first administrator\'s API key, or a signed API request (the member\'s signature, made with their API key)',
     )]
+    /**
+     * Handles a Micropub POST: it makes, changes or deletes a post, or stores a file. Every answer is JSON, and a request without a valid token is refused with 401.
+     */
     public function post(PageContext $page): Response
     {
         // Every answer, a refusal included, is JSON

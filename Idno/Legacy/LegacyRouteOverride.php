@@ -18,9 +18,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Keeps the legacy router's choice for a path a controller serves as a site page.
  *
  * A controller's route (`#[SitePage]`) is matched by Symfony's router before the legacy router is asked anything, so it would shadow every
- * legacy page registered for the same path, a plugin's too. The legacy route table is exactly what it was before any page moved: core registers a
- * moved page's pattern where and when it always did, with a placeholder (`ControllerRoute`) in place of the class that was deleted (a kept shell
- * is still registered under its own class). So there is ONE question, put to the legacy router's own lookup over that table, which applies every rule
+ * legacy page registered for the same path, a plugin's too. Core registers the pattern of a page that a controller serves in the legacy route table where and when it registers any legacy page's, with a placeholder (`ControllerRoute`) in place of a page class (a kept shell
+ * is registered under its own class). So there is ONE question, put to the legacy router's own lookup over that table, which applies every rule
  * it has (an exact key first, then the patterns in registration order; `addRoute()` replaces a key in place, `hijackRoute()` puts one in front):
  * which page would you choose for this path? (`PageHandler::claimsOf()`, `handlerFor()`, pinned against Toro by `RouteLookupTest`.) When the
  * answer is a placeholder or the class the controller's `#[SitePage]` names when it says `shell` (its kept shell), core's place is held and the controller
@@ -56,7 +55,10 @@ final class LegacyRouteOverride
     {
     }
 
-    // After RouterListener (32) and PluginRouteGate (31), which hands a disabled plugin's route to the catch-all; before LegacyRoutedPages (29)
+    /**
+     * Hands the request to the legacy router when a plugin has taken the path of a controller's route, by turning it into the catch-all's request.
+     * Runs after RouterListener (32) and PluginRouteGate (31), which hands a disabled plugin's route to the catch-all, and before LegacyRoutedPages (29).
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 30)]
     public function onRequest(RequestEvent $event): void
     {

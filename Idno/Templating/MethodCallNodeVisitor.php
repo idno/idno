@@ -30,6 +30,9 @@ final class MethodCallNodeVisitor implements NodeVisitorInterface
         return MethodCallExpression::isPlainMethodCall($node, $definedTest) ? MethodCallExpression::from($node, $definedTest) : $node;
     }
 
+    /**
+     * Run after the visitors that Twig itself ships (priority 0 is the middle of the range).
+     */
     public function getPriority(): int
     {
         return 0;

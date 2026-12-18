@@ -40,6 +40,9 @@ final class Passwords
     private readonly PasswordHasherInterface $hasher;
     private readonly PasswordHasherInterface $legacy;
 
+    /**
+     * @param int $cost the bcrypt cost of new hashes; only a test lowers it
+     */
     public function __construct(int $cost = self::COST)
     {
         $this->hasher = new NativePasswordHasher(cost: $cost);

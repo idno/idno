@@ -67,6 +67,9 @@ final class PublicMessage
         return new self('The upgrade could not use the object storage that holds the site\'s uploaded files (the upload path is s3://...). Nothing in the files was changed. Check the storage settings in configuration/config.ini or the environment (aws_key, aws_secret, aws_region and, for a service other than AWS, aws_endpoint and aws_path_style) and that this server can reach the service, then run the upgrade again; idno:upgrade --status shows the reason. If the files are not in that storage any more (they were lost, or are kept somewhere else), run idno:upgrade --without-files: it goes on, marks every file it can read and counts the ones it cannot. A file that is not marked is served to anyone who has its address, as on 1.x, so a file put in the storage later is public until idno:upgrade --convert-files has run.');
     }
 
+    /**
+     * The database is from a 1.x version older than this one can upgrade directly.
+     */
     public static function tooOld(): self
     {
         return new self('This site\'s database is from a version of Idno older than 1.6.4, which this version cannot upgrade directly. Upgrade the site to Idno 1.6.4 first and load it once in a browser; then install this version again. Nothing was changed.');
@@ -116,6 +119,9 @@ final class PublicMessage
         ));
     }
 
+    /**
+     * The database could not be connected to. The upgrade page keeps trying.
+     */
     public static function unreachable(): self
     {
         return new self('The database cannot be reached right now. The upgrade carries on once it can be.');
@@ -147,16 +153,25 @@ final class PublicMessage
         return new self(ServerVersion::REQUIREMENT);
     }
 
+    /**
+     * The upgrade ran `$steps` steps in a row and changed nothing, so it stops instead of looping.
+     */
     public static function noProgress(int $steps): self
     {
         return new self(sprintf('The upgrade made no progress in %d steps in a row. Nothing more was changed.', $steps));
     }
 
+    /**
+     * Another process has held the upgrade lock for `$seconds` seconds.
+     */
     public static function lockHeld(int $seconds): self
     {
         return new self(sprintf('Another process has been upgrading the database for %d seconds (the upgrade page open in a browser, or another idno:upgrade). Let it finish, or close the page, then run idno:upgrade again.', $seconds));
     }
 
+    /**
+     * The progress rows disagree about whether the collections are ready for the rename.
+     */
     public static function inconsistentProgress(): self
     {
         return new self('The upgrade\'s progress rows are inconsistent: some collections are marked ready for the rename and some are not. Nothing was changed.');

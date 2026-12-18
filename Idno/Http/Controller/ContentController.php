@@ -41,6 +41,9 @@ final class ContentController
         return $page->request()->getRealMethod() === 'POST' ? $this->pages->save($page, $id) : $this->pages->form($page, $id);
     }
 
+    /**
+     * Deletes the post the address names. A POST with the form token, for a member who may edit that post.
+     */
     #[SitePage(name: 'Idno\Pages\Entity\Delete', methods: ['POST'])]
     #[RoutedByLegacyTable(route: 'idno_content_delete')]
     #[IsGranted(SitePermission::WRITE)]
@@ -83,8 +86,7 @@ final class ContentController
     }
 
     /**
-     * What the check-in form asks for the place at a position, when the member asks for it. A page that was a legacy class (the `#[SitePage]` names it); a
-     * member the site lets write, as the check-in's own pages ask.
+     * What the check-in form asks for the place at a position, when the member asks for it. Open to a member the site lets write, as the check-in's own pages are.
      */
     #[Route('/{lead}service/geo/geocoder{slash}', name: 'idno_geocoder', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Service\Geo\Geocoder')]

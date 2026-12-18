@@ -35,6 +35,12 @@ final class InstallGateListener
     /** What the entry points that cannot serve the installer (Idno/start.php, the console) say. */
     public const NOT_INSTALLED = 'Idno is not installed yet: load the site in a browser, or run php bin/console idno:install';
 
+    /**
+     * @param KernelInterface $kernel    the kernel, to ask whether the site is installed
+     * @param InstallPaths    $paths     where the configuration file would be
+     * @param WebInstaller    $installer answers the installer's pages
+     * @param BootConfig      $config    the boot configuration
+     */
     public function __construct(
         #[Autowire(service: 'kernel')]
         private readonly KernelInterface $kernel,
@@ -45,6 +51,9 @@ final class InstallGateListener
     {
     }
 
+    /**
+     * Hands the request to the installer while the site has no configuration, and does nothing once it has one.
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 310)]
     public function onKernelRequest(RequestEvent $event): void
     {

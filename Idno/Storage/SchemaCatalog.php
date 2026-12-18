@@ -41,6 +41,9 @@ final class SchemaCatalog
         return array_keys($this->read());
     }
 
+    /**
+     * Whether the database has this table. Case does not matter.
+     */
     public function hasTable(string $table): bool
     {
         return array_key_exists(strtolower($table), $this->read());

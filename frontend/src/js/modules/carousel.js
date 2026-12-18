@@ -4,6 +4,10 @@
 // touch, wheel, scrollbar and keyboard. With it: previous and next buttons, the arrow keys move a whole picture, and
 // a line says which picture is shown.
 
+// Turn one `[data-carousel]` into a working carousel. Its parts: `[data-carousel-track]` (the scrolling row, with a
+// picture in each child), `[data-carousel-previous]` and `[data-carousel-next]` (buttons, hidden until this runs) and
+// `[data-carousel-count]` (the line saying which picture is shown, hidden until this runs). A carousel missing any part,
+// or holding fewer than two pictures, is left as it is.
 function setUp(carousel) {
   const track = carousel.querySelector('[data-carousel-track]');
   const previous = carousel.querySelector('[data-carousel-previous]');
@@ -17,11 +21,13 @@ function setUp(carousel) {
   const label = count.getAttribute('data-carousel-label') || '';
   let current = -1;
 
+  // The position of the picture the row is showing now, counted from 0
   function shown() {
     const width = Math.max(1, track.clientWidth);
     return Math.min(slides.length - 1, Math.max(0, Math.round(Math.abs(track.scrollLeft) / width)));
   }
 
+  // Hide the button that has nowhere to go and write the "Picture 3 of 9" line, when the picture has changed
   function update() {
     const index = shown();
     if (index === current) {
@@ -33,6 +39,7 @@ function setUp(carousel) {
     count.textContent = label.replace(/[89]/g, (digit) => String(digit === '8' ? index + 1 : slides.length));
   }
 
+  // Scroll to a picture (without animation when the visitor asks for less motion)
   function go(index) {
     const target = slides[Math.min(slides.length - 1, Math.max(0, index))];
     const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,6 +65,7 @@ function setUp(carousel) {
   update();
 }
 
+// The carousels are on the page once it has loaded
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-carousel]').forEach(setUp);
 });

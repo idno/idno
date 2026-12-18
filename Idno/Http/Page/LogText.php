@@ -20,6 +20,9 @@ final class LogText
         return (string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $value);
     }
 
+    /**
+     * A value made safe for one log line: each control character becomes `?` and no more than `$length` bytes are kept. Use it for anything a visitor or another site supplied.
+     */
     public static function clean(string $value, int $length = self::DEFAULT_LENGTH): string
     {
         return substr((string) preg_replace('/[\x00-\x1F\x7F]/', '?', $value), 0, max(0, $length));

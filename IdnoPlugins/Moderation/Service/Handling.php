@@ -16,6 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Handling
 {
+    /**
+     * Whether this administrator may see and act on this case. They may not when they are banned or closed, nor when the case is about themselves.
+     */
     public function canHandle(User $admin, ModerationCase $case): bool
     {
         // (an account that is closed is being deleted: nobody can sign in to it)

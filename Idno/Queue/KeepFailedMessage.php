@@ -43,12 +43,17 @@ final class KeepFailedMessage implements EventSubscriberInterface
     {
     }
 
+    /** Listens for a failed message of the worker, after Messenger's own listeners have run. */
     public static function getSubscribedEvents(): array
     {
         // After the listener that adds the error to the envelope (200), and after Messenger's own (-100).
         return [WorkerMessageFailedEvent::class => ['onMessageFailed', -200]];
     }
 
+    /**
+     * When a message of the failure transport failed again, writes a delayed copy of it and deletes the row it came
+     * from, in one transaction. A failure of any other receiver, or one that will be retried, is left alone.
+     */
     public function onMessageFailed(WorkerMessageFailedEvent $event): void
     {
         if ($event->getReceiverName() !== self::RECEIVER || $event->willRetry()) {

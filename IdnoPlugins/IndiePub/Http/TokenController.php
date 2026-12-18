@@ -29,6 +29,9 @@ final class TokenController
     {
     }
 
+    /**
+     * Describes the access token the request carries in its `Authorization` header: the member's address, the app and the scope. An unknown token is refused.
+     */
     #[Route('/{lead}indieauth/token{slash}', name: 'token', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\IndieAuth\Token', publicOnPrivateSite: true)]
     public function verify(PageContext $page): Response
@@ -55,6 +58,9 @@ final class TokenController
         methods: ['POST'],
         formTokenReplacedBy: 'the authorization code, as for the authorization endpoint',
     )]
+    /**
+     * Trades an authorization code that granted a scope for an access token. A code granted with no scope gets none, because it only identifies the member.
+     */
     public function issue(PageContext $page): Response
     {
         $grant = $this->codes->redeem($page->input('code'), $page->input('client_id'), $page->input('redirect_uri'), $page->input('code_verifier'));

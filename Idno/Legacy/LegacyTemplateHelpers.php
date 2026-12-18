@@ -48,6 +48,10 @@ final class LegacyTemplateHelpers implements TemplateHelpers
     /** Whether the admin menu lists the legacy tables, decided once per request (null: not decided yet). */
     private ?bool $legacyTablesInMenu = null;
 
+    /**
+     * Lets the templates of a plugin read the settings of its own, by name. Throws an `\InvalidArgumentException` for a name that is not 1 to 128 letters, digits,
+     * underscores, dots and hyphens, or that is a secret by its name (a password, a key, a token).
+     */
     public function allowSettings(string ...$names): void
     {
         foreach ($names as $name) {
@@ -63,6 +67,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         }
     }
 
+    /**
+     * Whether a template may read this setting: it is in TEMPLATE_SETTINGS or a plugin allowed it.
+     */
     private function settingAllowed(string $name): bool
     {
         if (isset($this->pluginSettings[$name])) {
@@ -115,6 +122,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return Idno::site()->getSiteIcons();
     }
 
+    /**
+     * The value of a setting a template may read, or null when it is not set or not allowed. The `hub` is the address the site advertises, not the stored one.
+     */
     public function setting(string $name): mixed
     {
         if (!$this->settingAllowed($name)) {
@@ -209,6 +219,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? $page->getInput($name, $default) : $default;
     }
 
+    /**
+     * Whether the current page is at this path of the site (the path is relative to the site's address, and a trailing slash does not matter). Used to mark the active menu item.
+     */
     public function pathMatches(string $path): bool
     {
         $page = Idno::site()->currentPage();
@@ -223,6 +236,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? (bool) $page->isPermalink() : false;
     }
 
+    /**
+     * The item of the site's navigation the current page belongs to, so the menu can mark it. Empty when the page is not one a controller serves.
+     */
     public function currentNavigationItem(): string
     {
         $page = Idno::site()->currentPage();
@@ -257,6 +273,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? !$page->isPermalink() : false;
     }
 
+    /**
+     * Whether the current page is answering an XHR request.
+     */
     public function isXhr(): bool
     {
         $page = Idno::site()->currentPage();
@@ -303,6 +322,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? ($page->getOwner() ?: null) : null;
     }
 
+    /**
+     * The post the current page is the permalink of, or null on any other page.
+     */
     public function pageEntity(): ?object
     {
         $page = Idno::site()->currentPage();
@@ -310,6 +332,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return ($page && $page->isPermalink()) ? ($page->getEntity() ?: null) : null;
     }
 
+    /**
+     * The status the current page is answered with, 200 when there is no page.
+     */
     public function httpStatus(): int
     {
         $page = Idno::site()->currentPage();
@@ -317,6 +342,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? $page->response() : 200;
     }
 
+    /**
+     * The address of the sign-in page that sends the member on to `$path` afterwards.
+     */
     public function loginUrlFor(string $path): string
     {
         $page = Idno::site()->currentPage();
@@ -415,6 +443,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (string) \Idno\Core\Bonita\Forms::token($action, $time);
     }
 
+    /**
+     * Every time zone as a list for a select: the name as the key, and a label such as `(GMT-05:00) America, New_York`.
+     */
     public function timezoneOptions(): array
     {
         $options = [];
@@ -441,6 +472,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return ['offset' => (int) $offset, 'gmt' => \Idno\Core\Time::printTimezoneOffset($offset), 'diff' => $diff];
     }
 
+    /**
+     * Whether the site blocks this email address.
+     */
     public function emailIsBlocked(string $email): bool
     {
         return (bool) Idno::site()->config()->emailIsBlocked($email);
@@ -472,6 +506,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return array_values(Idno::site()->syndication()->getServices($contentType));
     }
 
+    /**
+     * Asks the listeners of `syndication/selected/<service>` whether the service is ticked on the form, for a reply to the shared page or for an account of the member.
+     */
     public function syndicationSelected(string $service, ?string $username = null): mixed
     {
         $data = [
@@ -515,21 +552,33 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_array($result) ? $result : $types;
     }
 
+    /**
+     * The text with its short addresses expanded, by the listeners of `url/expandintext`.
+     */
     public function expandUrls(?object $object, string $text): string
     {
         return (string) Idno::site()->events()->triggerEvent('url/expandintext', ['object' => $object], $text);
     }
 
+    /**
+     * The post at this address of the site, or null.
+     */
     public function localEntity(string $url): ?object
     {
         return Entity::getByURL($url) ?: null;
     }
 
+    /**
+     * The stored file at this address of the site, or null.
+     */
     public function localFile(string $url): ?object
     {
         return File::getByURL($url) ?: null;
     }
 
+    /**
+     * The access groups the member with this id owns.
+     */
     public function accessGroupsOf(string $ownerId): array
     {
         $groups = AccessGroup::get(['owner' => $ownerId]);
@@ -537,6 +586,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_array($groups) ? array_values($groups) : [];
     }
 
+    /**
+     * The member's most recent post, or null when they have none.
+     */
     public function latestPostOf(object $user): ?object
     {
         $posts = Entity::getFromX(null, ['owner' => $user->getID()], [], 1, 0);

@@ -16,6 +16,9 @@ namespace IdnoPlugins\Moderation\Entities {
     {
         const ACCESS = 'MODERATION';
 
+        /**
+         * Saves the record for administrators only: it belongs to no member, it gets an address that holds no words from a report, and it is saved whoever is signed in.
+         */
         function save($overrideAccess = true)
         {
             $this->access = self::ACCESS;
@@ -30,11 +33,17 @@ namespace IdnoPlugins\Moderation\Entities {
             return parent::save(true);
         }
 
+        /**
+         * Only administrators can read a moderation record.
+         */
         function canRead($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Only administrators can change a moderation record.
+         */
         function canEdit($user_id = '')
         {
             return static::isAdministrator($user_id);
@@ -60,26 +69,41 @@ namespace IdnoPlugins\Moderation\Entities {
             return $administratorId !== '' && (string) $this->subject_uuid === $administratorId;
         }
 
+        /**
+         * A moderation record is not a post, so it has no title.
+         */
         function getTitle()
         {
             return '';
         }
 
+        /**
+         * A moderation record is not a post, so it has no description.
+         */
         function getDescription()
         {
             return '';
         }
 
+        /**
+         * A moderation record is never federated or put in a feed, so it has no activity stream type.
+         */
         function getActivityStreamsObjectType()
         {
             return false; // Not content: never federated, never in a feed
         }
 
+        /**
+         * The address of the moderation queue. A record has no page of its own.
+         */
         function getURL()
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/moderation/';
         }
 
+        /**
+         * Nothing of a moderation record is shown as JSON.
+         */
         public function jsonSerialize(): mixed
         {
             return [];

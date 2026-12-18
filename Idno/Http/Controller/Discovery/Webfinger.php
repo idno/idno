@@ -21,6 +21,9 @@ final class Webfinger
     {
     }
 
+    /**
+     * The descriptor of the member the `resource` field names, as `application/jrd+json`. A resource that is empty, not text or names nobody is the site's 404 page.
+     */
     public function answer(PageContext $page): Response
     {
         $resource = $page->input('resource');

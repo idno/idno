@@ -23,10 +23,14 @@ final class CurrentUserAuthenticator extends AbstractAuthenticator
 {
     private const ATTRIBUTE = '_idno_current_user';
 
+    /** @param CurrentUserSource $source says who the legacy application has already signed in */
     public function __construct(private readonly CurrentUserSource $source)
     {
     }
 
+    /**
+     * Whether somebody is making this request. If so, the member is kept on the request for authenticate().
+     */
     public function supports(Request $request): ?bool
     {
         $user = $this->source->current($request);
@@ -38,6 +42,12 @@ final class CurrentUserAuthenticator extends AbstractAuthenticator
         return true;
     }
 
+    /**
+     * Builds the passport of the member found by supports(). The passport is self-validating: nothing is checked here,
+     * because the member was authenticated before the firewall ran.
+     *
+     * @throws AuthenticationException when no member was found for the request
+     */
     public function authenticate(Request $request): Passport
     {
         $user = $request->attributes->get(self::ATTRIBUTE);
@@ -48,6 +58,10 @@ final class CurrentUserAuthenticator extends AbstractAuthenticator
         return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn (): SessionUser => $user));
     }
 
+    /**
+     * Marks the request as stateless when the member came in by a signed request or token, not the browser session.
+     * Returns no response, so the request goes on to the page.
+     */
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         $user = $token->getUser();
@@ -58,6 +72,9 @@ final class CurrentUserAuthenticator extends AbstractAuthenticator
         return null;
     }
 
+    /**
+     * Does nothing: a request that cannot be authenticated goes on as an anonymous visitor.
+     */
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         return null;

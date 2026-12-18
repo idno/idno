@@ -3,8 +3,14 @@
 namespace IdnoPlugins\ActivityPub\Entities;
 
 /**
- * Represents an ActivityPub follower relationship.
- * Stored as a standard Idno entity, discriminated by entity_subtype.
+ * One account on another server that follows one of this site's members.
+ *
+ * The stored fields that matter are `user_id` (the record id of the member being followed),
+ * `actor_uri` (the follower's actor address, which identifies them), `actor_name` and `actor_handle`
+ * (how to show them), and `actor_inbox` and `actor_shared_inbox` (where to deliver to them; the
+ * shared inbox is preferred, so a server with many followers is sent a post once).
+ *
+ * It is a record the site keeps for itself, never shown as a post.
  */
 #[\Idno\Storage\Attribute\AsEntity('activitypub_follower')]
 #[\Idno\Storage\Attribute\IndexedField('actor_uri')]
@@ -12,16 +18,25 @@ namespace IdnoPlugins\ActivityPub\Entities;
 class ActivityPubFollower extends \Idno\Common\Entity
 {
 
+    /**
+     * The follower's display name, falling back to their handle and then their actor address.
+     */
     function getTitle()
     {
         return $this->actor_name ?: $this->actor_handle ?: $this->actor_uri;
     }
 
+    /**
+     * A line that says whose follower record this is.
+     */
     function getDescription()
     {
         return 'ActivityPub follower: ' . $this->actor_uri;
     }
 
+    /**
+     * A follower is not a post, so it has no activity stream type and is never published.
+     */
     function getActivityStreamsObjectType()
     {
         return false; // Not a publishable content type

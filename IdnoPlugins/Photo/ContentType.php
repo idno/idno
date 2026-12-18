@@ -2,6 +2,11 @@
 
 namespace IdnoPlugins\Photo {
 
+    /**
+     * Photo as a kind of post you can start from the site's "new post" picker.
+     *
+     * It covers the IndieWeb post types photo and picture.
+     */
     class ContentType extends \Idno\Common\ContentType
     {
 
@@ -10,6 +15,9 @@ namespace IdnoPlugins\Photo {
         public $entity_class = 'IdnoPlugins\\Photo\\Photo';
         public $indieWebContentType = array('photo','picture');
 
+        /**
+         * The heading of the form: "Upload a photo" for a new post, "Edit photo details" for one that is stored.
+         */
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
@@ -19,11 +27,17 @@ namespace IdnoPlugins\Photo {
             return \Idno\Core\Idno::site()->language()->_('Edit photo details');
         }
 
+        /**
+         * The short line shown under this type in the new post picker.
+         */
         function getDescription()
         {
             return \Idno\Core\Idno::site()->language()->_('Image post');
         }
 
+        /**
+         * The icon shown for this type in the new post picker (a Lucide icon name).
+         */
         function getIconName()
         {
             return 'image';

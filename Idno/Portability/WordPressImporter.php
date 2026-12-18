@@ -19,7 +19,8 @@ use Psr\Log\LoggerInterface;
  *    trackbacks), as replies; a comment author's address is kept only when it is an http or https one.
  *  - Pictures on wordpress.com (or a subdomain) are fetched and the post is changed to show the site's own
  *    copy; any other picture stays where it is.
- *  - An untitled post of under 600 characters is a note; any other is an article.
+ *  - An untitled post whose body (with its hashtag paragraph and the HTML around its pictures) is under 600 bytes
+ *    is a note; any other is an article.
  *
  * It reads the file from its path, nothing is announced for what it imports (ImportMode), and a file
  * that cannot be read, or has no post, is an import of nothing (zero posts), never an exception.
@@ -53,7 +54,12 @@ final class WordPressImporter
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int, skipped: int}
+     * Reads the file at $path and writes its posts and approved comments as the member with the record id
+     * $ownerId. Nothing is thrown for a file that cannot be used: it is logged and the counts are all zero.
+     * The file is not deleted.
+     *
+     * @return array{posts: int, comments: int, media: int, skipped: int, stopped?: true} what was imported (see
+     *                                                                                    ImportResult::counts())
      */
     public function import(string $path, string $ownerId): array
     {

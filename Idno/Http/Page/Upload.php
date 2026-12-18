@@ -31,11 +31,17 @@ final class Upload
     {
     }
 
+    /**
+     * An upload that stands for no file at all: nothing was chosen.
+     */
     public static function missing(): self
     {
         return new self(UploadState::Missing);
     }
 
+    /**
+     * Whether the file arrived whole and can be read at `$path`.
+     */
     public function received(): bool
     {
         return $this->state === UploadState::Received;

@@ -22,6 +22,9 @@ final class VideoTwigExtension extends AbstractExtension
     {
     }
 
+    /**
+     * The template functions `video_claim_asset(name)` and `video_service_names()`.
+     */
     public function getFunctions(): array
     {
         return [

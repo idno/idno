@@ -46,6 +46,9 @@ interface SiteAdministration
     /** The PHP version this server runs. */
     public function phpVersion(): string;
 
+    /**
+     * Whether PHP has loaded the named extension, such as `zip`.
+     */
     public function isExtensionLoaded(string $extension): bool;
 
     /** How many records the `config` collection holds (there should be one). */

@@ -2,6 +2,12 @@
 
 namespace IdnoPlugins\Video {
 
+    /**
+     * Video as a kind of post you can start from the site's "new post" picker.
+     *
+     * It shares a link to a video on another service. It claims no IndieWeb post type of its own, because a
+     * Micropub "video" is an uploaded file, which the Media plugin takes.
+     */
     class ContentType extends \Idno\Common\ContentType
     {
 
@@ -12,6 +18,9 @@ namespace IdnoPlugins\Video {
         // Micropub's "video" is an uploaded file, which the Media plugin takes
         public $indieWebContentType = array();
 
+        /**
+         * The heading of the form: "New video" for a new post, "Edit video" for one that is stored.
+         */
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
@@ -22,16 +31,25 @@ namespace IdnoPlugins\Video {
         }
 
         // The form of a new video can be filled from the request: `url` is the address of the video
+        /**
+         * The form's variables: the post, and the address of the video taken from the request's `url` field.
+         */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
             return ['object' => $entity, 'url' => $input('url')];
         }
 
+        /**
+         * The short line shown under this type in the new post picker.
+         */
         function getDescription()
         {
             return \Idno\Core\Idno::site()->language()->_('Share a video link');
         }
 
+        /**
+         * The icon shown for this type in the new post picker (a Lucide icon name).
+         */
         function getIconName()
         {
             return 'video';

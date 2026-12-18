@@ -5,7 +5,7 @@
  *
  * The Symfony kernel (Idno\Kernel) handles the request. Routes defined the new way
  * (controllers with #[Route] attributes) are matched first; everything else is served by
- * the legacy router through Idno\Legacy\LegacyController. See AGENTS.md.
+ * the legacy router through Idno\Legacy\LegacyController.
  *
  * Project homepage:    https://idno.co/
  * Project repo:        https://github.com/idno/idno

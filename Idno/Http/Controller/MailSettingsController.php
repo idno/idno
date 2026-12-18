@@ -26,6 +26,9 @@ final class MailSettingsController
     {
     }
 
+    /**
+     * The email settings form, filled with what is stored. The stored SMTP password is never printed.
+     */
     #[Route('/{lead}admin/email{slash}', name: 'idno_admin_email', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Email', settingsPage: true)]
     public function form(PageContext $page): Response
@@ -33,6 +36,9 @@ final class MailSettingsController
         return $this->pages->form($page);
     }
 
+    /**
+     * Saves the email settings, or draws the form again with a message beside each field that is wrong. A POST with the form token.
+     */
     #[Route('/{lead}admin/email{slash}', name: 'idno_admin_email_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Email', settingsPage: true, methods: ['POST'])]
     public function save(PageContext $page): Response
@@ -40,6 +46,9 @@ final class MailSettingsController
         return $this->pages->save($page);
     }
 
+    /**
+     * Sends a test email to the address typed, using the stored settings, then goes back to the form to show how it went. A POST with the form token.
+     */
     #[Route('/{lead}admin/emailtest{slash}', name: 'idno_admin_emailtest', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\EmailTest', settingsPage: true, methods: ['POST'])]
     public function sendTest(PageContext $page): Response

@@ -16,7 +16,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 
 /**
- * What the WebSub callback asks the site, over the legacy application: the finders, the user's stored pending list, the event dispatcher and the logger.
+ * Adapts the WebSub callback (the address a hub confirms and delivers subscriptions to) to the legacy application: it finds the members and the
+ * subscriptions, keeps each member's list of pending subscriptions, triggers events and logs.
  */
 final class LegacySubscriptions implements Subscriptions
 {
@@ -33,6 +34,9 @@ final class LegacySubscriptions implements Subscriptions
     {
     }
 
+    /**
+     * The member with this record id, or null when the id names a record that is not a member.
+     */
     public function user(string $id): ?User
     {
         $entity = Entity::getByID($id);
@@ -40,6 +44,9 @@ final class LegacySubscriptions implements Subscriptions
         return $entity instanceof User ? $entity : null;
     }
 
+    /**
+     * The record with this id, or null.
+     */
     public function entity(string $id): ?Entity
     {
         $entity = Entity::getByID($id);
@@ -47,6 +54,9 @@ final class LegacySubscriptions implements Subscriptions
         return $entity instanceof Entity ? $entity : null;
     }
 
+    /**
+     * The address of the feed the subscription follows (its `pubsub_self`), or an empty string.
+     */
     public function topic(Entity $subscription): string
     {
         $topic = $subscription->pubsub_self;
@@ -54,6 +64,9 @@ final class LegacySubscriptions implements Subscriptions
         return is_string($topic) ? $topic : '';
     }
 
+    /**
+     * Whether the subscriber follows the subscription and the subscription has a hub.
+     */
     public function isSubscribed(User $subscriber, User $subscription): bool
     {
         $hub = $subscription->pubsub_hub;
@@ -61,6 +74,9 @@ final class LegacySubscriptions implements Subscriptions
         return $subscriber->isFollowing($subscription) && is_string($hub) && $hub !== '';
     }
 
+    /**
+     * The secret the subscriber gave the hub for this subscription, or an empty string when none is stored.
+     */
     public function secret(User $subscriber, User $subscription): string
     {
         $secrets = $subscriber->pubsub_secrets;
@@ -69,6 +85,9 @@ final class LegacySubscriptions implements Subscriptions
         return is_string($secret) ? $secret : '';
     }
 
+    /**
+     * Whether the subscription's hub signs what it delivers with the secret.
+     */
     public function expectsSecret(User $subscription): bool
     {
         $hub = $subscription->pubsub_hub;
@@ -81,6 +100,9 @@ final class LegacySubscriptions implements Subscriptions
         return time();
     }
 
+    /**
+     * The subscriber's list of subscriptions that are waiting for a hub to confirm them.
+     */
     public function pending(User $subscriber): \stdClass
     {
         return PendingList::read($subscriber->pubsub_pending);
@@ -107,11 +129,17 @@ final class LegacySubscriptions implements Subscriptions
         $subscriber->save(true);
     }
 
+    /**
+     * Triggers a site event, ignoring what the listeners return.
+     */
     public function trigger(string $event, array $data): void
     {
         Idno::site()->events()->triggerEvent($event, $data);
     }
 
+    /**
+     * The most bytes a delivery may carry: the `webservice_max_download` setting, or the default when it is not set.
+     */
     public function maxBody(): int
     {
         $limit = (int) (Idno::site()->config()->webservice_max_download ?? 0);
@@ -119,6 +147,9 @@ final class LegacySubscriptions implements Subscriptions
         return $limit > 0 ? $limit : Webservice::DEFAULT_MAX_DOWNLOAD;
     }
 
+    /**
+     * Writes a debug line to the site's log.
+     */
     public function log(string $message): void
     {
         ($this->logger)()->debug($message);

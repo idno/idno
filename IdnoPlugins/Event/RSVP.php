@@ -2,10 +2,22 @@
 
 namespace IdnoPlugins\Event {
 
+    /**
+     * An RSVP: a reply to an event that says whether the author is going.
+     *
+     * The stored fields that matter are `rsvp` (`yes`, `no` or `maybe`), `inreplyto` (the address of the
+     * event, which may be on another site), and `body` (an optional note, as sanitized HTML). It is
+     * marked up as an `h-entry` that is an `u-in-reply-to` the event and carries a `p-rsvp`.
+     *
+     * Other servers get it as a note that starts with the answer. It is not written to AT Protocol.
+     */
     #[\Idno\Storage\Attribute\AsEntity('rsvp')]
     class RSVP extends \Idno\Common\Entity
     {
 
+        /**
+         * The answer and the note, such as "Yes: See you there", or an empty string when there is no note.
+         */
         function getTitle()
         {
             if (!empty($this->body)) {
@@ -14,6 +26,9 @@ namespace IdnoPlugins\Event {
             return '';
         }
 
+        /**
+         * The RSVP as HTML for feeds and other sites: the note, wrapped in a `p-rsvp` element with a link to the event as `u-in-reply-to`.
+         */
         function getDescription()
         {
             // This is HTML that feeds and other sites are given. The text, the answer and
@@ -51,6 +66,9 @@ namespace IdnoPlugins\Event {
             return $urls;
         }
 
+        /**
+         * The address of the RSVP: an address set on it, its canonical one, or `/rsvp/<id>/` on this site.
+         */
         function getURL()
         {
             // If we have a URL override, use it
@@ -69,8 +87,8 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects have type 'article'
-         * @return 'article'
+         * An RSVP is an `rsvp` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -99,7 +117,7 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects show up as h-event in a Microformats stream
+         * An RSVP is an `h-entry` in microformats (a reply), not an `h-event`.
          * @return string
          */
         function getMicroformats2ObjectType()
@@ -107,6 +125,9 @@ namespace IdnoPlugins\Event {
             return 'h-entry';
         }
 
+        /**
+         * The answer and the event it answers, as feed items carry them.
+         */
         function getMetadataForFeed()
         {
             return array(
@@ -116,6 +137,13 @@ namespace IdnoPlugins\Event {
             );
         }
 
+        /**
+         * Reads the RSVP from the request and saves it.
+         *
+         * Returns true when it was published, and false, with an error message for the member, when no
+         * answer was chosen. Any answer other than yes or maybe is stored as no. A public RSVP is announced
+         * to the event's site by webmention.
+         */
         function saveDataFromInput()
         {
 
@@ -152,6 +180,9 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * Tells the site of the event that this RSVP is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {

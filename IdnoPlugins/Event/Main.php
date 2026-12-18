@@ -2,8 +2,18 @@
 
 namespace IdnoPlugins\Event {
 
+    /**
+     * Adds events and RSVPs to a site.
+     *
+     * An event says what is happening, where, and when. An RSVP is a reply to an event, yours or one on
+     * another site, that says whether you are going. Both are marked up as microformats (`h-event`,
+     * `h-entry` with `p-rsvp`) so other sites can read them.
+     */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Adds the routes to write, edit, delete and view events and RSVPs.
+         */
         function registerPages()
         {
 
@@ -22,6 +32,9 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * Registers the two content types, event and RSVP, so they show in the new post picker.
+         */
         function registerContentTypes()
         {
 
@@ -30,6 +43,9 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -40,6 +56,9 @@ namespace IdnoPlugins\Event {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'calendar';

@@ -37,6 +37,9 @@ final class TwigCacheWarmer implements CacheWarmerInterface
     {
     }
 
+    /**
+     * True: the warm-up is run on request (`cache:warmup`), not each time Symfony rebuilds a cleared cache.
+     */
     public function isOptional(): bool
     {
         return true;

@@ -29,6 +29,9 @@ final class PortfoliosTwigExtension extends AbstractExtension
     {
     }
 
+    /**
+     * The template functions `portfolios_own_url`, `portfolios_list_url`, `portfolios_pick_url`, `portfolios_profile_url`, `portfolios_page_is_mine` and `portfolios_needs_assets`.
+     */
     public function getFunctions(): array
     {
         return [

@@ -3,7 +3,11 @@
 namespace Idno\Core;
 
 /**
- * Validates URLs to prevent Server-Side Request Forgery (SSRF).
+ * Checks addresses before the site prints them or fetches them.
+ *
+ * Two jobs. To prevent Server-Side Request Forgery (SSRF), isSafeUrl() and safeAddresses() say
+ * whether an address may be fetched. To keep a `javascript:` address out of a link, httpUrl(),
+ * linkUrl() and hubUrl() say whether an address may be printed. Every method is static.
  *
  * A URL that was supplied by a remote party (webmention sources, ActivityPub
  * actors, Micropub media URLs, etc) must pass isSafeUrl() before it is fetched,
@@ -36,7 +40,8 @@ PATTERN;
 PATTERN;
 
     /**
-     * Check whether a URL is safe for server-side fetching.
+     * Check whether a URL is safe for server-side fetching. This looks the host up in DNS,
+     * so it can be slow, and it logs a warning with the reason when it refuses.
      * Blocks non-HTTP schemes, embedded credentials, and any host that is,
      * or resolves to, a loopback, private, link-local or reserved address.
      *
@@ -88,7 +93,7 @@ PATTERN;
      * that a header's `<...>` or an attribute could not hold (white space, a control character, `<`, `>`, `"` or a backtick), of at most
      * `HUB_MAX_LENGTH` bytes. Refused: user information (`https://user:password@hub/` would be printed to every visitor), and any other value. A private
      * or local address (`http://127.0.0.1:8000/`, `https://192.168.1.10/`) IS accepted, on purpose: the hub is an address the administrator configured, and
-     * the site's own client pings it (see "SSRF protection" in AGENTS.md); only an address a remote party supplied goes through the remote client.
+     * the site's own client pings it; only an address a remote party supplied goes through the remote client.
      *
      * @param mixed $url The address
      * @return string The address, or ''
@@ -127,7 +132,9 @@ PATTERN;
 
     /**
      * The IP addresses that the host of a URL resolves to, if the URL is safe for
-     * server-side fetching (see isSafeUrl()).
+     * server-side fetching (see isSafeUrl()). A caller that connects to one of these
+     * addresses, instead of looking the name up again, cannot be moved to a private
+     * address between the check and the fetch.
      *
      * @param mixed $url The URL to validate
      * @return string[] The addresses, or an empty array if the URL is not safe to fetch
@@ -183,7 +190,8 @@ PATTERN;
 
     /**
      * Is this IP address publicly routable? (ie not loopback, private,
-     * link-local or otherwise reserved)
+     * link-local, carrier-grade NAT or otherwise reserved). An IPv4 address written inside
+     * an IPv6 one (`::ffff:127.0.0.1`) is judged as the IPv4 address.
      *
      * @param string $ip IPv4 or IPv6 address
      * @return bool
@@ -225,7 +233,8 @@ PATTERN;
     }
 
     /**
-     * Resolve a URL host to every IP address it points at.
+     * Resolve a URL host to every IP address it points at, IPv4 and IPv6. A literal address
+     * is returned as it is. An empty array means the name did not resolve.
      *
      * @param string $host Hostname, IPv4 literal or bracketed IPv6 literal
      * @return string[]
@@ -260,6 +269,8 @@ PATTERN;
     }
 
     /**
+     * Logs why an address was refused.
+     *
      * @param string $reason
      * @param string $url
      * @return void

@@ -4,15 +4,21 @@ namespace Idno\Entities {
 
     use Idno\Common\Component;
 
+    /**
+     * What the site learned about an address when it fetched the page: its title, description, Open Graph tags,
+     * oEmbed permission and any microformats. It is stored so a link in a post can be shown as a card without fetching the
+     * page again. `source_url` is the address and `data` holds what was found.
+     */
     #[\Idno\Storage\Attribute\AsEntity('unfurled_url')]
     #[\Idno\Storage\Attribute\IndexedField('source_url')]
     class UnfurledUrl extends BaseObject
     {
 
         /**
-         * Copied and modified from https://github.com/mapkyca/php-ogp, extract information from graph headers
+         * Reads the Open Graph (and similar social card) tags out of a page's HTML. Adapted from https://github.com/mapkyca/php-ogp.
          *
-         * @param type $content
+         * @param  string $content The page's HTML
+         * @return array|false The tags found, keyed by property
          */
         private static function parseHeaders($content)
         {
@@ -20,7 +26,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Basic security, don't allow every domain to push oembed.
+         * Says whether the page's site is one the site trusts to supply oEmbed markup (YouTube, Vimeo, SoundCloud and a few more), so
+         * that not every domain can push embed code onto a page. A leading `www.` is ignored.
+         *
+         * @return bool False for any other site, and when the address has no host
          */
         public function isOEmbedWhitelisted()
         {
@@ -48,9 +57,14 @@ namespace Idno\Entities {
         }
 
         /**
-         * Unfurl and unpack a url, extracting title, description, open-graph and oembed
+         * Fetches an address and keeps what it learns about the page in `data` (Open Graph tags, plus its microformats under `mf2`) and the
+         * address in `source_url`. Nothing is saved: call save() afterwards.
          *
-         * @param type $url
+         * Only a valid address that resolves to a public IP address is fetched. One that resolves to a private or reserved
+         * address is refused and logged.
+         *
+         * @param  string $url
+         * @return bool True when the page was fetched and carried Open Graph tags, false when the address was refused, empty or had no tags
          */
         public function unfurl($url)
         {
@@ -104,6 +118,12 @@ namespace Idno\Entities {
             return false;
         }
 
+        /**
+         * Finds the stored result for an address.
+         *
+         * @param  string $url The address that was unfurled
+         * @return UnfurledUrl|false|null The stored result, none when there is nothing for it, or false for anything but a non-empty string
+         */
         public static function getBySourceURL($url)
         {
             if (!is_string($url) || $url === '') {

@@ -3,12 +3,13 @@
 namespace Idno\Core {
 
     /**
-     * Centralized link preview system.
+     * Link previews: the title, description and picture of the first page a post links to.
      *
      * Listens for the 'published' event on any entity and, if the entity's
-     * body contains a URL, enqueues an async job to fetch OpenGraph / meta
-     * tag metadata. The result is cached directly on the entity as
-     * `link_preview` so templates can render it server-side.
+     * body contains a URL, enqueues an async job (`linkpreview/fetch`) to fetch OpenGraph / meta
+     * tag metadata. The result is stored on the entity as `link_preview`, so templates
+     * can render it without fetching anything. An entity that already has a preview for the
+     * same address is left alone, and a fetched page is reused through a stored UnfurledUrl.
      *
      * Any plugin can use this by:
      *  1. Including a text `body` property on its entity.
@@ -19,7 +20,9 @@ namespace Idno\Core {
     {
 
         /**
-         * Extract the first HTTP(S) URL from a string of text.
+         * Extract the first HTTP(S) URL from a string of text. An address that sits inside an
+         * attribute value (right after `=` or a quote) is skipped, and trailing punctuation
+         * (`.,!?;:)`) is trimmed, so "see https://example.com/page." gives `https://example.com/page`.
          *
          * @param  string $text
          * @return string|null The URL, or null if none found.
@@ -34,7 +37,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Build a normalized preview array from UnfurledUrl data.
+         * Build a normalized preview array from UnfurledUrl data. Open Graph values are preferred
+         * over the page's own title and description. `site_name` is present only when the page gave one.
          *
          * @param  string $url  The source URL.
          * @param  array  $data The raw data from UnfurledUrl::unfurl().
@@ -78,6 +82,12 @@ namespace Idno\Core {
             return $preview;
         }
 
+        /**
+         * Listens for `published`, queuing a `linkpreview/fetch` job for the first address in the
+         * entity's body, and handles that job: fetches the page (through UnfurledUrl, which uses the
+         * remote client), builds the preview and saves it on the entity. The job's response says
+         * `ok`, `already_cached` or `unfurl_failed`.
+         */
         function registerEventHooks()
         {
 

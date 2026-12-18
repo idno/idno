@@ -40,6 +40,9 @@ final class Version20261121000000 extends AbstractMigration
         return !$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
     }
 
+    /**
+     * Creates the `idno_messages` table if it is not there.
+     */
     public function up(Schema $schema): void
     {
         $platform = $this->connection->getDatabasePlatform();

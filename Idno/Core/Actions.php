@@ -9,18 +9,25 @@
 
 namespace Idno\Core {
 
+    /**
+     * Draws links and forms that change something when clicked, with the form token filled in.
+     *
+     * A link that deletes or changes a post must be sent as a POST with the session's form token, not as a
+     * plain link a stranger could point you at. `createLink()` draws such a link, `createForm()` wraps your own
+     * fields in a signed form, and `signForm()` gives you just the token field.
+     */
     class Actions extends \Idno\Core\Bonita\Forms
     {
 
         /**
-         * Creates an action link that will submit via POST to the page
-         * specified at $pageurl with the data specified in $data
+         * Draws a link that submits a hidden form to $pageurl with the data in $data.
          *
          * @param  string $pageurl URL of the page to point to
          * @param  string $label   The text of the link
          * @param  array  $data    Array of name:value pairs that will be submitted to $pageurl
-         * @param  array  $options Array of options for future use (optional)
-         * @return string
+         * @param  array  $options Overrides for the drawn link: `class`, `title`, `method` (see linkMethod()),
+         *                         `confirm` (true asks first) and `confirm-text` (the question asked).
+         * @return string The link's HTML.
          */
         function createLink($pageurl, $label, $data = array(), $options = array())
         {
@@ -63,11 +70,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Creates a properly-signed POST form
+         * Draws a POST form that carries the form token and posts to $pageurl.
          *
-         * @param  string $pageurl URL of the page to point to
-         * @param  string $body    The body for the form
-         * @return type
+         * @param  string $pageurl URL of the page to post to
+         * @param  string $body    The HTML put inside the form, which the caller has already escaped
+         * @return string The form's HTML.
          */
         function createForm($pageurl, $body)
         {
@@ -77,9 +84,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Signs forms so that you don't need to use createForm if you don't want to.
+         * Draws only the hidden token fields, for a form you write yourself instead of using createForm().
          *
-         * @param string $pageurl The URL of the page we're signing for
+         * @param  string $pageurl The URL of the page the form posts to
+         * @return string The fields' HTML, to put inside your form.
          */
         function signForm($pageurl)
         {

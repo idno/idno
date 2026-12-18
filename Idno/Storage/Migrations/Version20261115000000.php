@@ -63,6 +63,9 @@ final class Version20261115000000 extends AbstractMigration
         return !$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
     }
 
+    /**
+     * Creates the baseline tables, in the SQL of the database the site uses (MySQL, MariaDB or SQLite).
+     */
     public function up(Schema $schema): void
     {
         $platform = $this->connection->getDatabasePlatform();

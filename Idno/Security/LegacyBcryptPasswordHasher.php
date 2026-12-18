@@ -16,11 +16,19 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
  */
 final class LegacyBcryptPasswordHasher implements PasswordHasherInterface
 {
+    /**
+     * Always throws: this hasher only checks old hashes.
+     *
+     * @throws \LogicException
+     */
     public function hash(#[\SensitiveParameter] string $plainPassword): string
     {
         throw new \LogicException('The legacy bcrypt hasher only verifies hashes; it never makes one.');
     }
 
+    /**
+     * Whether PHP's own `password_verify()` accepts the password for the hash. An empty password or hash never does.
+     */
     public function verify(string $hashedPassword, #[\SensitiveParameter] string $plainPassword): bool
     {
         if ($plainPassword === '' || $hashedPassword === '') {
@@ -30,6 +38,10 @@ final class LegacyBcryptPasswordHasher implements PasswordHasherInterface
         return password_verify($plainPassword, $hashedPassword);
     }
 
+    /**
+     * Always true: a hash that reached this hasher was made the old way, so it is to be replaced when the password
+     * allows it (Passwords decides that).
+     */
     public function needsRehash(string $hashedPassword): bool
     {
         return true;

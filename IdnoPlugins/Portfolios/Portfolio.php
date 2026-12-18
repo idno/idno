@@ -121,6 +121,9 @@ final class Portfolio extends Entity
         return array_values(array_unique(array_filter($items, static fn ($id): bool => self::isId($id))));
     }
 
+    /**
+     * Whether this post (by record id) is in the portfolio.
+     */
     public function hasItem(string $id): bool
     {
         return in_array($id, $this->getItemIds(), true);
@@ -264,6 +267,9 @@ final class Portfolio extends Entity
         return is_string($slug) && $slug !== '' ? $slug : (string) $this->getID();
     }
 
+    /**
+     * The address of the portfolio's page under its owner's profile, or the site's address when it has no owner or is not saved yet.
+     */
     public function getURL()
     {
         $owner = $this->getOwner();
@@ -274,11 +280,17 @@ final class Portfolio extends Entity
         return Idno::site()->config()->getDisplayURL() . 'profile/' . rawurlencode((string) $owner->getHandle()) . '/portfolio/' . rawurlencode($this->getAddressKey());
     }
 
+    /**
+     * The address of the form that changes this portfolio.
+     */
     public function getEditURL()
     {
         return Idno::site()->config()->getDisplayURL() . 'portfolio/edit/' . $this->getID();
     }
 
+    /**
+     * The address a POST to delete this portfolio goes to.
+     */
     public function getDeleteURL(): string
     {
         return Idno::site()->config()->getDisplayURL() . 'portfolio/delete/' . $this->getID();
@@ -390,6 +402,13 @@ final class Portfolio extends Entity
         return parent::canRead($user_id);
     }
 
+    /**
+     * Saves the portfolio.
+     *
+     * A portfolio made by a signed-in member belongs to them. A new one gets an address made from its name, or a
+     * random one when it has none. It is a draft or published, never anything else, its access is always public, and
+     * only valid post ids are kept in its list.
+     */
     public function save($overrideAccess = false)
     {
         if (empty($this->getOwnerID()) && Idno::site()->session()->isLoggedIn()) {

@@ -12,6 +12,18 @@ namespace Idno\Core {
     use Idno\Common\Page;
     use Idno\Entities\User;
 
+    /**
+     * The site: the one object that holds the running Idno site's services and answers questions about it.
+     *
+     * Legacy code and plugins reach it through the static `site()` accessor, then ask it for a service:
+     * `config()`, `session()`, `db()`, `events()`, `routes()`, `plugins()`, `themes()`, `template()`, `language()`,
+     * `queue()`, `logging()`, `cache()`, `syndication()` and `actions()`. The services themselves are built by the
+     * kernel's container (see `container()`) and handed over while the site starts.
+     *
+     * Building it loads the settings, the language, the session and the plugins, registers the core routes, signs
+     * in the member the request names, and runs any pending upgrade steps. It cannot be serialised. New code takes
+     * the services it needs through its constructor instead of calling this class.
+     */
     class Idno extends \Idno\Common\Component
     {
         // Install Idno deprecated functions
@@ -40,6 +52,14 @@ namespace Idno\Core {
         private $statistics;
         private $site_details;
 
+        /**
+         * Builds the site: runs the component start-up (init(), then registerPages()), then signs in the member the
+         * request names, announces a retired theme to an administrator, and applies any upgrade steps that are due.
+         *
+         * Signing in comes last so plugins and pages are registered and can answer the events it triggers.
+         *
+         * @throws \Idno\Legacy\NotInstalledException When there is no configuration yet (see init()).
+         */
         function __construct()
         {
             parent::__construct();
@@ -49,6 +69,18 @@ namespace Idno\Core {
             $this->upgrade();
         }
 
+        /**
+         * Makes this object the current site and fetches the services from the container: routes, events, settings,
+         * database, file store, logger, session, actions, template, language, syndication, queue, statistics and cache.
+         *
+         * Reads the boot configuration files and then the stored settings. A failure to read the stored settings is
+         * reported and the site carries on with the boot configuration. Registers the core translations and the
+         * user events.
+         *
+         * @throws \Idno\Legacy\NotInstalledException When no configuration exists, so the entry point can send the
+         *         visitor to the installer.
+         * @throws \Idno\Exceptions\TechnicalConfigurationException When the site's base URL cannot be worked out.
+         */
         function init()
         {
             self::$site       = $this;
@@ -121,7 +153,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Registers some core page URLs
+         * Registers the core routes (home page, posts and their annotations, profiles, files, search, tags, robots.txt,
+         * drafts and a few small services), then loads the plugins and the theme.
+         *
+         * Plugins and the theme load last so a plugin that registers a route for one of these addresses is
+         * handled after the core's registration.
          */
         function registerPages()
         {
@@ -228,7 +264,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the database layer loaded as part of this site
+         * The database layer of this site.
          *
          * @return \Idno\Core\DataConcierge
          */
@@ -238,7 +274,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the event dispatcher loaded as part of this site
+         * The event dispatcher: triggers events and registers listeners.
          *
          * @return \Idno\Core\EventDispatcher
          */
@@ -248,8 +284,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Access to the EventQueue for dispatching events
-         * asynchronously
+         * The queue that runs events later, outside the request, by the worker.
          *
          * @return \Idno\Core\EventQueue
          */
@@ -259,7 +294,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the current filesystem
+         * The file store: where uploaded files and attachments are kept.
          *
          * @return \Idno\Files\FileSystem
          */
@@ -269,7 +304,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the current logging interface
+         * The site's logger, which honours the configured log level.
          *
          * @return \Idno\Core\Logging
          */
@@ -279,7 +314,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a persistent cache object.
+         * The cache, for values worth keeping between requests.
          *
          * @return \Idno\Caching\PersistentCache
          */
@@ -289,7 +324,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a statistics collector
+         * The collector that records timings and counters for the site.
          *
          * @return \Idno\Stats\StatisticsCollector
          */
@@ -299,7 +334,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return page handlers
+         * The route table: register or look up the page for an address.
          *
          * @return \Idno\Core\PageHandler
          */
@@ -309,12 +344,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper function that returns the current configuration object
-         * for this site (or a configuration setting value)
+         * The site's configuration object, or the value of one setting.
          *
-         * @param The configuration setting value to retrieve (optional)
+         * @param string|false $setting The name of the setting to read. Leave it out to get the whole object.
          *
-         * @return \Idno\Core\Config|array
+         * @return \Idno\Core\Config|mixed The configuration object, or the setting's value (null when it has none).
          */
         function &config($setting = false)
         {
@@ -326,7 +360,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper function that returns the current syndication object for this site
+         * The syndication service: the accounts the site can post to and the posts it has sent out.
          *
          * @return \Idno\Core\Syndication
          */
@@ -336,7 +370,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the session handler associated with this site
+         * The session: who is signed in, and the messages waiting for the next page.
          *
          * @return \Idno\Core\Session
          */
@@ -346,7 +380,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the plugin handler associated with this site
+         * The plugin manager. Null until the plugins have loaded during start-up.
          *
          * @return \Idno\Core\Plugins
          */
@@ -356,7 +390,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Called by the plugin handler once it has loaded the plugins, before `plugins/loaded`
+         * Hands the site its plugin manager. The manager calls this once it has loaded the plugins, before it
+         * triggers `plugins/loaded`, so a listener of that event can ask for the plugins.
          *
          * @param \Idno\Core\Plugins $plugins
          */
@@ -366,7 +401,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the theme handler associated with this site
+         * The theme manager.
          *
          * @return \Idno\Core\Themes
          */
@@ -376,7 +411,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the template handler associated with this site
+         * The template engine that draws pages and fragments.
          *
          * @return \Idno\Core\Template
          */
@@ -387,7 +422,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the language handler associated with this site
+         * The language service that translates text. A plain one is created if none was set yet.
          *
          * @return \Idno\Core\Language
          */
@@ -401,7 +436,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the action helper associated with this site
+         * The helper that draws signed links and forms (see Actions).
          *
          * @return \Idno\Core\Actions
          */
@@ -411,8 +446,15 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the site object for the current site, creating a new entry if the site has none: it is found by its `domain` (the host of
-         * the site's address, which is the configured `url`'s, never the request's), else it is the site's one record.
+         * The stored record of this site, created when the site has none.
+         *
+         * A site has one record. When a database holds several (1.x made one for every host a request named), the one
+         * named after this host is used, else the oldest, so the same one is used every time. The host is the
+         * configured `url`'s, never the request's. A console process (the queue's worker, a command) never creates the
+         * record, and answers null when the site has none for it. Saving the first record needs a session.
+         *
+         * @return Site|null
+         * @throws \Idno\Exceptions\TechnicalException When a new record could not be created.
          */
         function &site_details() : ? Site
         {
@@ -461,7 +503,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Sets the current page (if any) for access throughout the system
+         * Records which page is being served, so code far from the page (the icons, the embedded mode) can ask for it.
          *
          * @param \Idno\Common\Page $page
          */
@@ -471,9 +513,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the current page
+         * The page being served.
          *
-         * @return bool|\Idno\Common\Page
+         * @return bool|\Idno\Common\Page False when no page has been set, as on the console.
          */
         function currentPage()
         {
@@ -490,9 +532,10 @@ namespace Idno\Core {
          * this entity?
          *
          * This essentially means 'can the user edit configuration about the site', generally only admins can do this.
+         * A plugin can change the answer by listening to `canEdit/site`.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id Record id of the user, or empty for the signed-in one.
+         * @return true|false False when nobody is signed in or the user cannot be found.
          */
         function canEdit($user_id = '')
         {
@@ -531,8 +574,11 @@ namespace Idno\Core {
          * or the currently logged-in user if this is left blank) publish
          * content on the site?
          *
-         * @param  string $user_id
-         * @return true|false
+         * Local members can publish unless they are read-only. A remote user never can. A plugin can change the answer by
+         * listening to `canWrite/site`.
+         *
+         * @param  string $user_id Record id of the user, or empty for the signed-in one.
+         * @return true|false False when nobody is signed in or the user cannot be found.
          */
         function canWrite($user_id = '')
         {
@@ -592,11 +638,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve site icons.
-         * Retrieve a set of one or more icon for the current site, allowing plugins and other components
-         * access icons for displaying in various contexts
+         * The icons of the site, for tab icons, home screen icons and the web manifest.
          *
-         * @returns array An associative array of various icons => url
+         * The built-in logo comes in several sizes under `defaults`, and the page being served can add its own under
+         * `page`. Listeners of `site/icons` can change the whole set.
+         *
+         * @return array<string,array<string,string>> Icon name to address, grouped by source.
          */
         function getSiteIcons() : array
         {
@@ -635,6 +682,9 @@ namespace Idno\Core {
         /**
          * Is this site being run in embedded mode? Hides the navigation bar, maybe more.
          *
+         * A page asked for with `?embedded` turns the mode on for the rest of the session, and `?unembed` turns it off.
+         * Needs a current page, so it is for web requests only.
+         *
          * @return bool
          */
         function embedded()
@@ -657,7 +707,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Apply updates.
+         * Applies any update steps that are due: when the stored `update_version` is older than this build, it triggers the
+         * `upgrade` event with the old and new version, and on success stores the new version. A listener that returns
+         * false makes it log an error and try again on the next request.
          */
         function upgrade()
         {
@@ -689,9 +741,9 @@ namespace Idno\Core {
         }
 
         /**
-         * This is a state dependant object, and so can not be serialised.
+         * The site holds live services, so none of it is serialised.
          *
-         * @return array
+         * @return array Always empty.
          */
         function __sleep()
         {
@@ -699,9 +751,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper method that returns the current site object
+         * The running site: the object the rest of the legacy code asks for its services.
          *
-         * @return \Idno\Core\Idno $site
+         * @return \Idno\Core\Idno|null Null before the site has started.
          */
         static function &site() : ?Idno
         {
@@ -724,6 +776,7 @@ namespace Idno\Core {
          * rather than fetching them from here.
          *
          * @return \Psr\Container\ContainerInterface
+         * @throws \LogicException When the container has not been set, which means Idno was not started through the kernel.
          */
         public static function container(): \Psr\Container\ContainerInterface
         {
@@ -759,13 +812,16 @@ namespace Idno\Core {
         }
 
         /**
-         * Attempt to construct a component.
-         * This allows for config configurable, and plugin extensible, system conponents, without the need for a lot of repeat typing.
+         * Builds a component from a class name that a setting or a plugin supplies, falling back to a default.
+         *
+         * The name is tried as a full class name, then as a name inside $defaultClassNameBase. The class must extend
+         * $expectedBaseClass. If neither works, the default is used (when it fits the same base class).
          *
          * @param string $className            Class name of component, either partial or full namespace
          * @param string $expectedBaseClass    Class type to verify newly created component against
-         * @param string $defaultClassNameBase If a full namespace is not provided in $configValue, use this value as base class namespace
-         * @param string $defaultClass         If class could not be constructed, return a new instance of this class name
+         * @param string $defaultClassNameBase Namespace to try the name in when it is not a full class name
+         * @param string|object|null $defaultClass The class name, or an object, to use when nothing else fits
+         * @return object|null The component, or null when neither the name nor the default fits.
          */
         public function componentFactory($className, $expectedBaseClass = "Idno\\Common\\Component" , $defaultClassNameBase = "Idno\\Core\\", $defaultClass = null)
         {
@@ -815,7 +871,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Get the current version
+         * The human readable version of this Idno, such as `2.0.0-dev` (see Version).
          *
          * @return boolean|string
          */

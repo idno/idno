@@ -16,8 +16,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Hands a request to the legacy router when Symfony rejects the request itself before a
  * controller was chosen: a BadRequestHttpException, which is what HttpKernel turns
  * SuspiciousOperationException (e.g. a malformed Host header or an invalid
- * X-HTTP-Method-Override) and ConflictingHeadersException into. The legacy front
- * controller served such requests, so they are still served exactly as before. Each one is
+ * X-HTTP-Method-Override) and ConflictingHeadersException into. Such a request is
+ * served by the legacy router, as it always was. Each one is
  * logged as a warning through the legacy logger (Idno\Core\Logging), so the site's log
  * level and line format apply. The logger is injected as a closure and fetched only when
  * the listener takes over a request: the listener is built for every kernel.exception,
@@ -53,7 +53,10 @@ final class LegacyFallbackListener
     {
     }
 
-    // Before Symfony's own exception listeners (ErrorListener logs at 0, renders at -128).
+    /**
+     * Answers a rejected request with the legacy router's response. Runs before Symfony's own exception listeners (ErrorListener logs at 0 and renders
+     * at -128), and leaves every other exception to them.
+     */
     #[AsEventListener(event: KernelEvents::EXCEPTION, priority: 64)]
     public function onKernelException(ExceptionEvent $event): void
     {

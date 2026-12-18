@@ -8,7 +8,7 @@ namespace Idno\Translation;
  * A gettext `.po` catalogue read into its header and its entries. The reader the site uses at run time and the one
  * the translation tools use, so they cannot disagree about what a file says.
  *
- * What it reads: `msgctxt`, `msgid`, `msgid_plural`, `msgstr` and `msgstr[n]` (any number of digits) with continued
+ * What it reads: `msgctxt`, `msgid`, `msgid_plural`, `msgstr` and `msgstr[n]` (an entry with a form number above 5 is ignored) with continued
  * lines, the escapes gettext writes decoded (`\n`, `\t`, `\r`, `\a`, `\b`, `\f`, `\v`, `\"`, `\\`, octal `\303` and hex `\xC3` bytes; any other
  * backslash sequence stays literal, and so does one that would make a NUL byte), a leading UTF-8 byte order mark ignored, and the comments of each entry (translator `# `,
  * extracted `#.`, references `#:`, flags `#,`). An obsolete entry (`#~`) is not an entry. The entry with an empty `msgid`
@@ -32,6 +32,10 @@ final class PoFile
     {
     }
 
+    /**
+     * Reads the text of a `.po` file: `PoFile::parse(file_get_contents($path))`. A text that is empty or not a catalogue gives a file with no
+     * headers and no entries.
+     */
     public static function parse(string $text): self
     {
         if (str_starts_with($text, "\xEF\xBB\xBF")) {

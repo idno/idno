@@ -43,6 +43,11 @@ final class AccountContent
 
     /**
      * Marks an entity class (and its subclasses) as the site's content: the records of it that an account owns stay when the account is deleted.
+     *
+     * A plugin calls this from `registerEventHooks()` with its entity's class name, for example
+     * `AccountContent::keep(\IdnoPlugins\Wiki\WikiPage::class)`. A leading backslash and the letter case do not matter.
+     *
+     * @param string $class The fully qualified class name.
      */
     public static function keep(string $class): void
     {
@@ -50,7 +55,7 @@ final class AccountContent
     }
 
     /**
-     * The class names that are kept (the core's and the registered ones), as written.
+     * The class names that are kept (the core's and the registered ones), as written, and the loaded subclasses of each.
      *
      * @return list<string>
      */
@@ -72,7 +77,10 @@ final class AccountContent
     }
 
     /**
-     * Whether the record stays when its owner is deleted.
+     * Whether the record stays when its owner is deleted: its stored type is one of the kept classes or a subclass of one.
+     *
+     * A record with no stored type, or one whose class no longer exists and is not a kept name, is not kept, so it goes with its
+     * owner.
      *
      * @param array<string, mixed> $record the raw record
      */
@@ -101,7 +109,7 @@ final class AccountContent
     }
 
     /**
-     * Runs $work with the mode on, and puts it back however $work ends.
+     * Runs $work with the removal mode on, and puts it back however $work ends (also when it throws). Calls may nest.
      *
      * @template T
      * @param callable(): T $work

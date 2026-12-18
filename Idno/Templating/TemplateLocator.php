@@ -36,6 +36,10 @@ final class TemplateLocator
     }
 
     /**
+     * The file the template name draws for the type, or null when no directory of the cascade has one (or the name or the type
+     * is not a safe one). The name `note/entry` for the type `default` is looked for as `templates/default/note/entry.html.twig`
+     * and then `templates/default/note/entry.tpl.php`, in each directory of the cascade, after the types that come first in the chain.
+     *
      * The files do not change while a request is served, so an answer is remembered until a directory is added to the
      * cascade: a page draws the same names again and again, and each look-up is a file system check per directory, type
      * and format.

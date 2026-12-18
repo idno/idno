@@ -69,6 +69,14 @@ final class UpgradeController
     {
     }
 
+    /**
+     * Does one slice of the upgrade (about `$stepSeconds` of work) and answers with where it stands.
+     *
+     * The answer is JSON for the upgrade page's script: `status` (`current`, `working` or `error`), a `message` safe to show anyone,
+     * the `phase`, the per-collection `collections` counts, and `error`. With `?html=1` (a browser without scripts) it
+     * redirects back to the upgrade page instead. A failure is logged and reported with the one safe sentence from
+     * PublicMessage::stopped(), never its detail.
+     */
     #[Route(UpgradePage::STEP_PATH, name: 'idno_upgrade_step', methods: ['POST'])]
     public function step(Request $request): Response
     {

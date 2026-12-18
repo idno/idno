@@ -8,6 +8,7 @@ repo_url: https://github.com/idno/idno/
 exclude_docs: |
   requirements.txt
   agents/
+  superpowers/
 nav:
 - Home: 'index.md'
 - Installing and Upgrading Idno:
@@ -18,24 +19,37 @@ nav:
   - Configuration reference: 'install/config.md'
   - Keeping files in object storage: 'install/object_storage.md'
   - Choosing your site's language: 'install/site-language.md'
-  - The event queue and periodic execution: 'install/advanced.md'
+  - The event queue: 'install/advanced.md'
   - Upgrading: 'install/upgrade.md'
   - Logs and diagnostics: 'install/debugging.md'
-  - Moving from a hosted site: 'install/data_migration.md'
+  - Moving your site: 'install/data_migration.md'
 - Administering an Idno Site:
   - Overview: 'admin/index.md'
+  - Setting up a new site: 'admin/new-site.md'
   - Site settings: 'admin/site-settings.md'
   - Members and invitations: 'admin/users.md'
   - Email: 'admin/email.md'
   - Private sites: 'admin/private-sites.md'
   - Plugins and themes: 'admin/plugins-and-themes.md'
   - Plugin settings: 'admin/plugin-settings.md'
+  - Backups: 'admin/backups.md'
   - Federation and the IndieWeb: 'admin/federation.md'
   - Moderation: 'admin/moderation.md'
   - Import and export: 'admin/import-export.md'
+- Using an Idno Site:
+  - Overview: 'using/index.md'
+  - Getting started: 'using/getting-started.md'
+  - Kinds of post: 'using/posting.md'
+  - Writing and sharing: 'using/writing.md'
+  - Photos: 'using/photos.md'
+  - Replies, likes and responses: 'using/responses.md'
+  - Your profile and account: 'using/account.md'
+  - Your posts beyond the site: 'using/beyond-the-site.md'
+  - Staying safe: 'using/staying-safe.md'
 - Plugins:
   - Overview: 'plugins/index.md'
   - Bundled plugins: 'plugins/project.md'
+  - Content types: 'plugins/content-types.md'
   - Atmosphere: 'plugins/atmosphere.md'
   - Portfolios: 'plugins/portfolios.md'
   - Video: 'plugins/video.md'
@@ -44,6 +58,7 @@ nav:
   - Overview: 'developers/index.md'
   - Writing plugins:
     - How a plugin is laid out: 'developers/plugins/index.md'
+    - Your first plugin: 'developers/plugins/first-plugin.md'
     - The plugin class: 'developers/plugins/class.md'
     - Pages and routes: 'developers/plugins/pages.md'
     - Forms and tokens: 'developers/plugins/forms.md'
@@ -52,6 +67,8 @@ nav:
     - Console commands: 'developers/plugins/console.md'
     - Outbound HTTP requests: 'developers/plugins/http.md'
     - Indexed fields: 'developers/plugins/indexed-fields.md'
+    - Storing and finding data: 'developers/plugins/data.md'
+    - Permissions and escaping: 'developers/plugins/security.md'
     - The API and Micropub: 'developers/plugins/api.md'
     - Upgrading a plugin or theme: 'developers/plugins/upgrading.md'
   - Templates and themes:

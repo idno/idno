@@ -285,7 +285,7 @@ final class ATProtoClient
     // ------------------------------------------------------------------
 
     /**
-     * Build the client metadata URL for this Known installation.
+     * The address of this site's OAuth client metadata document.
      */
     public static function getClientMetadataUrl(): string
     {

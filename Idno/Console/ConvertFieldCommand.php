@@ -44,6 +44,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
  * legacy application is not there, 2 for an argument it refuses.
  *
  * It refuses the fields of every record (`owner`, `access`, `uuid`, `_id`, ...) and the fields the upgrade converts (`ReferenceFields`): those are the site's.
+ *
+ * Example, to see what would change in a plugin's `reply_to` field before changing it:
+ *
+ *     composer console -- idno:identifiers:convert-field "IdnoPlugins\Example\Note" reply_to --refers-to=post --dry-run
  */
 #[AsCommand(name: 'idno:identifiers:convert-field', description: 'Converts the references a plugin stored in one field of its records to record ids')]
 final class ConvertFieldCommand extends Command
@@ -91,6 +95,7 @@ final class ConvertFieldCommand extends Command
         parent::__construct();
     }
 
+    /** Declares the two arguments, the options and the help text described on the class. */
     protected function configure(): void
     {
         $this
@@ -108,6 +113,7 @@ final class ConvertFieldCommand extends Command
             );
     }
 
+    /** Validates the arguments, then walks the class's records a batch at a time, converting and reporting as described on the class. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $error = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;

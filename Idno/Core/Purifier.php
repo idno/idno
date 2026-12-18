@@ -2,11 +2,24 @@
 
 namespace Idno\Core {
 
+    /**
+     * Cleans HTML that a person or another site supplied, so it can be printed in a page without
+     * running scripts or breaking the layout. It wraps HTML Purifier.
+     *
+     * It listens for two events: `text/filter` (full cleaning, which keeps inline styles and allows
+     * iframes from a short list of embed hosts: YouTube, Vimeo, SoundCloud and a few others, plus
+     * any the site adds in the `allowedIframes` setting) and `text/filter/basic` (the same, with
+     * inline styles removed). Call purify() directly when you have the HTML in hand.
+     */
     class Purifier extends \Idno\Common\Component
     {
 
         protected $purifier;
 
+        /**
+         * Builds the purifier for full cleaning: iframes are allowed only from the embed hosts in the
+         * built-in list and the site's `allowedIframes` setting.
+         */
         function init()
         {
             $allowedIframes = [
@@ -50,6 +63,10 @@ namespace Idno\Core {
             }
         }
 
+        /**
+         * Hooks purify() to `text/filter` and `text/filter/basic`. Each listener replaces the event's
+         * response text with the cleaned text.
+         */
         function registerEventHooks()
         {
             \Idno\Core\Idno::site()->events()->addListener(
@@ -69,10 +86,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Purifies HTML code
+         * Cleans HTML: removes scripts, event handler attributes, unsafe addresses and anything else
+         * the purifier does not allow, and closes unbalanced tags.
          *
-         * @param  $html
-         * @param  $basic_html Should the purifier strip out inline styles and similar attributes? Defaults to false.
+         * @param  string $html
+         * @param  bool   $basic_html True to also strip inline styles and similar attributes. Defaults to false.
          * @return string Purified HTML
          */
         function purify($html, $basic_html = false)

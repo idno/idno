@@ -13,21 +13,27 @@ final class InstallPaths
 {
     private readonly string $root;
 
+    /**
+     * @param string $root the project's root directory, with or without a trailing slash
+     */
     public function __construct(string $root)
     {
         $this->root = rtrim($root, '/\\');
     }
 
+    /** The project's root directory, without a trailing slash. */
     public function root(): string
     {
         return $this->root;
     }
 
+    /** The folder the configuration file goes in. */
     public function configDir(): string
     {
         return $this->root . '/configuration';
     }
 
+    /** The configuration file the installer writes. */
     public function configFile(): string
     {
         return $this->configDir() . '/config.ini';
@@ -43,21 +49,25 @@ final class InstallPaths
         return $this->configDir() . '/setup-pending';
     }
 
+    /** The folder of the default SQLite database. */
     public function dataDir(): string
     {
         return $this->root . '/data';
     }
 
+    /** The SQLite database a site on SQLite uses. */
     public function sqliteFile(): string
     {
         return $this->dataDir() . '/idno.sqlite';
     }
 
+    /** The folder uploaded files are stored in. */
     public function uploadDir(): string
     {
         return $this->root . '/Uploads';
     }
 
+    /** The template the configuration file is made from. */
     public function template(): string
     {
         return $this->root . '/warmup/webserver-configs/config.ini.template';

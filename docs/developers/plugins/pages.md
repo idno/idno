@@ -8,6 +8,10 @@ If you have a page that extends `\Idno\Common\Page`, it still works, and [Upgrad
 
 This is the Webhooks plugin's settings page. It is for an administrator, answers GET with the form and POST with the save, and goes back to the form after saving. The `form()` method draws the form, and `save()` stores what was posted:
 
+    <?php
+
+    declare(strict_types=1);
+
     namespace IdnoPlugins\Webhooks\Http;
 
     use Idno\Config\SiteSettings;
@@ -65,13 +69,16 @@ This is the Webhooks plugin's settings page. It is for an administrator, answers
             if (!$this->settings->isOverridden(self::SETTING)) {
                 $this->settings->set(self::SETTING, $form['hooks']);
                 $this->settings->save();
+                if ($form['refused'] === []) {
+                    $this->messages->add($this->translation->translate('The webhooks were saved.'));
+                }
             }
 
             return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/webhooks/');
         }
     }
 
-The settings page needs a link in the administration menu: see [the plugin class](class.md#registerpages).
+`addError()` and `add()` of `SessionMessages` queue a message that is shown on the next page. A message is HTML, so text from outside goes through `htmlspecialchars()` first, as above. The settings page needs a link in the administration menu: see [the plugin class](class.md#registerpages).
 
 Idno builds the class, passes the constructor what it asks for, and calls the action that matches the request. The constructor takes services; see [Services](services.md) for what you can ask for.
 

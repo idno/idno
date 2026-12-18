@@ -13,11 +13,14 @@ namespace Idno\Markdown;
  */
 final class MarkdownRequest
 {
+    /** The ending that asks for Markdown: `/2026/hello.md` is the Markdown of `/2026/hello` */
     public const SUFFIX = '.md';
     public const MEDIA_TYPE = 'text/markdown';
 
     /**
      * The path without its `.md` suffix, or null when the path does not end in a path segment that has more than the suffix.
+     *
+     * `/2026/hello.md` gives `/2026/hello`. `/2026/.md` and `/2026/hello` give null.
      */
     public static function pathWithoutSuffix(string $path): ?string
     {
@@ -33,6 +36,9 @@ final class MarkdownRequest
     }
 
     /**
+     * Whether the request asks for Markdown. A `_t` of `markdown` or `md` always does. Any other `_t` says no. After that the
+     * suffix says yes, then `format`, and the `Accept` header is asked only when the request names neither a type nor a format.
+     *
      * @param bool  $suffix whether the request's path carried the `.md` suffix
      * @param mixed $format the request's `format` value
      * @param mixed $type   the request's `_t` value

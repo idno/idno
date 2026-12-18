@@ -28,6 +28,9 @@ final class InstalledPlugins
     private const NAME = '/\A[A-Za-z][A-Za-z0-9]*\z/';
 
     /**
+     * Finds the plugins installed under $projectDir, in the order the site loads them. A folder without a `Main.php`
+     * or with a name that is not a valid namespace segment is not a plugin and is left out.
+     *
      * @param BootConfig|null $boot the boot configuration; null reads it from config.ini and the process's environment
      *
      * @return list<InstalledPlugin>

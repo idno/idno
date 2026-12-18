@@ -24,6 +24,9 @@ final class DoctrineTrimPass implements CompilerPassInterface
 {
     private const IDLE_CONNECTION_LISTENER = 'Symfony\\Bridge\\Doctrine\\Middleware\\IdleConnection\\Listener';
 
+    /**
+     * Drops the Doctrine console commands and the idle-connection listener from the container before it is compiled.
+     */
     public function process(ContainerBuilder $container): void
     {
         foreach ($container->findTaggedServiceIds('console.command') as $id => $tags) {

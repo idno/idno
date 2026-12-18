@@ -32,6 +32,9 @@ final class AdminController
     {
     }
 
+    /**
+     * Draws the page: whether the site federates, how deliveries are made, and the number of followers of each member.
+     */
     #[Route('/{lead}admin/activitypub{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Admin', settingsPage: true)]
     public function __invoke(PageContext $page): Response

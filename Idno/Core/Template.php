@@ -2,14 +2,23 @@
 
 namespace Idno\Core {
 
+    /**
+     * What a template engine must offer the site: drawing a named template, wrapping a page in its shell, and letting a
+     * plugin add to, put before or replace what another template draws. The site's engine is `DefaultTemplate`; reach it
+     * with `site()->template()`.
+     *
+     * A template name is a path such as `entity/note` or `shell`. A plugin's template of the same name as a core
+     * template takes its place for that plugin's pages, and `extendTemplate()` lets one template add output after
+     * another's without replacing it.
+     */
     interface Template
     {
 
         /**
          * Override a page shell based on the page root.
          *
-         * @param type $path_root Url base, e.g. 'settings'
-         * @param type $shell     The shell, e.g. 'settings-shell'
+         * @param string $path_root Url base, e.g. 'settings'
+         * @param string $shell     The shell, e.g. 'settings-shell'
          */
         public function addUrlShellOverride($path_root, $shell);
 
@@ -18,8 +27,8 @@ namespace Idno\Core {
          *
          * @param  string $templateName
          * @param  bool   $returnBlank  Should we return a blank string if the template doesn't exist? (Defaults to true)
-         * @param  book   $replacements Should we honor template replacements? (Defaults to true)
-         * @return \Idno\Core\Bonita\false|string
+         * @param  bool   $replacements Should we honor template replacements? (Defaults to true)
+         * @return false|string the drawn output; a template that does not exist gives '' when $returnBlank is true
          */
         function draw($templateName, $returnBlank = true, $replacements = true);
 
@@ -27,7 +36,7 @@ namespace Idno\Core {
          * Draws the page shell.
          *
          * @param  bool $echo
-         * @param  $shell Optional override of the page shell template to be used
+         * @param  string $shell Optional override of the page shell template to be used
          * @return false|string
          */
         function drawPage($echo = true, $shell = 'shell');
@@ -35,9 +44,9 @@ namespace Idno\Core {
         /**
          * Draw syndication buttons relating to a particular content type
          *
-         * @param  $content_type
-         * @param  $posse_links  containing Entity::getPosseLinks()
-         * @return \Idno\Core\Bonita\false|string
+         * @param  string $content_type
+         * @param  array  $posse_links  containing Entity::getPosseLinks()
+         * @return false|string
          */
         function drawSyndication($content_type, $posse_links = []);
 
@@ -60,6 +69,7 @@ namespace Idno\Core {
          * @param string $templateName
          * @param string $extensionTemplateName
          * @param bool   $to_front              If set, this will add the template to the beginning of the template queue
+         * @param string $templateType          The template type (such as 'default' or 'json') this applies to; '*' for all
          */
         function extendTemplate($templateName, $extensionTemplateName, $to_front = false, $templateType = '*');
 
@@ -84,7 +94,8 @@ namespace Idno\Core {
          * but this function enables conditional replacements.
          *
          * @param string $templateName
-         * @param string $extensionTemplateName
+         * @param string $replacementTemplateName
+         * @param string $templateType  The template type this applies to; '*' for all
          */
         function replaceTemplate($templateName, $replacementTemplateName, $templateType = '*');
 
@@ -92,8 +103,8 @@ namespace Idno\Core {
          * Extends a given template with pre-rendered content. All pre-rendered content will be drawn after
          * template-driven content.
          *
-         * @param $templateName
-         * @param $content
+         * @param string $templateName
+         * @param string $content
          */
         function extendTemplateWithContent($templateName, $content);
 

@@ -57,6 +57,9 @@ final class MicropubRequest
     {
     }
 
+    /**
+     * Reads a Micropub request, whether it was sent as a JSON document or as a form, into the one shape the endpoint works with.
+     */
     public static function from(PageContext $page): self
     {
         $request = $page->request();

@@ -1,7 +1,12 @@
 <?php
 
     /**
-     * All idno plugins should extend this component.
+     * The base class of every plugin, bundled or third-party: a plugin's `Main` class extends it.
+     *
+     * Loading a plugin constructs its `Main` class, which runs the setup hooks of Component. On top of those, a
+     * plugin gets its own `vendor/autoload.php` loaded (if it ships one), its template folder added to the template
+     * search path, and any `ContentType` class in its namespace registered. A plugin describes itself in a
+     * `plugin.ini` file next to its `Main.php`.
      *
      * @package    idno
      * @subpackage core
@@ -13,6 +18,10 @@ namespace Idno\Common {
     {
         private $manifest;
 
+        /**
+         * Registers the plugin's content types and adds the plugin's folder to the template search path, so its `templates/` are found.
+         * A subclass that overrides this should call the parent first.
+         */
         function init()
         {
             $result = parent::init();
@@ -22,6 +31,9 @@ namespace Idno\Common {
             return $result;
         }
 
+        /**
+         * Loads the plugin's own `vendor/autoload.php`, when the plugin folder has one.
+         */
         function registerLibraries()
         {
 
@@ -35,8 +47,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Automatically registers content types associated with plugins,
-         * as long as they're called IdnoPlugins\PLUGIN-NAME\ContentType
+         * Registers the plugin's content type, when the plugin's namespace has a class called `ContentType` that extends
+         * Idno\Common\ContentType (for example `IdnoPlugins\Photo\ContentType`). Nothing happens when it has none.
          */
         function registerContentTypes()
         {
@@ -49,9 +61,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns the bytes used by this plugin; if a user ID is included, limits to that user's uploads
+         * Returns the bytes of stored files this plugin accounts for. A plugin that stores files overrides this;
+         * the default is 0.
          *
-         * @param  string|bool $user (By default this isn't set)
+         * @param  string|bool $user A member's record id to count only that member's files, or false for everyone
          * @return int
          */
         function getFileUsage($user = false)
@@ -60,7 +73,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Parse and return the manifest.
+         * Reads and returns the plugin's `plugin.ini` (the `plugin.ini` file next to the plugin's `Main.php`) as an array. The result is
+         * kept after the first read.
+         *
+         * @return array|false The settings in the file, or false when it cannot be parsed
          */
         public function getManifest()
         {
@@ -78,10 +94,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the version of this plugin.
+         * Returns the plugin's version, the `version` entry of its `plugin.ini`.
          *
-         * @return type
-         * @throws \Idno\Exceptions\ConfigurationException
+         * @return string
+         * @throws \Idno\Exceptions\ConfigurationException When `plugin.ini` has no version
          */
         public function getVersion()
         {

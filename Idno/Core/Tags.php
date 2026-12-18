@@ -63,7 +63,12 @@ final class Tags
         return $texts;
     }
 
-    /** The address of the page that lists the posts with a tag, on the site whose address is given (with its trailing slash); escape it for an attribute. */
+    /**
+     * The address of the page that lists the posts with a tag, such as `https://example.com/tag/indieweb`.
+     * The tag is URL-encoded. Escape the result where you print it in an attribute.
+     *
+     * @param string $siteAddress The site's address with its trailing slash.
+     */
     public static function url(string $tag, string $siteAddress): string
     {
         return $siteAddress . 'tag/' . urlencode($tag);

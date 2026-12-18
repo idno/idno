@@ -43,6 +43,9 @@ final class Text
         return trim(mb_substr(trim($text), 0, $length));
     }
 
+    /**
+     * The context a reporter gave, as plain text cut to `DESCRIPTION_LENGTH` characters.
+     */
     public static function description(mixed $text): string
     {
         return self::clean($text, self::DESCRIPTION_LENGTH);

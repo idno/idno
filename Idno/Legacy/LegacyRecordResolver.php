@@ -56,6 +56,10 @@ final class LegacyRecordResolver implements RecordResolver
         $this->publicIds = new PublicIds($records);
     }
 
+    /**
+     * The record an address names, or null. With `$publishedIds` false only an address the site serves today is looked at, not the public id a record was
+     * published with. Anything that is not an http or https address of a sensible length names nothing.
+     */
     public function resolve(string $address, bool $publishedIds = true): ?ResolvedRecord
     {
         if (!self::isCandidate($address) || !$this->kernel->legacyBooted()) {
@@ -75,6 +79,9 @@ final class LegacyRecordResolver implements RecordResolver
         return $ref !== null ? new ResolvedRecord($ref->id, ResolvedRecord::ENTITY) : null;
     }
 
+    /**
+     * Whether the address is one of the site's own, whether or not a record is there.
+     */
     public function isLocalAddress(string $address): bool
     {
         return self::isCandidate($address) && $this->addresses->current()->locate($address) !== null;
@@ -90,6 +97,9 @@ final class LegacyRecordResolver implements RecordResolver
 
     /**
      * @param array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string} $located
+     */
+    /**
+     * Finds the record the route of a local address names, by the route's name and its first argument.
      */
     private function byRoute(array $located): ?ResolvedRecord
     {
@@ -115,6 +125,9 @@ final class LegacyRecordResolver implements RecordResolver
     /**
      * @param array<string, mixed>|null $record
      */
+    /**
+     * The record with the id this stored row holds, as an entity.
+     */
     private function entity(?array $record): ?ResolvedRecord
     {
         return $record !== null && is_string($record['_id'] ?? null) ? new ResolvedRecord($record['_id'], ResolvedRecord::ENTITY) : null;
@@ -122,6 +135,9 @@ final class LegacyRecordResolver implements RecordResolver
 
     /**
      * @return array<string, mixed>|null
+     */
+    /**
+     * The stored row of the entity with this id, or null.
      */
     private function entityById(string $id): ?array
     {

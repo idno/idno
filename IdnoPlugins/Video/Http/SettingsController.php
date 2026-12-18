@@ -35,6 +35,9 @@ final class SettingsController
     {
     }
 
+    /**
+     * Shows the video settings on a GET. A POST saves whether open services are allowed and which hosts are blocked, unless the site's configuration fixes them, and goes back to the form.
+     */
     #[Route('/{lead}admin/video{slash}', name: 'settings', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Video\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

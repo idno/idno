@@ -11,6 +11,9 @@ namespace IdnoPlugins\HomepageTypes {
      */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Reserves the admin address for this plugin's controller and adds the plugin to the admin menu.
+         */
         function registerPages()
         {
             \Idno\Core\Idno::site()->routes()->reserveForController('/admin/homepage/?');
@@ -18,6 +21,9 @@ namespace IdnoPlugins\HomepageTypes {
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'homepagetypes/admin/menu');
         }
 
+        /**
+         * Answers the `homepage/types` event with the content types the administrator chose. With no choice the event is left alone, and the home page lists every type.
+         */
         function registerEventHooks()
         {
             \Idno\Core\Idno::site()->events()->addListener('homepage/types', function (Event $event) {
@@ -28,6 +34,9 @@ namespace IdnoPlugins\HomepageTypes {
             });
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -37,6 +46,9 @@ namespace IdnoPlugins\HomepageTypes {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'home';

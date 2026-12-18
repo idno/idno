@@ -17,16 +17,29 @@ use Idno\Storage\RecordDefaults;
  */
 final class ImportRecordDefaults implements RecordDefaults
 {
+    /**
+     * Always throws: a document without an `_id` is a reject, so no id is ever needed.
+     *
+     * @throws \LogicException
+     */
     public function generateId(): string
     {
         throw new \LogicException('The import never invents a record id: a document without one is a reject.');
     }
 
+    /**
+     * Always throws: a document without a `uuid` is a reject, so none is ever filled in.
+     *
+     * @throws \LogicException
+     */
     public function siteUrl(): string
     {
         throw new \LogicException('The import never invents a uuid: a document without one is a reject.');
     }
 
+    /**
+     * Always null: the import saves a document with the `siteid` it came with, or none.
+     */
     public function currentSiteId(): ?string
     {
         return null;

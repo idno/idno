@@ -77,6 +77,9 @@ final class LegacyHeaderReconciler
     {
     }
 
+    /**
+     * The first pass over a site page's response, before Symfony prepares it. Does nothing for a response that is not a site page's.
+     */
     #[AsEventListener(event: KernelEvents::RESPONSE, priority: 8)]
     public function onResponse(ResponseEvent $event): void
     {
@@ -152,6 +155,10 @@ final class LegacyHeaderReconciler
     /**
      * @param bool $knownType the page was drawn in a template type that declares its headers (`ShellHeaders`), so the response has its
      *                        `Content-Type` and PHP's queue is not asked for one
+     */
+    /**
+     * Applies the header rule above to one response: removes the response's own caching headers, sends the lines the page asked for through PHP (or puts
+     * them on the response where PHP keeps no list), and settles `Last-Modified` and `Content-Type`.
      */
     public function reconcile(Response $response, PageContext $context, bool $knownType): void
     {

@@ -6,6 +6,9 @@ namespace Idno\Templating;
 
 /**
  * Ends output buffers, for code that is already handling an exception and must neither loop nor throw.
+ *
+ * A template that fails halfway leaves its buffer open with half a page in it. Closing it with `OutputBuffers::endDownTo()`
+ * keeps that half page out of the error page drawn next.
  */
 final class OutputBuffers
 {

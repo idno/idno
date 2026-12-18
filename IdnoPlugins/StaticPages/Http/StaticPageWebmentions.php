@@ -37,11 +37,17 @@ final class StaticPageWebmentions implements ReceivesWebmentions
         $this->logger = $logger;
     }
 
+    /**
+     * Whether this class takes webmentions for the static page route.
+     */
     public function receivesFor(string $route): bool
     {
         return $route === self::ROUTE;
     }
 
+    /**
+     * Whether a webmention aimed at this address would be taken: the page must exist and a visitor must be able to read it.
+     */
     public function accepts(string $route, array $arguments): bool
     {
         if (!$this->receivesFor($route)) {
@@ -52,6 +58,9 @@ final class StaticPageWebmentions implements ReceivesWebmentions
         return $page !== null && $this->permalinks->canRead($page);
     }
 
+    /**
+     * Adds the webmention to the page, unless it comes from the page itself. Returns false when it was not taken.
+     */
     public function receiveWebmention(string $route, array $arguments, ReceivedWebmention $mention): bool
     {
         if (!$this->receivesFor($route)) {

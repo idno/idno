@@ -9,9 +9,20 @@
 
 namespace Idno\Core {
 
+    /**
+     * Registers the routes of the signed-in member's own account pages under `/account/`: settings, tools,
+     * following, registration, password reset and the per-user export.
+     *
+     * The registration and password routes are open to visitors who are not signed in (the pages themselves
+     * decide who gets in). Everything else under `/account/` needs a member. It also gives these addresses the
+     * settings page shell.
+     */
     class Account extends \Idno\Common\Component
     {
 
+        /**
+         * Adds the account routes and the settings shell override. Runs when the component is built.
+         */
         function init()
         {
 

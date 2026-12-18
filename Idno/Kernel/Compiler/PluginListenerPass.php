@@ -52,6 +52,10 @@ final class PluginListenerPass implements CompilerPassInterface
         }
     }
 
+    /**
+     * Wraps each plugin listener in a `PluginListener` that checks the plugin's on-switch, and renames the listeners
+     * of renamed events to the event's current name.
+     */
     public function process(ContainerBuilder $container): void
     {
         /** @var array<string, string> $plugins service id => plugin name */

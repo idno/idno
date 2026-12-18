@@ -6,9 +6,21 @@ namespace IdnoPlugins\Webhooks {
     use Idno\Common\Plugin;
     use Idno\Core\Webservice;
 
+    /**
+     * Posts a short message to web addresses you choose whenever a member publishes.
+     *
+     * An administrator lists the webhooks (an address and a title each) on the admin page. Each one then
+     * shows up as a syndication account, so a member can tick it when they post. The message is a JSON
+     * document with `text` (the title and the post's address), `title`, `content_type`, and the member's
+     * `username` and `icon_url`, close to what chat tools take for an incoming webhook. Notes, articles,
+     * bookmarks and events can be sent.
+     */
     class Main extends Plugin
     {
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -19,6 +31,9 @@ namespace IdnoPlugins\Webhooks {
             );
         }
 
+        /**
+         * Reserves the admin address for this plugin's controller and adds the plugin to the admin menu.
+         */
         function registerPages()
         {
 
@@ -28,6 +43,11 @@ namespace IdnoPlugins\Webhooks {
 
         }
 
+        /**
+         * Registers the `webhooks` syndication service and one account for each configured hook, and posts to a hook when a member publishes to it.
+         *
+         * A hook whose address is not a web address that can be posted to is skipped.
+         */
         function registerEventHooks()
         {
             \Idno\Core\Idno::site()->syndication()->registerService('webhooks', function() {
@@ -90,6 +110,9 @@ namespace IdnoPlugins\Webhooks {
             return !empty(\Idno\Core\Idno::site()->config()->webhook_syndication);
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'webhook';

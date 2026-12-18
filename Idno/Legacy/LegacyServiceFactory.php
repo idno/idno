@@ -50,6 +50,9 @@ final class LegacyServiceFactory
     {
     }
 
+    /**
+     * The legacy route table: the patterns of the pages the legacy router can serve, which core and plugins fill in as they boot.
+     */
     public function routes(): \Idno\Core\PageHandler
     {
         return new \Idno\Core\PageHandler();
@@ -73,11 +76,18 @@ final class LegacyServiceFactory
         return new \Idno\Core\EventDispatcher($inner ?? $kernelDispatcher);
     }
 
+    /**
+     * The site's settings: the boot configuration with the settings stored in the database loaded over it.
+     */
     public function config(BootConfig $bootConfig): \Idno\Core\Config
     {
         return new \Idno\Core\Config($bootConfig);
     }
 
+    /**
+     * The site's database service. A MySQL, MariaDB or SQLite site gets the adapter over the storage layer; a database class a plugin supplies is built by name.
+     * An Elastic Beanstalk site takes its connection details from the environment. Throws a `\LogicException` for a MongoDB site, which the schema gate keeps from booting.
+     */
     public function db(): ?\Idno\Core\DataConcierge
     {
         $site   = Idno::site();
@@ -183,6 +193,9 @@ final class LegacyServiceFactory
         );
     }
 
+    /**
+     * The site's logger, over the container's one. Throws a `\LogicException` when the legacy application has not booted, because the logger reads the site's settings.
+     */
     public function logging(\Psr\Log\LoggerInterface $logger): \Idno\Core\Logging
     {
         // Logging reads the site's config, so it needs Idno::$site. Psr\Log\LoggerInterface
@@ -198,16 +211,26 @@ final class LegacyServiceFactory
         return new \Idno\Core\Logging($logger);
     }
 
+    /**
+     * The legacy session service.
+     */
     public function session(): \Idno\Core\Session
     {
         return new \Idno\Core\Session();
     }
 
+    /**
+     * The service that makes and checks the form tokens and action links.
+     */
     public function actions(): \Idno\Core\Actions
     {
         return new \Idno\Core\Actions();
     }
 
+    /**
+     * The site's template engine: the class the `template` setting names, else the default. The old Twig-rendering template class is gone, so a site that still names it gets the default.
+     * The default one shares the container's registry of what plugins and themes add.
+     */
     public function template(): ?\Idno\Core\Template
     {
         $setting = Idno::site()->config()->template;
@@ -224,16 +247,25 @@ final class LegacyServiceFactory
         return $template;
     }
 
+    /**
+     * The translation service.
+     */
     public function language(): \Idno\Core\Language
     {
         return new \Idno\Core\Language();
     }
 
+    /**
+     * The service that posts to other sites (syndication).
+     */
     public function syndication(): \Idno\Core\Syndication
     {
         return new \Idno\Core\Syndication();
     }
 
+    /**
+     * The site's event queue, over Symfony Messenger. Whether events are queued for a worker or run at once is decided each time one is queued, from the `event_queue` setting.
+     */
     public function queue(): ?\Idno\Core\EventQueue
     {
         // The adapter over Messenger, whatever `event_queue` says: the setting only decides, at each
@@ -257,6 +289,9 @@ final class LegacyServiceFactory
         );
     }
 
+    /**
+     * The statistics collector the site names, else one that records nothing.
+     */
     public function statistics(): ?\Idno\Stats\StatisticsCollector
     {
         return Idno::site()->componentFactory(Idno::site()->config()->statistics_collector, "Idno\\Stats\\StatisticsCollector", "Idno\\Stats\\", "Idno\\Stats\\DummyStatisticsCollector");
@@ -311,11 +346,17 @@ final class LegacyServiceFactory
         });
     }
 
+    /**
+     * The plugin registry.
+     */
     public function plugins(): \Idno\Core\Plugins
     {
         return new \Idno\Core\Plugins();
     }
 
+    /**
+     * The theme registry.
+     */
     public function themes(): \Idno\Core\Themes
     {
         return new \Idno\Core\Themes();

@@ -28,6 +28,7 @@ use Psr\Log\LoggerInterface;
  */
 final class BloggerImporter
 {
+    /** The largest file accepted, in bytes: the same limit as the WordPress importer. */
     public const MAX_BYTES = WordPressImporter::MAX_BYTES;
 
     private const SOURCE_DOMAIN = 'blogspot.com';
@@ -64,7 +65,12 @@ final class BloggerImporter
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int, skipped: int}
+     * Reads the file at $path and writes its posts and comments as the member with the record id $ownerId.
+     * Nothing is thrown for a file that cannot be used: it is logged and the counts are all zero. The
+     * file is not deleted.
+     *
+     * @return array{posts: int, comments: int, media: int, skipped: int, stopped?: true} what was imported (see
+     *                                                                                    ImportResult::counts())
      */
     public function import(string $path, string $ownerId): array
     {

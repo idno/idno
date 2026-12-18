@@ -37,6 +37,9 @@ require_once __DIR__ . '/functions.php';
  * SchemaGate::closedMessage() on stderr, and the commands that read the site's content refuse to run.
  *
  * This class takes the kernel, so it is not a container service (see config/services.php).
+ *
+ * Run it through `composer console -- <command>` (or `php bin/console <command>`); `composer console -- list` shows
+ * what is offered. A site that has no configuration runs only the installer and the commands that describe the console.
  */
 final class Application extends FrameworkApplication
 {
@@ -66,6 +69,7 @@ final class Application extends FrameworkApplication
 
     private bool $gateClosedSaid = false;
 
+    /** Names the application and gives it the site's version. */
     public function __construct(KernelInterface $kernel)
     {
         parent::__construct($kernel);
@@ -196,6 +200,7 @@ final class Application extends FrameworkApplication
         return false;
     }
 
+    /** Runs the command as the parent does; when the command is not found, first says on stderr that the schema gate is closed, if it is, since that is why the legacy commands are missing. */
     public function doRun(InputInterface $input, OutputInterface $output): int
     {
         try {
@@ -207,6 +212,7 @@ final class Application extends FrameworkApplication
         }
     }
 
+    /** Prints the gate's closed message once per run, only on an installed site whose legacy application did not boot. */
     private function sayTheGateIsClosed(OutputInterface $output): void
     {
         $kernel = $this->getKernel();
@@ -303,6 +309,7 @@ final class Application extends FrameworkApplication
             );
     }
 
+    /** Adds the `version` command: the contents of version.idno, with a warning when the released build is newer. */
     private function registerVersionCommand(): void
     {
         $this

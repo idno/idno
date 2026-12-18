@@ -27,6 +27,9 @@ final class AnnotationController
     {
     }
 
+    /**
+     * The list of a post's annotations (likes, replies and the like), or one annotation when its address names it.
+     */
     #[SitePage(name: 'Idno\Pages\Annotation\View')]
     #[RoutedByLegacyTable(route: 'idno_annotations')]
     public function show(PageContext $page): Response
@@ -55,6 +58,9 @@ final class AnnotationController
         return $this->pages->post($page);
     }
 
+    /**
+     * Deletes one annotation of a post. The post's editor or the annotation's author may. A POST with the form token.
+     */
     #[SitePage(name: 'Idno\Pages\Annotation\Delete', methods: ['POST'])]
     #[RoutedByLegacyTable(route: 'idno_annotation_delete')]
     #[IsGranted('ROLE_USER')]

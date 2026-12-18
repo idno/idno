@@ -5,7 +5,10 @@ namespace Idno\Core {
     use Idno\Translation\CatalogueLoader;
 
     /**
-     * Translate from gettext catalogues (`<path>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`).
+     * Translates from gettext catalogues (`<path>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`). Core registers one with the domain
+     * `idno` and a plugin registers one with its own domain and its `languages` directory:
+     *
+     *     $site->language()->register(new \Idno\Core\GetTextTranslation('myplugin', __DIR__ . '/languages'));
      *
      * The files are read by Idno itself: the gettext extension is not needed and is never called. A
      * catalogue is read the first time a string is looked up in it, and only for the current locale.
@@ -20,11 +23,11 @@ namespace Idno\Core {
         private $plurals = null;
 
         /**
-         * Create a catalogue translation.
+         * Create a catalogue translation. Nothing is read yet.
          *
-         * @param  type $domain 'idno' for core, 'mypluginname' for plugins
-         * @param  type $path   Full path to where to find the translations.
-         * @throws \RuntimeException
+         * @param  string $domain 'idno' for core, 'mypluginname' for plugins. Characters other than letters, digits, `-` and `_` are dropped.
+         * @param  string $path   Full path to where to find the translations; the site's `languages` directory when empty.
+         * @throws \Idno\Exceptions\TechnicalException when the domain is empty
          */
         public function __construct(
             $domain = 'idno',
@@ -50,7 +53,8 @@ namespace Idno\Core {
 
         /**
          * Whether a catalogue exists for the locale (or for its language: fr for fr_CA).
-         * Nothing is read here; the catalogue is read when a string is first looked up.
+         * Nothing is read here; the catalogue is read when a string is first looked up. When it answers true the locale is
+         * remembered as the one strings are looked up in.
          *
          * @param string $language
          * @return bool
@@ -69,6 +73,13 @@ namespace Idno\Core {
             return true;
         }
 
+        /**
+         * The translation of $key (the English text), or $key itself when the catalogue has none. Reads the catalogue the
+         * first time.
+         *
+         * @param  string $key
+         * @return string
+         */
         public function getString($key)
         {
             $this->read();
@@ -76,6 +87,14 @@ namespace Idno\Core {
             return $this->strings[$key] ?? $key;
         }
 
+        /**
+         * The forms of a counted string, in the order of the language's plural rule, or null when the catalogue has no entry
+         * for the pair.
+         *
+         * @param  string $singular
+         * @param  string $plural
+         * @return string[]|null
+         */
         public function getPluralForms(string $singular, string $plural): ?array
         {
             $this->read();
@@ -95,6 +114,8 @@ namespace Idno\Core {
 
         /**
          * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
+         *
+         * @return string|null
          */
         public function fingerprint(): ?string
         {
@@ -103,12 +124,18 @@ namespace Idno\Core {
 
         /**
          * The domain of this catalogue: 'idno' for core.
+         *
+         * @return string
          */
         public function domain()
         {
             return $this->domain;
         }
 
+        /**
+         * Loads the strings and plural forms of the current locale, once. With no locale chosen yet (`canProvide()` not
+         * called, or answered false) the catalogue is empty.
+         */
         private function read()
         {
             if ($this->strings === null) {

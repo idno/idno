@@ -10,6 +10,20 @@ your members and reply to them without an account on your site.
 !!! note "Private sites don't federate"
     Everything on this page stops while your site is private: see [Private sites](private-sites.md).
 
+## What you need to set up
+
+| Network | Plugin | Administrator's part | Member's part |
+|---|---|---|---|
+| Fediverse (Mastodon and others) | ActivityPub, on for a new site | Nothing to set. Run the asynchronous queue and its worker (see [below](#use-the-asynchronous-queue)). | None. People follow `@username@your-domain`. |
+| Bluesky and the AT Protocol | Atmosphere, off for a new site | Turn the plugin on, then turn on **Sync members' posts to the Atmosphere** on its page. | Each member connects their own account in their settings. |
+| IndieWeb | IndiePub, on for a new site | Nothing to set. | Members approve the apps they use. |
+
+How each kind of post (status update, article, photo, audio, video, event, check-in, bookmark) looks on the fediverse
+and on the AT Protocol is listed on [Content types](../plugins/content-types.md). In short, status updates, articles,
+photos, audio, video, events, check-ins and RSVPs go to the fediverse as notes, articles or events, and a bookmark goes
+as a note with a link. Static pages go nowhere. Status updates, articles, photos, audio and video can be saved to a
+member's AT Protocol account. Events, check-ins, RSVPs, bookmarks and static pages are not.
+
 ## ActivityPub
 
 ActivityPub is the standard Mastodon and many other services (together, "the fediverse") use to follow people and
@@ -50,6 +64,8 @@ Open `/admin/activitypub/` ("ActivityPub" in the menu). It shows:
 There is nothing to set on this page. To turn ActivityPub off, disable the plugin on the
 [Plugins page](plugins-and-themes.md).
 
+![The ActivityPub page listing members with their follower counts and key status, and the addresses other servers use](../img/screens/admin-activitypub.png)
+
 ### What other servers get
 
 - **Public posts only.** Drafts, private posts and posts that the moderators took down are never delivered. A check-in
@@ -78,6 +94,16 @@ connect their accounts again (see [Upgrading](../install/upgrade.md)).
    **Save**.
 
 Members can now connect their accounts. Turning the setting off again stops all syncing.
+
+![The Atmosphere page in the administration with its single site-wide setting](../img/screens/admin-atmosphere.png)
+
+Like ActivityPub deliveries, saving a post to a member's account goes through the event queue. With the
+asynchronous queue, the member's page comes back first and the worker saves the copy. Without it, the copy is saved
+while the member waits, and a slow AT Protocol server slows publishing. See
+[Running background services](../install/advanced.md).
+
+A member who opens their Atmosphere settings while the site setting is off is told that syncing is not available and
+that an administrator needs to enable it.
 
 ### What members do
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 /**
- * What the legacy route table holds for a page that moved to a controller: the table is exactly what it was before the page moved (the same
- * pattern, registered in the same place at the same moment of the boot), with this in place of the page class that was deleted.
+ * What the legacy route table holds for a page that a controller serves: the pattern is registered in the table in the same place and at the same
+ * moment of the boot as any legacy page's, with this class in place of a page class.
  *
  * Keeping core's registration keeps every rule the legacy router applies to the table: a plugin's `addRoute()` of the identical pattern replaces
  * this handler in place, its `hijackRoute()` moves the pattern to the front, an exact key beats every pattern, a pattern a plugin registered before

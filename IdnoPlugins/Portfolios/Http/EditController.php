@@ -37,6 +37,9 @@ final class EditController
     {
     }
 
+    /**
+     * Draws the form on a GET and saves it on a POST. Without an id it makes a new portfolio, up to the most a member may have.
+     */
     #[Route('/{lead}portfolio/edit{slash}', name: 'new', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[Route('/{lead}portfolio/edit/{id}{slash}', name: 'edit', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\Edit', methods: ['GET', 'POST'])]

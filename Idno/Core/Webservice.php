@@ -18,15 +18,29 @@ namespace Idno\Core {
     use Symfony\Contracts\HttpClient\ResponseInterface;
 
     /**
-     * The legacy static HTTP client. It sends its requests through the site's Symfony HttpClient
+     * The static HTTP client for talking to other servers: get(), post(), put(), delete() and head().
+     * It sends its requests through the site's Symfony HttpClient
      * services (`idno.http_client`; `idno.http_client.remote` for safeSend()), fetched from the
      * container at each call, and keeps the old API and result array. New code injects
      * HttpClientInterface instead of calling it.
+     *
+     * Every method that sends returns the same array: `response` (the HTTP status, or 0 when
+     * nothing came back), `header` (the raw header block), `content` (the body), `effective_url`
+     * (the address after redirects) and `error` (empty on success). A failed request is a result
+     * with an `error`, never an exception. Bodies are cut off at the download limit
+     * (`webservice_max_download`, 10 MB by default), and the result says so in `error`.
+     *
+     * When the address came from someone else (a webmention source, a fediverse actor, a feed a
+     * member typed), use safeSend() or safeFileGetContents(), which refuse private network
+     * addresses. The plain methods are for addresses the site's own administrator chose.
      */
     class Webservice extends \Idno\Common\Component
     {
 
+        /** @var string The last request sent, rebuilt for debugging, with credential headers redacted. */
         public static $lastRequest = '';
+
+        /** @var string The body of the last response. */
         public static $lastResponse = '';
 
         /** The redirects followed for one request; a further one is a failure. */
@@ -54,12 +68,15 @@ namespace Idno\Core {
         }
 
         /**
-         * Send a web services POST request to a specified URI endpoint
+         * Send a web services POST request to a specified URI endpoint. An array of parameters is sent as a
+         * form (multipart when a value is a WebserviceFile, url-encoded otherwise), a string as the raw body.
          *
          * @param  string $endpoint The URI to send the POST request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function post($endpoint, $params = null, ?array $headers = null)
         {
@@ -67,13 +84,17 @@ namespace Idno\Core {
         }
 
         /**
-         * Send a web services request to a specified endpoint
+         * Send a web services request to a specified endpoint. For GET and HEAD the parameters go in the
+         * query string. Redirects are followed (up to MAX_REDIRECTS), and a plugin can add headers to
+         * every request by answering the `webservice:headers` event.
          *
-         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
          * @param  string $endpoint The URI to send the request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function send($verb, $endpoint, $params = null, ?array $headers = null)
         {
@@ -83,13 +104,14 @@ namespace Idno\Core {
         /**
          * Exactly send(), for a URL a remote party supplied (a webmention source, an actor, a feed):
          * it uses the client that refuses every request, and every redirect, whose host resolves to a
-         * loopback, private, link-local or reserved address.
+         * loopback, private, link-local or reserved address. A refused request comes back as a failed
+         * result (`response` 0, with an `error`), not an exception.
          *
-         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
          * @param  string $endpoint The URI to send the request to
          * @param  mixed  $params   Optionally, an array of parameters to send, or the raw body text
          * @param  array  $headers  Optionally, an array of headers to send with the request
-         * @return array
+         * @return array The same result array as send().
          */
         public static function safeSend($verb, $endpoint, $params = null, ?array $headers = null): array
         {
@@ -102,11 +124,11 @@ namespace Idno\Core {
          * was sent to and no other, a secret in it (a WebSub subscription's `hub.secret`) above all: a 307 or 308 would send the same body
          * again to whatever address the answer names, over plain http if it says so.
          *
-         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
          * @param  string $endpoint The URI to send the request to
          * @param  mixed  $params   Optionally, an array of parameters to send, or the raw body text
          * @param  array  $headers  Optionally, an array of headers to send with the request
-         * @return array
+         * @return array The same result array as send().
          */
         public static function safeSendWithoutRedirects($verb, $endpoint, $params = null, ?array $headers = null): array
         {
@@ -606,12 +628,14 @@ namespace Idno\Core {
         }
 
         /**
-         * Send a web services HEAD request to a specified URI endpoint
+         * Send a web services HEAD request to a specified URI endpoint. The result has headers and no content.
          *
          * @param  string $endpoint The URI to send the HEAD request to
          * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function head($endpoint, ?array $params = null, ?array $headers = null)
         {
@@ -624,7 +648,9 @@ namespace Idno\Core {
          * @param  string $endpoint The URI to send the PUT request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function put($endpoint, $params = null, ?array $headers = null)
         {
@@ -635,9 +661,11 @@ namespace Idno\Core {
          * Send a web services DELETE request to a specified URI endpoint
          *
          * @param  string $endpoint The URI to send the DELETE request to
-         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
+         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names). They go in the query and in the body.
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function delete($endpoint, ?array $params = null, ?array $headers = null)
         {
@@ -646,9 +674,11 @@ namespace Idno\Core {
 
         /**
          * Replacement for file_get_contents for retrieving remote files.
-         * Essentially a wrapper for self::get()
+         * Essentially a wrapper for self::get(). Use safeFileGetContents() for an address someone
+         * else supplied.
          *
-         * @param type $url
+         * @param  string $url
+         * @return string|false The body, or false when the request failed.
          */
         static function file_get_contents($url)
         {
@@ -684,7 +714,8 @@ namespace Idno\Core {
          * Redirects are followed by send(); a request that fails (too many redirects included) is its
          * failed result, never an exception.
          *
-         * @param type $url
+         * @param  string $url
+         * @return array The same result array as send().
          */
         static function file_get_contents_ex($url)
         {
@@ -695,9 +726,11 @@ namespace Idno\Core {
          * Send a web services GET request to a specified URI endpoint
          *
          * @param  string $endpoint The URI to send the GET request to
-         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
+         * @param  array  $params   Optionally, an array of parameters to add to the query string (keys are the parameter names)
          * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
-         * @return array
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
         static function get($endpoint, ?array $params = null, ?array $headers = null)
         {
@@ -705,10 +738,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Take a URL, check for a schema and add one if necessary
+         * Take a URL, check for a schema and add one if necessary: `example.com/page` becomes
+         * `http://example.com/page`. A value that already holds a colon or `//` is returned as it is.
          *
-         * @param  $url
-         * @return string|bool
+         * @param  string $url
+         * @return string|false False for an empty value.
          */
         static function sanitizeURL($url)
         {
@@ -726,8 +760,8 @@ namespace Idno\Core {
         /**
          * Takes a query array and flattens it for use in a POST request (etc)
          *
-         * @param  $params
-         * @return string
+         * @param  array|string $params
+         * @return string The query string for a non-empty array, or the value as given for anything else.
          */
         static function flattenArrayToQuery($params)
         {
@@ -751,7 +785,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the last HTTP response sent to the service client
+         * Retrieves the body of the last HTTP response the service client received
          *
          * @return string
          */
@@ -761,10 +795,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Converts an "@" formatted file string into a CurlFile
+         * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
+         * into a CurlFile.
          *
-         * @param  type $fileuploadstring
-         * @return CURLFile|false
+         * @param  string $fileuploadstring
+         * @return \CURLFile|false False when the string does not start with "@" or the file does not exist.
+         * @throws \Idno\Exceptions\ConfigurationException When PHP has no CURLFile class.
          */
         static function fileToCurlFile($fileuploadstring)
         {
@@ -808,8 +844,9 @@ namespace Idno\Core {
         /**
          * Wrapper function to encode a value for use in web services.
          * This way if we change the algorithm, there's no need to change the whole codebase.
+         * Today it is URL-safe base64 (see base64UrlEncode()).
          *
-         * @param  $string
+         * @param  string $string
          * @return string
          */
         static function encodeValue($string)
@@ -820,8 +857,9 @@ namespace Idno\Core {
         /**
          * Wrapper function to decode a value for use in web services.
          * This way if we change the algorithm, there's no need to change the whole codebase.
+         * The reverse of encodeValue().
          *
-         * @param  $string
+         * @param  string $string
          * @return string
          */
         static function decodeValue($string)
@@ -830,9 +868,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Utility method to produce URL safe base64 encoding.
+         * Utility method to produce URL safe base64 encoding: `+`, `/` and `=` become `-`, `_` and `,`.
+         * Note the padding character is a comma, not the `=` or omission other URL-safe base64 uses, so
+         * the output is read back only by base64UrlDecode().
          *
-         * @param  type $string
+         * @param  string $string
          * @return string
          */
         static function base64UrlEncode($string)
@@ -841,9 +881,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Utility method to decode URL safe base64 encoding.
+         * Utility method to decode URL safe base64 encoding made by base64UrlEncode().
          *
-         * @param  type $string
+         * @param  string $string
          * @return string
          */
         static function base64UrlDecode($string)
@@ -870,10 +910,13 @@ namespace Idno\Core {
         }
 
         /**
-         * Check whether a given url has valid HSTS stored for it
+         * Check whether a given url has valid HSTS stored for it: whether the host sent a
+         * Strict-Transport-Security header over https recently enough that its max-age has not run out.
+         * send() rewrites such an address to https before it asks. An IP address never has HSTS.
          *
-         * @todo  Handle includeSubDomains
-         * @param type $url
+         * @todo   Handle includeSubDomains
+         * @param  string $url
+         * @return bool
          */
         public static function isHSTS($url)
         {
@@ -927,7 +970,7 @@ namespace Idno\Core {
          * URL's host. A header with no valid max-age is ignored; max-age=0 removes the host's entry.
          *
          * @param string       $url     The endpoint url
-         * @param string|array $headers
+         * @param string|array $headers The response's header block, as lines or as one string
          */
         public static function checkForHSTSHeader($url, $headers)
         {

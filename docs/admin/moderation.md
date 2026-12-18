@@ -47,6 +47,8 @@ says only whether the moderators took action. It never says what was done, or by
 
 Open `/admin/moderation/` ("Moderation" in the menu). The queue has these tabs:
 
+![The moderation queue with its Unresolved, Resolved, Banned members, Activity log and Settings tabs and an open report](../img/screens/admin-moderation-queue.png)
+
 - **Unresolved**: reports waiting for a decision. Reports about child safety, violence or threats, and self-harm are
   marked urgent and listed first.
 - **Resolved**: reports that have been dismissed or acted on, with what was decided.

@@ -22,11 +22,17 @@ final class BootConfig
     {
     }
 
+    /**
+     * The pinned value for $key, or $default when the boot configuration does not set it.
+     */
     public function get(string $key, mixed $default = null): mixed
     {
         return array_key_exists($key, $this->values) ? $this->values[$key] : $default;
     }
 
+    /**
+     * Whether the boot configuration sets $key, even to an empty value.
+     */
     public function has(string $key): bool
     {
         return array_key_exists($key, $this->values);

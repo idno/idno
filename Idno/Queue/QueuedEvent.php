@@ -14,7 +14,10 @@ namespace Idno\Queue;
 final class QueuedEvent
 {
     /**
-     * @param array<mixed> $data
+     * @param string       $queue the legacy queue name the event was enqueued with (`default` when none was given)
+     * @param string       $event the event's name, as a listener registers for it (`activitypub/deliver`)
+     * @param array<mixed> $data  what the listeners receive
+     * @param string|null  $runAs the record id of the member whose session the event runs in, or null for nobody
      */
     public function __construct(
         public readonly string $queue,

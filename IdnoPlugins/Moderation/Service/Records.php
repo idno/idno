@@ -57,6 +57,9 @@ final class Records
         });
     }
 
+    /**
+     * The case with this record id, or null when there is none or the id names something that is not a case.
+     */
     public function load(string $id): ?ModerationCase
     {
         $found = $this->loadAny($id);

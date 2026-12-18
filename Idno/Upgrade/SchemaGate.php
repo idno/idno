@@ -23,6 +23,9 @@ final class SchemaGate
     {
     }
 
+    /**
+     * What the database is (SchemaStatus), worked out on the first call and kept after that.
+     */
     public function status(): SchemaStatus
     {
         return $this->status ??= $this->state->status();
@@ -38,6 +41,9 @@ final class SchemaGate
         return $this->status() === SchemaStatus::MongoRetired ? PublicMessage::mongoRetired()->text : self::CLOSED_MESSAGE;
     }
 
+    /**
+     * Whether the legacy application must not boot yet: the schema needs an upgrade, or the database cannot be used at all.
+     */
     public function closed(): bool
     {
         return $this->status()->closesTheGate();

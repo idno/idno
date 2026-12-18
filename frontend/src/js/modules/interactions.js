@@ -1,18 +1,25 @@
 /**
- * Interaction handlers for Known — ported from jQuery to vanilla JS fetch().
+ * Likes, comments and form tokens, without leaving the page.
  *
- * Handles:
- *   - Star/like toggle  (POST annotation/post  with type=like)
- *   - Comment/reply      (POST annotation/post  with type=reply)
- *   - Annotation delete  (POST {objectUrl}/annotation/delete)
- *   - CSRF token refresh
+ * It attaches to:
+ *   - `.interactions .annotate-icon a.stars-toggle` (the classic theme's like star): its `data-form-id` names the
+ *     form that is posted to `annotation/post` with type=like, and the star icon and count are updated from the answer.
+ *   - `form[action$="annotation/post"]` that holds `input[name=type][value=reply]` (the comment form): posted with
+ *     fetch, then the page reloads to show the new comment.
+ *   - `.ctrl-enter-submit` (a textarea): Ctrl+Enter or Cmd+Enter submits its form.
+ *   - `.known-security-token` (printed by the form token template inside a form): every five minutes the form's
+ *     `__bTk` and `__bTs` fields are replaced with a fresh token from `service/security/csrftoken/`, so a form left
+ *     open for a long time still submits.
+ *
+ * It reads the site's address from `window.known.config.displayUrl`, which the page's script block sets
+ * (templates/default/js/idno.html.twig). The exported functions send the requests and can be used by other scripts.
  */
 
 /**
- * Fetch a fresh CSRF token from the server.
+ * Fetch a fresh form token from the server.
  *
- * @param {string} [pageUrl] – The action URL to get a token for.
- *   Falls back to the current page URL exposed by Known's global config.
+ * @param {string} [pageUrl] – The action address the token is for (a form's `__bTa` value). Left out, the token
+ *   is the session's own.
  * @returns {Promise<{token: string, time: number}>}
  */
 export async function getCSRFToken(pageUrl) {
@@ -31,13 +38,10 @@ export async function getCSRFToken(pageUrl) {
 }
 
 /**
- * Toggle a star/like on an object.
+ * Like or unlike an object by posting its like form (fields type, object, __bTk and __bTs) to `annotation/post`.
  *
- * The existing jQuery code submits the form created by `createLink()` via
- * AJAX POST to `annotation/post` with fields: type, object, __bTk, __bTs.
- *
- * @param {HTMLFormElement} form – The hidden form rendered by createLink().
- * @returns {Promise<{number: number, text: string}>}
+ * @param {HTMLFormElement} form – The hidden form the like link belongs to.
+ * @returns {Promise<{number: number, text: string}>} The new count of likes and the words to show for it.
  */
 export async function toggleStar(form) {
     const actionUrl = form.getAttribute('action');
@@ -54,9 +58,9 @@ export async function toggleStar(form) {
 }
 
 /**
- * Post a comment / reply on an object.
+ * Post a comment on an object.
  *
- * @param {HTMLFormElement} form – The comment form (action = annotation/post).
+ * @param {HTMLFormElement} form – The comment form (its action is `annotation/post`).
  * @returns {Promise<Response>}
  */
 export async function postComment(form) {
@@ -74,9 +78,9 @@ export async function postComment(form) {
 }
 
 /**
- * Delete an annotation.
+ * Delete a comment or like by posting its delete form (its action is the object's `annotation/delete` address).
  *
- * @param {HTMLFormElement} form – The delete form rendered by createLink().
+ * @param {HTMLFormElement} form – The delete form.
  * @returns {Promise<Response>}
  */
 export async function deleteAnnotation(form) {
@@ -94,8 +98,8 @@ export async function deleteAnnotation(form) {
 }
 
 /**
- * Refresh all CSRF tokens on the page.
- * Mirrors Security.refreshTokens() from the legacy JS.
+ * Replace the token in every form on the page that carries a `.known-security-token` marker. A form whose token
+ * cannot be fetched keeps the one it has.
  */
 export async function refreshTokens() {
     const tokenEls = document.querySelectorAll('.known-security-token');
@@ -117,9 +121,11 @@ export async function refreshTokens() {
 }
 
 // -----------------------------------------------------------------------
-// DOM wiring — runs on DOMContentLoaded
+// Attaching to the page, once it has loaded
 // -----------------------------------------------------------------------
 
+// The like star: submitting its form posts in the background and flips the star between outline (`far`) and solid
+// (`fas`), then shows the count the server answers with.
 function bindStarToggles() {
     document.querySelectorAll('.interactions .annotate-icon a.stars-toggle').forEach((link) => {
         const formId = link.getAttribute('data-form-id');
@@ -131,7 +137,7 @@ function bindStarToggles() {
             e.preventDefault();
             try {
                 const data = await toggleStar(form);
-                // Toggle the star icon
+                // Flip the star icon
                 const star = link.querySelector('i.fa');
                 if (star) {
                     if (star.classList.contains('fa-star') && star.classList.contains('far')) {
@@ -142,7 +148,7 @@ function bindStarToggles() {
                         star.classList.add('far');
                     }
                 }
-                // Update the text
+                // Show the new count
                 const starText = link.closest('span.annotate-icon')?.querySelector('a.stars');
                 if (starText && data.text) {
                     starText.textContent = data.text;
@@ -154,6 +160,7 @@ function bindStarToggles() {
     });
 }
 
+// The comment form: posts in the background, then reloads the page so the comment shows in its place.
 function bindCommentForms() {
     document.querySelectorAll('form[action$="annotation/post"]').forEach((form) => {
         // Only bind forms that have type=reply (comment forms, not star forms)
@@ -173,6 +180,7 @@ function bindCommentForms() {
     });
 }
 
+// Ctrl+Enter (Cmd+Enter on a Mac) in a `.ctrl-enter-submit` field submits the form around it.
 function bindCtrlEnterSubmit() {
     document.querySelectorAll('.ctrl-enter-submit').forEach((el) => {
         el.addEventListener('keypress', (event) => {
@@ -188,9 +196,8 @@ function bindCtrlEnterSubmit() {
 }
 
 /**
- * Initialise all interaction handlers.
- * Called automatically on DOMContentLoaded but can also be called manually
- * after dynamically inserting new content.
+ * Attach the handlers above to the page. It runs once the page has loaded. Run it again after a script adds a
+ * like link or comment form to the page; a form that already has a handler would get a second one.
  */
 export function initInteractions() {
     bindStarToggles();
@@ -198,12 +205,12 @@ export function initInteractions() {
     bindCtrlEnterSubmit();
 }
 
-// Auto-init on page load
+// Attach now, or when the page has finished loading
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initInteractions);
 } else {
     initInteractions();
 }
 
-// Periodically refresh CSRF tokens (every 5 minutes, matching legacy code)
+// Every five minutes, give the forms on the page fresh tokens
 setInterval(refreshTokens, 300000);

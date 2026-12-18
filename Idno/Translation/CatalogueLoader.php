@@ -49,6 +49,9 @@ final class CatalogueLoader
     /** A catalogue file larger than this is not a catalogue. */
     private const MAX_BYTES = 16777216;
 
+    /**
+     * @param LoggerInterface $logger told once about a catalogue file that cannot be read; the default says nothing
+     */
     public function __construct(private readonly LoggerInterface $logger = new NullLogger())
     {
     }
@@ -108,6 +111,9 @@ final class CatalogueLoader
     }
 
     /**
+     * The singular translations for a locale: `$loader->load($languagesDirectory, 'idno', 'fr_FR')['Save']` is the French for "Save".
+     * A locale with no catalogue, or a file that cannot be read, gives an empty array.
+     *
      * @return array<string, string> source string => translation; empty translations are left out
      */
     public function load(string $directory, string $domain, string $locale): array
@@ -116,6 +122,8 @@ final class CatalogueLoader
     }
 
     /**
+     * The plural translations for a locale, with the same lookup as load().
+     *
      * @return array<string, list<string>> `singular . "\0" . plural` => the forms, in the order of the language's rule
      */
     public function loadPlurals(string $directory, string $domain, string $locale): array

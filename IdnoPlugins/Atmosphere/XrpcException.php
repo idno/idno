@@ -26,6 +26,9 @@ final class XrpcException extends TechnicalException
         parent::__construct($what . ' (' . $status . ')' . ($this->errorName !== '' ? ': ' . $this->errorName : ''));
     }
 
+    /**
+     * The HTTP status of the refused answer.
+     */
     public function getStatus(): int
     {
         return $this->status;

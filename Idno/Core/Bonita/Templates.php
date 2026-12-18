@@ -11,16 +11,25 @@
 
 namespace Idno\Core\Bonita {
 
+    /**
+     * The base of the site's template engine (`DefaultTemplate` extends it): it holds the template variables and the current
+     * template type, and draws a template by name through the container's renderer.
+     *
+     * Set a variable with `$template->name = $value` or `$template->__(['name' => $value])`, which can be chained, then call
+     * `draw('some/template')`. A template reads the variables as its own local variables.
+     */
     class Templates implements \Idno\Templating\PhpTemplateContext
     {
 
-        public $templateType = 'default';  // Which template are we using?
-        public $fallbackToDefault = true;  // Fallback to
+        public $templateType = 'default';  // Which template type are we using?
+        public $fallbackToDefault = true;  // When a template has no file for the current type, use the default type's
         public $vars = array();     // Template variables
 
         /**
-         * Constructor allows copying; we're shunning use of clone here
-         * You can also just instantiate Templates with a list of variables
+         * Starts with the variables (and, from another Templates, the template type) of $initial: an array of variables or
+         * another template to copy. Anything else starts empty.
+         *
+         * @param array|\Idno\Core\Bonita\Templates|false $initial
          */
 
         function __construct($initial = false)
@@ -36,8 +45,10 @@ namespace Idno\Core\Bonita {
         /**
          * Magic method to set template variables
          *
-         * @param $name  Name of variable to set
-         * @param $value Value
+         * An empty name is ignored.
+         *
+         * @param string $name  Name of variable to set
+         * @param mixed  $value Value
          */
         function __set($name, $value)
         {
@@ -49,7 +60,7 @@ namespace Idno\Core\Bonita {
         /**
          * Magic method to get stored template variable
          *
-         * @param  $name Name of variable to retrieve
+         * @param  string $name Name of variable to retrieve
          * @return mixed Variable value or null on failure
          */
         function __get($name)
@@ -63,8 +74,8 @@ namespace Idno\Core\Bonita {
         /**
          * Chainable function to allow variables to be added as an array.
          *
-         * @param  $vars array Variables to add to the template (eg array('name1' => 'value1', 'name2' => 'value2'))
-         * @return \Bonita\Templates this template object
+         * @param  array $vars Variables to add to the template (eg array('name1' => 'value1', 'name2' => 'value2'))
+         * @return $this the template object
          */
         function __($vars)
         {
@@ -80,7 +91,8 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         * Method to draw an actual template element
+         * Draws a template by name with the current variables and template type. Plugin and theme extensions are not
+         * applied here: `DefaultTemplate::draw()` does that.
          *
          * @param  string  $templateName Name of the template element to draw
          * @param  boolean $returnBlank  If true, returns a blank string on failure; otherwise false
@@ -160,8 +172,9 @@ namespace Idno\Core\Bonita {
         /**
          * Draws the shell template
          *
-         * @param $echo  If set to true (by default), echoes the page; otherwise returns it
-         * @param $shell Optional override of the page shell template to be used
+         * @param bool   $echo  If set to true (by default), echoes the page with its Content-Length and EXITS; otherwise returns it
+         * @param string $shell Optional override of the page shell template to be used
+         * @return string|false|void the drawn page when not echoing
          */
         function drawPage($echo = true, $shell = 'shell')
         {
@@ -194,9 +207,11 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         * Sets the current template type
+         * Sets the current template type. The name is refused (nothing changes) when it is not text, is not a type a request may
+         * select, or has no templates. `modern` is the same as `default`.
          *
-         * @param string $template The name of the template you wish to use
+         * @param  string $templateType The name of the template type you wish to use
+         * @return bool whether the type was set
          */
         function setTemplateType($templateType)
         {
@@ -221,7 +236,7 @@ namespace Idno\Core\Bonita {
         /**
          * Does the specified template type exist?
          *
-         * @param  string Name of the template type
+         * @param  string $templateType Name of the template type
          * @return true|false
          */
         function templateTypeExists($templateType)

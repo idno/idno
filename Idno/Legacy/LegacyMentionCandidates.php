@@ -9,11 +9,14 @@ use Idno\Entities\User;
 use Idno\Http\Controller\Discovery\MentionCandidates;
 
 /**
- * The members an @-mention can name, over the legacy application: every member (up to 9999), the `search/mentions` event triggered with the
- * name typed, as the page that listed them did.
+ * Adapts the @-mention picker to the legacy application: it lists the members a mention can name (at most 9999), hides closed and banned accounts
+ * from everyone but an administrator, and lets listeners of the `search/mentions` event add to or change the list for the name typed.
  */
 final class LegacyMentionCandidates implements MentionCandidates
 {
+    /**
+     * The members a mention can name, each as `username`, `name` and `image`. The typed `$username` is passed to the `search/mentions` event, not used to filter here.
+     */
     public function candidates(string $username): array
     {
         $results = [];

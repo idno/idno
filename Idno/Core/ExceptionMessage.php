@@ -83,7 +83,9 @@ namespace Idno\Core {
          * when that is a technical one and the site is not in debug mode, only that something
          * went wrong.
          *
-         * The text is not HTML: escape it before printing it in a page.
+         * The text is not HTML: escape it before printing it in a page. An exception with an empty
+         * message gets the same generic text, and a busy-database exception always gets its own
+         * translated one.
          *
          * @param  \Throwable $exception
          * @return string

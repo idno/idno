@@ -2,8 +2,20 @@
 
 namespace IdnoPlugins\IndiePub {
 
+    /**
+     * Lets apps sign in to a site and post to it, with IndieAuth and Micropub.
+     *
+     * IndieAuth lets a member sign in to another service with their own site's address, and gives apps a
+     * token. Micropub lets an app that holds such a token create, edit and delete posts, and upload files.
+     * The member's approvals and the tokens they gave out are listed in their account settings, where they
+     * can add or revoke one. Every page the site draws also announces the three endpoints in `Link` headers
+     * so apps can find them.
+     */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -13,6 +25,9 @@ namespace IdnoPlugins\IndiePub {
             );
         }
 
+        /**
+         * Reserves the IndieAuth and Micropub addresses and the member's account pages for this plugin's controllers, and adds the discovery links to the page head and the entry to the account menu.
+         */
         function registerPages()
         {
             \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/auth/?');
@@ -27,6 +42,9 @@ namespace IdnoPlugins\IndiePub {
             \Idno\Core\Idno::site()->template()->extendTemplate('account/menu/items', 'account/menu/items/indiepub');
         }
 
+        /**
+         * Adds the `Link` headers that tell apps where the authorization, token and Micropub endpoints are, to every page the site draws, error pages and HEAD requests included.
+         */
         function registerEventHooks()
         {
             // The discovery headers go out with every page the site draws, error pages and HEAD requests included, as the page begins
@@ -54,6 +72,9 @@ namespace IdnoPlugins\IndiePub {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'send';

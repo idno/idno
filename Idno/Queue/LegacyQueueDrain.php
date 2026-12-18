@@ -53,6 +53,8 @@ final class LegacyQueueDrain
     }
 
     /**
+     * Moves every pending record of the previous queue into the queue of messages, oldest first.
+     *
      * @param (\Closure(): bool)|null $shouldStop asked before each record: true ends the drain there (the
      *                                            records not yet reached stay pending; a record is never half moved)
      *

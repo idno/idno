@@ -32,6 +32,9 @@ final class AdminController
     {
     }
 
+    /**
+     * Shows the CSS editor on a GET, and saves the CSS on a POST.
+     */
     #[Route('/{lead}admin/styles{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Styles\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

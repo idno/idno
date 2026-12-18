@@ -6,8 +6,21 @@ namespace Idno\Core {
     use Idno\Common\ContentType;
     use Idno\Common\Plugin;
 
+    /**
+     * Gathers the numbers shown on the administrator's statistics page.
+     *
+     * Plugins add their own reports by listening to the `statistics/gather` event.
+     */
     class Statistics extends Component
     {
+        /**
+         * The basic report: how many users the site has and how many posts it holds of each content type.
+         *
+         * A content type that no registered type owns any more (stored replies, which are status updates now)
+         * is counted only while the site still holds some.
+         *
+         * @return array<string,int> Counts by label (`Users`, then each entity class name).
+         */
         public static function basic()
         {
             $basics = [
@@ -32,10 +45,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Gather statistics.
+         * Gathers statistics: the basic report plus whatever listeners of `statistics/gather` add.
          *
-         * @param  $report string Named report to gather, or empty for all.
-         * @return array
+         * @param  string|null $report The name of one report to gather, or empty for all of them. Only the
+         *                             basic report is named `Basic`. The name is passed on to the listeners.
+         * @return array The reports by name, each an array of labels and values.
          */
         public static function gather($report = null)
         {

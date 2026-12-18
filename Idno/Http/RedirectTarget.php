@@ -27,6 +27,9 @@ namespace Idno\Http;
  */
 final class RedirectTarget
 {
+    /**
+     * Returns the address a redirect may go to: `$url` when it stays on this site, else `$siteUrl`. `$siteUrl` is the address the request sees. `$configuredUrl`, when given, is the configured address, and an `http://` link to the site is upgraded to `https://` when either one is https. Example: `sanitize('https://evil.example/', 'https://example.com/')` gives `https://example.com/`.
+     */
     public static function sanitize(string $url, string $siteUrl, ?string $configuredUrl = null): string
     {
         $url = trim($url);

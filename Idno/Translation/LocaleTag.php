@@ -10,6 +10,9 @@ namespace Idno\Translation;
  */
 final class LocaleTag
 {
+    /**
+     * The language tag for a locale, for example `LocaleTag::bcp47('sw_KE')` is `sw-KE`. Anything that is not a locale gives `en`.
+     */
     public static function bcp47(string $locale): string
     {
         $normal = LocaleNegotiator::normalise($locale, '');

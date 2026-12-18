@@ -1,10 +1,35 @@
 <?php
 
 /**
- * Base entity class
+ * The base class of everything Idno stores and shows: posts, members, files, access groups, and the
+ * content types plugins add.
  *
- * This is designed to be inherited by anything that needs to be an
- * object in the idno system
+ * An entity is a bag of named values (its attributes) plus the rules for saving, finding, showing and
+ * sharing it. You read and write attributes as properties: `$entity->title = 'Hello'` stores the
+ * value, `$entity->title` reads it, and a property that was never set reads as null. Only the
+ * attributes are saved, so anything you want to keep must be set as a property and saved with save().
+ * `isset()` and `empty()` treat an attribute holding an empty value as not set.
+ *
+ * Every saved entity has a record id (`getID()`), which is what you store when one record refers to
+ * another (an owner, an access group member). It also has a public id (`publicId()`), minted when it
+ * is first saved, which is only for what other servers and feeds are told. Entities are public unless
+ * setAccess() says otherwise, and a new entity is owned by whoever is signed in when it is built.
+ *
+ * To add a content type, extend this class (usually through a plugin's own base class), set a
+ * `$retrieve_collection` if it lives apart from `entities`, and override what differs, such as
+ * getTitle(), getDescription() or saveToArray(). The finders (`get()`, `getOne()`, `getByID()`,
+ * `getFromAll()`) are static and search the calling class's records:
+ *
+ *     $note = new \IdnoPlugins\Text\Entry();
+ *     $note->body = 'Hello, world';
+ *     $note->setAccess('PUBLIC');
+ *     $id = $note->save();
+ *
+ *     $same   = \IdnoPlugins\Text\Entry::getByID($id);
+ *     $latest = \IdnoPlugins\Text\Entry::get(['owner' => $same->getOwnerID()], [], 10);
+ *
+ * Request values must reach the finders as text. The id and address finders return false for anything
+ * else, so a value from a request cannot turn into a search condition.
  *
  * @package idno
  * @subpackage core
@@ -39,8 +64,9 @@ namespace Idno\Common {
         );
 
         /**
-         * Overloading the entity constructor, in order to set the owner
-         * to be the currently logged-in user if appropriate
+         * Builds an empty entity owned by the signed-in member, if there is one. Nothing is stored until
+         * save() runs; a record loaded from the store is built the same way and then has its attributes
+         * set over this.
          */
 
         function __construct()
@@ -54,6 +80,11 @@ namespace Idno\Common {
             parent::__construct();
         }
 
+        /**
+         * Registers the listener that lets an entity be found by a `url` or `canonical` value on the
+         * `object/getbyurl` event. It runs when an entity is built, and registers once for each class on
+         * each event dispatcher, however many entities of the class are built.
+         */
         public function registerEventHooks()
         {
             // Every entity that is built runs this, and every one that is hydrated is built: one listener
@@ -100,7 +131,8 @@ namespace Idno\Common {
          *
          * @param User|string $owner A user (stored as its record id) or a record id. The public id of a user is
          *                           still accepted and stored as the user's record id (deprecated); anything else is stored as given.
-         * @return true|false
+         * @return bool True when a User object was given; false for a record id or any other value, which is stored
+         *              all the same
          */
 
         function setOwner($owner)
@@ -153,10 +185,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the Universal Unique IDentifier for this object (which also
-         * happens to be a URI for it).
+         * Return the public id of this entity, or false when it has no record id yet.
          *
-         * @return type
+         * @return string|false
          * @deprecated Use Entity::getID() if you want a canonical ID of an entity
          */
 
@@ -248,10 +279,11 @@ namespace Idno\Common {
         /**
          * Retrieve a single record of the calling class with certain
          * characteristics, using the database getObjects call.
+         * Only records the current user may read are found.
          *
          * @param array $search List of filter terms (default: none)
          * @param array $fields List of fields to return (default: all)
-         * @return Entity|false
+         * @return Entity|false The first match, or false when nothing matches
          */
 
         static function getOne($search = array(), $fields = array())
@@ -271,8 +303,8 @@ namespace Idno\Common {
          * @param array $search List of filter terms (default: none)
          * @param array $fields List of fields to return (default: all)
          * @param int $limit Number of items to return (default: 10)
-         * @param int $offset Number of items to skip (default: 0
-         * @return array
+         * @param int $offset Number of items to skip (default: 0)
+         * @return array The matching entities, newest first; empty when nothing matches
          */
 
         static function get($search = array(), $fields = array(), $limit = 10, $offset = 0)
@@ -281,11 +313,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Wrapper around a number of getBy.. methods.
-         * This method will attempt to retrieve an entity a number of different ways, basically because I found myself
-         * using IDs and UUIDs interchangably, which caused issues.
-         * @param string|url $identifier
-         * @return Entity|false
+         * Retrieve an entity when you do not know which kind of identifier you have. It tries, in order, the
+         * record id, an address of this site, a slug, and a short URL, and returns the first match.
+         * @param string $identifier A record id, address, slug or short URL
+         * @return Entity|false False when none of them names a record the current user may read
          */
         static function getByX($identifier)
         {
@@ -313,8 +344,8 @@ namespace Idno\Common {
 
         /**
          * Retrieve a single record by its database ID
-         * @param string $id
-         * @return Entity
+         * @param string $id The record id; anything that is not a non-empty string finds nothing
+         * @return Entity|false False when there is no such record, or the current user may not read it
          */
 
         static function getByID($id)
@@ -336,7 +367,7 @@ namespace Idno\Common {
          *
          * @param array $search List of filter terms (default: none)
          * @param array $fields List of fields to return (default: all)
-         * @return Entity
+         * @return Entity|false The first match of any class, or false when nothing matches
          */
 
         static function getOneFromAll($search = array(), $fields = array())
@@ -355,7 +386,7 @@ namespace Idno\Common {
          * @param array $search List of filter terms (default: none)
          * @param array $fields List of fields to return (default: all)
          * @param int $limit Number of items to return (default: 10)
-         * @param int $offset Number of items to skip (default: 0
+         * @param int $offset Number of items to skip (default: 0)
          * @return array
          */
         static function getFromAll($search = array(), $fields = array(), $limit = 10, $offset = 0)
@@ -386,9 +417,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Given a UUID of a remote entity, returns a native Entity object encapsulating it
-         * @param $uuid
-         * @return \Idno\Common\Entity
+         * Meant to turn the public id of an entity on another server into a local Entity. It is not
+         * implemented, and always returns false.
+         * @param string $uuid
+         * @return false
          */
         static function getRemote($uuid)
         {
@@ -501,8 +533,9 @@ namespace Idno\Common {
          * for extension: the core's listener looks for a record whose `url` or `canonical` field is the address.
          * Important, this is not always going to be 100%, since urls are not guaranteed unique for all time in the database, although they almost
          * always are, they don't have the same guarantees as UUIDs or IDs.
-         * @param type $url
-         * @return \Idno\Common\Entity|false
+         * @param string $url
+         * @param bool $cached Use the version remembered for this address earlier in the request, if there is one
+         * @return \Idno\Common\Entity|false False for an address that is not this site's and that no listener of the event claims
          */
         static function getByURL($url, $cached = true)
         {
@@ -628,9 +661,12 @@ namespace Idno\Common {
         }
 
         /**
-         * Overloading the entity property read function, so we
-         * can simply check $entity->$foo for any non-empty value
-         * of $foo for any property of this entity.
+         * Reads an attribute as a property: `$entity->title`. An attribute that was never set reads as null
+         * (and is then created as null, so it appears in the attribute list). Returns by reference, so
+         * `$entity->tags[] = 'x'` changes the stored list.
+         *
+         * @param string $name
+         * @return mixed
          */
 
         function &__get($name)
@@ -644,9 +680,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Overloading the entity property write function, so
-         * we can simply set $entity->$foo = $bar for any
-         * non-empty value of $foo for any property of this entity.
+         * Writes an attribute as a property: `$entity->title = 'Hello'`. The value is kept in memory until
+         * save() stores it.
+         *
+         * @param string $name
+         * @param mixed $value
          */
 
         function __set($name, $value)
@@ -655,9 +693,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Overloading the entity property isset check, so that
-         * isset($entity->property) and empty($entity->property)
-         * work as expected.
+         * Lets `isset()` and `empty()` work on attributes. An attribute holding an empty value (an empty
+         * string, 0, an empty list) counts as not set.
+         *
+         * @param string $name
+         * @return bool
          */
 
         function __isset($name)
@@ -670,7 +710,7 @@ namespace Idno\Common {
         /**
          * Return the user that owns this entity
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User|false False when the entity has no owner or the owner cannot be loaded
          */
 
         function getOwner()
@@ -683,7 +723,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Set the short description for this entity
+         * Set the title of this entity
          * @param string $title
          */
 
@@ -693,7 +733,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a short description for this entity
+         * Retrieve the title of this entity. A title stored as a list is joined with spaces. An entity with no
+         * title is called by its class and record id, such as `IdnoPlugins\Text\Entry 5f3c...`. Content types
+         * override this to build a title from their own fields.
          * @return string
          */
 
@@ -788,7 +830,7 @@ namespace Idno\Common {
 
         /**
          * Return the created timestamp of the entity.
-         * @return unix timestamp
+         * @return int|null Seconds since the epoch; null when the entity has not been saved
          */
         function getCreatedTime()
         {
@@ -796,8 +838,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the published time of the entity.
-         * @return DateTime::RFC3339
+         * Return the time the entity was created, as the date a reader sees it published.
+         * @return string An RFC 3339 date, such as `2026-12-18T10:30:00+00:00`
          */
         function getPublishedTime()
         {
@@ -805,8 +847,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the created timestamp of the entity.
-         * @return unix timestamp
+         * Return the time the entity was last changed, but only when that is later than its creation.
+         * @return string|null An RFC 3339 date, or null when the entity has not changed since it was created
          */
         function getUpdatedTime()
         {
@@ -834,9 +876,12 @@ namespace Idno\Common {
         }
 
         /**
-         * Publishes this entity - either creating a new entry, or
-         * overwriting the existing one. And then it will
-         * syndicate the entity.
+         * Publishes this entity: saves it, either creating a new record or overwriting the existing one, and
+         * then syndicates it. The `publish` event fires before the save and `published` after the syndication.
+         * An entity whose publish status is not "published" (a draft) is saved but is not syndicated and
+         * does not fire `published`.
+         *
+         * @return bool True when it was saved as published; false when the save was refused or it is not published
          */
         function publish()
         {
@@ -992,7 +1037,7 @@ namespace Idno\Common {
          * owner and by site admins, whatever its access setting. An entity with no publish
          * status counts as published.
          *
-         * @param string $user_id The UUID of the user to check (default: the currently logged-in user)
+         * @param string $user_id The record id of the user to check (default: the currently logged-in user)
          * @return bool True if the user must not see this entity because it is unpublished
          */
         public function isHiddenByPublishStatus($user_id = '')
@@ -1020,8 +1065,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Return whether this object is in your ACLs.
-         * @return bool: True if this object is in your ACLS, false if not (and by deduction, you're seeing this because you're an admin)
+         * Return whether this object is in your ACLs: it is public, it is site-wide and you are signed in,
+         * you own it, or its access group has you as a member (and the `canRead` event does not refuse).
+         * @param string $user_id The record id of the user to check (default: the currently logged-in user)
+         * @return bool True if this object is in your ACLs, false if not (and by deduction, you're seeing this because you're an admin)
          */
         public function inACL($user_id = '')
         {
@@ -1050,11 +1097,22 @@ namespace Idno\Common {
         }
 
         /**
-         * Saves this entity - either creating a new entry, or
-         * overwriting the existing one.
+         * Saves this entity, either creating a new record or overwriting the existing one.
          *
-         * @param false $overrideAccess Set this to true to avoid checking write permissions before saving
-         * @return false|\Idno\Core\id
+         * A new entity gets the signed-in member as its owner if it has none, a slug made from its title, a
+         * `created` time, and the publish status "published" unless one is set. Every save sets `updated`.
+         * Members are always public. An entity the moderators took down stays down whatever is set here.
+         * The `save` event runs first and a listener can stop the save by returning a false value. After a
+         * new record is written the `saved` event fires, and after an existing one is overwritten the
+         * `updated` event fires.
+         *
+         * A save is refused, returning false, when you may not edit the entity (see canEdit()), when a
+         * listener of `save` refuses, when the store fails, or when the files attached to a post cannot be
+         * linked to it and the post is not public (a new record is then removed again).
+         *
+         * @param bool $overrideAccess Set this to true to avoid checking write permissions before saving
+         *                             (queue events, followers and other work with no signed-in member)
+         * @return string|false The record id, or false when nothing was saved
          */
 
         function save($overrideAccess = false)
@@ -1259,7 +1317,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Syndicate this content to third-party sites, if such plugins are installed
+         * Syndicate this content to third-party sites, if such plugins are installed. It fires the
+         * `post/<type>` and `syndicate` events, which the syndication plugins listen to, and does nothing
+         * while an import is running or when the entity has no Activity Streams type. A failure is logged
+         * and shown to the signed-in member as an error message.
          */
         function syndicate()
         {
@@ -1280,7 +1341,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Remove this content from third-party sites, if it was syndicated in the first place
+         * Remove this content from third-party sites, if it was syndicated in the first place. It fires
+         * the `delete/<type>` and `unsyndicate` events for the plugins that hold the copies.
          */
         function unsyndicate()
         {
@@ -1292,9 +1354,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve the UUID of the owner of this object (if one exists)
+         * Retrieve the record id of the owner of this object (if one exists)
          *
-         * @return string | false
+         * @return string|false False when the entity has no owner
          */
 
         function getOwnerID()
@@ -1308,7 +1370,7 @@ namespace Idno\Common {
 
         /**
          * Gets the URL slug for this entity, if it exists
-         * @return bool|null
+         * @return string|false False when no slug is set
          */
         function getSlug()
         {
@@ -1325,7 +1387,7 @@ namespace Idno\Common {
          * of the slug
          * @param string $slug
          * @param int $max_pieces The maximum number of words in the slug (default: 10)
-         * @return bool|string
+         * @return bool|string True when the slug was free as given; otherwise the modified slug, with a number added
          */
         function setSlugResilient($slug, $max_pieces = 10)
         {
@@ -1392,12 +1454,12 @@ namespace Idno\Common {
 
         /**
          * Sets the URL slug of this entity to the given non-empty string, returning
-         * the sanitized slug on success
+         * the sanitized slug on success. A plugin can choose the slug by answering the `entity/slug` event.
          * @param string $slug
          * @param int $max_pieces The maximum number of words in the slug (default: 10)
          * @param int $max_chars The maximum number of characters in the slug (default: 255)
          * @param string $slug_extension a value to append on the end of the slug, in case of a prior duplicate
-         * @return bool
+         * @return string|false The slug that was set, or false when another entity already has it
          */
         function setSlug($slug, $max_pieces = 10, $max_chars = 255, $slug_extension = '')
         {
@@ -1434,8 +1496,8 @@ namespace Idno\Common {
          * on the web server. It is looked up as given and then, if nothing was found, in the
          * form prepareSlug() stores.
          *
-         * @param $slug
-         * @return bool|Entity
+         * @param string $slug
+         * @return bool|Entity False for an empty slug, text that is not UTF-8, or no match
          */
         static function getBySlug($slug)
         {
@@ -1465,8 +1527,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve the Activity Streams object type identifier for this entity.
-         * By default, idno entities are objects of type "article".
+         * Retrieve the Activity Streams object type identifier for this entity. Syndication plugins listen
+         * for events named after it (`post/<type>`, `delete/<type>`), and an entity that returns an empty
+         * value is never syndicated. This base class answers "entity"; a content type returns its own
+         * name, such as "note" or "article".
          *
          * @return string
          */
@@ -1477,9 +1541,13 @@ namespace Idno\Common {
         }
 
         /**
-         * Attaches a file reference to this entity
-         * @param  $file_wrapper
-         * @param  $embeddable Will the file be embedded in a page?
+         * Attaches a stored file to this entity by adding its id, type, size and name to the entity's
+         * attachment list. Nothing is saved: call save() afterwards, which also links the file back to the
+         * entity so the file endpoint can apply the entity's access setting.
+         *
+         * @param  \Idno\Entities\File $file_wrapper The stored file
+         * @param  bool $embeddable Will the file be embedded in a page? If so, an `.html` or `.js` name gets `.data` added
+         *                          and angle brackets are removed from the name, so it cannot run as a script
          */
         function attachFile($file_wrapper, $embeddable = false)
         {
@@ -1592,7 +1660,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Delete any files associated with this entity
+         * Delete the stored files in this entity's attachment list and empty the list. The entity is not
+         * saved. Unlike deleteStoredFiles(), it leaves the other files the entity keeps (thumbnails).
          */
         function deleteAttachments()
         {
@@ -1627,8 +1696,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Delete a single attachment by its id
-         * @param type $id
+         * Delete a single attachment by its id: its stored file is deleted and it leaves the attachment list.
+         * The entity is not saved. An id that matches no attachment changes nothing.
+         * @param string $id The stored file's id
          */
         function deleteAttachment($id)
         {
@@ -1650,7 +1720,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns an array of attachments to this entity.
+         * Returns an array of attachments to this entity. Each is an array with `_id`, `url`, `filename`,
+         * `mime-type` and `length` (an attachment kept from 1.x may name its type `mime_type`). Each stored
+         * file's `url` is built from the site's current address, so it is right after the site moves.
          * @param bool $cdn Whether a file's address is moved to the site's `attachment_base_host`, when it has one (what a page shows). Pass false for the
          *                  address on the site itself (what other servers and an archive are given).
          * @return array
@@ -1695,6 +1767,7 @@ namespace Idno\Common {
          * @param string      $id           The stored file's id
          * @param mixed       $stored       The address stored with the file, if any
          * @param string|null $fallbackName The name to end the address in when none is stored (already encoded for an address)
+         * @return string The address of the file
          */
         static function storedFileAddress(string $id, mixed $stored, ?string $fallbackName = null): string
         {
@@ -1753,9 +1826,14 @@ namespace Idno\Common {
         }
 
         /**
-         * Delete this entity
-         * @todo complete this
-         * @return bool
+         * Delete this entity: its record, its syndicated copies and its stored files.
+         *
+         * The `delete` event runs first and a listener can stop the deletion by returning a false value.
+         * After the record is removed, deleteData() runs, then the `deleted` event fires, and the files are
+         * deleted. An entity the moderators took down can only be deleted by an administrator who is not its
+         * author. This method does not check canEdit(): the caller does.
+         *
+         * @return bool|mixed False when the deletion was refused or failed; otherwise what the store returned (true)
          */
         function delete()
         {
@@ -1788,8 +1866,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns the ID of this object
-         * @return string
+         * Returns the record id of this object, which is what other records store to refer to it.
+         * @return string|null Null for an entity that has not been saved
          */
         function getID()
         {
@@ -1797,7 +1875,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves an icon for this entity
+         * Retrieves an icon for this entity: its owner's picture, or else the current page's icon, or else
+         * the site's default logo.
          * @return mixed|string
          */
         function getIcon()
@@ -1813,7 +1892,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Is called after an entity is deleted but before the delete process finishes
+         * Is called after an entity's record is deleted but before the delete process finishes. Override it
+         * to remove anything the content type keeps outside its record.
          * @return bool
          */
         function deleteData()
@@ -1822,10 +1902,10 @@ namespace Idno\Common {
         }
 
         /**
-         * This method is important: it'll be run by the API whenever an entity is updated.
-         * It takes input from the world and saves it to the entity.
+         * Reads what a request sent and sets it on the entity. A content type overrides this to take its
+         * own form fields; this base version takes nothing. The base version does not save: the caller does.
          *
-         * @return true|false
+         * @return bool Whether the input was accepted
          */
         function saveDataFromInput()
         {
@@ -1834,9 +1914,13 @@ namespace Idno\Common {
         }
 
         /**
-         * Set the access group of this object
+         * Set the access group of this object: `PUBLIC`, `SITE` (any signed-in member), or the record id of
+         * an access group or a member (private to that member). An empty value means `PUBLIC`, and a member
+         * is always public. The public id of a member or a group is converted to the record id.
+         *
+         * This is for code. A value that came from a request goes through setAccessFromRequest().
          * @param mixed $access The ID of the access group or an AccessGroup object
-         * return true|false
+         * @return bool Always true
          */
 
         function setAccess($access = -1)
@@ -1870,7 +1954,7 @@ namespace Idno\Common {
          * Code that is not answering a request (a plugin, an import, the upgrade) calls setAccess().
          *
          * @param mixed $requested
-         * @return true
+         * @return bool Always true
          */
         function setAccessFromRequest($requested)
         {
@@ -1942,7 +2026,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves a version of this entity's title suitable for using in URLs
+         * Retrieves a version of this entity's title suitable for using in URLs: lower case, letters, digits and
+         * hyphens, from the public title
          * @return string
          */
         function getPrettyURLTitle()
@@ -1955,7 +2040,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the name of this entity type
+         * Get the name of this entity type: the class name without its namespace, such as `Entry`
          * @return string
          */
         function getEntityTypeName()
@@ -1964,8 +2049,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Return an array of hashtags (if any) present in this entity's description.
-         * @return array
+         * Return an array of hashtags (if any) present in this entity's description and in its `tags` attribute.
+         * @return array Each tag with its leading `#`, such as `#indieweb`; empty when there is no description
          */
         function getTags()
         {
@@ -1986,7 +2071,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Return an array of hashtags objects (if any) present in this entity's description.
+         * Return the entity's hashtags as ActivityPub `Hashtag` objects, each with `type`, `href` (the
+         * site's tag page) and `name`.
          * @return array
          */
         function getHashTagObjects()
@@ -2011,8 +2097,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a text description of this entity
-         * @return string
+         * Retrieve a text description of this entity. A description stored as a list is joined with spaces.
+         * @return string Empty when there is none
          */
 
         function getDescription()
@@ -2038,8 +2124,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves this object's author name
-         * @return bool|string
+         * Retrieves this object's author name: the owner's title
+         * @return bool|string False when the entity has no owner
          */
         function getAuthorName()
         {
@@ -2051,8 +2137,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves this object's author URL
-         * @return bool|string
+         * Retrieves this object's author URL: the owner's profile address
+         * @return bool|string False when the entity has no owner
          */
         function getAuthorURL()
         {
@@ -2064,8 +2150,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves this object's actorID URI
-         * @return bool|string
+         * Retrieves this object's actorID URI: the ActivityPub actor address of its owner
+         * @return bool|string False when the entity has no owner
          */
         function getActivityPubActorID()
         {
@@ -2077,8 +2163,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the rendered HTML of this body
-         * @return string
+         * Retrieves the body of this entity as HTML
+         * @return string Empty when there is none
          */
         function getBody()
         {
@@ -2090,7 +2176,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Set the body
+         * Set the body (HTML)
          * @param string $body
          */
         function setBody($body)
@@ -2102,6 +2188,7 @@ namespace Idno\Common {
 
         /**
          * Get the URIs of all images in this entity's body HTML
+         * @param int $total Stop after this many (default: 0, all)
          * @return array
          */
         function getImageSourcesFromBody($total = 0)
@@ -2131,7 +2218,7 @@ namespace Idno\Common {
 
         /**
          * Gets the URI of the first image in this entity's body HTML
-         * @return bool
+         * @return string|false False when the body has no image
          */
         function getFirstImageSourceFromBody()
         {
@@ -2144,7 +2231,7 @@ namespace Idno\Common {
 
         /**
          * Get the ActivityPub Formatted images of all images in this entity's body HTML
-         * @return array
+         * @return array An object for each image, with `type`, `name` (the alt text), `url` and `mediaType`
          */
         function getFormattedImagesFromBody()
         {
@@ -2179,7 +2266,7 @@ namespace Idno\Common {
         /**
          * Gets the mime-type for a given local media url
          * @param string $media_url
-         * @return string
+         * @return string|false False when the address is not a file this site stores
          */
         static function getMediaMimeType($media_url)
         {
@@ -2216,8 +2303,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the time it would take to read this entity's body, in seconds.
-         * @return int
+         * Get the time it would take to read this entity's body, in seconds, counting 200 words a minute.
+         * @return int 0 when there is no body
          */
         function getReadingTimeInSeconds()
         {
@@ -2232,8 +2319,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the time it would take to read this entity's body, in minutes.
-         * @return int
+         * Get the time it would take to read this entity's body, in whole minutes, rounded up.
+         * @return int 0 when there is no body
          */
         function getReadingTimeInMinutes()
         {
@@ -2241,14 +2328,16 @@ namespace Idno\Common {
         }
 
         /**
-         * Sets the POSSE link for this entity to a particular service
+         * Records that a copy of this entity exists on another service (POSSE: publish on your own site,
+         * syndicate elsewhere). Syndication plugins call this after they post. A service can hold more than
+         * one copy. Nothing is saved: call save() afterwards.
          * @param string $service The name of the service
          * @param string $url The URL of the post
          * @param string $identifier A human-readable account identifier
          * @param string $item_id An Idno-readable item identifier
          * @param string $account_id An Idno-readable account identifier
          * @param array $other_properties (optional) additional properties to store with the link
-         * @return bool
+         * @return bool False, and nothing recorded, when the service or the URL is empty
          */
         function setPosseLink($service, $url, $identifier = '', $item_id = '', $account_id = '', $other_properties = array())
         {
@@ -2272,9 +2361,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves an array of form ['service_name' => 'url'] that represents copies of this entity
-         * on third-party services
-         * @return array
+         * Retrieves the copies of this entity on third-party services, as recorded by setPosseLink(): a list
+         * for each service name, and each item holds `url`, `identifier`, `item_id` and `account_id`.
+         * @return array Empty when there are none
          */
         function getPosseLinks()
         {
@@ -2286,7 +2375,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a citation that references this entity
+         * Retrieve a citation that references this entity, such as `(example.com s/4fG7a)`: the site's host
+         * and the entity's short code
          * @return string
          */
         function getCitation()
@@ -2298,8 +2388,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a short URL that references this entity
-         * @param bool $complete
+         * Retrieve a short URL that references this entity. An entity with no short code is given one and
+         * saved first, so asking for it can write to the store.
+         * @param bool $complete True for the whole address (`https://example.com/s/4fG7a`), false for the code alone
+         * @param bool $url_schema Whether the whole address starts with the site's scheme (`https://`); false gives
+         *                         the host and path only
          * @return null|string
          */
         function getShortURL($complete = true, $url_schema = true)
@@ -2339,8 +2432,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Sets the short URL for this entity.
-         * @return string
+         * Gives this entity a new random short code that no other entity uses, and saves the entity.
+         * @return string The code
          */
         function setShortURL()
         {
@@ -2356,8 +2449,8 @@ namespace Idno\Common {
 
         /**
          * Retrieve a single record by its short URL
-         * @param $url
-         * @return bool|Entity
+         * @param string $url The short code, or the whole short address of this site (`https://example.com/s/4fG7a`)
+         * @return bool|Entity False when it is not a short code or address of this site, or no record has it
          */
         static function getByShortURL($url)
         {
@@ -2377,8 +2470,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a short description of this page suitable for including in page metatags
-         * @param $words Number of words to limit to, if we're generating a short description on the fly (default: 25)
+         * Retrieve a short description of this page suitable for including in page metatags: the stored
+         * `short_description` when there is one, otherwise the first words of the description with the markup removed.
+         * @param int $words Number of words to limit to, if we're generating a short description on the fly (default: 25)
          * @return string
          */
 
@@ -2395,9 +2489,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve a short description of this page suitable for including in page metatags
-         * @param $words Number of words to limit to, if we're generating a short description on the fly (default: 25)
-         * @return string
+         * The body made ready to show or send: web addresses become links, hashtags become links to the tag
+         * pages, a note's plain text gets paragraphs, and line breaks are removed.
+         * @return string HTML
          */
 
         function getFormattedContent()
@@ -2412,8 +2506,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return a URI endpoint to edit this object (defaults to a variation of
-         * the UUID of the object)
+         * Return a URI endpoint to edit this object, such as `https://example.com/entry/edit/<id>`
          * @return string
          */
         function getEditURL()
@@ -2422,8 +2515,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return a URI endpoint to delete this object (defaults to a variation of
-         * the UUID of the object)
+         * Return a URI endpoint to delete this object, such as `https://example.com/entry/delete/<id>`
          * @return string
          */
         function getDeleteURL()
@@ -2433,7 +2525,7 @@ namespace Idno\Common {
 
         /**
          * Retrieve the Microformats 2 root-level object type for this entity.
-         * By default, this is 'h-entry'.
+         * By default, this is 'h-entry'. A content type that is not an entry, such as an event, overrides it.
          *
          * @return string
          */
@@ -2447,8 +2539,14 @@ namespace Idno\Common {
          * or the currently logged-in user if this is left blank) edit
          * this entity?
          *
-         * @param string $user_id
-         * @return true|false
+         * Nobody can edit while no one is signed in, whoever is asked about. Beyond that, the answer is no for a
+         * member who may not write to the site, is banned or has closed the account, and for anyone but an
+         * administrator who is not the author when the moderators took the entity down. Administrators and
+         * the owner can edit. For a published entity in an access group, a member with write or admin rights
+         * in the group can. Last, the `canEdit` event decides, and a plugin may allow it.
+         *
+         * @param string $user_id A member's record id; empty for the signed-in member. Any other value answers false.
+         * @return bool
          */
 
         function canEdit($user_id = '')
@@ -2506,8 +2604,14 @@ namespace Idno\Common {
          * or the currently logged-in user if this is left blank) view
          * this entity?
          *
-         * @param string $user_id
-         * @return true|false
+         * A draft or taken-down entity is for its owner and administrators only, as is a banned member's
+         * profile and whatever a closing account owns. Otherwise the access setting decides: public is for
+         * everyone, site is for any signed-in member, an access group is for its members, and a member's own
+         * id is for that member. Administrators can read everything not hidden above. Last, the `canRead`
+         * event decides, and a plugin may allow it.
+         *
+         * @param string $user_id A member's record id; empty for the signed-in member
+         * @return bool
          */
 
         function canRead($user_id = '')
@@ -2565,7 +2669,9 @@ namespace Idno\Common {
         /**
          * Retrieves the access group that this entity belongs to
          * @param boolean $idOnly Should we return the ID only? (Default: false)
-         * @return AccessGroup | string
+         * @return \Idno\Entities\AccessGroup|string|null The text `PUBLIC` or `SITE` as is. Any other value is
+         *         loaded as the record it names (an access group, or a member for a private entity), which
+         *         is false or null when the record is gone. With $idOnly, the stored value as it is.
          */
 
         function getAccess($idOnly = false)
@@ -2579,7 +2685,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Is this entity public?
+         * Is this entity public: its access is `PUBLIC`
          * @return bool
          */
         function isPublic()
@@ -2593,7 +2699,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the access group for ActivityPub To
+         * Retrieves the addressees of this entity for ActivityPub's `to` field: the public collection for a
+         * public entity, and nobody for any other
          * @return array
          */
 
@@ -2608,7 +2715,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Is this entity a reply to another entity?
+         * Is this entity a reply to another entity? It is when it has an `inreplyto` address.
          * @return bool
          */
         function isReply()
@@ -2626,7 +2733,7 @@ namespace Idno\Common {
          * This only reads: the entity keeps the value in the form it has (some entities,
          * an RSVP for example, hold a single URL as a string and expect to find it so).
          *
-         * @return array|bool
+         * @return array|bool The addresses as a list, even when one is stored as text; false when this is not a reply
          */
         function getReplyToURLs()
         {
@@ -2645,7 +2752,7 @@ namespace Idno\Common {
          * Returns the database collection that this object should be
          * saved as part of
          *
-         * @return type
+         * @return string
          */
         function getCollection()
         {
@@ -2653,7 +2760,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Populate the attributes of this object from an array
+         * Populate the attributes of this object from an array, as the store does when it loads a record.
+         * Each key is set over the attribute of the same name; attributes not named are kept. An empty or
+         * non-array value does nothing.
          *
          * @param array $array
          */
@@ -2668,7 +2777,9 @@ namespace Idno\Common {
 
         /**
          * Store this object's attributes and class information as
-         * an array
+         * an array: the attributes, plus `entity_subtype` holding the class name, which is how the store
+         * knows which class to build when it loads the record. A content type overrides this to add
+         * or change what is stored.
          *
          * @return array
          */
@@ -2682,7 +2793,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Generate a base metadata array for use in feeds.
+         * Generate a base metadata array for use in feeds: the lower-case content type name under `type`.
+         * A content type adds its own keys.
          *
          * @return array
          */
@@ -2699,9 +2811,9 @@ namespace Idno\Common {
          * If entity/EntityClass doesn't exist, the template entity/templateType
          * is tried as a fallback (eg entity/default or entity/rss).
          *
-         * @param $feed_view If set to true, draws a version of the entity suitable for including in a feed, eg
+         * @param bool $feed_view If set to true, draws a version of the entity suitable for including in a feed, eg
          *                   RSS (false by default)
-         * @param $prefix If set, adds a suffix to the template name. eg entity/Entry becomes entity/Entry/suffix.
+         * @param string $suffix If set, adds a suffix to the template name. eg entity/Entry becomes entity/Entry/suffix.
          *                   If the template doesn't exist, the template will still fall back to entity/templateType.
          *
          * @return string The rendered entity.
@@ -2734,9 +2846,10 @@ namespace Idno\Common {
 
         /**
          * Draws the form to edit this entity using the generic template entity/EntityClass/edit
-         * (note that the namespace is stripped) and the current default template.
+         * (note that the namespace is stripped) and the current default template. A listener of
+         * `entity/drawEdit` can supply the form instead.
          *
-         * @return string The rendered entity.
+         * @return string|false The rendered form; false when there is no template for it
          */
         function drawEdit()
         {
@@ -2761,7 +2874,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Serialize this entity
+         * Serialize this entity for the JSON a page or the API prints: id, public id, plain and formatted
+         * content, title, type, published and updated times, address, the location the viewer may be told,
+         * tags, syndication links, the owner as `actor`, attachments and annotations. The `uuid`
+         * is the public id for other servers, or false before the first save.
          * @return array|mixed
          */
         public function jsonSerialize(): mixed
@@ -2831,6 +2947,19 @@ namespace Idno\Common {
             return $object;
         }
 
+        /**
+         * Builds this entity as one `item` element of an RSS feed.
+         *
+         * The item has the title (or the first words of the text, or "New <content type>"), the address, the
+         * public id as `guid`, the publication date, the owner as `dc:creator`, the drawn entity as the
+         * description, a location, attachments as enclosures, and the tags as categories. A draft or a
+         * non-public entity is marked `draft` or `private` in `wp:status`, so an importer does not publish it.
+         *
+         * @param array $vars `wxr_mode` (true) adds the extra elements a WordPress import reads: post id,
+         *                    dates, name, `content:encoded` and the replies as comments. `nocdata` (true)
+         *                    puts the description in as markup rather than a CDATA section.
+         * @return \DOMElement The item, owned by a new document of its own
+         */
         public function rssSerialise(array $vars = [])
         {
 
@@ -3003,10 +3132,12 @@ namespace Idno\Common {
         }
 
         /**
-         * Return a website address to view this object (defaults to the UUID
-         * of the object)
+         * Return the address where this object is viewed. The first of these is used: an address set on the
+         * entity (`url`), its `canonical` address, `/<year>/<slug>` on this site, the public id of a saved
+         * entity, and last the edit address, for an entity that is not saved and has no slug.
          *
-         * @param $new If set to true, doesn't attempt to generate a URL from a presaved uuid
+         * Passing true as the first argument skips the public id and gives the edit address instead of it.
+         *
          * @return string
          */
 
@@ -3048,6 +3179,7 @@ namespace Idno\Common {
 
         /**
          * Returns the URL of this object, or the URL of the contained object if this is a container.
+         * A plain entity is not a container, so this is getURL().
          * @return string
          */
         function getObjectURL()
@@ -3056,7 +3188,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Wrapper for getURL
+         * The address to link to on a page: getURL(), with a random `rnd` parameter added when the site
+         * setting `unique_urls` is on, so a browser or cache does not reuse an old copy.
          * @return string
          */
         function getDisplayURL()
@@ -3071,7 +3204,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Wrapper for getURL, specifically for syndication
+         * The address to give a service a post is syndicated to; the same as getDisplayURL(), and the
+         * one to override if syndicated copies need a different link back.
          * @return string
          */
         function getSyndicationURL()
@@ -3082,8 +3216,9 @@ namespace Idno\Common {
         /**
          * Many properties in mf2 can have either a simple string value or a complex
          * object value, "u-in-reply-to h-cite" is a common example. This function
-         * takes a possibly mixed array, and returns an array of only strings.
-         * @param $arr An array of URL strings
+         * takes a possibly mixed array, and returns an array of only strings (an object contributes its
+         * `url` properties).
+         * @param array $arr A list of URL strings or mf2 objects
          * @param bool $filter_urls If true (default), will remove URL parameters and anchors
          * @return array
          */
@@ -3111,13 +3246,20 @@ namespace Idno\Common {
         }
 
         /**
-         * Add webmentions as annotations based on Microformats 2 data
+         * Add webmentions as annotations based on Microformats 2 data.
+         *
+         * The mentioning page's main h-entry becomes a reply, like, share, RSVP or plain mention, written
+         * by the page's author. The page is known by the address it gives itself, unless that is an address
+         * of this site, so one page sending again replaces its own annotations rather than adding more, and
+         * what it no longer says is removed. A source that answers 410 Gone withdraws what it sent. The
+         * annotations are saved, and the `annotation/add/<type>` events fire, only when something changed.
+         * A reply to a post of another site is sent a webmention in turn.
          *
          * @param string $source The source URL
          * @param string $target The target URL (i.e., the page on this site that was pinged)
          * @param array $source_response The Webservice response from fetching the source page
          * @param array $source_mf2 Parsed Microformats 2 content from $source
-         * @return bool Success
+         * @return bool Success; false when the page has nothing usable, or a mention could not be stored
          */
         function addWebmentions($source, $target, $source_response, $source_mf2)
         {
@@ -3393,8 +3535,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Removes the annotation with the URL $annotation_url from this entity
+         * Removes the annotation with the URL $annotation_url from this entity. The entity is not saved.
+         * The address is matched against the annotation's key, then the address of the page that sent it,
+         * then the address it is shown at, and an address several annotations share removes none.
          * @param string $annotation_url Annotation URL to remove
+         * @return bool Whether one annotation was removed
          */
         function removeAnnotation($annotation_url)
         {
@@ -3443,11 +3588,16 @@ namespace Idno\Common {
         }
 
         /**
-         * Recursive helper function for parsing webmentions.
+         * Turns one h-entry into a mention for addWebmentions(): its text (cleaned of unsafe markup, from
+         * the content, else the summary, else the name), its date (now, if it gives none), its addresses, and
+         * its kind (reply, like, share, RSVP, or plain mention) judged by whether it names $target.
          *
          * @param array $item h-entry to interpret
          * @param array $author h-card for the author of $item
-         * @param array $mentions
+         * @param array $mentions The mentions found so far, with `owner` and `mentions`
+         * @param string $source The page that sent the webmention
+         * @param string $target The address on this site it names
+         * @param string $title The title of the source page
          * @return array the modified mentions array
          */
         function addWebmentionItem($item, $author, $mentions, $source, $target, $title = '')
@@ -3576,7 +3726,13 @@ namespace Idno\Common {
         }
 
         /**
-         * Adds an annotation to the entity.
+         * Adds an annotation (a like, reply, share, RSVP, mention, or comment) to the entity.
+         *
+         * Addresses must be http or https, and markup is removed from names and titles. An annotation
+         * already stored for the same page is replaced instead of added again. The `annotation/save` event
+         * runs first and a listener can refuse the annotation. The result is kept in memory and saved,
+         * unless $persist is false.
+         *
          * @param string $subtype Annotation subtype. 'comment' etc.
          * @param string $owner_name Name of the annotation's owner
          * @param string $owner_url Annotation owner's URL
@@ -3586,7 +3742,7 @@ namespace Idno\Common {
          * @param int $time The UNIX timestamp associated with this annotation (if set to 0, as is default, will be current time)
          * @param string $title The title associated with this annotation (blank by default)
          * @param array $extra_fields Any extra fields and values that should be stored on the annotation object
-         * @param bool $send_notification Should this call trigger a notifiation? (Default: yes)
+         * @param bool $send_notification Not used: notifications have been removed
          * @param bool $made_here True only for an annotation this site makes for a member (the post page's like or reply, Micropub, an import): it is stored with the mark `made_here`, which a webmention can never replace and which the author's right to delete rests on
          * @param bool $persist Save the annotations now (default); a caller that passes false saves them itself
          * @param string|null $key Set to the key the annotation was stored under (the address it is known by on this site)
@@ -3871,10 +4027,12 @@ namespace Idno\Common {
         }
 
         /**
-         * Has the specified user annotated this entity?
-         * @param $subtype
-         * @param bool $owner_url
-         * @return bool
+         * Has the specified user annotated this entity with an annotation of this kind (a like, say)?
+         * With no address, it asks about the signed-in member, matching by member id; with an address, it
+         * matches an annotation by an author with that profile address.
+         * @param string $subtype The kind of annotation, eg 'like'
+         * @param string|false $owner_url The author's profile address, or false for the signed-in member
+         * @return bool Always false when no address is given and nobody is signed in
          */
         function hasAnnotated($subtype, $owner_url = false)
         {
@@ -3907,8 +4065,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Determines whether the current user can edit the specified annotation
-         * @param array|string $annotation
+         * Determines whether the current user can edit (and so delete) the specified annotation: they can
+         * edit the post, or they wrote the annotation here.
+         * @param array|string $annotation The key or address of the annotation, or the annotation
          * @return bool
          */
         function canEditAnnotation($annotation)
@@ -4006,8 +4165,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve an annotation type via its id
-         * @param type $uuid
+         * Retrieve the kind of an annotation (`like`, `reply`, ...) from its key or address
+         * @param string $uuid The key the annotation is stored under, or an address that names it
+         * @return string|false False when this entity has no such annotation
          */
         function getAnnotationSubtype($uuid)
         {
@@ -4024,8 +4184,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve an annotation via its id
-         * @param type $uuid
+         * Retrieve an annotation from its key or address
+         * @param string $uuid The key the annotation is stored under, or an address that names it
+         * @return array|false The annotation as stored; false when there is none, or its author is a member who is banned and hidden
+         *                     (an administrator still gets it)
          */
         function getAnnotation($uuid)
         {
@@ -4045,8 +4207,12 @@ namespace Idno\Common {
          * Return all the annotations on this entity of a specific subtype. If there are no annotations of
          * this subtype, an empty array will be returned.
          *
+         * The annotations are as a reader is shown them: those by a hidden banned member are left out and
+         * each one's address is the one its post has now.
+         *
          * @param string $subtype The type of annotation. eg, 'comment'
-         * @return array
+         * @param bool $rationalize Not used
+         * @return array The annotations by key
          */
         function getAnnotations($subtype, $rationalize = true)
         {
@@ -4064,6 +4230,8 @@ namespace Idno\Common {
          * returned. Any other address (another site's, or this post's own) is returned as it was.
          *
          * @param string $address
+         * @param string|null $base The site's address (default: the site's own)
+         * @param string|null $own This entity's address (default: getURL())
          * @return string
          */
         function canonicalAnnotationAddress($address, $base = null, $own = null)
@@ -4162,7 +4330,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves all annotations associated with this object
+         * Retrieves all annotations associated with this object, as an array for each kind, with those by a
+         * banned member who is hidden left out (an administrator sees them)
          * @return array
          */
         function getAllAnnotations()
@@ -4175,9 +4344,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Count the number of annotations of a particular subtype this entity has
+         * Count the number of annotations of a particular subtype this entity has, not counting those by a
+         * hidden banned member
          *
-         * @param string $subtype Annotation type (eg 'comments')
+         * @param string $subtype Annotation type (eg 'comment')
          * @return int
          */
         function countAnnotations($subtype)
@@ -4247,7 +4417,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Rationalize annotations by updating author details for annotations when authors are local users
+         * Rationalize annotations by updating author details for annotations when authors are local users.
+         * It calls rationalizeAnnotations(), which currently returns the list unchanged.
          */
         function setLocalAuthorsForAnnotations()
         {
@@ -4255,9 +4426,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Rationalize an annotations array by updating author details for annotations when authors are local users
-         * @param $annotations_array
-         * @return mixed
+         * Meant to update author details for annotations whose authors are local users, for each kind of
+         * annotation. It calls rationalizeAnnotationSubArray() on each kind but does not keep the result,
+         * so the array it returns is the one it was given.
+         * @param array $annotations_array
+         * @return array
          */
         static function rationalizeAnnotations($annotations_array)
         {
@@ -4271,9 +4444,10 @@ namespace Idno\Common {
 
         /**
          * Rationalize a subsection of an annotations array (eg for replies, likes, etc) so internal user names,
-         * icons, etc are up to date
-         * @param $annotations_sub_array
-         * @return mixed
+         * icons, etc are up to date. Only annotations the site made for a member are touched, and those that
+         * name the member by id are drawn from the member elsewhere.
+         * @param array $annotations_sub_array
+         * @return array
          */
         static function rationalizeAnnotationSubArray($annotations_sub_array)
         {
@@ -4296,8 +4470,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves a list of UUIDs of annotation owners
-         * @param bool $local If set to true, only returns UUIDs of users who belong to this Idno site
+         * Retrieves a list of the profile addresses of annotation owners, one for each annotation (so a
+         * member who annotated twice appears twice)
+         * @param bool $local If set to true, only returns addresses of users who belong to this Idno site
          * @return array
          */
         function getAnnotationOwnerUUIDs($local = false)
@@ -4322,7 +4497,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Allows you to query for a property value as you would an array
+         * Lets `isset($entity['name'])` ask about an attribute. Note that it answers true when the attribute is
+         * empty or missing, and false when it holds a value: the opposite of `isset()` on a property.
          * @param mixed $offset
          * @return bool
          */
@@ -4332,7 +4508,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Allows you to retrieve a property value as you would an array
+         * Allows you to retrieve a property value as you would an array: `$entity['title']`. It raises a
+         * warning and gives null for an attribute that was never set.
          * @param mixed $offset
          * @return mixed
          */
@@ -4361,7 +4538,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve this object's stored attributes
+         * Retrieve this object's stored attributes: everything save() writes, except the class name
+         * (see saveToArray()).
          * @return array
          */
         function getAttributes()

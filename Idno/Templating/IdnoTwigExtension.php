@@ -57,6 +57,9 @@ final class IdnoTwigExtension extends AbstractExtension
     /** What the engine and Twig itself put in a template's context: not variables of the template object. */
     public const BOOKKEEPING = ['_idno_type', '_idno_context', '_parent', '_seq', '_key', '_iterated', 'loop'];
 
+    /**
+     * Twig builds this once per environment. The container wires the four collaborators; a plugin has no reason to construct it.
+     */
     public function __construct(
         private readonly TemplateTranslation $translation,
         private readonly TemplateHelpers $helpers,
@@ -66,6 +69,12 @@ final class IdnoTwigExtension extends AbstractExtension
     {
     }
 
+    /**
+     * The functions a template can call. Twig reads this once when it builds the environment.
+     *
+     * These names are the whole vocabulary a template has for reaching the site: `{{ site_url('account/') }}`,
+     * `{% if is_logged_in() %}`, `{{ t('Save') }}`. A plugin that needs another function registers its own Twig extension.
+     */
     public function getFunctions(): array
     {
         $html = ['is_safe' => ['html']];
@@ -174,6 +183,13 @@ final class IdnoTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * The filters a template can apply with a pipe: `{{ post.body|sanitize_html }}`, `{{ link|http_url }}`,
+     * `{{ post.body|sample_text(20) }}`.
+     *
+     * The four that work on text (`autop`, `parse_urls`, `parse_hashtags`, `parse_users`) escape their input first and
+     * return markup, so Twig does not escape the result again. `sanitize_html` keeps the safe HTML it is given.
+     */
     public function getFilters(): array
     {
         $text = ['is_safe' => ['html'], 'pre_escape' => 'html'];
@@ -209,6 +225,10 @@ final class IdnoTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * Registers the visitor that turns `object.method(arguments)` in a template into a call of `callMethod()`. That is how a
+     * template calls a public method of an object it was handed, such as `{{ post.getTitle() }}`.
+     */
     public function getNodeVisitors(): array
     {
         return [new MethodCallNodeVisitor()];
@@ -262,6 +282,13 @@ final class IdnoTwigExtension extends AbstractExtension
      */
 
     /**
+     * A date for a person to read, in the page's language: `{{ post.created|local_date('j F Y') }}`, or with a time zone,
+     * `{{ event.starts|local_date('j F Y, H:i', 'Europe/London') }}`.
+     *
+     * The date and the zone are read as Twig's `date` reads them, so a timestamp, a date string, a `DateTimeInterface` and null
+     * all work. Without the `intl` extension, and in English, the result is what `date` would write. Keep `date` for values a
+     * machine reads (a `datetime` attribute, a feed).
+     *
      * @param \DateTimeInterface|string|int|null $date
      * @param \DateTimeZone|string|false|null $timezone as for Twig's `date`
      */
@@ -273,22 +300,34 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->dates->format($converted, $format, $this->translation->locale());
     }
 
+    /**
+     * The address of a page on the site, built from its configured address: `<a href="{{ site_url('account/settings/') }}">`.
+     * With no path it is the address of the home page.
+     */
     public function siteUrl(string $path = ''): string
     {
         return $this->helpers->siteUrl($path);
     }
 
+    /**
+     * The address of a static file the site ships (a stylesheet, a script, a picture): `<img src="{{ static_url('gfx/logos/logo.png') }}">`.
+     */
     public function staticUrl(string $path = ''): string
     {
         return $this->helpers->staticUrl($path);
     }
 
+    /**
+     * The title the administrator gave the site: `<title>{{ site_title() }}</title>`.
+     */
     public function siteTitle(): string
     {
         return $this->helpers->siteTitle();
     }
 
     /**
+     * The site's icons, as the page head links them.
+     *
      * @return array<string, mixed>
      */
     public function siteIcons(): array
@@ -296,13 +335,17 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->siteIcons();
     }
 
+    /**
+     * Whether the viewer may publish on this site: `{% if can_write() %}<a href="{{ site_url('new/') }}">New post</a>{% endif %}`.
+     */
     public function canWrite(): bool
     {
         return $this->helpers->canWrite();
     }
 
     /**
-     * Whether the site takes new users (the `users/add/check` event decides, as `Config::canAddUsers()` does).
+     * Whether the site takes new users (the `users/add/check` event decides, as `Config::canAddUsers()` does):
+     * `{% if can_add_users() %}` shows the registration link.
      */
     public function canAddUsers(): bool
     {
@@ -310,7 +353,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether the administrator may make the site private (the `site/walledgarden/check` event decides, as `Config::canMakeSitePrivate()` does).
+     * Whether the administrator may make the site private (the `site/walledgarden/check` event decides, as
+     * `Config::canMakeSitePrivate()` does): `{% if can_make_site_private() %}` shows the setting.
      */
     public function canMakeSitePrivate(): bool
     {
@@ -318,7 +362,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether the admin menu lists the tables an upgrade from Idno 1.x left.
+     * Whether the admin menu lists the tables an upgrade from Idno 1.x left: `{% if legacy_tables_in_menu() %}`.
      */
     public function legacyTablesInMenu(): bool
     {
@@ -326,7 +370,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * What the admin's about and diagnostics pages and the plugin requirement labels say of the software: `idno` (the version), `build` and `php` (the running PHP's version).
+     * What the admin's about and diagnostics pages and the plugin requirement labels say of the software: `idno` (the version),
+     * `build` and `php` (the running PHP's version). `{{ system_info().php }}` prints the PHP version.
      *
      * @return array{idno: mixed, build: mixed, php: string}
      */
@@ -340,7 +385,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether the PHP extension of that name is loaded.
+     * Whether the PHP extension of that name is loaded: `{% if extension_loaded('intl') %}`.
      */
     public static function extensionLoaded(mixed $name): bool
     {
@@ -348,7 +393,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * PHP's `version_compare()` of two version numbers: -1, 0 or 1.
+     * PHP's `version_compare()` of two version numbers: -1, 0 or 1. `{% if version_compare(system_info().php, '8.4') >= 0 %}`.
      */
     public static function versionCompare(mixed $installed, mixed $required): int
     {
@@ -356,6 +401,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * The content types the site offers (notes, articles, photos, and whatever plugins add), as the objects that registered them:
+     * `{% for type in content_types() %}`.
+     *
      * @return list<object>
      */
     public function contentTypes(): array
@@ -363,80 +411,127 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->contentTypes();
     }
 
+    /**
+     * The content type object for an IndieWeb post type (`note`, `article`, `photo`, ...), or null when no content type answers to it:
+     * `{% set type = content_type_for_post_type('note') %}`.
+     */
     public function contentTypeForPostType(string $type): ?object
     {
         return $this->helpers->contentTypeForPostType($type);
     }
 
+    /**
+     * The member who is viewing the page, or null for a visitor who is not signed in: `{% set me = current_user() %}`.
+     */
     public function currentUser(): ?object
     {
         return $this->helpers->currentUser();
     }
 
+    /**
+     * Whether the viewer is signed in: `{% if is_logged_in() %}`.
+     */
     public function isLoggedIn(): bool
     {
         return $this->helpers->isLoggedIn();
     }
 
+    /**
+     * Whether the viewer is a signed-in administrator: `{% if is_admin() %}`.
+     */
     public function isAdmin(): bool
     {
         return $this->helpers->isAdmin();
     }
 
+    /**
+     * A value the current page's request carries by that name (a query string or form value), or `$default` when there is none or no page:
+     * `{{ input('q') }}`. It is the visitor's own text, so Twig escapes it when it is printed.
+     */
     public function input(string $name, mixed $default = null): mixed
     {
         return $this->helpers->input($name, $default);
     }
 
+    /**
+     * Whether the page being served matches `$path`, as the page's `doesPathMatch()` reads it: `{% if path_matches('/account/*') %}`.
+     */
     public function pathMatches(string $path): bool
     {
         return $this->helpers->pathMatches($path);
     }
 
+    /**
+     * Whether a page is being served and it is not a permalink page: a stream, a listing, an admin page. False when there is no page.
+     * `{% if is_stream_page() %}`.
+     */
     public function isStreamPage(): bool
     {
         return $this->helpers->isStreamPage();
     }
 
+    /**
+     * Whether the page being served is a permalink page (one post's or one member's own page): `{% if is_permalink() %}`.
+     */
     public function isPermalink(): bool
     {
         return $this->helpers->isPermalink();
     }
 
-    /** How an action link is sent: 'POST' (a hidden form that holds the form token) or 'GET' (a plain link); see `Actions::linkMethod()`. */
+    /**
+     * How an action link is sent: 'POST' (a hidden form that holds the form token) or 'GET' (a plain link); see `Actions::linkMethod()`.
+     * `{% set method = link_method(options.method) %}`.
+     */
     public function linkMethod(mixed $method): string
     {
         return \Idno\Core\Actions::linkMethod($method);
     }
 
+    /**
+     * The key of the side navigation item that is the page being served (`home`, `profile`, `search`, `drafts`, `settings`, `admin`
+     * or `login`), or an empty string for any other page: `<li{% if nav_current() == 'home' %} class="active"{% endif %}>`.
+     */
     public function currentNavigationItem(): string
     {
         return $this->helpers->currentNavigationItem();
     }
 
+    /**
+     * Whether the page being served is the permalink of this very entity. A post listed on a profile page is not on its own page,
+     * so its template asks this and not `is_permalink()`: `{% if is_permalink_for(object) %}`.
+     */
     public function isPermalinkFor(mixed $entity): bool
     {
         return $this->helpers->isPermalinkFor($entity);
     }
 
+    /**
+     * Whether the page was asked for by script and wants a fragment rather than a whole page: `{% if is_xhr() %}`.
+     */
     public function isXhr(): bool
     {
         return $this->helpers->isXhr();
     }
 
+    /**
+     * Whether the request was made over HTTPS: `{% if is_secure() %}`.
+     */
     public function isSecure(): bool
     {
         return $this->helpers->isSecure();
     }
 
+    /**
+     * The address of the current page's icon (the owner's picture, or the site's), empty with no page: `<img src="{{ page_icon()|http_url }}" alt="">`.
+     */
     public function pageIcon(): string
     {
         return $this->helpers->pageIcon();
     }
 
     /**
-     * The user that icon lookups left on the site's template object, when the template that asks is that object (see
-     * `TemplateHelpers::siteTemplateUser()`).
+     * Only the page shell calls this. It hands on the user that icon lookups left on the site's template object, when the
+     * template that asks is that object (see `TemplateHelpers::siteTemplateUser()`): `{% set user = leaked_user() %}`.
      *
      * @param array<string, mixed> $context
      */
@@ -448,6 +543,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * The page's assets of one type (as `Page::getAssets()` gives them), keyed by address, for the shell to link:
+     * `{% for url in page_assets('javascript') %}`.
+     *
      * @return array<string, string>
      */
     public function pageAssets(string $type): array
@@ -455,52 +553,84 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->pageAssets($type);
     }
 
+    /**
+     * The member whose page this is (a profile, a post's author), or null: `{% set owner = page_owner() %}`.
+     */
     public function pageOwner(): ?object
     {
         return $this->helpers->pageOwner();
     }
 
+    /**
+     * The post or member that the current page is the permalink of, or null for any other page: `{% set entity = page_entity() %}`.
+     */
     public function pageEntity(): ?object
     {
         return $this->helpers->pageEntity();
     }
 
+    /**
+     * The HTTP status the page is being answered with, 200 for an ordinary page: `{% if http_status() == 404 %}`.
+     */
     public function httpStatus(): int
     {
         return $this->helpers->httpStatus();
     }
 
+    /**
+     * The address of the login page that sends the member on to `$path` once they are signed in: `<a href="{{ login_url_for(current_path()) }}">`.
+     */
     public function loginUrlFor(string $path): string
     {
         return $this->helpers->loginUrlFor($path);
     }
 
+    /**
+     * An address with one query value set: `{{ url_with_var('page', '2') }}` adds or changes `page=2` on the current page's address.
+     * A third argument names another address to start from.
+     */
     public function urlWithVar(string $name, string $value, string $url = ''): string
     {
         return $this->helpers->urlWithVar($name, $value, $url);
     }
 
+    /**
+     * An address with one query value taken off: `{{ url_without_var(current_url(), 'page') }}`.
+     */
     public function urlWithoutVar(string $url, string $name): string
     {
         return $this->helpers->urlWithoutVar($url, $name);
     }
 
+    /**
+     * The current page's address with one query value taken off: `{{ current_url_without_var('page') }}`.
+     */
     public function currentUrlWithoutVar(string $name): string
     {
         return $this->helpers->currentUrlWithoutVar($name);
     }
 
+    /**
+     * The CSS classes of the page's `<body>`, empty without a page: `<body class="{{ body_classes() }}">`.
+     */
     public function bodyClasses(): string
     {
         return $this->helpers->bodyClasses();
     }
 
+    /**
+     * The hidden fields that make a form safe to submit (the token for `$action` and the time it was made), as markup for
+     * inside a `<form>`: `{{ form_token(current_path()) }}`. A form that changes anything needs it.
+     */
     public function formToken(string $action): Markup
     {
         return new Markup($this->helpers->formToken($action), 'UTF-8');
     }
 
     /**
+     * The page links under a list of `$count` items, `$per_page` to a page (the site's default when null), as markup:
+     * `{{ pagination(total) }}`. Only `control-id` and `source-url` of `$vars` are used; the rest are the pagination's own.
+     *
      * @param array<string, mixed> $vars
      */
     public function pagination(int $count, ?int $per_page = null, array $vars = []): Markup
@@ -509,6 +639,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * The syndication services offered for a content type, by name: `{% for service in syndication_services('note') %}`.
+     * Each is a network the member can send a post to as well as publishing it here.
+     *
      * @return list<string>
      */
     public function syndicationServices(string $contentType): array
@@ -516,12 +649,18 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->syndicationServices($contentType);
     }
 
+    /**
+     * Asks the service's `syndication/selected/<service>` listeners whether the form should have the service (and account) ticked:
+     * `{% if syndication_selected('mastodon', account.username) %}checked{% endif %}`. What comes back is whatever the listeners return.
+     */
     public function syndicationSelected(string $service, ?string $username = null): mixed
     {
         return $this->helpers->syndicationSelected($service, $username);
     }
 
     /**
+     * The kinds of thing a share form offers, after plugins have had their say through the `share/types` event: pass the list, print what comes back.
+     *
      * @param array<string, string> $types
      * @return array<string, string>
      */
@@ -530,22 +669,33 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->shareTypes($types);
     }
 
+    /**
+     * The text after the `url/expandintext` event has run, which is where plugins write short addresses out in full: `{{ expand_urls(object, text) }}`.
+     */
     public function expandUrls(?object $object, string $text): string
     {
         return $this->helpers->expandUrls($object, $text);
     }
 
+    /**
+     * The post or member on this site that an address names, or null when it names none: `{% set post = local_entity(reply_to) %}`.
+     */
     public function localEntity(string $url): ?object
     {
         return $this->helpers->localEntity($url);
     }
 
+    /**
+     * The stored file on this site that an address names, or null: `{% set file = local_file(photo_url) %}`.
+     */
     public function localFile(string $url): ?object
     {
         return $this->helpers->localFile($url);
     }
 
     /**
+     * The access groups a member owns, by the member's record id, for the audience picker of a form: `{% for group in access_groups_of(me.getID()) %}`.
+     *
      * @return list<object>
      */
     public function accessGroupsOf(string $ownerId): array
@@ -553,32 +703,56 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->accessGroupsOf($ownerId);
     }
 
+    /**
+     * The newest entity the member owns, or null when there is none: `{% set latest = latest_post_of(user) %}`.
+     */
     public function latestPostOf(object $user): ?object
     {
         return $this->helpers->latestPostOf($user);
     }
 
+    /**
+     * The HTML after the site's purifier has taken out anything unsafe (scripts, event handlers) and kept the safe markup:
+     * `{{ post.body|sanitize_html }}`. The result is marked safe, so use this for HTML a person or another site wrote.
+     */
     public function sanitizeHtml(mixed $html): string
     {
         return $this->helpers->sanitizeHtml(self::text($html));
     }
 
+    /**
+     * Text with blank lines turned into paragraphs and single line breaks into `<br>`: `{{ post.body|autop }}`.
+     * Its input is escaped first, unless it is already sanitized HTML or markup.
+     */
     public function autop(mixed $html): string
     {
         return $this->helpers->autop(self::text($html));
     }
 
+    /**
+     * Turns the plain web addresses in text into links: `{{ comment.body|parse_urls('rel="nofollow"') }}`. The optional
+     * argument is attribute text the template wrote itself and is put in each link tag; never pass what a person typed.
+     * Its input is escaped first, unless it is already sanitized HTML or markup.
+     */
     public function parseUrls(mixed $html, string $attributes = ''): string
     {
         return $this->helpers->parseUrls(self::text($html), $attributes);
     }
 
+    /**
+     * Turns `#hashtags` in text into links to the site's tag pages: `{{ post.body|parse_hashtags }}`.
+     * Its input is escaped first, unless it is already sanitized HTML or markup.
+     */
     public function parseHashtags(mixed $html): string
     {
         return $this->helpers->parseHashtags(self::text($html));
     }
 
     /**
+     * Turns `@name` mentions in text into links to the people they name: `{{ post.body|parse_users }}`. `$in_reply_to` is the
+     * address (or addresses) of the post being replied to, so a bare name can be read as a person on that site.
+     * Its input is escaped first, unless it is already sanitized HTML or markup.
+     *
      * @param string|array<int|string, mixed>|null $in_reply_to
      */
     public function parseUsers(mixed $html, string|array|null $in_reply_to = null): string
@@ -586,28 +760,44 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->parseUsers(self::text($html), $in_reply_to);
     }
 
+    /**
+     * An address on this site given the scheme the page is being served with (http or https); the address of another site is left as it is.
+     * `<img src="{{ src|display_url|http_url }}">`. It is plain text, and Twig escapes it.
+     */
     public function displayUrl(mixed $url): string
     {
         return $this->helpers->displayUrl(self::text($url));
     }
 
+    /**
+     * An address with `http://` put in front of it when it has none of the schemes a profile may name (`https:`, `mailto:`, `tel:`, a handle with `@`, and
+     * the other messaging schemes): `{{ link|fix_url|http_url }}`.
+     */
     public function fixUrl(mixed $url): string
     {
         return $this->helpers->fixUrl(self::text($url));
     }
 
+    /**
+     * The address to load a picture from: `<img src="{{ image|proxied_image }}" alt="">`. It is where the site would route a picture
+     * of another site through an image proxy; today it returns the address as it is. `$max` and `$transform` (`square`) are for that proxy.
+     */
     public function proxiedImage(mixed $url, ?int $max = null, ?string $transform = null): string
     {
         return $this->helpers->proxiedImage(self::text($url), $max, $transform);
     }
 
+    /**
+     * The first `$words` words of a text with its tags removed, with ` ...` after them when the text was longer: `{{ post.body|sample_text(20) }}`.
+     */
     public function sampleText(mixed $text, int $words = 32): string
     {
         return $this->helpers->sampleText(self::text($text), $words);
     }
 
     /**
-     * Whether the viewer has the syndication service (a service is offered only where its checker says the viewer has it enabled).
+     * Whether the viewer has the syndication service (a service is offered only where its checker says the viewer has it enabled):
+     * `{% if syndication_has('mastodon') %}`.
      */
     public function syndicationHas(string $service): bool
     {
@@ -616,6 +806,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The accounts of a syndication service, each `['username' => ..., 'name' => ...]` and whatever else the service registered; none for a service with no account.
+     * `{% for account in syndication_accounts('mastodon') %}`.
      *
      * @return list<array<string, mixed>>
      */
@@ -626,7 +817,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * An address on the site's attachment host, when the site names one (`attachment_base_host`): the address as it is
-     * otherwise.
+     * otherwise. `<img src="{{ photo.url|attachment_url }}">`.
      */
     public function attachmentUrl(mixed $url): string
     {
@@ -636,6 +827,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * How a profile draws one of a member's addresses: `['url', 'icon', 'class', 'display']` (see ProfileLink). `url` is the address
      * as `fix_url` fixes it, which is never a `javascript:` or `data:` address; `display` is plain text and is escaped like any string.
+     * `{% set link = profile_link(address) %}<a href="{{ link.url }}" rel="me">{{ link.display }}</a>`.
      *
      * @return array{url: string, icon: string, class: string, display: string}
      */
@@ -648,6 +840,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The players and pictures a post's text links to (see EmbedFinder): a list of `['kind', 'id']`.
+     * `{% for embed in embeds(post.body) %}`.
      *
      * @return list<array{kind: string, id: string}>
      */
@@ -657,7 +850,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The host of an address (`parse_url()`), an empty string for an address with none.
+     * The host of an address (`parse_url()`), an empty string for an address with none: `{{ link|url_host }}`.
      */
     public static function urlHost(mixed $url): string
     {
@@ -665,7 +858,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The scheme of an address (`parse_url()`), an empty string for an address with none.
+     * The scheme of an address (`parse_url()`), an empty string for an address with none: `{{ link|url_scheme }}`.
      */
     public static function urlScheme(mixed $url): string
     {
@@ -673,7 +866,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The text with everything but ASCII letters, digits and spaces removed.
+     * The text with everything but ASCII letters, digits and spaces removed: `{{ title|alnum_only }}`.
      */
     public static function alnumOnly(mixed $value): string
     {
@@ -682,6 +875,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The path (below the static address) of the picture a user without one is given: one of five, by the user's public id.
+     * `<img src="{{ static_url(default_avatar(public_id(user))) }}" alt="">`.
      */
     public static function defaultAvatar(mixed $uuid): string
     {
@@ -691,7 +885,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The last segment of the path of an address (`basename(parse_url($url, PHP_URL_PATH))`), an empty string for an address with no path.
+     * The last segment of the path of an address (`basename(parse_url($url, PHP_URL_PATH))`), an empty string for an address with no
+     * path: `{{ file_url|url_basename }}` is `photo.jpg` for `https://example.com/files/photo.jpg`.
      */
     public static function urlBasename(mixed $url): string
     {
@@ -700,6 +895,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The URL-safe base64 of a value (`Webservice::base64UrlEncode()`): how an address travels in the query of a link.
+     * `?url={{ link|base64_url }}`.
      */
     public static function base64Url(mixed $value): string
     {
@@ -707,7 +903,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The id an entity publishes (`Entity::publicId()`): the one to print where other sites and readers will hold it, an empty string for anything but an entity.
+     * The id an entity publishes (`Entity::publicId()`): the one to print where other sites and readers will hold it, an empty string
+     * for anything but an entity: `{{ public_id(object) }}`.
      */
     public static function publicId(mixed $value): string
     {
@@ -716,6 +913,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The id of the page anchor of an annotation (`Entity::annotationAnchor()`): the one a comment's link and its menu's "Copy link" end in.
+     * `<li id="{{ annotation_anchor(key) }}">`.
      */
     public static function annotationAnchor(mixed $key): string
     {
@@ -723,7 +921,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether a value is an entity (`$value instanceof \Idno\Common\Entity`).
+     * Whether a value is an entity (`$value instanceof \Idno\Common\Entity`): `{% if is_entity(object) %}`.
      */
     public static function isEntity(mixed $value): bool
     {
@@ -732,6 +930,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * An identifier for a part of a form that a page may show more than once: 32 hexadecimal digits from `md5(mt_rand())`.
+     * `<div id="editor-{{ random_id() }}">`. It is not a secret and not for security.
      */
     public static function randomId(): string
     {
@@ -740,7 +939,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * What a visitor is told of an exception (the site's rule: its message when it was written for visitors, else that something went
-     * wrong, and the message itself only when `debug` is set); empty for a value that is not an exception.
+     * wrong, and the message itself only when `debug` is set); empty for a value that is not an exception. `<p>{{ visitor_message(exception) }}</p>`.
      */
     public function visitorMessage(mixed $exception): string
     {
@@ -748,6 +947,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * Draws another template in place: `{{ idno_include('entity/shell', {object: post}) }}`. See the class comment for the variables it sees
+     * and why its output is not escaped again. Throws a `RuntimeError` when the calling template was not drawn through the template system.
+     *
      * @param array<string, mixed> $context the template's variables, as Twig has them
      * @param array<string, mixed> $vars
      */
@@ -781,7 +983,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * What the page shell needs, computed from the variables of the template that asks.
+     * What the page shell needs, computed from the variables of the template that asks: `{% set shell = shell_variables() %}`.
      *
      * @param array<string, mixed> $context
      * @return array<string, mixed>
@@ -792,6 +994,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * Draws what plugins and themes registered for `$name`: `{{ slot('shell/form-data') }}`. An empty string when nothing is registered.
+     * Throws a `RuntimeError` when the calling template was not drawn through the template system.
+     *
      * @param array<string, mixed> $context
      */
     public function slot(array $context, string $name): Markup
@@ -800,6 +1005,9 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
+     * The site's translation of `$text`, with each `%s` filled in from `$subs` in order: `{{ t('Heading %s', [2]) }}`.
+     * It is an ordinary string, so Twig escapes it.
+     *
      * @param array<int, mixed> $subs
      */
     public function translate(string $text, array $subs = []): string
@@ -808,7 +1016,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The form of a counted phrase for a count, in the page's language.
+     * The form of a counted phrase for a count, in the page's language: `{{ t_plural('%d comment', '%d comments', total) }}`.
+     * `$subs` is the count alone when it is empty.
      *
      * @param array<int, mixed> $subs
      */
@@ -834,6 +1043,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The translation of a sentence with a `%s` for each value that is filled in later (`mail_emphasise()`, `mail_sentence()`): the
      * translated text with every specifier numbered (`%1$s`, `%2$s`, ...), which a translation may put in another order.
+     * `{{ mail_sentence(t_format('%s commented on %s'), [name, title]) }}`.
      */
     public function translateFormat(string $text): string
     {
@@ -842,6 +1052,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The translation of a string that holds markup: the text is trusted, so only what is put into it is escaped.
+     * `{{ t_html('Posted by <a href="%s">%s</a>', [profile_url, name]) }}`.
      *
      * @param array<int, mixed> $subs
      */
@@ -859,7 +1070,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * A setting of the site, null for one that is a secret (by name or by what it holds: `SettingsRedactor`'s rule).
+     * A setting of the site, null for one that is a secret (by name or by what it holds: `SettingsRedactor`'s rule) or that templates
+     * may not read: `{{ setting('title') }}`.
      */
     public function setting(string $name): mixed
     {
@@ -876,6 +1088,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The address check-in maps ask their tiles from: OpenStreetMap's public tile server while the setting is not set, the setting when it is a web address, and
      * an empty string (no map) when it is empty or is anything else. A tile address is public (every viewer's browser sends it, key included), so it is not
      * redacted as a setting is; it may hold no white space, control character, quote or angle bracket, so it can be written into an attribute.
+     * `<div data-tiles="{{ map_tile_url() }}">`.
      */
     public function mapTileUrl(): string
     {
@@ -888,6 +1101,10 @@ final class IdnoTwigExtension extends AbstractExtension
         return preg_match('~\Ahttps?://[^\s"\'<>\\\\\x00-\x1f\x7f]+\z~i', $configured) === 1 ? $configured : '';
     }
 
+    /**
+     * The full address of the page being served (the site's configured address plus the request's path and query), empty without a request:
+     * `{{ current_url() }}`.
+     */
     public function currentUrl(): string
     {
         $request = $this->requests->getCurrentRequest();
@@ -907,6 +1124,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The parts of the page's address (`parse_url()` of the site's configured address, with the request URI as `path`), empty without a request.
+     * `{{ current_url_parts().host }}`.
      *
      * @return array<string, mixed>
      */
@@ -917,6 +1135,9 @@ final class IdnoTwigExtension extends AbstractExtension
         return $request === null ? [] : $this->helpers->currentUrlPartsFor(self::requestUri($request));
     }
 
+    /**
+     * The path of the page being served, without its query: `{{ current_path() }}` is `/account/settings/`. Empty without a request.
+     */
     public function currentPath(): string
     {
         $request = $this->requests->getCurrentRequest();
@@ -924,6 +1145,10 @@ final class IdnoTwigExtension extends AbstractExtension
         return $request === null ? '' : (string) parse_url(self::requestUri($request), PHP_URL_PATH);
     }
 
+    /**
+     * The address of the page the visitor came from, as their browser reported it; empty when it did not or there is no request.
+     * It is the visitor's own word, so Twig escapes it when it is printed.
+     */
     public function referrer(): string
     {
         $request = $this->requests->getCurrentRequest();
@@ -932,9 +1157,11 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * A link that submits a signed POST form. The label is markup only when it is `Markup` (a capture, the output of a safe
+     * A link that submits a signed POST form: `{{ action_link(site_url('admin/users'), t('Delete'), {user: user.getID(), action: 'delete'}, {class: 'danger', confirm: true, 'confirm-text': t('Are you sure?')}) }}`.
+     * The label is markup only when it is `Markup` (a capture, the output of a safe
      * function) and is escaped otherwise; the url must be relative to the site or http(s), else nothing is drawn (`forms/link` escapes the class, title
-     * and confirmation text; the helper percent-encodes the url's characters that end an attribute).
+     * and confirmation text; the helper percent-encodes the url's characters that end an attribute). `$options` takes `class`, `confirm`,
+     * `confirm-text`, `title` and `method`.
      *
      * @param array<string, mixed> $data
      * @param array<string, mixed> $options
@@ -950,7 +1177,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * Content for the page shell's form area (or, in an XHR request, for the place it is called from): markup (a `Markup`);
-     * any other string is escaped.
+     * any other string is escaped. `{{ form_data(form_html) }}`.
      */
     public function formData(string|\Stringable $html): Markup
     {
@@ -961,7 +1188,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * Takes the named variables off the template object the file was drawn on, as the `.tpl.php` file it replaces did (`unset($this->vars[...])`):
      * the controls whose callers set their variables on the page's own template with `__()` and then draw them. The variables of the file
      * being drawn are its own snapshot, so it goes on as it was; nothing happens when the file was drawn from another Twig template (the
-     * object is then the copy that `idno_include()` made).
+     * object is then the copy that `idno_include()` made). `{% do forget_variables(['name', 'value']) %}`.
      *
      * @param array<string, mixed> $context
      * @param list<string>         $names
@@ -979,7 +1206,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * inside of a `<script>` element, where `|e('js')` in a quoted string is the way. The string is
      * escaped for JavaScript (a backslash, a quote, a line break and the two line separators) and then for the double-quoted attribute it
      * is in, so it reads back as the same text and can end neither the string nor the attribute. It is markup (a `Markup`) because it is
-     * already escaped.
+     * already escaped. `<button onclick="confirmDelete({{ js_string(title) }})">`.
      */
     public static function jsString(mixed $value): Markup
     {
@@ -990,6 +1217,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The address of an action link or a link a form draws: http(s) or relative to the site, as `UrlValidator::linkUrl()` reads it; empty otherwise.
+     * `<a href="{{ target|link_url }}">`.
      */
     public static function linkUrl(mixed $url): string
     {
@@ -997,7 +1225,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * An email address with every character removed that an address cannot hold (`FILTER_SANITIZE_EMAIL`).
+     * An email address with every character removed that an address cannot hold (`FILTER_SANITIZE_EMAIL`): `<a href="mailto:{{ user.email|email_address }}">`.
      */
     public static function emailAddress(mixed $address): string
     {
@@ -1006,6 +1234,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * A mail's HTML template says what the shell should know about the mail: `subject`, `preheader` and `reason` (all plain text).
+     * It prints nothing: `{{ mail_describe({subject: t('Welcome'), preheader: '', reason: ''}) }}`.
      *
      * @param array<string, mixed> $about
      */
@@ -1016,7 +1245,9 @@ final class IdnoTwigExtension extends AbstractExtension
         return '';
     }
 
-    /** A light colour of the mail palette, for an inline style: `mail_colour('card', 'background-color')` */
+    /**
+     * A light colour of the mail palette, for an inline style: `mail_colour('card', 'background-color')`.
+     */
     public static function mailColour(string $role, string $property = 'color'): string
     {
         return \Idno\Mail\MailDesign::colour($role, $property);
@@ -1025,6 +1256,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * An address on the site for a LINK IN A MAIL: the address the mail adapter handed to the draw (`mail_address`: the site's configured `url` as written, with its own
      * scheme), else `site_url()`. A mail is read long after the request that made it and by someone else, so its links never take their scheme from that request.
+     * `<a href="{{ mail_url('account/settings/') }}">`.
      *
      * @param array<string, mixed> $context
      */
@@ -1035,7 +1267,9 @@ final class IdnoTwigExtension extends AbstractExtension
         return (is_string($address) && $address !== '' ? $address : $this->helpers->siteUrl()) . $path;
     }
 
-    /** The name of the site for a mail: its title on one line, or its host name when it has none */
+    /**
+     * The name of the site for a mail: its title on one line, or its host name when it has none. `{{ mail_site_name() }}`.
+     */
     public function mailSiteName(): string
     {
         $name = \Idno\Mail\MailDesign::oneLine($this->helpers->siteTitle());
@@ -1043,13 +1277,18 @@ final class IdnoTwigExtension extends AbstractExtension
         return $name !== '' ? $name : (string) self::urlHost($this->helpers->siteUrl());
     }
 
-    /** The typefaces of a mail (those of preformatted text when `mono`) */
+    /**
+     * The typefaces of a mail (those of preformatted text when `mono`): `font-family: {{ mail_font() }}`.
+     */
     public static function mailFont(bool $mono = false): string
     {
         return $mono ? \Idno\Mail\MailDesign::FONT_MONO : \Idno\Mail\MailDesign::FONT;
     }
 
-    /** The dark colours of every role of the palette, as the style rules the mail shell holds (constant text of the palette: safe for the style element) */
+    /**
+     * The dark colours of every role of the palette, as the style rules the mail shell holds (constant text of the palette: safe for the style element).
+     * `<style>{{ mail_dark_css() }}</style>`.
+     */
     public static function mailDarkCss(): Markup
     {
         return new Markup(\Idno\Mail\MailDesign::darkCss(), 'UTF-8');
@@ -1057,6 +1296,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * A sentence with a `%s` for each value, the values in bold: the sentence and the values are escaped here.
+     * `{{ mail_emphasise(t_format('%s commented on %s'), [name, title]) }}`.
      *
      * @param array<array-key, mixed> $values
      */
@@ -1067,6 +1307,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The same sentence for a plain-text mail: the values as they are, each on one line.
+     * `{{ mail_sentence(t_format('%s commented on %s'), [name, title]) }}`.
      *
      * @param array<array-key, mixed> $values
      */
@@ -1075,19 +1316,25 @@ final class IdnoTwigExtension extends AbstractExtension
         return \Idno\Mail\MailDesign::sentence($format, is_array($values) ? $values : []);
     }
 
-    /** A value as one line of text, for a mail: nothing a person typed can start a line or a header of the mail's own */
+    /**
+     * A value as one line of text, for a mail: nothing a person typed can start a line or a header of the mail's own. `{{ subject|mail_one_line }}`.
+     */
     public static function mailOneLine(mixed $value): string
     {
         return \Idno\Mail\MailDesign::oneLine($value);
     }
 
-    /** Plain text wrapped to a mail's width (an address longer than a line is left whole), every line starting with `prefix` */
+    /**
+     * Plain text wrapped to a mail's width (an address longer than a line is left whole), every line starting with `prefix`: `{{ body|mail_wrap('> ') }}`.
+     */
     public static function mailWrap(mixed $text, string $prefix = ''): string
     {
         return \Idno\Mail\MailDesign::wrapText($text, \Idno\Mail\MailDesign::TEXT_WIDTH, $prefix);
     }
 
-    /** The line of `=` under a heading of a plain-text mail */
+    /**
+     * The line of `=` under a heading of a plain-text mail: `{{ heading }}` then `{{ mail_rule(heading) }}`.
+     */
     public static function mailRule(mixed $heading): string
     {
         return \Idno\Mail\MailDesign::rule($heading);
@@ -1095,6 +1342,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * A post's stored tags as a list of texts, whatever the value holds (`Idno\Core\Tags::texts()`): the tag row draws them escaped.
+     * `{% for tag in post.tags|tag_texts %}`.
      *
      * @return list<string>
      */
@@ -1105,6 +1353,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * `urlencode()`: a space is `+`, as the tag links of a post have always been written (Twig's own `url_encode` writes `%20`).
+     * `<a href="{{ site_url('tag/' ~ tag|form_urlencode) }}">`.
      */
     public static function formUrlencode(mixed $value): string
     {
@@ -1112,7 +1361,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * What a form that takes files says and checks about the server's limits (`TemplateHelpers::uploadLimits()`).
+     * What a form that takes files says and checks about the server's limits (`TemplateHelpers::uploadLimits()`): `{{ upload_limits(true).text }}`.
+     * Pass true for a form that takes several files at once.
      */
     public function uploadLimits(mixed $several = false): array
     {
@@ -1121,6 +1371,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The number that makes the id of a form control unique on the page: the site's one counter, which every control that gives itself an id counts on.
+     * `<input id="field-{{ next_input_id() }}">`.
      */
     public function nextInputId(): int
     {
@@ -1128,7 +1379,8 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The token a form carries for an action at a time (`Forms::token()`).
+     * The token a form carries for an action at a time (`Forms::token()`). `form_token()` writes the whole hidden fields; this is the
+     * token alone, for a form that writes its own.
      */
     public function securityToken(mixed $action, mixed $time): string
     {
@@ -1137,6 +1389,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The time zones for a select: identifier => label (`(GMT+01:00) Europe, London`), in the order PHP lists them, as of now.
+     * `{% for id, label in timezone_options() %}<option value="{{ id }}">{{ label }}</option>{% endfor %}`.
      *
      * @return array<string, string>
      */
@@ -1147,7 +1400,8 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * What the page says of a time zone: `offset` (seconds from UTC now), `gmt` (the offset as `+01:00`) and `diff`, how far it is from the
-     * logged-in member's own zone in words (empty when it is the same or the visitor is nobody; null for a visitor who is not logged in).
+     * logged-in member's own zone in words (empty when it is the same; null for a visitor who is not logged in).
+     * `{{ timezone_info('Europe/London').gmt }}`.
      *
      * @return array{offset: int, gmt: string, diff: ?string}
      */
@@ -1156,6 +1410,9 @@ final class IdnoTwigExtension extends AbstractExtension
         return $this->helpers->timezoneInfo($zone);
     }
 
+    /**
+     * Whether the site's blocked-email setting covers this address: `{% if email_is_blocked(user.email) %}`.
+     */
     public function emailIsBlocked(mixed $email): bool
     {
         return $this->helpers->emailIsBlocked(self::text($email));
@@ -1172,6 +1429,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The address, or '' for any other scheme than http and https (and an address with a character a URL cannot hold).
+     * Put every address a person or another site supplied through it before it goes in `href` or `src`: `<a href="{{ link|http_url }}">`.
      */
     public static function httpUrl(mixed $url): string
     {
@@ -1180,6 +1438,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * An attribute of an entity as it is stored, as the `.tpl.php` templates read it (`$object->name`). An array is read by key, a method is never called.
+     * `{{ entity_value(object, 'body') }}`.
      */
     public static function entityValue(mixed $object, string $name): mixed
     {
@@ -1197,7 +1456,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether a value is a user (`$value instanceof \Idno\Entities\User`).
+     * Whether a value is a user (`$value instanceof \Idno\Entities\User`): `{% if is_user(owner) %}`.
      */
     public static function isUser(mixed $value): bool
     {
@@ -1205,7 +1464,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * `(int) $value`, as PHP casts it (a non-numeric string is 0, `'12abc'` is 12).
+     * `(int) $value`, as PHP casts it (a non-numeric string is 0, `'12abc'` is 12): `{{ input('page')|to_int }}`.
      */
     public static function toInt(mixed $value): int
     {
@@ -1214,7 +1473,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The Unix time a date the author typed means, as `strtotime()` reads it in the site's time zone; 0 for text that is not a date
-     * (the old templates passed `false` on to `date()`, which treated it as 0).
+     * (the old templates passed `false` on to `date()`, which treated it as 0). `{{ event.starts|to_timestamp|date('c') }}`.
      */
     public static function toTimestamp(mixed $value): int
     {
@@ -1227,7 +1486,7 @@ final class IdnoTwigExtension extends AbstractExtension
     }
 
     /**
-     * The text with its first byte upper-cased when that is an ASCII letter, as PHP's `ucfirst()` does (Twig's `capitalize` lower-cases the rest).
+     * The text with its first byte upper-cased when that is an ASCII letter, as PHP's `ucfirst()` does (Twig's `capitalize` lower-cases the rest): `{{ name|ucfirst }}`.
      */
     public static function ucfirst(mixed $value): string
     {
@@ -1237,7 +1496,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The text with its HTML character references (named, decimal and hexadecimal, quotes included) read as the characters they stand for,
      * as `html_entity_decode()` reads them. It is plain text, so Twig escapes it as it does any string: a note stored with `&amp;` or `&lt;` in it is
-     * shown as the characters it was written with.
+     * shown as the characters it was written with. `{{ post.title|decode_entities }}`.
      */
     public static function decodeEntities(mixed $value): string
     {
@@ -1248,6 +1507,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The address a profile may name as one of its identities (`rel="me"`): an http(s) address as `httpUrl()` reads it, or a `mailto:`,
      * `sms:` or `tel:` address (any letter case, surrounding white space removed) that holds no white space or control character; an
      * empty string for anything else (`javascript:`, `data:`, `vbscript:`, a bare word). The result is printed escaped, like any value.
+     * `<a rel="me" href="{{ address|identity_url }}">`.
      */
     public static function identityUrl(mixed $url): string
     {
@@ -1268,7 +1528,7 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The Twitter account a person's profile names, without its `@`, or an empty string: the first profile address that is a
-     * handle (`@name`) or an address on twitter.com with a name in it.
+     * handle (`@name`) or an address on twitter.com with a name in it. `{{ twitter_account_of(owner) }}`.
      */
     public static function twitterAccountOf(mixed $owner): string
     {

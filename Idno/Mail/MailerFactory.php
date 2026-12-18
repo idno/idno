@@ -33,7 +33,10 @@ final class MailerFactory
     }
 
     /**
-     * @throws \InvalidArgumentException when smtp_host or smtp_port cannot be written in a DSN
+     * A mailer for the settings as they are now. Call it each time you send; it is cheap and holds no connection until
+     * a mail goes out.
+     *
+     * @throws \InvalidArgumentException when smtp_host or smtp_port cannot be written in a DSN (an InvalidMailSetting)
      */
     public function create(): MailerInterface
     {

@@ -5,12 +5,17 @@ namespace Idno\Core\Templating {
 
     use Idno\Core\{ Idno, Webservice };
 
+    /**
+     * Helpers for reading and rewriting the address of the current page. Used by `DefaultTemplate`; templates reach them as
+     * `$this->getCurrentURL()` and so on.
+     */
     trait Urls
     {
 
 
         /**
-         * Returns a version of the current page URL with the specified variable removed from the address line
+         * Returns a version of the current page URL with the specified variable removed from the address line. Other
+         * variables stay.
          *
          * @param  string $variable_name
          * @return string
@@ -36,7 +41,8 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a sanitized version of the current page URL
+         * Returns the address of the page being served, on the site's own address (its display URL, then the request's path and
+         * query). It is the request's text as it arrived, not escaped for HTML: escape it where you print it.
          *
          * @return string
          */
@@ -60,8 +66,9 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a version of the current page URL with the specified variable removed from the address line
+         * Returns a version of a URL with the specified variable removed from the address line.
          *
+         * @param  string $url           The address to change; the current page's when empty
          * @param  string $variable_name
          * @return string
          */
@@ -88,10 +95,11 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a version of the current page URL with the specified URL variable set to the specified value
+         * Returns a version of the current page URL with the specified URL variable set to the specified value, replacing one
+         * of that name already there.
          *
-         * @param  $variable_name
-         * @param  $value
+         * @param  string $variable_name
+         * @param  mixed  $value
          * @return string
          */
         function getCurrentURLWithVar($variable_name, $value)
@@ -113,10 +121,12 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a version of the current page URL with the specified variable added to the address line
+         * Returns a URL with the specified variable added to the address line, replacing one of that name already there. An
+         * address that starts with `//` keeps having no scheme.
          *
          * @param  string $variable_name
          * @param  string $variable_value
+         * @param  string $url            The address to change; the current page's when empty
          * @return string
          */
         function getURLWithVar($variable_name, $variable_value, $url = '')
@@ -153,7 +163,8 @@ namespace Idno\Core\Templating {
          * Returns the URL variable with name $variable_name if it exists; otherwise null.
          *
          * @param  string $variable_name
-         * @return string
+         * @param  string $url           The address to read; the current page's when empty
+         * @return string|array|null
          */
         function getCurrentURLVar($variable_name, $url = '')
         {
@@ -169,12 +180,13 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Convert a remote image URL into one addressing the local image proxying service.
+         * Meant to turn a remote image address into one that goes through the site's image proxy. There is no proxy: the
+         * address comes back as it was given, local or not, and the other arguments are ignored.
          *
-         * @param  url                                     $url
-         * @param  int Maximum dimensions of proxied image
-         * @param  string Transformations. Currently only 'square' is supported.
-         * @return URL
+         * @param  string   $url
+         * @param  int|null $maxsize   Maximum dimensions of proxied image
+         * @param  string|null $transform Transformations. Currently only 'square' is supported.
+         * @return string
          */
         public function getProxiedImageUrl($url, $maxsize = null, $transform = null)
         {
@@ -192,11 +204,11 @@ namespace Idno\Core\Templating {
 
 
         /**
-         * Return a schema-less version of the given URL
+         * Gives an address the scheme the current request uses (`https:` when it came over SSL, otherwise `http:`).
          *
-         * @param  $url
-         * @param  $match_host If set to true (default), only changes the URI if the host matches the site's host
-         * @return mixed
+         * @param  string $url
+         * @param  bool   $match_host If set to true (default), only changes the URI if the host matches the site's host
+         * @return string
          */
         function makeDisplayURL($url, $match_host = true)
         {
@@ -215,9 +227,10 @@ namespace Idno\Core\Templating {
 
 
         /**
-         * Given a URL, fixes it to have a prefix if it needs one
+         * Given a URL, fixes it to have a prefix if it needs one: an address that starts with a scheme the profile fields allow
+         * (http, https, mailto, tel and a few others) or with `@` is returned as it is, and anything else gets `http://` in front.
          *
-         * @param  $url
+         * @param  string $url
          * @return string
          */
         function fixURL($url)
@@ -245,7 +258,8 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Checks the current URL for `tag/` and passes this down.
+         * The tag the current page is for: the part of the address after `tag/`, as found in the body classes. An empty
+         * string on any other page.
          *
          * @return string
          */
@@ -259,6 +273,11 @@ namespace Idno\Core\Templating {
             return '';
         }
 
+        /**
+         * Meant to return the page number of a list; it always returns 0.
+         *
+         * @return int
+         */
         function getPageNumber()
         {
             if ($offset = $this->getCurrentURLVar('offset')) {

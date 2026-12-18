@@ -12,17 +12,23 @@ use Idno\Entities\User;
 use Idno\Http\Controller\Home\HomeStream;
 
 /**
- * The home stream over the legacy application: what `Idno\Pages\Homepage` asked the site, moved here unchanged, so the same statements are
- * made in the same order and the same lines are logged. The finders are the legacy `Entity::countFromX()` and `getFromX()`, whose
- * access rules and publish-status rule are the viewer's.
+ * Adapts the home page's stream of posts to the legacy application: which content types to list, which page of posts to show, what the page is
+ * called, and what the signed-in member can create. The finders are the legacy `Entity::countFromX()` and `getFromX()`, which apply the viewer's
+ * access rules and list only published posts.
  */
 final class LegacyHomeStream implements HomeStream
 {
+    /**
+     * Whether the site has any account yet.
+     */
     public function siteHasUsers(): bool
     {
         return (bool) User::get();
     }
 
+    /**
+     * The one administrator of a single-user site, or null when the site is not single-user or does not have exactly one administrator (that is logged as a warning).
+     */
     public function singleUserOwner(): ?User
     {
         if (!Idno::site()->config()->single_user) {
@@ -58,6 +64,11 @@ final class LegacyHomeStream implements HomeStream
         return (string) Idno::site()->config()->url;
     }
 
+    /**
+     * Chooses the content type classes to list. The path of a friendly address (`note/photo`, or `all`) names categories of content; otherwise the `$requested`
+     * classes are used, kept only if the site registers them; otherwise, when there is no search query, the types the site chose for its home page. When
+     * that leaves none, every registered type is used. Returns the classes as `types` and the friendly names given as `friendly`.
+     */
     public function types(?string $friendly, string|array|null $query, string|array|null $requested): array
     {
         // A request names classes only among the site's content types: any other class (an invitation, a follower) is no
@@ -96,6 +107,9 @@ final class LegacyHomeStream implements HomeStream
         return ['types' => $types, 'friendly' => $friendlyTypes];
     }
 
+    /**
+     * One page of published posts of the given types, matching the search `$query` when there is one: the posts as `items` and the total number as `count`.
+     */
     public function page(array $types, string|array|null $query, int $offset): array
     {
         $search = [];
@@ -110,6 +124,9 @@ final class LegacyHomeStream implements HomeStream
         return ['items' => $items, 'count' => $count];
     }
 
+    /**
+     * The content types the signed-in member can start a post of, as a list, or false when nobody is signed in.
+     */
     public function creatableTypes(): array|false
     {
         if (!Idno::site()->session()->isLoggedIn()) {
@@ -128,6 +145,9 @@ final class LegacyHomeStream implements HomeStream
         return array_values($create);
     }
 
+    /**
+     * The title and description of the home page: the ones the administrator set, else the site's title and a default description.
+     */
     public function titles(): array
     {
         $config = Idno::site()->config();

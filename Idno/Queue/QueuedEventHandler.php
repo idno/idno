@@ -23,6 +23,10 @@ final class QueuedEventHandler
     {
     }
 
+    /**
+     * Runs one queued event and returns what its listeners answered. Throws whatever the event throws, so that
+     * the message goes to the failure transport.
+     */
     public function __invoke(QueuedEvent $message): mixed
     {
         // What the event may announce to other servers depends on whether the site is private NOW, not when the worker started

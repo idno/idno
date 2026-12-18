@@ -122,6 +122,9 @@ final class FilesCheck
         return $this->kind . ($this->step === '' ? '' : ' (' . $this->step . ')') . ($more === '' ? '' : ': ' . $more);
     }
 
+    /**
+     * Whether the storage can be used (the check found nothing wrong).
+     */
     public function ok(): bool
     {
         return $this->kind === self::OK;

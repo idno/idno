@@ -55,6 +55,11 @@ final class AbandonedMessages
     {
     }
 
+    /**
+     * How many messages of the queue were taken more than $olderThanSeconds ago and never finished.
+     *
+     * @throws \InvalidArgumentException when $olderThanSeconds is below MINIMUM_AGE_SECONDS
+     */
     public function count(string $queue = self::QUEUE, int $olderThanSeconds = 3600): int
     {
         return (int) $this->connection->fetchOne(
@@ -68,6 +73,8 @@ final class AbandonedMessages
      * The ids of the oldest abandoned messages, at most 100.
      *
      * @return list<string>
+     *
+     * @throws \InvalidArgumentException when $olderThanSeconds is below MINIMUM_AGE_SECONDS
      */
     public function ids(string $queue = self::QUEUE, int $olderThanSeconds = 3600): array
     {
@@ -82,6 +89,8 @@ final class AbandonedMessages
      * Makes every abandoned message of the queue available again, in one statement (`delivered_at`
      * becomes NULL), so that the next worker runs them. Only an operator who knows what the events
      * did should call it. Returns how many rows it changed.
+     *
+     * @throws \InvalidArgumentException when $olderThanSeconds is below MINIMUM_AGE_SECONDS
      */
     public function requeue(string $queue = self::QUEUE, int $olderThanSeconds = 3600): int
     {

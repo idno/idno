@@ -78,6 +78,9 @@ final class Video extends \Idno\Common\Entity
         return Idno::site()->language()->_('Video');
     }
 
+    /**
+     * The description of the post as HTML, or an empty string.
+     */
     function getDescription()
     {
         return is_string($this->body) ? $this->body : '';
@@ -328,6 +331,9 @@ final class Video extends \Idno\Common\Entity
         return false;
     }
 
+    /**
+     * Tells the sites this post linked to that it is gone, when it announced mentions.
+     */
     function deleteData()
     {
         if ($this->announcesMentions()) {

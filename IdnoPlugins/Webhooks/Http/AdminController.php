@@ -38,6 +38,9 @@ final class AdminController
     {
     }
 
+    /**
+     * Shows the list of webhooks on a GET, and saves it on a POST and goes back to the form.
+     */
     #[Route('/{lead}admin/webhooks{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Webhooks\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

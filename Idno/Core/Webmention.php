@@ -1,7 +1,19 @@
 <?php
 
     /**
-     * Content announcement (via webmention) class
+     * Webmention: tells other sites when a post links to them, and helps read the pages that
+     * other sites link back with.
+     *
+     * Sending: queueMentions() queues a post's links, the queue worker's `webmention/sendall` event
+     * runs pingMentions(), and each link's page is asked for its webmention endpoint and notified.
+     * Nothing is sent from a private site or during an import.
+     *
+     * Reading: the Microformats 2 helpers (parseContent(), findRepresentativeHEntry(),
+     * findAuthorHCard(), and the others) are used by whatever receives or follows a webmention to
+     * work out who wrote a page and what it says. Every page fetched here belongs to someone else,
+     * so it goes through the remote client.
+     *
+     * The component also advertises the site's endpoint (`/webmention/`) in `Link` headers.
      *
      * @package    idno
      * @subpackage core
@@ -33,11 +45,14 @@ namespace Idno\Core {
         }
 
         /**
-         * Pings mentions from a given page to any linked pages
+         * Pings mentions from a given page to any linked pages. Each link is tried on its own, so one
+         * failure does not stop the others.
          *
-         * @param  $pageURL Page URL
-         * @param  string $text    The text to mine for links
-         * @return int The number of pings that were sent out
+         * @param  string $pageURL Page URL
+         * @param  string $text    The text to mine for links. With no text, the client reads the page at
+         *                         `$pageURL` itself and mentions what it links to.
+         * @return int|bool The number of pings that were accepted. False on a private site, and true
+         *                  (nothing sent) during an import or when the request asked for no webmentions.
          */
         static function pingMentions($pageURL, $text)
         {
@@ -116,11 +131,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Send a webmention payload to a target without parsing HTML
+         * Send a webmention from one address to another, without looking through any HTML for links.
+         * Used for a single known target, such as the post a reply answers.
          *
-         * @param  $sourceURL
-         * @param  $targetURL
-         * @return bool
+         * @param  string $sourceURL The address of your post.
+         * @param  string $targetURL The address being mentioned.
+         * @return bool Whether the target accepted it. False on a private site.
          */
         static function sendWebmentionPayload($sourceURL, $targetURL)
         {
@@ -135,9 +151,9 @@ namespace Idno\Core {
         /**
          * Does the supplied page support webmentions?
          *
-         * @param  $pageURL
-         * @param  bool $sourceBody
-         * @return mixed
+         * @param  string $pageURL
+         * @param  bool   $sourceBody Not used.
+         * @return string|false The page's webmention endpoint, or false when it has none.
          */
         static function supportsMentions($pageURL, $sourceBody = false)
         {
@@ -147,12 +163,14 @@ namespace Idno\Core {
 
         /**
          * Given an array of URLs (or an empty array) and a target URL to check,
-         * adds and rel="syndication" URLs in the target to the array
+         * adds any rel="syndication" and u-syndication URLs in the target to the array. A reply
+         * to a post that was copied elsewhere can then be sent to the copies too.
          *
-         * @param  $url
-         * @param  array $inreplyto
-         * @param  array $response  (optional) response from fetching $url
-         * @return array
+         * @param  string $url
+         * @param  array  $inreplyto The addresses so far. Nothing already in it is added twice.
+         * @param  array  $response  (optional) response from fetching $url
+         * @return array The addresses, with those found added. Unchanged when the page cannot be
+         *               fetched or does not answer with a 2xx status.
          */
         static function addSyndicatedReplyTargets($url, $inreplyto = array(), $response = false)
         {
@@ -194,9 +212,10 @@ namespace Idno\Core {
         /**
          * Parses a given set of HTML for Microformats 2 content
          *
-         * @param  $content HTML to parse
-         * @param  $url     Optionally, the source URL of the content, so relative URLs can be parsed into absolute ones
-         * @return array
+         * @param  string $content HTML to parse
+         * @param  string $url     Optionally, the source URL of the content, so relative URLs can be parsed into absolute ones
+         * @return array|false The parsed document (`items`, `rels`, `rel-urls`), or false when it
+         *                     cannot be parsed.
          */
         static function parseContent($content, $url = null)
         {
@@ -215,10 +234,13 @@ namespace Idno\Core {
          * Primary means either a) it is the only item of that type at the top level,
          * or b) it is the first item that has the current page as its u-url
          *
-         * @param  array           $mf2   parsed mf2 document
-         * @param  string          $url   the source url of the document
-         * @param  array or string $types the type or types of an item to consider
-         * @return the parsed mf2 item, or false
+         * Items inside an h-feed are considered when there are none at the top level.
+         *
+         * @param  array        $mf2   parsed mf2 document
+         * @param  string       $url   the source url of the document
+         * @param  array|string $types the type or types of an item to consider
+         * @return array|false the parsed mf2 item, or false when there is no item or it cannot be
+         *                     told which one is primary
          */
         static function findRepresentativeHEntry($mf2, $url, $types=['h-entry'])
         {
@@ -271,6 +293,8 @@ namespace Idno\Core {
         /**
          * Given a mf2 entry, try to find its author h-card. First check its "author"
          * property. Then check the top-level h-cards. If there is one and only one, return it.
+         * Failing that, an author written as plain text becomes a minimal h-card holding its `url`
+         * (when the text is an address) or its `name`.
          *
          * @param  array  $mf2  the full parsed mf2 document
          * @param  string $url  the url of the document
@@ -320,7 +344,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Given a source and HTML content, return the value of the <title> tag
+         * Given a source and HTML content, return the value of the <title> tag. The title is page text:
+         * escape it before you print it.
          *
          * @param  string $source_content the fetched HTML content
          * @param  string $source         url for the source
@@ -342,10 +367,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Given content, returns the type of action you can respond with
+         * Given a fetched page, returns the kind of response it is: `reply` when it holds an h-entry,
+         * `rsvp` when it holds an h-event (which wins), and `comment` otherwise.
          *
-         * @param  $content
-         * @return string
+         * @param  array $content A response from Webservice, with the page's HTML under `content`.
+         * @return string `comment`, `reply` or `rsvp`
          */
         static function getActionTypeFromHTML($content)
         {
@@ -369,10 +395,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Given a URL, returns a user icon (or false)
+         * Given a URL, fetches the page and returns a user icon from it (or false)
          *
-         * @param  $url
-         * @return bool|string
+         * @param  string $url
+         * @return string|false A proxied copy's address, or false when the page has no h-card photo.
          */
         static function getIconFromURL($url)
         {
@@ -384,11 +410,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve a user's icon from a given homepage
+         * Retrieve a user's icon from a given homepage: the first photo of the first h-card that has one,
+         * as a square 300 pixel image from the site's image proxy.
          *
-         * @param  $content The content of the page
-         * @param  $url     The URL of the page
-         * @return $icon_url
+         * @param  string $content The content of the page
+         * @param  string $url     The URL of the page
+         * @return string|false The icon's address, or false when there is none.
          */
         static function getIconFromWebsiteContent($content, $url)
         {
@@ -427,16 +454,28 @@ namespace Idno\Core {
             return false;
         }
 
+        /**
+         * Nothing to set up. Everything Webmention does is attached in registerEventHooks().
+         */
         function init()
         {
         }
 
+        /**
+         * Claims the `/webmention/` address in the route table. The endpoint itself is answered by a controller.
+         */
         function registerPages()
         {
             // The endpoint is served by a controller (Idno\Http\Controller\WebmentionController); the placeholder keeps its place in the route table
             \Idno\Core\Idno::site()->routes()->addRoute('/webmention/?', \Idno\Legacy\ControllerRoute::class, true);
         }
 
+        /**
+         * Attaches Webmention to the site's events: `page/head` sends the endpoint `Link` headers (not to
+         * a visitor a private site refuses), `webmention/sendall` runs pingMentions() for a queued post,
+         * and `webmention/send` sends one mention with sendWebmentionPayload(). Each sets the event's
+         * response to the result.
+         */
         function registerEventHooks()
         {
 

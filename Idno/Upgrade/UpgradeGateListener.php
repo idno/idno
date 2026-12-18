@@ -34,6 +34,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 final class UpgradeGateListener
 {
+    /**
+     * Seconds a client is asked to wait (the `Retry-After` header) before trying a site that is being upgraded again.
+     */
     public const RETRY_AFTER = '30';
 
     /**
@@ -47,6 +50,10 @@ final class UpgradeGateListener
     {
     }
 
+    /**
+     * Answers every request with the upgrade page or a plain text notice (status 503) while the gate is closed, except
+     * the upgrade page's own step requests, which go on to UpgradeController. Does nothing before the gate has been asked.
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 300)]
     public function onKernelRequest(RequestEvent $event): void
     {

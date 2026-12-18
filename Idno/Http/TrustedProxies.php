@@ -89,6 +89,9 @@ final class TrustedProxies
         Request::setTrustedProxies($proxies, self::HEADERS);
     }
 
+    /**
+     * Whether the site is set to trust any proxy, so forwarded headers from it are believed.
+     */
     public static function configured(): bool
     {
         return Request::getTrustedProxies() !== [];

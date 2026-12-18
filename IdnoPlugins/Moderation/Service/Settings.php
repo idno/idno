@@ -39,6 +39,9 @@ final class Settings
         return filter_var($address, FILTER_VALIDATE_EMAIL) !== false ? $address : '';
     }
 
+    /**
+     * Whether administrators are emailed about each new report. The answer is yes unless it was turned off.
+     */
     public function notifiesAdmins(): bool
     {
         $setting = $this->settings->get(self::NOTIFY);
@@ -52,6 +55,9 @@ final class Settings
         return $this->settings->isOverridden(self::CONTACT) || $this->settings->isOverridden(self::NOTIFY);
     }
 
+    /**
+     * Stores the contact address and whether administrators are emailed about new reports.
+     */
     public function save(string $contact, bool $notify): void
     {
         $this->settings->set(self::CONTACT, $contact);

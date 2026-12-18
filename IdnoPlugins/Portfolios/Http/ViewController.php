@@ -32,6 +32,9 @@ final class ViewController
     {
     }
 
+    /**
+     * Draws one portfolio: its name, description and the posts the viewer may read, a page at a time.
+     */
     #[Route('/{lead}profile/{handle}/portfolio/{key}{slash}', name: 'view', requirements: ['lead' => '/?', 'slash' => '/?', 'handle' => '[^/]+', 'key' => '[^/.]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\View')]
     public function __invoke(PageContext $page, string $handle, string $key): Response

@@ -4,6 +4,10 @@ namespace Idno\Core {
 
     use Idno\Common\Component;
 
+    /**
+     * Makes random tokens (for sessions, API keys, form tokens and the like) from the operating
+     * system's cryptographic random source.
+     */
     class TokenProvider extends Component
     {
 
@@ -11,7 +15,9 @@ namespace Idno\Core {
          * Generate a cryptographically secure random token, returning it as a HEX encoded string.
          * Note: Hex is two chars per byte, so $length = 16 would produce a 32 char string (same length as md5(rand()), but more secure)
          *
-         * @param int $length Length in bytes
+         * @param  int $length Length in bytes
+         * @return string
+         * @throws \Idno\Exceptions\ConfigurationException If the random source is not strong enough.
          */
         function generateHexToken($length)
         {
@@ -21,9 +27,10 @@ namespace Idno\Core {
         /**
          * Generate a cryptographically secure random token.
          *
-         * @param  type $length Length in bytes
-         * @return bytes
-         * @throws \Exception If cryptographic functions are not strong enough.
+         * @param  int $length Length in bytes
+         * @return string Raw bytes, not printable. Use generateHexToken() for text.
+         * @throws \Idno\Exceptions\ConfigurationException If the random source is not strong enough, which
+         *                                                  usually means a broken or very old OpenSSL.
          */
         function generateToken($length)
         {
@@ -38,12 +45,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper that will return a partially redacted token for output.
-         * Sometimes it is necessary to output a token, but you might not want
-         * to output the whole thing since all you really want to know is if they're similar to another.
+         * Helper that will return a partially redacted token for output, such as in a log line.
+         * It keeps the first three and last five characters (`abc[...]vwxyz`), enough to tell
+         * two tokens apart without revealing either.
          *
          * @param  string $token
-         * @return retacted token
+         * @return string The redacted token
          */
         public static function truncateToken($token)
         {

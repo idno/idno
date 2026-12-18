@@ -156,7 +156,8 @@ final class ImportedMedia
     /**
      * Fetches the picture and keeps it as a file of the site.
      *
-     * @return string|null the id of the stored file
+     * @return string|null the id of the stored file, or null when the picture was not fetched (see fetch()) or the
+     *                      file store would not keep it
      */
     public function import(string $url): ?string
     {

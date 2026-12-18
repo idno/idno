@@ -14,7 +14,10 @@ final class ImportedPost
     public const NOTE = 'note';
 
     /**
-     * @param self::ARTICLE|self::NOTE $kind
+     * @param self::ARTICLE|self::NOTE $kind    an article has a title; a note does not
+     * @param int                      $created the time it was published, as a Unix timestamp
+     * @param bool                     $draft   true when the source had not published it
+     * @param bool                     $private true when the source showed it only to its author
      * @param list<string>             $fileIds the stored files its body shows, which belong to the post
      */
     public function __construct(

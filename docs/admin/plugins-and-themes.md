@@ -9,18 +9,28 @@ A **plugin** adds something to Idno: a kind of post (photos, events, check-ins),
 (ActivityPub, the AT Protocol), or a tool (moderation, custom CSS). Idno comes with a set of plugins; see
 [Official plugins](../plugins/project.md) for what each one does.
 
-A new site starts with a few turned on: Status updates, Text posts, Photos, IndiePub, ActivityPub and Portfolios.
+A new site starts with six turned on: Status updates, Text posts, Photos, IndiePub, ActivityPub and Portfolios. Every
+other bundled plugin is off until you turn it on.
 
 ### Turning a plugin on or off
 
-Open `/admin/plugins/` ("Plugins" in the menu). Every plugin installed on the server is listed, by name, with its
-author and a short description. Press **Enable** to turn one on, or **Disable** to turn it off. A plugin that is
-turned off says "Turned off".
+Open `/admin/plugins/` ("Plugins" in the menu). Every plugin installed on the server is listed in alphabetical
+order, with its version, its author and a short description. Press **Enable** to turn one on, or **Disable** to turn it
+off. The change takes effect at once, without leaving the page.
 
-Turning a plugin off doesn't delete anything it stored, so you can turn it on again later and carry on.
+![The Plugins page listing each plugin with its version, author, description and an Enable or Disable button](../img/screens/admin-plugins.png)
+
+Turning a plugin off doesn't delete anything it stored, so you can turn it on again later and carry on. While a plugin
+is off, its page leaves the administration menu, and a federation plugin stops sending and receiving. Posts that were
+already delivered to other servers stay there.
+
+Turning on a plugin that adds a page to the administration menu (ActivityPub, Atmosphere, Homepage content,
+Moderation, Video, Custom CSS, Pages, Webhooks) adds that page between "Email" and "Statistics". Each is explained in
+[Federation](federation.md), [Moderation](moderation.md), [Site settings](site-settings.md#homepage-content) or
+[Plugin settings](plugin-settings.md).
 
 A plugin whose code Idno could not load says "Could not be loaded" and gives the reason. It cannot be enabled until
-that is fixed.
+that is fixed. One that is on the site's list but cannot load still has a **Disable** button, so you can take it off.
 
 ### Installing another plugin
 
@@ -67,9 +77,10 @@ Idno comes with one look, shown when no theme is chosen. It is the look you see 
 administration pages.
 
 A **theme** changes how that look appears. Open `/admin/themes/` ("Themes" in the menu) to see the themes installed
-on the server. The theme in use is listed first and marked "Active". Press **Enable** on another one to switch to
+on the server. The theme in use is marked "Active". Press **Enable** on another one to switch to
 it. The change is immediate, and your posts and settings stay as they were. A new Idno has no extra themes
 installed.
+
 
 If the server's configuration fixes the theme, the page says so and the choice here has no effect.
 

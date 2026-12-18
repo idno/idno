@@ -46,11 +46,17 @@ namespace IdnoPlugins\Moderation\Entities {
             return sha1($type . "\n" . $id . "\n" . $local);
         }
 
+        /**
+         * Whether the case is still open, so a new report about the same thing joins it.
+         */
         public function isOpen()
         {
             return $this->status === self::OPEN;
         }
 
+        /**
+         * The address of the case's page in the moderation admin.
+         */
         public function getAdminURL()
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/moderation/case/' . ((string) $this->getID());

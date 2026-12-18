@@ -13,8 +13,8 @@ use Idno\Templating\ShellHeaders;
 
 /**
  * Draws a site page with the site's template object (`Idno::site()->template()`), as a legacy page did
- * (`$t->__([...])->draw(...)`, `->drawPage()`), over the legacy application. Built when the page renderer is; it reads the
- * application only when something is drawn.
+ * (`$t->__([...])->draw(...)`, `->drawPage()`). It is built with the page renderer but reads the legacy application only when something is
+ * drawn. Drawing a whole page also gathers the headers PHP was given while the page was drawn, so that the response can send them.
  */
 final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
 {
@@ -22,21 +22,34 @@ final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
     {
     }
 
+    /**
+     * The template type the request is being drawn in (`default`, `json`, `rss`, and so on).
+     */
     public function templateType(): string
     {
         return (string) Idno::site()->template()->getTemplateType();
     }
 
+    /**
+     * Whether the request is a signed or token API request, not a browser session.
+     */
     public function isApiRequest(): bool
     {
         return (bool) Idno::site()->session()->isAPIRequest();
     }
 
+    /**
+     * Closes the browser's session for the rest of the request, so a slow draw does not hold up the member's other requests.
+     */
     public function finishSession(): void
     {
         Idno::site()->session()->finishEarly();
     }
 
+    /**
+     * For a site that has `forward_trace` on: the line saying where a redirect was made and by what, which is also written to the debug log. Null when the setting is off or
+     * the frames hold no caller.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         $site = Idno::site();
@@ -60,16 +73,25 @@ final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
         return (string) Idno::site()->config()->getDisplayURL();
     }
 
+    /**
+     * The address with the query variable set to the value.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return (string) Idno::site()->template()->getURLWithVar($name, $value, $url);
     }
 
+    /**
+     * Draws one template with the variables, on the site's template object, and returns the markup.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         return (string) Idno::site()->template()->__($vars)->draw($name);
     }
 
+    /**
+     * Draws one template with the variables added to the ones already set, on a copy of the site's template object, so the variables are not kept afterwards.
+     */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         $template = Idno::site()->template();
@@ -77,16 +99,26 @@ final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
         return (string) $template->withVars(array_merge($template->vars, $vars))->draw($name);
     }
 
+    /**
+     * Draws the page in the named shell and returns its body with the headers and any status the draw set.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return $this->draw($vars, $status, $shell, false);
     }
 
+    /**
+     * Draws the page in the named shell only, without falling back to another shell when the template type has none of that name.
+     */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         return $this->draw($vars, $status, $shell, true);
     }
 
+    /**
+     * Draws the page and returns it with what the draw did to PHP's headers. The process's status is set to `$status` for the draw, because templates read it,
+     * and put back afterwards. Header lines the draw added to PHP's list are taken out of it and handed back in the result, so the response sends them once.
+     */
     private function draw(array $vars, int $status, string $shell, bool $exactShell): DrawnPage
     {
         $template = Idno::site()->template()->__($vars);

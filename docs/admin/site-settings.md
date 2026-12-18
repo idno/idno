@@ -8,6 +8,8 @@ and what appears on your homepage, and where to find the information pages about
 Open `/admin/` ("Dashboard" in the menu; the page itself is headed "Site Settings"). Change what you need and press
 **Save updates** at the bottom.
 
+![The Site Settings page with its three groups of settings](../img/screens/admin-site-settings.png)
+
 The page has three groups of settings.
 
 ### Site Details
@@ -46,6 +48,11 @@ setting for it.
   invitation from an administrator (see [Members and invitations](users.md#inviting-people)). Registration is closed
   on a new site as soon as its first account is made. On a private site people join by invitation only, whatever
   this says.
+
+When registration is closed, the sign-in page has no "Register" link. Someone who opens `/account/register` without an
+invitation is told "You need an invitation to join", with a button to sign in. Someone who follows an invitation link
+that has expired, was withdrawn or was used already is told so and asked for a new one. Members who already have an
+account are not affected.
 
 **Make site private**
 : When this is on, only members who are signed in can see anything on the site, and the site stops telling other
@@ -94,8 +101,17 @@ When everything is turned on, or nothing is, the homepage shows every kind.
 
 ## Statistics
 
-`/admin/statistics/` ("Statistics" in the menu) shows how many members the site has and how many posts of each kind.
-Plugins can add their own figures.
+`/admin/statistics/` ("Statistics" in the menu) is a count of what your site holds. Under "Basic" it lists "Users", the
+number of accounts, and then one line for each kind of post, with how many there are. Each kind is named by the
+name of the code that handles it, such as `IdnoPlugins\Text\Entry` for text posts and `IdnoPlugins\Photo\Photo`
+for photos. A kind from a plugin that is turned off, and that holds no posts, is not listed. Plugins can add their own
+figures under headings of their own.
+
+Use it to see how fast a community is growing and which kinds of post members use, and to check, after an import or
+an upgrade, that the numbers are about what you expect. The page changes nothing and shows nothing that is not
+already yours to see as an administrator.
+
+![The Statistics page showing the number of users and the number of posts of each kind](../img/screens/admin-statistics.png)
 
 ## Diagnostics
 
@@ -109,9 +125,17 @@ anything that looks wrong:
 - whether you are running Idno straight from a copy of its source code rather than a released package (that works,
   but a release may be steadier).
 
-When every check passes, the page says "Basic checks on installation discovered no problems." It also lists what Idno
-needs from the server, and **Generate detailed report** makes a fuller report to share when you ask for help; see
+When every check passes, the page says "Basic checks on installation discovered no problems." Otherwise it lists each
+problem in a yellow box. Under "What Idno needs from this server" it shows the PHP version Idno needs against the
+one you have, and a badge for each required PHP extension, marked "missing" for any the server lacks. Asking your
+host to install a missing extension, or to upgrade PHP, is the fix for either.
+
+**Generate detailed report** makes a fuller report in plain text, to paste to whoever is helping you: the site's
+settings, the session and the server's variables. Secrets such as passwords and keys are replaced by markers, but
+the report still has the address and setup of your site, so share it only with the person helping you. See
 [Logs and diagnostics](../install/debugging.md).
+
+![The Diagnostics page with the basic checks, the PHP requirements and the Generate detailed report button](../img/screens/admin-diagnostics.png)
 
 When a newer version of Idno has been published, the Site Settings page tells you. To find out, your site asks the
 project's published version file at most once every twelve hours.
@@ -120,6 +144,24 @@ project's published version file at most once every twelve hours.
 
 `/admin/about/` ("About" in the menu) shows which version of Idno your site runs. Have it handy when you ask for help
 or report a problem.
+
+## Legacy tables
+
+After an upgrade from Idno 1.x, `/admin/legacytables/` ("Legacy tables" in the menu, shown only while there is
+something to look at) holds what the upgrade left behind. See [Upgrading](../install/upgrade.md) for the upgrade
+itself. The page shows:
+
+- the old database's tables, kept under their old names with `legacy_` in front, with the number of rows each held
+  (an estimate). Idno no longer reads them. Keep them until you are sure the upgrade went well, then delete them
+  with **Delete the legacy tables**: type `delete` in the box to confirm. Deleting cannot be undone and the upgrade
+  can no longer be reversed afterwards, so take a [backup](backups.md) first. The button is not offered while the
+  upgrade is unfinished;
+- "Rows that were not carried over": records from the old database that could not be moved, each with the reason. They
+  are kept in the table `idno_upgrade_rejects`, which deleting the legacy tables does not touch;
+- "References that name no record": links from one record to another that could not be matched when the site was
+  upgraded. They were left as they were and nothing was deleted;
+- "Tables created by an old Idno process": tables with 1.x names that appeared after the upgrade, because a queue or
+  cron job was still running the old version. Stop that process.
 
 ## Where next
 

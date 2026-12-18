@@ -18,5 +18,6 @@ if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg'
     http_response_code(404);
     exit;
 }
-// Alias for bin/console, kept for backwards compatibility.
+// The command line entry point has lived in bin/console since the move to the Symfony kernel. This file keeps scripts and cron jobs
+// that call idno.php working by running it.
 require_once __DIR__ . '/bin/console';

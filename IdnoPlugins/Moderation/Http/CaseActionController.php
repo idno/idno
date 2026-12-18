@@ -39,6 +39,9 @@ final class CaseActionController
     {
     }
 
+    /**
+     * Carries out an administrator's decision on a case and goes back to the case. The request names the `action` and the `revision` of the case the administrator was looking at, so a decision made on a case that has changed since is refused.
+     */
     #[Route('/{lead}admin/moderation/case/{id}/action{slash}', name: 'action', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Admin\Action', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page, string $id): Response

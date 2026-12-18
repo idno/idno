@@ -13,11 +13,15 @@ use Idno\Http\Webmention\ReceivedWebmention;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * What the post permalink asks the site, over the legacy application: what `Idno\Pages\Entity\View` asked, moved here unchanged, so the same lookups are made
- * in the same order, the same events fire and the same lines are logged.
+ * Adapts the post permalink page to the legacy application: it finds a post by its id, slug or short address, answers who may read, edit or delete
+ * it, reads its title, description and owner, draws its Markdown form, and saves, deletes or receives webmentions for it. The page decides what to
+ * do with the answers.
  */
 final class LegacyPermalinks implements Permalinks
 {
+    /**
+     * Finds a post by its record id, or else by its slug. Null when neither names a record.
+     */
     public function find(string $idOrSlug): ?Entity
     {
         $entity = Entity::getByID($idOrSlug);
@@ -28,6 +32,9 @@ final class LegacyPermalinks implements Permalinks
         return $entity instanceof Entity ? $entity : null;
     }
 
+    /**
+     * Finds a post by the code in its short address. Null when there is none.
+     */
     public function byShortUrl(string $code): ?Entity
     {
         $entity = Entity::getByShortURL($code);
@@ -55,6 +62,9 @@ final class LegacyPermalinks implements Permalinks
         return (bool) Idno::site()->canWrite();
     }
 
+    /**
+     * Whether the signed-in member is an administrator.
+     */
     public function isAdministrator(): bool
     {
         $session = Idno::site()->session();
@@ -84,6 +94,9 @@ final class LegacyPermalinks implements Permalinks
         return (string) $entity->getTitle();
     }
 
+    /**
+     * A short description of the post for a page's summary: its own, else a sample of its text.
+     */
     public function description(Entity $entity): string
     {
         $description = $entity->getShortDescription();
@@ -94,6 +107,9 @@ final class LegacyPermalinks implements Permalinks
         return (string) $description;
     }
 
+    /**
+     * When the post last changed, as a timestamp.
+     */
     public function updated(Entity $entity): int
     {
         return $entity->lastChangedAt();
@@ -109,6 +125,9 @@ final class LegacyPermalinks implements Permalinks
         return (bool) Idno::site()->currentPage()->wantsMarkdown();
     }
 
+    /**
+     * The post drawn as Markdown, in a response of the page's status with its length in bytes.
+     */
     public function markdown(PageContext $page, Entity $entity): Response
     {
         $document = Idno::site()->currentPage()->drawMarkdown($entity);
@@ -121,11 +140,17 @@ final class LegacyPermalinks implements Permalinks
         return $response;
     }
 
+    /**
+     * Saves the post from the form fields of the request. False when the save fails.
+     */
     public function saveFromInput(Entity $entity): bool
     {
         return (bool) $entity->saveDataFromInput();
     }
 
+    /**
+     * Whether the post is a member's account that the signed-in member may not delete (their own, or the last administrator's). The reason is put in the session messages.
+     */
     public function refusesToDeleteAccount(Entity $entity): bool
     {
         if (!$entity instanceof User) {
@@ -140,6 +165,9 @@ final class LegacyPermalinks implements Permalinks
         return true;
     }
 
+    /**
+     * Deletes the post and adds a message saying so to the session. False when it could not be deleted.
+     */
     public function delete(Entity $entity): bool
     {
         if (!$entity->delete()) {
@@ -150,6 +178,9 @@ final class LegacyPermalinks implements Permalinks
         return true;
     }
 
+    /**
+     * Records a received webmention on the post. False when it is not recorded.
+     */
     public function addWebmentions(Entity $entity, ReceivedWebmention $mention): bool
     {
         return (bool) $entity->addWebmentions($mention->source, $mention->target, $mention->sourceResponse, $mention->sourceMf2);
@@ -160,6 +191,9 @@ final class LegacyPermalinks implements Permalinks
         return (string) $entity->getObjectURL();
     }
 
+    /**
+     * The page the visitor came from, if it is one of this site's own addresses, otherwise the site's own address (`RedirectTarget::sanitize()`).
+     */
     public function referrer(PageContext $page): string
     {
         return \Idno\Http\RedirectTarget::sanitize($page->request()->headers->get('Referer') ?? '', \Idno\Core\Idno::site()->config()->getDisplayURL(), \Idno\Core\Idno::site()->config()->getURL());

@@ -9,6 +9,9 @@ namespace IdnoPlugins\Moderation {
      */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -18,6 +21,9 @@ namespace IdnoPlugins\Moderation {
             );
         }
 
+        /**
+         * Reserves the report and admin addresses for this plugin's controllers, and adds report links to posts, comments and profiles, and the moderation queue to the admin menu.
+         */
         function registerPages()
         {
             $routes = \Idno\Core\Idno::site()->routes();
@@ -58,6 +64,9 @@ namespace IdnoPlugins\Moderation {
             });
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'scroll-text';

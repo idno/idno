@@ -79,6 +79,17 @@ installations leave it out. If yours does, set `IDNO_DBNAME`, `IDNO_DBUSER` and 
 `IDNO_UPLOADPATH` instead of `IDNO_UPLOAD_PATH`. The settings for files in object storage have variables of their own;
 see [Keeping files in object storage](object_storage.md).
 
+### Variables that are not settings
+
+A few environment variables do something other than set a setting:
+
+- `IDNO_CACHE_DIR`: a directory the web server's user can write to, for the compiled cache (otherwise `var/cache/`).
+  See [Upgrading](upgrade.md).
+- `IDNO_SESSION_DIR`: where PHP session files go, as `session_path` below describes.
+- `IDNO_TARGET_AWS_*`: the storage settings of the target of `idno:files:move`. See
+  [Keeping files in object storage](object_storage.md#moving-the-files-you-already-have).
+- `IMPORT_TARGET_URL`: the database `idno:import:mongo` writes to. See [Upgrading](upgrade.md#moving-a-mongodb-site).
+
 ### The administration pages
 
 Many settings can be changed by an administrator at `/admin/` and the pages linked from it. Idno stores those in the
@@ -120,7 +131,7 @@ name that contains one of those words.
 
 The Diagnostics report also includes PHP's server variables, which include every environment variable, and the session
 of the administrator who made it. The same rule is applied to both. It goes by names, so a secret under a name it does
-not recognise is shown. Read a report before you share it.
+not recognize is shown. Read a report before you share it.
 
 ## Settings
 
@@ -390,9 +401,15 @@ also be given as `IDNO_ACCOUNT_REMOVAL_SECONDS`.
 
     account_removal_seconds = 20
 
-### Moderation and video
+### Plugin settings
 
 These belong to plugins and are set on their own pages.
+
+**atmosphere_enabled**<br>
+Default off. Whether members can save what they publish to their own Atmosphere (AT Protocol) accounts. Set at
+`/admin/atmosphere/`. When the file or the environment sets it, that page shows the value and cannot change it. A site
+that turned it on when the plugin was still called StandardSiteSync has it stored as `standardsitesync_enabled`, which
+counts until the setting is saved under the new name. See [Atmosphere](../plugins/atmosphere.md).
 
 **moderation_contact_email**, **moderation_notify_admins**<br>
 Moderation plugin: the address members can write to about a decision (default: `from_email`), and whether
@@ -440,7 +457,7 @@ address, a range (with a prefix length of 1 or more) or `*` stops Idno from star
     http_allow_private[] = '192.168.1.0/24'
     http_allow_private[] = 'fd00::/8'
 
-A proxy is recognised whether it comes from `proxy_string` or, when that is empty, from the standard proxy
+A proxy is recognized whether it comes from `proxy_string` or, when that is empty, from the standard proxy
 environment variables (`http_proxy`, `https_proxy`, `all_proxy`, and `HTTP_PROXY` on the command line only, which
 is how containers are usually configured): in either case its own address is not refused as the address Idno
 connected to, so a site behind a proxy needs no entry (a request aimed at the proxy's own address is still refused).

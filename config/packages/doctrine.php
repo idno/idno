@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// The database connection (Doctrine DBAL); its real parameters come from the boot configuration at run time.
 return static function (ContainerConfigurator $container): void {
     // One DBAL connection (the `database_connection` service, autowired as Doctrine\DBAL\Connection).
     // Its parameters (driver, host, credentials, charset, PDO options) are NOT configured here:

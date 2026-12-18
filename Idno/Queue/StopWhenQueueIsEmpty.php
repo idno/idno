@@ -34,11 +34,16 @@ final class StopWhenQueueIsEmpty implements EventSubscriberInterface
         $this->clock = $clock ?? static fn (): float => microtime(true);
     }
 
+    /** Listens to the worker's running event, which comes after each message and whenever the worker is idle. */
     public static function getSubscribedEvents(): array
     {
         return [WorkerRunningEvent::class => 'onWorkerRunning'];
     }
 
+    /**
+     * Stops the worker when it is idle and the last read was a real empty answer. After a message it only resets the
+     * clock of interrupted reads.
+     */
     public function onWorkerRunning(WorkerRunningEvent $event): void
     {
         if (!$event->isWorkerIdle()) {

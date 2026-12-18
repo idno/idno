@@ -14,6 +14,10 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  */
 final class PluginListener
 {
+    /**
+     * @param string   $plugin   the plugin's name, asked of the gate on every event
+     * @param \Closure $listener the plugin's real listener, called with the event, its name and the dispatcher
+     */
     public function __construct(
         private readonly string $plugin,
         private readonly \Closure $listener,
@@ -22,6 +26,9 @@ final class PluginListener
     {
     }
 
+    /**
+     * Passes the event to the plugin's listener when the plugin is on, and does nothing when it is off.
+     */
     public function __invoke(object $event, string $name, EventDispatcherInterface $dispatcher): void
     {
         if ($this->gate->isEnabled($this->plugin)) {

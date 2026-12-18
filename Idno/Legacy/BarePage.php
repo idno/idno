@@ -7,8 +7,9 @@ namespace Idno\Legacy;
 use Idno\Common\Page;
 
 /**
- * A page that has no content: the current page of an answer no page produced (a 404, a refusal, an error page drawn in the
- * shell), which it makes by being constructed (Page::init()). It stands for the home page, whose body class those pages carry.
+ * A page with no content of its own, set as the current page when an answer was not produced by any page: a 404, a refusal, or an
+ * error page drawn in the site's shell. Constructing it is what makes it current (`Page::init()` does that). It reports itself as the
+ * home page so that those answers carry the home page's body class.
  */
 final class BarePage extends Page
 {

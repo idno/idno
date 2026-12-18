@@ -51,6 +51,10 @@ final class CascadeTwigLoader implements LoaderInterface
     {
     }
 
+    /**
+     * The template's code. Throws a `LoaderError` when the name is not one of this loader's, no file has it, or it cannot be
+     * read.
+     */
     public function getSourceContext(string $name): Source
     {
         $path = $this->resolve($name);
@@ -65,6 +69,10 @@ final class CascadeTwigLoader implements LoaderInterface
         return new Source($code, $name, $path);
     }
 
+    /**
+     * The key Twig names the compiled class after: the file's path, its modification time and its size. Throws a
+     * `LoaderError` when no file has the name.
+     */
     public function getCacheKey(string $name): string
     {
         $path = $this->resolve($name);
@@ -135,6 +143,8 @@ final class CascadeTwigLoader implements LoaderInterface
 
     /**
      * Whether $name is `<type>/<name>.html.twig` or `.txt.twig`, with every segment safe (see the class comment).
+     *
+     * `note/entry.html.twig` is a logical name. `../entry.html.twig`, `entry.html.twig` (one segment) and `/etc/passwd` are not.
      */
     public static function isLogicalName(string $name): bool
     {

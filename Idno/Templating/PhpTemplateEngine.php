@@ -32,6 +32,10 @@ final class PhpTemplateEngine implements TemplateEngine
         return self::$files[array_key_last(self::$files)];
     }
 
+    /**
+     * Draws the template and returns what it printed. The variables are available inside the file by name, and `$this` is the
+     * context. An exception thrown by the template reaches the caller, with the buffers the render opened already closed.
+     */
     public function render(LocatedTemplate $template, mixed $vars, PhpTemplateContext $context): string
     {
         $render = function ($vars, $t) {

@@ -37,6 +37,9 @@ final class ProxyAddressMask implements HttpClientInterface, ResetInterface
         $this->addresses = $packed;
     }
 
+    /**
+     * Sends the request through the wrapped client. When the caller watches progress, the connected address is hidden from it if it is one of the proxy's, so the private-network check does not refuse the proxy itself.
+     */
     public function request(string $method, string $url, array $options = []): ResponseInterface
     {
         $onProgress = $options['on_progress'] ?? null;

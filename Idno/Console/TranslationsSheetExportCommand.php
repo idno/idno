@@ -21,6 +21,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Writes the review sheet of a language (every string of the core and the bundled plugins beside its translation as it stands, with an empty
  * column for corrections) as a CSV file that Excel, LibreOffice and Google Sheets open. Reads files only; needs nothing of the site.
+ *
+ * Arguments: the locale (`sw_KE`) and the file to write. Options: `--context` adds a column with the lines of
+ * code around each string, and `--force` replaces a file that is already there (without it the command
+ * refuses, because the file may hold someone's corrections). Send the sheet back through
+ * `idno:translations:sheet-import`.
+ *
+ * Example:
+ *
+ *     composer console -- idno:translations:sheet-export sw_KE sw_KE.csv --context
  */
 #[AsCommand('idno:translations:sheet-export', 'Writes a language\'s translations as a spreadsheet (CSV) for people to review')]
 final class TranslationsSheetExportCommand extends Command

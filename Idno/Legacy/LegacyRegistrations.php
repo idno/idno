@@ -15,16 +15,22 @@ use Idno\Http\Controller\Account\RegistrationInvitation;
 use Idno\Http\Controller\Account\Registrations;
 
 /**
- * What the registration page asks the site, over the legacy session, finders and invitations: what `Idno\Pages\Account\Register` asked, moved here
- * unchanged.
+ * Adapts the registration page to the legacy session, user entities and invitations: whether the site takes new members, whether an invitation is
+ * good, whether a username or address is free, and the creation of the account, which uses up its invitation in the same database step.
  */
 final class LegacyRegistrations implements Registrations
 {
+    /**
+     * Whether the site has any account yet.
+     */
     public function siteHasAccounts(): bool
     {
         return (bool) User::get();
     }
 
+    /**
+     * The name of the signed-in member, or null when nobody is signed in.
+     */
     public function signedInName(): ?string
     {
         $session = Idno::site()->session();
@@ -35,6 +41,9 @@ final class LegacyRegistrations implements Registrations
         return (string) $session->currentUser()->getTitle();
     }
 
+    /**
+     * Whether anyone may register: registration is allowed in the settings and the site is not private. A private site takes invitations only.
+     */
     public function isOpen(): bool
     {
         // A private site takes invitations only, whatever "Allow registration" says
@@ -43,11 +52,17 @@ final class LegacyRegistrations implements Registrations
         return !empty($config->open_registration) && empty($config->walled_garden);
     }
 
+    /**
+     * Whether the site has room for another member (a limit on the number of members can be set).
+     */
     public function canAddUsers(): bool
     {
         return (bool) Idno::site()->config()->canAddUsers();
     }
 
+    /**
+     * Checks an invitation code for an email address. The result holds the invitation when it is good, and a message saying what is wrong when it is not.
+     */
     public function checkInvitation(string $email, string $code): RegistrationAdmission
     {
         $check = Invitation::check($email, $code);
@@ -72,6 +87,9 @@ final class LegacyRegistrations implements Registrations
         return (bool) User::getByEmail($email);
     }
 
+    /**
+     * Whether the username belongs to an account or is kept back by the site.
+     */
     public function handleIsTaken(string $handle): bool
     {
         return (bool) (User::getByHandle($handle) ?: AccountRegistry::handleIsReserved($handle));
@@ -82,11 +100,18 @@ final class LegacyRegistrations implements Registrations
         return (bool) User::checkNewPasswordStrength($password);
     }
 
+    /**
+     * Asks the listeners of `user/register/validate` whether the submitted fields are acceptable. True when none refuses.
+     */
     public function validates(array $fields): bool
     {
         return (bool) Idno::site()->events()->triggerEvent('user/register/validate', $fields, true);
     }
 
+    /**
+     * Makes the account in one database step: the invitation is used up first, an invitation that makes an administrator makes this account one, `site/newuser` is
+     * triggered, and the account is saved. The result says whether it was made, the invitation was already used, the database was busy or the save failed.
+     */
     public function create(string $email, string $handle, #[\SensitiveParameter] string $password, string $name, ?RegistrationInvitation $invitation): NewAccount
     {
         $user = new User();
@@ -130,6 +155,9 @@ final class LegacyRegistrations implements Registrations
         return $outcome === NewAccount::MADE ? new NewAccount($outcome, $user, (bool) $user->isAdmin()) : new NewAccount($outcome);
     }
 
+    /**
+     * Signs the new member in.
+     */
     public function logOn(User $user): void
     {
         Idno::site()->session()->logUserOn($user);

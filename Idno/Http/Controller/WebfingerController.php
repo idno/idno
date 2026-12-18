@@ -12,7 +12,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * `/.well-known/webfinger`: a page that was a legacy class (the `#[SitePage]` names it). Open to a visitor of a private site, so that other servers get the same 404 for every resource and no 403 that says the site is private.
+ * WebFinger, at `/.well-known/webfinger`: how another server finds a member's profile and actor from `acct:<handle>@<host>`. It is open to a visitor of a
+ * private site, so that other servers get the same 404 for every resource and never a 403 that says the site is private.
  */
 #[AsController]
 final class WebfingerController
@@ -21,6 +22,9 @@ final class WebfingerController
     {
     }
 
+    /**
+     * Answers a WebFinger lookup (`?resource=acct:<handle>@<host>`) with the member's descriptor as JSON, or the site's 404 page when the resource names nobody.
+     */
     #[Route('/{lead}.well-known/webfinger{slash}', name: 'idno_webfinger', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Webfinger\View', publicOnPrivateSite: true)]
     public function __invoke(PageContext $page): Response

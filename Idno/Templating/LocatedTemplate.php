@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Idno\Templating;
 
 /**
- * A template file the cascade found.
+ * A template file the cascade found: where it is, which engine draws it and the name a caller would ask for it by.
+ *
+ * `TemplateLocator::locate()` makes these, and `TemplateRenderer` hands one to the engine.
  */
 final class LocatedTemplate
 {

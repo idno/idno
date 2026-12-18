@@ -46,6 +46,10 @@ final class LocalDates
     }
 
     /**
+     * Writes $date for a reader: `$dates->format($post->created, 'M j, Y', 'de_DE')` gives "1. Dez. 2026" style text
+     * in German. The date keeps its own time zone. When the language is English, `intl` is missing, the format is not in
+     * SKELETONS, or ICU fails, the answer is `$date->format($phpFormat)`.
+     *
      * @param string $locale one of the site's known locales (`de_DE`), the page's language; anything that is not a locale is English
      */
     public function format(\DateTimeInterface $date, string $phpFormat, string $locale): string

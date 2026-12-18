@@ -14,6 +14,7 @@ use Idno\Translation\Message;
  */
 final class ConfigFile
 {
+    /** @param InstallPaths $paths says where the template and the configuration file are */
     public function __construct(private readonly InstallPaths $paths)
     {
     }

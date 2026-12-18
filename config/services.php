@@ -32,6 +32,19 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service_closure;
 
+/**
+ * The service container's definitions. In order, this file:
+ *
+ *  - scans the core directories listed in `CodeFingerprint::SERVICE_DIRECTORIES` for services, leaving out the classes that are
+ *    value objects, static helpers or wired by hand below;
+ *  - loads each installed plugin's `Http/`, `Console/` and `Service/` classes, tagged with the plugin's name, and records a plugin
+ *    whose code does not load as broken instead of failing the build;
+ *  - loads the commands of the bundled console plugins;
+ *  - wires by hand what needs a factory or the boot configuration, so no configuration value is compiled into the cached container.
+ *
+ * A new core class in one of those directories is a service with no entry here. Add it to `$excludes` only when the container
+ * cannot autowire it.
+ */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder, PhpFileLoader $loader): void {
     $container->parameters()->set('idno.kernel_secret_placeholder', 'idno-kernel-placeholder-not-a-secret');
 

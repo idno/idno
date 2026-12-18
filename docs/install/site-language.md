@@ -4,7 +4,7 @@ Idno comes in ten languages: English and nine translations. As an administrator 
 
 ## Where to choose
 
-Sign in as an administrator, open **Admin**, and on the **Site Settings** page (`/admin/` on your site) find **Site language**, just below the site name and summary. Pick a language and save the page.
+Sign in as an administrator and open **Dashboard** in the administration side bar. That is the **Site Settings** page, at `/admin/` on your site. Find **Site language**, near the site name and summary. Pick a language and save the page.
 
 | Choice | What visitors see |
 |---|---|

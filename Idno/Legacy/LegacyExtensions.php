@@ -12,7 +12,7 @@ use Idno\Storage\ConnectionParameters;
 use Idno\Storage\IndexedFields;
 
 /**
- * What the plugins and themes pages ask the site, over the legacy application: facts only (what the site stores and loads and what is on the disk),
+ * Adapts the plugins and themes pages to the legacy application: facts only (what the site stores and loads and what is on the disk),
  * never a rule about which name is acceptable or what to list: those are in the service (`ExtensionPages`).
  */
 final class LegacyExtensions implements Extensions
@@ -111,8 +111,9 @@ final class LegacyExtensions implements Extensions
     }
 
     /**
-     * Creates the indexes that the plugin's entity classes declare (#[IndexedField]). A site whose database is not SQL (a backend class a plugin
-     * supplies) has none and is skipped. Any failure (a missing or broken service included) is logged, and never stops the plugin from being enabled.
+     * Creates the indexes that the plugin's entity classes declare (`#[IndexedField]`), looking in `$directory` or, when that is null, in the plugin's own
+     * folder. A site whose database is not SQL (a backend class a plugin supplies) has none and is skipped. Index conflicts are logged as warnings. Any
+     * failure (a missing or broken service included) is logged and gives false, and never stops the plugin from being enabled.
      */
     public function reconcilePluginIndexes(string $name, ?string $directory = null): bool
     {
@@ -158,6 +159,9 @@ final class LegacyExtensions implements Extensions
         return file_exists($directory . 'preview.png');
     }
 
+    /**
+     * Makes the theme the site's theme and saves the site settings.
+     */
     public function setTheme(string $name): void
     {
         $config = Idno::site()->config();

@@ -49,6 +49,9 @@ final class ChunkStream
         return $stream;
     }
 
+    /**
+     * Called by PHP when the stream is opened. Fails for any mode but reading, or when no pieces were passed to open().
+     */
     public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
     {
         $pieces = is_resource($this->context) ? (stream_context_get_options($this->context)[self::PROTOCOL]['pieces'] ?? null) : null;
@@ -60,6 +63,9 @@ final class ChunkStream
         return true;
     }
 
+    /**
+     * Called by PHP to read up to `$count` bytes: an empty string once the pieces run out.
+     */
     public function stream_read(int $count): string
     {
         while ($this->offset >= strlen($this->piece)) {
@@ -73,6 +79,9 @@ final class ChunkStream
         return $read;
     }
 
+    /**
+     * Called by PHP: whether every piece has been read.
+     */
     public function stream_eof(): bool
     {
         return $this->ended && $this->offset >= strlen($this->piece);
@@ -86,6 +95,9 @@ final class ChunkStream
         return [];
     }
 
+    /**
+     * Called by PHP when the stream is closed: lets go of the pieces.
+     */
     public function stream_close(): void
     {
         $this->pieces = null;

@@ -56,6 +56,9 @@ final class PluginCodeCheck
     private static bool $watching = false;
 
     /**
+     * Loads every class of the plugin's controllers, services and commands and reports the first that does not load.
+     * The container build calls this once per plugin, for example `PluginCodeCheck::check($plugin, $cacheDir . '/plugin-check')`.
+     *
      * @param string|null $recordDirectory where to record the file being loaded, so that a plugin whose file stops PHP is set aside by
      *                                     the next check; null checks without a record
      *

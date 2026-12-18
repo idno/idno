@@ -105,6 +105,9 @@ final class SitePage
         return array_values(array_unique($methods));
     }
 
+    /**
+     * Whether the page serves this method. The method is read in any letter case.
+     */
     public function allows(string $method): bool
     {
         return in_array(strtoupper($method), $this->allowedMethods(), true);

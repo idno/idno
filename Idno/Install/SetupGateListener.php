@@ -64,6 +64,9 @@ final class SetupGateListener
     {
     }
 
+    /**
+     * Answers the request itself while a setup is unfinished (see the class comment), and does nothing otherwise.
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 290)]
     public function onKernelRequest(RequestEvent $event): void
     {

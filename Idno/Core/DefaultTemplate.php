@@ -11,6 +11,18 @@ namespace Idno\Core {
 
     use Idno\Entities\User;
 
+    /**
+     * The site's template engine: draws a named template (Twig or `.tpl.php`, with plugin and theme replacements and extensions
+     * applied), wraps a page in its shell, and sends the headers that go with the page's template type. Reach it with
+     * `site()->template()`.
+     *
+     * Call `draw('entity/note')` for a part of a page and `drawPage()` (or `renderPage()` for a controller) for the whole page.
+     * The template type (`default`, `json`, `rss`, `activitypub`, `markdown`, and so on) decides which version of a template is
+     * used, and `autodetectTemplateType()` sets it from the request. A plugin changes what a template draws with
+     * `extendTemplate()`, `prependTemplate()`, `replaceTemplate()` or `extendTemplateWithContent()`.
+     *
+     * Its helper methods (URLs, text parsing, formatting, template variables, sample text) live in the `Templating` traits it uses.
+     */
     class DefaultTemplate extends \Idno\Core\Bonita\Templates
         implements Template
     {
@@ -54,7 +66,10 @@ namespace Idno\Core {
 
 
         /**
-         * On construction, detect the template type
+         * Gives Bonita the site secret and creates the HTML purifier. The template type is detected later, with
+         * `autodetectTemplateType()`.
+         *
+         * @param string|false $template A template type to start with; false for the default
          */
         function __construct($template = false)
         {
@@ -66,7 +81,8 @@ namespace Idno\Core {
         }
 
         /**
-         * A copy has registrations of its own: what is registered on it does not reach the original
+         * A copy has registrations of its own: what is registered on it does not reach the original. The drawing helpers
+         * rely on this to draw on a copy without leaving anything on the site's template.
          */
         function __clone()
         {
@@ -75,7 +91,10 @@ namespace Idno\Core {
 
         /**
          * The registrations are read through the properties third-party code has always read
-         * (extensions, prepends, replacements, rendered_extensions), as arrays
+         * (extensions, prepends, replacements, rendered_extensions), as arrays. Any other name goes to the parent.
+         *
+         * @param  string $name
+         * @return mixed
          */
         function __get($name)
         {
@@ -120,16 +139,22 @@ namespace Idno\Core {
             $this->slots = $slots;
         }
 
+        /**
+         * The renderer that does the drawing, working with this template's registrations.
+         *
+         * @return \Idno\Templating\TemplateRenderer
+         */
         protected function renderer()
         {
             return parent::renderer()->withSlots($this->slots());
         }
 
         /**
-         * Override a page shell based on the page root.
+         * Override a page shell based on the page root: a page whose address is the root, or under it, is drawn in this shell
+         * (for web pages only: other template types keep their own shell). Slashes around the root are ignored.
          *
-         * @param type $path_root Url base, e.g. 'settings'
-         * @param type $shell     The shell, e.g. 'settings-shell'
+         * @param string $path_root Url base, e.g. 'settings'
+         * @param string $shell     The shell, e.g. 'settings-shell'
          */
         public function addUrlShellOverride($path_root, $shell)
         {
@@ -137,12 +162,13 @@ namespace Idno\Core {
         }
 
         /**
-         * Extension-aware version of the template drawing function
+         * Draws a template by name, with the site's extensions, prepends and replacements applied. For the `shell` template the
+         * strings in the `filter_shell` setting are then searched and replaced in the result.
          *
          * @param  string $templateName
-         * @param  bool   $returnBlank  Should we return a blank string if the template doesn't exist? (Defaults to true)
-         * @param  book   $replacements Should we honor template replacements? (Defaults to true)
-         * @return \Idno\Core\Bonita\false|string
+         * @param  bool   $returnBlank  Return a blank string when nothing was drawn (the template does not exist, or draws nothing)? Defaults to true; false returns false instead.
+         * @param  bool   $replacements Honor template replacements? Defaults to true
+         * @return false|string
          */
         function draw($templateName, $returnBlank = true, $replacements = true)
         {
@@ -167,10 +193,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Draws the page shell.
+         * Draws the page in its shell. With $echo (the default) this is the end of a legacy page's request: it takes the
+         * session's messages, closes the session, sends the type's headers and Content-Length, prints the page and EXITS. A
+         * controller does not call it: it calls `renderPage()`.
          *
-         * @param  bool $echo
-         * @param  $shell Optional override of the page shell template to be used
+         * @param  bool   $echo  Print the page and exit (true), or return it (false, which still closes the session and sends headers)
+         * @param  string $shell Optional override of the page shell template to be used
          * @return false|string
          */
         function drawPage($echo = true, $shell = 'shell')
@@ -254,8 +282,13 @@ namespace Idno\Core {
 
         /**
          * Draws the page in its shell as drawPage() does, but with none of its side effects: the session's messages are
-         * neither shown nor used up, the session is left open and no header is sent. For a caller that makes a Response
-         * of its own (a controller's 403 page).
+         * neither shown nor used up (unless $useUpMessages), the session is left open and no header is sent. For a caller that
+         * makes a Response of its own (a controller's 403 page).
+         *
+         * @param  bool   $echo           Print the page (true) or return it (false). It does not exit.
+         * @param  string $shell          Optional override of the page shell template to be used
+         * @param  bool   $useUpMessages  Show the session's messages and clear them, as drawPage() does
+         * @return mixed the drawn page when not echoing
          */
         function drawPageWithoutSideEffects($echo = true, $shell = 'shell', $useUpMessages = false)
         {
@@ -313,7 +346,7 @@ namespace Idno\Core {
          * Sends the headers of a page of this object's template type, as ShellHeaders declares them (`default`, `json`, `jsonp`,
          * `rss`, `kml`, `jsonfeed`, `activitypub`, `markdown`; another type has none): what each shell sent itself, before no
          * template sent a header. `shell/headers` is still drawn by the shells, as a place a plugin can extend (an extension may
-         * call `header()`), and has no file of its own.
+         * call `header()`), and has no file of its own. Headers are sent with `header()`, so nothing is sent once output has started.
          */
         function sendShellHeaders()
         {
@@ -354,6 +387,9 @@ namespace Idno\Core {
             return http_response_code() ?: 200;
         }
 
+        /**
+         * @param array $headers [name, value] pairs
+         */
         private function sendHeaders(array $headers)
         {
             foreach ($headers as [$name, $value]) {
@@ -417,11 +453,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Draw syndication buttons relating to a particular content type
+         * Draws the syndication buttons (the services a post can be copied to) for a content type. The services, the content
+         * type and the links are also left on the template's variables, so they show in the page's JSON.
          *
-         * @param  $content_type
-         * @param  $posse_links  containing Entity::getPosseLinks()
-         * @return \Idno\Core\Bonita\false|string
+         * @param  string $content_type
+         * @param  array  $posse_links  containing Entity::getPosseLinks()
+         * @return false|string
          */
         function drawSyndication($content_type, $posse_links = [])
         {
@@ -444,7 +481,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Draws generic pagination suitable for placing somewhere on a page (offset is drawn from the 'offset' input variable)
+         * Draws generic pagination suitable for placing somewhere on a page (offset is drawn from the 'offset' input variable).
+         * Returns an empty string when there is nothing to page: the offset is 0 and everything fits on one page. With no
+         * $items_per_page the site's setting is used.
          *
          * @param  int   $count          Number of items in total (across all pages)
          * @param  int   $items_per_page Number of items you're displaying per page
@@ -482,6 +521,7 @@ namespace Idno\Core {
          * @param string $templateName
          * @param string $extensionTemplateName
          * @param bool   $to_front              If set, this will add the template to the beginning of the template queue
+         * @param string $templateType          The template type (such as 'default' or 'json') this applies to; '*' for all
          */
         function extendTemplate($templateName, $extensionTemplateName, $to_front = false, $templateType = '*')
         {
@@ -490,9 +530,9 @@ namespace Idno\Core {
 
         /**
          * Prepend a template with another template. eg, template "plugin/atemplate"
-         * could extend "core/atemplate"; if this is the case, the results of
-         * $template->draw('plugin/atemplate') will be automatically prepended to
-         * the end of the results of $template->draw('core/atemplate').
+         * could prepend "core/atemplate"; if this is the case, the results of
+         * $template->draw('plugin/atemplate') will be automatically placed in front of
+         * the results of $template->draw('core/atemplate').
          *
          * @param string $templateName
          * @param string $prependTemplateName
@@ -512,7 +552,8 @@ namespace Idno\Core {
          * but this function enables conditional replacements.
          *
          * @param string $templateName
-         * @param string $extensionTemplateName
+         * @param string $replacementTemplateName
+         * @param string $templateType  The template type this applies to; '*' for all
          */
         function replaceTemplate($templateName, $replacementTemplateName, $templateType = '*')
         {
@@ -523,8 +564,8 @@ namespace Idno\Core {
          * Extends a given template with pre-rendered content. All pre-rendered content will be drawn after
          * template-driven content.
          *
-         * @param $templateName
-         * @param $content
+         * @param string $templateName
+         * @param string $content
          */
         function extendTemplateWithContent($templateName, $content)
         {
@@ -532,7 +573,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Sets the template type based on various environmental factors
+         * Sets the site template's type from the request: the `_t` input if it names a type a request may ask for, else `json` for
+         * a request that accepts JSON, or `activitypub` for one that accepts ActivityStreams. Otherwise the type is left alone.
+         * Also marks the response as varying with the Accept header, so caches keep the answers apart.
          */
         function autodetectTemplateType()
         {

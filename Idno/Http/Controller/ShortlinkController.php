@@ -22,6 +22,9 @@ final class ShortlinkController
     {
     }
 
+    /**
+     * Sends a post's shortlink (`/s/<code>`) permanently to the post's address. `$code` names the post.
+     */
     #[Route('/{lead}s/{code}{slash}', name: 'idno_shortlink', requirements: ['lead' => '/?', 'slash' => '/?', 'code' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Entity\Shortlink')]
     public function go(PageContext $page, string $code): Response

@@ -9,6 +9,11 @@ namespace Idno\Translation;
  */
 final class SiteLanguage
 {
+    /**
+     * @param string $locale   the locale code, for example `sw_KE`
+     * @param string $name     the language's name written in that language, for example `Kiswahili`
+     * @param bool   $reviewed true when a person who reads the language has checked the translation
+     */
     public function __construct(
         public readonly string $locale,
         public readonly string $name,

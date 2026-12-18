@@ -1,20 +1,20 @@
 /**
- * @-mention autocomplete — lightweight vanilla JS stub.
+ * Suggests members while you type an @-mention.
  *
- * Replaces the legacy jQuery .mention() plugin. Fetches user data from
- * Known's /search/mentions.json endpoint and shows a simple dropdown
- * when the user types '@' followed by characters in a .mentionable element.
- *
- * This is intentionally minimal and can be fleshed out later with better
- * positioning, keyboard navigation, and richer UI.
+ * It attaches to every `textarea.mentionable` and `input.mentionable` (the comment box and the post forms). When
+ * the text before the cursor ends in `@` and some letters, a list of members whose username or name contains those
+ * letters appears under the field, and clicking one puts `@username` in its place. The members come from
+ * `search/mentions.json`, fetched once per page. The list is kept deliberately plain: it opens under the whole
+ * field rather than at the cursor, and arrow keys do not move through it (Escape closes it).
  */
 
 let usersCache = null;
 
 /**
- * Fetch the list of mentionable users from the server.
+ * Fetch the list of mentionable users from the server. The answer is kept, so later fields on the page reuse it.
+ * A failed request gives an empty list and is tried again next time.
  *
- * @param {string} [baseUrl] – Site base URL.
+ * @param {string} [baseUrl] – Site base URL. Left out, the page's own (`window.known.config.displayUrl`).
  * @returns {Promise<Array<{username: string, name: string, image: string}>>}
  */
 async function fetchUsers(baseUrl) {
@@ -37,7 +37,8 @@ async function fetchUsers(baseUrl) {
 }
 
 /**
- * Create the dropdown element used for showing mention suggestions.
+ * Create the dropdown element used for showing mention suggestions (one per field, added to the end of the body and
+ * hidden until there is something to show).
  *
  * @returns {HTMLElement}
  */
@@ -53,10 +54,11 @@ function createDropdown() {
 }
 
 /**
- * Find the @query at the cursor position in a textarea/input.
+ * Find the @query that ends at the cursor: the letters, digits and underscores typed after the last `@`.
  *
  * @param {HTMLTextAreaElement|HTMLInputElement} el
- * @returns {{query: string, start: number, end: number}|null}
+ * @returns {{query: string, start: number, end: number}|null} The query in lower case and where the `@...` text
+ *   begins and ends in the field, or null when the cursor is not at the end of an @-mention.
  */
 function getMentionQuery(el) {
     const pos = el.selectionStart;
@@ -71,7 +73,8 @@ function getMentionQuery(el) {
 }
 
 /**
- * Attach mention autocomplete behaviour to a single element.
+ * Attach mention autocomplete behaviour to a single element: suggestions on each keystroke, and closed on Escape
+ * or when the field loses focus.
  *
  * @param {HTMLTextAreaElement|HTMLInputElement} el
  */
@@ -157,6 +160,7 @@ function attachMentions(el) {
     });
 }
 
+// Text made safe to put inside markup built as a string
 function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
@@ -164,7 +168,8 @@ function escapeHtml(str) {
 }
 
 /**
- * Initialise mention autocomplete on all .mentionable elements.
+ * Attach mention autocomplete to every `.mentionable` field on the page that does not have it yet. It runs once the
+ * page has loaded, and can be run again after a script adds a field.
  */
 export function initMentions() {
     document.querySelectorAll('textarea.mentionable, input.mentionable').forEach((el) => {
@@ -175,7 +180,7 @@ export function initMentions() {
     });
 }
 
-// Auto-init on page load
+// Attach now, or when the page has finished loading
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initMentions);
 } else {

@@ -42,10 +42,10 @@ use Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler;
  * used.
  *
  * Return values and failure values are the legacy backend's, with these deliberate differences
- * in what the adapter itself does (AGENTS.md lists them, with the differences of the record
- * store's rules, the tables of the schema migrations, which reach db() callers too):
+ * in what the adapter itself does (the record store's own rules and the tables of the schema migrations differ from the legacy backend's too, and
+ * reach db() callers as well):
  *  - a query the legacy backend sent to MySQL as invalid SQL (or that MySQL rejected for its
- *    operand) matches nothing: getRecords()/getObjects() give no results as before,
+ *    operand) matches nothing: getRecords()/getObjects() give no results,
  *    countRecords()/countObjects() give 0 where the legacy backend gave false;
  *  - (not logged) queries the store recognises as unanswerable (those above, and any query or write
  *    on a collection that does not exist) are not logged: RecordStore does not say why it found
@@ -87,7 +87,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /** The longest query shape written to the log (bytes). */
     private const MAX_SHAPE_LENGTH = 200;
 
-    /** The table of the PHP sessions (the old backend's was `session`). */
+    /** The table of the PHP sessions. */
     public const SESSION_TABLE = 'idno_sessions';
 
     /** @var string|null the database name, as the legacy backend's getDatabase() returned it */
@@ -180,7 +180,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Retrieve version information from the schema: one object, label `schema`, whose value is the
      * newest schema migration executed on the database ('0' when none has been,
-     * SchemaMigrator::latest()). False, written to PHP's error log, when it cannot be read, as before.
+     * SchemaMigrator::latest()). False, written to PHP's error log, when it cannot be read.
      *
      * @return array|bool
      */

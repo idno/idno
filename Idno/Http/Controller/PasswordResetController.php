@@ -24,6 +24,9 @@ final class PasswordResetController
     {
     }
 
+    /**
+     * The page that asks for a password reset link: the form for a GET, and mailing the link for a POST. Open to visitors who are not signed in.
+     */
     #[Route('/{lead}account/password{slash}', name: 'idno_password', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'Idno\Pages\Account\Password', accountPage: true, publicOnPrivateSite: true, methods: ['GET', 'POST'])]
     public function request(PageContext $page): Response
@@ -31,6 +34,9 @@ final class PasswordResetController
         return $page->request()->isMethod('POST') ? $this->pages->request($page) : $this->pages->requestForm($page);
     }
 
+    /**
+     * The page the emailed reset link opens: the form to set a new password for a GET, and saving it for a POST. Open to visitors who are not signed in.
+     */
     #[Route('/{lead}account/password/reset{slash}', name: 'idno_password_reset', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'Idno\Pages\Account\Password\Reset', accountPage: true, publicOnPrivateSite: true, methods: ['GET', 'POST'])]
     public function reset(PageContext $page): Response

@@ -39,8 +39,14 @@ interface Registrations
      */
     public function checkInvitation(string $email, string $code): RegistrationAdmission;
 
+    /**
+     * Whether the administrator has blocked the address from registering.
+     */
     public function emailIsBlocked(string $email): bool;
 
+    /**
+     * Whether a member already has this email address.
+     */
     public function accountExistsForEmail(string $email): bool;
 
     /**
@@ -48,6 +54,9 @@ interface Registrations
      */
     public function handleIsTaken(string $handle): bool;
 
+    /**
+     * Whether the password meets the site's rules for a new password.
+     */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool;
 
     /**

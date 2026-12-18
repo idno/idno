@@ -5,8 +5,12 @@ namespace Idno\Core;
 use Idno\Common\Entity;
 
 /**
- * Generic interface for queueing events that don't necessarily need
- * to be done synchronously, like sending or receiving webmentions.
+ * The queue the site puts work on when it need not happen during the request, such as sending a webmention or delivering
+ * a post to other servers. Reach the site's queue with `site()->queue()`.
+ *
+ * A queue either runs each event at once in the caller's request, or stores it for a worker (`isAsynchronous()` says
+ * which). Code that enqueues must work either way, and must not rely on the event having run when `enqueue()` returns.
+ * Entities in the event data are stored as their record ids and loaded again when the event runs.
  */
 abstract class EventQueue extends \Idno\Common\Component
 {
@@ -86,6 +90,13 @@ abstract class EventQueue extends \Idno\Common\Component
         return $this->convertIDsToEntities(json_decode($str, true));
     }
 
+    /**
+     * Replaces every Entity in the data (at any depth) with an array naming its class and record id, so the data can be
+     * written as JSON.
+     *
+     * @param  array $args
+     * @return array
+     */
     function convertEntitiesToIDs($args)
     {
         $result = [];
@@ -103,6 +114,13 @@ abstract class EventQueue extends \Idno\Common\Component
         return $result;
     }
 
+    /**
+     * Loads the Entities that convertEntitiesToIDs() replaced. A stand-in whose class is not an entity class, or that has
+     * no usable id, becomes null; a record that no longer exists also gives null.
+     *
+     * @param  array $args
+     * @return array
+     */
     function convertIDsToEntities($args)
     {
         $result = [];

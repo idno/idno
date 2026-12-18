@@ -160,6 +160,9 @@ final class Micropub
         }
     }
 
+    /**
+     * Tells plugins that a Micropub post is starting, by triggering the `indiepub/post/start` event.
+     */
     public function started(PageContext $page): void
     {
         $this->events->triggerEvent('indiepub/post/start', ['page' => $this->listenerPage($page)]);

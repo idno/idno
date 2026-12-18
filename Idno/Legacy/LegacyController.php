@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * any HTTP method, is served by the legacy router (Idno\Common\Page classes).
  *
  * The legacy code runs while the response is sent, after the kernel has returned it, and
- * reads the request from the superglobals as it always has.
+ * reads the request from PHP's superglobals.
  */
 #[AsController]
 final class LegacyController
@@ -23,8 +23,10 @@ final class LegacyController
     {
     }
 
-    // utf8: false, unlike every other route (config/packages/framework.php): a path that is
-    // not valid UTF-8 must still reach the legacy router, as it did before.
+    /**
+     * Serves the request with the legacy router. The route has `utf8: false`, unlike every other route (config/packages/framework.php): a path that
+     * is not valid UTF-8 must still reach the legacy router.
+     */
     #[Route('/{path}', name: 'idno_legacy', requirements: ['path' => '.*'], priority: -1000, utf8: false)]
     public function __invoke(Request $request): LegacyResponse
     {

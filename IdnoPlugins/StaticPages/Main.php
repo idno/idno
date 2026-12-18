@@ -4,9 +4,21 @@ namespace IdnoPlugins\StaticPages {
 
     use Idno\Common\Plugin;
 
+    /**
+     * Adds static pages: standalone pages an administrator writes, such as "About" or "Contact", which are not part of the stream of posts.
+     *
+     * Pages are grouped into categories that an administrator adds, renames, deletes and orders, and the pages
+     * in a category can be put in order by dragging. A page lives at `/pages/<slug>`. A page can forward to
+     * another address, hide its title, and be made the site's home page in place of the stream.
+     *
+     * Only administrators can write and change static pages.
+     */
     class Main extends Plugin
     {
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -17,6 +29,9 @@ namespace IdnoPlugins\StaticPages {
             );
         }
 
+        /**
+         * Reserves the page, category and administration addresses for this plugin's controllers, and adds the plugin to the admin menu.
+         */
         function registerPages()
         {
 
@@ -96,8 +111,7 @@ namespace IdnoPlugins\StaticPages {
         }
 
         /**
-         * Gets the ID of the page which is currently acting as the homepage, if any is set.
-         * @return string
+         * The id of the static page that is the home page, or false when none is.
          */
         function getCurrentHomepageId()
         {
@@ -135,6 +149,9 @@ namespace IdnoPlugins\StaticPages {
             return new Service\Categories(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class), new Service\StoredPages());
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'file';

@@ -28,6 +28,7 @@ final class InstallCode
 
     public const FILE_NAME = 'install-code';
 
+    /** @param InstallPaths $paths says where the code's file is kept */
     public function __construct(private readonly InstallPaths $paths)
     {
     }

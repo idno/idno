@@ -9,11 +9,20 @@
 
 namespace Idno\Core {
 
+    /**
+     * Loads the site's chosen theme and lists the themes that are installed.
+     *
+     * A theme is a folder under `Themes/` with a `theme.ini`. It adds its templates to the template search path and
+     * can extend or prepend to other templates, and it can have a `Controller` class that extends `Idno\Common\Theme`.
+     * With no theme chosen, Idno draws its built-in look.
+     */
     class Themes extends \Idno\Common\Component
     {
 
-        public $theme = ''; // Property containing the current theme (blank if none)
-        public $themes = array(); // Array containing instantiated theme controllers
+        /** @var string The name of the current theme (blank if none) */
+        public $theme = '';
+        /** @var array The instantiated theme controllers, by theme name */
+        public $themes = array();
 
         /**
          * The name the look that is built into Idno 2026 had when it was a theme. A site whose stored `theme` setting is
@@ -40,8 +49,11 @@ namespace Idno\Core {
         }
 
         /**
-         * On initialization, the theme management class loads the current theme and sets it as
-         * a template directory
+         * Loads the configured theme: adds its folder to the template search path, applies the template extensions its
+         * `theme.ini` asks for (`extensions`, `prepend extensions`) and builds its `Controller` class when it has one.
+         *
+         * A theme is loaded only on a request that has a Host header, so not on the console. A configured theme that is
+         * retired or missing leaves the built-in look in place.
          */
         public function init()
         {
@@ -131,9 +143,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the array of loaded theme objects
+         * The name of the current theme.
          *
-         * @return array
+         * @return string The name, or the empty string when the built-in look is in use.
          */
         public function get()
         {
@@ -141,9 +153,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a list of stored themes (but not necessarily loaded ones)
+         * Lists the installed themes (not only the loaded one), apart from those in the `hiddenthemes` setting.
          *
-         * @return array
+         * The built-in look is always in the list, under the empty string.
+         *
+         * @return array The contents of each theme's `theme.ini` by folder name, sorted by name. Each has
+         *               `Theme description` with the `path` and `url` of its folder added.
          */
         public function getStored()
         {

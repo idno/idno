@@ -15,6 +15,7 @@ final class InvalidMailSetting extends \InvalidArgumentException
         parent::__construct(sprintf('The setting %s %s.', $setting, $reason));
     }
 
+    /** The name of the setting that was refused, such as `smtp_port` */
     public function setting(): string
     {
         return $this->setting;

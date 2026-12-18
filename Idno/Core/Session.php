@@ -11,6 +11,19 @@ namespace Idno\Core {
 
     use Idno\Entities\User;
 
+    /**
+     * Who is making this request, and what the visitor's session holds.
+     *
+     * A request is signed in one of two ways. A browser carries a session cookie and the session names the member
+     * (the "session user"). An API client presents a credential of its own (a signed request, a bearer token, a plugin's
+     * hook) and is authenticated statelessly: the member is held in memory for that request, nothing is written to a
+     * session, and the request skips the form token. `currentUser()` answers for whichever applies, so most code asks only
+     * that, or `isLoggedIn()` and `isAdmin()`.
+     *
+     * The class also keeps the one-off messages shown on the next page (`addMessage()`), and small values the session holds
+     * (`set()`, `get()`, `remove()`). Which storage keeps sessions (the database, a plugin's handler, or files) is chosen when the
+     * class starts. All of PHP's own session handling goes through `Idno\Security\NativeSession`.
+     */
     class Session extends \Idno\Common\Component
     {
 
@@ -118,6 +131,15 @@ namespace Idno\Core {
             return $chosen;
         }
 
+        /**
+         * Starts the session: picks where sessions are stored (the database, a plugin's handler named in `sessions_storage`,
+         * or files in a directory of the site's own), opens it, gives it its first contents, registers the sign-in and sign-out
+         * routes and the `/currentUser` route, and arranges two things for later. When a member's record is saved, the
+         * session's copy of it is refreshed. When an API request ends, a session that request itself started is destroyed so
+         * clients do not leave one behind per request.
+         *
+         * File sessions are used only on web requests, never on the command line.
+         */
         function init()
         {
             // The ini values are set before any handler is installed, so that a handler a plugin supplies sees them
@@ -298,7 +320,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Kill the session.
+         * Writes the session to storage and closes it, so a long-running page does not hold the session's lock and block the
+         * visitor's other requests. The session can be read but no longer changed afterwards. The visitor stays signed in.
          */
         function finishEarly()
         {
@@ -342,7 +365,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Wrapper function for isLoggedIn()
+         * The same as isLoggedIn().
          *
          * @see    Idno\Core\Session::isLoggedIn()
          * @return true|false
@@ -354,7 +377,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Is a user logged into the current session?
+         * Is anyone signed in for this request: a member of the session, or the user a stateless credential authenticated?
          *
          * @return true|false
          */
@@ -368,7 +391,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns true if a user is logged into the current session, and they're an admin.
+         * Whether someone is signed in and is an administrator.
          *
          * @return bool
          */
@@ -385,7 +408,7 @@ namespace Idno\Core {
          * Returns the currently logged-in user, if any: on an API request the user a stateless credential authenticated
          * for it (nobody when there is none), else the browser session's
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User|false The user, or false when nobody is signed in.
          */
 
         function currentUser()
@@ -403,9 +426,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Adds a message to the queue to be delivered to the user as soon as is possible
+         * Queues a message in the session to show to the visitor on the next page they load. Messages show once, in the order added.
          *
-         * @param string $message      The text of the message
+         * @param string $message      The text of the message, which is escaped when drawn
          * @param string $message_type This type of message; this will be added to the displayed message class, or returned as data
          */
 
@@ -418,9 +441,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Draw a message
+         * Draws a message as HTML, without queueing it.
          *
-         * @param  $message
+         * @param  string $message
          * @param  string $message_type
          * @return string
          */
@@ -432,9 +455,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Draw a message from a message structure
+         * Draws a message that is already a structure (see getStructuredMessage()), as HTML.
          *
-         * @param  array $message
+         * @param  array $message `message` and `message_type`, as getMessages() returns them.
          * @return string
          */
         function drawStructuredMessage($message)
@@ -445,11 +468,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Turns a string message into a message structure
+         * Turns a string message into the structure the session stores and the templates draw.
          *
-         * @param  $message
+         * @param  string $message
          * @param  string $message_type
-         * @return array
+         * @return array{message: string, message_type: string}
          */
         function getStructuredMessage($message, $message_type = 'alert-info')
         {
@@ -457,7 +480,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Error message wrapper for addMessage()
+         * Queues a message shown as an error (type `alert-danger`). See addMessage().
          *
          * @param string $message
          */
@@ -467,7 +490,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Adds a message to the queue to be delivered to the user as soon as is possible, ensuring it's at the beginning of the list
+         * Queues a message like addMessage(), but at the front of the list, so it shows before the ones already waiting.
          *
          * @param string $message      The text of the message
          * @param string $message_type This type of message; this will be added to the displayed message class, or returned as data
@@ -482,9 +505,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve any messages from the session, remove them from the session, and return them
+         * Takes the waiting messages out of the session and returns them, so they are shown once.
          *
-         * @return array
+         * @return array The messages, each as the structure getStructuredMessage() makes. Empty when none are waiting.
          */
         function getAndFlushMessages()
         {
@@ -495,9 +518,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve any messages waiting for the user in the session
+         * The messages waiting in the session, left in place.
          *
-         * @return array
+         * @return array Empty when none are waiting.
          */
         function getMessages()
         {
@@ -509,7 +532,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Remove any messages from the session
+         * Removes every waiting message from the session.
          */
         function flushMessages()
         {
@@ -519,9 +542,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Get IDs of the access groups the current user is allowed to write to
+         * The record ids of the access groups the signed-in member may publish to.
          *
-         * @return array
+         * @return array Empty when nobody is signed in.
          */
 
         function getWriteAccessGroupIDs()
@@ -534,7 +557,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Get IDs of the access groups the current user (if any) is allowed to read from
+         * The record ids of the access groups the current visitor may read from. A visitor who is not signed in can read
+         * only `PUBLIC`.
          *
          * @return array
          */
@@ -552,6 +576,7 @@ namespace Idno\Core {
         /**
          * Log the current user off. On a stateless request (see isAPIRequest()) that clears the user held in memory
          * and nothing else: the browser session, if the request carried one, and its cookie are left alone.
+         * Otherwise the session is emptied and destroyed and its cookie expired. Triggers `user/logoff` first, with the user.
          *
          * @return true
          */
@@ -587,7 +612,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Set a piece of session data
+         * Keeps a value in the session under a name, for the visitor's later requests.
          *
          * @param string $name
          * @param mixed  $value
@@ -598,10 +623,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the session data with key $name, if it exists
+         * Reads a value kept with set().
          *
          * @param  string $name
-         * @return mixed
+         * @return mixed The value, or false when there is none. A stored value that is empty (0, `''`, an empty array) also reads as false.
          */
         function get($name)
         {
@@ -613,9 +638,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Remove data with key $name from the session
+         * Forgets a value kept with set().
          *
-         * @param $name
+         * @param string $name
          */
         function remove($name)
         {
@@ -632,6 +657,10 @@ namespace Idno\Core {
          *
          * Triggers "user/auth/request" to give plugins an opportunity to implement their own auth mechanism.
          * Then "user/auth/success" or "user/auth/failure" depending on if a user was found for the provided credentials.
+         *
+         * A signed API request names the member in the `X-IDNO-USERNAME` header (a handle or an email address, and the older
+         * `X-KNOWN-` names still work) and signs the request with the member's API key in `X-IDNO-SIGNATURE`. A closed or
+         * banned member cannot authenticate this way. A failed API request is logged with the client's address.
          *
          * @return \Idno\Entities\User|false The logged-in user, or false otherwise
          */
@@ -744,10 +773,14 @@ namespace Idno\Core {
         }
 
         /**
-         * Log the specified user on (note that this is NOT the same as taking the user's auth credentials)
+         * Signs the user in for this request (the caller has already checked the credentials: this does not).
+         *
+         * In a browser session it gives the session a new id and a new form token. A user whose email is blocked, or who is
+         * closed or banned, is not signed in: the current user is logged off instead. Triggers `user/auth/success` (or
+         * `user/auth/failure`) and then `user/logon`.
          *
          * @param  \Idno\Entities\User $user
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User|false The signed-in user, or false when the user may not sign in.
          */
 
         function logUserOn(\Idno\Entities\User $user)
@@ -785,11 +818,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Refresh the user currently stored in the session (on a stateless request: the user held in memory, which
-         * the session never learns of)
+         * Reloads the user from the database and makes it the signed-in user: stored in the session, or on a stateless request held
+         * in memory, which the session never learns of. Logs the user off instead when the email is blocked or the account is closed
+         * or banned.
          *
-         * @param  \Idno\Entities\User $user
-         * @return \Idno\Entities\User
+         * @param  \Idno\Entities\User $user The user to refresh. A user without a record id is not found.
+         * @return \Idno\Entities\User|false The refreshed user, or false when no such record exists or the user may not be signed in.
          */
         function refreshSessionUser(\Idno\Entities\User $user)
         {
@@ -853,7 +887,11 @@ namespace Idno\Core {
         }
 
         /**
-         * If we're logged in, refresh the current session user.
+         * Loads the session's member into this request, and refreshes the member when one is already loaded.
+         *
+         * The session names the member by record id only. A session whose member is blocked, closed or banned, or whose
+         * password has changed since the session began, is ended, and the visitor gets a new anonymous session (with a message
+         * about the password, when that was the reason).
          */
         function refreshCurrentSessionuser()
         {
@@ -934,7 +972,7 @@ namespace Idno\Core {
 
         /**
          * Is this request an API request: one that a stateless credential (a signed request, a bearer token, a
-         * plugin's hook) authenticated, rather than the browser session?
+         * plugin's hook) authenticated, rather than the browser session? Such a request skips the form token.
          *
          * @return bool
          */
@@ -948,7 +986,8 @@ namespace Idno\Core {
          * own): the user is held in memory for the request, the request becomes an API request (no form token is asked of
          * it, account pages are closed to it, the user is never an administrator), and nothing is written to the session,
          * which the request's browser session (if it carried one) keeps unchanged. Triggers `user/auth/success` (with
-         * `is api` true) when the user is held.
+         * `is api` true) when the user is held. A user who is blocked, closed or banned is not held, and the request stays an API
+         * request with nobody signed in.
          *
          * @param \Idno\Entities\User $user
          */
@@ -1018,8 +1057,8 @@ namespace Idno\Core {
         }
 
         /**
-         * If the current user isn't logged in and this isn't a public site, and this hasn't been defined as an
-         * always-public page, forward to the login page.
+         * On a private site (a walled garden), turns away a visitor who is not signed in from every page that is not
+         * registered as public: the page's `deniedContent()` answers (usually a sign-in page). Does nothing on a public site.
          */
         function publicGatekeeper()
         {

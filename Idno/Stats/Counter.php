@@ -1,7 +1,10 @@
 <?php
 
 /**
- * Simple stats counter
+ * Named counters kept in memory for the length of one request.
+ *
+ * Use them to count things while a page is built (queries run, templates drawn) and read the totals at the end.
+ * The values are not stored anywhere: each request starts from zero.
  *
  * @package    idno
  * @subpackage core
@@ -13,12 +16,14 @@ namespace Idno\Stats {
     {
 
         /**
-         * Array of counters
+         * The counters, by name
+         *
+         * @var array<string, int>
          */
         private static $counters = [];
 
         /**
-         * Set the value of a counter.
+         * Sets a counter to a value, creating it when it does not exist.
          *
          * @param string $counter
          * @param int    $value
@@ -31,9 +36,9 @@ namespace Idno\Stats {
         }
 
         /**
-         * Increment a counter value.
+         * Adds one to a counter. A counter that does not exist yet starts at 0, so the first call makes it 1.
          *
-         * @param type $counter
+         * @param string $counter
          */
         public static function increment($counter)
         {
@@ -45,9 +50,9 @@ namespace Idno\Stats {
         }
 
         /**
-         * Decrement a counter value.
+         * Takes one off a counter. A counter that does not exist yet starts at 0, so the first call makes it -1.
          *
-         * @param type $counter
+         * @param string $counter
          */
         public static function decrement($counter)
         {
@@ -59,10 +64,10 @@ namespace Idno\Stats {
         }
 
         /**
-         * Retrieve the counter value
+         * Reads a counter.
          *
-         * @param  type $counter
-         * @return int
+         * @param  string $counter
+         * @return int The value, or 0 for a counter that was never set
          */
         public static function get($counter)
         {
@@ -75,7 +80,9 @@ namespace Idno\Stats {
         }
 
         /**
-         * Retrieve all counters, sorted by counter name.
+         * Reads every counter, sorted by name.
+         *
+         * @return array<string, int>
          */
         public static function getAll()
         {

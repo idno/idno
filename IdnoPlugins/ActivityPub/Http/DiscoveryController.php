@@ -45,6 +45,9 @@ final class DiscoveryController
     {
     }
 
+    /**
+     * The `/.well-known/nodeinfo` document, which points to the NodeInfo 2.0 document.
+     */
     #[Route('/{lead}.well-known/nodeinfo{slash}', name: 'nodeinfo_index', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: self::METHODS)]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\NodeInfoIndex', publicOnPrivateSite: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::READS_ONLY)]
     public function nodeInfoIndex(PageContext $page): Response
@@ -59,6 +62,9 @@ final class DiscoveryController
         ], 'application/json');
     }
 
+    /**
+     * The NodeInfo 2.0 document: the software name and version, and counts of members and public posts.
+     */
     #[Route('/{lead}nodeinfo/2.0{slash}', name: 'nodeinfo', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: self::METHODS)]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\NodeInfo', publicOnPrivateSite: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::READS_ONLY)]
     public function nodeInfo(PageContext $page): Response

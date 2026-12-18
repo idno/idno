@@ -31,6 +31,9 @@ final class PublicController
     {
     }
 
+    /**
+     * The OAuth client metadata document the member's own server reads to know which application is asking to connect.
+     */
     #[Route('/{lead}atmosphere/client-metadata.json{slash}', name: 'client_metadata', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\ClientMetadata', publicOnPrivateSite: true)]
     public function clientMetadata(PageContext $page): Response
@@ -38,6 +41,9 @@ final class PublicController
         return $this->answer($page, 200, (string) json_encode($this->metadata->document(), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), 'application/json');
     }
 
+    /**
+     * The `at://` address of the site's publication record, as plain text, for `.well-known/site.standard.publication`. It is a 404 when the site has none.
+     */
     #[Route('/{lead}.well-known/site.standard.publication{slash}', name: 'publication', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\WellKnownPublication', publicOnPrivateSite: true)]
     public function publication(PageContext $page): Response

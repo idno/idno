@@ -20,6 +20,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Reads a review sheet that came back and writes its corrections into the language's catalogues: the rows whose "Your correction" is filled
  * in, for a string the catalogue has, passing the same checks every catalogue passes. Prints how many were taken and each row that was not,
  * and exits 1 if any was not. Never marks a language as reviewed (that is `idno:translations:mark-reviewed`). Reads and writes files only.
+ *
+ * Arguments: the locale (`sw_KE`) and the CSV file that came back. A sheet larger than
+ * `ReviewSheet::MAX_BYTES` is refused. If a catalogue cannot be written part way through, earlier ones
+ * keep their corrections: run the import again, and corrections already taken are skipped.
+ *
+ * Example:
+ *
+ *     composer console -- idno:translations:sheet-import sw_KE sw_KE-corrected.csv
  */
 #[AsCommand('idno:translations:sheet-import', 'Takes the corrections of a returned review sheet into a language\'s translations')]
 final class TranslationsSheetImportCommand extends Command

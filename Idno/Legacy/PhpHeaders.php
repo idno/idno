@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 /**
- * PHP's own header list (`headers_list()`, `header_remove()`, `header()`), where the SAPI keeps one: nothing under the command line,
- * and nothing once the output has begun.
+ * Reads and changes the headers PHP itself holds for the response (`headers_list()`, `header_remove()`, `header()`), where the server API keeps a list:
+ * not under the command line, and not once the output has begun. Where there is no list the header methods do nothing.
  */
 final class PhpHeaders implements HeaderQueue
 {

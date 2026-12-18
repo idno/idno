@@ -60,6 +60,12 @@ use Symfony\Component\Messenger\Worker;
  * event and a worker handled one queue's events. Events now share one queue of messages that cannot
  * be filtered by that name, and nothing bundled enqueues to any name but `default`, so a worker
  * handles the events of every queue name; it says so when given another one.
+ *
+ * Examples:
+ *
+ *     composer console -- service-event-queue --once
+ *     composer console -- service-event-queue --interval=5 --time-limit=1800
+ *     composer console -- service-event-queue --requeue-abandoned --once
  */
 #[AsCommand('service-event-queue', 'Runs the asynchronous event queue worker')]
 final class QueueWorkCommand extends Command implements SignalableCommandInterface
@@ -85,7 +91,7 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
     private bool $stopRequested = false;
 
     /**
-     * @param \Closure(): EventQueue         $queue
+     * @param \Closure(): EventQueue         $queue the site's event queue, asked whether it is asynchronous
      * @param \Closure(): LegacyQueueDrain   $drain
      * @param \Closure(): AbandonedMessages  $abandoned
      * @param \Closure(): ReceiverInterface  $transport the `idno` transport
@@ -116,6 +122,7 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         parent::__construct();
     }
 
+    /** Declares `--queue`, `--interval`, `--time-limit`, `--once` and `--requeue-abandoned`. */
     protected function configure(): void
     {
         $this->addOption('queue', null, InputOption::VALUE_OPTIONAL, 'The named queue to process (every queue name is served: see the command\'s documentation)', 'default');
@@ -125,6 +132,11 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         $this->addOption('requeue-abandoned', null, InputOption::VALUE_NONE, 'Put the messages a worker took over an hour ago and never finished back in the queue before starting');
     }
 
+    /**
+     * Refuses (exit 1) unless the site is set up, the queue is asynchronous and the site's address is known; then reports and optionally
+     * requeues abandoned messages, drains the previous version's queue and consumes events. Exits 0 when stopped on purpose, 1 when
+     * `--once` gave up because the database stayed busy.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if ($this->kernel instanceof \Idno\Kernel && !$this->kernel->legacyBooted()) {
@@ -229,6 +241,7 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         return min(self::MEMORY_LIMIT_BYTES, (int) ($bytes * 0.8));
     }
 
+    /** Requeues the messages a worker took long ago and never finished (with `--requeue-abandoned`), or says how many there are. */
     private function reportAbandoned(InputInterface $input, OutputInterface $output): void
     {
         $abandoned = ($this->abandoned)();
@@ -244,9 +257,6 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
     }
 
     /**
-     * @return bool true when `--once` gave up because the database stayed busy
-     */
-    /**
      * The daemon's time limit from the option: whole seconds, 0 (or less) for none; a value that is not a
      * number is the default.
      */
@@ -259,6 +269,15 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         return max(0, (int) $option);
     }
 
+    /**
+     * Runs the Messenger worker on the `idno` transport until it is stopped (a signal, the time limit, memory use, `messenger:stop-workers`),
+     * or, with `$once`, until the queue is empty. Prints a line as each event is taken, finishes or fails.
+     *
+     * @param int $interval  seconds to sleep when the queue is empty
+     * @param int $timeLimit seconds to run before stopping by itself, 0 for no limit
+     *
+     * @return bool true when `--once` gave up because the database stayed busy
+     */
     private function consume(OutputInterface $output, int $interval, bool $once, int $timeLimit): bool
     {
         $transport = ($this->transport)();
@@ -325,11 +344,13 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         return $stopWhenEmpty?->gaveUp() ?? false;
     }
 
+    /** The signals that stop the worker cleanly: SIGTERM, SIGINT and SIGQUIT, when PHP can receive signals at all. */
     public function getSubscribedSignals(): array
     {
         return SignalRegistry::isSupported() ? [\SIGTERM, \SIGINT, \SIGQUIT] : [];
     }
 
+    /** Asks the worker to finish its current message and stop; the command then exits 0. */
     public function handleSignal(int $signal, int|false $previousExitCode = 0): int|false
     {
         // Remembered even before the worker exists (during the abandoned report or the drain), so the

@@ -14,5 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
  */
 interface CurrentUserSource
 {
+    /**
+     * The member making the request, or null for a visitor.
+     */
     public function current(Request $request): ?SessionUser;
 }

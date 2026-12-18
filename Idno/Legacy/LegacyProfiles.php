@@ -13,11 +13,14 @@ use Idno\Http\Controller\Profile\Profiles;
 use Idno\Http\Page\PageContext;
 
 /**
- * What the profile page asks the site, over the legacy application: what `Idno\Pages\User\View` asked, moved here unchanged, so the same lookups are made in
- * the same order and the same database statements are sent.
+ * Adapts the member's profile page to the legacy application: it finds a member by username, chooses which kinds of post to list, reads one page of the
+ * member's published posts, and lists the kinds of post the site has so the profile can offer a link to each.
  */
 final class LegacyProfiles implements Profiles
 {
+    /**
+     * The member with this username, or null. A closed account and a member banned with their profile hidden are missing to everyone but an administrator.
+     */
     public function byHandle(string $handle): ?User
     {
         $user = User::getByHandle($handle);
@@ -31,6 +34,9 @@ final class LegacyProfiles implements Profiles
         return $user instanceof User ? $user : null;
     }
 
+    /**
+     * The content type classes a profile address lists: `note/photo` names two categories, `all` every type, and null (no path) every registered type.
+     */
     public function typesFor(?string $friendly): array
     {
         if ($friendly === null) {
@@ -54,6 +60,9 @@ final class LegacyProfiles implements Profiles
         return $types;
     }
 
+    /**
+     * One page of the member's published posts of the given types: the posts as `items` and the total number as `count`.
+     */
     public function stream(User $user, array $types, int $offset): array
     {
         $criteria = ['owner' => $user->getID(), 'publish_status' => 'published'];
@@ -63,6 +72,9 @@ final class LegacyProfiles implements Profiles
         return ['items' => $items, 'count' => (int) $count];
     }
 
+    /**
+     * The kinds of post the site has, one for each registered content type whose address segment is made of letters and hyphens, in registration order.
+     */
     public function kinds(): array
     {
         $kinds = [];
@@ -83,6 +95,9 @@ final class LegacyProfiles implements Profiles
         return $kinds;
     }
 
+    /**
+     * How many published posts of these classes the member has.
+     */
     public function countPosts(User $user, array $classes): int
     {
         return (int) Entity::countFromX($classes, ['owner' => $user->getID(), 'publish_status' => 'published']);
@@ -98,6 +113,9 @@ final class LegacyProfiles implements Profiles
         return (string) Idno::site()->config()->title;
     }
 
+    /**
+     * When the member's record last changed, as a timestamp; 0 when unknown.
+     */
     public function updated(User $user): int
     {
         $updated = $user->updated;
@@ -110,6 +128,9 @@ final class LegacyProfiles implements Profiles
         return (string) $user->getHandle();
     }
 
+    /**
+     * Saves the member from the form fields of the request. False when the save fails.
+     */
     public function saveFromInput(User $user): bool
     {
         return (bool) $user->saveDataFromInput();
@@ -125,6 +146,9 @@ final class LegacyProfiles implements Profiles
         return (string) $user->getURL();
     }
 
+    /**
+     * The page the visitor came from, if it is one of this site's own addresses, otherwise the site's own address (`RedirectTarget::sanitize()`).
+     */
     public function referrer(PageContext $page): string
     {
         return \Idno\Http\RedirectTarget::sanitize($page->request()->headers->get('Referer') ?? '', \Idno\Core\Idno::site()->config()->getDisplayURL(), \Idno\Core\Idno::site()->config()->getURL());

@@ -27,6 +27,9 @@ final class UsersController
     {
     }
 
+    /**
+     * The Users page: the site's members, waiting invitations, reserved usernames and blocked addresses.
+     */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true)]
     public function list(PageContext $page): Response
@@ -34,6 +37,9 @@ final class UsersController
         return $this->pages->list($page);
     }
 
+    /**
+     * Finds members by name or email address for the Users page's script and answers JSON: how many matched and their rows.
+     */
     #[Route('/{lead}search/users{slash}', name: 'idno_search_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Search\User', settingsPage: true, defaultType: 'json')]
     public function search(PageContext $page): Response
@@ -41,6 +47,9 @@ final class UsersController
         return $this->pages->search($page);
     }
 
+    /**
+     * Does what the Users page's form asks (the `action` field names it) and goes back to the page with a message. A POST with the form token.
+     */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true, methods: ['POST'])]
     public function act(PageContext $page): Response

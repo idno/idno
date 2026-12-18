@@ -1,29 +1,44 @@
 # Idno for Developers
 
-We want Idno to be as easy to extend and develop for as it is to use. This documentation is a work in progress, and
-we welcome contributions. See [the open source community](../community/index.md) for details on how you can get involved.
+This section is for people who want to extend, theme, translate or contribute to Idno. It assumes you know PHP and does not assume you know Idno's code. It is a work in progress, and we welcome contributions: see [the open source community](../community/index.md) for how to get involved.
 
-## Notes on development
+## Where to start
 
-* [Building Idno](build.md)
+| You want to | Start here |
+|---|---|
+| Write your first plugin | [Your first plugin](plugins/first-plugin.md) |
+| Change how a site looks | [Themes](themes/index.md), then [Templates](templating/index.md) |
+| Translate Idno or a plugin | [Translating Idno](languages/index.md) |
+| Bring a 1.x plugin or theme to 2.0 | [Upgrading a plugin or theme](plugins/upgrading.md) |
+| Fix a bug or add a feature to Idno itself | [Contributing](#contributing-to-idno) below |
+
+## Plugins
+
+* [Your first plugin](plugins/first-plugin.md): a recipe content type from nothing, step by step
+* [How a plugin is laid out](plugins/index.md): folders, `plugin.ini`, where Idno finds a plugin, turning it on
+* [The plugin class](plugins/class.md): `Main` and what it registers
+* [Pages and routes](plugins/pages.md): controllers, routes, permissions, an administration settings page
+* [Forms and tokens](plugins/forms.md)
+* [Services](plugins/services.md): what your classes can ask Idno for
+* [Events](plugins/events.md): what happens on the site, and how to listen
+* [Console commands](plugins/console.md)
+* [Storing and finding data](plugins/data.md) and [Indexed fields](plugins/indexed-fields.md)
+* [Permissions and escaping](plugins/security.md)
+* [Outbound HTTP requests](plugins/http.md)
+* [The API and Micropub](plugins/api.md)
+* [Upgrading a plugin or theme to Idno 2.0](plugins/upgrading.md)
+
+## Templates, themes and translation
+
+* [Templates](templating/index.md) and [extending them](templating/extending.md)
+* [Themes](themes/index.md)
+* [Translating Idno](languages/index.md) and [reviewing a translation](languages/reviewing.md)
+
+## Contributing to Idno
+
+* [Building JavaScript and CSS](build.md)
+* [Running the tests](testing.md), including [testing a plugin](testing.md#testing-a-plugin)
 * [Coding standards](standards.md)
 * [Commit messages](commit-messages.md)
 * [Submitting a pull request](pull-requests.md)
-* [Testing](testing.md)
-
-## Idno components
-
-* [Plugins](plugins/index.md)
-    * [The plugin class](plugins/class.md)
-    * [Pages](plugins/pages.md)
-    * [Forms](plugins/forms.md)
-    * [Services](plugins/services.md)
-    * [Events](plugins/events.md)
-    * [Console commands](plugins/console.md)
-    * [API](plugins/api.md)
-    * [Outbound HTTP requests](plugins/http.md)
-    * [Indexed fields](plugins/indexed-fields.md)
-    * [Upgrading a plugin or theme to Idno 2.0](plugins/upgrading.md)
-* [Templating](templating/index.md)
-* [Themes](themes/index.md)
-* [Translating Idno](languages/index.md)
+* [The release checklist](release-checklist.md)

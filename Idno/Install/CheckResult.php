@@ -18,6 +18,14 @@ final class CheckResult
     public const FAIL = 'fail';
     public const WARN = 'warn';
 
+    /**
+     * @param string   $id      a short name for the check
+     * @param string   $state   OK, FAIL or WARN
+     * @param Message  $title   what was checked
+     * @param ?Message $meaning what a failure or warning means (none when all is fine)
+     * @param ?Message $fix     how to put it right
+     * @param string   $command a shell command that fixes it, shown as it is
+     */
     public function __construct(
         public readonly string $id,
         public readonly string $state,

@@ -49,6 +49,9 @@ final class InboxController
     {
     }
 
+    /**
+     * An inbox read as a collection. It is always empty, because what was received is not shown to anyone. `$handle` is empty for the shared inbox.
+     */
     #[Route('/{lead}actor/{handle}/inbox{slash}', name: 'inbox', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
     #[Route('/{lead}inbox{slash}', name: 'shared_inbox', requirements: self::SHARED_ROUTE, defaults: self::SHARED, methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Inbox', publicOnPrivateSite: true)]

@@ -100,6 +100,9 @@ final class PageRenderer
         return $this->drawer->drawTemplate($name, $vars);
     }
 
+    /**
+     * The site's 404 page, answered with status 404. It says nothing of why: a page that is missing and one the viewer may not see look the same.
+     */
     public function notFound(PageContext $context): Response
     {
         $context->setStatus(404);
@@ -110,6 +113,9 @@ final class PageRenderer
         ], 404);
     }
 
+    /**
+     * The site's 410 page, for content that was there and is not now, answered with status 410.
+     */
     public function gone(PageContext $context): Response
     {
         $context->setStatus(410);
@@ -120,6 +126,9 @@ final class PageRenderer
         ], 410);
     }
 
+    /**
+     * The site's 403 page, answered with status 403. `$title` is the page's heading, empty for the default.
+     */
     public function denied(PageContext $context, string $title = ''): Response
     {
         $context->setStatus(403);

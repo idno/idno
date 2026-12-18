@@ -1,7 +1,7 @@
 <?php
 
-// No strict_types here, on purpose: the code below is moved unchanged from index.php and
-// must coerce exactly as it did there.
+// No strict_types here, on purpose: the routing below relies on PHP's loose type coercion,
+// as the legacy router always has.
 
 namespace Idno\Legacy;
 
@@ -9,8 +9,8 @@ use Idno\Core\Config;
 use Idno\Core\PageHandler;
 
 /**
- * Serves a request with the legacy router: the routing that index.php did before the
- * Symfony kernel handled requests, moved here unchanged.
+ * Hands a request to the legacy router (Toro), which picks the legacy page class for the address and runs it. Only the first kernel booted
+ * in a process can use it, because only that kernel's routes are the legacy application's own.
  */
 final class LegacyDispatcher
 {
@@ -35,7 +35,7 @@ final class LegacyDispatcher
     }
 
     /**
-     * The routes to serve: when the site is in a subdirectory, the '/' route is also
+     * The route table the legacy router serves: when the site is in a subdirectory, the '/' route is also
      * registered at basePath() . '/'.
      */
     public function routes(): PageHandler

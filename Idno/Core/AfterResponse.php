@@ -3,8 +3,10 @@
 namespace Idno\Core {
 
     /**
-     * Work that is done after the visitor has their answer, in the same process, when the site's queue is not
+     * Runs work after the visitor has their answer, in the same process, when the site's queue is not
      * asynchronous (with an asynchronous queue the work is queued for the worker instead).
+     *
+     * Use `later()` from anywhere in a page. Use `run()` from a page that is about to redirect.
      */
     class AfterResponse
     {

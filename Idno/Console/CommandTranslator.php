@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 final class CommandTranslator
 {
     /**
-     * @param \Closure(): Language $language
+     * @param \Closure(): Language $language Fetched only when a text is translated: the site's language service needs the legacy application
      */
     public function __construct(
         #[Autowire(service: 'kernel')]
@@ -31,6 +31,9 @@ final class CommandTranslator
     }
 
     /**
+     * The text in the site's language, with `$subs` put into its `%s` placeholders. In English, as written,
+     * when the site is not there.
+     *
      * @param list<string|int|float> $subs values for the `%s` placeholders of the text
      */
     public function translate(string $text, array $subs = []): string

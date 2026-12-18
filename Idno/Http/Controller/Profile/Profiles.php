@@ -52,6 +52,9 @@ interface Profiles
      */
     public function countPosts(User $user, array $classes): int;
 
+    /**
+     * The title of the account's profile page.
+     */
     public function title(User $user): string;
 
     /**
@@ -64,6 +67,9 @@ interface Profiles
      */
     public function updated(User $user): int;
 
+    /**
+     * The account's handle, the part its profile address ends in.
+     */
     public function handle(User $user): string;
 
     /**

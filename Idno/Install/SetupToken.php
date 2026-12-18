@@ -20,6 +20,7 @@ final class SetupToken
     /** How long the cookie lasts: thirty days. */
     public const LIFETIME = 2592000;
 
+    /** @param InstallPaths $paths says where the marker file lives */
     public function __construct(private readonly InstallPaths $paths)
     {
     }
@@ -44,6 +45,9 @@ final class SetupToken
         return $token;
     }
 
+    /**
+     * Whether a setup is unfinished: the marker file exists, so the site has no administrator yet.
+     */
     public function pending(): bool
     {
         return is_file($this->paths->marker());

@@ -22,6 +22,9 @@ final class DocumentCheck
 {
     private const WHITESPACE = " \t\n\r";
 
+    /**
+     * Why a row's `contents` cannot be copied, as a short sentence for the reject list, or null when they can.
+     */
     public static function problem(string $contents): ?string
     {
         if (!mb_check_encoding($contents, 'UTF-8')) {

@@ -24,7 +24,7 @@ If your site is on the fediverse and you are changing its domain, read ["What ot
 
     Moving more than once? List every address the site has had. If you set the site up from environment variables, use `IDNO_URL` and `IDNO_PREVIOUS_ADDRESSES` (a comma-separated list).
 
-    Only changing from `http` to `https`? List the `http` address in `previous_addresses` the same way: either one is recognised. If your site lives in a folder of the domain (`https://example.net/blog/`), put the whole address in `url`; your files are not affected by the folder.
+    Only changing from `http` to `https`? List the `http` address in `previous_addresses` the same way: either one is recognized. If your site lives in a folder of the domain (`https://example.net/blog/`), put the whole address in `url`; your files are not affected by the folder.
 7. **Point the domain at the new server**, with a certificate for it, and start the site.
 
 That is all. Do not search and replace in the database or the files.
@@ -53,17 +53,12 @@ If your site runs Idno 1.x (a site hosted by `<name>.idno.co`, say), move and up
 
 ## The export and import pages
 
-An administrator finds these under Site Configuration, "Export" and "Import".
+Exporting and importing posts through the administration pages is a different job from moving a site: it copies posts,
+not the site. [Importing and exporting](../admin/import-export.md) describes the pages, the RSS, WordPress and full
+archive exports, and the WordPress and Blogger importers. Some limits of the importers matter when you plan a move from
+another blog:
 
-### Export
-
-* **RSS file** and **WordPress (WXR) file**: your posts as a feed that other sites read. "Include private posts?" is off by default. Off, the file holds public, published posts only, **also for an administrator**. On, an administrator's file holds every member's private posts and drafts as well, and each private post or draft is marked `private` or `draft` in the file, so a site that imports it does not publish it. A member's own export (Account, "Export your data") holds that member's posts only.
-* **Full archive** (needs the PHP `zip` extension: without it the page says so instead of offering the button): a complete, restorable copy of the site as one zip file: every entity as JSON and as HTML, every attached file, the settings (`config.json`, with passwords, keys and secrets left out *by the name of the setting*: it is a list of names that look like secrets, so a secret kept under another name would be in it, and you should read `config.json` before you share the archive; never the configuration file), and `exported_data.sql`, the stored records exactly as they are. **It contains every account's password hash and every user's private key for signing their posts to the fediverse (whoever has the archive can sign as any user), and every private post: keep it as carefully as a backup of your database.** In the entity JSON, a post's `access` is `PUBLIC`, `SITE`, or `PRIVATE` for a post limited to a member or group; a post is never written as more public than it is. `exported_data.sql` holds the records exactly as stored. Only administrators can download it, and it is removed when you make a new one and when it is a week old (checked when the export page is loaded). One archive is made at a time; you are emailed when it is ready, and the export page then links to it. It is made by the queue's worker when the site's queue is asynchronous, and right after the page answers otherwise.
-
-### Import
-
-* **WordPress**: a WordPress export file (an RSS file exported from another Idno site works too). Each post becomes an article, or a note when it has no title and is short. A private post (or one with a password) is imported private to you, and a draft, a pending or a scheduled post as a draft: an import never publishes what was not published. Pages, attachments and posts in the trash are skipped. Approved comments become replies (not spam, pending comments, pingbacks or trackbacks). Pictures on wordpress.com are copied to your site.
-* **Blogger**: a Blogger export file. Posts become articles, drafts stay drafts, **pages become articles too** (Idno has no pages), and comments become replies. Pictures on blogspot.com are copied; most Blogger pictures are on blogger.googleusercontent.com, and stay where they are.
-* Nothing you import is announced: it is not sent to your followers, syndicated, sent as a webmention or pinged to a hub.
-* The file can be up to 32 MB: export a shorter period from the other site and import the files one after another. Importing the same file twice makes every post twice. An item the import cannot save is skipped and the rest goes on; the mail says how many posts were imported. If an import stops part-way, the posts already imported stay: check your posts before you upload the file again, and Idno will not run an upload it had already started (a requeued or duplicated job for the same upload; uploading the same file again is a new upload and imports its posts again). An import that meets 25 errors in a row (items that could not be saved one after another) stops, counts as failed, and its mail says so and how many posts it had imported: look in the site's log.
-* You are emailed when the import is done, or when it failed (a file that is empty, is not XML or holds no post).
+* Nothing you import is announced. It is not sent to your followers, syndicated, sent as a webmention or pinged to a hub.
+* An import file can be up to 32 MB. To bring in more, export a shorter period from the other site and import the files one after another.
+* Importing the same file twice makes every post twice. An item the import cannot save is skipped and the rest goes on.
+* An import that meets 25 errors in a row stops and counts as failed. Its email says so and how many posts it had imported. Look in the site's log.

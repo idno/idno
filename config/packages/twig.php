@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// The Twig environment: cache location and reload behaviour. Template lookup is the site's own (Idno\Templating).
 return static function (ContainerConfigurator $container): void {
     $container->extension('twig', [
         // Compiled templates are PHP files that get included: they live in the kernel's cache directory, trusted

@@ -70,7 +70,7 @@ Open `/admin/import/` ("Import" in the menu). You can import:
 **Blogger**
 : Upload the XML file Blogger makes when you back up your content. Each post becomes a text post on your site, its
   labels become hashtags, its comments come with it, and pictures stored on Blogspot are copied to your site. Drafts
-  stay drafts.
+  stay drafts. A Blogger page is imported as a post too, with its own date.
 
 Choose the file, then press **Import your data**. The import runs in the background, so you can leave the page. When
 it has finished, you get an email saying whether it worked (so set up [Email](email.md) first). Imported posts are

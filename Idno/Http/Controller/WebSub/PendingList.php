@@ -18,6 +18,9 @@ final class PendingList
     /** How long an entry is pending: a day. */
     public const LEASE_SECONDS = 86400;
 
+    /**
+     * The pending list a stored value holds. Anything that is not the list this class makes gives a new, empty one. Never throws.
+     */
     public static function read(mixed $stored): \stdClass
     {
         if (!is_string($stored) || $stored === '') {

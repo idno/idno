@@ -15,6 +15,9 @@ final class SheetCsv
     private const FORMULA_START = '/^\'*[=+\-@\t\r]/';
 
     /**
+     * The text of a sheet file for $rows: every cell quoted, a byte order mark first, CRLF after each row.
+     * Pass a cell that may hold user text through protect() first so a spreadsheet does not run it as a formula.
+     *
      * @param list<list<string>> $rows
      */
     public static function write(array $rows): string

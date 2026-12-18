@@ -50,7 +50,10 @@ final class LegacyRoutedPages
     {
     }
 
-    // After RouterListener (32), PluginRouteGate (31) and LegacyRouteOverride (30), which may hand a request to the catch-all; before the firewall (8)
+    /**
+     * Routes a catch-all request to the controller action that the legacy route table chose for it, when the page class names one. Runs after
+     * RouterListener (32), PluginRouteGate (31) and LegacyRouteOverride (30), which may hand a request to the catch-all, and before the firewall (8).
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 29)]
     public function onRequest(RequestEvent $event): void
     {

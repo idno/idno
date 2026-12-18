@@ -23,6 +23,9 @@ final class VideoSettings
     {
     }
 
+    /**
+     * Whether videos on open services (PeerTube, Loops) may be posted and played. The answer is yes unless an administrator turned them off.
+     */
     public function openServicesAllowed(): bool
     {
         $setting = $this->settings->get(self::OPEN_SERVICES);

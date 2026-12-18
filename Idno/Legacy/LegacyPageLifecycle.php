@@ -19,9 +19,10 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * The page lifecycle of a page a controller serves, over the legacy application: what `Page::init()`, the legacy router's
- * refusal of an API request on an account page and `Page::get()` did, in that order, for a request the router never saw.
- * Built when a site page's request needs it (it needs `Idno::site()`).
+ * Runs the steps a legacy page went through for a page that a controller serves: setting the page up and choosing its template type
+ * (`Page::init()`), refusing an API request to an account page, checking the visitor may see the page, checking the form token, and announcing the
+ * request to plugins with the `page/ready`, `page/head` and `page/<method>` events, in that order. It is built when a site page's request
+ * needs it, because it needs the booted legacy application.
  */
 final class LegacyPageLifecycle implements PageLifecycle
 {
@@ -29,11 +30,17 @@ final class LegacyPageLifecycle implements PageLifecycle
     {
     }
 
+    /**
+     * Switches the request to a stateless one, with nobody signed in, for a page that authenticates its own requests.
+     */
     public function beginStatelessRequest(PageContext $context): void
     {
         Idno::site()->session()->beginStatelessRequest();
     }
 
+    /**
+     * Prepares the page: builds the legacy page object for it, applies the `_t` template type the request asked for (only a type the site allows), and triggers `page/ready`.
+     */
     public function begin(PageContext $context): void
     {
         $site = Idno::site();
@@ -90,6 +97,9 @@ final class LegacyPageLifecycle implements PageLifecycle
         ]);
     }
 
+    /**
+     * Whether the request must be refused because a signed API request may not reach an account page (credentials live there). When it does, the refusal is logged and a message is put in the session for the 403 page.
+     */
     public function refusesApiRequest(PageContext $context): bool
     {
         $site = Idno::site();
@@ -104,6 +114,9 @@ final class LegacyPageLifecycle implements PageLifecycle
         return true;
     }
 
+    /**
+     * Whether the visitor may see the page: always on a public site or for a signed-in member, otherwise only a page the site marks as public.
+     */
     public function mayView(PageContext $context): bool
     {
         $site = Idno::site();
@@ -114,6 +127,10 @@ final class LegacyPageLifecycle implements PageLifecycle
         return $site->routes()->isRoutePublic($site->currentPage());
     }
 
+    /**
+     * Lets the visitor in: triggers `page/head`, checks the form token for a method that changes state, and triggers `page/<method>`. Throws a
+     * `LogicException` for a page that skips the form token when the request was not made stateless first.
+     */
     public function enter(PageContext $context): void
     {
         $site = Idno::site();
@@ -151,6 +168,10 @@ final class LegacyPageLifecycle implements PageLifecycle
         $site->events()->triggerEvent('page/' . strtolower($method), $data);
     }
 
+    /**
+     * Refuses a state-changing request that has no valid form token, and a request whose body PHP discarded for its size. An API request needs no token.
+     * A refused browser POST is sent back to the form with a message, and any other method is refused with a 403.
+     */
     private function requireFormToken(string $method, mixed $page, Request $request): void
     {
         $site = Idno::site();
@@ -188,6 +209,9 @@ final class LegacyPageLifecycle implements PageLifecycle
         throw new AccessDeniedException();
     }
 
+    /**
+     * The headers every page of the site sends. None while the unit tests run.
+     */
     public function standardHeaders(): array
     {
         if (defined('IDNO_UNIT_TEST')) {
@@ -201,6 +225,9 @@ final class LegacyPageLifecycle implements PageLifecycle
         ];
     }
 
+    /**
+     * Logs the exception as critical, counts it in the site's statistics and alerts the administrator. It never throws.
+     */
     public function reportException(\Throwable $e): void
     {
         $message = $e->getMessage() . ' [' . $e->getFile() . ':' . $e->getLine() . ']';

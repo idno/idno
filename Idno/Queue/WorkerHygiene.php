@@ -39,11 +39,16 @@ final class WorkerHygiene implements MiddlewareInterface, EventSubscriberInterfa
     {
     }
 
+    /** Listens to the worker's running event, which comes after each message and whenever the worker is idle. */
     public static function getSubscribedEvents(): array
     {
         return [WorkerRunningEvent::class => 'onWorkerRunning'];
     }
 
+    /**
+     * Middleware: around a message the worker received, checks the database connection, then logs off whoever the
+     * event ran as and empties the entity cache, whether the handler returned or threw.
+     */
     public function handle(Envelope $envelope, StackInterface $stack): Envelope
     {
         if ($envelope->last(ReceivedStamp::class) === null) {
@@ -71,6 +76,7 @@ final class WorkerHygiene implements MiddlewareInterface, EventSubscriberInterfa
         }
     }
 
+    /** Checks the database connection between messages. */
     public function onWorkerRunning(WorkerRunningEvent $event): void
     {
         $this->replaceLostConnection();

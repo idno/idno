@@ -3,7 +3,9 @@
 namespace Idno\Core\Deprecated {
 
     /**
-     * Deprecated functions from Idno
+     * Old methods of the `Idno` class that now only pass the call on to the service that replaced them (the routes
+     * and the events), after logging a deprecation notice at debug level. The comment of each says what to call
+     * instead. Code written today does not use any of them.
      */
     trait Idno
     {

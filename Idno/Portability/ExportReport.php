@@ -16,7 +16,7 @@ final class ExportReport
     /** Files the file store could not be asked for (it failed, as opposed to not having the file): they are not in the archive. */
     public int $filesUnread = 0;
 
-    /** @var array<string, true> */
+    /** @var array<string, true> the ids of the files already counted in $filesUnread */
     private array $unreadIds = [];
 
     /** A file the store failed to read: counted once, however many entries use it. */

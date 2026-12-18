@@ -11,8 +11,6 @@ namespace Idno\Legacy;
  * page address go to the error log; the page shows them only when the site is in debug mode, and
  * then as text (they can contain text taken from the request). An error before the legacy
  * application exists (while the kernel boots) is treated as not in debug mode.
- *
- * Moved from Idno/start.php.
  */
 final class FatalErrorPage
 {

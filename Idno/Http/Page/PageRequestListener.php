@@ -174,6 +174,9 @@ final class PageRequestListener
     }
 
     // Before Idno\Legacy\LegacyHeaderReconciler (priority 8), which works on the response this leaves
+    /**
+     * Adds to a site page's response the headers every page sends and the ones the page asked for, and says the answer depends on `Accept` for a post's permalink.
+     */
     #[AsEventListener(event: KernelEvents::RESPONSE, priority: 16)]
     public function onResponse(ResponseEvent $event): void
     {

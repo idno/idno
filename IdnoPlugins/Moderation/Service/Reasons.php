@@ -46,11 +46,17 @@ final class Reasons
         ];
     }
 
+    /**
+     * Whether this is the slug of a reason the report form offers.
+     */
     public function isValid(mixed $slug): bool
     {
         return is_string($slug) && array_key_exists($slug, $this->all());
     }
 
+    /**
+     * Whether this reason marks a case as urgent.
+     */
     public function isUrgent(mixed $slug): bool
     {
         return in_array($slug, self::URGENT, true);

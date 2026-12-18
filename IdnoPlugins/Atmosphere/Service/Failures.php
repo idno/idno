@@ -25,6 +25,12 @@ final class Failures
     {
     }
 
+    /**
+     * Logs a failed write and keeps what the member should be told on their settings page.
+     *
+     * `$what` says what was being done, `$e` is what went wrong, and `$client` carries anything the client learned along the way
+     * (a refreshed token, a new nonce), which is kept too. Nothing is thrown from here, so the post that was being saved is not lost.
+     */
     public function record(string $what, \Throwable $e, User $user, ?ATProtoClient $client): void
     {
         $this->logger->error('Atmosphere: ' . $what . ': ' . LogText::clean($e->getMessage()));

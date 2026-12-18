@@ -4,12 +4,19 @@ namespace Idno\Core\Templating {
 
     use Idno\Entities\User;
 
+    /**
+     * Turns plain text into linked text for display: web addresses, hashtags and @mentions become links. The links are made
+     * in the text of the HTML only, never inside a tag, a comment, an existing link, or a script, style or textarea.
+     * Used by `DefaultTemplate`.
+     */
     trait Parsing
     {
 
 
         /**
-         * Automatically links URLs embedded in a piece of text
+         * Automatically links URLs embedded in a piece of text. Trailing punctuation (a full stop, a comma, an unmatched
+         * closing bracket) is left outside the link. Links to other sites open in a new tab. The link text is the address,
+         * shortened to 100 characters.
          *
          * @param  string $text
          * @param  string $code Optionally, code to inject into the anchor tag (eg to add classes). '%URL%' is replaced with the URL. Default: blank.
@@ -64,9 +71,11 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Link any hashtags in the text
+         * Link any hashtags in the text to this site's tag page (`tag/example`). A tag that is only one to three digits, or
+         * six hexadecimal characters (a colour code), is left as it is. Character entities such as `&auml;` are decoded, except
+         * those for `< > & " ' and a backtick`, which stay as they were.
          *
-         * @param  $text
+         * @param  string $text
          * @return string
          */
         function parseHashtags($text)
@@ -105,10 +114,15 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Change @user links into active users.
+         * Change @user links into active users. With no $in_reply_to a name that belongs to a member of this site links to the
+         * member's profile, and any other is left as text. With one address (or a list of exactly one) the mention links to that
+         * person on Twitter or GitHub if the address is on those sites, and otherwise to whatever a listener of the
+         * `template/parseusers` event returns (the mention as text when none does). With a list of several addresses the text is
+         * returned unchanged, because the mention could belong to any of them.
          *
-         * @param type $text        The text to parse
-         * @param type $in_reply_to If specified, the function will make a (hopefully) sensible guess as to where the user is located
+         * @param  string       $text        The text to parse
+         * @param  string|array $in_reply_to If specified, the function will make a (hopefully) sensible guess as to where the user is located
+         * @return string
          */
         function parseUsers($text, $in_reply_to = null)
         {

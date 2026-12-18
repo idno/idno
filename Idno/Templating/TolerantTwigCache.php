@@ -40,6 +40,9 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
         return $this->warned;
     }
 
+    /**
+     * The directory the compiled templates are written to.
+     */
     public function directory(): string
     {
         return $this->directory;
@@ -50,6 +53,10 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
         return $this->files->generateKey($name, $className);
     }
 
+    /**
+     * Writes a compiled template. When the directory cannot be written it logs one warning for the process and writes nothing,
+     * where Twig's own cache would throw.
+     */
     public function write(string $key, string $content): void
     {
         try {
@@ -76,6 +83,9 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
         return $this->files->getTimestamp($key);
     }
 
+    /**
+     * Deletes the compiled file of a template, when this process is allowed to.
+     */
     public function remove(string $name, string $cls): void
     {
         try {

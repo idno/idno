@@ -71,6 +71,9 @@ final class SchemaState
     {
     }
 
+    /**
+     * Works out the status afresh, by the steps above. Throws when the database fails in any way but being unreachable.
+     */
     public function status(): SchemaStatus
     {
         $this->refusal = null;

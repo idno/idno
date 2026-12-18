@@ -9,6 +9,20 @@
 
 namespace Idno\Core {
 
+    /**
+     * The site's settings: one object that holds every setting, from the defaults, the boot files, the environment and the
+     * database.
+     *
+     * Read a setting as a property, `$config->title`, and set it the same way. Setting a value changes it for this request
+     * only: call save() to keep it. A setting that does not exist reads as null. Which source wins:
+     *
+     *  - the defaults in `$config`, then the settings the administrator saved in the database (load()),
+     *  - then the boot configuration (`config.ini`, `config.json` and environment variables), which always wins and is never
+     *    written to the database, so a value pinned there cannot be changed from the settings page.
+     *
+     * Secrets such as database credentials, and settings that name where code or files live, are never saved to the
+     * database and never read back from it.
+     */
     class Config extends \Idno\Common\Component
     {
 
@@ -42,6 +56,7 @@ namespace Idno\Core {
             'pedantic_mode'          => false, // When true, PHP errors (including notices) will throw exceptions.
         );
 
+        /** @var array The settings the boot configuration supplied, as read by loadIniFiles() */
         public $ini_config = array();
 
         /**
@@ -67,8 +82,10 @@ namespace Idno\Core {
         private $files_folder_readonly = false;
 
         /**
+         * Builds the settings: reads the boot configuration, then runs the component start-up (init()).
+         *
          * @param \Idno\Config\BootConfig|null $bootConfig Boot configuration; when null it is read from the
-         *                                                  project directory, $_SERVER and $_ENV.
+         *                                                  project directory and the process's server and environment variables.
          */
         function __construct(?\Idno\Config\BootConfig $bootConfig = null)
         {
@@ -82,9 +99,12 @@ namespace Idno\Core {
         }
 
         /**
-         * We're overloading the "get" method for the configuration
-         * class, so you can simply check $config->property to get
-         * a configuration value.
+         * Lets a setting be read as a property: `$config->title`.
+         *
+         * Reading a setting that has no value gives null. The name `config` gives the whole array of settings.
+         *
+         * @param  string $name The setting's name.
+         * @return mixed The setting's value, by reference.
          */
 
         function &__get($name)
@@ -97,9 +117,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Overloading the "set" method for the configuration class,
-         * so you can simply set $configuration->property = $value to
-         * overwrite configuration values.
+         * Lets a setting be changed as a property: `$config->title = 'My site'`. The change lasts for this request until
+         * save() is called.
+         *
+         * @param string $name  The setting's name.
+         * @param mixed  $value The new value.
          */
 
         function __set($name, $value)
@@ -112,9 +134,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Overloading the entity property isset check, so that
-         * isset($entity->property) and empty($entity->property)
-         * work as expected.
+         * Lets `isset($config->name)` and `empty($config->name)` work on settings.
+         *
+         * @param  string $name The setting's name.
+         * @return bool True only when the setting has a value that is not empty (so a setting set to false, 0 or the empty
+         *              string is not "set").
          */
 
         function __isset($name)
@@ -127,8 +151,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves configuration information from the database, if possible - while
-         * ensuring that config.ini overwrites db fields.
+         * Reads the stored settings from the database over the defaults, then puts the boot configuration back over them.
+         *
+         * Settings that must come only from the boot configuration (database credentials, paths, the site's address, the
+         * plugin lists a server pins, proxies and the storage service's keys) are dropped from the stored record, so the
+         * database cannot set them. A site with no stored settings is new: it gets the default plugins. A site secret is made
+         * and saved the first time it is missing.
          */
         function load()
         {
@@ -203,8 +231,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Load configuration from the boot configuration (config.ini, config.json
-         * and environment variables, read by \Idno\Config\LegacyConfigLoader).
+         * Applies the boot configuration (config.ini, config.json and environment variables, read by
+         * \Idno\Config\LegacyConfigLoader) over the current settings.
+         *
+         * The site's `host` is always the host of its configured `url`, without a leading `www.`, whatever the request says: it
+         * names the site's record and the folder its files are kept in, so a visitor must not be able to choose it.
          */
         function loadIniFiles()
         {
@@ -230,9 +261,13 @@ namespace Idno\Core {
         }
 
         /**
-         * Saves configuration information to the database, if possible.
+         * Saves the settings to the database, then reloads them so what is in memory is what the next request will see.
          *
-         * @return true|false
+         * Settings that belong to the boot configuration or to the server (credentials, paths, the address, proxies, the
+         * storage service's keys) are left out, and a setting that still holds its boot value is not stored as the
+         * administrator's choice (see withoutBootSettings()).
+         *
+         * @return true|false False when the database refused the record.
          */
         function save()
         {
@@ -314,6 +349,13 @@ namespace Idno\Core {
             return $array;
         }
 
+        /**
+         * Sets every setting to its default: the site's path and address (worked out from the web server's name for the
+         * site, or from `IDNO_DOMAIN` and `IDNO_PORT` on the console), title, time zone, session handling and the default
+         * plugin list. Then applies the boot configuration over them and sets PHP's default time zone.
+         *
+         * Runs when the object is built and again by save(), which is what puts the defaults back under the stored settings.
+         */
         function init()
         {
             // Load the config.ini file in the root folder, if it exists.
@@ -357,7 +399,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Attempt to detect your idno configuration's server name.
+         * Works out the site's base address when no `url` is configured: the web server's own name for the site (with a
+         * port that is not 80 or 443, and the subdirectory the site is in), or the environment's `IDNO_DOMAIN` on the
+         * console. The visitor's Host header is never used.
+         *
+         * @return string The address with a trailing slash, or `/` when nothing names the site.
          */
         protected function detectBaseURL()
         {
@@ -414,7 +460,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a version of the URL suitable for displaying in templates etc
+         * The site's address with the scheme of the current request: `https:` when the request is secure, `http:` when it is
+         * not, so the pages never mix schemes.
          *
          * @return string
          */
@@ -438,9 +485,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the canonical URL of the site
+         * The canonical address of the site, with a trailing slash: `https://example.com/`.
          *
-         * @return string
+         * @return string `/` when the site has no address configured.
          */
         function getURL()
         {
@@ -452,7 +499,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the upload path for Idno.
+         * The folder uploads are written to (the `uploadpath` setting).
          *
          * @return string
          */
@@ -462,7 +509,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the installation path for Idno.
+         * The folder Idno is installed in.
          *
          * @return string
          */
@@ -472,7 +519,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Make sure configuration values are what you'd expect
+         * Gives the `url` and `static_url` settings a trailing slash, or false when they are empty or not addresses.
          */
         protected function sanitizeValues()
         {
@@ -481,10 +528,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Given a URL, ensure it fits the content standards we need
+         * Gives an address a trailing slash.
          *
-         * @param  $url
-         * @return bool
+         * @param  string $url
+         * @return string|false The address with its trailing slash, or false when it is empty or cannot be read as an address.
          */
         function sanitizeURL($url)
         {
@@ -502,10 +549,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Make sure attachment URL is pointing to the right place
+         * Swaps the host of an attachment's address for the `attachment_base_host` setting, when the site has one (a
+         * different host that serves the files). With no such setting the address is returned unchanged.
          *
-         * @param  $url
-         * @return mixed
+         * @param  string $url
+         * @return string
          */
         function sanitizeAttachmentURL($url)
         {
@@ -519,8 +567,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Get a version of the URL without URI scheme or trailing slash
+         * The site's address without the scheme or the trailing slash: `example.com`.
          *
+         * @param  bool $preceding_slashes True to keep the leading `//` instead (`//example.com`).
          * @return string
          */
         function getSchemelessURL($preceding_slashes = false)
@@ -540,7 +589,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the URL for static assets
+         * The address that static files (scripts, styles, images) are served from: the `static_url` setting, or the site's own
+         * address when there is none.
          *
          * @return string
          */
@@ -554,10 +604,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Adds an email address to the blocked list
+         * Adds an email address to the list that may not register, in lower case. Call save() to keep the change.
          *
-         * @param  $email
-         * @return array|bool
+         * @param  string $email
+         * @return array|bool The new list, or false when it is not an email address.
          */
         function addBlockedEmail($email)
         {
@@ -572,9 +622,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve an array of email addresses that are blocked from registering on this site.
+         * The email addresses that are blocked from registering on this site.
          *
-         * @return array
+         * @return array An empty array when there are none.
          */
         function getBlockedEmails()
         {
@@ -587,10 +637,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Remove an email address from the blocklist
+         * Takes an email address off the blocklist. Call save() to keep the change.
          *
-         * @param  $email
-         * @return array|bool
+         * @param  string $email
+         * @return int|false How many entries were removed, or false when the blocklist is empty.
          */
         function removeBlockedEmail($email)
         {
@@ -610,9 +660,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Is the specified email address blocked from registering?
+         * Whether the email address is on the blocklist. Case does not matter. Something that is not an email address is not blocked.
          *
-         * @param  $email
+         * @param  string $email
          * @return bool
          */
         function emailIsBlocked($email)
@@ -630,7 +680,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the name of this site
+         * The name of the site, or the empty string when it has none.
          *
          * @return string
          */
@@ -644,7 +694,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the description of this site
+         * The description of the site, or the empty string when it has none.
          *
          * @return string
          */
@@ -658,7 +708,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the base folder name to use when storing files (usually the site host)
+         * The name of the folder the site's files are stored in (usually the site's host).
+         *
+         * The `file_path_host` setting wins when it is set. Otherwise the folder is found once and then kept as that setting.
+         * A listener of `file/path/host` can change the answer.
          *
          * @return mixed|string
          */
@@ -797,7 +850,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Settles the folder of the site's files before a first file is written to it (called by the file store).
+         * Settles the folder of the site's files before a first file is written to it (called by the file store). Does
+         * nothing when `file_path_host` is already set.
          *
          * @throws \Idno\Storage\Files\FileStoreException when a site that has moved cannot find the folder of its files: nothing is written
          */
@@ -832,7 +886,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a normalized version of the host, for use in file paths etc
+         * The site's host without a `www.`, for use in file paths and the like.
          *
          * @return string
          */
@@ -842,7 +896,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Is this site's content available to non-members?
+         * Whether the site's content is open to visitors who are not members. False for a site that is a walled garden
+         * (the `walled_garden` setting).
          *
          * @return bool
          */
@@ -856,7 +911,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Does this site allow users to have multiple syndication accounts?
+         * Whether a member can connect several accounts of one syndication service (the `multi_syndication` setting).
          *
          * @return bool
          */
@@ -870,7 +925,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Can new users be added to the site? Defaults to true; uses a hook to determine.
+         * Can new users be added to the site? Yes unless a listener of `users/add/check` says no.
          *
          * @return bool
          */
@@ -884,7 +939,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Can the site administrator make this site private? Defaults to true; uses a hook to determine.
+         * Can the site administrator make this site private? Yes unless a listener of `site/walledgarden/check` says no.
          *
          * @return bool
          */
@@ -898,7 +953,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Is this the default site configuration?
+         * Whether the site has no configuration yet: neither a boot configuration nor stored settings were found. That
+         * is what sends a visitor to the installer.
          *
          * @return bool
          */
@@ -978,9 +1034,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Attempt to get a temporary folder suitable for writing in.
+         * A folder that can be written to for temporary files: PHP's upload temporary folder, else the system's, else the
+         * upload path, else `/tmp/`.
          *
-         * @return string
+         * @return string Usually with a trailing slash.
          */
         function getTempDir()
         {
@@ -1011,10 +1068,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Add a trailing slash to the ends of paths
+         * Adds a trailing directory separator to a path when it has none.
          *
-         * @todo   Further sanitization tasks
-         * @param  $path
+         * @param  string $path
          * @return string
          */
         function sanitizePath($path)

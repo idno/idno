@@ -7,6 +7,7 @@ use Idno\Queue\QueuedEvent;
 use Idno\Queue\WorkerHygiene;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// The event queue: Symfony Messenger with two transports (the queue and the failed messages) in one database table.
 return static function (ContainerConfigurator $container): void {
     // The queue of events. Both transports are on the site's own DBAL connection (DoctrineBundle's
     // `default`, the one the record store uses: one database, no second connection) and in the one

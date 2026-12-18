@@ -57,6 +57,10 @@ final class PluginContributionsPass implements CompilerPassInterface
         'container.preload',
     ];
 
+    /**
+     * Adds to `idno.broken_plugins` each plugin that has a service this pass refuses, and strips that plugin's
+     * decorations and unlisted tags so nothing collects them.
+     */
     public function process(ContainerBuilder $container): void
     {
         /** @var array<string, string> $broken */

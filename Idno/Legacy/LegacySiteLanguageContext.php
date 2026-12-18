@@ -9,7 +9,7 @@ use Idno\Core\Idno;
 use Idno\Queue\SiteLanguageContext;
 
 /**
- * The queue's SiteLanguageContext over the legacy language service: the work runs in the site's language (`Language::inLocale()`, which puts the
+ * Runs a queued event in the site's language, over the legacy language service: the work runs in the site's language (`Language::inLocale()`, which puts the
  * language of the process back in a `finally`). A worker lives long, and the settings it read when it started are not what an administrator has
  * saved since, so the language is read again from the stored settings for each event (a language that the configuration file or the environment
  * sets is the one in memory: it wins over what is stored, as it does for pages). The setting in memory is brought up to date too, so that the mail
@@ -21,6 +21,9 @@ final class LegacySiteLanguageContext implements SiteLanguageContext
     {
     }
 
+    /**
+     * Runs the work in the site's language, after reading the language from the stored settings again, and returns what the work returns.
+     */
     public function run(\Closure $work): mixed
     {
         $language = $this->settings->get('language');

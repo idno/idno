@@ -30,6 +30,9 @@ final class WebmentionController
         methods: ['GET', 'POST'],
         formTokenReplacedBy: 'Webmention (W3C): the sender is anonymous; the source page is fetched through the remote client and must link to the target, which must be a page of this site that takes mentions'
     )]
+    /**
+     * The webmention endpoint. A GET shows its page, and a POST receives a mention from another site. The sender needs no sign-in: the source page is fetched and checked, and it must link to a page of this site that takes mentions.
+     */
     public function __invoke(PageContext $page): Response
     {
         return $page->request()->isMethod('POST') ? $this->endpoint->receive($page) : $this->endpoint->page($page);

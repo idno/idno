@@ -20,6 +20,9 @@ final class PublicIds
     /** The longest public id looked up (the column holds 255 characters; an address is at most 2048 bytes anywhere). */
     private const LONGEST = 2048;
 
+    /**
+     * The record store is only read from, never written.
+     */
     public function __construct(private readonly RecordStore $store)
     {
     }

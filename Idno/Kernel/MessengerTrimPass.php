@@ -31,6 +31,9 @@ final class MessengerTrimPass implements CompilerPassInterface
         'Symfony\\Component\\Messenger\\Command\\ConsumeMessagesCommand',
     ];
 
+    /**
+     * Drops the two Messenger commands listed above, found by class or by command name, from the container.
+     */
     public function process(ContainerBuilder $container): void
     {
         foreach ($container->findTaggedServiceIds('console.command') as $id => $tags) {

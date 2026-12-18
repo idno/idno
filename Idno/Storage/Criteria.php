@@ -77,6 +77,9 @@ final class Criteria
         return new self(new AllOf(self::parse($search)));
     }
 
+    /**
+     * The top of the tree: every condition inside it must match.
+     */
     public function root(): AllOf
     {
         return $this->root;

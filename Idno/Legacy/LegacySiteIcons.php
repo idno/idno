@@ -8,7 +8,7 @@ use Idno\Core\Idno;
 use Idno\Http\Controller\Discovery\SiteIcons;
 
 /**
- * The site's icons, title and address over the legacy application, read when asked.
+ * The site's icons, title and address for the web app manifest and the icon links, read from the legacy application when asked.
  */
 final class LegacySiteIcons implements SiteIcons
 {

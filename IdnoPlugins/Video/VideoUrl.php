@@ -517,6 +517,9 @@ final class VideoUrl
         return self::PROVIDERS[$this->provider];
     }
 
+    /**
+     * The video's id on its service, such as the eleven characters of a YouTube address.
+     */
     public function getId(): string
     {
         return $this->id;

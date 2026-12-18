@@ -46,6 +46,16 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
  *
  * It runs whether or not the legacy application booted (it does not, while the schema gate is
  * closed), so it takes nothing from the legacy application and no logger.
+ *
+ * `--without-files` lets the copy of a 1.x site go ahead when its upload directory lacks some files, and
+ * `--convert-files` (run alone, afterwards) marks each file a post attaches with that post once the
+ * files are in place. `--yes` is only for `--drop-legacy`.
+ *
+ * Examples:
+ *
+ *     composer console -- idno:upgrade
+ *     composer console -- idno:upgrade --status
+ *     composer console -- idno:upgrade --drop-legacy --yes
  */
 #[AsCommand('idno:upgrade', 'Creates or upgrades the database: runs the pending migrations, creates the declared field indexes and copies a 1.x database')]
 final class UpgradeCommand extends Command
@@ -76,6 +86,7 @@ final class UpgradeCommand extends Command
         parent::__construct();
     }
 
+    /** Declares `--status`, `--drop-legacy`, `--without-files`, `--convert-files` and `--yes`. */
     protected function configure(): void
     {
         $this->addOption('status', null, InputOption::VALUE_NONE, 'Only print the schema\'s status, the pending migrations and the copy\'s progress; change nothing');
@@ -85,6 +96,7 @@ final class UpgradeCommand extends Command
         $this->addOption('yes', null, InputOption::VALUE_NONE, 'With --drop-legacy: really delete them (this cannot be undone)');
     }
 
+    /** Chooses between the upgrade itself and the `--status`, `--drop-legacy` and `--convert-files` forms, refusing combinations that make no sense. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
@@ -153,6 +165,7 @@ final class UpgradeCommand extends Command
         return Command::FAILURE;
     }
 
+    /** Prints the schema's status, the pending migrations and the 1.x copy's progress; exits 1 for a state the upgrade refuses. */
     private function status(OutputInterface $output, OutputInterface $errors): int
     {
         $status = $this->state->status();
@@ -201,6 +214,7 @@ final class UpgradeCommand extends Command
         $output->writeln($count . ($count === 1 ? ' file' : ' files') . ' that posts attach ' . ($count === 1 ? 'was' : 'were') . ' not in the upload folder and ' . ($count === 1 ? 'was' : 'were') . ' not converted. A file put in the folder later is served to anyone who has its address, as on 1.x, including the attachments of posts that are not public, until idno:upgrade --convert-files has run.', OutputInterface::OUTPUT_PLAIN);
     }
 
+    /** Marks the files that 1.x posts attach with their posts, after a completed upgrade; says why when there is nothing to do. */
     private function convertFiles(OutputInterface $output, OutputInterface $errors): int
     {
         $copier = ($this->copier)();
@@ -234,6 +248,7 @@ final class UpgradeCommand extends Command
         return Command::SUCCESS;
     }
 
+    /** Lists the legacy tables, or with `$yes` deletes them. Refuses while the upgrade is incomplete. */
     private function dropLegacy(bool $yes, OutputInterface $output, OutputInterface $errors): int
     {
         if ($this->legacyTables->oneXBesideCompletedUpgrade()) {
@@ -309,6 +324,7 @@ final class UpgradeCommand extends Command
         }
     }
 
+    /** The 1.x copy's phase, a line for each collection, and the stored error and its detail when it stopped. */
     private function printProgress(UpgradeProgress $progress, OutputInterface $output): void
     {
         if ($progress->noLegacyDatabase) {

@@ -10,6 +10,9 @@ namespace Idno\Security;
  */
 final class ApiSignatureVerifier
 {
+    /**
+     * Whether `$signature` is the signature of `$requestUri` made with `$apiKey`. A member with no key never verifies.
+     */
     public function verify(string $requestUri, #[\SensitiveParameter] string $apiKey, #[\SensitiveParameter] string $signature): bool
     {
         // A member with no key has no way to sign: an HMAC made with an empty key is one anybody can make.

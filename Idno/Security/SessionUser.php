@@ -14,6 +14,12 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class SessionUser implements UserInterface
 {
+    /**
+     * @param string $id        the member's record id
+     * @param string $handle    the member's handle
+     * @param bool   $admin     whether the member is an administrator
+     * @param bool   $stateless whether a signed request or token, not the browser session, signed them in
+     */
     public function __construct(
         private readonly string $id,
         private readonly string $handle,
@@ -28,6 +34,9 @@ final class SessionUser implements UserInterface
         return $this->id;
     }
 
+    /**
+     * The member's handle, as shown on the site.
+     */
     public function getHandle(): string
     {
         return $this->handle;

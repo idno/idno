@@ -18,6 +18,8 @@ not feeds, and not the photos and other files of posts or members' profile pictu
 file. They get a page that says the site is private, offers a way to sign in, and tells people who were invited
 to use the link in their invitation email.
 
+![The page a visitor sees on a private site, saying the site is private and offering sign-in](../img/screens/private-site-visitor.png)
+
 A few pages stay open, so that people can get in:
 
 - signing in (`/session/login`);

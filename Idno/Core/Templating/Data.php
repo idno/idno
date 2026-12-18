@@ -2,15 +2,21 @@
 
 namespace Idno\Core\Templating {
 
+    /**
+     * Data attributes that a plugin asks to have printed on the HTML of every object of one type (`note`, `photo`, and so on),
+     * plus the file modification time used to bust caches. Used by `DefaultTemplate`.
+     */
     trait Data
     {
 
         /**
          * Stores data attributes to be attached to a particular object type
          *
-         * @param $objectType An activity streams object type ('article', 'note', 'photo', etc)
-         * @param $label
-         * @param $value
+         * Adding the same label again replaces its value.
+         *
+         * @param string $objectType An activity streams object type ('article', 'note', 'photo', etc)
+         * @param string $label      The attribute name without the `data-` prefix
+         * @param string $value
          */
         function addDataToObjectType($objectType, $label, $value)
         {
@@ -24,8 +30,8 @@ namespace Idno\Core\Templating {
         /**
          * Returns an array of data attributes to be attached to a particular object type
          *
-         * @param  $objectType An activity streams object type ('article', 'note', 'photo', etc)
-         * @return array
+         * @param  string $objectType An activity streams object type ('article', 'note', 'photo', etc)
+         * @return array label => value; empty when none were added
          */
         function getDataForObjectType($objectType)
         {
@@ -36,10 +42,12 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a string of data attributes to be attached to the HTML of a particular object type
+         * Returns a string of data attributes to be attached to the HTML of a particular object type, as `data-label="value"`
+         * separated by spaces. The values are escaped with addslashes(), which does not make a value safe inside an HTML
+         * attribute, so only a plugin's own fixed values belong here.
          *
-         * @param  $objectType
-         * @return string
+         * @param  string $objectType
+         * @return string empty when there are none
          */
         function getDataHTMLAttributesForObjectType($objectType)
         {
@@ -53,10 +61,11 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Get the modified time of an Idno file.
+         * Get the modified time of a file of the site.
          * Primarily used by cache busting, this method returns when a file was last modified.
          *
-         * @param type $file The file, relative to the known path.
+         * @param  string $file The file, relative to the site's install directory.
+         * @return int Unix time of the file's last change; 0 (and a PHP warning) when the file does not exist
          */
         public function getModifiedTS($file)
         {

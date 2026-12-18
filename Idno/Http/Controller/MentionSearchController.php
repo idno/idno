@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * `/search/mentions.json`: a page that was a legacy class (the `#[SitePage]` names it). Not public on a private site.
+ * `/search/mentions.json`: the member list behind the editor's @-mention picker. Not open to visitors of a private site.
  */
 #[AsController]
 final class MentionSearchController
@@ -21,6 +21,9 @@ final class MentionSearchController
     {
     }
 
+    /**
+     * Answers the editor's @-mention picker with the members it may offer, as JSON.
+     */
     #[Route('/{lead}search/mentions.json{slash}', name: 'idno_mention_search', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Search\Mentions')]
     public function __invoke(PageContext $page): Response

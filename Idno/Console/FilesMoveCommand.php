@@ -42,6 +42,11 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
  *
  * Exit codes: 0 when everything that was to be done is done and verified, 1 when an object failed, did not match, or the source or the target could
  * not be used (or the legacy application is not there), 2 for arguments it refuses. Its text is English, like the other `Idno/Console/` commands.
+ *
+ * Example, a first look and then the copy to a bucket:
+ *
+ *     composer console -- idno:files:move --to=s3://my-bucket/uploads/ --dry-run
+ *     composer console -- idno:files:move --to=s3://my-bucket/uploads/
  */
 #[AsCommand(name: 'idno:files:move', description: 'Copies the site\'s uploaded files to another store (a directory or S3), verifying each one')]
 final class FilesMoveCommand extends Command
@@ -69,6 +74,7 @@ final class FilesMoveCommand extends Command
         parent::__construct();
     }
 
+    /** Declares `--to`, `--dry-run`, `--delete-source` and `--yes`, and the help text that explains the target's environment settings. */
     protected function configure(): void
     {
         $this
@@ -94,6 +100,7 @@ final class FilesMoveCommand extends Command
             );
     }
 
+    /** Resolves and checks the target, copies and verifies the files, prints the summary and, on success, the steps to switch the site over. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $error  = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;

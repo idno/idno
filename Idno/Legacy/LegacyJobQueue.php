@@ -17,6 +17,9 @@ final class LegacyJobQueue implements JobQueue
         return Idno::site()->queue()->isAsynchronous();
     }
 
+    /**
+     * Queues the event on the default queue to run as the given member. False when the queue refuses it.
+     */
     public function enqueue(string $event, array $data, string $runAs): bool
     {
         return Idno::site()->queue()->enqueue('default', $event, $data, $runAs) !== false;

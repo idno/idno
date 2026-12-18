@@ -8,6 +8,10 @@
 
 namespace Idno\Core\Bonita {
 
+    /**
+     * Holds Bonita's two bits of shared state, the site secret and the base path, and forwards the template search path to the
+     * container's template cascade. It is static: there is nothing to construct.
+     */
     class Main
     {
 
@@ -42,7 +46,7 @@ namespace Idno\Core\Bonita {
          * Get the directories templates are looked for in, apart from the main Bonita path: the added ones, the last
          * added first, and core's directory last
          *
-         * @return array
+         * @return string[]
          */
         static function getAdditionalPaths()
         {
@@ -50,9 +54,9 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         * Gets all saved paths, including the main Bonita path
+         * Gets all saved paths: the directories `getAdditionalPaths()` returns, then the main Bonita path (which is usually empty).
          *
-         * @return array
+         * @return string[]
          */
         static function getPaths()
         {
@@ -62,7 +66,9 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         * Sets the site secret
+         * Sets the site secret. The template engine does this when it is built, from the site's configuration.
+         *
+         * @param string $secret
          */
         public static function siteSecret($secret)
         {

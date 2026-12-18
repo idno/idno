@@ -29,6 +29,8 @@ final class HtmlToMarkdown
 
     /**
      * @param string $siteUrl the site's address (`https://example.com/` or `https://example.com/blog/`): a relative address is under it
+     *
+     * @throws \InvalidArgumentException when the address is not an absolute http or https address with a host
      */
     public function __construct(string $siteUrl)
     {
@@ -42,6 +44,11 @@ final class HtmlToMarkdown
         $this->base = $this->origin . rtrim((string) ($parts['path'] ?? ''), '/') . '/';
     }
 
+    /**
+     * The Markdown for a piece of HTML, such as a post's body.
+     *
+     * Returns an empty string for empty or white-space-only HTML. The result has no leading or trailing blank lines.
+     */
     public function convert(string $html): string
     {
         if (trim($html) === '') {
@@ -127,6 +134,8 @@ final class HtmlToMarkdown
     }
 
     /**
+     * The elements under the root that match the selector, as a plain list.
+     *
      * @return list<\Dom\Element>
      */
     private function all(\Dom\Element $root, string $selector): array
@@ -135,6 +144,10 @@ final class HtmlToMarkdown
         return iterator_to_array($root->querySelectorAll($selector), false);
     }
 
+    /**
+     * Swaps an audio or video player for a link to each distinct file it plays, such as `Video: clip.mp4`. A player with no
+     * usable file disappears.
+     */
     private function replacePlayer(\Dom\HTMLDocument $document, \Dom\Element $player): void
     {
         if ($player->parentNode === null) {
@@ -168,6 +181,10 @@ final class HtmlToMarkdown
         $player->replaceWith($replacement);
     }
 
+    /**
+     * Rewrites an image to carry only an absolute `src` and a one-line `alt`. An image whose address is not http or https is
+     * replaced by its alternative text.
+     */
     private function tidyImage(\Dom\HTMLDocument $document, \Dom\Element $image): void
     {
         $address = $this->absolute((string) $image->getAttribute('src'), self::IMAGE_SCHEMES);
@@ -184,6 +201,9 @@ final class HtmlToMarkdown
         $image->setAttribute('alt', $alt);
     }
 
+    /**
+     * Rewrites a link to carry only an absolute `href`. A link with no usable address is unwrapped, leaving what was inside it.
+     */
     private function tidyLink(\Dom\Element $link): void
     {
         $address = $link->hasAttribute('href') ? $this->absolute((string) $link->getAttribute('href'), self::LINK_SCHEMES) : null;

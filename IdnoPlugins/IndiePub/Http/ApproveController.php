@@ -39,6 +39,12 @@ final class ApproveController
 
     #[Route('/{lead}indieauth/approve{slash}', name: 'approve', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     // An account page: the approval is the member's own consent in a browser, so a signed API request (a key, not the member) never reaches it
+    /**
+     * Issues an authorization code for the signed-in member and sends the browser back to the app with it.
+     *
+     * A request whose `client_id` and `redirect_uri` are not acceptable (see `Clients::refusal()`), or whose `me` names
+     * another member, is refused and nothing is issued.
+     */
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\IndieAuth\Approve', publicOnPrivateSite: true, accountPage: true, methods: ['POST'])]
     public function __invoke(PageContext $page): Response
     {

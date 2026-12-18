@@ -9,7 +9,7 @@ use Idno\Portability\ExportState;
 
 /**
  * The archive export's state in the stored settings (`export_last_requested`, `export_in_progress`,
- * `export_file_id`, `export_filename`). Each change reads the stored settings again first, so that a
+ * `export_file_id`, `export_filename`, and the files the sweep tracks). Each change reads the stored settings again first, so that a
  * job that began long ago (a queue worker's configuration object is as old as the worker) never writes
  * back a setting an administrator has changed since: it sets only its own keys.
  */
@@ -133,6 +133,9 @@ final class LegacyExportState implements ExportState
         $this->restoreTimezone();
     }
 
+    /**
+     * Reads the stored settings again over the defaults, so a change made since this object was built is seen before this job writes its own keys.
+     */
     private function reload(): void
     {
         // What Config::save() does after it saves: the defaults, then the stored settings over them.
@@ -141,6 +144,9 @@ final class LegacyExportState implements ExportState
         $this->restoreTimezone();
     }
 
+    /**
+     * Sets PHP's default time zone to the site's own, when the settings name a valid one.
+     */
     private function restoreTimezone(): void
     {
         $timezone = $this->config->config['timezone'] ?? null;

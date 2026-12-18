@@ -19,6 +19,13 @@ final class AdministratorDetails
     public readonly string $handle;
     public readonly string $email;
 
+    /**
+     * @param string $name      the name to show; control characters become spaces
+     * @param string $handle    the username, trimmed
+     * @param string $email     the email address, trimmed
+     * @param string $password  the password, as typed
+     * @param string $password2 the password typed again
+     */
     public function __construct(string $name, string $handle, string $email, #[\SensitiveParameter] public readonly string $password, #[\SensitiveParameter] public readonly string $password2)
     {
         $this->name = trim(preg_replace('/[\x00-\x1f\x7f]+/', ' ', $name) ?? '');

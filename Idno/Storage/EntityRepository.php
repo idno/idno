@@ -95,6 +95,10 @@ final class EntityRepository
         return $entities;
     }
 
+    /**
+     * How many records match the query, counted in the store without loading any of them. Needs no legacy application.
+     * It applies none of find()'s filters after the store (access override, unpublished entities), so it can be larger than the count of what find() returns.
+     */
     public function count(EntityQuery $query): int
     {
         return $this->store->count($query->collection, $this->criteria($query, $query->readGroups, true));

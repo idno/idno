@@ -2,9 +2,19 @@
 
 namespace IdnoPlugins\Status {
 
+    /**
+     * Adds status updates to a site: short posts, like a tweet or a note, that may reply to a page on another site.
+     *
+     * A reply is a status update with an address it replies to. Replies saved by older versions of Idno
+     * are kept as their own class (`Reply`) and keep their addresses, but they are written and edited
+     * through the status update form.
+     */
     class Main extends \Idno\Common\Plugin
     {
 
+        /**
+         * Adds the routes to write, edit and delete status updates, and the older `/reply/` addresses that now serve the same form.
+         */
         function registerPages()
         {
             // The site's own form and delete serve a status update (a stored reply too, at the addresses it always had)
@@ -17,6 +27,9 @@ namespace IdnoPlugins\Status {
             $routes->addContentDeleteRoute('/reply/delete/:id/?', ContentType::class);
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -27,6 +40,9 @@ namespace IdnoPlugins\Status {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'message-square';

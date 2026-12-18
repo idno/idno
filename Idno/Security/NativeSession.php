@@ -100,11 +100,17 @@ final class NativeSession
         return session_module_name() === 'files';
     }
 
+    /**
+     * Whether a session is open for this request.
+     */
     public function isActive(): bool
     {
         return session_status() === PHP_SESSION_ACTIVE;
     }
 
+    /**
+     * The open session's id.
+     */
     public function id(): string
     {
         return session_id();
@@ -129,6 +135,7 @@ final class NativeSession
         @session_regenerate_id(true);
     }
 
+    /** Deletes the open session's stored data. */
     public function destroy(): void
     {
         @session_destroy();

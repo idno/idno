@@ -34,6 +34,7 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PluginCommandPass implements CompilerPassInterface
 {
+    /** The container parameter that lists every plugin command: name, plugin, service id, description, aliases and hidden. */
     public const PARAMETER = 'idno.plugin_commands';
 
     private const TAG = 'console.command';
@@ -56,6 +57,10 @@ final class PluginCommandPass implements CompilerPassInterface
         }
     }
 
+    /**
+     * Moves the plugins' commands out of Symfony's command loader into the `idno.plugin_commands` parameter and
+     * registers `PluginCommandLoader`, which offers the commands of the plugins that are on.
+     */
     public function process(ContainerBuilder $container): void
     {
         // Every claim is kept, in the order of the plugins' names: which plugins are on is not known here, and

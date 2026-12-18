@@ -34,6 +34,9 @@ final class SiteSettingsForm
     {
     }
 
+    /**
+     * Reads the form's fields from the request. A box that was not ticked sends nothing and reads as off.
+     */
     public static function fromContext(PageContext $page): self
     {
         $ticked = static fn (string $name): bool => $page->text($name) === 'true';

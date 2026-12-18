@@ -5,14 +5,18 @@ namespace Idno\Core\Templating {
 
     use \Idno\Core\Idno;
 
+    /**
+     * Text clean-up for templates: adding paragraphs and sanitising HTML. Used by `DefaultTemplate`.
+     */
     trait Formatting
     {
 
         /**
-         * Automatically adds paragraph tags (etc) to a given piece of unformatted or semi-formatted text.
+         * Automatically adds paragraph tags (etc) to a given piece of unformatted or semi-formatted text. The
+         * `text/format` event runs first, so a plugin can change the text before the paragraphs are added.
          *
-         * @param  $html
-         * @return \false|string
+         * @param  string $html
+         * @return string
          */
         function autop($html)
         {
@@ -24,10 +28,10 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Wrapper for those on UK spelling.
+         * Wrapper for those on UK spelling: the same as `sanitize_html()`.
          *
-         * @param  $html
-         * @return mixed
+         * @param  string $html
+         * @return string
          */
         function sanitise_html($html)
         {
@@ -36,9 +40,11 @@ namespace Idno\Core\Templating {
 
         /**
          * Sanitize HTML in a large block of text, removing XSS and other vulnerabilities.
-         * This works by calling the text/filter event, as well as any built-in purifier.
+         * This works only by triggering the `text/filter` event: the text comes back as it went in unless a listener (the
+         * site's HTML purifier is one) filters it.
          *
-         * @param type $html
+         * @param  string $html
+         * @return string
          */
         function sanitize_html($html)
         {

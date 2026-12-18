@@ -20,6 +20,9 @@ final class SyncSettings
     {
     }
 
+    /**
+     * Whether syncing is on for the site.
+     */
     public function enabled(): bool
     {
         $enabled = $this->settings->get(self::KEY);
@@ -34,6 +37,9 @@ final class SyncSettings
             || ($this->settings->get(self::KEY) === null && $this->settings->isOverridden(self::EARLIER_KEY));
     }
 
+    /**
+     * Stores the administrator's choice.
+     */
     public function save(bool $enabled): void
     {
         $this->settings->set(self::KEY, $enabled);

@@ -40,6 +40,11 @@ final class SmtpTransportFactory extends AbstractTransportFactory
         parent::__construct($dispatcher, null, $logger);
     }
 
+    /**
+     * The SMTP transport the DSN describes, with the timeout, authenticators and TLS rules named above.
+     *
+     * @throws \InvalidArgumentException when the DSN's scheme is not `smtp` or `smtps`
+     */
     public function create(Dsn $dsn): TransportInterface
     {
         if (!$this->supports($dsn)) {

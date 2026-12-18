@@ -60,6 +60,10 @@ final class WebInstaller
     {
     }
 
+    /**
+     * Answers one request of the installer: the next page of the steps, or, after the last step, the redirect to the
+     * site. Every response is sent with headers that keep it out of caches and search engines.
+     */
     public function handle(Request $request): Response
     {
         $nonce = base64_encode(random_bytes(18));

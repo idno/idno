@@ -16,7 +16,7 @@ use Idno\Storage\Files\FilesCheck;
 use Idno\Storage\Files\FilesystemFactory;
 
 /**
- * What the administration pages ask the site, over the legacy application: facts only (what the site holds and what the server says), never a rule about
+ * Adapts the administration pages to the legacy application: facts only (what the site holds and what the server says), never a rule about
  * which of them is a problem: those are in the service (`DiagnosticsChecks`).
  */
 final class LegacySiteAdministration implements SiteAdministration
@@ -25,6 +25,9 @@ final class LegacySiteAdministration implements SiteAdministration
     {
     }
 
+    /**
+     * The address of the form for the first kind of post a member can create. Empty when there is none.
+     */
     public function firstComposeUrl(): string
     {
         foreach (ContentType::getRegistered() as $type) {
@@ -46,6 +49,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return Idno::site()->queue()->isAsynchronous();
     }
 
+    /**
+     * The site's statistics for the named report, or the default one when the name is empty. Empty when none can be gathered.
+     */
     public function statistics(string $report): array
     {
         $statistics = Statistics::gather($report === '' ? null : $report);
@@ -53,21 +59,33 @@ final class LegacySiteAdministration implements SiteAdministration
         return is_array($statistics) ? $statistics : [];
     }
 
+    /**
+     * Closes the browser's session for the rest of the request, so a slow report does not hold up the administrator's other requests.
+     */
     public function releaseSession(): void
     {
         Idno::site()->session()->finishEarly();
     }
 
+    /**
+     * The version of Idno that is installed.
+     */
     public function installedVersion(): string
     {
         return (string) Version::version();
     }
 
+    /**
+     * The build of the installed version.
+     */
     public function build(): string
     {
         return (string) Version::build();
     }
 
+    /**
+     * Whether this is a packaged release (it carries a revision) and not a checkout.
+     */
     public function isPackaged(): bool
     {
         return (bool) Version::get('revision');
@@ -88,6 +106,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return extension_loaded($extension);
     }
 
+    /**
+     * How many records the stored settings are in. There should be one.
+     */
     public function configRecordCount(): int
     {
         return count(Idno::site()->db()->getRecords([], [], PHP_INT_MAX, 0, 'config'));
@@ -98,6 +119,10 @@ final class LegacySiteAdministration implements SiteAdministration
         return (string) Idno::site()->config()->filesystem;
     }
 
+    /**
+     * What the server says about the upload folder: whether one is set, the real path with a trailing slash, and whether it is a directory that can be read and
+     * written. An object storage upload path is not a folder of this server and reports none.
+     */
     public function uploadFolder(): array
     {
         $configured = Idno::site()->config()->uploadpath;
@@ -126,6 +151,9 @@ final class LegacySiteAdministration implements SiteAdministration
         ];
     }
 
+    /**
+     * Checks the object storage (S3) the site keeps files in. Null for a site that does not use it. A failure is logged for the maintainer; its details are not kept in the answer because they name the bucket.
+     */
     public function objectStorageCheck(): ?FilesCheck
     {
         $boot = Idno::container()->get(BootConfig::class)->all();
@@ -141,6 +169,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return $check;
     }
 
+    /**
+     * Lets listeners of `diagnostics/basics` add to or change the basic facts shown on the information page.
+     */
     public function filterBasics(array $basics): array
     {
         $filtered = Idno::site()->events()->triggerEvent('diagnostics/basics', [], $basics);
@@ -148,6 +179,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return is_array($filtered) ? $filtered : $basics;
     }
 
+    /**
+     * The stored settings and the boot configuration, for the diagnostics report. The caller redacts the secrets.
+     */
     public function configurationForDiagnosticsReport(): array
     {
         $config = Idno::site()->config();
@@ -155,21 +189,33 @@ final class LegacySiteAdministration implements SiteAdministration
         return ['config' => (array) $config->config, 'ini_config' => (array) $config->ini_config];
     }
 
+    /**
+     * The contents of the administrator's session, for the diagnostics report. The caller redacts the secrets.
+     */
     public function sessionForDiagnosticsReport(): array
     {
         return (array) ($_SESSION ?? []);
     }
 
+    /**
+     * Lets listeners of `diagnostics/report` add to or change the finished report text.
+     */
     public function filterDiagnosticsReport(string $report): string
     {
         return (string) Idno::site()->events()->triggerEvent('diagnostics/report', [], $report);
     }
 
+    /**
+     * Whether the administrator may make the site private: the listeners of `site/walledgarden/check` decide, and the answer is yes when none says no.
+     */
     public function canMakeSitePrivate(): bool
     {
         return (bool) Idno::site()->config()->canMakeSitePrivate();
     }
 
+    /**
+     * The `hub` setting as it is stored, or an empty string. This is not the hub the site advertises.
+     */
     public function storedHub(): string
     {
         $hub = Idno::site()->config()->hub;
@@ -177,16 +223,26 @@ final class LegacySiteAdministration implements SiteAdministration
         return is_string($hub) ? $hub : '';
     }
 
+    /**
+     * The id of the current session, for the diagnostics report. The caller redacts it.
+     */
     public function sessionIdForDiagnosticsReport(): string
     {
         return Idno::container()->get(\Idno\Security\NativeSession::class)->id();
     }
 
+    /**
+     * Whether the site is private: only signed-in members see its pages (the `walled_garden` setting).
+     */
     public function isSitePrivate(): bool
     {
         return (bool) Idno::site()->config()->walled_garden;
     }
 
+    /**
+     * Sets each of the settings and saves them, after triggering `admin/home/save`. A language that the boot configuration pins is not written to the stored
+     * settings, so removing it from the boot configuration gives the choice back to the site. False when the save fails.
+     */
     public function saveSiteSettings(array $settings): bool
     {
         $config = Idno::site()->config();
@@ -216,6 +272,9 @@ final class LegacySiteAdministration implements SiteAdministration
         }
     }
 
+    /**
+     * The installed version and build as `version+build`.
+     */
     public function version(): string
     {
         return Version::version() . '+' . Version::build();

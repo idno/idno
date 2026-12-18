@@ -27,6 +27,9 @@ final class StylesheetController
     {
     }
 
+    /**
+     * Serves the site's CSS as a stylesheet, with an ETag made from its content and a cache lifetime, so browsers fetch it again only when it changes.
+     */
     #[Route('/{lead}styles/site{slash}', name: 'site', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Styles\Pages\Styles\Site', publicOnPrivateSite: true)]
     public function __invoke(PageContext $page): Response

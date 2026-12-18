@@ -23,6 +23,9 @@ final class MemberPagesController
     {
     }
 
+    /**
+     * The signed-in member's own drafts, newest first. A visitor gets the site's 403 page.
+     */
     #[Route('/{lead}drafts{slash}', name: 'idno_drafts', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Drafts')]
     #[IsGranted('ROLE_USER')]

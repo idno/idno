@@ -11,9 +11,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * What the page a controller serves knows about its request: the input, the entity and owner it is about, the assets,
- * status and headers it asks for. It is the state a legacy `Idno\Common\Page` held in its properties and in the superglobals,
- * held on the request instead (the request's attribute `_idno_page`), for one request. Not a service.
+ * Everything a site page knows and asks for while it serves one request: the input it was sent, the entity and member it
+ * is about, and the assets, status, headers and caching it wants on the answer.
+ *
+ * A legacy `Idno\Common\Page` kept this in its own properties and in PHP's request arrays. A site page keeps it here instead,
+ * and the context rides on the request itself (the attribute `_idno_page`), so it lasts for that one request and no longer.
+ * It is made by the page lifecycle, not wired as a service. Read it with `PageContext::of($request)`.
  */
 final class PageContext
 {
@@ -86,11 +89,19 @@ final class PageContext
         return $this->legacyPage;
     }
 
+    /**
+     * Records the page object that legacy listeners of this request's events are given. The page lifecycle calls it when the page begins.
+     */
     public function setLegacyPage(object $page): void
     {
         $this->legacyPage = $page;
     }
 
+    /**
+     * The page context of a request.
+     *
+     * @throws \LogicException when the request's controller is not a site page, so no context was attached
+     */
     public static function of(Request $request): self
     {
         $context = $request->attributes->get(self::ATTRIBUTE);
@@ -101,21 +112,33 @@ final class PageContext
         return $context;
     }
 
+    /**
+     * Whether the request carries a page context, that is, whether a site page is serving it.
+     */
     public static function has(Request $request): bool
     {
         return $request->attributes->get(self::ATTRIBUTE) instanceof self;
     }
 
+    /**
+     * Stores this context on a request, where `of()` finds it.
+     */
     public function attachTo(Request $request): void
     {
         $request->attributes->set(self::ATTRIBUTE, $this);
     }
 
+    /**
+     * The request this context belongs to.
+     */
     public function request(): Request
     {
         return $this->request;
     }
 
+    /**
+     * The site page (the controller's page marker) this context was made for.
+     */
     public function page(): SitePage
     {
         return $this->page;
@@ -244,11 +267,17 @@ final class PageContext
         }
     }
 
+    /**
+     * Whether the browser sent the request from script (an `X-Requested-With: XMLHttpRequest` request).
+     */
     public function isXhr(): bool
     {
         return $this->request->isXmlHttpRequest();
     }
 
+    /**
+     * Marks the page as the permalink of a post. Giving the post as well makes it the page's entity.
+     */
     public function setPermalink(bool $permalink = true, ?Entity $entity = null): void
     {
         $this->permalink = $permalink;
@@ -257,37 +286,57 @@ final class PageContext
         }
     }
 
+    /**
+     * Whether the page is the permalink of a post.
+     */
     public function isPermalink(): bool
     {
         return $this->permalink;
     }
 
+    /**
+     * Sets the entity the page is about, or clears it with null.
+     */
     public function setEntity(?Entity $entity): void
     {
         $this->entity = $entity;
     }
 
+    /**
+     * The entity the page is about, or null when it is about none.
+     */
     public function entity(): ?Entity
     {
         return $this->entity;
     }
 
+    /**
+     * Sets the member whose content the page shows, or clears it with null.
+     */
     public function setOwner(?User $owner): void
     {
         $this->owner = $owner;
     }
 
+    /**
+     * The member whose content the page shows, or null.
+     */
     public function owner(): ?User
     {
         return $this->owner;
     }
 
+    /**
+     * Asks for an asset (a script or stylesheet) of a kind, such as `javascript` or `css`, under a name. A later call with the same name and kind replaces it.
+     */
     public function setAsset(string $name, string $value, string $class): void
     {
         $this->assets[$class][$name] = $value;
     }
 
     /**
+     * The assets asked for in one kind, by name. Empty when none were.
+     *
      * @return array<string, string>
      */
     public function assets(string $class): array
@@ -295,11 +344,17 @@ final class PageContext
         return $this->assets[$class] ?? [];
     }
 
+    /**
+     * Sets the HTTP status the page answers with.
+     */
     public function setStatus(int $status): void
     {
         $this->status = $status;
     }
 
+    /**
+     * The HTTP status the page answers with. It is 200 until the page sets another.
+     */
     public function status(): int
     {
         return $this->status;
@@ -445,6 +500,9 @@ final class PageContext
         $this->caching = $caching;
     }
 
+    /**
+     * Whether the page has asked for caching headers. When it has, they are sent exactly as given.
+     */
     public function ownsCaching(): bool
     {
         return $this->caching !== null;
@@ -516,6 +574,9 @@ final class PageContext
         $this->markdownSuffix = $requested;
     }
 
+    /**
+     * Whether the request's path ended in `.md`, asking for a post's Markdown form.
+     */
     public function markdownSuffixRequested(): bool
     {
         return $this->markdownSuffix;
@@ -529,6 +590,9 @@ final class PageContext
         $this->redirect = $redirect;
     }
 
+    /**
+     * The forward the page made and went on from, or null.
+     */
     public function redirect(): ?PageRedirect
     {
         return $this->redirect;

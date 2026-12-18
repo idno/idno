@@ -20,7 +20,7 @@ namespace Idno\Core {
     {
 
         /**
-         * @var \Symfony\Component\Mime\Email The message
+         * @var \Symfony\Component\Mime\Email The message, which a caller may also change directly for what the setters do not cover (an attachment, a header)
          */
         public $message;
 
@@ -191,6 +191,10 @@ namespace Idno\Core {
             return \Idno\Mail\MailDesign::headerText($text);
         }
 
+        /**
+         * Starts a new, empty message. Called when the component is built, so every Email begins blank:
+         * set the subject, sender, recipients and body, then call send().
+         */
         function init()
         {
             $this->message = new \Symfony\Component\Mime\Email();

@@ -13,21 +13,33 @@ namespace IdnoPlugins\IndiePub\Entities {
     class TokenIndexPass extends \Idno\Common\Entity
     {
 
+        /**
+         * This record is kept for the site and is not shown, so it has no title.
+         */
         function getTitle()
         {
             return '';
         }
 
+        /**
+         * This record is not shown, so it has no description.
+         */
         function getDescription()
         {
             return '';
         }
 
+        /**
+         * It is not a post, so it has no activity stream type.
+         */
         function getActivityStreamsObjectType()
         {
             return false;
         }
 
+        /**
+         * Nothing of the record is exported or shown as JSON.
+         */
         public function jsonSerialize(): mixed
         {
             return [];

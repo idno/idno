@@ -15,6 +15,9 @@ final class LocaleChoice
     private const DEFAULT = 'en_US';
 
     /**
+     * The locale to answer a web request in: the member's setting, else the site's, else what the browser asked for, else `en_US`.
+     * The member's and the site's values are used as they are once they are valid locales; only the browser's list is matched against what the site can serve.
+     *
      * @param \Closure(string): bool|null $serves Whether a catalogue serves a locale (`servedBy()`). With it, the browser's choice is the first language in its list that a
      *                                           catalogue serves, `en` anywhere before one meaning English; with none served, the first language asked for (a catalogue a
      *                                           plugin adds is found later). Without it, the browser's first language.

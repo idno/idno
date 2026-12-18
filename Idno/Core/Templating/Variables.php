@@ -2,14 +2,20 @@
 
 namespace Idno\Core\Templating {
 
+    /**
+     * Template variables and the page-wide flags templates ask about (is this a feed, is the visitor refused). Used by
+     * `DefaultTemplate`.
+     */
     trait Variables
     {
 
         /**
-         * Document a form control and make it easily discoverable by the API.
+         * Document a form control and make it easily discoverable by the API: the control is added to the `formFields`
+         * template variable, which the JSON form of a page prints. A name with `[` in it (a list field) collects each
+         * documentation as one more entry.
          *
-         * @param type $name   Name of the control
-         * @param type $values Array of form value. Common are 'type', 'description', 'id'
+         * @param string $name   Name of the control
+         * @param array  $values Array of form value. Common are 'type', 'description', 'id'
          */
         function documentFormControl($name, $values = [])
         {
@@ -32,9 +38,9 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Should we render as `h-feed`?
+         * Should we render as `h-feed`? True on the home page, content lists and tag pages, judged from the body classes.
          *
-         * @return bool
+         * @return bool|int
          */
         public function isHFeed()
         {
@@ -61,10 +67,13 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a version of this template with variable defaults set up for the shell
+         * Sets up the variables the shell needs on this template: the current page and its owner, a `#tag | ` title prefix on a
+         * tag page, a title made from the first words of the description when there is none, the page language, the `h-feed`
+         * classes, whether the visitor was refused, and empty title and body when missing. The given variables are then added to
+         * the template.
          *
-         * @param  $vars
-         * @return \Idno\Core\Bonita\Templates
+         * @param  array $vars the variables for the page
+         * @return \Idno\Core\Bonita\Templates this template, which now holds them
          */
         function formatShellVariables($vars)
         {

@@ -29,6 +29,9 @@ final class ExportCommand extends Command
     /** @var list<array<string, mixed>> */
     private array $users = [];
 
+    /**
+     * @param CommandTranslator $translator translates the command's description
+     */
     public function __construct(private readonly CommandTranslator $translator)
     {
         parent::__construct();
@@ -93,6 +96,10 @@ final class ExportCommand extends Command
         return $access === 'SITE' ? 'SITE' : 'PRIVATE';
     }
 
+    /**
+     * The export's own number for the member with this record id, adding them to the `users` list the first time they are seen.
+     * Null when no such member exists (the post then has no owner in the export).
+     */
     private function safeAuthorId(string $userId): ?int
     {
         $user = User::getByID($userId);

@@ -1,7 +1,9 @@
 <?php
 
 /**
- * Interface defining a mechanism to collect statistics about your known site.
+ * What a statistics collector offers: a way to report timings, gauges, counts and sets to a metrics service
+ * (StatsD, for example). A plugin provides one by extending this class.
+ * DummyStatisticsCollector is the one used when none is set up.
  *
  * @package    idno
  * @subpackage core
@@ -13,42 +15,42 @@ namespace Idno\Stats {
     {
 
         /**
-         * Set timing values
+         * Records how long something took.
          *
-         * @param string $stat The metric(s) to set.
-         * @param float  $time The elapsed time (ms) to log
+         * @param string $stat The metric to record
+         * @param float  $time The elapsed time in milliseconds
          * */
         abstract public function timing($stat, $time);
 
         /**
-         * Set gauge to a value
+         * Sets a gauge, a value that goes up and down (the size of a queue, say), to a value.
          *
-         * @param string $stat  The metric(s) to set.
-         * @param float  $value The value for the stats.
+         * @param string $stat  The metric to set
+         * @param float  $value The new value
          * */
         abstract public function gauge($stat, $value);
 
         /**
-         * A "Set" is a count of unique events.
+         * Records a value in a set, which counts the unique values it has been given (distinct visitors, say).
          *
-         * @param string $stat  The metric to set.
-         * @param float  $value The value for the stats.
+         * @param string $stat  The metric to record in
+         * @param float  $value The value to count once
          * */
         abstract public function set($stat, $value);
 
         /**
-         * Increments stats counters
+         * Adds one to a counter metric.
          *
-         * @param  string $stat The metric to increment.
-         * @return boolean
+         * @param  string $stat The metric to increment
+         * @return boolean True when the collector took the value
          * */
         abstract public function increment($stat);
 
         /**
-         * Decrements stats counters.
+         * Takes one off a counter metric.
          *
-         * @param  string $stat The metric to decrement.
-         * @return boolean
+         * @param  string $stat The metric to decrement
+         * @return boolean True when the collector took the value
          * */
         abstract public function decrement($stat);
     }

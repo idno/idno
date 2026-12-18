@@ -20,6 +20,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Records that someone who reads a language has checked its translation (`X-Idno-Review: reviewed` in the header of each of its catalogues, the
  * core's and the plugins'), or, with `--machine`, that nobody has. Nothing else changes a catalogue's review state. Needs nothing of the site.
+ *
+ * Argument: the locale, such as `sw_KE`. Option: `--machine` records that the catalogues are machine
+ * translated and not yet checked. Catalogues already in that state are left untouched. Exits 1 when the
+ * locale is not one or has no catalogue.
+ *
+ * Examples:
+ *
+ *     composer console -- idno:translations:mark-reviewed sw_KE
+ *     composer console -- idno:translations:mark-reviewed sw_KE --machine
  */
 #[AsCommand('idno:translations:mark-reviewed', 'Marks a language\'s catalogues as checked by a native speaker (or, with --machine, as not)')]
 final class TranslationsMarkReviewedCommand extends Command

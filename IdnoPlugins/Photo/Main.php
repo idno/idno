@@ -2,9 +2,19 @@
 
 namespace IdnoPlugins\Photo {
 
+    /**
+     * Adds photo posts to a site: one or more pictures with a title, a description and alt text for each picture.
+     *
+     * Uploads are checked (they must be images the site can show, with no script inside), and smaller
+     * thumbnails are made for each. Other plugins can change the thumbnail sizes by listening to the
+     * `photo/thumbnail/getsizes` event.
+     */
     class Main extends \Idno\Common\Plugin
     {
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -15,6 +25,9 @@ namespace IdnoPlugins\Photo {
             );
         }
 
+        /**
+         * Adds the routes to upload, edit and delete photo posts.
+         */
         function registerPages()
         {
             $routes = \Idno\Core\Idno::site()->routes();
@@ -56,6 +69,9 @@ namespace IdnoPlugins\Photo {
 
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'image';

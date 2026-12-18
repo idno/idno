@@ -22,6 +22,9 @@ final class SiteLanguages
         'zh_CN' => '简体中文',
     ];
 
+    /**
+     * @param string $projectDir the project's root, whose `languages/` folder holds the catalogues
+     */
     public function __construct(private readonly string $projectDir)
     {
     }

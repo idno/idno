@@ -2,6 +2,19 @@
 
 namespace IdnoPlugins\Checkin {
 
+    /**
+     * A check-in: a post that says where its author is.
+     *
+     * The stored fields that matter are `lat` and `long` (decimal numbers as text), `placename` and
+     * `address` (what the member typed or the map filled in), `body` (the optional text, as sanitized
+     * HTML), `tags`, and `anonymity` (`'Yes'` when the member asked to protect the location for 24 hours,
+     * otherwise false). Do not read those four location fields directly when you draw or send a
+     * check-in: ask `locationFor()` or the helpers built on it (`location()`, `lat()`, `long()`), which
+     * decide what a given viewer may be told.
+     *
+     * Example: `$checkin->locationFor($user)['placename']` is the place name a member sees, and
+     * `$checkin->locationFor()['placename']` is what a visitor sees (empty while the location is protected).
+     */
     #[\Idno\Storage\Attribute\AsEntity('checkin')]
     class Checkin extends \Idno\Common\Entity
         implements \Idno\Common\JSONLDSerialisable
@@ -41,6 +54,9 @@ namespace IdnoPlugins\Checkin {
             ]);
         }
 
+        /**
+         * The text the author wrote with the check-in, or a single space when there is none.
+         */
         function getDescription()
         {
             if (empty($this->body)) {
@@ -49,6 +65,9 @@ namespace IdnoPlugins\Checkin {
             return $this->body;
         }
 
+        /**
+         * The location of this check-in as the feed items carry it, with the exact position only for viewers who may see it.
+         */
         function getMetadataForFeed()
         {
             $location = $this->location();
@@ -63,8 +82,8 @@ namespace IdnoPlugins\Checkin {
         }
 
         /**
-         * Status objects have type 'note'
-         * @return 'note'
+         * A check-in is a `place` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -90,6 +109,9 @@ namespace IdnoPlugins\Checkin {
             return $object;
         }
 
+        /**
+         * Whether the author asked to protect the location. See `isLocationProtected()` for whether the protection is still running.
+         */
         function isAnonymous() : bool
         {
             return $this->anonymity == 'Yes';
@@ -235,16 +257,25 @@ namespace IdnoPlugins\Checkin {
             return self::plainCoordinate($latitude, 90) !== null && self::plainCoordinate($longitude, 180) !== null;
         }
 
+        /**
+         * The latitude this viewer may be told, as a float, or null when the check-in has none.
+         */
         function lat() : ?float
         {
             return $this->location()['latitude'];
         }
 
+        /**
+         * The longitude this viewer may be told, as a float, or null when the check-in has none.
+         */
         function long() : ?float
         {
             return $this->location()['longitude'];
         }
 
+        /**
+         * The post as JSON, with the latitude and longitude this viewer may be told added as text.
+         */
         function jsonSerialize(): mixed
         {
             $object = parent::jsonSerialize();
@@ -328,6 +359,9 @@ namespace IdnoPlugins\Checkin {
 
         }
 
+        /**
+         * Tells the sites this check-in mentioned that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {
@@ -335,6 +369,9 @@ namespace IdnoPlugins\Checkin {
             }
         }
 
+        /**
+         * The check-in as a schema.org `CheckInAction` with a `Place` (name, address and coordinates the viewer may see).
+         */
         public function jsonLDSerialise(array $params = array())
         {
 

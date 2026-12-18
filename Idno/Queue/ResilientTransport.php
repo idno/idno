@@ -52,6 +52,12 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
         return $this->interrupted;
     }
 
+    /**
+     * The next message, or none. A database that is busy or gone for a moment gives none (and one warning in the
+     * log) instead of an exception, so that the worker waits and asks again; see lastGetWasInterrupted().
+     *
+     * @return iterable<Envelope>
+     */
     public function get(): iterable
     {
         $this->interrupted = false;
@@ -72,21 +78,25 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
         }
     }
 
+    /** Passed on as it is: a failure to acknowledge a message is thrown. */
     public function ack(Envelope $envelope): void
     {
         $this->inner->ack($envelope);
     }
 
+    /** Passed on as it is: a failure to reject a message is thrown. */
     public function reject(Envelope $envelope): void
     {
         $this->inner->reject($envelope);
     }
 
+    /** Passed on as it is. */
     public function send(Envelope $envelope): Envelope
     {
         return $this->inner->send($envelope);
     }
 
+    /** Passed on when the transport behind this one can keep a message alive, else nothing happens. */
     public function keepalive(Envelope $envelope, ?int $seconds = null): void
     {
         if ($this->inner instanceof KeepaliveReceiverInterface) {
@@ -94,16 +104,19 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
         }
     }
 
+    /** How many messages wait, or 0 when the transport behind this one cannot count them. */
     public function getMessageCount(): int
     {
         return $this->inner instanceof MessageCountAwareInterface ? $this->inner->getMessageCount() : 0;
     }
 
+    /** The messages waiting, or none when the transport behind this one cannot list them. */
     public function all(?int $limit = null): iterable
     {
         return $this->inner instanceof ListableReceiverInterface ? $this->inner->all($limit) : [];
     }
 
+    /** The message with this id, or null when there is none or the transport behind this one cannot look it up. */
     public function find(mixed $id): ?Envelope
     {
         return $this->inner instanceof ListableReceiverInterface ? $this->inner->find($id) : null;

@@ -24,6 +24,11 @@ final class DialectFactory
     {
     }
 
+    /**
+     * The dialect for the site's database.
+     *
+     * @throws \LogicException when the database is not MySQL, MariaDB or SQLite
+     */
     public function create(): Dialect
     {
         return match (ConnectionParameters::driverFamily($this->bootConfig->all())) {

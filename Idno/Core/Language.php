@@ -9,13 +9,21 @@ namespace Idno\Core {
     use Idno\Translation\LocaleTag;
     use Idno\Translation\PluralRules;
 
+    /**
+     * The site's translator. Reach it with `site()->language()`.
+     *
+     * Call `_('Text to translate')` for a sentence, with `sprintf` placeholders when it has values
+     * (`_('Hello, %s', [$name])`), and `plural()` for a count. In Twig these are `t()` and `t_plural()`. The language is
+     * chosen when the object is built: the member's own, then the site's setting, then the browser's, then English. Strings
+     * are looked up in the registered `Translation` objects; a string with no translation is shown in English.
+     */
     class Language extends Component
     {
 
         /**
-         * Language associated array of translation objects.
+         * The registered translations that can provide the current language, in the order they were registered.
          *
-         * @var type
+         * @var Translation[]
          */
         private $translations = [];
 
@@ -28,16 +36,17 @@ namespace Idno\Core {
         private $registered = [];
 
         /**
-         * Current language
+         * Current language (a locale such as `fr_FR`)
          *
-         * @var type
+         * @var string
          */
         private $language;
 
         /**
-         * Construct a language object
+         * Construct a language object.
          *
-         * @param type $language
+         * @param string|null $language A locale such as `sw_KE`. When empty it is chosen as described in the body: the member's, the
+         *                              site's, the browser's, else English (the console uses the environment's).
          */
         public function __construct($language = null)
         {
@@ -68,7 +77,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Magic method to get stored language variable
+         * Magic method to get stored language variable: `$language->{'Some text'}` is the translation of the text, as `get()` gives it.
+         *
+         * @param  string $string
+         * @return string|bool
          */
         function __get($string)
         {
@@ -76,10 +88,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a translated string, substituting variables in subs in the format of sprintf.
+         * Return a translated string, substituting variables in subs in the format of sprintf. When a translation's
+         * placeholders do not fit the values, the English text is used and one warning is logged. In `lang_debug` mode a string
+         * with no translation triggers the `language/translation/missing-string` event.
          *
-         * @param  type  $string String to translate
-         * @param  array $subs   List of substitution variables to be used in the translated string
+         * @param  string $string String to translate, in English
+         * @param  array  $subs   List of substitution variables to be used in the translated string
          * @return string
          */
         public function _($string, array $subs = [])
@@ -222,6 +236,8 @@ namespace Idno\Core {
         /**
          * A digest of every registered catalogue: it changes when a catalogue, in any language, is added, removed or edited. Null when a
          * registered translation cannot tell, so that nothing built from the catalogues is kept.
+         *
+         * @return string|null
          */
         public function catalogueFingerprint(): ?string
         {
@@ -263,9 +279,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Return an ESCAPED translated string, substituting variables in subs in the format of sprintf.
+         * Return an ESCAPED translated string (HTML entities, quotes included), substituting variables in subs in the format of
+         * sprintf. The values are escaped too, as part of the whole.
          *
-         * @param  type  $string String to translate
+         * @param  string $string String to translate
          * @param  array $subs   List of substitution variables to be used in the translated string
          * @return string
          */
@@ -275,9 +292,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Register a translation.
-         * Register translation strings. It is safe to provide Translation objects for multiple languages, only translations for
-         * $this->getLanguage() will be loaded.
+         * Registers a translation. It is safe to provide Translation objects for multiple languages: only those that can provide
+         * `getLanguage()` are used for lookups, and the rest are kept for `inLocale()`. Translations registered first are asked first.
          *
          * @param \Idno\Core\Translation $translation
          */
@@ -326,8 +342,8 @@ namespace Idno\Core {
         /**
          * Shortcut for getTranslation.
          *
-         * @param  $string
-         * @param  bool|true $failover
+         * @param  string $string
+         * @param  bool   $failover Return the original string when there is no translation (default); otherwise false
          * @return bool|string
          */
         function get($string, $failover = true)
@@ -337,10 +353,11 @@ namespace Idno\Core {
 
         /**
          * Retrieves a translation for a given string. If $failover is true (as set by default), the function will
-         * return the original string if no translation exists. Otherwise it will return false.
+         * return the original string if no translation exists. Otherwise it will return false. The first registered translation
+         * that gives a different, non-empty string wins.
          *
-         * @param  $string
-         * @param  bool|true $failover
+         * @param  string $string
+         * @param  bool   $failover
          * @return string|bool
          */
         function getTranslation($string, $failover = true)
@@ -373,6 +390,8 @@ namespace Idno\Core {
 
         /**
          * Return the current language code for this object.
+         *
+         * @return string a locale such as `en_US`
          */
         public function getLanguage()
         {
@@ -382,8 +401,8 @@ namespace Idno\Core {
         /**
          * Replace curly quotes with uncurly quotes
          *
-         * @param  $string
-         * @return mixed
+         * @param  string $string
+         * @return string
          */
         function uncurlQuotes($string)
         {
@@ -391,11 +410,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Detect current language from browser string.
+         * Detect the language the visitor's browser asks for (the Accept-Language header), or the environment's on the command
+         * line. This does not look at the site's or the member's setting: the constructor does that.
          *
-         * TODO: Put more logic here, with better fallbacks.
-         *
-         * @param bool $full if true, the full locale is returned, e.g. en_GB
+         * @param  bool $full if true, the full locale is returned, e.g. en_GB
+         * @return string a locale, or an empty string when none could be found
          */
         public static function detectBrowserLanguage($full = true)
         {

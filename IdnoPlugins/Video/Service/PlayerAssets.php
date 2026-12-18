@@ -23,6 +23,10 @@ final class PlayerAssets
     }
 
     /** Whether this is the first time this request asks for the file: only then is it to be loaded. With no request (a draw outside one) it is always. */
+    /**
+     * Whether this is the first time this request asks for the file. Only then is it to be loaded.
+     * With no request (a draw outside one) the answer is always yes.
+     */
     public function claim(string $name): bool
     {
         $request = $this->requests->getCurrentRequest();

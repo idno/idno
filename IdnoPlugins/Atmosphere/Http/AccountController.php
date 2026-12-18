@@ -51,6 +51,9 @@ final class AccountController
     {
     }
 
+    /**
+     * The member's connection page. A GET shows whether they are connected, and a POST starts the connection by sending the browser to the member's own server to approve it.
+     */
     #[Route('/{lead}account/settings/atmosphere{slash}', name: 'account', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\UserSettings', accountPage: true, methods: ['GET', 'POST'])]
     public function settings(PageContext $page): Response
@@ -194,6 +197,9 @@ final class AccountController
         return $this->back($page);
     }
 
+    /**
+     * Disconnects the member's AT Protocol account, and says how many records could not be taken off it first.
+     */
     #[Route('/{lead}account/settings/atmosphere/disconnect{slash}', name: 'disconnect', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\Disconnect', accountPage: true, methods: ['POST'])]
     public function disconnect(PageContext $page): Response
@@ -217,6 +223,9 @@ final class AccountController
         return $this->back($page);
     }
 
+    /**
+     * Queues the member's older posts to be written to their account, and says what happened (sent, nothing to send, not connected, or syncing not available).
+     */
     #[Route('/{lead}account/settings/atmosphere/backfill{slash}', name: 'backfill', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\Backfill', accountPage: true, methods: ['POST'])]
     public function backfill(PageContext $page): Response

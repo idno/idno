@@ -28,6 +28,9 @@ final class PluginRouteGate
     {
     }
 
+    /**
+     * Hands a request that matched a route of a plugin that is not enabled back to the legacy router, so it is answered as if the plugin had no route there. Does nothing for a core route or an enabled plugin.
+     */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 31)]
     public function __invoke(RequestEvent $event): void
     {

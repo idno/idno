@@ -50,6 +50,9 @@ final class UnresolvedReferences
         return true;
     }
 
+    /**
+     * How many references are listed.
+     */
     public function count(): int
     {
         return (int) $this->connection->fetchOne('select count(*) from `' . self::TABLE . '`');

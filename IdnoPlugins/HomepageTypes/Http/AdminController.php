@@ -39,6 +39,9 @@ final class AdminController
     {
     }
 
+    /**
+     * Shows the form of content types on a GET, and saves the choice on a POST and goes back to the form.
+     */
     #[Route('/{lead}admin/homepage{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\HomepageTypes\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

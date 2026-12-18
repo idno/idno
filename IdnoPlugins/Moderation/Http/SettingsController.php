@@ -38,6 +38,9 @@ final class SettingsController
     {
     }
 
+    /**
+     * Shows the moderation settings on a GET (the contact address and whether administrators are emailed about new reports), and saves them on a POST.
+     */
     #[Route('/{lead}admin/moderation/settings{slash}', name: 'settings', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Admin\Settings', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

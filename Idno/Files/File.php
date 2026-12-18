@@ -3,22 +3,28 @@
 namespace Idno\Files {
 
     /**
-     * Class File
-     * Represents a single file in the system
+     * A stored file, as a file store hands it back: something you can read bytes from, stream, measure, copy out
+     * to disk or delete. Each file store (local disk, S3 and so on) has its own subclass.
+     *
+     * The entity that describes an uploaded file and who may see it is Idno\Entities\File. This class is only the bytes.
      *
      * @package Idno\Files
      */
     abstract class File
     {
 
+        /** @var array what the store knows about the file (name, content type, owner and so on) */
         public $metadata = array();
+        /** @var mixed the store's id for the file */
         public $_id;
+        /** @var array the store's raw record of the file */
         public $file = array();
 
         /**
-         * Given a file size in bytes, converts it to a friendly version
+         * Turns a size in bytes into a short readable form, rounded to two decimals: 1536 becomes "1.5 KB". The units
+         * run from B to TB, and a negative size counts as 0.
          *
-         * @param  $bytes
+         * @param  int|float $bytes
          * @return string
          */
         static function describeFileSize($bytes)
@@ -36,54 +42,50 @@ namespace Idno\Files {
         }
 
         /**
-         * Retrieve the bytes associated with the file
+         * Reads the whole file into memory.
          *
-         * @return mixed
+         * @return mixed The file's bytes
          */
         abstract function getBytes();
 
         /**
-         * Pass through bytes associated with the file
+         * Sends the file's bytes straight to the output, without loading them all into memory first.
          *
          * @return mixed
          */
         abstract function passThroughBytes();
 
         /**
-         * Get a stream resource referencing the file
+         * Opens the file as a PHP stream resource that can be read from.
          *
          * @return mixed
          */
         abstract function getResource();
 
         /**
-         * Returns this file's filename
+         * The name the file was stored under, as a person would know it (not the store's id).
          *
          * @return string
          */
         abstract function getFilename();
 
         /**
-         * Return the file's size in bytes.
+         * The size of the file in bytes.
          *
          * @return int
          */
         abstract function getSize();
 
-        /* Delete this file
-         * @return bool
-         */
-
         /**
-         * Writes the contents of this file to a location specified in $path
+         * Copies the contents of this file out to a path on disk.
          *
-         * @param  string $path
+         * @param  string $path Where to write the file
          * @return mixed
          */
         abstract function write($path);
 
         /**
-         * Alias for delete
+         * The same as delete().
          *
          * @return mixed
          */
@@ -92,6 +94,11 @@ namespace Idno\Files {
             return $this->delete();
         }
 
+        /**
+         * Removes the file from the store.
+         *
+         * @return mixed
+         */
         abstract function delete();
 
     }

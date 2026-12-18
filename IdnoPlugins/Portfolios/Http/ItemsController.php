@@ -37,6 +37,9 @@ final class ItemsController
     {
     }
 
+    /**
+     * Removes a post from the portfolio, moves it up or down, or adds it, as the POST asks. Only the portfolio's owner may, and only with their own posts.
+     */
     #[Route('/{lead}portfolio/items/{id}{slash}', name: 'items', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\Items', methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page, string $id): Response

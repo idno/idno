@@ -30,6 +30,9 @@ final class PoEntry
     {
     }
 
+    /**
+     * Whether the translator's tool marked the translation as a guess that needs checking (the `fuzzy` flag).
+     */
     public function isFuzzy(): bool
     {
         return in_array('fuzzy', $this->flags, true);

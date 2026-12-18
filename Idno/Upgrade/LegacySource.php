@@ -55,6 +55,9 @@ final class LegacySource
     {
     }
 
+    /**
+     * Reads the table and column names of the current database (one query for each), so later questions need none.
+     */
     public static function read(Connection $connection, Dialect $dialect): self
     {
         $tables = array_map('strval', $connection->fetchFirstColumn('select table_name from information_schema.tables where table_schema = database()'));
@@ -76,6 +79,9 @@ final class LegacySource
         return $this->tables;
     }
 
+    /**
+     * Whether the table exists, compared exactly as given.
+     */
     public function has(string $table): bool
     {
         return in_array($table, $this->tables, true);

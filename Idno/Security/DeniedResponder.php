@@ -21,15 +21,22 @@ use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface
  */
 final class DeniedResponder implements AuthenticationEntryPointInterface, AccessDeniedHandlerInterface
 {
+    /** @param ForbiddenPage $page draws the site's 403 page for callers that want HTML */
     public function __construct(private readonly ForbiddenPage $page)
     {
     }
 
+    /**
+     * Answers a visitor who is nobody and tried something that needs a member: a 403, not a redirect to a login page.
+     */
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
         return $this->respond($request);
     }
 
+    /**
+     * Answers a member who is not allowed to do what they asked: the same 403 a visitor gets.
+     */
     public function handle(Request $request, AccessDeniedException $accessDeniedException): Response
     {
         return $this->respond($request);

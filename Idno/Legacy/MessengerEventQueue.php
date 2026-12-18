@@ -27,7 +27,7 @@ use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
  */
 final class MessengerEventQueue extends EventQueue
 {
-    /** The setting's value for the asynchronous queue, as componentFactory() resolved it. */
+    /** The values of the `event_queue` setting that turn the asynchronous queue on, with or without the old class name's namespace. */
     private const ASYNCHRONOUS = '/^\\\\?(?:Idno\\\\Core\\\\)?AsynchronousQueue$/i';
 
     /** The values that mean "run at once": no setting, and the name of the class that did. */
@@ -94,7 +94,7 @@ final class MessengerEventQueue extends EventQueue
     }
 
     /**
-     * The event waits `$delaySeconds` in the queue before a worker takes it; where events run at once nothing is queued (false).
+     * Queues the event so that it waits `$delaySeconds` before a worker takes it. Where events run at once nothing is queued and the answer is false.
      */
     public function enqueueLater($eventName, array $eventData, $delaySeconds, $runAsUser = false)
     {

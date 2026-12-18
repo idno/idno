@@ -7,8 +7,12 @@ use Idno\Translation\PoFile;
 use Idno\Translation\PrintfFormat;
 
 /**
- * Extracts translatable strings from PHP source files and generates
- * gettext .pot (Portable Object Template) files.
+ * Reads PHP and Twig files, collects the text that is shown to people, and writes it as a gettext .pot (Portable Object
+ * Template) file that translators copy into a `.po` file for their language. The `build-lang` console command uses it.
+ *
+ * Typical use: call `extractFromDirectory()` for a plugin or for core, then `generatePot('idno')` and write the string it
+ * returns to `languages/idno.pot`. A call whose text is not one string literal cannot be extracted and is listed by
+ * `getSkipped()`.
  *
  * Uses PHP's built-in token_get_all() for reliable parsing, looking
  * for ->_(), ->esc_(), ->translate() and ->plural() method calls used by the Idno i18n system, for the
@@ -21,7 +25,7 @@ use Idno\Translation\PrintfFormat;
  * in Twig templates (.twig files), Twig's own lexer, looking for the
  * t(), t_html(), t_format() and t_plural() functions.
  *
- * Replaces the external mapkyca/known-language-tools package.
+ * It needs nothing but PHP and the Twig library: no gettext extension and no external tool.
  */
 class PotGenerator
 {
@@ -626,7 +630,7 @@ class PotGenerator
     }
 
     /**
-     * Extract from specific file paths.
+     * Extract from specific file paths (PHP or Twig, told apart by the extension).
      *
      * @param string[] $files Array of file paths
      * @param string $basePath Base path for relative references
@@ -660,7 +664,7 @@ class PotGenerator
     }
 
     /**
-     * Reset extracted strings.
+     * Forget everything extracted so far (strings, details and skipped calls), to start a new template.
      */
     public function reset(): void
     {
@@ -803,14 +807,6 @@ class PotGenerator
     }
 
     /**
-     * Skip whitespace/comment tokens and return the index of the next meaningful token.
-     *
-     * @param array $tokens Token array
-     * @param int $start Start index
-     * @param int $count Total token count
-     * @return int|null Index of next meaningful token, or null if none found
-     */
-    /**
      * Whether the variable token at $index is declared as a property: a visibility, `static`, `var` or `readonly` before it (a type may come
      * between), so a local variable of a method, an assignment to `$this->title` and a `self::$title` are not.
      *
@@ -836,6 +832,14 @@ class PotGenerator
         return false;
     }
 
+    /**
+     * Skip whitespace/comment tokens and return the index of the next meaningful token.
+     *
+     * @param array $tokens Token array
+     * @param int $start Start index
+     * @param int $count Total token count
+     * @return int|null Index of next meaningful token, or null if none found
+     */
     private function skipWhitespace(array $tokens, int $start, int $count): ?int
     {
         for ($i = $start; $i < $count; $i++) {

@@ -7,25 +7,31 @@ use Idno\Entities\User;
 use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
 
 /**
- * ActivityPub federation plugin for Known.
+ * Federates a site's members with the fediverse (Mastodon and other servers that speak ActivityPub).
  *
- * Enables outbound ActivityPub federation:
- * - Profiles can be followed from Mastodon and other compatible platforms
- * - Published content is delivered to followers' inboxes
- * - Deletions and updates propagate to followers
- * - Incoming Follow/Undo/Delete activities are handled synchronously
- * - Outgoing deliveries go through the site's event queue: in the background with the
- *   asynchronous queue and its worker, inside the request that caused them without
- *   (see deliversInBackground())
+ * With this plugin on, each member has an actor that people on other servers can follow, and their
+ * public posts are delivered to those followers. Edits and deletions follow the post. Follow and Undo
+ * activities from other servers are handled as they arrive, and a member's followers are stored as
+ * `ActivityPubFollower` records.
+ *
+ * Deliveries go through the site's event queue: in the background when the site has the
+ * asynchronous queue and its worker, and inside the request that caused them when it does not (see
+ * `deliversInBackground()`). A private site does not federate at all (see `federates()`).
  */
 class Main extends Plugin
 {
 
+    /**
+     * Loads the plugin's translations from its `languages/` folder.
+     */
     function registerTranslations()
     {
         \Idno\Core\Idno::site()->language()->register(new \Idno\Core\GetTextTranslation('activitypub', __DIR__ . '/languages/'));
     }
 
+    /**
+     * Reserves the addresses other servers use (inboxes, actors and their collections, the quote stamp, NodeInfo) and the administration page for this plugin's controllers, and adds the plugin to the admin menu.
+     */
     function registerPages()
     {
         // A private site does not federate: every one of these addresses answers 404 there. Which it is is decided on each request. They are
@@ -55,6 +61,15 @@ class Main extends Plugin
         \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'activitypub/admin/menu');
     }
 
+    /**
+     * Listens to the site's events to federate.
+     *
+     * A new member gets a key pair for signing deliveries. A post that is saved, updated or deleted is
+     * delivered to the member's followers as a Create, Update or Delete, and so are the moderators'
+     * takedowns and restorations. A closed account tells followers once that the actor is gone. Two queue
+     * events, `activitypub/deliver` and `activitypub/deliver-signed`, make the deliveries themselves. An
+     * import announces nothing.
+     */
     function registerEventHooks()
     {
 
@@ -297,6 +312,9 @@ class Main extends Plugin
         return empty($status) || $status === 'published';
     }
 
+    /**
+     * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+     */
     function getAdminIcon()
     {
         return 'globe';

@@ -19,6 +19,9 @@ final class MicropubError extends \RuntimeException
         parent::__construct($description);
     }
 
+    /**
+     * The refusal of a request that carries no valid access token (401).
+     */
     public static function unauthorized(): self
     {
         return new self(401, 'unauthorized', 'A valid access token is required');

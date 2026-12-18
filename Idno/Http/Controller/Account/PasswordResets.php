@@ -45,6 +45,9 @@ interface PasswordResets
      */
     public function accountId(User $account): string;
 
+    /**
+     * Whether the password meets the site's rules for a new password.
+     */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool;
 
     /**

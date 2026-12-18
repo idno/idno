@@ -10,8 +10,14 @@ namespace Idno\Http\Page;
  */
 interface SessionMessages
 {
+    /**
+     * Leaves a message for the next page the visitor loads. `$html` is markup, so escape anything a person supplied. `$type` is the alert class, such as `alert-danger`.
+     */
     public function add(string $html, string $type = 'alert-info'): void;
 
+    /**
+     * Leaves an error message for the next page the visitor loads. `$html` is markup, so escape anything a person supplied.
+     */
     public function addError(string $html): void;
 
     /**

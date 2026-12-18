@@ -41,8 +41,6 @@ final class ControllerPage extends Page
 
     /**
      * @param PageContext|null $context null is the home page of a request for `/`
-     */
-    /**
      * @param bool $xhrFromStart false leaves the XHR flag off until startXhr(): a legacy page's flag was set by the router's
      *                           `<method>_xhr` call, after the page was built and had said `page/ready`
      */
@@ -53,15 +51,24 @@ final class ControllerPage extends Page
         $this->arguments = $this->context->arguments();
     }
 
+    /**
+     * The context of the request this page stands for, which holds its input, status, headers and entity.
+     */
     public function context(): PageContext
     {
         return $this->context;
     }
 
+    /**
+     * Does nothing. A page a controller serves is set up by the controller's caller, not here.
+     */
     public function init()
     {
     }
 
+    /**
+     * The name of the page a controller serves, as its `#[SitePage]` gives it.
+     */
     public function pageClassName(): string
     {
         return $this->context->page()->name;
@@ -106,6 +113,9 @@ final class ControllerPage extends Page
         return $value;
     }
 
+    /**
+     * Sets a request field for this request only, as legacy code does to hand a value to a template.
+     */
     public function setInput($name, $value)
     {
         $this->context->setInput((string) $name, $value);
@@ -162,11 +172,17 @@ final class ControllerPage extends Page
         return $this->context->status();
     }
 
+    /**
+     * Sets the post the page is about. Anything that is not an entity clears it.
+     */
     public function setEntity($entity)
     {
         $this->context->setEntity($entity instanceof Entity ? $entity : null);
     }
 
+    /**
+     * The post the page is about, or null.
+     */
     public function getEntity(): ?Entity
     {
         return $this->context->entity();
@@ -187,6 +203,9 @@ final class ControllerPage extends Page
         return $this->context->isPermalink();
     }
 
+    /**
+     * Sets the member whose page this is. Anything that is not a member is ignored.
+     */
     public function setOwner($user)
     {
         if ($user instanceof User) {
@@ -194,16 +213,25 @@ final class ControllerPage extends Page
         }
     }
 
+    /**
+     * The member whose page this is, or false when there is none (as the legacy method answers).
+     */
     public function getOwner()
     {
         return $this->context->owner() ?? false;
     }
 
+    /**
+     * Records a stylesheet or script address the page wants drawn, under a class such as `css` or `javascript`.
+     */
     public function setAsset(string $name, string $value, string $class)
     {
         $this->context->setAsset($name, $value, $class);
     }
 
+    /**
+     * The assets recorded under the class, or false when there are none (as the legacy method answers).
+     */
     public function getAssets(string $class)
     {
         $assets = $this->context->assets($class);
@@ -211,6 +239,9 @@ final class ControllerPage extends Page
         return $assets === [] ? false : $assets;
     }
 
+    /**
+     * The address of this request: the site's configured address with the request's path and query. Returned as its parts when `$tokenise` is true, otherwise as one string.
+     */
     public function currentUrl($tokenise = false)
     {
         $url         = parse_url((string) Idno::site()->config()->url);
@@ -219,6 +250,9 @@ final class ControllerPage extends Page
         return $tokenise ? $url : self::buildUrl($url);
     }
 
+    /**
+     * The `Referer` header of the request, or an empty string.
+     */
     public function referrer(): string
     {
         return (string) $this->context->request()->headers->get('Referer', '');
@@ -267,6 +301,9 @@ final class ControllerPage extends Page
         return false;
     }
 
+    /**
+     * Asks that the page is not cached by the browser or a shared cache.
+     */
     public function setNoCache()
     {
         // what `Page::setNoCache()` sent: two `Cache-Control` lines and a `Pragma`; the session's `Expires` is left as it is
@@ -305,6 +342,9 @@ final class ControllerPage extends Page
         throw new AccessDeniedHttpException((string) $title);
     }
 
+    /**
+     * Ends the page as not found: sets the status to 404 and throws what the controller turns into the site's 404 page.
+     */
     public function noContent()
     {
         $this->context->setStatus(404);
@@ -312,6 +352,9 @@ final class ControllerPage extends Page
         throw new NotFoundHttpException();
     }
 
+    /**
+     * Ends the page as gone: sets the status to 410 and throws what the controller turns into the response.
+     */
     public function goneContent()
     {
         $this->context->setStatus(410);
@@ -366,11 +409,17 @@ final class ControllerPage extends Page
         return \Idno\Http\TrustedProxies::isSecure($this->context->request());
     }
 
+    /**
+     * Whether the request was for the `.md` form of a post's address.
+     */
     public function markdownSuffixRequested(): bool
     {
         return $this->context->markdownSuffixRequested();
     }
 
+    /**
+     * Whether the visitor asked for Markdown: by the `.md` address, the `format` or `_t` field, or the `Accept` header.
+     */
     public function wantsMarkdown()
     {
         return MarkdownRequest::wanted(
@@ -381,6 +430,9 @@ final class ControllerPage extends Page
         );
     }
 
+    /**
+     * Records `Vary: Accept` for the response, once, because the answer depends on the `Accept` header.
+     */
     public function sendVaryAccept()
     {
         // (once: a page that asks for the type and says so itself sends one line)
@@ -422,6 +474,10 @@ final class ControllerPage extends Page
     // The router's dispatch (the legacy handlers' entry points). A controller is its own handler: none of these may run on a
     // page it serves, and they would read the process's request and send headers.
 
+    /**
+     * The router's entry points for a page (`head()` and the `get`, `post`, `put` and `delete` methods with their `_xhr` forms, and the
+     * others below) are not available on a page a controller serves: each throws a `\LogicException`.
+     */
     public function head_xhr()
     {
         $this->unavailable(__FUNCTION__);
@@ -517,6 +573,9 @@ final class ControllerPage extends Page
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Throws the `\LogicException` for an entry point the controller replaces.
+     */
     private function unavailable(string $method): never
     {
         throw new \LogicException('Page::' . $method . '() is not available on a page a controller serves: the controller answers, from the request.');

@@ -87,6 +87,11 @@ final class FilesMover
     {
     }
 
+    /**
+     * Lists the folder on the source and copies each file to the target, verifying every copy before it counts.
+     * Never throws for a storage failure: a failed listing is `listingFailed` on the result, and repeated failed objects set `aborted`.
+     * In a dry run it writes and removes nothing and only counts what would happen.
+     */
     public function run(): FilesMoveResult
     {
         $result = new FilesMoveResult();

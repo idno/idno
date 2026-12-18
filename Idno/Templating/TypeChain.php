@@ -16,6 +16,9 @@ namespace Idno\Templating;
 final class TypeChain
 {
     /**
+     * The types to look in for a type, first choice first. `for('default')` is `['modern', 'default']` and `for('rss')` is
+     * `['rss', 'classic', 'default']`.
+     *
      * @return list<string> empty when $type is not a template type (one segment: see TemplateName::isType())
      */
     public static function for(string $type): array

@@ -7,6 +7,8 @@ namespace Idno\Templating;
 /**
  * Draws templates by name: finds the file in the cascade, renders it with the engine its kind needs, and, for a
  * template object's `draw()`, adds what plugins and themes registered for the name.
+ *
+ * A plugin author reaches it through the site's template object (`$t->draw('entity/Note')`), not by building one.
  */
 final class TemplateRenderer
 {

@@ -17,8 +17,10 @@ interface SiteFacts
     /** The address as the current request sees it (https behind a proxy that says so). */
     public function displayUrl(): string;
 
+    /** The site's title, as the feed and the archive name it. */
     public function title(): string;
 
+    /** The site's description, as the feed and the archive give it. */
     public function description(): string;
 
     /** The host as the upload directory names it (without `www.`). */
@@ -27,8 +29,10 @@ interface SiteFacts
     /** The host, as the archive's file name is made from it. */
     public function host(): string;
 
+    /** The software's version, written into the archive so that an import can tell which Idno made it. */
     public function version(): string;
 
+    /** The software's build, written beside the version. */
     public function build(): string;
 
     /** The directory working files are made in, without a trailing slash. */
@@ -45,7 +49,7 @@ interface SiteFacts
     public function contentTypeClasses(): array;
 
     /**
-     * Whether the member is an administrator: named by the record id.
+     * Whether the member with this record id is an administrator. False for an id no member has.
      */
     public function isAdministrator(string $userId): bool;
 

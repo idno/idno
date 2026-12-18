@@ -36,6 +36,9 @@ final class DeleteController
     {
     }
 
+    /**
+     * Deletes the portfolio on a POST, if the member is its owner or an administrator. A GET only sends the member back.
+     */
     #[Route('/{lead}portfolio/delete/{id}{slash}', name: 'delete', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\Delete', methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page, string $id): Response

@@ -46,6 +46,9 @@ final class ActorController
     {
     }
 
+    /**
+     * The member's actor document (an ActivityPub `Person`), with caching and open cross-origin reads. An unknown member is the site's 404 page, a closed account is 410.
+     */
     #[Route('/{lead}actor/{handle}{slash}', name: 'actor', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: self::METHODS, utf8: false)]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Actor', publicOnPrivateSite: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::READS_ONLY)]
     public function actor(PageContext $page, string $handle): Response
@@ -59,6 +62,9 @@ final class ActorController
         });
     }
 
+    /**
+     * The member's outbox: their public posts as Create activities, in pages of 20. Without a page number it is the collection's total and a link to the first page.
+     */
     #[Route('/{lead}actor/{handle}/outbox{slash}', name: 'outbox', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: self::METHODS, utf8: false)]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Outbox', publicOnPrivateSite: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::READS_ONLY)]
     public function outbox(PageContext $page, string $handle): Response
@@ -98,6 +104,9 @@ final class ActorController
         ]);
     }
 
+    /**
+     * The member's followers: the addresses of their actors, in pages of 40. Without a page number it is the collection's total and a link to the first page.
+     */
     #[Route('/{lead}actor/{handle}/followers{slash}', name: 'followers', requirements: self::ROUTE, defaults: self::DEFAULTS, methods: self::METHODS, utf8: false)]
     #[SitePage(name: 'IdnoPlugins\ActivityPub\Pages\Followers', publicOnPrivateSite: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], formTokenReplacedBy: self::READS_ONLY)]
     public function followers(PageContext $page, string $handle): Response

@@ -23,8 +23,10 @@ use Psr\Log\LoggerInterface;
  */
 final class PortabilityJobs
 {
+    /** The queued event that makes the archive; its data holds the administrator's record id as `user_id`. */
     public const EXPORT_EVENT = 'portability/export';
 
+    /** The queued event that runs an import; see runImport() for what its data holds. */
     public const IMPORT_EVENT = 'portability/import';
 
     /** An export flag older than this is a job that died. */
@@ -78,6 +80,9 @@ final class PortabilityJobs
     // ------------------------------------------------------------------ what the pages ask
 
     /**
+     * What the export page shows: when an export was last asked for, whether one is running, and the archive that is
+     * ready to download, if any. It first cleans up (see sweep()) and removes an archive that is a week old.
+     *
      * @return array{requested: int, inProgress: bool, fileId: ?string, filename: ?string} the export state, after an archive that is too old has been removed
      */
     public function exportState(): array
@@ -96,7 +101,9 @@ final class PortabilityJobs
     }
 
     /**
-     * Starts an export: false when one is running (nothing is changed).
+     * Marks an export as started, so that the page can show it is running and refuse a second one. Returns false
+     * when one is already running (nothing is changed). This only records the start: the caller then queues
+     * EXPORT_EVENT, or calls runExport() directly, and calls cancelExport() if that fails.
      */
     public function beginExport(): bool
     {
@@ -227,7 +234,11 @@ final class PortabilityJobs
     }
 
     /**
-     * Keeps an uploaded file for its import, where only administrators can fetch it.
+     * Keeps an uploaded file for its import, where only administrators can fetch it. It is removed when the import
+     * ends, and by sweep() if the job is killed first.
+     *
+     * @param string $path the uploaded file on disk
+     * @param string $name the file's name as the person gave it; only its last part is kept
      *
      * @return string the id of the stored file
      *
@@ -255,7 +266,7 @@ final class PortabilityJobs
         }
     }
 
-    /** Removes a staged upload that will not be imported (the job could not be queued). */
+    /** Removes a staged upload that will not be imported (the job could not be queued). Nothing happens if it is gone. */
     public function discardUpload(string $id): void
     {
         $this->deleteStored($id);
@@ -274,7 +285,9 @@ final class PortabilityJobs
     // ------------------------------------------------------------------ the jobs
 
     /**
-     * Makes the archive for the administrator and mails them how it went.
+     * Makes the archive for the administrator with this record id, records it as the archive to download, and mails
+     * the administrator how it went. Returns whether an archive was made. Never throws: any failure is logged, the
+     * running flag is cleared and the failure mail is sent.
      */
     public function runExport(string $userId): bool
     {
@@ -309,9 +322,15 @@ final class PortabilityJobs
     }
 
     /**
-     * Imports the staged upload as the administrator, removes the upload, and mails them how it went.
+     * Imports the staged upload as the administrator, removes the upload, and mails them how it went. Returns
+     * whether at least one post was imported and the import was not stopped by repeated errors. Never throws.
      *
-     * @param string $type one of IMPORT_TYPES
+     * An upload is run once: one that was started before (a message put back after a worker was killed) is refused.
+     * Someone who is not an administrator, or an id that is not a staged upload, imports nothing; the former
+     * gets no mail, since they are not the one who asked.
+     *
+     * @param string $uploadId the id stageUpload() returned
+     * @param string $type     one of IMPORT_TYPES
      */
     public function runImport(string $userId, string $uploadId, string $type): bool
     {

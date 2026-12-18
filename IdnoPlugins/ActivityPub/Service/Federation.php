@@ -23,6 +23,9 @@ final class Federation
     {
     }
 
+    /**
+     * Whether this site federates. A private site does not.
+     */
     public function federates(): bool
     {
         return Main::federates();

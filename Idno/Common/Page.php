@@ -1,15 +1,7 @@
 <?php
 
     /**
-     * Handles pages in the system (and, by extension, the idno API).
-     *
-     * Developers should extend the getContent, postContent and dataContent
-     * methods as follows:
-     *
-     * getContent: echoes HTML to the page
-     *
-     * postContent: handles content submitted to the page (assuming that form
-     * elements were correctly signed)
+     * Legacy page file header; the class below describes the page itself.
      *
      * @package    idno
      * @subpackage core
@@ -20,49 +12,60 @@ namespace Idno\Common {
     use Idno\Entities\User;
 
     /**
+     * The old way to write a page: one class that answers the requests to one or more addresses, and prints its own
+     * answer. Pages written this way are still served, but new pages are controllers marked `#[SitePage]`.
+     *
+     * A page extends this class and overrides the handlers for the request methods it answers:
+     *
+     * - getContent(): prints the page (GET)
+     * - postContent(): handles a submitted form (POST), which must carry a valid form token unless the request is a signed API request
+     * - putContent() and deleteContent(): the same for PUT and DELETE
+     * - webmentionContent(): handles a webmention sent to the page
+     *
+     * A handler that is not overridden answers 501. Do not override get(), post(), put() or delete(): they check
+     * the form token, trigger the `page/*` events and call the handlers above. Inside a handler, read the request with
+     * getInput(), refuse a visitor with the gatekeeper methods (gatekeeper(), adminGatekeeper() and so on, which end the
+     * request with a 403 page), and send the browser on with forward().
+     *
+     * init() does the per-request set-up (headers, template type, the `page/ready` event).
+     *
      * @deprecated A page that extends this class still works, but new pages are controllers marked `#[SitePage]`.
      *             See docs/developers/plugins/upgrading.md for how to move one.
      */
     abstract class Page extends \Idno\Common\Component
     {
 
-        // Property that defines whether this page may forward to
-        // other pages. True by default.
+        /** @var bool Whether this page may forward to other pages. True by default; an XHR write turns it off. */
         private $forward = true;
 
         /** @var array<string, \Idno\Http\Page\Upload[]> files code attached to this request, by field name */
         protected array $attachedUploads = [];
 
-        // Where was this page forwarded from
+        /** @var string The address the request came from (the Referer header), empty when there was none */
         private $referrer = '';
 
-        // Property intended to store parsed data from JSON magic input
-        // variable
+        /** @var array Values parsed from a JSON request body or `json` field, and values set with setInput() */
         private $data = [];
 
-        // Stores the response code that we'll be sending back. Can be
-        // changed with setResponse
+        /** @var int The response code that will be sent back. Change it with setResponse() */
         private $response = 200;
 
-        // Stores arguments given to page handlers, for parsing of regular
-        // expression matches
+        /** @var array What the address's regular expression captured, in order. Set before a handler runs */
         public $arguments = [];
 
-        // Is this the canonical permalink page for an object? Defaults
-        // to no, but you can use $this->setPermalink() to change this
+        /** @var bool Is this the canonical permalink page for an object? Change it with setPermalink() */
         private $isPermalinkPage = false;
 
-        // If this page is associated with a particular entity, we'll
-        // store it here so we can access it in shell templates etc
+        /** @var \Idno\Common\Entity|null The entity this page is about, if any, kept so shell templates can read it */
         private $entity = null;
 
-        // Is this an XmlHTTPRequest (AJAX) call?
+        /** @var bool Is this an XmlHTTPRequest (AJAX) call? */
         public $xhr = false;
 
-        // Who owns this page, anyway?
+        /** @var \Idno\Entities\User|false Whose page this is, when a handler said (the owner of a profile, say) */
         private $owner = false;
 
-        // Page assets that can be registered and set by plugins (javascript, css, etc)
+        /** @var array<string, array<string, string>> Page assets that plugins register (javascript, css and so on), by class and name */
         private $assets = array();
 
         /**
@@ -75,6 +78,11 @@ namespace Idno\Common {
             return static::class;
         }
 
+        /**
+         * Sets the page up for the request: sends the identifying headers, switches to the template type the request
+         * asked for with `_t` (when the site has it), makes this the current page, installs an exception handler that
+         * draws the 500 page, and triggers the `page/ready` event.
+         */
         function init()
         {
             if (!defined('IDNO_UNIT_TEST')) { // Don't do header stuff in unit tests
@@ -117,14 +125,15 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves input.
+         * Retrieves a value of the request, whatever it is: a text, or an array when the request sent one. Values set with
+         * setInput() and fields of a JSON body count too, but a real request field takes precedence. Use getTextInput() when
+         * you expect text.
          *
-         * @param  string  $name    Name of the input variable
-         * @param  mixed   $default A default return value if no value specified (default: null)
-         * @param  boolean $filter  Whether or not to filter the variable for safety (default: null), you can pass
-         *                          a callable method, function or enclosure with a definition like
-         *                          function($name, $value), which will return the filtered result.
-         * @return mixed
+         * @param  string   $name    Name of the input variable
+         * @param  mixed    $default A default return value if no value specified (default: null)
+         * @param  callable $filter  An optional function($name, $value) that returns the filtered value. It is applied only
+         *                           to a value that did not come from the request's own fields.
+         * @return mixed The value, the default, or null when there is neither (or the name is empty)
          */
         function getInput($name, $default = null, callable $filter = null)
         {
@@ -173,6 +182,12 @@ namespace Idno\Common {
             return \Idno\Core\Input::text($this->getInput($name), $default);
         }
 
+        /**
+         * Handles an exception nothing else caught: answers 500, logs it as critical, counts it, sends an alert and draws the
+         * 500 page, then ends the request.
+         *
+         * @param \Throwable $e
+         */
         function exception($e)
         {
             $this->setResponse(500);
@@ -197,10 +212,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Set the response code for the page. Note: this will be overridden
-         * if the main system response code is already not 200
+         * Sets the response code for the page, and sends it at once.
          *
-         * @param int $code
+         * @param int $code An HTTP status code such as 404
          */
         function setResponse(int $code)
         {
@@ -210,7 +224,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the current response code for the page.
+         * The response code the page has set (200 until a handler changes it).
          *
          * @return int
          */
@@ -219,6 +233,9 @@ namespace Idno\Common {
             return $this->response;
         }
 
+        /**
+         * Handles an XHR HEAD request: marks the page as XHR and answers it as head() does.
+         */
         function head_xhr()
         {
             \Idno\Core\Idno::site()->session()->publicGatekeeper();
@@ -234,6 +251,10 @@ namespace Idno\Common {
             $this->head();
         }
 
+        /**
+         * Handles a HEAD request: runs getContent() so that every header is the one a GET would send, and the web server
+         * drops the body. The `page/head` event is triggered first.
+         */
         function head()
         {
             \Idno\Core\Idno::site()->session()->publicGatekeeper();
@@ -258,8 +279,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Finds a JSON payload associated with the current page request
-         * and parses any variables into $this->data
+         * Looks for a JSON payload in the request (a `json` field, or the body of any request that is not a GET) and
+         * merges what it finds into the page's data, so getInput() can read it. A body that is not valid JSON is ignored.
          */
         function parseJSONPayload()
         {
@@ -288,7 +309,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the arguments sent to the page via regular expression
+         * The values the address's regular expression captured, by position. Returned by reference.
          *
          * @return array
          */
@@ -298,7 +319,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Provide access to page data
+         * The values read from a JSON payload or set with setInput(), by name. Returned by reference.
          *
          * @return array
          */
@@ -308,7 +329,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Is this an XHR page or not
+         * Is this an XHR (script-made) request?
          *
          * @return bool
          */
@@ -318,7 +339,7 @@ namespace Idno\Common {
         }
 
         /**
-         * To be extended by developers
+         * Handles a GET request. Override it to print the page. The default answers 501 (not implemented).
          */
         function getContent()
         {
@@ -326,8 +347,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Automatically matches JSON/XMLHTTPRequest GET requests.
-         * Sets the template to JSON and then calls get().
+         * Handles an XHR GET request: marks the page as XHR, picks the template type the request asks for, and then
+         * answers it as get() does.
          */
         function get_xhr()
         {
@@ -344,9 +365,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Internal function used to handle GET requests.
-         * Performs some administration functions and hands off to
-         * getContent().
+         * Handles a GET request: applies the site's visitor rules (a private site asks for a sign-in), triggers the
+         * `page/head` and `page/get` events, and calls getContent(). Override getContent(), not this.
+         *
+         * @param array $params Not used
          */
         function get($params = array())
         {
@@ -373,8 +395,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Automatically matches JSON/XMLHTTPRequest POST requests.
-         * Sets the template to JSON and then calls post().
+         * Handles an XHR POST request: marks the page as XHR (which cannot be redirected) and answers it as post() does.
          */
         function post_xhr()
         {
@@ -392,9 +413,13 @@ namespace Idno\Common {
         }
 
         /**
-         * Internal function used to handle POST requests.
-         * Performs some administration functions, checks for the
-         * presence of a POST token, and hands off to postContent().
+         * Handles a POST request: triggers the `page/post` event, then calls postContent() when the request carries a valid
+         * form token or is a signed API request. A request PHP threw away for being larger than `post_max_size` is
+         * answered with a message (413 and JSON for the API) and postContent() is not called. A request with no valid
+         * token gets an "Invalid token." message and postContent() is not called.
+         *
+         * An API request is answered with JSON: the value postContent() returned, or a 400 when it returned null or false.
+         * Any other request is sent on with forward(). Override postContent(), not this.
          */
         function post()
         {
@@ -475,7 +500,10 @@ namespace Idno\Common {
         }
 
         /**
-         * To be extended by developers
+         * Handles a POST request. Override it to handle a submitted form. By the time it runs, the form token has been
+         * checked. The default answers 501.
+         *
+         * @return mixed For an API request, the value to answer with (null or false means the request failed)
          */
         function postContent()
         {
@@ -483,7 +511,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Default handling of OPTIONS (mostly to handle CORS)
+         * Handles an OPTIONS request (mostly for CORS): lists the methods allowed, says the answer may be kept for a day, and
+         * answers 204.
          */
         function options()
         {
@@ -507,7 +536,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the referrer, or an empty string
+         * The address the request came from (the Referer header), or an empty string. The browser sends it, so it is not to be trusted.
          *
          * @return string
          */
@@ -555,7 +584,10 @@ namespace Idno\Common {
          * handler forwards to refuse and to finish, and must not go on, so such a request ENDS here (the session closed, the status
          * the page set, no body) when `$exit` is true, as a request that is redirected does.
          *
-         * @param string $location Location to forward to (eg "/foo/bar")
+         * An API request is not redirected: it is answered with a JSON body holding the location. The chosen template type
+         * is carried over to the new address. Pass an address built from user input through RedirectTarget::sanitize() first.
+         *
+         * @param string $location Where to send the browser (eg "/foo/bar"), or empty for the site's home page
          * @param bool   $exit     If set to true (which it is by default), execution finishes once the header is sent.
          */
         function forward(string $location = '', bool $exit = true)
@@ -639,10 +671,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Forwards to login page with optional forward param
+         * Sends the browser to the sign-in page, which sends it back to `$fwd` afterwards.
          *
-         * @param string $fwd
-         * @param bool   $string If set to true, will return a string instead of forwarding
+         * @param  string $fwd    Where to go once signed in
+         * @param  bool   $string If set to true, returns the sign-in address instead of forwarding
+         * @return string|null The address when `$string` is true, otherwise nothing
          */
         function forwardToLogin($fwd = '', $string = false)
         {
@@ -654,8 +687,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Automatically matches JSON/XMLHTTPRequest PUT requests.
-         * Sets the template to JSON and then calls put().
+         * Handles an XHR PUT request: marks the page as XHR (which cannot be redirected) and answers it as put() does.
          */
         function put_xhr()
         {
@@ -682,9 +714,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Internal function used to handle PUT requests.
-         * Performs some administration functions, checks for the
-         * presence of a form token, and hands off to postContent().
+         * Handles a PUT request: triggers the `page/put` event, then calls putContent() when the request carries a valid
+         * form token or is a signed API request. Without one the 403 page is drawn.
+         * Answered as post() answers. Override putContent(), not this.
          */
         function put()
         {
@@ -744,7 +776,9 @@ namespace Idno\Common {
         }
 
         /**
-         * To be extended by developers
+         * Handles a PUT request. Override it to answer one. The default answers 501.
+         *
+         * @return mixed For an API request, the value to answer with (null or false means the request failed)
          */
         function putContent()
         {
@@ -752,8 +786,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Automatically matches JSON/XMLHTTPRequest PUT requests.
-         * Sets the template to JSON and then calls delete().
+         * Handles an XHR DELETE request: marks the page as XHR (which cannot be redirected) and answers it as delete() does.
          */
         function delete_xhr()
         {
@@ -771,9 +804,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Internal function used to handle DELETE requests.
-         * Performs some administration functions, checks for the
-         * presence of a form token, and hands off to postContent().
+         * Handles a DELETE request: triggers the `page/delete` event, then calls deleteContent() when the request carries a
+         * valid form token or is a signed API request. Without one the 403 page is drawn.
+         * Answered as post() answers. Override deleteContent(), not this.
          */
         function delete()
         {
@@ -833,7 +866,9 @@ namespace Idno\Common {
         }
 
         /**
-         * To be extended by developers
+         * Handles a DELETE request. Override it to answer one. The default answers 501.
+         *
+         * @return mixed For an API request, the value to answer with (null or false means the request failed)
          */
         function deleteContent()
         {
@@ -841,7 +876,8 @@ namespace Idno\Common {
         }
 
         /**
-         *
+         * Handles a webmention sent to the page: applies the site's visitor rules and turns forwarding off. The mention
+         * itself is processed elsewhere and offered to webmentionContent().
          */
         function webmention()
         {
@@ -855,7 +891,7 @@ namespace Idno\Common {
 
         /**
          * Called when there's been a successful webmention call to the given page.
-         * To be extended by developers.
+         * To be extended by developers: the default accepts nothing.
          *
          * @param  string $source          The source URL (i.e., third-party site URL)
          * @param  string $target          The target URL (i.e., this page)
@@ -869,7 +905,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Page handler for when a resource has disappeared.
+         * Answers that the content used to exist and is gone for good: sets 410, draws the 410 page and ends the request.
          */
         function goneContent()
         {
@@ -882,7 +918,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Page handler for when a resource doesn't exist.
+         * Answers that there is nothing at this address: sets 404, draws the 404 page and ends the request.
          */
         function noContent()
         {
@@ -895,7 +931,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Flushes content to the browser and continues page working asynchronously.
+         * Sends what has been printed so far and closes the connection, so the browser is done while the page goes on
+         * working in the background.
          */
         function flushBrowser()
         {
@@ -909,8 +946,7 @@ namespace Idno\Common {
 
         /**
          * Placed in pages to ensure that a user is logged in and able
-         * to create content. Returns a 403 and forwards to the home page if
-         * the user can't create content.
+         * to create content. Answers with the 403 page and ends the request when they cannot.
          */
         function createGatekeeper()
         {
@@ -921,7 +957,9 @@ namespace Idno\Common {
         }
 
         /**
-         * You can't see this.
+         * Answers that the visitor may not see this: sets 403, draws the 403 page and ends the request.
+         *
+         * @param string $title The page's title (optional)
          */
         function deniedContent($title = '')
         {
@@ -934,7 +972,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Ensure this can only be called via xhr.
+         * Ensure this can only be called via xhr. Anything else gets the 403 page.
          */
         function xhrGatekeeper()
         {
@@ -944,8 +982,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Ensure that a page is passed valid tokens.
-         * This is useful for api endpoints.
+         * Ensure that the request carries a valid form token for this address (the query string is ignored).
+         * Anything else gets the 403 page. This is useful for API endpoints.
          */
         function tokenGatekeeper()
         {
@@ -959,8 +997,7 @@ namespace Idno\Common {
 
         /**
          * Placed in pages to ensure that only logged-in users can
-         * get at them. Sets response code 401 and tries to forward
-         * to the front page.
+         * get at them. Anyone else gets the 403 page and the request ends.
          */
         function gatekeeper()
         {
@@ -971,8 +1008,7 @@ namespace Idno\Common {
 
         /**
          * Placed in pages to ensure that only logged-out users can
-         * get at them. Sets response code 401 and tries to forward
-         * to the front page.
+         * get at them (a sign-in page, say). A signed-in member gets the 403 page and the request ends.
          */
         function reverseGatekeeper()
         {
@@ -983,8 +1019,7 @@ namespace Idno\Common {
 
         /**
          * Placed in pages to ensure that only logged-in site administrators can
-         * get at them. Sets response code 401 and tries to forward
-         * to the front page.
+         * get at them. Anyone else gets the 403 page and the request ends.
          */
         function adminGatekeeper()
         {
@@ -1023,7 +1058,8 @@ namespace Idno\Common {
 
         /**
          * For a page that creates or edits an entity: an entity that is already stored must be one the requester may edit, before any of the
-         * request is read into it. (A new one is the requester's own: `createGatekeeper()` has asked whether they may write.)
+         * request is read into it. (A new one is the requester's own: `createGatekeeper()` has asked whether they may write.) A requester
+         * who may not edit it gets the 403 page and the request ends.
          *
          * @param \Idno\Common\Entity $object
          */
@@ -1041,7 +1077,10 @@ namespace Idno\Common {
          * included); a post the requester may not read is answered as a missing one is. A caller that gets false returns at once: the page has
          * answered (a forward, which ends the request, or the 403 page, which does).
          *
-         * @param \Idno\Common\Entity|false|null $object what the lookup found
+         * An account is also refused (the requester is sent back with an explanation) when it is the requester's own or the last administrator's.
+         *
+         * @param  \Idno\Common\Entity|false|null $object what the lookup found
+         * @return bool Whether the caller may delete the entity
          */
         function mayDeleteRequestedEntity($object): bool
         {
@@ -1070,6 +1109,7 @@ namespace Idno\Common {
 
         /**
          * What a DELETE to the address of an entity does: it is deleted only by a requester `mayDeleteRequestedEntity()` lets through.
+         * A message says what was deleted, and the browser is sent back to where it came from.
          *
          * @param \Idno\Common\Entity|false|null $object what the lookup found
          */
@@ -1085,9 +1125,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Sets the entity on the page to the specified object
+         * Says which entity this page is about, so shell templates and the page's metadata can read it.
          *
-         * @param object $entity
+         * @param \Idno\Common\Entity $entity
          */
         function setEntity($entity)
         {
@@ -1095,7 +1135,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns the entity associated with this page, if it exists
+         * Returns the entity associated with this page, or null when none was set.
          *
          * @return \Idno\Common\Entity|null
          */
@@ -1105,7 +1145,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Removes any entity associated with this page
+         * Forgets the entity associated with this page.
          */
         function removeEntity()
         {
@@ -1176,7 +1216,7 @@ namespace Idno\Common {
          * that the viewer may read the entity. It does not return when the page is drawn.
          *
          * @param  Entity $object
-         * @return false when the site has no `markdown` template type
+         * @return false|null False when the site has no `markdown` template type, otherwise nothing (the page is drawn)
          */
         function drawMarkdown(Entity $object)
         {
@@ -1189,11 +1229,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Is this page a permalink for an object? This should be set to 'true'
-         * if it is. Optionally, we can also associate the page with the object here.
+         * Says whether this page is the permalink (the canonical address) of an object, and optionally which one.
          *
-         * @param bool   $status Is this a permalink? Defaults to 'true'
-         * @param object $entity Optionally, an entity this page is associated with
+         * @param bool                      $status Is this a permalink? Defaults to 'true'
+         * @param \Idno\Common\Entity|null $entity Optionally, the entity this page is associated with (kept only when `$status` is true)
          */
         function setPermalink(bool $status = true, Entity $entity = null)
         {
@@ -1204,7 +1243,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Is this page a permalink for an object?
+         * Is this page the permalink of some object? See isPermalinkFor() to ask about one entity.
          *
          * @return bool
          */
@@ -1255,7 +1294,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Has the page been requested over SSL?
+         * Has the page been requested over SSL (https)? A request that came through a proxy the site trusts counts as the proxy
+         * said. A command-line process has no request, so the answer is whether the site's own address is https.
          *
          * @return boolean
          */
@@ -1273,10 +1313,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the full URL of the current page.
+         * Returns the full address of the current request: the site's scheme and host with the request's path and query.
          *
-         * @param  $tokenise bool If true then an exploded tokenised version is returned.
-         * @return url|array
+         * @param  bool $tokenise If true, the address is returned as the array parse_url() makes, not as text.
+         * @return string|array
          */
         public function currentUrl($tokenise = false)
         {
@@ -1291,10 +1331,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Helper function to see if the given Idno base path matches the current page URL.
-         * This is useful for setting active on menus in subdirectory installs.
+         * Does a path of the site match the address of this request? Useful for marking the current item of a menu, and it works
+         * for a site installed in a subfolder. Leading and trailing slashes are ignored.
          *
-         * @param  type $path Path, relative to the Idno base
+         * @param  string $path Path, relative to the site's address
          * @return bool
          */
         public function doesPathMatch($path)
@@ -1307,7 +1347,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Construct a URL from array components (basically an implementation of http_build_url() without PECL.
+         * Builds an address from the parts parse_url() gives (a version of http_build_url() that needs no extension). The
+         * parts `host` and `path` must be present.
          *
          * @param  array $url
          * @return string
@@ -1353,7 +1394,7 @@ namespace Idno\Common {
         /**
          * Sets an input value that can subsequently be retrieved by getInput.
          * Note that actual input variables (i.e., those supplied by GET or POST
-         * variables) will still take precedence.
+         * variables) will still take precedence. An empty name is ignored.
          *
          * @param string $name
          * @param mixed  $value
@@ -1393,7 +1434,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the referrer information for the current page.
+         * The Referer header of the request, as the browser sent it (empty when it sent none). See referrer() for the value kept when the page was set up.
+         *
+         * @return string
          */
         function getReferrer()
         {
@@ -1415,7 +1458,7 @@ namespace Idno\Common {
          *                                 $contentType appears anywhere in the accept header (original
          *                                 behaviour), otherwise it'll return true only if it's the highest
          *                                 value parameter. See #1622
-         * @return bool
+         * @return bool False when the request has no Accept header
          */
         function isAcceptedContentType($contentType, $ignore_priority = false)
         {
@@ -1461,10 +1504,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Shim for running on nginx, which doesn't provide the
-         * getallheaders function
+         * The request's headers as a name-to-value array with the names in `Title-Case` (`Accept`, `If-Modified-Since`). It
+         * works on servers (nginx, for one) that do not provide PHP's getallheaders().
          *
-         * @return array
+         * @return array<string, string>
          */
         static function getallheaders()
         {
@@ -1482,9 +1525,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieve bearer token passed to this page, if any.
+         * Reads the bearer token a request presented in its `Authorization: Bearer <token>` header.
          *
-         * @return string|null
+         * @return string|null The token, or null when the request has none
          */
         public static function getBearerToken(): ?string
         {
@@ -1508,11 +1551,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Set or add a file asset.
+         * Sets or adds a file asset that the page's template can ask for with getAssets(). Setting a name again replaces it.
          *
-         * @param type $name  Name of the asset (e.g. 'idno', 'jquery')
-         * @param type $class Class of asset (e.g. 'javascript', 'css')
-         * @param type $value A URL or other value
+         * @param string $name  Name of the asset (e.g. 'idno', 'jquery')
+         * @param string $value A URL or other value
+         * @param string $class Class of asset (e.g. 'javascript', 'css')
          */
         public function setAsset(string $name, string $value, string $class)
         {
@@ -1527,10 +1570,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Get assets of a given class.
+         * Gets the assets of a class, by name.
          *
-         * @param  type $class
-         * @return array
+         * @param  string $class Class of asset (e.g. 'javascript', 'css')
+         * @return array|false The values by name, or false when none were set for the class
          */
         public function getAssets(string $class)
         {
@@ -1542,7 +1585,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Get an icon for this page.
+         * The address of the icon (favicon) for this page: the owner's picture when the site is set to use member pictures, the site's
+         * backup image if that is set, otherwise the standard logo. Listeners to the `icon` event may replace it.
+         *
+         * @return string
          */
         public function getIcon()
         {
@@ -1562,9 +1608,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the effective owner of this page, if one has been set
+         * Retrieves the effective owner of this page (the member whose page it is), if one has been set
          *
-         * @return bool|User
+         * @return bool|User False when no owner was set
          */
         function getOwner()
         {
@@ -1578,9 +1624,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Sets the given user as owner of this page
+         * Sets the given member as owner of this page. Anything that is not a User is ignored.
          *
-         * @param $user
+         * @param \Idno\Entities\User $user
          */
         function setOwner($user)
         {
@@ -1590,7 +1636,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Set headers to ensure that the current page is not cached.
+         * Sends the headers that tell browsers and proxies not to keep this page.
          */
         public function setNoCache()
         {
@@ -1600,8 +1646,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Set the last updated header for this page.
-         * Takes a unix timestamp and outputs it as RFC2616 date.
+         * Sends the Last-Modified header for this page.
+         * Takes a unix timestamp and outputs it as an RFC 2616 date.
          *
          * @param int $timestamp Unix timestamp.
          */
@@ -1611,10 +1657,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Simplify if modified since checks.
-         * Set a 304 not modified if If-Modified-Since header is less than the given timestamp.
+         * Answers 304 Not Modified, and ends the request, when the request has an If-Modified-Since header that is not later
+         * than the given timestamp. A request with no such header goes on.
          *
-         * @param type $timestamp Timestamp to check
+         * @param int $timestamp Unix timestamp to compare the header against
          */
         public function lastModifiedGatekeeper($timestamp)
         {
@@ -1628,9 +1674,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Return whether the current page URL matches the given regex string.
+         * Does the path (with its query and fragment) of this request match a pattern? The pattern is anchored at both ends and a
+         * trailing slash is optional.
          *
-         * @param type $regex_string URL string in the same format as the page handler definition.
+         * @param  string $regex_string URL pattern in the same format as the page handler definition (without delimiters).
+         * @return int|false 1 when it matches, 0 when it does not, false when the pattern is invalid
          */
         public function matchUrl($regex_string)
         {

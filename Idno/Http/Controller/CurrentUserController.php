@@ -23,6 +23,9 @@ final class CurrentUserController
     {
     }
 
+    /**
+     * Tells an API client who the request is made by. A request from nobody is the site's 404 page.
+     */
     #[Route('/{lead}currentUser{slash}', name: 'idno_current_user', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'Idno\Pages\Session\CurrentUser', methods: ['GET', 'POST'])]
     public function show(PageContext $page): Response

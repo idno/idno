@@ -18,7 +18,8 @@ use Psr\Log\LoggerInterface;
  *  - hiding private posts keeps only public, published posts, for an administrator too;
  *  - with private posts included, the viewer's own rules apply (an administrator reads every post of every
  *    member, which is what an administrator's export is for; a member exports their own);
- *  - a user's UUID restricts it to that user's posts.
+ *  - a member's record id restricts it to that member's posts, and the feed takes that member's name, description and
+ *    address in place of the site's.
  */
 final class FeedExporter
 {
@@ -41,6 +42,12 @@ final class FeedExporter
     }
 
     /**
+     * The document in pieces, in order: join them to get the whole.
+     *
+     * @param bool        $hidePrivate true to leave out everything but public, published posts
+     * @param string|null $userId      the record id of the member whose posts to export; null or '' for every member
+     * @param bool        $wxr         true for the WordPress export flavour, false for plain RSS
+     *
      * @return \Generator<int, string>
      *
      * @throws \RuntimeException when the site's RSS template has no place for the items
@@ -114,6 +121,8 @@ final class FeedExporter
      * The document as a readable stream, for a page that needs its size before it sends it. It is
      * held in memory up to a megabyte and in a file PHP removes by itself (when the stream is closed, or
      * the request ends) after that: nothing is left in the temporary directory.
+     *
+     * Takes the same arguments as rss().
      *
      * @return resource|false false, and one line in the log, when the document could not be made
      */

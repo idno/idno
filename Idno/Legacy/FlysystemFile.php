@@ -41,7 +41,8 @@ final class FlysystemFile extends \Idno\Files\File
     }
 
     /**
-     * This file's contents. For larger files this might not be wise.
+     * This file's contents as a string, or null when they cannot be read. The whole file is held in memory, so for a large file read
+     * a stream with getResource() instead.
      */
     public function getBytes()
     {
@@ -55,13 +56,16 @@ final class FlysystemFile extends \Idno\Files\File
         return $bytes;
     }
 
+    /**
+     * The size of the file in bytes.
+     */
     public function getSize()
     {
         return $this->file['length'];
     }
 
     /**
-     * Output the contents of the file.
+     * Sends the contents of the file to the output, after closing any output buffers. Sends nothing when the file cannot be read.
      */
     public function passThroughBytes()
     {
@@ -108,7 +112,7 @@ final class FlysystemFile extends \Idno\Files\File
     }
 
     /**
-     * Delete the file and its metadata.
+     * Deletes the file and its metadata from the store. Returns false (and logs it) when the store refuses.
      */
     public function delete()
     {
@@ -124,7 +128,7 @@ final class FlysystemFile extends \Idno\Files\File
     }
 
     /**
-     * Write the file's bytes to the path $path.
+     * Copies the file's bytes to the local path $path. Returns false when the file cannot be read or the path cannot be written.
      *
      * @param  string $path
      * @return bool

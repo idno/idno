@@ -28,6 +28,12 @@ final class CatalogueCheck
     private const NUMBERS = ['b', 'd', 'e', 'E', 'f', 'F', 'g', 'G', 'o', 'u', 'x', 'X'];
 
     /**
+     * Every problem in one catalogue file, as plain sentences that each start with the file name and locale.
+     * An empty list means the catalogue passes.
+     *
+     * @param PoFile $template the `.pot` the catalogue is checked against
+     * @param string $file the name shown in each sentence, for example `languages/fr_FR/LC_MESSAGES/idno.po`
+     * @param bool $complete true to also require that every string is translated and none is fuzzy
      * @param list<string> $sameAsEnglish the msgids that may be translated as themselves
      * @return list<string>
      */

@@ -3,6 +3,10 @@
 The following plugins were created by members of the open source community. Like any open source plugin directory,
 listings here do not imply endorsement by the Idno project team in any way.
 
+Most of these plugins were written for Idno 1.x, and a plugin may need changes before it runs on Idno 2.0. Check the
+plugin's own page before you install it. If you maintain one, [Upgrading a plugin or theme](../developers/plugins/upgrading.md)
+says what changed. Video is now a bundled plugin, so you do not need a community plugin for it.
+
 ## Plugin listings
 
 

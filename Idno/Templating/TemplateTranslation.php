@@ -11,6 +11,8 @@ namespace Idno\Templating;
 interface TemplateTranslation
 {
     /**
+     * The text in the page's language, or the text itself when the language has no translation of it.
+     *
      * @param array<int, mixed> $subs values for the `%s` placeholders of the translation, as sprintf takes them
      */
     public function translate(string $text, array $subs = []): string;

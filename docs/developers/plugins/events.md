@@ -63,9 +63,26 @@ These are events a plugin listens to most. The data is what the event carries.
 | `plugins/loaded` | The enabled plugins have been built | none |
 | `page/ready` | A page begins, before it sends anything. Error pages and HEAD requests have it too | none |
 | `page/head` | A page's headers are built | `page`; for a HEAD request, `page_class` and `arguments` |
+| `publish` | A post is about to be published (before it is saved and syndicated) | `object` |
+| `published` | A post has been published and syndicated | `object` |
+| `save` | A post is about to be stored. A falsy answer cancels the save (see below) | `object` |
 | `saved` | A new post is stored | `object` |
 | `updated` | A stored post is saved again | `object`, `annotations_only` |
+| `delete` | A post is about to be deleted. A falsy answer cancels the delete | `object` |
 | `deleted` | A post is deleted | `object` |
+| `canEdit`, `canRead` | Asked when an entity decides if a member may edit or read it, for a member who is not the owner or an administrator. Answer `true` to allow; the answer so far is `false` | `object`, `user_id`, sometimes `access_group` |
+| `annotation/save` | A comment, like or reply is about to be attached to a post. A falsy answer refuses it | `annotation`, `object` |
+| `entity/draw`, `entity/drawEdit` | A post is drawn, or its form is. Answer with the markup to replace the template's | `object`, `view`, and `feed_view` for `entity/draw` |
+| `entity/slug` | A new post needs a slug. Answer with one | `object` |
+| `site/newuser` | A member registered | `user` |
+| `user/register/validate` | A registration is checked. Answer `false` to refuse it | the submitted fields |
+| `follow`, `unfollow` | A member follows or stops following another | `user`, `following` |
+| `syndication/services/get`, `syndication/accounts/get` | The list of services or accounts a post may be syndicated to is built. Add yours to the answer | `services`, `accounts` |
+| `share/types` | The kinds of post the share page offers are built | `types`; the answer is the list |
+| `email/send` | A mail is about to be sent. Answer with the message to send | `email` |
+| `text/format`, `text/filter` | Text is formatted for display, or filtered | none; the answer is the text |
+| `webservice:headers` | Headers for an outbound request are built | `headers`, `verb` |
+| `plugin/load/<Name>` | The plugin called `<Name>` has just been loaded | none |
 | `user/auth/request` | A request needs to know who is asking. Answer with the `User` you have authenticated, and only for a credential a browser does not send by itself | none |
 | `homepage/types` | The list of content types the home page offers is built | `registered`; the answer is the list |
 | `homepage/replace` | The home page is asked for | `page`, `renderer`; answer with a `Response` |
@@ -74,6 +91,10 @@ These are events a plugin listens to most. The data is what the event carries.
 | `indiepub/post/start`, `indiepub/post/success`, `indiepub/post/failure` | A client posts to the Micropub endpoint | the legacy page object as `page` |
 
 `homepage/types` and `homepage/replace` are described in [Upgrading](upgrading.md#which-content-types-the-home-page-lists-the-homepagetypes-event). A plugin names its own events as it likes, with a `/` between the parts, and triggers them with `Idno::site()->events()->triggerEvent('myplugin/did-something', $data)`.
+
+## Cancelling an action
+
+`save`, `delete`, `annotation/save` and `user/register/validate` ask for permission. The answer starts as `true`, and if a listener sets any falsy answer the action does not happen: `save()` returns `false`, and the form that asked is drawn again. A listener that refuses should say why with `Idno::site()->session()->addErrorMessage()`, as the person otherwise sees nothing. `canEdit` and `canRead` work the other way: for a member who is not the owner and not an administrator the answer starts `false`, and a listener sets `true` to let that member through.
 
 ## Events that were renamed
 

@@ -40,6 +40,9 @@ final class LegacyPluginGate implements PluginGate
     {
     }
 
+    /**
+     * Whether the plugin is on, by the rules above. Never throws, and answers false before the legacy application has loaded its plugins.
+     */
     public function isEnabled(string $plugin): bool
     {
         if (!$this->kernel->legacyBooted() && !$this->kernel->legacyBooting()) {

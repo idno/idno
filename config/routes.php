@@ -7,7 +7,7 @@ use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\Routing\RouteCollection;
 
 /**
- * Attribute routes from Idno/Upgrade (the upgrade step, Idno\Upgrade\UpgradeController),
+ * The site's route collection. Attribute routes from Idno/Upgrade (the upgrade step, Idno\Upgrade\UpgradeController),
  * Idno/Legacy (the legacy catch-all, Idno\Legacy\LegacyController) and Idno/Http/Controller (the
  * controllers of site pages: a directory that does not exist is skipped), then the routes of the
  * installed plugins' controllers (Idno\Http\PluginRouteLoader: each plugin's Http/ folder, its route

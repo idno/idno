@@ -14,6 +14,8 @@ final class ShippedCatalogues
 {
     /**
      * @return list<CatalogueDomain> the core first, then the plugins by name
+     *
+     * @throws TechnicalException when the project's .gitignore names no bundled plugin
      */
     public static function domains(string $projectDir): array
     {

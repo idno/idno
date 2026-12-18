@@ -15,6 +15,8 @@ namespace Idno\Templating;
 final class NavigationItem
 {
     /**
+     * The key of the navigation item the page belongs to, or an empty string when it belongs to none.
+     *
      * @param string       $pageName        The name of the page (the legacy page class whose page is drawn: `SitePage::$name`)
      * @param int          $status          The status the page answers with
      * @param string       $search          The search the page was asked for (`q`), if any

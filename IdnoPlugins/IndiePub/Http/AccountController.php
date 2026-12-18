@@ -39,6 +39,9 @@ final class AccountController
     {
     }
 
+    /**
+     * The member's list of apps that may post for them, with the token each one holds.
+     */
     #[Route('/{lead}account/indiepub{slash}', name: 'account', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\Account', accountPage: true)]
     public function index(PageContext $page): Response
@@ -51,6 +54,9 @@ final class AccountController
         ]);
     }
 
+    /**
+     * Gives an app a token by hand, from a client address and a return address the member typed. Both are checked the way an approval's are.
+     */
     #[Route('/{lead}account/indiepub/add{slash}', name: 'add', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\Add', accountPage: true, methods: ['POST'])]
     public function add(PageContext $page): Response
@@ -82,6 +88,9 @@ final class AccountController
         return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'account/indiepub/');
     }
 
+    /**
+     * Takes one of the member's tokens away, so the app that held it can no longer post. A token the member does not hold revokes nothing.
+     */
     #[Route('/{lead}account/indiepub/revoke{slash}', name: 'revoke', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\Revoke', accountPage: true, methods: ['POST'])]
     public function revoke(PageContext $page): Response

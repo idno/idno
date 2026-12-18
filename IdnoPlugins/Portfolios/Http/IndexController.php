@@ -30,6 +30,9 @@ final class IndexController
     {
     }
 
+    /**
+     * Draws a member's list of portfolios: all of them for the member and for administrators, the published ones for anyone else.
+     */
     #[Route('/{lead}profile/{handle}/portfolios{slash}', name: 'index', requirements: ['lead' => '/?', 'slash' => '/?', 'handle' => '[^/]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
     #[SitePage(name: 'IdnoPlugins\Portfolios\Pages\Index')]
     public function __invoke(PageContext $page, string $handle): Response

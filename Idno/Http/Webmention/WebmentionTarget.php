@@ -27,6 +27,9 @@ final class WebmentionTarget
     {
     }
 
+    /**
+     * Whether the page is a legacy page, which receives through its own closure, and not one a controller serves.
+     */
     public function isLegacy(): bool
     {
         return $this->legacy !== null;

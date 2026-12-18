@@ -29,6 +29,8 @@ from your site.
   these sites, and from sites under them (such as `videos.tube.example.org`), can't be posted, and ones already
   posted are shown as a link only.
 
+![The Video administration page with the PeerTube and Loops switch and the list of sites to block](../img/screens/admin-video.png)
+
 Press **Save**. Both settings take effect at once, for posts already made as well as new ones. If the server's
 `config.ini` or environment fixes them, the page says so.
 
@@ -60,7 +62,12 @@ a contact page, a CV. Each page has its own address, `/pages/` followed by a nam
 
 Open `/admin/staticpages/` ("Pages" in the menu).
 
-- **Add new page** opens the editor. Give the page a title and its content, and save it.
+![The Pages administration page listing pages with their actions and the categories area](../img/screens/admin-pages.png)
+
+- **Add new page** opens the editor. Give the page a title and its content, and save it. Under **Show advanced
+  options**, **Show the page title as a heading?** controls whether the title is printed above the page, and
+  **Redirect address** sends visitors to another address instead of showing the page. Leave the redirect empty
+  unless you want that.
 - "All pages" lists your pages, with **Edit page** and **Delete page** for each.
 - **Make homepage** shows a page instead of your stream of posts when people visit your site's address. **Remove as
   homepage** puts the stream back.

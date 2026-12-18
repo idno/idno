@@ -14,11 +14,17 @@ use Idno\Translation\Message;
  */
 final class InstallProblem extends ConfigurationException
 {
+    /**
+     * @param Message $problem what went wrong, in words anyone may read
+     */
     public function __construct(private readonly Message $problem, int $code = 0, ?\Throwable $previous = null)
     {
         parent::__construct($problem->english(), $code, $previous);
     }
 
+    /**
+     * The problem as a `Message`, to show in the reader's language.
+     */
     public function message(): Message
     {
         return $this->problem;

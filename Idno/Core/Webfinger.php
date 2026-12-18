@@ -1,7 +1,11 @@
 <?php
 
     /**
-     * Service discovery (via webfinger) class
+     * Registers the WebFinger address (`/.well-known/webfinger`) that other servers query to find an
+     * account on this site, for example when a Fediverse user looks up `@name@example.com`.
+     *
+     * The answers themselves come from `Idno\Http\Controller\WebfingerController`. This component only
+     * claims the address in the route table.
      *
      * @package    idno
      * @subpackage core
@@ -12,6 +16,9 @@ namespace Idno\Core {
     class Webfinger extends \Idno\Common\Component
     {
 
+        /**
+         * Nothing to set up. WebFinger has no state of its own.
+         */
         function init()
         {
         }

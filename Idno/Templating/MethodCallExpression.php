@@ -19,7 +19,9 @@ use Twig\Template;
 final class MethodCallExpression extends GetAttrExpression
 {
     /**
-     * @param array<string, mixed> $attributes the attributes of the node this replaces
+     * A copy of a Twig attribute node as this node, keeping its operands and flags.
+     *
+     * @param bool $definedTest whether the node is the operand of an `is defined` test
      */
     public static function from(GetAttrExpression $node, bool $definedTest): self
     {
@@ -35,6 +37,10 @@ final class MethodCallExpression extends GetAttrExpression
         return $replacement;
     }
 
+    /**
+     * Whether the node is a plain method call that this class compiles: a call written as `object.name(...)`, with a name given
+     * in the template, in a chain with no `?.` and not tested with `is defined`.
+     */
     public static function isPlainMethodCall(GetAttrExpression $node, bool $definedTest): bool
     {
         if ($definedTest || $node->getAttribute('type') !== Template::METHOD_CALL || $node->getAttribute('null_safe') || $node->getAttribute('is_short_circuited')) {
@@ -54,6 +60,10 @@ final class MethodCallExpression extends GetAttrExpression
         return true;
     }
 
+    /**
+     * Writes the call as PHP. Falls back to Twig's own code for anything that is not a plain call, and whenever a sandbox is
+     * active.
+     */
     public function compile(Compiler $compiler): void
     {
         // A sandbox checks each method a template calls: with the extension registered the node is Twig's own (the extension set is part of

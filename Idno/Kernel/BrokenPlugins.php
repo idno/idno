@@ -19,6 +19,9 @@ final class BrokenPlugins
     /** @var array<string, string>|null */
     private ?array $all = null;
 
+    /**
+     * @param ContainerBagInterface $parameters the compiled container's parameters, read when a plugin is asked about
+     */
     public function __construct(private readonly ContainerBagInterface $parameters)
     {
     }
@@ -40,6 +43,10 @@ final class BrokenPlugins
         return $this->all = $all;
     }
 
+    /**
+     * Whether the plugin was left out of the container: `if ($broken->has('Photo')) { ... }`. Asking about a plugin
+     * that is not installed gives false.
+     */
     public function has(string $plugin): bool
     {
         return isset($this->all()[$plugin]);

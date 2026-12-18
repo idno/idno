@@ -17,6 +17,9 @@ use IdnoPlugins\Atmosphere\Service\EntitySync;
  */
 class Main extends Plugin
 {
+    /**
+     * Loads the plugin's translations from its `languages/` folder.
+     */
     public function registerTranslations()
     {
         \Idno\Core\Idno::site()->language()->register(
@@ -27,6 +30,9 @@ class Main extends Plugin
         );
     }
 
+    /**
+     * Reserves the plugin's addresses for its controllers (the admin settings, the member's connection and its OAuth return, the client metadata and the publication address) and adds its menu entries and the `<head>` link to post pages.
+     */
     public function registerPages()
     {
         // The pages are controllers in Http/; each address is reserved so that the legacy router leaves it to them
@@ -66,6 +72,15 @@ class Main extends Plugin
         );
     }
 
+    /**
+     * Listens to the site's events to sync.
+     *
+     * A post that is saved or changed is queued to be written to the member's account, or taken away from
+     * it when it is no longer public and published. A deleted post is queued for removal, and a deleted
+     * account logs how many records could not be removed. The queue events `atmosphere/sync`,
+     * `atmosphere/unsync`, `atmosphere/delete` and `atmosphere/backfill` do the writing, and one more event
+     * retries removals the member's server refused. An import syncs nothing.
+     */
     public function registerEventHooks()
     {
         $events = \Idno\Core\Idno::site()->events();
@@ -366,6 +381,9 @@ class Main extends Plugin
         return !empty($session['access_token']) && !empty($session['did']);
     }
 
+    /**
+     * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+     */
     function getAdminIcon()
     {
         return 'refresh-cw';

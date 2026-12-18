@@ -13,8 +13,15 @@ namespace Idno\Markdown;
 final class FrontMatter
 {
     /**
+     * The whole front matter block, ending in a line break: `---`, one line for each field, `---`.
+     *
+     * A list is written as the key on its own line and one `  - "item"` line for each item. For example
+     * `render(['title' => 'Hello', 'tags' => ['a', 'b']])` gives `title: "Hello"` and the two tags between the fences.
+     *
      * @param array<string, string|list<string>|null> $fields in order; a null value and an empty list are left out, an
      *                                                        empty string is written
+     *
+     * @throws \InvalidArgumentException when a key is not letters, digits and underscores starting with a letter
      */
     public static function render(array $fields): string
     {
@@ -42,6 +49,9 @@ final class FrontMatter
 
     /**
      * A string as a YAML double-quoted scalar, on one line.
+     *
+     * Quotes, backslashes, control characters and the Unicode line separators are escaped, and bytes that are not valid UTF-8
+     * are replaced, so the result is always one line that reads back as the same text (apart from the replaced bytes).
      */
     public static function scalar(string $value): string
     {

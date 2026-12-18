@@ -9,12 +9,14 @@ use Idno\Core\Idno;
 use Idno\Http\Controller\Member\MemberLists;
 
 /**
- * What the member's pages ask the site, over the legacy application: what `Idno\Pages\Drafts` asked, moved here
- * unchanged, so the same lookups are made in the same order and the same database statements are sent. It answers for the member the session holds, and
- * the page is served only for one.
+ * Adapts the member's own lists (their drafts) to the legacy application. It answers for the member the session holds, and the page is served only
+ * to a signed-in member.
  */
 final class LegacyMemberLists implements MemberLists
 {
+    /**
+     * One page of the signed-in member's unpublished drafts, newest first as the store orders them: the posts as `items` and the total number as `total`.
+     */
     public function drafts(int $count, int $offset): array
     {
         $criteria = ['publish_status' => 'draft', 'owner' => Idno::site()->session()->currentUser()->getID()];

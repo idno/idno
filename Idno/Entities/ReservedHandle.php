@@ -21,8 +21,15 @@ namespace Idno\Entities {
     #[\Idno\Storage\Attribute\IndexedField('handle')]
     class ReservedHandle extends \Idno\Common\Entity
     {
+        /** An access value no group matches, so only administrators see these records */
         const ACCESS = 'RESERVED_HANDLE';
 
+        /**
+         * Saves the record as administrators-only.
+         *
+         * @param  bool $overrideAccess True to skip the check that the signed-in member may edit it
+         * @return mixed What Entity::save() returns
+         */
         function save($overrideAccess = false)
         {
             $this->access = self::ACCESS;
@@ -30,16 +37,34 @@ namespace Idno\Entities {
             return parent::save($overrideAccess);
         }
 
+        /**
+         * Only an administrator may read a reserved handle.
+         *
+         * @param  string $user_id The member's record id (optional)
+         * @return bool
+         */
         function canRead($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Only an administrator may release (delete) a reserved handle.
+         *
+         * @param  string $user_id The member's record id (optional)
+         * @return bool
+         */
         function canEdit($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Is the member (or the signed-in member) an administrator?
+         *
+         * @param  string $user_id The member's record id (optional: the signed-in member)
+         * @return bool
+         */
         protected static function isAdministrator($user_id = '')
         {
             $session = \Idno\Core\Idno::site()->session();
@@ -51,33 +76,62 @@ namespace Idno\Entities {
             return $user && $user->isAdmin();
         }
 
+        /**
+         * A reserved handle is no content, so it is never federated.
+         *
+         * @return bool Always false
+         */
         function getActivityStreamsObjectType()
         {
             return false;
         }
 
+        /**
+         * The handle as the deleted account wrote it.
+         *
+         * @return string
+         */
         function getTitle()
         {
             return (string) $this->display;
         }
 
+        /**
+         * A reserved handle has no description.
+         *
+         * @return string Always empty
+         */
         function getDescription()
         {
             return '';
         }
 
+        /**
+         * A reserved handle has no page of its own, so its address is the administrators' Users page.
+         *
+         * @return string
+         */
         function getURL()
         {
             return \Idno\Core\Idno::site()->config()->getURL() . 'admin/users';
         }
 
+        /**
+         * Nothing of a reserved handle is serialised.
+         *
+         * @return array Always empty
+         */
         function jsonSerialize(): mixed
         {
             return [];
         }
 
         /**
-         * Runs $work with access ignored (what looks these records up is code that has decided who may ask).
+         * Runs $work with access ignored (what looks these records up is code that has decided who may ask). The
+         * previous setting comes back afterwards, even when $work throws.
+         *
+         * @param  callable $work
+         * @return mixed What $work returns
          */
         static function unrestricted(callable $work)
         {
@@ -92,7 +146,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * @param string $key The normalised handle (AccountRegistry::normaliseHandle())
+         * Finds the reservation of a handle.
+         *
+         * @param  string $key The normalised handle (AccountRegistry::normaliseHandle())
+         * @return ReservedHandle|false False when the handle is not reserved or the key is not a non-empty string
          */
         static function forKey($key)
         {
@@ -104,8 +161,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * A page of them, newest first.
+         * A page of reserved handles, newest first.
          *
+         * @param  int $limit  How many to return (at least 1)
+         * @param  int $offset How many to skip
          * @return ReservedHandle[]
          */
         static function page($limit, $offset)
@@ -124,6 +183,9 @@ namespace Idno\Entities {
 
         /**
          * Whether an account with this record id was deleted and its handle is still reserved (the one lookup that is not by handle).
+         *
+         * @param  string $id The deleted account's record id
+         * @return bool
          */
         static function hasDeletedAccount($id)
         {

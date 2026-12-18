@@ -43,6 +43,9 @@ interface Subscriptions
      */
     public function pending(User $subscriber): \stdClass;
 
+    /**
+     * Stores the subscriber's pending list, as `PendingList` shapes it.
+     */
     public function savePending(User $subscriber, \stdClass $pending): void;
 
     /** @param array<string, mixed> $data */

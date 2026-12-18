@@ -41,6 +41,9 @@ final class AuthController
     {
     }
 
+    /**
+     * The authorization page. A signed-in member sees what the app asks for and can approve it. A visitor is sent to sign in first, and a request with unacceptable addresses is refused.
+     */
     #[Route('/{lead}indieauth/auth{slash}', name: 'auth', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\IndiePub\Pages\IndieAuth\Auth', publicOnPrivateSite: true)]
     public function consent(PageContext $page): Response
@@ -105,6 +108,9 @@ final class AuthController
         methods: ['POST'],
         formTokenReplacedBy: 'the authorization code, single-use, bound to the client and redirect address it was issued for, and the PKCE verifier when one was sent',
     )]
+    /**
+     * Trades an authorization code for the member's address, so an app can finish a sign-in. A code works once, for the app and return address it was issued for.
+     */
     public function redeem(PageContext $page): Response
     {
         $page->addHeader('IndieAuth', 'authorization_endpoint');

@@ -26,6 +26,9 @@ final class AdminController
     {
     }
 
+    /**
+     * The site settings form: name, summary, language, home page and the other choices that apply to the whole site.
+     */
     #[Route('/{lead}admin{slash}', name: 'idno_admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Home', settingsPage: true)]
     public function home(PageContext $page): Response
@@ -33,6 +36,9 @@ final class AdminController
         return $this->pages->home($page);
     }
 
+    /**
+     * Saves the site settings form and goes back to it. A POST with the form token.
+     */
     #[Route('/{lead}admin{slash}', name: 'idno_admin_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Home', settingsPage: true, methods: ['POST'])]
     public function saveHome(PageContext $page): Response
@@ -40,6 +46,9 @@ final class AdminController
         return $this->pages->saveHome($page);
     }
 
+    /**
+     * A page that says what Idno is and which release the site runs.
+     */
     #[Route('/{lead}admin/about{slash}', name: 'idno_admin_about', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\About', settingsPage: true)]
     public function about(PageContext $page): Response
@@ -47,6 +56,9 @@ final class AdminController
         return $this->pages->about($page);
     }
 
+    /**
+     * Tells whether a newer release of Idno exists, as JSON for the script of the About page and the administration home.
+     */
     #[Route('/{lead}admin/version{slash}', name: 'idno_admin_version', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Version', settingsPage: true)]
     public function version(PageContext $page): Response
@@ -54,6 +66,9 @@ final class AdminController
         return $this->pages->version($page);
     }
 
+    /**
+     * The page a site's installer lands on once the site is ready, with what to do next. It changes nothing.
+     */
     #[Route('/{lead}admin/welcome{slash}', name: 'idno_admin_welcome', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Welcome', settingsPage: true)]
     public function welcome(PageContext $page): Response
@@ -61,6 +76,9 @@ final class AdminController
         return $this->pages->welcome($page);
     }
 
+    /**
+     * The site's statistics: the page, or for a script's request the report as JSON.
+     */
     #[Route('/{lead}admin/statistics{slash}', name: 'idno_admin_statistics', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Statistics', settingsPage: true)]
     public function statistics(PageContext $page): Response
@@ -68,6 +86,9 @@ final class AdminController
         return $this->pages->statistics($page);
     }
 
+    /**
+     * The diagnostics page with quick checks of the server, or for a script's request the detailed report as plain text.
+     */
     #[Route('/{lead}admin/diagnostics{slash}', name: 'idno_admin_diagnostics', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Diagnostics', settingsPage: true)]
     public function diagnostics(PageContext $page): Response

@@ -2,15 +2,18 @@
 
 A plugin adds to Idno without changing its code: a new kind of post, a page, a setting, a way to syndicate, a command, or a different look. Because the plugin lives in its own folder, you can update Idno without losing it.
 
-This guide covers what a plugin is made of and how Idno finds it. The other pages go deeper:
+If you have never written one, start with [Your first plugin](first-plugin.md): a complete content-type plugin you can copy and switch on. This page covers what a plugin is made of and how Idno finds it. The other pages go deeper:
 
 * [The plugin class](class.md): `Main` and what it registers.
-* [Pages](pages.md): controllers, routes and templates for a page of your own.
+* [Pages](pages.md): controllers, routes and templates for a page of your own, an administration settings page included.
 * [Forms](forms.md) and [API calls](api.md): how a page takes input, and how a client signs a request.
 * [Services](services.md): what your classes can ask Idno for.
 * [Events](events.md): listening to what happens on the site.
 * [Console commands](console.md): commands for `bin/console`.
-* [Making outbound HTTP requests](http.md) and [Indexed fields](indexed-fields.md).
+* [Storing and finding data](data.md) and [Indexed fields](indexed-fields.md).
+* [Permissions and escaping](security.md): the rules that keep a plugin safe.
+* [Making outbound HTTP requests](http.md).
+* [Testing a plugin](../testing.md#testing-a-plugin).
 * [Upgrading a plugin or theme to Idno 2.0](upgrading.md): if you have a plugin written for Idno 1.x.
 
 ## The plugin's folder
@@ -36,9 +39,9 @@ A plugin may also have:
 
 Idno builds a service from each class in `Http/`, `Service/` and `Console/`, and from no other class. Entities, `ContentType`, `Main` and the classes in other folders are made by your own code.
 
-## A first plugin
+## A small plugin to read
 
-The Like plugin, which adds bookmarks, is a small one to read from. Its files:
+The Like plugin, which adds bookmarks, is a small one to read from (the [first plugin](first-plugin.md) page builds a simpler one step by step). Its files:
 
     IdnoPlugins/Like/
         plugin.ini                     the description

@@ -7,8 +7,12 @@ namespace Idno\Config;
 /**
  * Reads config.ini, config.json and environment variables into a BootConfig.
  *
- * This is a faithful port of the former Idno\Core\Config::loadIniFiles(),
- * including its precedence quirks, minus the per-host "{host}.ini" file.
+ * It looks for config.ini and config.json in the project directory (the old location) and then in
+ * `configuration/`. A config.json value overrides the same key in any config.ini, but between two config.ini
+ * files the one found first wins, so a key set in the old location is not replaced by `configuration/config.ini`.
+ * Environment variables beginning `IDNO_` override every file, and variables beginning `KNOWN_` (the earlier
+ * prefix, still read) fill only what is still unset. The settings `path` and `host` are always dropped: the
+ * site works those out from the request. Keep this order in mind when a setting does not seem to take effect.
  */
 final class LegacyConfigLoader
 {
@@ -22,6 +26,9 @@ final class LegacyConfigLoader
     }
 
     /**
+     * Builds the boot configuration from the files under $projectDir and the two arrays.
+     * The result's isDefault() is true only when no file held a setting and the environment named no database.
+     *
      * @param array<string, mixed> $server The $_SERVER array
      * @param array<string, mixed> $env    The $_ENV array
      */

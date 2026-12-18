@@ -82,6 +82,10 @@ final class FilesMoveResult
     /** @var array<string, list<string>> */
     private array $names = [];
 
+    /**
+     * Remembers the name of one object under a kind of outcome (for example "failed"), for a report to show.
+     * Only the first few names of each kind are kept, so a large move does not fill memory.
+     */
     public function note(string $kind, string $name): void
     {
         if (count($this->names[$kind] ?? []) < self::MOST_NAMES) {

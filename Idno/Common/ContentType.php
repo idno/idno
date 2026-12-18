@@ -1,7 +1,14 @@
 <?php
 
     /**
-     * All content types should extend this component.
+     * A kind of post a member can make (note, article, photo, event and so on), described once and registered
+     * with the site.
+     *
+     * A content type ties together the entity class that stores the post, the title and icon shown in the
+     * "new post" picker, the form that edits it and the address it lives at. A plugin normally has one, named
+     * `IdnoPlugins\<Name>\ContentType`, and Plugin::registerContentTypes() registers it when the plugin loads.
+     * To register one yourself, call `ContentType::register(MyType::class)`. Set `$entity_class` and `$title`
+     * in a subclass and override only what differs.
      */
 
 namespace Idno\Common {
@@ -9,14 +16,18 @@ namespace Idno\Common {
     class ContentType extends Component
     {
 
-        // Property containing the entity class associated with this content type (default is generic object type)
+        /** @var array<int, ContentType> every registered content type, in registration order */
         static public $registered = array();
 
         /** @var array<string, ContentType>|null the names of the content types in every language a catalogue ships, built when first needed */
         private static $namesInEveryLanguage = null;
+        /** @var string the entity class that stores a post of this type (the generic object type by default) */
         public $entity_class = 'Idno\\Entities\\BaseObject';
+        /** @var string the class that handles requests for this type (current pages do not read it; plugins may still set it) */
         public $handler_class = 'Idno\\Common\\ContentType';
+        /** @var string the English name of the type, translated when shown */
         public $title = 'Content type';
+        /** @var array<int, string> the IndieWeb post types this type stands for ('note', 'reply', 'rsvp' and so on) */
         public $indieWebContentType = array();
 
         /**
@@ -35,7 +46,7 @@ namespace Idno\Common {
          */
         public $categoryTitleAliases = array();
 
-        // Will this content type show on the creation menu
+        /** @var bool whether this content type is offered in the "new post" menu */
         public $createable = true;
 
         /**
@@ -245,15 +256,21 @@ namespace Idno\Common {
             return (string) (!empty($this->category_title) ? $this->category_title : $this->title);
         }
 
+        /**
+         * Turns a title into the form used in an address: lower case, spaces removed, percent-encoded.
+         *
+         * @param  mixed $title
+         * @return string
+         */
         private static function slugOf($title)
         {
             return urlencode(strtolower(str_replace(' ', '', (string) $title)));
         }
 
         /**
-         * Get all ContentType objects registered in the system.
+         * Gets all ContentType objects registered with the site, in registration order.
          *
-         * @return array
+         * @return array<int, ContentType>
          */
         static function getRegistered()
         {
@@ -272,7 +289,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Describes this content type as a category (eg "photos")
+         * Describes this content type as a category (eg "photos"), translated: the `category_title` property when the
+         * type sets one, otherwise its title.
          *
          * @return string
          */
@@ -286,7 +304,7 @@ namespace Idno\Common {
         }
 
         /**
-         * Return the name of this content type
+         * The name of this content type in the site's language (for example "Photo").
          *
          * @return string
          */
@@ -307,8 +325,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Returns a Lucide icon name string for the content type picker.
-         * Separate from getIcon() which returns rendered HTML.
+         * Returns a Lucide icon name for the content type picker.
+         * This is separate from getIcon(), which returns drawn markup.
          * Override in plugin ContentType subclasses.
          *
          * @return string
@@ -319,9 +337,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the name of the entity class associated with this content type
+         * Gets the name of the entity class that stores a post of this content type.
          *
-         * @param  bool $convert_slashes If set to true, converts \ slashes to / (false by default)
+         * @param  bool $convert_slashes If true, backslashes become forward slashes, the form used in template names (false by default)
          * @return string
          */
         function getEntityClass($convert_slashes = false)
@@ -335,10 +353,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Given a class name, retrieves a content type object
+         * Finds the registered content type that stores a given entity class, either as its own entity class or as one it lists beside it.
          *
-         * @param  $class
-         * @return bool|ContentType
+         * @param  string $class A fully qualified entity class name
+         * @return bool|ContentType The content type, or false when no registered type claims the class
          */
         static function getContentTypeObjectFromClass($class)
         {
@@ -394,10 +412,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Given a content type category name, retrieves its namespaced class name
+         * Given a content type category name (the form used in addresses such as `/content/photos`), gets the
+         * type's entity class.
          *
-         * @param  $friendly_name
-         * @return bool|string
+         * @param  string $friendly_name
+         * @return bool|string The class name, or false when no content type has that name or the value is not text
          */
         static function categoryTitleToClass($friendly_name)
         {
@@ -407,10 +426,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Register a content type as being available to create / edit
+         * Registers a content type so members can create and edit posts of it. The class is constructed here.
          *
-         * @param  $class The string name of a class that extends Idno\Common\ContentType.
-         * @return bool
+         * @param  string $class The name of a class that extends Idno\Common\ContentType
+         * @return bool True when the type was registered, false when the class does not exist or is not a content type
          */
         static function register($class)
         {
@@ -428,10 +447,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the classes of all entities supplied by ContentType objects registered in the system (each type's entity class and the
-         * classes it lists beside it).
+         * Gets the entity classes of every registered content type (each type's entity class and the classes it lists beside it), without duplicates.
          *
-         * @return array
+         * @return array<int, string>
          */
         static function getRegisteredClasses()
         {
@@ -452,9 +470,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Get the category title slugs of all entities supplied by ContentType objects registered in the system.
+         * Gets the address form of the category title of every registered content type.
          *
-         * @return array
+         * @return array<int, string>
          */
         static function getRegisteredCategorySlugs()
         {
@@ -471,11 +489,11 @@ namespace Idno\Common {
         }
 
         /**
-         * Given an IndieWeb content type ('note', 'reply', 'rsvp', etc),
-         * retrieves the first registered plugin content type that maps to it
+         * Given an IndieWeb post type ('note', 'reply', 'rsvp', etc), finds the first registered content type that
+         * lists it in its `indieWebContentType` property.
          *
-         * @param  $type
-         * @return \Idno\Common\ContentType
+         * @param  string $type
+         * @return \Idno\Common\ContentType|false The content type, or false when none claims the post type
          */
         static function getRegisteredForIndieWebPostType($type)
         {
@@ -491,10 +509,10 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the icon associated with this content type
+         * Draws the icon of this content type with the `entity/<class>/icon` template (looked up by the
+         * full class name, then by the short one).
          *
-         * @param  int $width The width of the icon to be returned. (Returned icon may not be the exact width.)
-         * @return string The public URL to the content type.
+         * @return string The drawn icon markup, empty when the type has no icon template
          */
         function getIcon()
         {
@@ -520,9 +538,9 @@ namespace Idno\Common {
         }
 
         /**
-         * Create an object with the entity class associated with this content type
+         * Builds a new, unsaved entity of this content type's entity class.
          *
-         * @return \Idno\Common\Entity
+         * @return \Idno\Common\Entity|false The entity, or false when the class does not exist
          */
         function createEntity()
         {
@@ -536,7 +554,8 @@ namespace Idno\Common {
         }
 
         /**
-         * Retrieves the URL to the form to create a new object related to this content type
+         * Gets the address of the form that creates a new post of this content type, for example
+         * `https://example.com/note/edit` for the Note plugin.
          *
          * @return string
          */

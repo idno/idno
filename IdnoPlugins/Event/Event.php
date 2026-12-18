@@ -2,22 +2,41 @@
 
 namespace IdnoPlugins\Event {
 
+    /**
+     * An event: something that happens at a time and a place, with a description.
+     *
+     * The stored fields that matter are `title`, `body` (the description, as sanitized HTML, which is
+     * required), `summary` (a short line), `location` (the place, as text), `starttime` and `endtime`
+     * (as the member typed them, read in `timezone`), and `timezone` (a time zone name such as
+     * `Europe/London`, or an empty string when none was given or the name is not a real one).
+     *
+     * Other servers get it as an ActivityPub `Event`. It is not written to AT Protocol.
+     */
     #[\Idno\Storage\Attribute\AsEntity('event')]
     class Event extends \Idno\Common\Entity
     {
 
+        /**
+         * The event's name, or "Untitled" when it has none.
+         */
         function getTitle()
         {
             if (empty($this->title)) return \Idno\Core\Idno::site()->language()->_('Untitled');
             return $this->title;
         }
 
+        /**
+         * The description of the event as HTML, or an empty string.
+         */
         function getDescription()
         {
             if (!empty($this->body)) return $this->body;
             return '';
         }
 
+        /**
+         * The address of the event: an address set on it, its canonical one, or `/event/<id>/<title>` on this site.
+         */
         function getURL()
         {
             // If we have a URL override, use it
@@ -36,8 +55,8 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects have type 'article'
-         * @return 'article'
+         * An event is an `event` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -81,7 +100,7 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects show up as h-event in a Microformats stream
+         * An event is an `h-event` in microformats.
          * @return string
          */
         function getMicroformats2ObjectType()
@@ -89,6 +108,13 @@ namespace IdnoPlugins\Event {
             return 'h-event';
         }
 
+        /**
+         * Reads the event from the request and saves it.
+         *
+         * Returns true when the event was saved or published, and false, with an error message for the
+         * member, when there is no description. Whatever the member typed stays on the object, so the form
+         * is drawn again with it. A public event is announced to the sites it links to by webmention.
+         */
         function saveDataFromInput()
         {
 
@@ -141,6 +167,9 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * Tells the sites this event linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {

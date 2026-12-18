@@ -1,9 +1,12 @@
 <?php
 
     /**
-     * Data management class.
-     * The legacy database interface. Idno\Legacy\RepositoryDataConcierge serves it on the storage
-     * layer; a backend class a plugin supplies may extend this and implement the functions.
+     * The legacy database interface: the methods old code and plugins call to save, find, count and delete records.
+     *
+     * Records live in named collections (`entities` for posts and members, plus `config`, `site` and a few others), each a
+     * list of arrays with an `_id`. Idno\Legacy\RepositoryDataConcierge serves this interface on the storage layer, and is
+     * the one a site uses. A backend class a plugin supplies may extend this and implement the abstract methods. New code
+     * takes the storage services it needs through its constructor instead.
      *
      * @package    idno
      * @subpackage core
@@ -21,9 +24,9 @@ namespace Idno\Core {
         private $ignoreAccess = false;
 
         /**
-         * Performs database optimizations, depending on engine
+         * Performs database optimizations, depending on engine. This base class does nothing.
          *
-         * @return bool
+         * @return bool Always true here.
          */
         function optimize()
         {
@@ -41,10 +44,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Saves an idno entity to the database, returning the _id
-         * field on success.
+         * Saves an entity to its collection.
          *
-         * @param Entity $object
+         * @param \Idno\Common\Entity $object
+         * @return mixed|false The record's `_id` on success. False when it is not an entity, has no collection, or could not be saved.
          */
 
         function saveObject($object)
@@ -62,11 +65,11 @@ namespace Idno\Core {
 
 
         /**
-         * Retrieves an Idno entity object by its UUID, casting it to the
-         * correct class
+         * Retrieves an entity by its public id (UUID), as an object of its own class.
          *
-         * @param  string $id
-         * @return \Idno\Common\Entity | false
+         * @param  string $uuid
+         * @return \Idno\Common\Entity | false False when there is no such record, its class is not available, or the
+         *         current user may not read it.
          */
 
         function getObject($uuid)
@@ -84,10 +87,10 @@ namespace Idno\Core {
 
 
         /**
-         * Retrieves ANY object from a collection.
+         * Retrieves one object from a collection, whichever the backend returns first, without a permission check.
          *
          * @param  string $collection
-         * @return \Idno\Common\Entity | false
+         * @return \Idno\Common\Entity | false False when the collection is empty or the record's class is not available.
          */
         function getAnyObject($collection = 'entities')
         {
@@ -100,7 +103,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Temporarily set the ability to disable access controls.
+         * Turns the access checks of reads on or off. While they are off, listings include unpublished and private
+         * records. Put the previous value back when done: `$old = $db->setIgnoreAccess(true); ... $db->setIgnoreAccess($old);`
          *
          * @param  bool $value True to ignore
          * @return bool The previous value
@@ -115,7 +119,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the current status.
+         * Whether access checks are being ignored (see setIgnoreAccess()).
+         *
+         * @return bool
          */
         function getIgnoreAccess()
         {
@@ -149,6 +155,8 @@ namespace Idno\Core {
          *
          * The default implementation is a no-op; database backends that
          * use persistent connections should override this.
+         *
+         * @return void
          */
         function reconnectIfNeeded()
         {
@@ -156,31 +164,31 @@ namespace Idno\Core {
         }
 
         /**
-         * Saves a record to the specified database collection
+         * Saves a record to the specified database collection: inserts it, or replaces the one with the same `_id`.
          *
          * @param  string $collection
          * @param  array  $array
-         * @return id | false
+         * @return string|false The record's id, or false when it could not be saved.
          */
         abstract function saveRecord($collection, $array);
 
 
         /**
-         * Retrieves a record from the database by its UUID
+         * Retrieves a record from the database by its public id (UUID)
          *
-         * @param  string $id
+         * @param  string $uuid
          * @param  string $collection The collection to retrieve from (default: entities)
-         * @return array
+         * @return array|false The record, or a falsy value when there is none.
          */
 
         abstract function getRecordByUUID($uuid, $collection = 'entities');
 
 
         /**
-         * Converts a database row into an Idno entity
+         * Converts a database row into an object of the entity class named in its `entity_subtype`.
          *
          * @param  array $row
-         * @return \Idno\Common\Entity | false
+         * @return \Idno\Common\Entity | false False when the row names no class, or the class is not available (for example a removed plugin's).
          */
         function rowToEntity($row)
         {
@@ -201,15 +209,17 @@ namespace Idno\Core {
         }
 
         /**
-         * Process the ID appropriately
+         * Turns an id into the form the backend stores it in.
          *
-         * @param  $id
+         * @param  string $id
          * @return mixed The backend's own form of the id
          */
         abstract function processID($id);
 
         /**
-         * Return an ID
+         * Makes a new random id (a version 4 UUID) for a record.
+         *
+         * @return string
          */
         function generateID() : string
         {
@@ -217,20 +227,21 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a record from the database by ID
+         * Retrieves a record from the database by its `_id`
          *
          * @param  string $id
-         * @param  string $entities The collection name to retrieve from (default: 'entities')
-         * @return array
+         * @param  string $collection The collection name to retrieve from (default: 'entities')
+         * @return array|false The record, or a falsy value when there is none.
          */
 
         abstract function getRecord($id, $collection = 'entities');
 
         /**
-         * Retrieves ANY record from a collection
+         * Retrieves one record from a collection, whichever the backend returns first. Used for collections that hold a
+         * single record, such as `config`.
          *
          * @param  string $collection
-         * @return array
+         * @return array|false The record, or a falsy value when the collection is empty.
          */
         abstract function getAnyRecord($collection = 'entities');
 
@@ -239,7 +250,7 @@ namespace Idno\Core {
          * (or excluding kinds that we don't want to see),
          * in reverse chronological order
          *
-         * @param  string|array $subtypes   String or array of subtypes we're allowed to see
+         * @param  string|array $subtypes   String or array of entity classes we're allowed to see
          * @param  array        $search     Any extra search terms in array format (eg array('foo' => 'bar')) (default: empty)
          * @param  array        $fields     An array of fieldnames to return (leave empty for all; default: all)
          * @param  int          $limit      Maximum number of records to return (default: 10)
@@ -265,21 +276,22 @@ namespace Idno\Core {
         abstract function getRecords($fields, $parameters, $limit, $offset, $collection = 'entities');
 
         /**
-         * Export a collection to JSON.
+         * Exports a page of a collection as JSON.
          *
          * @param  string $collection
-         * @param  int    $limit
-         * @param  int    $offset
-         * @return bool|string
+         * @param  int    $limit      How many records to include.
+         * @param  int    $offset     How many records to skip.
+         * @return bool|string The JSON, or false when the export failed.
          */
         abstract function exportRecords($collection = 'entities', $limit = 10, $offset = 0);
 
         /**
          * Count objects of a certain kind that we're allowed to see
          *
-         * @param string|array $subtypes   String or array of subtypes we're allowed to see
+         * @param string|array $subtypes   String or array of entity classes we're allowed to see
          * @param array        $search     Any extra search terms in array format (eg array('foo' => 'bar')) (default: empty)
          * @param string       $collection Collection to query; default: entities
+         * @return int
          */
         abstract function countObjects($subtypes = '', $search = array(), $collection = 'entities');
 
@@ -293,15 +305,16 @@ namespace Idno\Core {
         abstract function countRecords($parameters, $collection = 'entities');
 
         /**
-         * Remove an entity from the database
+         * Removes one record from a collection.
          *
          * @param  string $id
+         * @param  string $collection The collection to remove from (default: 'entities')
          * @return true|false
          */
         abstract function deleteRecord($id, $collection = 'entities');
 
         /**
-         * Remove all entities from the database
+         * Removes every record of a collection. There is no undo.
          *
          * @param  string $collection
          * @return mixed
@@ -342,17 +355,16 @@ namespace Idno\Core {
 
 
         /**
-         * Retrieve the filesystem associated with the current db, suitable for saving
-         * and retrieving files
+         * The file store that goes with this database, for saving and retrieving files.
          *
-         * @return bool|filesystem
+         * @return bool|\Idno\Files\FileSystem False when the backend has none.
          */
         abstract function getFilesystem();
 
         /**
-         * Given a text query, return an array suitable for adding into getFromX calls
+         * Turns a search phrase into the criteria array that getObjects() and countObjects() take as `$search`.
          *
-         * @param  $query
+         * @param  string $query The words the visitor typed.
          * @return array
          */
         abstract function createSearchArray($query);
@@ -360,14 +372,15 @@ namespace Idno\Core {
         /**
          * Given a UNIX timestamp, returns a date suitable for use with the current db engine
          *
-         * @param $timestamp
+         * @param int $timestamp Seconds since 1970.
          * @return mixed
          */
         abstract function formatDate($timestamp);
 
         /**
-         * Internal function which ensures collections are sanitised.
+         * Makes a collection name safe to use as a table or collection name by removing everything but letters, digits and underscores.
          *
+         * @param  string $collection
          * @return string Contents of $collection stripped of invalid characters.
          */
         protected function sanitiseCollection($collection)
@@ -378,8 +391,10 @@ namespace Idno\Core {
         /**
          * Utility function which normalises a variable into an array.
          * Sometimes you want to be sure you always have an array, but sometimes array values are saved as a single value if they e.g. contain only one value.
+         * An empty value gives an empty array, a single value gives an array of that one value, and an array is returned as it is.
          *
          * @param mixed $variable
+         * @return array
          */
         public static function normaliseArray($variable)
         {

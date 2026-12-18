@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// Settings for Symfony's FrameworkBundle. Most of its features are switched off because Idno has its own: sessions, HTTP
+// clients, mail and translation.
 return static function (ContainerConfigurator $container): void {
     $container->extension('framework', [
-        // Not a real secret: nothing in this phase uses it. Set APP_SECRET if that changes. Not an
+        // Not a real secret: nothing uses it yet. Set APP_SECRET if that changes. Not an
         // IDNO_* variable: those are copied into the legacy config, which is saved to the database.
         'secret' => '%env(default:idno.kernel_secret_placeholder:APP_SECRET)%',
         'http_method_override' => false,

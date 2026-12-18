@@ -8,6 +8,9 @@ namespace IdnoPlugins\Portfolios {
      */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -17,6 +20,9 @@ namespace IdnoPlugins\Portfolios {
             );
         }
 
+        /**
+         * Reserves the portfolio addresses (under a member's profile, and the edit, delete, items and picker pages) for this plugin's controllers, and adds "Add to portfolio" to the menu of a member's own posts.
+         */
         function registerPages()
         {
             // Ahead of the core route that reads the rest of a profile address as kinds of post
@@ -40,6 +46,9 @@ namespace IdnoPlugins\Portfolios {
             $template->extendTemplate('shell/head', 'portfolios/assets');
         }
 
+        /**
+         * Takes a post out of every portfolio it was in when it is deleted.
+         */
         function registerEventHooks()
         {
             // A post that is deleted leaves every portfolio it was in

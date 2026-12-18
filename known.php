@@ -18,5 +18,6 @@ if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg'
     http_response_code(404);
     exit;
 }
-// Backwards compatibility wrapper - delegates to idno.php
+// Known is the system's earlier name. This file keeps scripts and cron jobs that call known.php working: it runs idno.php,
+// which runs bin/console.
 require_once __DIR__ . '/idno.php';

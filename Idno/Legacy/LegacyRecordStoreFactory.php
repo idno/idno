@@ -23,10 +23,8 @@ use Idno\Storage\TypeMap;
  * the site's database (DialectFactory, from the boot configuration: MySqlDialect for MySQL and
  * MariaDB, SqliteDialect for SQLite), LegacyRecordDefaults, the container's TypeMap (the entities'
  * aliases) and SchemaCatalog (shared with IndexedFields, which tells it when it creates an index),
- * the quote normaliser for the search text (QuoteNormaliser, which Language::uncurlQuotes() also calls, as the old backend's
- * saveRecord() applied it) and the site's `boolean_search` / `bypass_fulltext_search` settings,
- * read from the legacy config each time a search condition is built (as the legacy backend read
- * them per query).
+ * the quote normaliser for the search text (QuoteNormaliser, which Language::uncurlQuotes() also calls) and the site's `boolean_search` / `bypass_fulltext_search` settings,
+ * read from the legacy config each time a search condition is built.
  *
  * Any other database (a loadable backend class supplied by a plugin, or a site still configured for MongoDB, which the schema gate holds closed: see
  * ConnectionParameters::driverFamily(), which also makes a `database` name that is no loadable class
@@ -50,6 +48,9 @@ final class LegacyRecordStoreFactory
     {
     }
 
+    /**
+     * Builds the record store for the site's database. Throws a `\LogicException` when the database is not MySQL, MariaDB or SQLite, or the legacy application has not booted.
+     */
     public function create(): RecordStore
     {
         $family = ConnectionParameters::driverFamily($this->bootConfig->all());
@@ -75,8 +76,7 @@ final class LegacyRecordStoreFactory
             $this->types,
             ($this->catalog)(),
             QuoteNormaliser::normalise(...),
-            // Read when each search runs, as the legacy backend read them (after the stored config is
-            // merged, and whatever a plugin changes at runtime).
+            // Read when each search runs (after the stored config is merged, and whatever a plugin changes at runtime).
             static fn (): bool => (bool) Idno::site()->config()->boolean_search,
             static fn (): bool => (bool) Idno::site()->config()->bypass_fulltext_search,
             // A save inside atomically() is a step that must be told when the database was busy, to try again

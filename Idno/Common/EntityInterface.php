@@ -1,10 +1,10 @@
 <?php
 
     /**
-     * Base entity interface
+     * What anything stored as a record of the site has to offer: it can be turned into JSON (jsonSerialize()), be
+     * read and written like an array (`$entity['title']`), and be written as an RSS item (rssSerialise()).
      *
-     * This is designed to be implemented by anything that needs to be an
-     * object in the idno system
+     * Idno\Common\Entity implements it, so extend that rather than implementing this directly.
      *
      * @package    idno
      * @subpackage core

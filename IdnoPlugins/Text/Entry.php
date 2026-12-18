@@ -3,10 +3,22 @@
 namespace IdnoPlugins\Text {
 
 
+    /**
+     * A long-form post: an article with a title and a body.
+     *
+     * The stored fields that matter are `title`, `short_description` (the subtitle), `body` (the text of
+     * the article), `tags`, `inreplyto` (an address, or a list of addresses, the article replies to, only
+     * http and https ones) and `syndicatedto` (the addresses the pages it replies to say they copy to).
+     *
+     * It is marked up as an `h-entry`. Other servers get it as an article.
+     */
     #[\Idno\Storage\Attribute\AsEntity('article')]
     class Entry extends \Idno\Common\Entity implements \Idno\Common\JSONLDSerialisable
     {
 
+        /**
+         * The title, or an empty string when the post has none.
+         */
         function getTitle()
         {
             if (empty($this->title)) return '';
@@ -14,6 +26,9 @@ namespace IdnoPlugins\Text {
             return $this->title;
         }
 
+        /**
+         * The body as HTML for feeds and other sites, with an empty `u-in-reply-to` link for each address the post replies to.
+         */
         function getDescription()
         {
             $body = $this->body;
@@ -32,6 +47,9 @@ namespace IdnoPlugins\Text {
             return '';
         }
 
+        /**
+         * The address of the post: an address set on it, its canonical one, or `/entry/<id>/<title>` on this site.
+         */
         function getURL()
         {
 
@@ -53,14 +71,17 @@ namespace IdnoPlugins\Text {
         }
 
         /**
-         * Entry objects have type 'article'
-         * @return 'article'
+         * A long-form post is an `article` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
             return 'article';
         }
 
+        /**
+         * Marks the feed item as an entry, with the addresses it replies to when it has any.
+         */
         function getMetadataForFeed()
         {
             $meta = array('type' => 'entry');
@@ -71,8 +92,8 @@ namespace IdnoPlugins\Text {
         }
 
         /**
-         * Retrieve icon
-         * @return mixed|string
+         * The first picture in the post's body, or the default icon when there is none.
+         * @return string
          */
         function getIcon()
         {
@@ -94,6 +115,14 @@ namespace IdnoPlugins\Text {
             return parent::getIcon();
         }
 
+        /**
+         * Reads the post from the request and saves it.
+         *
+         * Returns true when it was saved or published, and false, with an error message for the member,
+         * when the body is empty. The addresses it replies to are kept only when they are http or https
+         * ones, and the pages they name are asked where they are copied to. A public post is announced to
+         * the sites it links to by webmention.
+         */
         function saveDataFromInput()
         {
 
@@ -170,6 +199,9 @@ namespace IdnoPlugins\Text {
 
         }
 
+        /**
+         * Tells the sites this post linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {
@@ -177,6 +209,9 @@ namespace IdnoPlugins\Text {
             }
         }
 
+        /**
+         * The post as a schema.org `BlogPosting`.
+         */
         public function jsonLDSerialise(array $params = array())
         {
             $json = [

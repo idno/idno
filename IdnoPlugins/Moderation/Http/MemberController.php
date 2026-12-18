@@ -43,6 +43,9 @@ final class MemberController
     {
     }
 
+    /**
+     * Shows an administrator one member's moderation record on a GET, and bans or lifts a ban on a POST. An administrator who may not look into this member's record (their own, or one they may not handle) gets a 404.
+     */
     #[Route('/{lead}admin/moderation/member/{id}{slash}', name: 'member', requirements: ['lead' => '/?', 'slash' => '/?', 'id' => '[A-Za-z0-9\-]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Admin\Member', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page, string $id): Response

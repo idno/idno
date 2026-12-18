@@ -37,11 +37,17 @@ final class FilesPlace
         return new self(false, '', '', self::resolved(rtrim($uploadPath, '/')));
     }
 
+    /**
+     * Whether the place is a bucket on an object-storage service, not a local directory.
+     */
     public function isObjectStorage(): bool
     {
         return $this->objectStorage;
     }
 
+    /**
+     * Whether both are exactly the same place. Use overlaps() to ask whether one lies inside the other.
+     */
     public function sameAs(self $other): bool
     {
         return $this->objectStorage === $other->objectStorage && $this->service === $other->service && $this->bucket === $other->bucket && $this->path === $other->path;

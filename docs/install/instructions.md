@@ -1,7 +1,7 @@
 # Installing Idno
 
-There are three ways to install Idno. They end in the same place: a configuration file, a database
-with Idno's tables in it, and one administrator account.
+This page shows you how to install Idno. There are three ways, and they end in the same place: a configuration file, a
+database with Idno's tables in it, and one administrator account.
 
 * **In your browser** (the usual way): upload the files, open your site, and follow four steps.
 * **From the command line**: one command, which can also run unattended. See [Command line installation](cliinstaller.md).
@@ -9,9 +9,20 @@ with Idno's tables in it, and one administrator account.
 
 Before you start, check the [system requirements](requirements.md). The installer checks them too, and tells you how to fix what is missing.
 
+## Getting the files
+
+Get Idno from its repository, and let Composer fetch the libraries it uses:
+
+    git clone https://github.com/idno/idno.git
+    cd idno
+    composer install
+
+You can do this on the server, or on your own computer and then upload the whole folder, `vendor/` included. The
+compiled style sheets and scripts are part of the repository, so nothing else needs building.
+
 ## On shared hosting, in short
 
-1. Download the Idno package and upload its contents to the folder your domain or subdomain points at. Idno has to be at the top of a domain or subdomain (`notes.example.com`), not in a folder of one (`example.com/notes`). Make sure the hidden file `.htaccess` is uploaded too.
+1. Upload the Idno folder's contents (see "Getting the files") to the folder your domain or subdomain points at. Idno has to be at the top of a domain or subdomain (`notes.example.com`), not in a folder of one (`example.com/notes`). Make sure the hidden file `.htaccess` is uploaded too.
 2. In your hosting control panel, switch on HTTPS for the domain (often called "SSL" or "Let's Encrypt") and choose PHP 8.4 or later.
 3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write.
 
@@ -22,6 +33,8 @@ You do not need to create a database unless you want to use MySQL or MariaDB: th
 Open your site's address. A site that has not been set up shows the installer at every address.
 
 **Step 1: Checking your server.** Idno checks the PHP version and extensions, that the web server can write to the folders `configuration`, `data` and `Uploads`, that page addresses reach Idno (URL rewriting), that the web server does not hand out the files in `Uploads` (see "Where uploaded files go"), that the site is at the top of its domain, and that the page was loaded over HTTPS. Anything that needs fixing is explained, with the control-panel step or the command that fixes it; "Check again" repeats the checks. HTTPS is required, except when you are trying Idno on your own computer (`localhost`, `127.0.0.1`, or a name ending in `.localhost` or `.test`).
+
+![The installer's first page, a list of server checks each marked OK, with a Continue button](../img/screens/installer-checks.png)
 
 **Step 2: Your site.** The site's name (you can change it later) and its domain. The domain is read from the address you opened; check it, because it is written to the configuration as the site's address (`url`), which background tasks and the links in the site's mail are built from.
 
@@ -36,8 +49,9 @@ Things to know:
 * **Only the browser that completed step 3 can do step 4.** It is remembered for thirty days, also after you close it. Everyone else sees "This site is being set up". If you cannot use that browser any more, run `php bin/console idno:setup:link` on the server and open the link it prints (it works once), or create the account there: `php bin/console idno:admin:create`.
 * **Once the site has an administrator, none of this exists any more.** The installer's addresses are ordinary missing pages, and nobody becomes an administrator by registering.
 * **The SQLite database is always `data/idno.sqlite`, and uploads always go to `Uploads/`**, when you install in the browser: the installer of a site that is not set up can be reached by anyone, so it takes no path. To put them elsewhere, install from the command line or by hand.
-* **A code from the server, where an earlier site was.** If the server holds what an earlier Idno site left (a database file that is not empty under `data/`, uploaded files under `Uploads/`, or any file in `configuration/` besides the shipped `.htaccess`), the installer sets up nothing, a new site on another database included, until you type the code it writes to `configuration/install-code` (read it on the server, for example `sudo cat configuration/install-code` from Idno's folder). The code shows that you can reach the server's files: a site whose configuration file was lost would otherwise be anyone's to take over, on your server and your address, beside your data. It lasts an hour and works once; nothing but the code is written until it is given. A server as shipped asks for no code. The installer sees only this server's disk: a site whose data is all elsewhere (a MySQL or MariaDB server, an `s3://` upload path) leaves nothing here, so the installer cannot tell it from a new site. If its `configuration/config.ini` is lost, put it back before the site is reachable again, and keep a copy of that file. Putting back the lost `configuration/config.ini` is simpler still.
-* **A database that already holds an Idno site is never overwritten, and only someone who can reach the server's files can take it over.** The installer says so and writes a code to the file `configuration/install-code` in Idno's folder (readable only by the web server's user; the web server never serves it). Read it on the server, for example `sudo cat configuration/install-code` from Idno's folder, type it in, check the site's address, and tick the box to use the site. The code lasts an hour and works once; a new one is written when it has expired. Nothing but that file is written until the code is given. This keeps a visitor from taking over a site whose configuration file was lost (after a deploy that left out `configuration/`, say) and pointing it at an address of theirs. A site from Idno 1.x is then upgraded (see [Upgrading](upgrade.md)), and its own accounts sign in as before. With a shell, `php bin/console idno:install --use-existing` does the same without a code; restoring the lost `configuration/config.ini` is simpler still.
+* **A code from the server, when an earlier site left something behind.** The installer asks for a code, and sets up nothing until you give it, in two cases. The first is a server that holds what an earlier Idno site left: a database file that is not empty under `data/`, uploaded files under `Uploads/`, or any file in `configuration/` besides the `.htaccess` that comes with Idno. The second is a MySQL or MariaDB database that already holds an Idno site. The code is written to the file `configuration/install-code` in Idno's folder, readable only by the web server's user (the web server never serves it). Read it on the server, for example with `sudo cat configuration/install-code` from Idno's folder, and type it in. It lasts an hour and works once, and a new one is written when it has expired. A server as shipped asks for no code.
+
+    The code shows that you can reach the server's files. Without it, a site whose configuration file was lost (after a deploy that left out `configuration/`, say) would be anyone's to take over, on your server and your address, beside your data. For a database that already holds a site, you then check the site's address and tick the box to use that site. Nothing in it is replaced, and a site from Idno 1.x is upgraded (see [Upgrading](upgrade.md)), with its own accounts signing in as before. The installer sees only this server's disk: a site whose data is all elsewhere (a MySQL or MariaDB server, an `s3://` upload path) leaves nothing here, so it cannot tell that site from a new one. Keep a copy of `configuration/config.ini`. If it is lost, putting it back is the simplest fix. With a shell, `php bin/console idno:install --use-existing` takes over an existing database without a code.
 * **Email is not set up by the installer.** Until you enter a mail server on the Email page of the administration, the site cannot send mail, including password reset messages. See [Email](../admin/email.md).
 * MongoDB is no longer supported (see [Upgrading](upgrade.md) to move a MongoDB site).
 

@@ -1,7 +1,9 @@
 <?php
 
     /**
-     * Input handling methods
+     * Helpers for reading values a request sent.
+     *
+     * New code takes input from the Request instead. These stay for plugins that still call them.
      *
      * @package    idno
      * @subpackage core
@@ -15,11 +17,12 @@ namespace Idno\Core {
         /**
          * Retrieves input from $_REQUEST, and performs optional filtering.
          *
-         * @param  string  $name    Name of the input variable
-         * @param  mixed   $default A default return value if no value specified (default: null)
-         * @param  boolean $filter  Whether or not to filter the variable for safety (default: null), you can pass
-         *                          a callable method, function or enclosure with a definition like
-         *                          function($name, $value), which will return the filtered result.
+         * Returns null for an empty name. The filter, when given, runs on whatever value results,
+         * including the default.
+         *
+         * @param  string        $name    Name of the input variable
+         * @param  mixed         $default A default return value if no value specified (default: null)
+         * @param  callable|null $filter  Called as `function($name, $value)`, returning the filtered value.
          * @return mixed
          */
         public static function getInput($name, $default = null, callable $filter = null)
@@ -49,7 +52,8 @@ namespace Idno\Core {
         /**
          * A value from a request as one text: the value when it is a text or a number, and the
          * default for anything else (an array, which is what name[]=x and name[$gt]=x arrive
-         * as, an object of a JSON body, true, false, nothing).
+         * as, an object of a JSON body, true, false, nothing). Use it before you treat a request
+         * value as text, since a visitor can send an array where you expect a string.
          *
          * @param  mixed  $value
          * @param  string $default
@@ -70,11 +74,13 @@ namespace Idno\Core {
         /**
          * Retrieve files from input.
          * Retrieve a formatted files array from input, if multiple files are found, this will be turned into
-         * a sensible structure.
+         * a sensible structure: a list with one entry per file, each with `name`, `type`, `tmp_name`,
+         * `error` and `size`. A single file is returned as PHP gave it.
          *
          * @deprecated Read files with `Idno::site()->currentPage()->uploads($name)`: it works on a page a controller serves and
          *             gives each file its own state. Kept for third-party code, which still reads PHP's $_FILES here.
-         * @param type $name
+         * @param  string $name Name of the file field.
+         * @return array
          */
         public static function getFiles($name)
         {

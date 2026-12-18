@@ -36,6 +36,9 @@ final class ModerationTwigExtension extends AbstractExtension
     {
     }
 
+    /**
+     * The template functions `moderation_post_links`, `moderation_comment_links`, `moderation_profile_links`, `moderation_open_count` and `moderation_page`.
+     */
     public function getFunctions(): array
     {
         return [

@@ -23,11 +23,11 @@ namespace Idno\Pages\Session {
         }
 
         /**
-         * Reserves an attempt for the key; true when it may go on.
+         * Counts one login attempt against the key. Callers do this before checking a password.
          *
          * @deprecated Use \Idno\Security\LoginAttempts::attempt().
          * @param  string $key
-         * @return bool
+         * @return bool True when the attempt may go on, false when the key has had too many attempts and must wait
          */
         public static function throttleAttempt($key)
         {

@@ -1,6 +1,6 @@
 # Command line installation
 
-`php bin/console idno:install`, run from the Idno folder, does what the web installer does: it checks the server, checks or creates the database, writes `configuration/config.ini`, creates Idno's tables and creates the administrator account. It never replaces a configuration that exists.
+This page shows you how to install Idno from a terminal, with questions or with no one at the keyboard. `php bin/console idno:install`, run from the Idno folder, does what the web installer does: it checks the server, checks or creates the database, writes `configuration/config.ini`, creates Idno's tables and creates the administrator account. It never replaces a configuration that exists, and it does nothing at all when the environment already names a database (`IDNO_DATABASE` or `IDNO_DATABASE_URL`: see below).
 
 ## Answering questions
 
@@ -25,8 +25,8 @@ Every answer can be an option, so that nothing is asked:
 | `--database` | `sqlite` (default) or `mysql`. `mongodb` is refused: see [Upgrading](upgrade.md). |
 | `--sqlite-path` | For SQLite: the database file (default `data/idno.sqlite`). Its name must end in `.sqlite`. |
 | `--db-name`, `--db-user`, `--db-host` | For MySQL or MariaDB. The host may be `host:port`; the default is `localhost`. |
-| `--db-password-file` | A file whose first line is the database password. |
-| `--upload-path` | The folder for uploaded files (default `Uploads`). It must exist. A folder inside Idno's folder gets a `.htaccess` that refuses everything, and the web server must refuse it too (see [Where uploaded files go](instructions.md#where-uploaded-files-go)). |
+| `--db-password-file` | A file whose first line is the database password. In a manifest, use `mysql_pass`. |
+| `--upload-path` | The folder for uploaded files (default `Uploads`). It must exist and be writable. A folder inside Idno's folder gets a `.htaccess` that refuses everything, and the web server must refuse it too (see [Where uploaded files go](instructions.md#where-uploaded-files-go)). Or `s3://bucket/prefix/` to keep files in object storage: the command tries the bucket before it writes anything, using the `IDNO_AWS_*` settings in its environment (see [Keeping files in object storage](object_storage.md#a-new-site-on-amazon-s3)). |
 | `--admin-name`, `--admin-handle`, `--admin-email` | The administrator. |
 | `--admin-password-file`, `--admin-password-stdin` | The administrator's password: the first line of a file, or of standard input. |
 | `--use-existing` | Use the Idno site the database already holds. Without it, a database that holds a site is refused; with it, nothing is replaced, and a site from an older version is upgraded. |
@@ -34,6 +34,8 @@ Every answer can be an option, so that nothing is asked:
 | `--manifest` | An ini file of settings (below). Options win over it. |
 
 **Passwords are never options**, because other users of the server can read a command's arguments. Give them in a file, on standard input, or at the prompt.
+
+If the server fails a check (a PHP version or extension, or a folder that cannot be written), the command says what to fix and changes nothing. A `data/` or `Uploads/` folder that cannot be written does not stop it, because you can name other places for the database and for uploads.
 
 A manifest is an ini file with any of the keys `site_title`, `url`, `database`, `sqlite_path`, `mysql_name`, `mysql_user`, `mysql_pass`, `mysql_host`, `upload_path`, `admin_name`, `admin_handle`, `admin_email`:
 

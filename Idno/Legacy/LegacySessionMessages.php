@@ -8,7 +8,8 @@ use Idno\Core\Idno;
 use Idno\Http\Page\SessionMessages;
 
 /**
- * The messages a page leaves for the next one, in the legacy session.
+ * Keeps the messages a page leaves for the next page the visitor sees (a notice that something was saved, an error) in the legacy session, where the
+ * next page draws them. The text is HTML, so the caller escapes whatever came from a person.
  */
 final class LegacySessionMessages implements SessionMessages
 {

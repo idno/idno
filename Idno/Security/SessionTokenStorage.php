@@ -30,11 +30,17 @@ final class SessionTokenStorage implements ClearableTokenStorageInterface
     /** @var array<string, string> */
     private array $process = [];
 
+    /** Builds the storage; it needs nothing, and starts no session. */
     public function __construct()
     {
         $this->session = new NativeSessionTokenStorage();
     }
 
+    /**
+     * The stored token.
+     *
+     * @throws TokenNotFoundException when none is stored under the id
+     */
     public function getToken(string $tokenId): string
     {
         if ($this->active()) {
@@ -48,6 +54,9 @@ final class SessionTokenStorage implements ClearableTokenStorageInterface
         return $token;
     }
 
+    /**
+     * Stores a token in the session when one is open, else in this process only.
+     */
     public function setToken(string $tokenId, #[\SensitiveParameter] string $token): void
     {
         if ($this->active()) {
@@ -58,11 +67,17 @@ final class SessionTokenStorage implements ClearableTokenStorageInterface
         $this->process[$tokenId] = $token;
     }
 
+    /**
+     * Whether a token is stored under the id, in the open session or, with none open, in the process or a closed session.
+     */
     public function hasToken(string $tokenId): bool
     {
         return $this->active() ? $this->session->hasToken($tokenId) : $this->closed($tokenId) !== null;
     }
 
+    /**
+     * Forgets the token and returns what it was, or null when there was none.
+     */
     public function removeToken(string $tokenId): ?string
     {
         if ($this->active()) {
@@ -74,6 +89,9 @@ final class SessionTokenStorage implements ClearableTokenStorageInterface
         return $token;
     }
 
+    /**
+     * Forgets every token, those of the open session and those of this process.
+     */
     public function clear(): void
     {
         if ($this->active()) {

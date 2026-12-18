@@ -27,6 +27,10 @@ final class StandaloneTranslator implements TemplateTranslation
 
     private ?bool $served = null;
 
+    /**
+     * @param string $locale            the locale to translate into, for example `fr_FR`; one that is not a locale identifier gives English
+     * @param string $languagesDirectory the project's `languages/` folder
+     */
     public function __construct(private readonly string $locale, private readonly string $languagesDirectory)
     {
     }
@@ -53,6 +57,10 @@ final class StandaloneTranslator implements TemplateTranslation
         return self::forRequest($request, $projectDir, is_string($language) && $language !== '' ? $language : null);
     }
 
+    /**
+     * The text in the page's language, with $subs filled into its `sprintf` placeholders.
+     * A text with no translation is returned in English.
+     */
     public function translate(string $text, array $subs = []): string
     {
         $translated = $this->served() ? ($this->strings()[$text] ?? $text) : $text;
@@ -66,6 +74,10 @@ final class StandaloneTranslator implements TemplateTranslation
         }
     }
 
+    /**
+     * The singular or plural form that fits $count in the page's language. With no $subs, the count itself fills the placeholder.
+     * A phrase with no translation uses the English rule: $singular for 1 and -1, $plural for any other count.
+     */
     public function plural(string $singular, string $plural, int $count, array $subs = []): string
     {
         $subs = $subs === [] ? [$count] : $subs;

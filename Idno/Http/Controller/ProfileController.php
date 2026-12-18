@@ -25,6 +25,9 @@ final class ProfileController
     {
     }
 
+    /**
+     * Shows a member's profile: their published posts, newest first, a page at a time. The friendly paths (`/profile/<handle>/notes`) list one kind of post.
+     */
     #[SitePage(name: 'Idno\Pages\User\View', shell: true)]
     #[RoutedByLegacyTable(route: 'idno_profile')]
     public function view(PageContext $page): Response

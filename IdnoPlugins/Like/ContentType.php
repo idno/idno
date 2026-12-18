@@ -2,6 +2,11 @@
 
 namespace IdnoPlugins\Like {
 
+    /**
+     * Bookmark as a kind of post you can start from the site's "new post" picker.
+     *
+     * It covers the three IndieWeb post types that are a link to someone else's page: bookmark, like and repost.
+     */
     class ContentType extends \Idno\Common\ContentType
     {
 
@@ -10,6 +15,9 @@ namespace IdnoPlugins\Like {
         public $entity_class = 'IdnoPlugins\\Like\\Like';
         public $indieWebContentType = array('bookmark','like','repost');
 
+        /**
+         * The heading of the form: "New bookmark" for a new one, "Edit bookmark" for one that is stored.
+         */
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
@@ -19,9 +27,15 @@ namespace IdnoPlugins\Like {
             return \Idno\Core\Idno::site()->language()->_('Edit bookmark');
         }
 
-        // The form of a new bookmark is filled from the request: the address, and the title of the page at that address. The title is fetched here, by
-        // drawing the form (the address is one a member typed, so the remote client fetches it), and never by building the post object. Saving a bookmark with no
-        // title still fetches it once more (Like::saveDataFromInput(), as it always did), by the same remote client.
+        /**
+         * The form's variables: the bookmark, and the address from the request's `url` field.
+         *
+         * The form of a new bookmark also gets the title of the page at that address. The title is fetched
+         * while the form is drawn, through the remote client because the address is one a member typed, and
+         * never when the post object is built. Saving a bookmark that has no title fetches it once more
+         * (see `Like::saveDataFromInput()`). A HEAD request draws no form, so it asks no other server
+         * for a title.
+         */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
             $url = $input('url');
@@ -43,11 +57,17 @@ namespace IdnoPlugins\Like {
             return ['object' => $entity, 'url' => $url];
         }
 
+        /**
+         * The short line shown under this type in the new post picker.
+         */
         function getDescription()
         {
             return \Idno\Core\Idno::site()->language()->_('Save a link');
         }
 
+        /**
+         * The icon shown for this type in the new post picker (a Lucide icon name).
+         */
         function getIconName()
         {
             return 'bookmark';

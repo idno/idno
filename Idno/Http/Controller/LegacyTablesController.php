@@ -25,6 +25,9 @@ final class LegacyTablesController
     {
     }
 
+    /**
+     * Lists what an upgrade from Idno 1.x left behind: the renamed 1.x tables and the rows that could not be carried over. It changes nothing.
+     */
     #[Route('/{lead}admin/legacytables{slash}', name: 'idno_admin_legacytables', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\LegacyTables', settingsPage: true)]
     public function show(PageContext $page): Response
@@ -32,6 +35,9 @@ final class LegacyTablesController
         return $this->pages->show($page);
     }
 
+    /**
+     * Deletes the leftover 1.x tables, once the administrator has confirmed. A POST with the form token.
+     */
     #[Route('/{lead}admin/legacytables{slash}', name: 'idno_admin_legacytables_delete', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\LegacyTables', settingsPage: true, methods: ['POST'])]
     public function delete(PageContext $page): Response

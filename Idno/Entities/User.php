@@ -1,7 +1,22 @@
 <?php
 
     /**
-     * User representation
+     * A member of the site: their account, profile, sign-in details and the settings that belong to them.
+     *
+     * A user is an Entity, so it is saved, found and read like any other record, and its own record id is what
+     * other records store as their owner, their access setting or an access group member. A user is its own
+     * owner and is always public. Its address is `profile/<handle>` on the site, and its ActivityPub actor
+     * address is `actor/<handle>`.
+     *
+     *     $user = \Idno\Entities\User::getByHandle('alice');
+     *     if ($user && $user->checkPassword($typedPassword)) {
+     *         echo $user->getURL();   // https://example.com/profile/alice
+     *     }
+     *
+     * Passwords are never stored: setPassword() keeps a hash, checkPassword() compares against it. A
+     * member can be banned (see ban()), and an account can be closed while it is being deleted
+     * (see isClosed()); neither can sign in. Administrators have the `admin` flag, and the admin check
+     * answers no for a request made with an API key.
      *
      * @package    idno
      * @subpackage core
@@ -20,11 +35,6 @@ namespace Idno\Entities {
     {
 
         /**
-         * Overloading the constructor for users to make it explicit that
-         * they don't have owners
-         */
-
-        /**
          * Whether this object changed the password's hash (setPassword(), setPasswordHash(), the upgrade of a hash in checkPassword())
          * since it was loaded or last saved: only then does a save write the hash. Not stored (a PHP property, not an attribute).
          *
@@ -40,6 +50,9 @@ namespace Idno\Entities {
          */
         private $passwordMarkerChanged = false;
 
+        /**
+         * Builds an empty user. Unlike other entities, a user has no owner, even when someone is signed in.
+         */
         function __construct()
         {
 
@@ -49,7 +62,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Register user-related events
+         * Registers the listeners users need: the WebFinger links for a member, the removal of a closed account
+         * and the clean-up of follow lists that the queue's worker runs, and the refresh of the session when
+         * the signed-in member is saved. It runs once when the site starts.
          */
         static function registerEvents()
         {
@@ -163,7 +178,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the URI to this user's avatar icon image
+         * Retrieve the URI to this user's avatar icon image: one a plugin supplies through the `icon` event, the
+         * member's stored picture, or else a default drawn from the member's name
          * (if none has been saved, a default is returned)
          *
          * @return string
@@ -185,10 +201,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the Icon object to this user's avatar icon image
-         * (if none has been saved, a default is returned)
+         * Retrieve the avatar as an ActivityPub `Image` object: `url`, `type` and `mediaType`
+         * (the type is false when the picture is not a file this site stores)
          *
-         * @return object
+         * @return array
          */
         function getIconObject()
         {
@@ -202,7 +218,7 @@ namespace Idno\Entities {
         /**
          * Return the user's current timezone.
          *
-         * @return type
+         * @return string|null A timezone name such as `America/Los_Angeles`; null when the member has not set one
          */
         function getTimezone()
         {
@@ -220,9 +236,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * A friendly alias for SetTitle.
+         * A friendly alias for setTitle().
          *
-         * @param $name
+         * @param string $name
          */
         function setName($name)
         {
@@ -230,7 +246,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the profile URL for this user
+         * Get the profile URL for this user: the address stored for a remote member, otherwise
+         * `profile/<handle>` on this site
          *
          * @return string
          */
@@ -244,7 +261,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the ActivityPub actor ID for this user
+         * Get the ActivityPub actor ID for this user: `actor/<handle>` on this site, even when the profile
+         * address is something else
          *
          * @return string
          */
@@ -256,7 +274,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the IndieAuth identity URL for this user
+         * Get the IndieAuth identity URL for this user: the site's home address on a single-user site,
+         * otherwise the member's profile address
          *
          * @return string
          */
@@ -280,9 +299,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve's this user's handle
+         * Retrieves this user's handle, the short lower-case name in their profile address
          *
-         * @return string
+         * @return string|null Null for a user who has none yet
          */
 
         function getHandle()
@@ -291,9 +310,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get endpoints for sharedInbox
+         * The ActivityPub `endpoints` object for this user: the site's shared inbox
          *
-         * @return string
+         * @return array
          */
 
         function getActivityPubEndpoints()
@@ -315,7 +334,7 @@ namespace Idno\Entities {
          * Retrieves user by email address
          *
          * @param  string $email
-         * @return User|false Depending on success
+         * @return User|false False when the address is empty or no one has it
          */
         static function getByEmail($email)
         {
@@ -331,20 +350,30 @@ namespace Idno\Entities {
             return false;
         }
 
+        /**
+         * A user is its own owner.
+         *
+         * @return User
+         */
         function getOwner()
         {
             return $this;
         }
 
+        /**
+         * A user is its own owner, so this is its own record id.
+         *
+         * @return string|null
+         */
         function getOwnerID()
         {
             return $this->getID();
         }
 
         /**
-         * Retrieve a text description of this user
+         * Retrieve a text description of this user: the description from their profile
          *
-         * @return string
+         * @return string Empty when they have not written one
          */
         function getDescription()
         {
@@ -356,7 +385,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a one-line text description of this user
+         * Retrieve a one-line text description of this user: their tagline, else the short description, else the
+         * profile description, with markup removed and cut to $words words (` ...` is added when it was cut)
          *
          * @param  int $words
          * @return string
@@ -386,10 +416,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Sets this user's username handle (and balks if someone's already using it)
+         * Sets this user's username handle: lower-cased, letters and digits only. A handle that is empty,
+         * has other characters, is in use, or is reserved by the site is not set.
          *
          * @param  string $handle
-         * @return true|false True or false depending on success
+         * @return bool Always false, whether or not the handle was set: check getHandle() to see whether it took
          */
 
         function setHandle($handle)
@@ -409,7 +440,7 @@ namespace Idno\Entities {
          * Retrieves user by handle
          *
          * @param  string $handle
-         * @return User|false Depending on success
+         * @return User|false False when the handle is empty or no one has it
          */
         static function getByHandle($handle)
         {
@@ -426,10 +457,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a user by their profile URL.
+         * Retrieve a user by their profile URL: the address stored for a remote member, or a profile, actor or
+         * public-id address of this site that names a local member.
          *
          * @param  string $url
-         * @return User|false
+         * @return User|false False when the address is empty, another site's and not a stored one, or names no member
          */
         static function getByProfileURL($url)
         {
@@ -457,10 +489,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Returns this user's unique key for use with the API, and generates a new one if they don't
-         * have one yet
+         * Returns this user's unique key for use with the API, and generates a new one (and saves it) if they
+         * don't have one yet
          *
-         * @return string
+         * @return string Empty for a closed account, which has none and is not given one
          */
         function getAPIkey()
         {
@@ -475,7 +507,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Generate a semi-random API key for this user, and then return it
+         * Generate a new random API key for this user, save it, and return it. The old key stops working.
          *
          * @return string
          */
@@ -491,9 +523,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Returns this user's PublicKey object for an ActivityPub actor Profile
+         * Returns this user's public key as the `publicKey` part of an ActivityPub actor: `id`, `owner` and
+         * `publicKeyPem`. A key pair is made first if the member has none.
          *
-         * @return object
+         * @return array
          */
         function getPublicKey()
         {
@@ -541,10 +574,12 @@ namespace Idno\Entities {
         }
 
         /**
-         * Generate a (ActivityPub) Key Pair for this user
-         * Props to wordpress-activitypub
+         * Generate a new RSA key pair for this user, which signs what the site sends as them over ActivityPub, and
+         * save it. This replaces any pair the member has, so other servers that cached the old public key will
+         * refuse their posts until they fetch the new one. Props to wordpress-activitypub.
          *
-         * @return string
+         * @return array|null Null when the key pair was made and saved; an array of two nulls, with nothing saved, when
+         *                    the keys could not be made
          */
         function generateKeyPair()
         {
@@ -580,7 +615,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is this user an admin?
+         * Is this user an admin? Always false for a request signed with an API key, whoever the member is.
          *
          * @return bool
          */
@@ -597,7 +632,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Set this user's site administrator status
+         * Set this user's site administrator status. The change is kept in memory until the user is saved.
          *
          * @param bool $admin
          */
@@ -631,10 +666,11 @@ namespace Idno\Entities {
         /**
          * Can a specified user (either an explicitly specified user ID
          * or the currently logged-in user if this is left blank) edit
-         * this user?
+         * this user? Everything Entity::canEdit() requires still applies; then a member can edit themselves, and
+         * the `canEdit/user` event can allow anyone else.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool
          */
 
         function canEdit($user_id = '')
@@ -657,7 +693,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the URL required to edit this user
+         * Retrieve the URL required to edit this user's profile
          *
          * @return string
          */
@@ -668,10 +704,11 @@ namespace Idno\Entities {
 
         /**
          * Sets the built-in password property to a safe hash (if the
-         * password is acceptable)
+         * password is acceptable). This counts as changing the password, so every session of this member that
+         * is open stops being accepted once the user is saved. Nothing is saved here.
          *
          * @param  string $password
-         * @return true|false
+         * @return bool False for an empty password, or one the hasher refuses (empty once trimmed, or too long)
          */
         function setPassword($password)
         {
@@ -699,8 +736,8 @@ namespace Idno\Entities {
          * Stores a ready-made hash of the user's password (an import, a migration): the password is not changed, so no marker
          * is written and no session of the user ends. A save writes it, as it writes the hash setPassword() makes.
          *
-         * @param  string $hash
-         * @return true
+         * @param  string $hash A hash made by the same scheme as setPassword() (see Passwords)
+         * @return bool Always true
          */
         function setPasswordHash($hash)
         {
@@ -724,10 +761,10 @@ namespace Idno\Entities {
         /**
          * Verifies that the supplied password matches this user's password. A hash that is not as
          * a new one would be (another cost, or one PHP made by cutting a long password) is replaced
-         * by a new one when the password is right; a failure to store it never fails the check.
+         * by a new one, and saved, when the password is right; a failure to store it never fails the check.
          *
          * @param  string $password
-         * @return true|false
+         * @return bool False for an empty password or a wrong one
          */
         function checkPassword($password)
         {
@@ -767,7 +804,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Check that a new password is strong.
+         * Check that a new password is strong enough to accept. The default rule is at least seven characters;
+         * a listener of `user/password/checkstrength` can change the answer. A password longer than the hasher
+         * can store is always refused.
          *
          * @param  string $password
          * @return bool
@@ -842,7 +881,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Add a password recovery code to the user
+         * Add a password recovery code to the user, replacing any earlier one. It is good for three hours. The
+         * user is not saved.
          *
          * @return string The new recovery code, suitable for sending in an email (only its hash is stored)
          */
@@ -859,6 +899,7 @@ namespace Idno\Entities {
 
         /**
          * Clears this user's password recovery code (eg if they log in and don't need it anymore).
+         * The user is not saved.
          */
         function clearPasswordRecoveryCode()
         {
@@ -866,11 +907,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Does this user have everything he or she needs to be a fully-fledged
-         * Idno member? This method checks to make sure the minimum number of
-         * fields are filled in.
+         * Does this user have everything they need to be a fully-fledged
+         * Idno member? This method checks that a handle and a name are filled in.
          *
-         * @return true|false
+         * @return bool
          */
 
         function isComplete()
@@ -885,7 +925,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Count the number of posts this user has made
+         * Count the number of posts this user has made, across all the registered content types
          *
          * @return int
          */
@@ -896,11 +936,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Given a user entity (or a UUID), marks them as being followed by this user.
-         * Remember to save this user entity.
+         * Marks a user as being followed by this user, adds them to this user's "People I follow..."
+         * access group, and fires the `follow` event. Remember to save this user entity.
          *
-         * @param  \Idno\Entities\User|string $user
-         * @return bool
+         * @param  \Idno\Entities\User $user The member to follow; anything else, such as an id, follows no one
+         * @return bool False when the argument is not a user or is already followed
          */
         function addFollowing($user)
         {
@@ -940,7 +980,7 @@ namespace Idno\Entities {
         /**
          * Get a list of the record ids of the people this user marks as following (one whose record is gone is left out)
          *
-         * @return array
+         * @return string[]
          */
         function getFollowingIDs()
         {
@@ -969,7 +1009,7 @@ namespace Idno\Entities {
          * Get a list of the public ids of the users that this user marks as following
          *
          * @deprecated Use getFollowingIDs(): the people followed are named by their record ids.
-         * @return array|null
+         * @return string[]
          */
         function getFollowingUUIDs()
         {
@@ -996,7 +1036,7 @@ namespace Idno\Entities {
          * Returns a list of users that this user marks as following, where the record id is the array key, and
          * the array is of the form ['name' => 'Name', 'url' => 'Profile URL', 'icon' => 'Icon URI']
          *
-         * @return array|null
+         * @return array Empty when this user follows no one
          */
         function getFollowingArray()
         {
@@ -1024,11 +1064,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Given a user entity (or a UUID), removes them from this user's followed list.
-         * Remember to save this user entity.
+         * Removes a user from this user's followed list and from their "People I follow..." access group, and
+         * fires the `unfollow` event. Remember to save this user entity.
          *
-         * @param  \Idno\Entities\User|string $user
-         * @return bool
+         * @param  \Idno\Entities\User $user The member to stop following
+         * @return bool False when the argument is not a user (an id is not accepted)
          */
         function removeFollowing($user)
         {
@@ -1075,9 +1115,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is the given user a followed by this user?
+         * Does this user follow the given user?
          *
-         * @param  \Idno\Entities\User|string $user
+         * @param  \Idno\Entities\User $user Anything but a user answers false
          * @return bool
          */
         function isFollowing($user)
@@ -1091,7 +1131,7 @@ namespace Idno\Entities {
 
         /**
          * Array of access group IDs that this user can *read* entities
-         * from
+         * from: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a reader
          *
          * @return array
          */
@@ -1102,9 +1142,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get an array of access group IDs that this user has an arbitrary permission for
+         * Get an array of access group IDs that this user has an arbitrary permission for. Plugins can change
+         * the list through the `permission:<permission>:ids` event.
          *
-         * @param  string $permission Permission type
+         * @param  string $permission Permission type, such as `read` or `write`
          * @return array
          */
         function getXAccessGroupIDs($permission)
@@ -1131,9 +1172,9 @@ namespace Idno\Entities {
 
         /**
          * Array of access group IDs that this user can *write* entities
-         * to
+         * to: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a writer
          *
-         * @return type
+         * @return array
          */
 
         function getWriteAccessGroupIDs()
@@ -1142,9 +1183,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Does this user have the given permission.
+         * Does this user have the given permission? These are named permissions that plugins grant, kept on
+         * the member; they are not the same as being an administrator.
          *
          * @param string $permission
+         * @return bool
          */
         function hasPermission($permission)
         {
@@ -1163,9 +1206,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Grant access to a specific permission.
+         * Grant access to a specific permission, and save the user.
          *
          * @param string $permission
+         * @return string|false The result of the save: false when it was refused
          */
         function grantPermission($permission)
         {
@@ -1183,9 +1227,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Revoke a given permission.
+         * Revoke a given permission, and save the user. A permission the user does not have changes nothing, but the user is still saved.
          *
-         * @param type $permission
+         * @param string $permission
+         * @return string|false The result of the save: false when it was refused
          */
         function revokePermission($permission)
         {
@@ -1207,7 +1252,7 @@ namespace Idno\Entities {
         /**
          * Users are activity streams objects of type "person".
          *
-         * @return string
+         * @return string|false False for a user that has not been saved
          */
         function getActivityStreamsObjectType()
         {
@@ -1219,7 +1264,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Return the total size of all files owned by this user
+         * Return the total size of all files owned by this user. It is not implemented and always answers 0.
          *
          * @return int
          */
@@ -1236,7 +1281,7 @@ namespace Idno\Entities {
          * Flag this user for "Restricted Processing" as defined under the GDPR
          *
          * @see   https://techblog.bozho.net/gdpr-practical-guide-developers/
-         * @param type $restrict
+         * @param bool $restrict
          */
         public function setRestrictedProcessing($restrict = true)
         {
@@ -1278,10 +1323,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Save form input
+         * Saves what the profile form sent: the profile fields, the name and a new picture. A picture that
+         * is too large or is not a JPEG, PNG or GIF is refused with an error message to the signed-in member, and
+         * the rest is still saved.
          *
-         * @param  \Idno\Common\Page $page
-         * @return bool|string|null
+         * @return string|false False when the signed-in member may not edit this user; otherwise the result of the save
          */
         function saveDataFromInput()
         {
@@ -1327,8 +1373,14 @@ namespace Idno\Entities {
         private $banChangedNotSaved = false;
 
         /**
-         * Wrapper for Entity::save()
-         * @return false|\Idno\Core\id
+         * Saves this user. Unlike other entities, it does not check canEdit() unless you pass false.
+         *
+         * A password hash, a password change marker, or a ban that this object did not itself change is
+         * taken from the stored record, so a copy loaded before another request changed them cannot write the
+         * old values back. Otherwise it is Entity::save().
+         *
+         * @param bool $overrideAccess True (the default) skips the check that the signed-in member may edit this user
+         * @return string|false The record id, or false when nothing was saved
          */
         function save($overrideAccess = true)
         {
@@ -1422,7 +1474,7 @@ namespace Idno\Entities {
                 return false;
             }
             // The rule is asked of the stored member too, read just now: a ban another request saved since this member was loaded is seen (the window
-            // between this read and the caller's save remains: docs/agents/security.md, "Bans and takedowns")
+            // between this read and the caller's save remains: two administrators acting at once can both be told yes)
             $stored = static::getByID((string) $this->getID());
             if ($stored instanceof User && $stored !== $this && !$stored->canBeBannedBy($by_id)) {
                 return false;
@@ -1475,14 +1527,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is this member banned in a way that hides their profile from everyone but the administrators? The profile page then answers as if there were no
-         * such member.
-         *
-         * @return bool
-         */
-        /**
          * Makes a ban that is in force hide the member's profile and everything they made (what "hide everything" asks for). Nothing else of the ban
-         * changes. False when the member is not banned.
+         * changes. The caller saves the member.
+         *
+         * @return bool False when the member is not banned
          */
         function hideByBan()
         {
@@ -1495,6 +1543,12 @@ namespace Idno\Entities {
             return true;
         }
 
+        /**
+         * Is this member banned in a way that hides their profile from everyone but the administrators? The profile page then answers as if there were no
+         * such member.
+         *
+         * @return bool
+         */
         function isHiddenByBan()
         {
             return $this->isBanned() && !empty($this->ban_hides_profile);
@@ -1543,8 +1597,8 @@ namespace Idno\Entities {
          * Whether the account with this public id (or record id) is closed.
          *
          * @deprecated Use User::isClosedId() with the account's record id.
-         * @param  mixed $uuid
-         * @return bool
+         * @param  mixed $uuid A record id, or a public id (an address)
+         * @return bool False for anything that names no account
          */
         static function uuidIsClosed($uuid)
         {
@@ -1636,8 +1690,8 @@ namespace Idno\Entities {
         /**
          * A closed account's profile is for administrators alone, and nobody else reads its record.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool
          */
         function canRead($user_id = '')
         {
@@ -1665,7 +1719,11 @@ namespace Idno\Entities {
          *
          * Per-post announcements are not made (AccountContent::whileRemoving()): the followers are told once, when the account is closed, that the actor is gone.
          *
-         * @return bool Was the account deleted?
+         * Nothing is deleted without the same permission checks as other entities: this method does not check canEdit(), so the caller
+         * (the Users page, a console command) must.
+         *
+         * @return bool True only when the account record is gone by the time this returns. False when the removal continues in the background or after the
+         *              response (a message tells the signed-in administrator), or when it could not be closed or finished.
          */
         function delete()
         {
@@ -1723,7 +1781,7 @@ namespace Idno\Entities {
          * The time one run of the removal works for: the setting `account_removal_seconds` (in `config.ini` or `IDNO_ACCOUNT_REMOVAL_SECONDS`; no form sets it), kept
          * between 0 and 60% of PHP's time limit (an hour where there is none); null when it is not set, for deleteContent()'s default.
          *
-         * @return float|null
+         * @return float|null Seconds
          */
         static function removalSeconds()
         {
@@ -1847,6 +1905,10 @@ namespace Idno\Entities {
         /// Records are read this many at a time when what names a removed account is looked for
         const REFERENCE_BATCH = 100;
 
+        /**
+         * Takes a removed account out of the read, write and admin lists of every access group that has it, saving each group. A group that
+         * cannot be changed is passed over.
+         */
         private function removeFromAccessGroups(\Idno\Storage\RecordStore $store, $id)
         {
             foreach (['read', 'write', 'admin'] as $right) {
@@ -2035,6 +2097,9 @@ namespace Idno\Entities {
             }
         }
 
+        /**
+         * Deletes the invitations a removed account owns or sent.
+         */
         private function removeInvitations(\Idno\Storage\RecordStore $store, $id)
         {
             foreach (['owner', 'invited_by'] as $field) {
@@ -2053,7 +2118,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * The avatar is a stored file of the account, and goes with it.
+         * The avatar is a stored file of the account, and goes with it. Entity::delete() calls this once the record is gone.
+         *
+         * @return bool Always true
          */
         function deleteData()
         {
@@ -2250,6 +2317,12 @@ namespace Idno\Entities {
             return '';
         }
 
+        /**
+         * The member as the JSON a page or the API prints: what an entity prints, without `updated` and `published`, and with the picture
+         * (`image`) and the address of their profile elsewhere (`sameAs`) when they have listed one. It never includes the email address or the password.
+         *
+         * @return array
+         */
         public function jsonSerialize(): mixed
         {
             $data          = parent::jsonSerialize();
@@ -2268,6 +2341,9 @@ namespace Idno\Entities {
         /**
          * The member as schema.org structured data, which every page of the member and of their posts publishes: it holds the member's name and never the account's email address,
          * which is private (an address the member lists on their profile is a link there).
+         *
+         * @param array $params Not used
+         * @return array A schema.org `Person`
          */
         public function jsonLDSerialise(array $params = array())
         {

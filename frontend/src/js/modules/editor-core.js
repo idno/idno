@@ -1,3 +1,6 @@
+// The rich text editor itself, with no page markup in it: createEditor() builds a Tiptap editor inside an element.
+// editor.js ties it to a form on the page.
+
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -5,6 +8,13 @@ import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import CodeBlock from '@tiptap/extension-code-block';
 
+/**
+ * Build a Tiptap editor inside `element` and return it.
+ *
+ * Options: `content` (the starting HTML), `placeholder` (text shown while the editor is empty), `onChange(html)`
+ * (called with the HTML after each edit) and `onTransaction()` (called after every change of state, the cursor
+ * moving included). Links, images and code blocks are on.
+ */
 export function createEditor(element, options = {}) {
     const { content = '', placeholder = 'Write something...', onChange, onTransaction } = options;
 

@@ -23,7 +23,9 @@ namespace Idno\Core;
 final class AccountRegistry
 {
     /**
-     * @return list<string>
+     * The public ids of the closed accounts, as stored.
+     *
+     * @return list<string> An empty list when none is closed.
      */
     public static function closed(): array
     {
@@ -77,6 +79,7 @@ final class AccountRegistry
 
     /**
      * Whether no more accounts can be closed. A full set is cleaned first (pruneDead()), so entries of accounts that are gone can never keep it full.
+     * A failure to clean it is logged, not thrown.
      */
     public static function closedIsFull(): bool
     {
@@ -94,7 +97,9 @@ final class AccountRegistry
 
     /**
      * Drops from the stored set the uuids that have no account record (an account that was deleted whose uuid could not be taken out at the time), so a stale
-     * entry heals itself.
+     * entry heals itself. Saves the site's settings.
+     *
+     * @throws \RuntimeException When the settings could not be saved.
      */
     public static function pruneDead(): void
     {
@@ -146,6 +151,9 @@ final class AccountRegistry
      * Adds the account to the stored set, against a fresh read of the settings: the account is named by its record id (its public id is accepted too), and the
      * set is written with both. Throws when the settings could not be saved: the set is the guarantee that a closed account's posts are in no listing, so a
      * failure to write it is a failure, never ignored.
+     *
+     * @param  string $account The account's record id, or its public id.
+     * @throws \RuntimeException When the settings could not be saved, or when no account record has that id.
      */
     public static function markClosed(string $account): void
     {
@@ -166,6 +174,9 @@ final class AccountRegistry
     /**
      * Takes the account (named by its record id or its public id) out of the stored set. An id that names no record (the account is deleted) takes nothing out
      * by itself: the write drops every entry that has no record.
+     *
+     * @param  string $account The account's record id, or its public id.
+     * @throws \RuntimeException When the settings could not be saved.
      */
     public static function unmarkClosed(string $account): void
     {
@@ -191,6 +202,7 @@ final class AccountRegistry
 
     /**
      * The handle as handles are compared: trimmed, lower case, accents and the case rules of the database's text comparison folded.
+     * `  Álvaro ` and `alvaro` give the same result.
      */
     public static function normaliseHandle(string $handle): string
     {
@@ -202,6 +214,11 @@ final class AccountRegistry
         return str_replace('ß', 'ss', $handle);
     }
 
+    /**
+     * Whether a handle belongs to a deleted account and has not been released. Compared in the normalised form (normaliseHandle()).
+     *
+     * @param  mixed $handle The handle asked about. Anything but a non-empty string is not reserved.
+     */
     public static function handleIsReserved(mixed $handle): bool
     {
         return is_string($handle) && $handle !== '' && \Idno\Entities\ReservedHandle::forKey(self::normaliseHandle($handle)) !== false;
@@ -215,6 +232,14 @@ final class AccountRegistry
         return \Idno\Entities\ReservedHandle::hasDeletedAccount($id);
     }
 
+    /**
+     * Reserves the handle of an account that is being deleted, so nobody else can register it until an administrator releases it.
+     * Does nothing when the handle is empty or already reserved.
+     *
+     * @param  string $handle The handle as the member wrote it, which is kept for the Users page.
+     * @param  string $id     The deleted account's record id, so work queued as that account is dropped. Optional.
+     * @throws \RuntimeException When the reservation could not be saved.
+     */
     public static function reserveHandle(string $handle, string $id = ''): void
     {
         $key = self::normaliseHandle($handle);
@@ -237,7 +262,9 @@ final class AccountRegistry
     }
 
     /**
-     * Gives a reserved handle back. Whether it was reserved.
+     * Gives a reserved handle back, so it can be registered again.
+     *
+     * @return bool True when the handle was reserved and is now free, false when it was not reserved.
      */
     public static function releaseHandle(string $handle): bool
     {

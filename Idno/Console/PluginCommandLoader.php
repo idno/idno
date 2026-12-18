@@ -32,6 +32,10 @@ final class PluginCommandLoader
     }
 
     /**
+     * The commands to offer: one lazy command for each command of a plugin that is on, in the order of the map. A command whose name
+     * or alias is already taken (by an earlier plugin, or, when `$isTaken` says so, by the application) is left out and a warning is
+     * logged. Nothing is built here: each command's service is fetched only when it is run or described.
+     *
      * @param (callable(string): bool)|null $isTaken whether the application already has a command of that name (core's), which a plugin's never replaces
      *
      * @return list<LazyCommand>

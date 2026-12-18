@@ -1,7 +1,12 @@
 <?php
 
     /**
-     * Idno loader and all-purpose conductor
+     * Boots Idno for a script that is not an HTTP request: it loads the autoloader, builds the Symfony kernel
+     * (which starts the legacy application) and returns with a running site.
+     *
+     * If Composer's `vendor/` folder is missing, it prints an installation-incomplete page and stops. If the site is
+     * not installed, or the database schema needs creating or upgrading first, it writes the reason to stderr and
+     * exits with status 1. Web requests do not come through here: they go through `index.php`.
      *
      * @package    idno
      * @subpackage core

@@ -6,6 +6,7 @@ use Idno\Security\CurrentUserAuthenticator;
 use Idno\Security\DeniedResponder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
+// The firewall: it reports who is making a request and refuses nothing by itself.
 return static function (ContainerConfigurator $container): void {
     // Symfony Security knows who is making each request; it does not authenticate anybody. The legacy application does that
     // while the kernel boots (Idno\Core\Session) and keeps the session, which Symfony never reads or writes (framework.session

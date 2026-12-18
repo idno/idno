@@ -29,6 +29,10 @@ final class FormToken
 
     private const SHAPE = '/\A[0-9a-f]{64}\z/';
 
+    /**
+     * @param CsrfTokenManagerInterface $manager makes and checks the token
+     * @param TokenStorageInterface     $storage holds the stored value the forms print
+     */
     public function __construct(
         private readonly CsrfTokenManagerInterface $manager,
         private readonly TokenStorageInterface $storage,

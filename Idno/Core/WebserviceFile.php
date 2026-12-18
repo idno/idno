@@ -1,7 +1,12 @@
 <?php
 
 /**
- * Utility wrapper around files that will be used in web service calls
+ * A file on disk that you want to upload as part of a web service call, with the name and
+ * content type the receiving server should see.
+ *
+ * Pass one as a value in the `$params` of Webservice::post() (or put) and it is sent as a
+ * multipart file part. For callers that still write the old curl form (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`),
+ * createFromCurlString() turns that string into one of these.
  *
  * @package    idno
  * @subpackage core
@@ -16,6 +21,11 @@ namespace Idno\Core {
         private $name;
         private $mime;
 
+        /**
+         * @param string $file Path of the file on disk.
+         * @param string $mime Content type to send, such as `image/jpeg`.
+         * @param string $name File name to send, such as `photo.jpg`.
+         */
         function __construct($file, $mime, $name)
         {
             $this->file = $file;
@@ -24,7 +34,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Return curl parameters supported by your system.
+         * The file in the form curl's multipart option takes: a CURLFile where the class exists,
+         * otherwise the old `@path;filename=...;type=...` string.
          *
          * @return \CURLFile|string
          */
@@ -39,7 +50,8 @@ namespace Idno\Core {
         }
 
         /**
-         * The file as a part of a multipart body, for the HTTP client.
+         * The file as a part of a multipart body, for the HTTP client. An empty name or type
+         * is left for the library to work out from the path.
          *
          * @return \Symfony\Component\Mime\Part\DataPart
          * @throws \InvalidArgumentException when the file cannot be read
@@ -50,10 +62,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Converts an "@" formatted file string into a WebserviceFile
+         * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
+         * into a WebserviceFile.
          *
-         * @param  type $fileuploadstring
-         * @return WebserviceFile|false
+         * @param  string $fileuploadstring
+         * @return WebserviceFile|false False when the string does not start with "@", or names no
+         *                              file, or the file does not exist.
          */
         static function createFromCurlString($fileuploadstring)
         {

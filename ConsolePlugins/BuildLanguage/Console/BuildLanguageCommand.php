@@ -22,11 +22,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * `build-lang [core|all|plugin:Name|theme:Name]`: extracts the translatable strings of the code and templates into `.pot` files, in the
  * `languages/` folder of what they belong to, and brings the locale catalogues of the core and of the bundled plugins in step with their
  * template: a new string arrives empty, one the code no longer has goes, what translators wrote stays, and a language of `SiteLanguages::LOCALES`
- * that has no catalogue gets one.
+ * that has no catalogue gets one. `composer console -- build-lang all` does everything; run it after adding or changing visible text.
  */
 #[AsCommand(name: 'build-lang')]
 final class BuildLanguageCommand extends Command
 {
+    /**
+     * @param CommandTranslator $translator translates the command's description and argument help
+     * @param string            $projectDir the project's root, where `Idno/`, `templates/`, `IdnoPlugins/` and `languages/` are
+     */
     public function __construct(
         private readonly CommandTranslator $translator,
         #[Autowire('%kernel.project_dir%')]
@@ -48,6 +52,9 @@ final class BuildLanguageCommand extends Command
             );
     }
 
+    /**
+     * Builds the target named by the `target` argument. An unknown target prints a usage line, and the command still exits with success.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $target = (string) $input->getArgument('target');

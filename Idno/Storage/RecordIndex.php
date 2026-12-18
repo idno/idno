@@ -20,7 +20,7 @@ namespace Idno\Storage;
  * database is therefore a valid input and yields the same values.
  *
  * The class is pure: no application state, no database. The differences of these rules from the
- * old backend's are listed on JsonRecordStore and in AGENTS.md.
+ * old backend's are listed on JsonRecordStore.
  */
 final class RecordIndex
 {

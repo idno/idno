@@ -14,11 +14,11 @@ use Idno\Entities\User;
 use Idno\Http\Controller\Admin\Members;
 
 /**
- * What the Users page and the user search ask the site, over the legacy application: the members, the invitations, the kept-back usernames and the list
- * of blocked addresses. Which action a request asks for, what the administrator is told about it and where they go next are the service's.
+ * Adapts the administrator's Users page and the user search to the legacy application: the members, the invitations, the kept-back usernames and the
+ * list of blocked addresses. Which action a request asks for, what the administrator is told about it and where they go next are the service's.
  *
- * The two methods that invite and send an invitation again are the legacy page's own, as it had them: entity work with its messages between
- * the steps, each name, address and error escaped where it is added.
+ * `invite()` and `resendInvitation()` are the exceptions: they do their own entity work and add the messages the administrator sees between the
+ * steps, with each name, address and error escaped where it is added.
  */
 final class LegacyMembers implements Members
 {
@@ -27,6 +27,9 @@ final class LegacyMembers implements Members
     /** The pattern an email address is found by in the text typed to block or unblock addresses. */
     private const ADDRESS = '/[a-z\d._%+-]+@[a-z\d.-]+\.[a-z]{2,4}\b/i';
 
+    /**
+     * One page of the Users page: the members (local and remote) with the total, every pending invitation, the kept-back usernames with their own paging, and the settings the invite form needs.
+     */
     public function listing(int $limit, int $offset, int $reservedOffset): array
     {
         $users = User::getFromX(self::CLASSES, [], [], $limit, $offset);
@@ -61,6 +64,9 @@ final class LegacyMembers implements Members
         return $found instanceof User ? $found : null;
     }
 
+    /**
+     * Makes the member an administrator and saves them. Returns their name, or null when the id names no member.
+     */
     public function grantAdmin(string $id): ?string
     {
         if (($user = $this->member($id)) instanceof User) {
@@ -73,6 +79,9 @@ final class LegacyMembers implements Members
         return null;
     }
 
+    /**
+     * Takes administrator rights from the member and saves them. Returns their name, or null when the id names no member or the change is refused (the administrator's own rights, or the last administrator's). A refusal is explained in the session messages.
+     */
     public function revokeAdmin(string $id, string $byId): ?string
     {
         if (($user = $this->member($id)) instanceof User && $this->mayDemoteOrDelete($user, $byId)) {
@@ -85,6 +94,9 @@ final class LegacyMembers implements Members
         return null;
     }
 
+    /**
+     * Deletes the member's account. Returns their name, or null when the id names no member, the deletion is refused (see revokeAdmin()), or it fails.
+     */
     public function delete(string $id, string $byId): ?string
     {
         if (($user = $this->member($id)) instanceof User && $this->mayDemoteOrDelete($user, $byId)) {
@@ -111,6 +123,9 @@ final class LegacyMembers implements Members
         return false;
     }
 
+    /**
+     * Frees a kept-back username so that someone can register it. False when it was not held.
+     */
     public function releaseHandle(string $handle): bool
     {
         return (bool) AccountRegistry::releaseHandle($handle);
@@ -124,6 +139,9 @@ final class LegacyMembers implements Members
         return $found instanceof Invitation ? $found : null;
     }
 
+    /**
+     * Deletes the invitation, so its link stops working. Returns the invited address, or null when the id names no invitation or it cannot be deleted.
+     */
     public function withdrawInvitation(string $id): ?string
     {
         $invitation = $this->invitation($id);
@@ -265,6 +283,9 @@ final class LegacyMembers implements Members
         }
     }
 
+    /**
+     * Blocks every email address found in the text and saves the settings. Returns how many were newly blocked.
+     */
     public function blockEmails(string $text): int
     {
         preg_match_all(self::ADDRESS, $text, $matches);
@@ -282,6 +303,9 @@ final class LegacyMembers implements Members
         return $count;
     }
 
+    /**
+     * Unblocks every email address found in the text and saves the settings. Returns how many were blocked before.
+     */
     public function unblockEmails(string $text): int
     {
         preg_match_all(self::ADDRESS, $text, $matches);
@@ -389,6 +413,10 @@ final class LegacyMembers implements Members
         return array_slice($matches, $offset, $limit);
     }
 
+    /**
+     * One page of members for the user search, drawn as rows with the given template: the total as `count` and the markup as `rendered`. A search finds members
+     * whose name, username or email address holds the text in any letter case, and the sort is by name or by the date they joined.
+     */
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
     {
         // The rows are drawn on a template of the default type, but the `action_link()` in a row draws its link through `Actions::createLink()`, which uses

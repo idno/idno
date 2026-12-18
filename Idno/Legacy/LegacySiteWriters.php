@@ -12,6 +12,9 @@ use Idno\Security\SiteWriters;
  */
 final class LegacySiteWriters implements SiteWriters
 {
+    /**
+     * Whether the member with this id may write on the site.
+     */
     public function canWrite(string $id): bool
     {
         return (bool) Idno::site()->canWrite($id);

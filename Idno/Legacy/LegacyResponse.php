@@ -19,11 +19,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class LegacyResponse extends StreamedResponse
 {
     /**
-     * @param array<string, string|list<string>> $headers
-     *
      * The request, with the stack, is what a Twig template's `current_url()`, `current_path()` and `referrer()` read: it is
      * put on the stack while the legacy code runs (Symfony takes it off again when the kernel has returned the response,
      * which is before this one is sent).
+     *
+     * @param array<string, string|list<string>> $headers
      */
     public function __construct(
         callable $callback,
@@ -72,8 +72,8 @@ final class LegacyResponse extends StreamedResponse
 
     /**
      * Runs the legacy code and, unlike Response::send(), neither closes output buffers nor
-     * finishes the request (fastcgi_finish_request()): as before the kernel handled
-     * requests, PHP does that when the script ends, after its shutdown functions.
+     * finishes the request (fastcgi_finish_request()): PHP does that when the script ends,
+     * after its shutdown functions.
      */
     public function send(bool $flush = true): static
     {

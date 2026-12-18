@@ -1,5 +1,10 @@
 // The "More" menu of posts, comments and profiles (templates/default/shell/moremenu.html.twig).
 //
+// It attaches to `details[data-idno-more-menu]`: the `summary` is the button, each `.idno-more-item` is an entry,
+// an optional `.idno-more-status` is where a short message is spoken, and a link with `data-idno-copy-link` (and
+// `data-copied-text`, the words to say once copied) is the "Copy link" entry. Handlers sit on the document, so a menu
+// a script adds later works too.
+//
 // Without this script the menu is a plain <details> element and "Copy link" is a link to the address, so
 // everything is still reachable. With it: the button's aria-expanded follows the menu, Escape closes it and
 // puts the focus back on the button, the arrow keys, Home and End move between the items, a click outside
@@ -7,14 +12,17 @@
 
 const SELECTOR = 'details[data-idno-more-menu]';
 
+// The entries of a menu, in page order
 function itemsOf(menu) {
   return Array.from(menu.querySelectorAll('.idno-more-item'));
 }
 
+// The button that opens a menu
 function buttonOf(menu) {
   return menu.querySelector('summary');
 }
 
+// Close a menu; `returnFocus` puts the focus back on its button
 function close(menu, returnFocus) {
   if (!menu.open) {
     return;
@@ -25,6 +33,7 @@ function close(menu, returnFocus) {
   }
 }
 
+// Close every open menu but `except` (which may be null)
 function closeOthers(except) {
   document.querySelectorAll(SELECTOR + '[open]').forEach((menu) => {
     if (menu !== except) {
@@ -33,6 +42,7 @@ function closeOthers(except) {
   });
 }
 
+// Show a short message in the menu's status line for two seconds (the line is a live region, so it is read aloud)
 function say(menu, text) {
   const status = menu.querySelector('.idno-more-status');
   if (!status) {
@@ -53,7 +63,8 @@ function prepare(root) {
 
 prepare(document);
 
-// "toggle" does not bubble: it is heard in the capture phase
+// Keep aria-expanded in step with the menu, and let only one menu be open. "toggle" does not bubble, so it is heard in
+// the capture phase.
 document.addEventListener('toggle', (event) => {
   const menu = event.target;
   if (!menu.matches || !menu.matches(SELECTOR)) {
@@ -65,6 +76,8 @@ document.addEventListener('toggle', (event) => {
   }
 }, true);
 
+// "Copy link" copies the address (and falls back to following the link when the browser refuses). Any other click
+// closes the menus it is not inside.
 document.addEventListener('click', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const link = target ? target.closest('[data-idno-copy-link]') : null;
@@ -82,6 +95,8 @@ document.addEventListener('click', (event) => {
   closeOthers(target ? target.closest(SELECTOR) : null);
 });
 
+// Keyboard: Escape closes, the up and down arrows move through the entries (and open the menu), Home and End jump to the
+// first and last entry.
 document.addEventListener('keydown', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const menu = target ? target.closest(SELECTOR) : null;

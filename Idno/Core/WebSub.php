@@ -13,9 +13,20 @@ namespace Idno\Core {
     use Idno\Common\Entity;
 
     /**
-     * The protocol is WebSub (W3C). The names that were given out or stored while it was still
-     * called by its earlier name are kept: the callback address, which hubs hold, and the
-     * fields on members (`pubsub_pending`, `pubsub_self`, `pubsub_hub`, `pubsub_secrets`).
+     * WebSub (the W3C standard once called PubSubHubbub) in both directions.
+     *
+     * Publishing: when a public post goes up on a public site, a `websub/ping` event is queued, and
+     * publish() tells the site's hub (the `hub` setting) which feed addresses changed, so subscribers
+     * hear about the post without polling. Every page also advertises the hub and its own address
+     * in `Link` headers.
+     *
+     * Subscribing: when a member follows someone, the follower's site looks for a hub in the
+     * followed person's feeds and asks it to deliver new posts to the callback address (see
+     * callbackUrl()). Unfollowing sends the matching unsubscribe.
+     *
+     * The names that were given out or stored while the protocol was still called by its earlier name
+     * are kept: the callback address, which hubs hold, and the fields on members (`pubsub_pending`,
+     * `pubsub_self`, `pubsub_hub`, `pubsub_secrets`).
      */
     class WebSub extends \Idno\Common\Component
     {
@@ -30,7 +41,9 @@ namespace Idno\Core {
         const CALLBACK_PATH = 'pubsub/callback/';
 
         /**
-         * The address a hub calls back for one member's subscription to another.
+         * The address a hub calls back for one member's subscription to another, such as
+         * `https://example.com/pubsub/callback/<subscriber id>/<followed id>`. It is different for each
+         * pair, so a delivery can be matched to the subscription it belongs to.
          *
          * @param  \Idno\Entities\User $subscriber
          * @param  \Idno\Entities\User $following
@@ -41,11 +54,26 @@ namespace Idno\Core {
             return Idno::site()->config()->url . self::CALLBACK_PATH . $subscriber->getID() . '/' . $following->getID();
         }
 
+        /**
+         * Nothing to set up. Everything WebSub does is attached in registerEventHooks().
+         */
         function init()
         {
 
         }
 
+        /**
+         * Attaches WebSub to the site's events:
+         *
+         * - `published` queues a `websub/ping` for a public post on a public site (not during an import);
+         * - `websub/ping` tells the hub through publish();
+         * - `page/head` sends the hub and self `Link` headers, when a valid hub is configured;
+         * - `follow` finds the followed member's feed and hub and asks the hub for a subscription, noting
+         *   it as pending until the hub confirms. A secret for signing deliveries is given only to an
+         *   https hub, and a hub that answers a secret-carrying request with a redirect is treated as
+         *   a subscription not made;
+         * - `unfollow` asks the hub to cancel the subscription.
+         */
         function registerEventHooks()
         {
 
@@ -210,6 +238,9 @@ namespace Idno\Core {
             );
         }
 
+        /**
+         * Registers the callback address hubs call to verify a subscription and to deliver content.
+         */
         function registerPages()
         {
             // Create an endpoint for subscription pings
@@ -220,9 +251,14 @@ namespace Idno\Core {
         /**
          * Find all hub urls for a given url, by looking at its feeds.
          *
-         * @param $url  the URL of the page to check
-         * @param $page optionally, the contents of the page at $url
-         * @todo  replace this with xpath.
+         * Looks for `rel="hub"` links in the page, then in its first RSS or Atom feed. The pages are
+         * fetched through the remote client, since the address belongs to someone else. Note that
+         * hubs found in the feed replace, not add to, those found in the page.
+         *
+         * @param  string $url  the URL of the page to check
+         * @param  string $page optionally, the contents of the page at $url
+         * @return string[]|false The hub addresses, or false when there are none.
+         * @todo   replace this with xpath.
          */
         protected function discoverHubs($url, $page = '')
         {
@@ -266,10 +302,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Find the (first) feed on a given URL.
+         * Find the (first) feed on a given URL: the address in the first RSS `<link>`, or, if the
+         * page has none, the first Atom one.
          *
-         * @param  type $url
-         * @return type
+         * @param  string      $url
+         * @param  string|null $data The page's HTML, if you already have it; fetched when empty.
+         * @return string|null The feed's address as the page wrote it (it may be relative), or null.
          */
         protected function findFeed($url, $data = null)
         {
@@ -305,7 +343,9 @@ namespace Idno\Core {
          * Find the self resource.
          * This method will find a link self on a feed, finding the feed first
          *
-         * @param type $url
+         * @param  string $url
+         * @return string|null The address the feed gives as `rel="self"`, which is the topic to
+         *                     subscribe to, or null when the page has no feed or the feed names none.
          */
         protected function findSelf($url)
         {
@@ -332,10 +372,15 @@ namespace Idno\Core {
         }
 
         /**
-         * If this Idno installation has a WebSub hub, send a publish notification to the hub
+         * If this Idno installation has a WebSub hub, send a publish notification to the hub.
+         *
+         * The notice names the feeds the post appears in (the home page when its type is shown there,
+         * its content type's feed, the all-content feed, and a feed for each tag), each with its RSS
+         * counterpart. Nothing is sent on a private site.
          *
          * @param  \Idno\Common\Entity $object
-         * @return array
+         * @return bool True when the hub was pinged. False when the site is private, has no hub, or
+         *              `$object` is not an entity.
          */
         static function publish($object)
         {

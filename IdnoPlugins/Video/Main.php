@@ -8,6 +8,9 @@ namespace IdnoPlugins\Video {
      */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Adds the routes to write, edit and delete video posts, the administrator's video settings page, and its entry in the admin menu.
+         */
         function registerPages()
         {
             $routes = \Idno\Core\Idno::site()->routes();
@@ -20,6 +23,9 @@ namespace IdnoPlugins\Video {
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'video/admin/menu');
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -29,6 +35,9 @@ namespace IdnoPlugins\Video {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'video';

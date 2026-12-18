@@ -57,6 +57,9 @@ final class RowWriter
         $this->packetBytes = $this->packetLimit;
     }
 
+    /**
+     * The server's `max_allowed_packet` in bytes, read once per step.
+     */
     public function packetBytes(): int
     {
         return $this->packetBytes ??= (int) $this->connection->fetchOne('select @@max_allowed_packet');
@@ -226,6 +229,10 @@ final class RowWriter
         return strlen($value) + (int) preg_match_all('/[\x00\n\r\\\\\'"\x1a]/', $value);
     }
 
+    /**
+     * The exception that stops the upgrade when one record cannot fit in a statement. The message is safe to
+     * show: the uuid has its control characters replaced.
+     */
     public function tooLarge(string $collection, string $uuid, int $size, int $limit): \RuntimeException
     {
         return new \RuntimeException(sprintf(

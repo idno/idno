@@ -14,6 +14,7 @@ final class CatalogueMerge
     /** The review state a new catalogue starts in: nobody who reads the language has checked it. */
     public const REVIEW_MACHINE = 'machine';
 
+    /** The review state of a catalogue that someone who reads the language has checked. */
     public const REVIEW_REVIEWED = 'reviewed';
 
     /**
@@ -38,6 +39,14 @@ final class CatalogueMerge
         return $dropped;
     }
 
+    /**
+     * Builds the catalogue for $locale: the template's strings in the template's order, each with the translation,
+     * translator comments and flags $existing already had for it, and an empty translation for a string it did not have.
+     * Only the `php-format` flag follows the template. Entries with a context are not carried over.
+     * The result's review state is `reviewed` only when $existing said so, otherwise `machine`.
+     *
+     * @param PoFile|null $existing the catalogue on disk, or null when the locale has none yet
+     */
     public function merge(PoFile $template, ?PoFile $existing, string $locale): PoFile
     {
         $known = [];

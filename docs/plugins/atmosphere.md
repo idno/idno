@@ -4,6 +4,8 @@ The Atmosphere plugin saves what members publish on your site to their own accou
 network of apps built on the AT Protocol, of which Bluesky is the best known. The posts stay on your site;
 syncing only makes them easier to discover and gives members a copy in an account they own.
 
+How each kind of post is saved is summarized on [Content types](content-types.md).
+
 The plugin used to be called StandardSiteSync. A site that had it switched on has Atmosphere switched on after
 the upgrade.
 
@@ -19,6 +21,8 @@ Open **Account settings**, then **Atmosphere**. Enter the handle of your AT Prot
 their Bluesky handle, such as `yourname.bsky.social`) and choose **Connect**. You are taken to your own server to
 approve the connection, and brought back here. From then on, each post you publish or change is saved to your
 account. Choose **Disconnect** to stop.
+
+![A member's Atmosphere settings page with the handle field and Connect button](../img/screens/account-atmosphere.png)
 
 If you already have posts, **Sync all my posts** sends them too. Posts that are already in your account are skipped,
 so it is safe to run it again.

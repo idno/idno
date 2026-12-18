@@ -1,7 +1,7 @@
 <?php
 
     /**
-     * Defines the site homepage
+     * The site's home page (legacy file header; the class below explains what it is now).
      */
 
 namespace Idno\Pages {
@@ -27,8 +27,10 @@ namespace Idno\Pages {
 
         public const ACTION = [\Idno\Http\Controller\HomepageController::class, 'home'];
 
-        // Handle GET requests to the homepage
-
+        /**
+         * Handles GET requests to the home page. With an argument from the address
+         * it shows that page of the home stream, otherwise the home page itself.
+         */
         function getContent()
         {
             return $this->delegate(fn (PageContext $page): Response => !empty($page->arguments()[0]) ? Idno::container()->get(HomePages::class)->content($page, $page->arguments()[0]) : Idno::container()->get(HomePages::class)->home($page));
@@ -36,6 +38,8 @@ namespace Idno\Pages {
 
         /**
          * A webmention to the homepage means someone mentioned our site's root.
+         *
+         * @return bool Whether the mention was accepted
          */
         function webmentionContent($source, $target, $source_response, $source_mf2)
         {

@@ -12,14 +12,12 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The home page: the site's root and the streams under `/content/`. Both routes are the page `Idno\Pages\Homepage` was, so its body
- * class, its page events and a legacy page registered for the same path (a plugin's `hijackRoute()` of the root) are as they were.
+ * The home page: the site's root and the streams under `/content/`. Both routes are the page `Idno\Pages\Homepage`, so its body
+ * class, its page events and a legacy page registered for the same path (a plugin's `hijackRoute()` of the root) work as they do for any legacy home page.
  *
- * The feeds, the search and the tags are the same page under other addresses, and were pages of their own that built a home page to draw
- * (classes of their own, deleted): their routes are the home page's, so they fire its page
- * events once and draw its body class. There is no shell for them to shadow (no `shell`), but core still registers their legacy patterns where it
- * always did, with a placeholder (`Idno\Legacy\ControllerRoute`) in place of the deleted class (`Tests/Kernel/SitePageClaimsTest` holds the table to it), so the legacy route table is what
- * it was and a plugin's registration does what it always did: its page serves the address when the legacy router would choose it.
+ * The feeds, the search and the tags are the same page under other addresses, so they fire the home page's events once and draw its body class.
+ * Core still registers their legacy patterns, with a placeholder (`Idno\Legacy\ControllerRoute`), so the legacy route table lists them and a plugin's
+ * registration for the same address takes it over when the legacy router would choose it.
  */
 #[AsController]
 final class HomepageController
@@ -28,6 +26,9 @@ final class HomepageController
     {
     }
 
+    /**
+     * The site's front page: the newest posts the viewer may read, a page at a time. A plugin may replace it by listening to `homepage/replace`.
+     */
     #[Route('/{slash}', name: 'idno_home', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Homepage', shell: true)]
     public function home(PageContext $page): Response

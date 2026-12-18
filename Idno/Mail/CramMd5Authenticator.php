@@ -19,6 +19,10 @@ final class CramMd5Authenticator implements AuthenticatorInterface
         return 'CRAM-MD5';
     }
 
+    /**
+     * Logs in with the transport's user name and password: asks the server for a challenge, answers with the keyed
+     * digest of it, and lets the transport throw if the server does not reply 235.
+     */
     public function authenticate(EsmtpTransport $client): void
     {
         $challenge = $client->executeCommand("AUTH CRAM-MD5\r\n", [334]);

@@ -13,4 +13,5 @@ namespace Idno\Common;
  */
 interface MarkdownPermalink
 {
+    // A marker with nothing to implement: a page opts in by declaring it.
 }

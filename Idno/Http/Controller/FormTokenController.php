@@ -13,8 +13,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * `/service/security/csrftoken/`: the session's form token, for a script (a page that was a legacy class: the `#[SitePage]` names it). Only an
- * XHR request is answered (anything else is the site's 403 page, as before), and the answer is never cached. The token is the session's one
+ * `/service/security/csrftoken/`: the session's form token, for a script. Only an
+ * XHR request is answered (anything else is the site's 403 page), and the answer is never cached. The token is the session's one
  * stored token, so the endpoint needs no address to make one for.
  */
 #[AsController]
@@ -27,6 +27,9 @@ final class FormTokenController
     {
     }
 
+    /**
+     * Gives a script the session's form token as JSON (`time` and `token`), so it can post a form. Only a script's request (`X-Requested-With`) is answered, and the answer is never cached.
+     */
     #[Route('/{lead}service/security/csrftoken{slash}', name: 'idno_csrf_token', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Service\Security\CSRFToken')]
     public function __invoke(PageContext $page): Response

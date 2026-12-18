@@ -34,6 +34,9 @@ final class AdminController
     {
     }
 
+    /**
+     * The administrator's switch for syncing: shows whether it is on, and saves it on a POST unless the site's configuration fixes it.
+     */
     #[Route('/{lead}admin/atmosphere{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Atmosphere\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

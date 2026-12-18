@@ -20,6 +20,9 @@ final class Removal
     {
     }
 
+    /**
+     * Removes a deleted post from its owner's portfolios. It does nothing for a portfolio or a member that is deleted.
+     */
     public function deleted(Event $event): void
     {
         $data = $event->data();

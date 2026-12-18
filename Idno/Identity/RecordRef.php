@@ -9,6 +9,9 @@ namespace Idno\Identity;
  */
 final class RecordRef
 {
+    /**
+     * Names a record by where it is stored. `class` is empty when the record has no `entity_subtype`.
+     */
     public function __construct(public readonly string $collection, public readonly string $id, public readonly string $class)
     {
     }

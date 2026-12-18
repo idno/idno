@@ -21,7 +21,13 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * Prints a one-time link that opens the "Create your account" step of the installation in any
  * browser: for a site configured by hand, or when the browser that installed the site is not at
  * hand. It makes a new setup token (an earlier link, and the installer's cookie, stop working) and
- * works only while the site has no administrator.
+ * works only while the site has no administrator. It takes no arguments or options. When the site's
+ * address is known the link is printed whole, otherwise only the path to add to it. Exits 1 when the
+ * database is not set up, an administrator exists, or the configuration folder cannot be written to.
+ *
+ * Example:
+ *
+ *     composer console -- idno:setup:link
  */
 #[AsCommand('idno:setup:link', 'Prints a one-time link to create the site\'s first administrator in a browser (only while the site has none)')]
 final class SetupLinkCommand extends Command
@@ -41,6 +47,7 @@ final class SetupLinkCommand extends Command
         parent::__construct();
     }
 
+    /** Issues a fresh setup token and prints the link that carries it. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;

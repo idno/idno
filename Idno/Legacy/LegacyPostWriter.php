@@ -16,8 +16,8 @@ use IdnoPlugins\Text\Entry;
 use Psr\Log\LoggerInterface;
 
 /**
- * Writes imported posts as the articles and notes of the Text and Status plugins, saved through
- * Entity::save() as the importing user's.
+ * Writes posts read from an import as the articles and notes of the Text and Status plugins, saved through `Entity::save()` as the importing member's.
+ * Without the Status plugin a note is written as an article with no title.
  */
 final class LegacyPostWriter implements PostWriter
 {
@@ -28,11 +28,18 @@ final class LegacyPostWriter implements PostWriter
     {
     }
 
+    /**
+     * Whether imported posts can be written at all: the Text plugin is on.
+     */
     public function available(): bool
     {
         return (bool) $this->plugins->get('Text');
     }
 
+    /**
+     * Saves the imported post as the owner's and returns its record id, or null when the owner no longer exists or the save fails. A post the source marked
+     * private is private to the owner, and one marked as a draft stays a draft. The files it names are attached.
+     */
     public function write(ImportedPost $post, string $ownerId): ?string
     {
         // A note needs the Status plugin; without it the post is an article with no title.
@@ -66,6 +73,9 @@ final class LegacyPostWriter implements PostWriter
         return empty($id) ? null : (string) $entity->getID();
     }
 
+    /**
+     * Adds the imported comments to the post as replies and saves it once. Returns how many were added; none when the post is gone.
+     */
     public function addComments(string $postId, array $comments): int
     {
         $entity = Entity::getByID($postId);

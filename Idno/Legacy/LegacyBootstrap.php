@@ -8,11 +8,11 @@ use Idno\Config\BootConfig;
 use Psr\Container\ContainerInterface;
 
 /**
- * Boots the legacy Idno application: what Idno/start.php did after autoloading.
+ * Boots the legacy Idno application inside the kernel: it registers the fatal-error page, loads the compatibility shims, hands the container to
+ * the legacy singleton and constructs the core components (the site, accounts, administration, webfinger, webmention, WebSub, link previews).
  *
- * The console (bin/console, which defines IDNO_CONSOLE) never ran start.php: it only
- * constructed the core components. The steps start.php added around them are therefore
- * skipped for the console, so neither entry point changes behaviour.
+ * The console (`bin/console`, which defines `IDNO_CONSOLE`) builds only the core components. The fatal-error page, the subdirectory
+ * detection and the shims are for web requests, so the console skips them.
  */
 final class LegacyBootstrap
 {
@@ -106,7 +106,9 @@ final class LegacyBootstrap
     }
 
     /**
-     * This is a good time to see if we're running in a subdirectory
+     * Works out whether the site runs in a subdirectory of its host (such as `https://example.com/idno/`) from the script's path, and defines
+     * `IDNO_SUBDIRECTORY` (and the older `KNOWN_SUBDIRECTORY`) to that path without the slashes. Nothing is defined for a site at the root,
+     * or under the unit tests.
      */
     private function defineSubdirectory(): void
     {

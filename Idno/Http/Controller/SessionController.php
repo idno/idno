@@ -24,6 +24,9 @@ final class SessionController
     {
     }
 
+    /**
+     * The sign-in page: the form for a GET, and signing in for a POST. Open to everyone, including visitors of a private site.
+     */
     #[Route('/{lead}session/login{slash}', name: 'idno_login', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'Idno\Pages\Session\Login', publicOnPrivateSite: true, methods: ['GET', 'POST'])]
     public function login(PageContext $page): Response
@@ -31,6 +34,9 @@ final class SessionController
         return $page->request()->isMethod('POST') ? $this->pages->signIn($page) : $this->pages->login($page);
     }
 
+    /**
+     * Signs the member out. A POST with the form token.
+     */
     #[Route('/{lead}session/logout{slash}', name: 'idno_logout', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Session\Logout', methods: ['POST'])]
     public function logout(PageContext $page): Response

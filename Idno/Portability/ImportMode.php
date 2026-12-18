@@ -14,13 +14,15 @@ final class ImportMode
 {
     private int $depth = 0;
 
+    /** True while any import started with during() is still running in this process. */
     public function active(): bool
     {
         return $this->depth > 0;
     }
 
     /**
-     * Runs $work with the mode on, and puts it back however $work ends.
+     * Runs $work with the mode on, and puts it back however $work ends. Calls may nest: the mode stays on until the
+     * outermost one finishes. Returns what $work returned.
      *
      * @template T
      * @param callable(): T $work

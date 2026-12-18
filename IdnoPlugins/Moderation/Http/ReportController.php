@@ -44,6 +44,9 @@ final class ReportController
     {
     }
 
+    /**
+     * Shows the report form for a post, comment or member on a GET, and files the report on a POST.
+     */
     #[Route('/{lead}moderation/report{slash}', name: 'report', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
     #[SitePage(name: 'IdnoPlugins\Moderation\Pages\Report', methods: ['GET', 'POST'])]
     public function __invoke(PageContext $page): Response

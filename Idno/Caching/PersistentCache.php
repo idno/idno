@@ -69,56 +69,92 @@ final class PersistentCache implements \ArrayAccess
         return $saved;
     }
 
+    /**
+     * Removes a value. Deleting a key that is not there is not an error.
+     *
+     * @return bool True when the key is gone afterwards
+     */
     public function delete(mixed $key): bool
     {
         return $this->pool()->deleteItem(self::key($key));
     }
 
+    /**
+     * `isset($cache->key)`: true only when a value is stored under the key and it is truthy (a stored 0, '' or false counts as not set).
+     */
     public function __isset(string $key): bool
     {
         return (bool) $this->load($key);
     }
 
+    /**
+     * `unset($cache->key)`: the same as delete().
+     */
     public function __unset(string $key): void
     {
         $this->delete($key);
     }
 
+    /**
+     * `$cache->key`: the same as load(), so null on a miss.
+     */
     public function __get(string $key): mixed
     {
         return $this->load($key);
     }
 
+    /**
+     * `$cache->key = $value`: the same as store() with no expiry.
+     */
     public function __set(string $key, mixed $value): void
     {
         $this->store($key, $value);
     }
 
+    /**
+     * `$cache['key']`: the same as load(), so null on a miss.
+     */
     public function offsetGet(mixed $key): mixed
     {
         return $this->load($key);
     }
 
+    /**
+     * `$cache['key'] = $value`: the same as store() with no expiry.
+     */
     public function offsetSet(mixed $key, mixed $value): void
     {
         $this->store($key, $value);
     }
 
+    /**
+     * `isset($cache['key'])`: true only for a stored value that is truthy, as __isset() is.
+     */
     public function offsetExists(mixed $key): bool
     {
         return (bool) $this->load($key);
     }
 
+    /**
+     * `unset($cache['key'])`: the same as delete().
+     */
     public function offsetUnset(mixed $key): void
     {
         $this->delete($key);
     }
 
+    /**
+     * The cache pool, fetched from its source on first use and then kept.
+     */
     private function pool(): CacheItemPoolInterface
     {
         return $this->pool ??= ($this->source)();
     }
 
+    /**
+     * The key the pool is given: the text itself when it is 1 to 64 letters, digits, underscores, dots or hyphens (and does not
+     * look like a hashed key), otherwise a prefixed SHA-256 of it. The same text always gives the same key.
+     */
     private static function key(mixed $key): string
     {
         $key = (string) $key;

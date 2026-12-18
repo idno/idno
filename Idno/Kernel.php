@@ -32,6 +32,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
+/**
+ * The Symfony kernel every Idno request and console command runs on.
+ *
+ * It builds the service container, keeps the compiled container in a cache directory that
+ * changes whenever the code or the installed plugins change, and then boots the legacy
+ * application (the older singleton services and page classes) once it is safe to: the site
+ * has a configuration and the database schema is ready. The entry points build it with
+ * `Kernel::fromGlobals()`. A test that needs only the container builds one with
+ * `new Kernel('test', true, bootLegacy: false)`.
+ */
 class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
@@ -46,6 +56,10 @@ class Kernel extends BaseKernel
     /** @var list<InstalledPlugin>|null */
     private ?array $installedPlugins = null;
 
+    /**
+     * @param bool $bootLegacy false builds the container only: boot() never starts the legacy application
+     *                         and never asks the schema gate. Tests and tools that need services alone use it.
+     */
     public function __construct(string $environment, bool $debug, private readonly bool $bootLegacy = true)
     {
         parent::__construct($environment, $debug);
@@ -107,6 +121,9 @@ class Kernel extends BaseKernel
         return $this->installed;
     }
 
+    /**
+     * The directory that holds index.php, config/ and IdnoPlugins/ (the parent of this file's directory).
+     */
     public function getProjectDir(): string
     {
         return dirname(__DIR__);
@@ -205,6 +222,10 @@ class Kernel extends BaseKernel
         return parent::handle($request, $type, $catch);
     }
 
+    /**
+     * Shuts the kernel down and forgets what boot() decided, so the next boot() asks again
+     * whether the site is installed and whether the schema gate is open.
+     */
     public function shutdown(): void
     {
         parent::shutdown();
@@ -244,6 +265,10 @@ class Kernel extends BaseKernel
         return $this->installedPlugins ??= InstalledPlugins::discover($this->getProjectDir());
     }
 
+    /**
+     * Where the kernel's own log files go: the "log" directory under the same base as the cache
+     * (see CacheDirResolver).
+     */
     public function getLogDir(): string
     {
         return $this->baseDir() . '/log';

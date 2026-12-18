@@ -26,18 +26,23 @@ namespace Idno\Entities {
     class Invitation extends \Idno\Common\Entity
     {
 
+        /** The role of an account made from an ordinary invitation */
         const ROLE_MEMBER = 'member';
+        /** The role of an account made from an administrator's invitation */
         const ROLE_ADMIN  = 'admin';
 
-        /// Days an invitation can be used for, unless the invitation_lifetime_days setting says otherwise
+        /** Days an invitation can be used for, unless the invitation_lifetime_days setting says otherwise */
         const LIFETIME_DAYS = 14;
 
-        /// The most addresses one submission of the invite form may hold
+        /** The most addresses one submission of the invite form may hold */
         const MAX_PER_BATCH = 50;
 
-        /// Why the last send() failed, in plain words for an administrator
+        /** @var string Why the last send() failed, in plain words for an administrator */
         public $sendError = '';
 
+        /**
+         * Makes a new invitation with a fresh code. Set the address and role, then save() it and send() it.
+         */
         function __construct()
         {
             $this->generateCode();
@@ -46,8 +51,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Generates the code associated with this invitation: 64 hex characters from the system's source of
-         * randomness. Shorter codes issued before stay valid.
+         * Replaces the invitation's code with a new one: 64 hex characters from the system's source of
+         * randomness. Shorter codes issued before stay valid. Any link sent with the old code stops working once the
+         * invitation is saved.
          */
         function generateCode()
         {
@@ -63,6 +69,12 @@ namespace Idno\Entities {
          */
         const ACCESS = 'INVITATION';
 
+        /**
+         * Saves the invitation as an administrators-only record, and gives it an expiry date (the invitation lifetime from now) when it has none.
+         *
+         * @param  bool $overrideAccess True to skip the check that the signed-in member may edit it
+         * @return mixed What Entity::save() returns
+         */
         function save($overrideAccess = false)
         {
             $this->access = self::ACCESS;
@@ -73,16 +85,34 @@ namespace Idno\Entities {
             return parent::save($overrideAccess);
         }
 
+        /**
+         * Only an administrator may read an invitation, whether the member is given or is the signed-in one.
+         *
+         * @param  string $user_id The member's record id (optional)
+         * @return bool
+         */
         function canRead($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Only an administrator may change or delete an invitation.
+         *
+         * @param  string $user_id The member's record id (optional)
+         * @return bool
+         */
         function canEdit($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Is the member (or the signed-in member) an administrator?
+         *
+         * @param  string $user_id The member's record id (optional: the signed-in member)
+         * @return bool
+         */
         protected static function isAdministrator($user_id = '')
         {
             $session = \Idno\Core\Idno::site()->session();
@@ -102,16 +132,31 @@ namespace Idno\Entities {
             return false;
         }
 
+        /**
+         * An invitation has no title.
+         *
+         * @return string Always empty
+         */
         function getTitle()
         {
             return '';
         }
 
+        /**
+         * An invitation has no description.
+         *
+         * @return string Always empty
+         */
         function getDescription()
         {
             return '';
         }
 
+        /**
+         * An invitation has no page of its own, so its address is the administrators' Users page.
+         *
+         * @return string
+         */
         function getURL()
         {
             return \Idno\Core\Idno::site()->config()->getURL() . 'admin/users';
@@ -130,7 +175,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Every invitation, newest first (for an administrator's list).
+         * Every invitation (up to 1000), newest first, for an administrator's list. Any found with a looser access setting from an earlier version
+         * are made administrators-only as they are read.
          *
          * @return Invitation[]
          */
@@ -173,7 +219,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Days a new invitation can be used for
+         * Days a new invitation can be used for: the invitation_lifetime_days setting, or 14 when it is not a positive number.
          *
          * @return int
          */
@@ -222,9 +268,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Every invitation to an email address (none for a value that is not text)
+         * Every invitation to an email address (none for a value that is not text), found by the address as typed and in lower case.
+         * Each is made administrators-only if it was stored with a looser access setting.
          *
-         * @param  $email
+         * @param  mixed $email
          * @return Invitation[]
          */
         static function allForEmail($email)
@@ -253,10 +300,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieves an invitation associated with a particular email address
+         * Gets the first invitation to an email address, whether or not it is still valid.
          *
-         * @param  $email
-         * @return Invitation|false
+         * @param  mixed $email
+         * @return Invitation|false False when there is none
          */
         static function getByEmail($email)
         {
@@ -297,11 +344,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Validates an email address / invitation code combination (or returns false if no such invitation exists).
+         * Finds the usable invitation for an email address and code.
          *
-         * @param  $email
-         * @param  $code
-         * @return \Idno\Entities\Invitation|false
+         * @param  mixed $email
+         * @param  mixed $code
+         * @return \Idno\Entities\Invitation|false False when there is none, the code is wrong, or the invitation has expired (use check() to tell those apart)
          */
         static function validate($email, $code)
         {
@@ -311,10 +358,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieves an invitation associated with a particular email address and code.
+         * The same as validate().
          *
-         * @param  $email
-         * @param  $code
+         * @param  mixed $email
+         * @param  mixed $code
          * @return Invitation|false
          */
         static function getByEmailAndCode($email, $code)
@@ -374,6 +421,11 @@ namespace Idno\Entities {
             return (int) $this->created + static::lifetimeDays() * 86400;
         }
 
+        /**
+         * Has the invitation's time run out?
+         *
+         * @return bool
+         */
         function isExpired()
         {
             return $this->getExpiry() < time();
@@ -392,6 +444,8 @@ namespace Idno\Entities {
         }
 
         /**
+         * The role the invited person will get.
+         *
          * @return string ROLE_MEMBER or ROLE_ADMIN: anything stored that is not 'admin' is a member's
          */
         function getRole()
@@ -402,6 +456,8 @@ namespace Idno\Entities {
         /**
          * Sets the role. A DIFFERENT role on a stored invitation is a new code: a link already sent (and kept in a mail, a history, a log) must never
          * become the link of another role, an administrator's least of all. An invitation that was never saved has had no link sent, so it keeps its code.
+         *
+         * @param string $role ROLE_ADMIN, or anything else for ROLE_MEMBER
          */
         function setRole($role)
         {
@@ -414,6 +470,8 @@ namespace Idno\Entities {
 
         /**
          * Is it stored as an administrator's invitation?
+         *
+         * @return bool
          */
         function isForAdministrator()
         {
@@ -424,6 +482,8 @@ namespace Idno\Entities {
          * Does using it make an administrator? Only if it is stored as an administrator's and the member who sent it
          * is still an administrator whose account is not being deleted: an invitation is issued by an administrator, so one whose sender has since lost
          * their rights (or their account) is a member's.
+         *
+         * @return bool
          */
         function makesAnAdministrator()
         {
@@ -493,11 +553,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Saves this invitation and sends it to the appropriate email address
+         * Addresses the invitation to an email address, records who sent it (the signed-in member), saves it and mails it.
          *
-         * @param  $email
-         * @param  $from_email If set, sets a reply to
-         * @return bool|int
+         * @param  string $email      The address to invite (stored in lower case)
+         * @param  string $from_email If set, the address replies to the mail go to
+         * @return bool|int 1 when the mail was sent, 0 when it was not (see $sendError), false when the address is not valid
          */
         function sendToEmail($email, $from_email = '')
         {

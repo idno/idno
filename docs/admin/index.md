@@ -64,8 +64,11 @@ ones are:
 | "Pages" | `/admin/staticpages/` | Static pages | [Plugin settings](plugin-settings.md#pages) |
 | "Webhooks" | `/admin/webhooks/` | Webhooks | [Plugin settings](plugin-settings.md#webhooks) |
 
+![The administration side bar listing Dashboard, Themes, Plugins, Users, Email, the plugin pages, Statistics, Import, Export, Diagnostics and About](../img/screens/admin-menu.png)
+
 ## In this section
 
+- [Setting up a new site](new-site.md): a checklist for the first day.
 - [Site settings](site-settings.md): the site's name, language, registration, privacy, links, homepage and the
   information pages.
 - [Members and invitations](users.md): inviting people, administrators, blocking, and deleting accounts.
@@ -76,9 +79,14 @@ ones are:
 - [Moderation](moderation.md): handling reports from members, taking content down and banning accounts.
 - [Federation](federation.md): ActivityPub (Mastodon and the fediverse), the AT Protocol (Bluesky), and the IndieWeb.
 - [Plugin settings](plugin-settings.md): video sources, custom CSS, static pages and webhooks.
+- [Backups](backups.md): what to copy, how often, and how to check that you can restore.
+
+Statistics, Diagnostics, About and Legacy tables are covered at the end of [Site settings](site-settings.md#statistics).
+What each plugin does, and how each kind of post appears on the fediverse and on Bluesky, is in
+[Official plugins](../plugins/project.md) and [Content types](../plugins/content-types.md).
 
 ## Where next
 
-- New site? Start with [Site settings](site-settings.md) and [Email](email.md).
+- New site? Work through [Setting up a new site](new-site.md).
 - Setting up a server: [Installing and Upgrading Idno](../install/index.md).
 - Settings that live in `config.ini`: [the configuration reference](../install/config.md).

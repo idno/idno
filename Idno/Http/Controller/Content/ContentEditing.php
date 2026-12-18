@@ -29,6 +29,9 @@ interface ContentEditing
      */
     public function post(string $id): ?Entity;
 
+    /**
+     * Whether the viewer may read the post.
+     */
     public function canRead(Entity $post): bool;
 
     /**
@@ -36,8 +39,14 @@ interface ContentEditing
      */
     public function isOfType(Entity $post, string $contentType): bool;
 
+    /**
+     * Whether the viewer may edit the post.
+     */
     public function canEdit(Entity $post): bool;
 
+    /**
+     * The member who owns the post, or null when it has none.
+     */
     public function owner(Entity $post): ?User;
 
     /**
@@ -45,6 +54,9 @@ interface ContentEditing
      */
     public function formTemplate(string $contentType): string;
 
+    /**
+     * The title the content type's form is drawn under.
+     */
     public function formTitle(string $contentType, Entity $post): string;
 
     /**
@@ -64,6 +76,9 @@ interface ContentEditing
      */
     public function saveFromInput(Entity $post): bool;
 
+    /**
+     * Deletes the post and whatever belongs to it. Whether it was deleted.
+     */
     public function delete(Entity $post): bool;
 
     /**
@@ -76,8 +91,14 @@ interface ContentEditing
      */
     public function save(Entity $post): bool;
 
+    /**
+     * Whether the post is a draft, not yet published.
+     */
     public function isDraft(Entity $post): bool;
 
+    /**
+     * The address the post is shown at, where a member is sent after saving or deleting.
+     */
     public function displayUrl(Entity $post): string;
 
     /**
@@ -87,6 +108,9 @@ interface ContentEditing
      */
     public function ownAddresses(Entity $post): array;
 
+    /**
+     * The post's title, as a person reads it.
+     */
     public function title(Entity $post): string;
 
     /**

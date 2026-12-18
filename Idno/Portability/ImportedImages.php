@@ -15,6 +15,10 @@ namespace Idno\Portability;
 final class ImportedImages
 {
     /**
+     * Fetches the pictures of $html that $media accepts, stores them, and points the HTML at the stored copies.
+     *
+     * @param string $siteUrl the site's address, with its trailing slash
+     *
      * @return array{0: string, 1: list<string>} the HTML, and the ids of the files stored for it
      */
     public static function bring(string $html, ImportedMedia $media, string $siteUrl): array

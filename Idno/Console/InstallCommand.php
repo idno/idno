@@ -37,6 +37,17 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * manifest, a file or a prompt, the administrator's from a file, standard input or a prompt.
  * Unlike the web installer, it takes a path for an SQLite database and for uploads, and an http
  * address (a site on a private network): whoever runs it has the server already.
+ *
+ * Options: `--manifest=<ini file>` or the individual settings (`--site-title`, `--url`, `--database=sqlite|mysql`,
+ * `--sqlite-path`, `--db-name`, `--db-user`, `--db-host`, `--db-password-file`, `--upload-path`), the
+ * administrator's (`--admin-name`, `--admin-handle`, `--admin-email`, `--admin-password-file`,
+ * `--admin-password-stdin`), `--use-existing` to adopt a database that already holds an Idno site, and
+ * `--no-admin` to skip the administrator. Exits 1, writing nothing, when a configuration already exists
+ * or a check fails.
+ *
+ * Example, a SQLite site installed without prompts:
+ *
+ *     composer console -- idno:install --no-interaction --url=https://example.com/ --site-title="Example" --admin-handle=alice --admin-email=alice@example.com --admin-password-file=/run/secrets/admin_password
  */
 #[AsCommand('idno:install', 'Installs Idno: writes the configuration, creates the database tables and the administrator account')]
 final class InstallCommand extends Command
@@ -56,6 +67,9 @@ final class InstallCommand extends Command
         'admin_email' => 'admin-email',
     ];
 
+    /**
+     * @param string $projectDir the project's root, where bin/console is found when the follow-up commands are run
+     */
     public function __construct(
         private readonly InstallPaths $paths,
         private readonly BootConfig $config,
@@ -66,6 +80,7 @@ final class InstallCommand extends Command
         parent::__construct();
     }
 
+    /** Declares the options described on the class. */
     protected function configure(): void
     {
         $this
@@ -88,6 +103,10 @@ final class InstallCommand extends Command
             ->addOption('no-admin', null, InputOption::VALUE_NONE, 'Do not create the administrator now (use idno:admin:create or idno:setup:link later)');
     }
 
+    /**
+     * Checks the server, gathers the settings (options, manifest, then prompts), writes the configuration once, then runs
+     * `idno:upgrade` and `idno:admin:create` to finish. Anything after the configuration is written leaves it in place and says what to run.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
@@ -265,6 +284,8 @@ final class InstallCommand extends Command
     }
 
     /**
+     * The MySQL password: from `--db-password-file`, else the manifest's `mysql_pass`, else a hidden prompt.
+     *
      * @param array<string, string>                              $settings
      * @param callable(string, string, string=, bool=): string $ask
      * @throws ConfigurationException
@@ -285,6 +306,9 @@ final class InstallCommand extends Command
     }
 
     /**
+     * Collects the administrator's details and password and creates the account by running `idno:admin:create`, which gets the password on
+     * standard input. Returns a failure (the site stays installed) when the password or a required detail is missing.
+     *
      * @param callable(string, string, string=, bool=): string $ask
      */
     private function createAdministrator(InputInterface $input, OutputInterface $output, OutputInterface $errors, string $title, callable $ask): int

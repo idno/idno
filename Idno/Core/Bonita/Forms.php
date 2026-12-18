@@ -1,10 +1,7 @@
 <?php
 
 /**
- * Bonita form handling class.
- *
- * Uses the templating class and some extra helpers to provide a safe form handler. See
- * examples/forms.php for more.
+ * Bonita form handling class: the form token that proves a posted form came from the visitor's own session.
  *
  * @package    Bonita
  * @subpackage Forms
@@ -12,6 +9,10 @@
 
 namespace Idno\Core\Bonita {
 
+    /**
+     * Static helpers for the form token (`__bTk`) a form prints and a handler checks. A legacy page checks it with
+     * `validateToken()`; a controller declares `#[IsCsrfTokenValid]` and does not call this class.
+     */
     class Forms extends Templates
     {
 
@@ -26,7 +27,7 @@ namespace Idno\Core\Bonita {
          *
          * @param  string  $action                    Unused; kept for the signature.
          * @param  boolean $haltExecutionOnBadRequest If set to true, the function halts all execution if the form doesn't validate. (True by default.)
-         * @return true|false
+         * @return true|false false when the token is invalid and the request is not halted; with the default, the script exits instead of returning false
          */
         public static function validateToken($action = '', $haltExecutionOnBadRequest = true)
         {
@@ -45,7 +46,8 @@ namespace Idno\Core\Bonita {
         }
 
         /**
-         *  Determines whether Bonita form submission data exists and is ready to be processed.
+         *  Determines whether the request carries the token fields a form submission has (`__bTk` and `__bTs`). It does not
+         *  check that the token is valid: call `validateToken()` for that.
          *
          * @return true|false
          */
@@ -83,16 +85,20 @@ namespace Idno\Core\Bonita {
             self::formToken()->forget();
         }
 
+        /**
+         * The session's form token service.
+         */
         private static function formToken(): \Idno\Security\FormToken
         {
             return \Idno\Core\Idno::container()->get(\Idno\Security\FormToken::class);
         }
 
         /**
-         * Obfuscate a form field name.
+         * Obfuscate a form field name: a hash of the field name with the site secret, the same for the same name on every
+         * request, so a form's field names are not guessable by another site.
          *
-         * @param  type $field
-         * @return type
+         * @param  string $field
+         * @return string 32 hexadecimal characters
          */
         public static function obfuscateField($field)
         {

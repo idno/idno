@@ -38,8 +38,10 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PluginIsolationPass implements CompilerPassInterface
 {
+    /** The container parameter that maps a plugin's name to why it was left out. */
     public const PARAMETER = 'idno.broken_plugins';
 
+    /** The tag every plugin service carries, with the plugin's name as its `name` attribute. */
     public const TAG = 'idno.plugin';
 
     /** The longest reason, in bytes: it is shown to the site's administrator and written to the log. */
@@ -47,11 +49,18 @@ final class PluginIsolationPass implements CompilerPassInterface
 
     private readonly \stdClass $gone;
 
+    /**
+     * Takes no arguments: the pass reads everything from the container it is given.
+     */
     public function __construct()
     {
         $this->gone = new \stdClass();
     }
 
+    /**
+     * Finds the plugins whose services cannot be wired, removes every service of each (and of each plugin that needs one
+     * of them), and records the reasons in `idno.broken_plugins`.
+     */
     public function process(ContainerBuilder $container): void
     {
         // A listener Symfony could not register is an error of its service, as an argument that cannot be autowired is.

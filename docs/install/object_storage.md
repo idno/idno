@@ -43,7 +43,7 @@ If you have one server with a disk you back up, the default folder is simpler an
 
 ## Setting it up
 
-Everything is set in `configuration/config.ini` (see [Using config.ini](config.md)) or in the environment. These settings are read when the site starts and are never shown in, or saved by, the Site Settings page.
+Everything is set in `configuration/config.ini` (see the [configuration reference](config.md)) or in the environment. These settings are read when the site starts and are never shown in, or saved by, the Site Settings page.
 
 | Setting | Environment variable | What it is |
 |---|---|---|
@@ -103,7 +103,7 @@ Put the same lines in `config.ini` (or the environment), but do not change `uplo
 
 ## Checking that it works
 
-Sign in as an administrator, open **Site Configuration**, then **Diagnostics** (`/admin/diagnostics/`). On a site with files in object storage, the upload path check writes one small file to the bucket, reads it back and deletes it, so it proves the site can do all three. Nothing else in the bucket is touched. If it cannot, the page says why:
+Sign in as an administrator and open **Diagnostics** in the administration side bar (`/admin/diagnostics/`). On a site with files in object storage, the upload path check writes one small file to the bucket, reads it back and deletes it, so it proves the site can do all three. Nothing else in the bucket is touched. If it cannot, the page says why:
 
 | What the page says | What it means and what to do |
 |---|---|

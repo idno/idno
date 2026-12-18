@@ -11,11 +11,15 @@ use Idno\Entities\User;
 use Idno\Http\Controller\Permalink\Annotations;
 
 /**
- * What the annotation pages ask the site, over the legacy application: what `Idno\Pages\Annotation\View` and `Delete` asked, moved here unchanged, so the same
- * lookups are made in the same order and the same events fire.
+ * Adapts the annotation pages (the page of one like, reply or other annotation on a post, and its delete) to the legacy entity API: it finds the post,
+ * reads and removes its annotations, and adds a member's like or reply. The pages decide what to show and allow; this class only asks the entities, so
+ * the same lookups are made in the same order and the same events fire as in the older application.
  */
 final class LegacyAnnotations implements Annotations
 {
+    /**
+     * Finds a post by its record id, or else by its slug. Null when neither names a record.
+     */
     public function find(string $idOrSlug): ?Entity
     {
         $entity = Entity::getByID($idOrSlug);
@@ -63,12 +67,18 @@ final class LegacyAnnotations implements Annotations
         return (string) $entity->getShortDescription();
     }
 
+    /**
+     * The key under which the annotation with this id is stored on the post, or null when it has none: the annotation's own id, else the address it was made at.
+     */
     public function keyOf(Entity $entity, string $id): ?string
     {
         // the key the annotation is stored under: its own id (a key made since keys were ids), else the address it was made at, whatever address the post had then
         return $entity->annotationKeyFor($id);
     }
 
+    /**
+     * One annotation of the post, found by its permalink. When the annotation is an array of fields, its addresses are brought to the canonical form.
+     */
     public function annotation(Entity $entity, string $permalink): mixed
     {
         $annotation = $entity->getAnnotation($permalink);
@@ -88,6 +98,9 @@ final class LegacyAnnotations implements Annotations
         return is_string($subtype) ? $subtype : null;
     }
 
+    /**
+     * Every annotation of the post, grouped by subtype (`like`, `reply`, and so on), with the addresses in each brought to the canonical form.
+     */
     public function all(Entity $entity): array
     {
         $all = [];
@@ -108,11 +121,17 @@ final class LegacyAnnotations implements Annotations
         return (bool) $entity->canEditAnnotation($permalink);
     }
 
+    /**
+     * Removes the annotation and saves the post's annotations. False when it was not there or the save failed. The caller has already checked the member may do this.
+     */
     public function remove(Entity $entity, string $permalink): bool
     {
         return (bool) $entity->removeAnnotation($permalink) && (bool) $entity->saveAnnotations(false);
     }
 
+    /**
+     * Removes the annotation only when the current member is its author (it was made on this site by them), and only that one. False when they are not.
+     */
     public function removeAsAuthor(Entity $entity, string $permalink): bool
     {
         $kind = null;
@@ -122,6 +141,9 @@ final class LegacyAnnotations implements Annotations
         return $key !== null && $entity->removeAnnotationByKey($key, $kind) && (bool) $entity->saveAnnotations(true);
     }
 
+    /**
+     * The post with this record id, or null. A member, an access group or any record that is not a registered content type takes no likes or replies, so those give null.
+     */
     public function byId(string $id): ?Entity
     {
         $entity = Entity::getByID($id);
@@ -130,6 +152,9 @@ final class LegacyAnnotations implements Annotations
         return $entity instanceof Entity && !$entity instanceof User && !$entity instanceof \Idno\Entities\AccessGroup && in_array(get_class($entity), ContentType::getRegisteredClasses(), true) ? $entity : null;
     }
 
+    /**
+     * Adds the current member's annotation of the given type to the post. A `like` toggles: a second like from the same member removes the first. Does nothing when no member is signed in.
+     */
     public function annotate(Entity $post, string $type, string $body): void
     {
         $user = Idno::site()->session()->currentUser();

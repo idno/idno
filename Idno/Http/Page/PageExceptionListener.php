@@ -63,6 +63,9 @@ final class PageExceptionListener
     {
     }
 
+    /**
+     * Draws the exception of a site page as the site's own page: 404, 410 and 403 for the matching exceptions, and an error page with the status for any other failure. Server failures are logged. A client error other than those is left to Symfony.
+     */
     #[AsEventListener(event: KernelEvents::EXCEPTION, priority: 2)]
     public function onException(ExceptionEvent $event): void
     {

@@ -20,10 +20,17 @@ final class DatabaseFinding
     /** A database Idno cannot start on; `message` says why (the upgrade's own words, which are English). */
     public const REFUSED = 'refused';
 
+    /**
+     * @param string   $kind    one of the constants above
+     * @param ?Message $message why the database was refused (for REFUSED)
+     */
     public function __construct(public readonly string $kind, public readonly ?Message $message = null)
     {
     }
 
+    /**
+     * Whether the database already holds a site, new or from 1.x, so that choosing it keeps that site.
+     */
     public function holdsASite(): bool
     {
         return $this->kind === self::IDNO || $this->kind === self::IDNO_ONE_X;

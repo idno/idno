@@ -35,6 +35,9 @@ final class CallbackController
     {
     }
 
+    /**
+     * Answers with the title of the page at `url`, as JSON, or with nothing when no address was given. A title longer than 128 bytes is not offered.
+     */
     #[Route('/{lead}like/callback{slash}', name: 'callback', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Like\Pages\Callback', defaultType: 'json')]
     public function __invoke(PageContext $page): Response

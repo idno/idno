@@ -10,7 +10,8 @@ use Idno\Portability\ResultNotifier;
 use Psr\Log\LoggerInterface;
 
 /**
- * The mail that ends an import or an export, with the templates it always had.
+ * Emails the member who started an import or an export to say how it ended, and logs a warning when that mail cannot be made or sent. The mail's
+ * text and subject come from the `admin/import`, `admin/export` and failure templates.
  */
 final class LegacyResultNotifier implements ResultNotifier
 {
@@ -18,6 +19,9 @@ final class LegacyResultNotifier implements ResultNotifier
     {
     }
 
+    /**
+     * Tells the member the import has ended, with how many posts were imported and skipped, and whether it was started before or stopped.
+     */
     public function importFinished(string $userId, bool $succeeded, int $imported = 0, int $skipped = 0, bool $startedBefore = false, bool $stopped = false): void
     {
         $this->send(
@@ -27,6 +31,9 @@ final class LegacyResultNotifier implements ResultNotifier
         );
     }
 
+    /**
+     * Tells the member the export has ended, with how many items could not be drawn and how many files could not be read.
+     */
     public function exportFinished(string $userId, bool $succeeded, int $unrendered = 0, int $filesUnread = 0): void
     {
         $this->send(
@@ -38,6 +45,9 @@ final class LegacyResultNotifier implements ResultNotifier
 
     /**
      * @param array<string, mixed> $vars
+     */
+    /**
+     * Sends the template to the member as email. Never throws: a member with no address, or a mail that fails, is logged as a warning.
      */
     private function send(string $userId, string $template, array $vars = []): void
     {

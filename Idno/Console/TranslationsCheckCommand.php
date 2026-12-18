@@ -19,6 +19,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Checks the catalogues that ship with Idno (the core's and the bundled plugins') for what would break a page or its markup: placeholders,
  * tags, plural forms, the header, strings missing or left over. Prints each problem on a line of its own and exits 1 if there is one.
  * Needs nothing of the site: it reads files.
+ *
+ * Argument: an optional locale such as `fr_FR`; without one every language is checked. Option: `--complete`
+ * also fails on strings that are untranslated or marked fuzzy, which is what a release needs. Exits 1 on
+ * a problem or when the locale is not one.
+ *
+ * Examples:
+ *
+ *     composer console -- idno:translations:check
+ *     composer console -- idno:translations:check fr_FR --complete
  */
 #[AsCommand('idno:translations:check', 'Checks the translation catalogues for mistakes that would break a page')]
 final class TranslationsCheckCommand extends Command

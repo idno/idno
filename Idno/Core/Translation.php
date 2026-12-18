@@ -6,7 +6,11 @@ namespace Idno\Core {
     use Idno\Common\Component;
 
     /**
-     * Register translation strings for a specific language.
+     * A source of translated strings for one language. `Language::register()` takes these; each one says whether it can
+     * provide the site's current language (`canProvide()`) and answers lookups of an English string (`getString()`).
+     *
+     * Extend `GetTextTranslation` for a catalogue of `.po` files or `ArrayKeyTranslation` for a plain PHP array. A plugin
+     * registers its own from `registerTranslations()`.
      */
     abstract class Translation
         extends Component
@@ -15,14 +19,14 @@ namespace Idno\Core {
         /**
          * Language this translation is for.
          *
-         * @var type
+         * @var string
          */
         protected $language;
 
         /**
          * Create this translation, for the defined language.
          *
-         * @param type $language Which language is this for? Default 'en_US'
+         * @param string $language Which language is this for? Default 'en_US'
          */
         public function __construct($language = 'en_US')
         {
@@ -30,9 +34,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Can this object provide the given language.
+         * Can this object provide the given language. Here that means it is exactly the language it was created for.
          *
-         * @param  type $language
+         * @param  string $language A locale such as `fr_FR`
          * @return bool
          */
         public function canProvide($language)
@@ -41,7 +45,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a specific string.
+         * Return the translation of a string. The key is the English source text. Implementations differ in what they return when
+         * they have no translation: the key itself, or nothing. `Language` treats both as "not translated".
+         *
+         * @param  string $key
+         * @return string|null
          */
         abstract public function getString($key);
 
@@ -70,6 +78,8 @@ namespace Idno\Core {
 
         /**
          * A digest that changes when what this translation holds changes, or null when it cannot tell (what is built from it is then not kept).
+         *
+         * @return string|null
          */
         public function fingerprint(): ?string
         {

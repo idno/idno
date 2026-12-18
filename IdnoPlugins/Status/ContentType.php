@@ -2,6 +2,12 @@
 
 namespace IdnoPlugins\Status {
 
+    /**
+     * Status update as a kind of post you can start from the site's "new post" picker.
+     *
+     * It covers the IndieWeb post types note and reply. Stored `Reply` posts are listed with status updates,
+     * and the older category name "Replies" finds them too.
+     */
     class ContentType extends \Idno\Common\ContentType
     {
 
@@ -15,6 +21,9 @@ namespace IdnoPlugins\Status {
         public $listedClasses = array('IdnoPlugins\\Status\\Reply');
         public $categoryTitleAliases = array('Replies');
 
+        /**
+         * The heading of the form: a question for a new status update, "Edit status update" for one that is stored.
+         */
         function formTitle(\Idno\Common\Entity $entity)
         {
             if (empty($entity->_id)) {
@@ -24,7 +33,9 @@ namespace IdnoPlugins\Status {
             return \Idno\Core\Idno::site()->language()->_('Edit status update');
         }
 
-        // The form of a reply or a share is filled from the request: the address replied to, the words, the tags
+        /**
+         * The form's variables: the post, plus the address replied to, the words and the tags taken from the request, so a link such as a reply or share button can start a filled-in form.
+         */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
             return [
@@ -35,11 +46,17 @@ namespace IdnoPlugins\Status {
             ];
         }
 
+        /**
+         * The short line shown under this type in the new post picker.
+         */
         function getDescription()
         {
             return \Idno\Core\Idno::site()->language()->_('Short update');
         }
 
+        /**
+         * The icon shown for this type in the new post picker (a Lucide icon name).
+         */
         function getIconName()
         {
             return 'message-square';

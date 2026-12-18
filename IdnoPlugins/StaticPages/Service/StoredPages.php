@@ -57,6 +57,9 @@ final class StoredPages implements CategoryPages
         return $this->byCategory()[trim($category)] ?? [];
     }
 
+    /**
+     * Moves every page of one category into another, for when a category is deleted or renamed.
+     */
     public function move(string $from, string $to): void
     {
         foreach ($this->inCategory($from) as $page) {

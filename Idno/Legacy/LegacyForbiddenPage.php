@@ -12,8 +12,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The legacy 403 page (templates `pages/403` in the page shell, as Page::deniedContent() draws it), as a Response
- * instead of output and an exit. It needs a current page for the shell: a page that does nothing (the home page, as
+ * The site's 403 page (the template `pages/403` in the page shell, as Page::deniedContent() draws it), made as a Response
+ * instead of being echoed with an exit. It needs a current page for the shell: a page that does nothing (the home page, as
  * PageHandler uses to refuse an API request) is made for that, unless the request is a page a controller serves, whose own
  * current page is used. A request answered in JSON is refused with `{"error":"forbidden"}`. Null when this kernel did not boot the legacy
  * application, and for any other template type but the web page's (the caller answers in plain text). Drawing it
@@ -25,6 +25,9 @@ final class LegacyForbiddenPage implements ForbiddenPage
     {
     }
 
+    /**
+     * The 403 page for the request, or null when it cannot be drawn: the legacy application has not booted, or the request is answered in a template type with no 403 page (the caller answers in plain text). A JSON request gets `{"error":"forbidden"}`.
+     */
     public function render(Request $request): ?Response
     {
         if (!$this->kernel->legacyBooted() || !Idno::site() instanceof Idno) {

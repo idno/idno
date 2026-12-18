@@ -16,6 +16,10 @@ use Idno\Core\UrlValidator;
 final class EmbedFinder
 {
     /**
+     * Looks through a post's text and lists what a page could show in place of each link, such as
+     * `[['kind' => 'youtube', 'id' => 'dQw4w9WgXcQ']]` for a text that holds `https://www.youtube.com/watch?v=dQw4w9WgXcQ`.
+     * Returns an empty list when the text links to nothing it knows.
+     *
      * @return list<array{kind: string, id: string}> in the order the players are drawn: `image` (id: the address),
      *                                                 `archive`, `bitchute`, `youtube` (a video), `youtube-user`, `vimeo`, `instagram` (id: the post)
      */

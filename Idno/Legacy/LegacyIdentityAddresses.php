@@ -25,6 +25,9 @@ final class LegacyIdentityAddresses
     {
     }
 
+    /**
+     * The site's addresses now. The result is kept until the address the legacy application is served at changes.
+     */
     public function current(): SiteAddresses
     {
         $site = Idno::site();

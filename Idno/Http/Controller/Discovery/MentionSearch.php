@@ -17,6 +17,9 @@ final class MentionSearch
     {
     }
 
+    /**
+     * The members the picker can offer, as JSON: handle, name and avatar for each. The `username` field is the name typed so far, which plugins can use to add candidates. Nothing else of a member is given.
+     */
     public function answer(PageContext $page): Response
     {
         $username = $page->input('username');

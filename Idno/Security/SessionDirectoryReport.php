@@ -27,6 +27,10 @@ final class SessionDirectoryReport
     {
     }
 
+    /**
+     * Whether to log this problem with this setting now: true the first time within an hour, false after that.
+     * Failures of the cache never stop the caller, and make it answer true.
+     */
     public function shouldSay(string $setting, string $problem): bool
     {
         $key = 'session_directory_' . hash('sha256', $setting . "\0" . $problem);

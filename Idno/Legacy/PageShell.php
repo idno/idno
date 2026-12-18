@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The base of a page that a controller serves now and that stays a legacy class for the code that still names it: a plugin's page that
+ * The base of a page that a controller serves but that stays a legacy class for the code that still names it: a plugin's page that
  * extends it, a route that plugin registered for it, the pages that build one. A shell has no logic of its own: each of its handlers
  * hands the request to the service the controller calls (`delegate()`), so a page has one implementation. A shell is deprecated, and is
  * removed in 3.0; constructing or serving a subclass of one logs a deprecation line, once for each shell in the process.
@@ -58,6 +58,9 @@ abstract class PageShell extends Page
     /** @var array<string, true> the shells whose deprecation has been logged in this process */
     private static array $deprecationLogged = [];
 
+    /**
+     * Constructing a subclass of a shell logs the deprecation once for the process.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -263,8 +266,8 @@ abstract class PageShell extends Page
     }
 
     /**
-     * Writes the response as a legacy page did.
-     *
+     * Writes the response as a legacy page does: the status with `http_response_code()`, each header with `header()` (the caching headers are left to
+     * `LegacyHeaderReconciler`), and the body by echoing it, or by streaming a file or stream response without holding it in memory.
      */
     private function write(Response $response, PageContext $context): void
     {

@@ -12,6 +12,9 @@ use Symfony\Component\Security\Csrf\TokenGenerator\TokenGeneratorInterface;
  */
 final class HexTokenGenerator implements TokenGeneratorInterface
 {
+    /**
+     * A new random token: 64 lower-case hex characters.
+     */
     public function generateToken(): string
     {
         return bin2hex(random_bytes(32));

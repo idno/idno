@@ -11,16 +11,22 @@ use Idno\Install\FirstAdministrator;
 use Idno\Translation\Message;
 
 /**
- * The site's first administrator, made with the legacy user entity, configuration and session. It
- * needs the legacy application.
+ * Creates the site's first administrator for the web installer, with the legacy user entity, configuration and session: it checks the details,
+ * saves the account, sets the site's title and the sender address of its email, and signs the new administrator in. It needs the legacy application.
  */
 final class LegacyFirstAdministrator implements FirstAdministrator
 {
+    /**
+     * Whether the site already has an administrator, whoever is signed in.
+     */
     public function administratorExists(): bool
     {
         return (bool) $this->ignoringAccess(static fn () => User::getOne(['admin' => true]));
     }
 
+    /**
+     * What is wrong with the details, keyed by field: those the details themselves report, plus a username or email address already in use or not allowed, and a password too weak for the site. Empty when the account can be made.
+     */
     public function problems(AdministratorDetails $details): array
     {
         $problems = $details->problems();
@@ -42,6 +48,9 @@ final class LegacyFirstAdministrator implements FirstAdministrator
         return $problems;
     }
 
+    /**
+     * Makes the administrator account and returns its record id. Also names the site after the administrator when it has no title yet, closes registration, and fires `site/firstadmin`. Throws a `\RuntimeException` when the site already has an administrator, the details are not valid, or the account cannot be saved.
+     */
     public function create(AdministratorDetails $details, string $siteTitle): string
     {
         if ($this->administratorExists()) {
@@ -80,6 +89,9 @@ final class LegacyFirstAdministrator implements FirstAdministrator
         return (string) $user->getID();
     }
 
+    /**
+     * Signs the account with this id in. Nothing happens when there is no such account.
+     */
     public function signIn(string $id): void
     {
         $user = $this->ignoringAccess(static fn () => User::getByID($id));

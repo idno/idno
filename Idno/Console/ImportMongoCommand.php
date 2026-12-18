@@ -56,6 +56,10 @@ use Symfony\Component\Console\Question\Question;
  *
  * It runs whether or not the legacy application booted, so it takes nothing from it: its logger is the
  * Monolog channel `upgrade` (config/services.php), and it builds its target, stores and file store itself.
+ *
+ * Example, importing into a new SQLite database and asking for nothing else (the MongoDB settings come from the site's configuration):
+ *
+ *     composer console -- idno:import:mongo --target=sqlite:///data/idno.sqlite
  */
 #[AsCommand('idno:import:mongo', 'Imports a MongoDB site into a new, empty MySQL, MariaDB or SQLite database and its GridFS files into the upload directory')]
 final class ImportMongoCommand extends Command
@@ -74,6 +78,9 @@ final class ImportMongoCommand extends Command
     /** @var list<string> the secrets that must never be printed or logged */
     private array $secrets = [];
 
+    /**
+     * @param string $projectDir the project's root, which a relative SQLite target is resolved against
+     */
     public function __construct(
         private readonly BootConfig $bootConfig,
         private readonly string $projectDir,
@@ -83,6 +90,7 @@ final class ImportMongoCommand extends Command
         parent::__construct();
     }
 
+    /** Declares the target, upload path, file host and MongoDB source options described on the class. */
     protected function configure(): void
     {
         $this->addOption('target', null, InputOption::VALUE_REQUIRED, 'The new, empty database: mysql://user:password@host[:port]/name, sqlite:///relative/path or sqlite:////absolute/path (or the environment variable ' . self::TARGET_VARIABLE . ')');
@@ -92,6 +100,7 @@ final class ImportMongoCommand extends Command
         $this->addOption('source-db', null, InputOption::VALUE_REQUIRED, 'The MongoDB database (default: the site\'s dbname)');
     }
 
+    /** Works out the target, source and upload directory, runs the import and prints the summary, or says on stderr why nothing was done. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;

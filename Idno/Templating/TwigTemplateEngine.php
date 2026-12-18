@@ -43,6 +43,11 @@ final class TwigTemplateEngine implements TemplateEngine
     /** @var array<string, \Twig\Template> the compiled template of each name and file drawn, so that a template drawn again is not looked up again */
     private array $loaded = [];
 
+    /**
+     * Draws the template and returns what it printed.
+     *
+     * @throws \UnexpectedValueException when $vars is not an array
+     */
     public function render(LocatedTemplate $template, mixed $vars, PhpTemplateContext $context): string
     {
         if (!is_array($vars)) {

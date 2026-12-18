@@ -25,6 +25,16 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * `idno:install`, configured by hand or by the environment, or whose installer lost its browser.
  * It works only while the site has no administrator, and the password is never an argument: it is
  * typed at a prompt, or read from a file or from standard input.
+ *
+ * Options (each one that is left out is asked for at a prompt when the terminal is interactive):
+ * `--handle` (the username), `--email`, `--name` (shown on the site; the username when empty),
+ * `--site-title`, `--password-file=<file>` (the first line is the password) and `--password-stdin`.
+ * Exits 1 with a message when the database is not set up, an administrator exists, or a detail is
+ * not accepted; nothing is created in those cases.
+ *
+ * Example:
+ *
+ *     composer console -- idno:admin:create --handle=alice --email=alice@example.com --password-file=/run/secrets/admin_password
  */
 #[AsCommand('idno:admin:create', 'Creates the site\'s first administrator account (only while the site has none)')]
 final class AdminCreateCommand extends Command
@@ -43,6 +53,7 @@ final class AdminCreateCommand extends Command
         parent::__construct();
     }
 
+    /** Declares the options described on the class. */
     protected function configure(): void
     {
         $this
@@ -54,6 +65,10 @@ final class AdminCreateCommand extends Command
             ->addOption('password-stdin', null, InputOption::VALUE_NONE, 'Read the password from standard input (its first line)');
     }
 
+    /**
+     * Refuses unless the site is set up and has no administrator, collects the details, checks them
+     * the way the installer's form does, then creates the account and clears the pending setup token.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
@@ -147,6 +162,7 @@ final class AdminCreateCommand extends Command
         return [(string) $helper->ask($input, $output, $first), (string) $helper->ask($input, $output, $second)];
     }
 
+    /** The first line of the text without its line ending: the password, whatever follows it is ignored. */
     private static function firstLine(string $text): string
     {
         return rtrim(strtok($text, "\n") ?: '', "\r");

@@ -60,6 +60,9 @@ final class PostSync
     {
     }
 
+    /**
+     * Whether this entity is a kind of post this class writes to a member's account.
+     */
     public function handles(mixed $entity): bool
     {
         return $this->source->kind($entity) !== null;

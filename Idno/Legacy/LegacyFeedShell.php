@@ -8,7 +8,8 @@ use Idno\Core\DefaultTemplate;
 use Idno\Portability\FeedShell;
 
 /**
- * The feed export's document shell, drawn by the site's RSS template with no items.
+ * Draws the feed export's document shell: the outer RSS (or WordPress export) document, using the site's RSS template with no items in it, so the
+ * export can write the items itself one at a time.
  */
 final class LegacyFeedShell implements FeedShell
 {

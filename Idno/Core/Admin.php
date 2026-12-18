@@ -9,12 +9,22 @@
 
 namespace Idno\Core {
 
+    /**
+     * The site administration component: registers the `/admin/` routes and the queue listeners that run the
+     * archive export and the imports in the background.
+     *
+     * Administration pages give an administrator the site's settings, plugins, themes, email, users, export
+     * and import, and diagnostics. The pages check for an administrator themselves.
+     */
     class Admin extends \Idno\Common\Component
     {
 
         /**
-         * The jobs of the archive export and the imports, run by the queue's worker (or after the response, by
-         * the page) as the administrator who asked: see Idno\Portability\PortabilityJobs.
+         * Listens for the archive export and import events and runs each job as the administrator who asked.
+         *
+         * The queue's worker (or the page, after it has sent its response) triggers these events. The event's
+         * data names the user (`user`) and, for an import, the uploaded `file` and its `type`. The listener
+         * sets the job's result as the event's response. See Idno\Portability\PortabilityJobs.
          */
         function registerEventHooks()
         {
@@ -32,6 +42,10 @@ namespace Idno\Core {
             );
         }
 
+        /**
+         * Adds the `/admin/` routes (settings, plugins, themes, email, users, export, import, diagnostics,
+         * statistics, legacy tables, welcome and version) and gives them the settings page shell.
+         */
         function registerPages()
         {
             \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', \Idno\Legacy\ControllerRoute::class);
@@ -57,11 +71,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve users by admins.
+         * Retrieves the site's administrators.
          *
-         * @param  type $limit
-         * @param  type $offset
-         * @return type
+         * @param  int $limit  How many users to return at most.
+         * @param  int $offset How many to skip, for paging.
+         * @return \Idno\Entities\User[] The users whose `admin` flag is set, or an empty array when there are none.
          */
         static function getAdmins($limit = 10, $offset = 0)
         {

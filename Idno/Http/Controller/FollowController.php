@@ -26,6 +26,9 @@ final class FollowController
     {
     }
 
+    /**
+     * The follow bookmarklet's page. It fetches the address the member gave and offers the people that page describes.
+     */
     #[Route('/{lead}account/settings/following/bookmarklet{slash}', name: 'idno_account_bookmarklet', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Account\Settings\Following\Bookmarklet', accountPage: true)]
     public function profiles(PageContext $page): Response
@@ -33,6 +36,9 @@ final class FollowController
         return $this->pages->profiles($page);
     }
 
+    /**
+     * Follows the person the member chose from the page `profiles` offered. A POST with the form token.
+     */
     #[Route('/{lead}account/settings/following/bookmarklet{slash}', name: 'idno_account_bookmarklet_follow', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Account\Settings\Following\Bookmarklet', accountPage: true, methods: ['POST'])]
     public function follow(PageContext $page): Response

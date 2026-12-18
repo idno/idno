@@ -14,6 +14,9 @@ namespace Idno\Kernel;
  */
 final class RenamedEvents
 {
+    /**
+     * @var array<string, string> earlier event name => current event name
+     */
     public const NAMES = [
         'pubsubhubbub/ping' => 'websub/ping',
     ];

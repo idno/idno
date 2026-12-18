@@ -12,11 +12,14 @@ use Idno\Http\Controller\Admin\MailTestResult;
 use Idno\Mail\MailSettingsInput;
 
 /**
- * What the email settings page and the test mail ask the site, over the legacy application: the stored settings, the mail class and the member who is
- * signed in. Facts, and the writing of the stored settings; the rules (what is acceptable, when the password is kept) are the service's.
+ * Adapts the email settings page and its test mail to the legacy application: the stored settings, the `Email` class and the signed-in member. It
+ * reads facts and writes the stored settings. The rules (what is acceptable, when the password is kept) are the service's.
  */
 final class LegacyMailSettings implements MailSettings
 {
+    /**
+     * The mail settings as the form shows them. The password is never included. A site with no SMTP host yet is offered `tls` as its connection security.
+     */
     public function storedValues(): array
     {
         $config = Idno::site()->config();
@@ -34,6 +37,9 @@ final class LegacyMailSettings implements MailSettings
         ];
     }
 
+    /**
+     * The mail settings that the server's boot configuration sets, which a change on the page could not override.
+     */
     public function fixedSettings(): array
     {
         $fixed = array_keys((array) Idno::site()->config()->ini_config);
@@ -51,6 +57,9 @@ final class LegacyMailSettings implements MailSettings
         return Email::isConfigured();
     }
 
+    /**
+     * The sender as it appears in a message's From line, `Name <address>`.
+     */
     public function sender(): string
     {
         return Email::fromName() . ' <' . Email::headerText(Idno::site()->config()->from_email) . '>';
@@ -63,6 +72,9 @@ final class LegacyMailSettings implements MailSettings
         return $user ? (string) $user->email : '';
     }
 
+    /**
+     * Writes the values into the site settings and saves them. A non-empty `$password` replaces the stored one, and `$removePassword` clears it when none is given. False when the save fails.
+     */
     public function save(array $values, string $password, bool $removePassword): bool
     {
         $config = Idno::site()->config();
@@ -78,6 +90,9 @@ final class LegacyMailSettings implements MailSettings
         return (bool) $config->save();
     }
 
+    /**
+     * Sends the test message to the address. The result says whether it was sent and, when not, a plain explanation without the user name or password.
+     */
     public function sendTest(string $to): MailTestResult
     {
         try {

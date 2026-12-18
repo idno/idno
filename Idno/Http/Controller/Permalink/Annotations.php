@@ -40,6 +40,9 @@ interface Annotations
      */
     public function displayUrl(Entity $entity): string;
 
+    /**
+     * The post's title.
+     */
     public function title(Entity $entity): string;
 
     /**
@@ -47,6 +50,9 @@ interface Annotations
      */
     public function listTitle(Entity $entity): string;
 
+    /**
+     * A short description of the post, or a sample of its text.
+     */
     public function shortDescription(Entity $entity): string;
 
     /**

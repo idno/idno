@@ -10,11 +10,15 @@
 namespace Idno\Core {
 
     /**
-     * Routing class.
+     * The site's route table: which page class answers which address pattern, which pages stay open on a private site, and
+     * which are account or settings pages. Reach it with `site()->routes()`. It extends Toro, the small router the
+     * legacy pages were first built on, and it can be read and changed like an array of pattern => class name.
      *
-     * Registering a Page class of your own here still works but is deprecated: new pages are controllers with routes of their own
-     * (see docs/developers/plugins/upgrading.md). reserveForController(), addContentEditRoute() and addContentDeleteRoute() are
-     * not deprecated.
+     * Registering a Page class of your own here still works but is deprecated: new pages are controllers with routes of their own.
+     * `reserveForController()`, `addContentEditRoute()` and `addContentDeleteRoute()` are not deprecated.
+     *
+     * Patterns use the tokens `:string` (letters), `:number` (digits), `:alpha` (letters, digits, `-` and `_`) and `:id`
+     * (letters, digits and `-`), for example `/photo/:id/edit`.
      */
     class PageHandler extends \Toro implements \ArrayAccess, \Iterator
     {
@@ -22,16 +26,16 @@ namespace Idno\Core {
         private $routes = [];
         private $public_routes = [];
 
-        /// Page classes registered under /account/, as lower-case class names without a leading backslash
+        /** @var array<string, bool> Page classes registered under /account/, as lower-case class names without a leading backslash */
         private $account_pages = [];
 
-        /// Page classes registered under /account/ or /admin/ (the settings pages), as lower-case class names without a leading backslash
+        /** @var array<string, bool> Page classes registered under /account/ or /admin/ (the settings pages), as lower-case class names without a leading backslash */
         private $settings_pages = [];
 
-        /// The content type each pattern registered with addContentEditRoute() or addContentDeleteRoute() is for: the pattern as the table keys it => the content type's class
+        /** @var array<string, string> The content type each pattern registered with addContentEditRoute() or addContentDeleteRoute() is for: the pattern as the table keys it => the content type's class */
         private $content_types = [];
 
-        /// Whether the request being served asked for a post's Markdown form with the `.md` suffix
+        /** @var bool Whether the request being served asked for a post's Markdown form with the `.md` suffix */
         private static $markdown_suffix = false;
 
         /**
@@ -440,6 +444,11 @@ namespace Idno\Core {
             }
         }
 
+        /**
+         * The tokens a pattern may contain and the expressions they stand for.
+         *
+         * @return array<string, string> token => regular expression with one capturing group
+         */
         function routeTokens()
         {
             return array(
@@ -458,7 +467,11 @@ namespace Idno\Core {
          * @param string $handler The name of the Page class that will serve this route
          * @param bool   $public  If set to true, this page is always public, even on non-public sites
          *
-         * @deprecated For a Page class of your own: write a controller instead (docs/developers/plugins/upgrading.md). Registering
+         * A handler class that does not exist is not registered: the failure is logged and the route is not added. A route added
+         * for the same key as an earlier one replaces it. A pattern under /account/ or /admin/ also marks the page as an account
+         * or settings page, whatever address the request later arrives at.
+         *
+         * @deprecated For a Page class of your own: write a controller instead. Registering
          *             \Idno\Pages\Entity\View as a content type's permalink is the one use that stays.
          */
         function addRoute(string $pattern, string $handler, bool $public = false)
@@ -550,7 +563,11 @@ namespace Idno\Core {
          * @param string $handler The name of the Page class that will serve this route
          * @param bool   $public  If set to true, this page is always public, even on non-public sites
          *
-         * @deprecated Write a controller and call reserveForController() instead (docs/developers/plugins/upgrading.md).
+         * Unlike addRoute() it does not add the site's subdirectory to the pattern, and a handler class that does not exist is
+         * skipped without a message. The public flag, when set, is recorded under the pattern rather than appended to the list
+         * addPublicRoute() keeps, which is an inconsistency that leaves the earlier entry for that pattern in place.
+         *
+         * @deprecated Write a controller and call reserveForController() instead.
          */
         function hijackRoute(string $pattern, string $handler, bool $public = false)
         {
@@ -593,9 +610,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Mark a page handler class as offering public content even on walled garden sites
+         * Marks a page handler class as offering public content even on walled garden sites. A class that does not exist is
+         * ignored.
          *
-         * @param $class
+         * @param string $class
          */
         function addPublicRoute(string $class)
         {
@@ -605,7 +623,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve an array of walled garden page handlers
+         * Returns the page classes that stay open on a private (walled garden) site.
          *
          * @return array
          */
@@ -651,7 +669,8 @@ namespace Idno\Core {
 
         /**
          * Retrieves an instantiated version of the page handler class responsible for
-         * a particular page (if any). May also be a whole URL.
+         * a particular page (if any). May also be a whole URL. The first pattern in the table that matches wins, and the
+         * page's `arguments` are set to what its pattern captured. Returns false when nothing matches or the handler is no page.
          *
          * @param  string $path_info The path, including the initial /, or the URL
          * @return bool|\Idno\Common\Page
@@ -699,6 +718,7 @@ namespace Idno\Core {
         }
 
         // ArrayAccess & Iterator interfaces ////////
+        // These read and write the route table itself: pattern => page class name, in the order the router tries them.
 
         public function offsetExists($offset): bool
         {

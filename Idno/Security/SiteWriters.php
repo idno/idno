@@ -10,5 +10,8 @@ namespace Idno\Security;
  */
 interface SiteWriters
 {
+    /**
+     * Whether the member with this record id may write.
+     */
     public function canWrite(string $id): bool;
 }

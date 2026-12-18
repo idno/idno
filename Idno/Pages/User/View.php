@@ -1,7 +1,7 @@
 <?php
 
     /**
-     * User profile
+     * A member's profile (legacy file header; the class below explains what it is now).
      */
 
 namespace Idno\Pages\User {
@@ -29,20 +29,26 @@ namespace Idno\Pages\User {
 
         public const ACTION = [\Idno\Http\Controller\ProfileController::class, 'view'];
 
-        // Handle GET requests to the entity
+        /**
+         * Handles GET requests to a profile address.
+         */
         function getContent()
         {
             return $this->delegate(fn (PageContext $page): Response => Idno::container()->get(ProfilePages::class)->view($page));
         }
 
-        // Handle POST requests to the entity (the profile edit form)
+        /**
+         * Handles POST requests to a profile address (the profile edit form).
+         */
         function postContent()
         {
             return $this->delegate(fn (PageContext $page): Response => Idno::container()->get(ProfilePages::class)->save($page));
         }
 
         /**
-         * A webmention to our profile page means someone mentioned us.
+         * A webmention to a member's profile page means someone mentioned that member.
+         *
+         * @return bool Whether the mention was accepted
          */
         function webmentionContent($source, $target, $source_response, $source_mf2)
         {

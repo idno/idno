@@ -24,6 +24,7 @@ namespace Idno\Core {
          * Prepares a folder containing all of this site's data.
          *
          * @deprecated Use Idno\Portability\ArchiveExporter::exportToFolder().
+         * @param  string|false $dir Folder to write into, or false for a new one.
          * @return string|false the folder
          */
         static function exportToFolder($dir = false)
@@ -40,9 +41,9 @@ namespace Idno\Core {
          * The caller removes the archive and its directory when it is done (the directory is the archive's parent).
          *
          * @deprecated Use Idno\Portability\ArchiveExporter::zip().
-         * @param  $path
-         * @param  $save_path Not used.
-         * @return string|false
+         * @param  string $path      The export folder, which must hold an `idno.json` (or the older `known.json`).
+         * @param  mixed  $save_path Not used.
+         * @return string|false The path of the zip, or false when the folder is not an export or the archive could not be made.
          */
         static function archiveExportFolder($path, $save_path = false)
         {
@@ -73,8 +74,8 @@ namespace Idno\Core {
          * Exports the site and returns the path to the archive of it.
          *
          * @deprecated Use Idno\Portability\ArchiveExporter::export(), which stores the archive for administrators.
-         * @param  $dir Path to export
-         * @return bool|string
+         * @param  string|false $dir Folder to export into, or false for a new one.
+         * @return bool|string The path of the archive, or false when the export failed. The folder it was built in is removed.
          */
         static function createCompressedArchive($dir = false)
         {
@@ -94,7 +95,7 @@ namespace Idno\Core {
          * Given the path to an archive folder, recursively removes it
          *
          * @deprecated Use Idno\Portability\ArchiveExporter::removeTree().
-         * @param $path
+         * @param string $path The folder to remove, with everything in it.
          */
         static function cleanUpFolder($path)
         {
@@ -102,10 +103,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of a feed (Blogger's Atom, or the RSS Idno exports), imports each post.
+         * Given the XML source of a feed (Blogger's Atom, or the RSS Idno exports), imports each post as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
-         * @param $xml
+         * @param string $xml
+         * @return bool True when at least one post was imported. False when nobody is signed in or nothing was imported.
          */
         static function importFeedXML(string $xml): bool
         {
@@ -116,6 +118,9 @@ namespace Idno\Core {
          * Replaces the pictures of a post's HTML that are on $src_url (or a subdomain) with copies kept by the site.
          *
          * @deprecated Use Idno\Portability\ImportedImages and ImportedMedia.
+         * @param  string $body    The post's HTML.
+         * @param  string $src_url The address of the site the pictures came from.
+         * @return string The HTML with the pictures that could be copied now pointing at this site.
          */
         static function importImagesFromBodyHTML(string $body, string $src_url): string
         {
@@ -125,10 +130,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of a Blogger export, imports each post into Idno.
+         * Given the XML source of a Blogger export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
-         * @param $xml
+         * @param string $xml
+         * @return bool True when at least one post was imported.
          */
         static function importBloggerXML(string $xml): bool
         {
@@ -136,10 +142,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Given the XML source of a WordPress export, imports each post into Idno.
+         * Given the XML source of a WordPress export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\WordPressImporter::import(), which reads a file.
-         * @param $xml
+         * @param string $xml
+         * @return bool True when at least one post was imported.
          */
         static function importWordPressXML(string $xml): bool
         {

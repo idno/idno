@@ -36,6 +36,10 @@ final class QuoteNormaliser
         "\xE2\x80\xBA" => "'", // U+203A single right-pointing angle quotation mark
     ];
 
+    /**
+     * Returns the text with HTML entities decoded and every curly or angle quotation mark turned into a plain `'` or `"`.
+     * Example: `It&#8217;s` becomes `It's`.
+     */
     public static function normalise(string $text): string
     {
         return str_replace(array_keys(self::MAP), array_values(self::MAP), html_entity_decode($text, ENT_QUOTES, 'UTF-8'));
