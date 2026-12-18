@@ -50,8 +50,14 @@ final class CaseViews
             'reasons' => $this->reasonPills($case),
             'report_count' => (int) $case->report_count,
             'open' => $case->isOpen(),
-            'outcome' => $case->isOpen() ? '' : ($outcomes[(string) $case->outcome] ?? (string) $case->outcome),
+            'outcome' => $case->isOpen() ? '' : ($outcomes[self::endedAs($case)] ?? (string) $case->outcome),
         ];
+    }
+
+    /** How a case ended, as the key of `Reasons::outcomes()`: a removal whose content was then deleted for good ended as a deletion (the stored outcome stays `removed`, which restoring reads). */
+    private static function endedAs(ModerationCase $case): string
+    {
+        return (string) $case->outcome === 'removed' && !empty($case->content_deleted) ? 'deleted' : (string) $case->outcome;
     }
 
     /**
@@ -101,9 +107,9 @@ final class CaseViews
             'title' => $this->title((string) $case->target_type, $who),
             'who' => $who,
             'open' => $case->isOpen(),
-            'status' => $case->isOpen() ? $this->translation->translate('Unresolved') : ($outcomes[(string) $case->outcome] ?? $this->translation->translate('Resolved')),
+            'status' => $case->isOpen() ? $this->translation->translate('Unresolved') : ($outcomes[self::endedAs($case)] ?? $this->translation->translate('Resolved')),
             'outcome' => (string) $case->outcome,
-            'outcome_label' => $outcomes[(string) $case->outcome] ?? $this->translation->translate('Resolved'),
+            'outcome_label' => $outcomes[self::endedAs($case)] ?? $this->translation->translate('Resolved'),
             'resolved_by' => (string) $case->resolved_by_name,
             'resolved_at' => (int) $case->resolved_at,
             'first_reported' => (int) $case->first_reported,

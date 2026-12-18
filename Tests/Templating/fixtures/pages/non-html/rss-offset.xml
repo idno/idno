@@ -8,7 +8,6 @@
     <link>{site}/?offset=10</link>
     <language>en</language>
     <itunes:explicit>No</itunes:explicit>
-    <atom:link href="https://withknown.superfeedr.com/" rel="hub"/>
     <atom:link href="{site}/?_t=rss&amp;offset=10" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
     <!--##KNOWNFEEDITEMS##-->

@@ -7,8 +7,6 @@ link: <{site}/indieauth/token>; rel="token_endpoint"
 link: <{site}/micropub/endpoint>; rel="micropub"
 link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
-link: <https://withknown.superfeedr.com/>; rel="hub"
-link: <{site}/staticpages/delete/00000000000040008000000000000053/>; rel="self"
 location: {site}/
 pragma: no-cache
 vary: Accept

@@ -37,7 +37,10 @@ final class LegacyRegistrations implements Registrations
 
     public function isOpen(): bool
     {
-        return !empty(Idno::site()->config()->open_registration);
+        // A private site takes invitations only, whatever "Allow registration" says
+        $config = Idno::site()->config();
+
+        return !empty($config->open_registration) && empty($config->walled_garden);
     }
 
     public function canAddUsers(): bool

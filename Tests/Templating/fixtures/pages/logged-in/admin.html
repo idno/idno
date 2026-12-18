@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fixture Site — Admin</title>
 <link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="admin-template">
 <div class="idno-admin-shell">
@@ -178,6 +182,7 @@ Site configuration</h1>
                            >
 <label>Make site private</label>
 </div>
+<p class="idno-form-help">On a private site people join by invitation only, whether or not registration is allowed.</p>
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
@@ -192,7 +197,7 @@ Site configuration</h1>
 <div class="idno-form-group">
 <label class="idno-label" for="hub">WebSub hub</label>
 <input type="url" id="hub" name="hub" class="idno-input"
-                       value="https://withknown.superfeedr.com/">
+                       value="">
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
@@ -247,5 +252,6 @@ Site configuration</h1>
 </main>
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
-</body>
+<div class="blank-footer">
+</div></body>
 </html>

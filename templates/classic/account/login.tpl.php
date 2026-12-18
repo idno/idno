@@ -31,7 +31,7 @@
 
                 <div class="form-group">
                     <?php
-                    if (\Idno\Core\Idno::site()->config()->open_registration == true && \Idno\Core\Idno::site()->config()->canAddUsers()) {
+                    if (\Idno\Core\Idno::site()->config()->open_registration == true && empty(\Idno\Core\Idno::site()->config()->walled_garden) && \Idno\Core\Idno::site()->config()->canAddUsers()) {
                         ?>
                         <a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL()?>account/register"><?php echo \Idno\Core\Idno::site()->language()->_('New here? Register for an account.'); ?></a><br><br>
                         <?php

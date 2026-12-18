@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 06:57+0000\n"
+"POT-Creation-Date: 2026-12-18 00:34+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -26,7 +26,7 @@ msgid "Atmosphere"
 msgstr "Atmosphere"
 
 #: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:222
+#: ./Http/AccountController.php:235
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
@@ -36,76 +36,80 @@ msgstr "同步功能目前不可用。需要站点管理员先启用，你才能
 msgid "Please enter your AT Protocol handle."
 msgstr "请输入你的 AT Protocol handle。"
 
-#: ./Http/AccountController.php:111
+#: ./Http/AccountController.php:108
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr "这不是有效的 AT Protocol 用户名。用户名的形式类似 yourname.bsky.social。"
+
+#: ./Http/AccountController.php:117
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "无法开始身份验证：%s"
 
-#: ./Http/AccountController.php:128
+#: ./Http/AccountController.php:141
 msgid "Your choice has been saved."
 msgstr "你的选择已保存。"
 
-#: ./Http/AccountController.php:149
+#: ./Http/AccountController.php:162
 msgid "Your server did not approve the connection."
 msgstr "你的服务器没有批准此连接。"
 
-#: ./Http/AccountController.php:151
-#: ./Http/AccountController.php:176
+#: ./Http/AccountController.php:164
+#: ./Http/AccountController.php:189
 msgid "Invalid authentication state. Please try again."
 msgstr "身份验证状态无效。请重试。"
 
-#: ./Http/AccountController.php:159
+#: ./Http/AccountController.php:172
 msgid "No authorization code received."
 msgstr "未收到授权码。"
 
-#: ./Http/AccountController.php:168
+#: ./Http/AccountController.php:181
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "身份验证失败：%s"
 
-#: ./Http/AccountController.php:174
+#: ./Http/AccountController.php:187
 msgid "Authentication session expired. Please try again."
 msgstr "身份验证会话已过期。请重试。"
 
-#: ./Http/AccountController.php:178
+#: ./Http/AccountController.php:191
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "已成功连接到你的 AT Protocol 账号（%s）。"
 
-#: ./Http/AccountController.php:194
+#: ./Http/AccountController.php:207
 msgid "Disconnected from your AT Protocol account."
 msgstr "已断开与你的 AT Protocol 账号的连接。"
 
-#: ./Http/AccountController.php:197
+#: ./Http/AccountController.php:210
 #, php-format
 msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
 msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
 msgstr[0] "断开连接之前，有 %d 条记录未能从你的账户中删除。在你自己从账户中删除之前，它会一直保留在那里。"
 
-#: ./Http/AccountController.php:219
+#: ./Http/AccountController.php:232
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "此站点为私密站点，因此其帖子不会同步到 PDS。"
 
-#: ./Http/AccountController.php:225
+#: ./Http/AccountController.php:238
 msgid "Not connected to an AT Protocol account."
 msgstr "尚未连接到 AT Protocol 账号。"
 
-#: ./Http/AccountController.php:228
+#: ./Http/AccountController.php:241
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "无法创建发布记录：%s"
 
-#: ./Http/AccountController.php:231
+#: ./Http/AccountController.php:244
 msgid "No content found to backfill."
 msgstr "没有找到可同步的内容。"
 
-#: ./Http/AccountController.php:235
+#: ./Http/AccountController.php:248
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "同步已开始：%d 篇帖子已加入队列，将同步到你的账号。它们会在后台处理。"
 
-#: ./Http/AccountController.php:242
+#: ./Http/AccountController.php:255
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

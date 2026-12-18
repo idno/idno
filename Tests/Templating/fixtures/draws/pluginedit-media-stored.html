@@ -168,10 +168,11 @@ placeholder="Give it a title"     value="A &quot;recording&quot;"
 <textarea name="body" id="editor-{1}" hidden >Notes</textarea>
 </div>
 <p class="syndication">
-<span class="syndication-toggle">
+<span class="syndication-toggle idno-syndication-toggle">
 <input type="checkbox" class="checkbox" disabled name="syndication[]" id="syndication_zzedit_adal_toggle" value="zzedit::ada_l" data-toggle="toggle" data-onstyle="info" data-on="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
 &nbsp;Ada&nbsp;L" data-off="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
 &nbsp;Ada&nbsp;L" >
+<label for="syndication_zzedit_adal_toggle">Ada L</label>
 </span>
 </p>
 <div class="access-control-block">
@@ -226,10 +227,13 @@ Private
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/media/edit" />
 <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
-<button type="submit" class="idno-btn idno-btn-primary">
+<button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
-<a href="{site}/view/00000000-0000-4000-8000-0000000000cc" class="idno-btn idno-btn-ghost btn-cancel">
+<button type="submit" class="idno-btn idno-btn-ghost" name="publish_status" value="draft">
+Save as draft
+</button>
+<a href="{site}/view/00000000-0000-4000-8000-0000000000cc" class="idno-btn idno-btn-ghost">
 Cancel
 </a>
 </div>
@@ -241,7 +245,7 @@ Delete</a>
 </div>
 <script>
     /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
-       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor. The field is
+       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor and says it is required. The field is
        checked here and not with the `required` attribute, because the browser cannot focus the hidden textarea behind the editor
        and reports an error instead of a message. Buttons are not disabled: a disabled submit button would not send its own
        value (publish_status). Without JavaScript the server refuses a post with no body. */
@@ -289,6 +293,34 @@ Delete</a>
             return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
         }
 
+        // Says, beside the field, why nothing was sent (textContent: the text is the site's own, but never read as markup)
+        function complain(field, editable, on) {
+            var box = field.parentElement ? field.parentElement.querySelector('[data-required-error]') : null;
+            if (box) {
+                box.textContent = on ? (field.getAttribute('data-required-message') || '') : '';
+            }
+            if (editable) {
+                if (on) {
+                    editable.setAttribute('aria-invalid', 'true');
+                    if (box && box.id) {
+                        editable.setAttribute('aria-describedby', box.id);
+                    }
+                } else {
+                    editable.removeAttribute('aria-invalid');
+                    editable.removeAttribute('aria-describedby');
+                }
+            }
+        }
+
+        // The message goes as soon as the person starts writing
+        form.addEventListener('input', function (event) {
+            var holder = event.target && event.target.closest ? event.target.closest('.idno-editor') : null;
+            var field = holder ? holder.querySelector('textarea[data-required]') : null;
+            if (field) {
+                complain(field, holder.querySelector('[contenteditable="true"]'), false);
+            }
+        });
+
         form.addEventListener('submit', function (event) {
             if (form.hasAttribute('data-saving')) {
                 event.preventDefault();
@@ -299,6 +331,7 @@ Delete</a>
                 if (isEmpty(fields[i].value)) {
                     event.preventDefault();
                     var editable = fields[i].parentElement ? fields[i].parentElement.querySelector('[contenteditable="true"]') : null;
+                    complain(fields[i], editable, true);
                     if (editable) {
                         editable.focus();
                     }

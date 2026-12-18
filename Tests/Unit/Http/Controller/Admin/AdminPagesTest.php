@@ -395,7 +395,7 @@ final class AdminPagesTest extends TestCase
         } else {
             $this->assertSame($stored, $this->site->saved['language']);
         }
-        $this->assertSame($sent !== null && $stored === null, $this->messages->messages !== [], 'the administrator is told when a language is refused');
+        $this->assertSame($sent !== null && $stored === null, $this->refusals() !== [], 'the administrator is told when a language is refused');
     }
 
     /** Catches: a site set to a language the form does not offer (en_GB) being switched to another by the form, or losing its language on the next save. */
@@ -442,12 +442,12 @@ final class AdminPagesTest extends TestCase
         $this->assertSame('Still Saved', $this->site->saved['title']);
         if ($stored === null) {
             $this->assertArrayNotHasKey('hub', $this->site->saved, 'the stored hub is unchanged');
-            $this->assertCount(1, $this->messages->messages);
-            $this->assertSame('alert-danger', $this->messages->messages[0][1]);
+            $this->assertCount(1, $this->refusals());
+            $this->assertCount(1, $this->messages->messages, 'a refusal is said instead of "saved"');
             $this->assertStringNotContainsString('evil', $this->messages->messages[0][0], 'what was typed is not repeated');
         } else {
             $this->assertSame($stored, $this->site->saved['hub']);
-            $this->assertSame([], $this->messages->messages);
+            $this->assertSame([], $this->refusals());
         }
     }
 
@@ -475,13 +475,13 @@ final class AdminPagesTest extends TestCase
 
         if ($stored === null) {
             $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
-            $this->assertCount(1, $this->messages->messages);
+            $this->assertCount(1, $this->refusals());
         } elseif ($stored === 0) {
             $this->assertArrayNotHasKey('items_per_page', $this->site->saved);
-            $this->assertSame([], $this->messages->messages);
+            $this->assertSame([], $this->refusals());
         } else {
             $this->assertSame($stored, $this->site->saved['items_per_page']);
-            $this->assertSame([], $this->messages->messages);
+            $this->assertSame([], $this->refusals());
         }
     }
 
@@ -534,6 +534,24 @@ final class AdminPagesTest extends TestCase
 
         $this->assertCount(1, $this->messages->messages);
         $this->assertSame('alert-danger', $this->messages->messages[0][1], 'the failure is an error message');
+    }
+
+    /** @return list<array{string, string}> the error messages the administrator was shown */
+    private function refusals(): array
+    {
+        return array_values(array_filter($this->messages->messages, static fn (array $message): bool => $message[1] === 'alert-danger'));
+    }
+
+    // Catches: a settings save that worked and said nothing, so the administrator cannot tell whether it did.
+    public function testASaveThatWorkedSaysSoAndOneWithARefusalDoesNot(): void
+    {
+        $this->pages()->saveHome(self::posted('/admin/', ['title' => 'Saved']));
+        $this->assertCount(1, $this->messages->messages);
+        $this->assertSame('alert-info', $this->messages->messages[0][1]);
+
+        $this->messages->messages = [];
+        $this->pages()->saveHome(self::posted('/admin/', ['items_per_page' => '500']));
+        $this->assertSame([], array_filter($this->messages->messages, static fn (array $m): bool => $m[1] !== 'alert-danger'), 'no "saved" next to a refusal');
     }
 }
 
@@ -702,4 +720,5 @@ final class FakeAdministration implements SiteAdministration
     {
         return '2.0.0+1';
     }
+
 }

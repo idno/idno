@@ -662,8 +662,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     byte-exact copy), with the values of `Authorization`, `Proxy-Authorization`, `Cookie` and `Signature`
     replaced by `[redacted]`; `getLastResponse()` is the last body.
   - In the test environment the PHPUnit process and the rig's web server cannot reach a foreign host
-    through `Webservice` (the clients are wrapped in `LocalOnlyHttpClient`): the default hub ping to
-    `withknown.superfeedr.com` after a publish is refused inside the site and logged. A test that needs
+    through `Webservice` (the clients are wrapped in `LocalOnlyHttpClient`): the ping to a hub (a site has none
+    unless its owner sets the `hub` setting) after a publish is refused inside the site and logged. A test that needs
     another origin lists it in `IDNO_TEST_HTTP_ALLOW`.
 - `IdnoPlugins\Atmosphere\ATProtoClient` (the AT Protocol OAuth and XRPC client; tests in
   `IdnoPlugins/Atmosphere/Tests/ATProtoClientTest.php` on a `MockHttpClient`) uses the HTTP client

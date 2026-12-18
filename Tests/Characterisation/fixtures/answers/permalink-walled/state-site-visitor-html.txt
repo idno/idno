@@ -15,7 +15,7 @@ x-powered-by: https://idno.co
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title></title>
+<title>Fixture Site</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="viewport" content="initial-scale=1.0" media="(device-height: 568px)"/>
 <meta name="description" content="">
@@ -38,7 +38,7 @@ x-powered-by: https://idno.co
 <!-- Android -->
 <link rel="manifest" href="{site}/chrome/manifest.json">
 <meta property="og:type" content="website" />
-<meta property="og:title" content="" />
+<meta property="og:title" content="Fixture Site" />
 <meta property="og:site_name" content="Fixture Site" />
 <meta property="og:image" content="{site}/gfx/logos/logo_k.png" />
 <!-- JSON+LD Structured Data -->
@@ -47,7 +47,7 @@ x-powered-by: https://idno.co
     "@context": "http://schema.org",
     "@type": "WebSite",
     "url": "{site}/2026/bob-writes-a-note-for-the-members-of-the-site",
-    "name": "",
+    "name": "Fixture Site",
     "description": "",
     "publisher": "Fixture Site",
     "potentialAction": {
@@ -59,31 +59,11 @@ x-powered-by: https://idno.co
 </script>
 <!-- Dublin Core -->
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.title" content="">
+<meta name="DC.title" content="Fixture Site">
 <meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
-<!-- To silo is human, to syndicate divine -->
-<link rel="alternate" type="application/rss+xml" title=""
-      href="{site}/2026/bob-writes-a-note-for-the-members-of-the-site?_t=rss"/>
-<link rel="feed" type="application/rss+xml" title=""
-      href="{site}/2026/bob-writes-a-note-for-the-members-of-the-site?_t=rss"/>
-<link rel="alternate feed" type="application/rss+xml"
-      title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss"/>
-<link rel="alternate" type="application/json"
-      title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss" />
-<link rel="feed" type="text/html" title="Fixture Site"
-      href="{site}/content/all"/>
-<!-- Webmention endpoint -->
-<link href="{site}/webmention/" rel="http://webmention.org/"/>
-<link href="{site}/webmention/" rel="webmention"/>
 <!-- WebSub hub -->
 <link href="https://hub.example/" rel="hub"/>
-<link rel="openid.delegate" href="{site}/" />
-<link rel="openid.server" href="https://indieauth.com/openid" />
-<link rel="authorization_endpoint" href="{site}/indieauth/auth">
-<link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_entity_view page-2026 page-2026-bob-writes-a-note-for-the-members-of-the-site logged-out">
 <div class="idno-shell">

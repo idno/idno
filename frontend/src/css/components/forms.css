@@ -65,6 +65,25 @@
     gap: 0.5rem;
   }
 
+  /* A service or account a post can be sent to: a checkbox with its name beside it */
+  .idno-syndication-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-right: 1rem;
+  }
+
+  .idno-syndication-toggle label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  /* The share bookmarklet: a button to drag to the bookmarks bar */
+  .idno-bookmarklet {
+    padding: 1rem 0;
+  }
+
   .idno-tag-input {
     display: flex;
     flex-wrap: wrap;

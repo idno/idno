@@ -45,7 +45,7 @@ Passes when:
 
 - the worker finishes without exceeding `memory_limit` (it should stay in the tens of megabytes), and the time is something you can live with (write it down; a regression against the last release is a failure);
 - the mail arrives and the download works for the administrator, and answers 403 when signed out and as a member;
-- the archive opens with a standard unzip tool and holds `known.json`, `config.json`, `entities.json`, `json/`, `html/`, `files/` and `exported_data.sql`;
+- the archive opens with a standard unzip tool and holds `idno.json`, `config.json`, `entities.json`, `json/`, `html/`, `files/` and `exported_data.sql`;
 - the number of files in `json/` is the number of entities in the database (the mail says how many could not be drawn as HTML and are there as data only), and the size of `files/readable/` is about that of the uploads;
 - `config.json` holds no password, key or secret (search it for the SMTP password and the database password, and read it through once: it is made by key names, so a secret kept under an odd name would be in it);
 - `exported_data.sql` holds every account's password hash AND every user's ActivityPub private key (the archive is what restores the site, so it must; this is why it is for administrators only), and `json/` holds neither;

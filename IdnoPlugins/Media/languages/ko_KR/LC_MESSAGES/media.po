@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -90,7 +90,7 @@ msgid "Description"
 msgstr "설명"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:71
-#: ./templates/default/entity/Media/edit.html.twig:59
+#: ./templates/default/entity/Media/edit.html.twig:62
 msgid "Cancel"
 msgstr "취소"
 
@@ -102,6 +102,14 @@ msgstr "게시"
 #: ./templates/default/entity/Media.html.twig:21
 msgid "Sorry, your browser does not support the audio tag."
 msgstr "죄송해요. 이 브라우저는 오디오 재생을 지원하지 않아요."
+
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Draft"
+msgstr "임시 저장 글"
+
+#: ./templates/default/entity/Media/edit.html.twig:59
+msgid "Save as draft"
+msgstr "임시 저장"
 
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Video"

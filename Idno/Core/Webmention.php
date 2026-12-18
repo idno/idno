@@ -443,8 +443,9 @@ namespace Idno\Core {
             // Add webmention headers to the top of the page
             Idno::site()->events()->addListener(
                 'page/head', function (Event $event) {
-                    if (!empty(site()->config()->hub)) {
-                        $eventdata = $event->data();
+                    // (a process that handles a request without sending it, as a test does, has output already)
+                    // (nor to a visitor of a private site who is refused: they cannot send one)
+                    if (!headers_sent() && !Idno::site()->template()->visitorIsRefused()) {
                         header('Link: <' . \Idno\Core\Idno::site()->config()->getURL() . 'webmention/>; rel="http://webmention.org/"', false);
                         header('Link: <' . \Idno\Core\Idno::site()->config()->getURL() . 'webmention/>; rel="webmention"', false);
                     }

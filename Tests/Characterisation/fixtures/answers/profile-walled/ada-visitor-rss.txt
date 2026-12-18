@@ -13,8 +13,8 @@ x-powered-by: https://idno.co
 <?xml version="1.0"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Idno site</title>
-    <itunes:author>Idno site</itunes:author>
+    <title>Fixture Site</title>
+    <itunes:author>Fixture Site</itunes:author>
     <description><![CDATA[A social website powered by Idno]]></description>
     <itunes:summary><![CDATA[A social website powered by Idno]]></itunes:summary>
     <link>{site}/profile/ada</link>

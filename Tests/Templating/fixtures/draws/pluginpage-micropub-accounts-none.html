@@ -5,15 +5,15 @@ Manage third-party apps authorized to post to your site via Micropub.</p>
 <p>There are currently no Micropub accounts connected to this site.</p>
 </div>
 <div x-data="{ showAddForm: false }">
-<p style="margin-top:1rem;">
-<a href="#" @click.prevent="showAddForm = !showAddForm" style="font-size:0.875rem;">
-Add Micropub account
-</a>
+<p class="idno-form-actions">
+<button type="button" class="idno-btn idno-btn-ghost" @click="showAddForm = !showAddForm" :aria-expanded="showAddForm ? 'true' : 'false'">
++ Add Micropub account
+</button>
 </p>
-<div class="idno-admin-card" x-show="showAddForm" x-cloak style="margin-top:0.75rem;">
+<div class="idno-admin-card" x-show="showAddForm" x-cloak>
 <h2 class="idno-admin-card-title">Add Micropub account</h2>
 <p>To add a Micropub client account manually and generate an API token, enter the details below.</p>
-<form action="{site}/account/indiepub/add" method="post" style="margin-top:0.75rem;">
+<form action="{site}/account/indiepub/add" method="post">
 <div class="idno-form-group">
 <label class="idno-label" for="indiepub-client-id">Client ID</label>
 <input type="text" id="indiepub-client-id" name="client_id" class="idno-input" required>

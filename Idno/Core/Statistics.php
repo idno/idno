@@ -14,9 +14,18 @@ namespace Idno\Core {
                 'Users' => \Idno\Entities\User::count()
             ];
 
-            $types = \Idno\Common\ContentType::getRegisteredClasses();
-            foreach ($types as $type) {
-                $basics[$type] = call_user_func([$type, 'count']);
+            // A class a content type only still lists (stored replies, which are status updates now) is shown only while the site holds some
+            $own = [];
+            foreach (\Idno\Common\ContentType::getRegistered() as $registered) {
+                if ($registered instanceof ContentType) {
+                    $own[$registered->getEntityClass()] = true;
+                }
+            }
+            foreach (\Idno\Common\ContentType::getRegisteredClasses() as $type) {
+                $count = call_user_func([$type, 'count']);
+                if (isset($own[$type]) || $count > 0) {
+                    $basics[$type] = $count;
+                }
             }
 
             return $basics;

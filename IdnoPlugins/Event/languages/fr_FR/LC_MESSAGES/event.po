@@ -59,13 +59,13 @@ msgstr "RSVP"
 
 #: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "New RSVP"
 msgstr "Nouveau RSVP"
 
 #: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "Edit RSVP"
 msgstr "Modifier le RSVP"
 
@@ -153,7 +153,7 @@ msgstr "Annuler"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:111
 #: ./templates/classic/entity/RSVP/edit.tpl.php:78
-#: ./templates/default/entity/RSVP/edit.html.twig:62
+#: ./templates/default/entity/RSVP/edit.html.twig:60
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -178,44 +178,44 @@ msgid "RSVP:"
 msgstr "RSVP :"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
-#: ./templates/default/entity/RSVP/edit.html.twig:15
+#: ./templates/default/entity/RSVP/edit.html.twig:13
 msgid "What's the URL of the event you're responding to?"
 msgstr "Quelle est l’URL de l’évènement auquel vous répondez ?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:34
-#: ./templates/default/entity/RSVP/edit.html.twig:20
+#: ./templates/default/entity/RSVP/edit.html.twig:18
 msgid "The website address of the event"
 msgstr "L’adresse du site de l’évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
-#: ./templates/default/entity/RSVP/edit.html.twig:26
-#: ./templates/default/entity/RSVP/edit.html.twig:31
+#: ./templates/default/entity/RSVP/edit.html.twig:24
+#: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
 msgstr "Y allez-vous ?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:49
-#: ./templates/default/entity/RSVP/edit.html.twig:35
+#: ./templates/default/entity/RSVP/edit.html.twig:33
 msgid "Yes: I am attending this event"
 msgstr "Oui : je participe à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:50
-#: ./templates/default/entity/RSVP/edit.html.twig:36
+#: ./templates/default/entity/RSVP/edit.html.twig:34
 msgid "No: I am not attending this event"
 msgstr "Non : je ne participerai pas à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:51
-#: ./templates/default/entity/RSVP/edit.html.twig:37
+#: ./templates/default/entity/RSVP/edit.html.twig:35
 msgid "Maybe: I might attend this event"
 msgstr "Peut-être : je participerai peut-être à cet évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:59
-#: ./templates/default/entity/RSVP/edit.html.twig:45
+#: ./templates/default/entity/RSVP/edit.html.twig:43
 msgid "Any comments?"
 msgstr "Des commentaires ?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
-#: ./templates/default/entity/RSVP/edit.html.twig:49
+#: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "Ajoutez un commentaire (facultatif)"
 

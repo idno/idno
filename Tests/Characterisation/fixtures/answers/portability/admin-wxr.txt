@@ -108,13 +108,13 @@ x-powered-by: https://idno.co
   <wp:post_date_gmt>2026-03-12 12:00:00</wp:post_date_gmt>
   <wp:post_name>a-fixture-recording</wp:post_name>
   <dc:creator>Ada Admin</dc:creator>
-  <description><![CDATA[<div class="e-content">
+  <description><![CDATA[<div class="idno-entry-body e-content entry-content">
 
 <p>Listen to the recording.</p>
 
 </div>
 ]]></description>
-  <content:encoded><![CDATA[<div class="e-content">
+  <content:encoded><![CDATA[<div class="idno-entry-body e-content entry-content">
 
 <p>Listen to the recording.</p>
 
@@ -752,13 +752,13 @@ x-powered-by: https://idno.co
   <wp:post_date_gmt>2025-12-04 12:00:00</wp:post_date_gmt>
   <wp:post_name>bobs-recording</wp:post_name>
   <dc:creator>Bob Member</dc:creator>
-  <description><![CDATA[<div class="e-content">
+  <description><![CDATA[<div class="idno-entry-body e-content entry-content">
 
 <p>Bob talks.</p>
 
 </div>
 ]]></description>
-  <content:encoded><![CDATA[<div class="e-content">
+  <content:encoded><![CDATA[<div class="idno-entry-body e-content entry-content">
 
 <p>Bob talks.</p>
 

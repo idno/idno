@@ -64,7 +64,14 @@ All reports about the same post, comment or person are gathered into one case wh
 - **Moderator notes**: notes administrators leave each other with **Add note**. Only administrators see them.
 - **History**: what has happened to the case so far.
 
-You never see a case about yourself, whether you are the person reported or the author of the post or comment that was reported. It is not listed or counted for you and you are not emailed about it, even if you are the site's only administrator. In that case it waits until another administrator is there to handle it.
+!!! note "Reports about an administrator need a second administrator"
+    You never see a report about yourself, whether you are the person reported or the author of the post or comment
+    that was reported. It is not listed or counted for you and you are not emailed about it. This keeps the promise
+    made to everyone who reports: the person they reported is never told who reported them.
+
+    The other administrators see the report as usual. If you are the site's only administrator, nobody does: the
+    report stays unresolved until another administrator joins the site. A site that wants reports about its
+    administrators reviewed needs at least two administrators. You can [invite another one](users.md) at any time.
 
 ## Acting on a report
 

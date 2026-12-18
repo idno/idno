@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fixture Site — Account</title>
 <link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="account-template">
 <div class="idno-account-shell">
@@ -47,19 +51,19 @@
 Export your data</h1>
 <div class="idno-admin-card">
 <form action="{site}/account/export/rss" method="post">
-<h2>Export as RSS</h2>
+<h2 class="idno-admin-card-title">Export as RSS</h2>
 <p class="idno-admin-description">
 You can download an RSS version of everything you&#039;ve posted on this site. This file is suitable for importing into content management systems like WordPress, or another Idno site.
 </p>
 <div class="idno-form-group">
-<label>
+<div class="idno-checkbox-group">
 <input type="checkbox" name="allposts" id="allposts" value="1">
-Include private posts?
-</label>
+<label for="allposts">Include private posts?</label>
+</div>
 <p class="idno-form-help">Platforms like WordPress may assume that all your posts should be displayed publicly. In order to protect your privacy, you may wish to just download your public posts.</p>
 </div>
 <div class="idno-form-actions">
-<button type="submit" class="idno-btn-primary">Download RSS Feed</button>
+<button type="submit" class="idno-btn idno-btn-primary">Download RSS Feed</button>
 </div>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
@@ -67,21 +71,21 @@ Include private posts?
 <input type="hidden" name="__bTa" value="/account/export/rss" />
 </form>
 </div>
-<div class="idno-admin-card" style="margin-top: 1.5rem;">
+<div class="idno-admin-card">
 <form action="{site}/account/export/wxr" method="post">
-<h2>Export as WordPress (WXR)</h2>
+<h2 class="idno-admin-card-title">Export as WordPress (WXR)</h2>
 <p class="idno-admin-description">
 Download a WordPress eXtended RSS (WXR) file. This format includes additional metadata such as post dates, slugs, and comments, and is the standard format for importing into WordPress.
 </p>
 <div class="idno-form-group">
-<label>
+<div class="idno-checkbox-group">
 <input type="checkbox" name="allposts" id="allposts_wxr" value="1">
-Include private posts?
-</label>
+<label for="allposts_wxr">Include private posts?</label>
+</div>
 <p class="idno-form-help">Platforms like WordPress may assume that all your posts should be displayed publicly. In order to protect your privacy, you may wish to just download your public posts.</p>
 </div>
 <div class="idno-form-actions">
-<button type="submit" class="idno-btn-primary">Download WXR File</button>
+<button type="submit" class="idno-btn idno-btn-primary">Download WXR File</button>
 </div>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
@@ -93,5 +97,6 @@ Include private posts?
 </main>
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
-</body>
+<div class="blank-footer">
+</div></body>
 </html>

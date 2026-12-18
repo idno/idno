@@ -173,7 +173,7 @@ final class PortabilityPages
             fpassthru($stream);
             fclose($stream);
         }, 200);
-        $response->headers->set('Content-Type', $wxr ? 'application/xml' : 'text/rss;charset=UTF-8');
+        $response->headers->set('Content-Type', $wxr ? 'application/xml' : 'application/rss+xml;charset=UTF-8');
         $response->headers->set('Content-Disposition', 'attachment; filename=' . ($ofTheRequester ? 'user_export' : 'export') . ($wxr ? '.xml' : '.rss'));
         $response->headers->set('Content-Length', (string) $size);
         $response->headers->set('X-Content-Type-Options', 'nosniff');

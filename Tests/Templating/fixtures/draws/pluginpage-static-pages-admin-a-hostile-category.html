@@ -32,16 +32,15 @@ Pages are a great way to add content to your site that you want to keep separate
 </td>
 <td class="staticpages-muted">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</td>
 <td class="staticpages-actions staticpages-actions-pages">
-<span class="staticpages-not-homepage">
-<a data-form-id="{form-1}"   title="Make homepage"  href="{site}/staticpage/homepage/set/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } ">🏠</a>
-</span>
-<a href="{site}/staticpage/edit/0000000000004000800000000000aa01" class="staticpages-action" title="Edit page">
+<div class="staticpages-action-row">
+<a data-form-id="{form-1}"  class="staticpages-action staticpages-not-homepage"   title="Make homepage"  href="{site}/staticpage/homepage/set/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+<span class="staticpages-visually-hidden">Make homepage</span></a>
+<a href="{site}/staticpage/edit/0000000000004000800000000000aa01" class="staticpages-action" title="Edit page" aria-label="Edit page">
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
-<span class="staticpages-danger">
-<a data-form-id="{form-2}"   title="Delete page"  href="{site}/staticpage/delete/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-</a>
-</span>
+<a data-form-id="{form-2}"  class="staticpages-action staticpages-danger"   title="Delete page"  href="{site}/staticpage/delete/0000000000004000800000000000aa01" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete page</span></a>
+</div>
 </td>
 </tr>
 </tbody>
@@ -51,7 +50,7 @@ Pages are a great way to add content to your site that you want to keep separate
 <div class="idno-admin-card" x-data="{ showAddCategory: false }">
 <div class="staticpages-header">
 <h2 class="idno-admin-card-title">Categories</h2>
-<button type="button" @click="showAddCategory = !showAddCategory" class="idno-btn staticpages-small-button">
+<button type="button" @click="showAddCategory = !showAddCategory; if (showAddCategory) { $nextTick(() => $refs.newCategory.focus()) }" class="idno-btn staticpages-small-button">
 + Add category
 </button>
 </div>
@@ -60,7 +59,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 </p>
 <div x-show="showAddCategory" x-cloak class="staticpages-add-category">
 <form action="{site}/admin/staticpages/add/" method="post" class="staticpages-inline-form">
-<input type="text" name="category" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
+<input type="text" name="category" x-ref="newCategory" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
 <button type="submit" class="idno-btn idno-btn-primary">Add</button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
@@ -100,13 +99,13 @@ If you plan on adding many pages, you may want to group them under categories. H
 </td>
 <td>1</td>
 <td class="staticpages-actions">
-<a href="#" @click.prevent="editing = true">
+<div class="staticpages-action-row">
+<a href="#" class="staticpages-action" @click.prevent="editing = true" title="Edit" aria-label="Edit">
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
 </a>
-<span class="staticpages-danger">
-<a data-form-id="{form-3}"   href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-</a>
-</span>
+<a data-form-id="{form-3}"  class="staticpages-action staticpages-danger"   title="Delete"  href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete</span></a>
+</div>
 </td>
 </tr>
 <tr class="staticpages-row"  x-data="{ editing: false }">

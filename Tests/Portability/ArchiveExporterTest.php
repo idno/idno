@@ -128,7 +128,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         file_put_contents($path, stream_get_contents(Idno::container()->get(FileStore::class)->readStream($id)));
         $zip = new \ZipArchive();
         $this->assertTrue($zip->open($path) === true);
-        $this->assertNotFalse($zip->locateName('known.json'));
+        $this->assertNotFalse($zip->locateName('idno.json'));
         $this->assertNotFalse($zip->locateName('json/' . $article->getID() . '.json'));
         $zip->close();
     }
@@ -225,7 +225,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         mkdir($parent, 0700);
         $this->removeAfterwards($parent);
         $exporter = $this->exporter();
-        // The settings cannot be read: the exception comes after known.json is written, before the end.
+        // The settings cannot be read: the exception comes after idno.json is written, before the end.
         $broken = new ArchiveExporter(
             Idno::container()->get(EntityRepository::class),
             Idno::container()->get(FileStore::class),
@@ -420,7 +420,7 @@ final class ArchiveExporterTest extends PortabilityTestCase
         [$folder, $entities] = $this->exportAndRead($this->exporter(new FileStore(new Filesystem($down), 'uploads'), null, new MockHttpClient(new MockResponse('', ['http_code' => 404])), null, null), $report);
 
         $this->assertSame(2, $report->filesUnread, 'each file is counted once, however many entries use it');
-        $this->assertFileExists($folder . '/known.json', 'the export still finishes');
+        $this->assertFileExists($folder . '/idno.json', 'the export still finishes');
     }
 
     public function testAnAttachmentOnAnotherOriginIsFetchedByTheRemoteClientWithTheSizeLimit(): void

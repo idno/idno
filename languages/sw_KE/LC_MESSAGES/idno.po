@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 14:27+0000\n"
+"POT-Creation-Date: 2026-12-18 03:48+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Ongeza %s"
 msgid "Edit %s"
 msgstr "Hariri %s"
 
-#: ./Idno/Common/Entity.php:1211
+#: ./Idno/Common/Entity.php:1276
 msgid "There was a problem syndicating."
 msgstr "Kulikuwa na tatizo la kusambaza."
 
-#: ./Idno/Common/Entity.php:1516
+#: ./Idno/Common/Entity.php:1581
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Tovuti hii haikuweza kuunganisha faili zako na chapisho, kwa hivyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
 
@@ -330,45 +330,45 @@ msgstr "Picha yako haikubadilishwa."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Picha yako haikubadilishwa: picha ya wasifu inaweza kuwa JPEG, PNG au GIF."
 
-#: ./Idno/Entities/User.php:1637
+#: ./Idno/Entities/User.php:1676
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Akaunti nyingi mno zinafutwa kwa wakati mmoja. Subiri hadi baadhi yake ziishe, kisha ujaribu tena."
 
-#: ./Idno/Entities/User.php:1642
+#: ./Idno/Entities/User.php:1681
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "Akaunti ya %s haikuweza kufungwa, kwa hiyo hakuna kilichofutwa. Tafadhali jaribu tena."
 
-#: ./Idno/Entities/User.php:1648
+#: ./Idno/Entities/User.php:1687
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "Akaunti ya %s imefungwa, lakini kuiondoa hakukuweza kuanzishwa. Ifute tena ili kuendelea."
 
-#: ./Idno/Entities/User.php:1650
+#: ./Idno/Entities/User.php:1689
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yanaondolewa chinichini, na akaunti yenyewe itaondolewa yasipobaki maudhui yoyote."
 
-#: ./Idno/Entities/User.php:1673
+#: ./Idno/Entities/User.php:1712
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yaliyobaki yanafutwa sasa."
 
-#: ./Idno/Entities/User.php:1675
+#: ./Idno/Entities/User.php:1714
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "Akaunti ya %s tayari inafutwa na kazi nyingine."
 
-#: ./Idno/Entities/User.php:1677
+#: ./Idno/Entities/User.php:1716
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "Akaunti ya %s imefungwa na inafutwa, lakini kitu fulani chake hakikuweza kufutwa (huenda plugin imekataa). Orodha ya watumiaji inaonyesha kilichobaki. Ifute tena ili kujaribu tena."
 
-#: ./Idno/Entities/User.php:2188
+#: ./Idno/Entities/User.php:2227
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Huwezi kujiondolea haki zako za usimamizi wala kufuta akaunti yako mwenyewe hapa. Msimamizi mwingine anaweza."
 
-#: ./Idno/Entities/User.php:2190
+#: ./Idno/Entities/User.php:2229
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ndiye msimamizi pekee, kwa hiyo hakuna kilichobadilishwa."
@@ -602,42 +602,46 @@ msgstr "Usimamizi"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:143
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "Hub ya WebSub lazima iwe anwani ya wavuti inayoanza na http:// au https://, kwa hiyo haikuhifadhiwa."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:147
+#: ./Idno/Http/Controller/Admin/AdminPages.php:150
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "Idadi ya posti kwa kila ukurasa lazima iwe namba kati ya 1 na 100, kwa hiyo haikuhifadhiwa."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:157
+#: ./Idno/Http/Controller/Admin/AdminPages.php:161
 msgid "Choose a language from the list."
 msgstr "Chagua lugha kutoka kwenye orodha."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:172
+#: ./Idno/Http/Controller/Admin/AdminPages.php:176
 msgid "Your settings could not be saved."
 msgstr "Mipangilio yako haikuweza kuhifadhiwa."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:182
+#: ./Idno/Http/Controller/Admin/AdminPages.php:178
+msgid "The site settings were saved."
+msgstr "Mipangilio ya tovuti imehifadhiwa."
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:188
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Kuhusu Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:205
+#: ./Idno/Http/Controller/Admin/AdminPages.php:211
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "Tovuti yako iko tayari"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:231
+#: ./Idno/Http/Controller/Admin/AdminPages.php:237
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "Takwimu"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:253
+#: ./Idno/Http/Controller/Admin/AdminPages.php:259
 #: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/diagnostics.html.twig:1
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
 msgstr "Uchunguzi"
@@ -1056,7 +1060,7 @@ msgstr "Ingia"
 msgid "Oops! That username or password isn't right. Please try again."
 msgstr "Lo! Jina hilo la mtumiaji au nenosiri si sahihi. Tafadhali jaribu tena."
 
-#: ./Idno/Http/Controller/Session/SessionPages.php:150
+#: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr "Umeondoka. Tutaonana hivi karibuni!"
 
@@ -1201,6 +1205,10 @@ msgid "other files in the folder configuration"
 msgstr "mafaili mengine kwenye folda configuration"
 
 #: ./Idno/Install/InstallForm.php:57
+msgid "Enter a name for the site."
+msgstr "Weka jina la tovuti."
+
+#: ./Idno/Install/InstallForm.php:60
 msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
 msgstr "Andika domain peke yake, kwa mfano notes.example.com: bila https://, bila mkwaju na bila chochote baada yake."
 
@@ -1951,7 +1959,7 @@ msgstr "Chagua saa za eneo lako."
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:149
+#: ./templates/default/admin/home.html.twig:150
 msgid "Save updates"
 msgstr "Hifadhi mabadiliko"
 
@@ -2299,7 +2307,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "Maudhui ya tovuti binafsi yanaonekana tu ukiwa umeingia."
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:99
+#: ./templates/default/admin/home.html.twig:100
 msgid "Per-post privacy"
 msgstr "Faragha ya kila posti"
 
@@ -2308,12 +2316,12 @@ msgid "Show per-post privacy settings."
 msgstr "Onyesha mipangilio ya faragha kwa kila posti."
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:109
 msgid "Technical Settings"
 msgstr "Mipangilio ya kiufundi"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:111
+#: ./templates/default/admin/home.html.twig:112
 msgid "WebSub hub"
 msgstr "Hub ya WebSub"
 
@@ -2339,17 +2347,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "Hii inatumia picha za wasifu za wanachama kama favicon ya tovuti."
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:128
+#: ./templates/default/admin/home.html.twig:129
 msgid "Backup share image"
 msgstr "Picha mbadala ya kushiriki"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:130
+#: ./templates/default/admin/home.html.twig:131
 msgid "Backup share image URL"
 msgstr "URL ya picha mbadala ya kushiriki"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:132
+#: ./templates/default/admin/home.html.twig:133
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "Weka URL ya picha itakayotumika kwa kawaida posti zinaposhirikiwa kwenye mitandao ya kijamii."
 
@@ -3009,17 +3017,20 @@ msgstr "Nyuma"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
+#: ./templates/default/forms/usersearch.html.twig:26
 msgid "Prev"
 msgstr "Nyuma"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:82
+#: ./templates/default/forms/usersearch.html.twig:27
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "Mbele"
 
 #: ./templates/classic/pages/home/nocontent.tpl.php:10
+#: ./templates/default/forms/usersearch.html.twig:22
 #: ./templates/default/pages/home/nocontent.html.twig:8
 msgid "We couldn't find anything that matches your search."
 msgstr "Hatukupata chochote kinacholingana na utafutaji wako."
@@ -3042,7 +3053,7 @@ msgstr "Mpya zaidi"
 msgid "Older"
 msgstr "Za zamani zaidi"
 
-#: ./templates/default/account-shell.html.twig:9
+#: ./templates/default/account-shell.html.twig:8
 #: ./templates/default/account-shell.html.twig:20
 msgid "Account"
 msgstr "Akaunti"
@@ -3243,7 +3254,7 @@ msgstr "URL ya wasifu"
 msgid "Your API key"
 msgstr "Ufunguo wako wa API"
 
-#: ./templates/default/admin-shell.html.twig:9
+#: ./templates/default/admin-shell.html.twig:8
 #: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "Usimamizi"
@@ -3263,13 +3274,13 @@ msgid "Open source project details"
 msgstr "Maelezo ya mradi wa chanzo huria"
 
 #: ./templates/default/admin/about.html.twig:21
-#: ./templates/default/admin/diagnostics.html.twig:4
+#: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Toleo: %s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:162
+#: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Toleo jipya zaidi la Idno linapatikana: %s"
@@ -3281,7 +3292,7 @@ msgstr "Unatumia toleo jipya kabisa la Idno."
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 #, php-format
 msgid "%s installed"
 msgstr "Toleo lililosakinishwa: %s"
@@ -3291,45 +3302,45 @@ msgstr "Toleo lililosakinishwa: %s"
 msgid "(v%s required)"
 msgstr "(inahitaji v%s)"
 
-#: ./templates/default/admin/diagnostics.html.twig:9
+#: ./templates/default/admin/diagnostics.html.twig:4
 msgid "This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install."
 msgstr "Ukurasa huu unakupa maelezo yanayoweza kukusaidia wewe au wengine kuchunguza matatizo yoyote unayokumbana nayo kwenye Idno yako."
 
-#: ./templates/default/admin/diagnostics.html.twig:23
+#: ./templates/default/admin/diagnostics.html.twig:17
 msgid "Basic checks on installation discovered no problems."
 msgstr "Ukaguzi wa msingi wa usakinishaji haukupata tatizo lolote."
 
-#: ./templates/default/admin/diagnostics.html.twig:28
+#: ./templates/default/admin/diagnostics.html.twig:22
 msgid "What Idno needs from this server"
 msgstr "Kile Idno inahitaji kutoka kwa seva hii"
 
-#: ./templates/default/admin/diagnostics.html.twig:30
+#: ./templates/default/admin/diagnostics.html.twig:24
 #, php-format
 msgid "Version %s or greater"
 msgstr "Toleo %s au jipya zaidi"
 
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 msgid "too old"
 msgstr "ni la zamani mno"
 
-#: ./templates/default/admin/diagnostics.html.twig:34
+#: ./templates/default/admin/diagnostics.html.twig:28
 msgid "PHP extensions required"
 msgstr "Viendelezi vya PHP vinavyohitajika"
 
-#: ./templates/default/admin/diagnostics.html.twig:35
+#: ./templates/default/admin/diagnostics.html.twig:29
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
 msgstr "Hivi vinapanua jinsi PHP inavyofanya kazi, na vinahitajika kwa mambo kama kuhifadhi kwenye database, Webmention, n.k. Bofya jina la kiendelezi ili ujifunze zaidi kukihusu, pamoja na maelekezo ya kukisakinisha."
 
-#: ./templates/default/admin/diagnostics.html.twig:36
+#: ./templates/default/admin/diagnostics.html.twig:30
 msgid "missing"
 msgstr "hakipo"
 
-#: ./templates/default/admin/diagnostics.html.twig:44
-#: ./templates/default/admin/diagnostics.html.twig:75
+#: ./templates/default/admin/diagnostics.html.twig:39
+#: ./templates/default/admin/diagnostics.html.twig:67
 msgid "Generate detailed report"
 msgstr "Tengeneza ripoti kamili"
 
-#: ./templates/default/admin/diagnostics.html.twig:59
+#: ./templates/default/admin/diagnostics.html.twig:51
 msgid "Generating..."
 msgstr "Inatengeneza..."
 
@@ -3612,15 +3623,19 @@ msgstr "Tovuti ya mtumiaji mmoja"
 msgid "Show profile info on homepage."
 msgstr "Onyesha maelezo ya wasifu kwenye ukurasa wa mwanzo."
 
-#: ./templates/default/admin/home.html.twig:115
+#: ./templates/default/admin/home.html.twig:91
+msgid "On a private site people join by invitation only, whether or not registration is allowed."
+msgstr "Kwenye tovuti ya faragha watu hujiunga kwa mwaliko pekee, iwe usajili umeruhusiwa au la."
+
+#: ./templates/default/admin/home.html.twig:116
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "Hub iliyohifadhiwa kwa tovuti hii haitumiki, kwa sababu si anwani ya kawaida ya wavuti inayoanza na http:// au https://. Andika anwani sahihi, au acha hapa patupu ili usitumie hub."
 
-#: ./templates/default/admin/home.html.twig:123
+#: ./templates/default/admin/home.html.twig:124
 msgid "Avatar as favicon"
 msgstr "Picha ya wasifu kama favicon"
 
-#: ./templates/default/admin/home.html.twig:139
+#: ./templates/default/admin/home.html.twig:140
 msgid "Include permalinks when syndicating"
 msgstr "Weka link za kudumu unaposambaza"
 
@@ -3882,7 +3897,7 @@ msgid "You can still invite people: each invitation gets a link that you can cop
 msgstr "Bado unaweza kualika watu: kila mwaliko unapata link unayoweza kunakili kutoka kwenye orodha iliyo hapa chini na kuituma mwenyewe."
 
 #: ./templates/default/admin/users/invite.html.twig:7
-#: ./templates/default/admin/welcome.html.twig:16
+#: ./templates/default/admin/welcome.html.twig:17
 msgid "Set up email"
 msgstr "Sanidi barua pepe"
 
@@ -3922,51 +3937,51 @@ msgstr "Tuma mialiko"
 msgid "You are signed in as %s, the administrator of this site."
 msgstr "Umeingia kama %s, msimamizi wa tovuti hii."
 
-#: ./templates/default/admin/welcome.html.twig:3
+#: ./templates/default/admin/welcome.html.twig:4
 msgid "What to do next"
 msgstr "Hatua zinazofuata"
 
-#: ./templates/default/admin/welcome.html.twig:7
+#: ./templates/default/admin/welcome.html.twig:8
 msgid "Write your first post"
 msgstr "Andika posti yako ya kwanza"
 
-#: ./templates/default/admin/welcome.html.twig:8
+#: ./templates/default/admin/welcome.html.twig:9
 msgid "Opens the new post form. What you publish appears on your home page."
 msgstr "Inafungua fomu ya posti mpya. Unachochapisha kinaonekana kwenye ukurasa wako wa mwanzo."
 
-#: ./templates/default/admin/welcome.html.twig:12
+#: ./templates/default/admin/welcome.html.twig:13
 msgid "Review your site settings"
 msgstr "Kagua mipangilio ya tovuti yako"
 
-#: ./templates/default/admin/welcome.html.twig:13
+#: ./templates/default/admin/welcome.html.twig:14
 msgid "The description of the site, and who can sign up."
 msgstr "Maelezo ya tovuti, na nani anaweza kujisajili."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "A mail server is set. You can send yourself a test message there."
 msgstr "Seva ya barua pepe imewekwa. Unaweza kujitumia ujumbe wa majaribio huko."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "Until a mail server is entered there, the site cannot send mail, including password reset messages."
 msgstr "Hadi seva ya barua pepe iwekwe huko, tovuti haiwezi kutuma barua pepe, zikiwemo za kuweka upya nenosiri."
 
-#: ./templates/default/admin/welcome.html.twig:20
+#: ./templates/default/admin/welcome.html.twig:21
 msgid "Background tasks"
 msgstr "Kazi za chinichini"
 
-#: ./templates/default/admin/welcome.html.twig:22
+#: ./templates/default/admin/welcome.html.twig:23
 msgid "Background tasks are switched on. Keep this command running on the server:"
 msgstr "Kazi za chinichini zimewashwa. Acha amri hii ikiendelea kwenye seva:"
 
-#: ./templates/default/admin/welcome.html.twig:24
+#: ./templates/default/admin/welcome.html.twig:25
 msgid "Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:"
 msgstr "Zinahitajika tu kuunganisha tovuti hii na Mastodon na sehemu nyingine ya Fediverse. Ongeza mstari huu kwenye faili configuration/config.ini:"
 
-#: ./templates/default/admin/welcome.html.twig:26
+#: ./templates/default/admin/welcome.html.twig:27
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
 msgstr "na uache amri hii ikiendelea kwenye seva, ndani ya folda ilimo Idno (kampuni yako ya hosting inaweza kuiita worker au daemon):"
 
-#: ./templates/default/admin/welcome.html.twig:31
+#: ./templates/default/admin/welcome.html.twig:33
 msgid "Go to your site"
 msgstr "Nenda kwenye tovuti yako"
 
@@ -4188,6 +4203,10 @@ msgstr "Kipande cha msimbo"
 msgid "Horizontal rule"
 msgstr "Mstari mlalo"
 
+#: ./templates/default/forms/input/richtext.html.twig:52
+msgid "This field is required."
+msgstr "Sehemu hii inahitajika."
+
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
 msgid "%s or %s"
@@ -4328,8 +4347,8 @@ msgstr "Ingia"
 msgid "Search posts..."
 msgstr "Tafuta posti..."
 
-#: ./templates/default/shell/syndication.html.twig:7
-#: ./templates/default/shell/syndication.html.twig:10
+#: ./templates/default/shell/syndication.html.twig:8
+#: ./templates/default/shell/syndication.html.twig:11
 #, php-format
 msgid "%s: all content"
 msgstr "%s: maudhui yote"

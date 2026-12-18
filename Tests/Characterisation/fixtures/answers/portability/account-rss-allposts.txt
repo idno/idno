@@ -2,7 +2,7 @@ status 200
 cache-control: no-store, no-cache, must-revalidate
 content-disposition: attachment; filename=user_export.rss
 content-length: <the length of the body>
-content-type: text/rss;charset=UTF-8
+content-type: application/rss+xml;charset=UTF-8
 expires: <past>
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"
 link: <{site}/indieauth/token>; rel="token_endpoint"
@@ -253,7 +253,7 @@ x-powered-by: https://idno.co
   <wp:post_type>post</wp:post_type>
   <wp:status>publish</wp:status>
   <dc:creator>Bob Member</dc:creator>
-  <description><![CDATA[<div class="e-content">
+  <description><![CDATA[<div class="idno-entry-body e-content entry-content">
 
 <p>Bob talks.</p>
 

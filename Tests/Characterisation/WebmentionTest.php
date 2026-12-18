@@ -11,25 +11,15 @@ namespace Tests\Characterisation {
     class WebmentionTest extends CharacterisationTestCase
     {
 
-        public function testEndpointIsAdvertisedInBodyAndNotInLinkHeader(): void
+        // Catches: a site with no hub (a new site has none) not telling a sender that discovers by headers where its webmention endpoint is.
+        public function testEndpointIsAdvertisedInBodyAndInLinkHeaderWhateverTheHub(): void
         {
-            // The Link header advertises the endpoint only on a site that has a hub (a fresh site has one): the case here is a site with none, which the test
-            // sets up itself and puts back.
-            $config = \Idno\Core\Idno::site()->config();
-            $hub    = $config->hub;
-            $config->hub = '';
-            $config->save();
-            try {
-                $base = $this->site()->baseUrl();
-                $r    = $this->site()->request('GET', '');
+            $base = $this->site()->baseUrl();
+            $r    = $this->site()->request('GET', '');
 
-                $this->assertSame(200, $r->status);
-                $this->assertStringContainsString('<link href="' . $base . 'webmention/" rel="webmention"/>', $r->body);
-                $this->assertStringNotContainsString('rel="webmention"', (string)$r->header('Link'));
-            } finally {
-                $config->hub = $hub;
-                $config->save();
-            }
+            $this->assertSame(200, $r->status);
+            $this->assertStringContainsString('<link href="' . $base . 'webmention/" rel="webmention"/>', $r->body);
+            $this->assertStringContainsString('<' . $base . 'webmention/>; rel="webmention"', (string)$r->header('Link'));
         }
 
         public function testGetEndpointIs200AndServesHtmlPage(): void

@@ -58,13 +58,13 @@ msgstr "RSVP"
 
 #: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "New RSVP"
 msgstr "新建 RSVP"
 
 #: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "Edit RSVP"
 msgstr "编辑 RSVP"
 
@@ -152,7 +152,7 @@ msgstr "取消"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:111
 #: ./templates/classic/entity/RSVP/edit.tpl.php:78
-#: ./templates/default/entity/RSVP/edit.html.twig:62
+#: ./templates/default/entity/RSVP/edit.html.twig:60
 msgid "Save"
 msgstr "保存"
 
@@ -177,44 +177,44 @@ msgid "RSVP:"
 msgstr "RSVP："
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
-#: ./templates/default/entity/RSVP/edit.html.twig:15
+#: ./templates/default/entity/RSVP/edit.html.twig:13
 msgid "What's the URL of the event you're responding to?"
 msgstr "你要回复的活动网址是什么？"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:34
-#: ./templates/default/entity/RSVP/edit.html.twig:20
+#: ./templates/default/entity/RSVP/edit.html.twig:18
 msgid "The website address of the event"
 msgstr "活动的网址"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
-#: ./templates/default/entity/RSVP/edit.html.twig:26
-#: ./templates/default/entity/RSVP/edit.html.twig:31
+#: ./templates/default/entity/RSVP/edit.html.twig:24
+#: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
 msgstr "你会参加吗？"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:49
-#: ./templates/default/entity/RSVP/edit.html.twig:35
+#: ./templates/default/entity/RSVP/edit.html.twig:33
 msgid "Yes: I am attending this event"
 msgstr "参加：我会出席这个活动"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:50
-#: ./templates/default/entity/RSVP/edit.html.twig:36
+#: ./templates/default/entity/RSVP/edit.html.twig:34
 msgid "No: I am not attending this event"
 msgstr "不参加：我不会出席这个活动"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:51
-#: ./templates/default/entity/RSVP/edit.html.twig:37
+#: ./templates/default/entity/RSVP/edit.html.twig:35
 msgid "Maybe: I might attend this event"
 msgstr "可能参加：我可能会出席这个活动"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:59
-#: ./templates/default/entity/RSVP/edit.html.twig:45
+#: ./templates/default/entity/RSVP/edit.html.twig:43
 msgid "Any comments?"
 msgstr "有什么想说的吗？"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
-#: ./templates/default/entity/RSVP/edit.html.twig:49
+#: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "添加评论（可选）"
 

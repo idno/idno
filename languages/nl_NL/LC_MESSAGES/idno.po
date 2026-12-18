@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 14:27+0000\n"
+"POT-Creation-Date: 2026-12-18 03:48+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Nieuw: %s"
 msgid "Edit %s"
 msgstr "Bewerken: %s"
 
-#: ./Idno/Common/Entity.php:1211
+#: ./Idno/Common/Entity.php:1276
 msgid "There was a problem syndicating."
 msgstr "Er ging iets mis bij het sturen naar andere diensten."
 
-#: ./Idno/Common/Entity.php:1516
+#: ./Idno/Common/Entity.php:1581
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Deze site kon je bestanden niet aan het bericht koppelen, dus er is niets opgeslagen. Probeer het opnieuw."
 
@@ -330,45 +330,45 @@ msgstr "Je foto is niet gewijzigd."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Je foto is niet gewijzigd: een profielfoto kan JPEG, PNG of GIF zijn."
 
-#: ./Idno/Entities/User.php:1637
+#: ./Idno/Entities/User.php:1676
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Er worden te veel accounts tegelijk verwijderd. Wacht tot een deel ervan weg is en probeer het dan opnieuw."
 
-#: ./Idno/Entities/User.php:1642
+#: ./Idno/Entities/User.php:1681
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s kon niet worden gesloten, dus er is niets verwijderd. Probeer het opnieuw."
 
-#: ./Idno/Entities/User.php:1648
+#: ./Idno/Entities/User.php:1687
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s is gesloten, maar het verwijderen van het account kon niet worden gestart. Verwijder het opnieuw om verder te gaan."
 
-#: ./Idno/Entities/User.php:1650
+#: ./Idno/Entities/User.php:1689
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s is gesloten en wordt verwijderd: de inhoud wordt op de achtergrond verwijderd en het account zelf zodra er niets meer van over is."
 
-#: ./Idno/Entities/User.php:1673
+#: ./Idno/Entities/User.php:1712
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s is gesloten en wordt verwijderd: de rest van de inhoud wordt nu verwijderd."
 
-#: ./Idno/Entities/User.php:1675
+#: ./Idno/Entities/User.php:1714
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s wordt al door een andere taak verwijderd."
 
-#: ./Idno/Entities/User.php:1677
+#: ./Idno/Entities/User.php:1716
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s is gesloten en wordt verwijderd, maar iets wat erbij hoort kon niet worden verwijderd (misschien heeft een plug-in geweigerd). In de ledenlijst staat wat er nog is. Verwijder het opnieuw om het nog eens te proberen."
 
-#: ./Idno/Entities/User.php:2188
+#: ./Idno/Entities/User.php:2227
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Je kunt hier je eigen beheerdersrechten niet intrekken en je eigen account niet verwijderen. Een andere beheerder kan dat wel."
 
-#: ./Idno/Entities/User.php:2190
+#: ./Idno/Entities/User.php:2229
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s is de enige beheerder, dus er is niets gewijzigd."
@@ -602,42 +602,46 @@ msgstr "Beheer"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:143
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "De WebSub-hub is niet opgeslagen: die moet een webadres zijn dat begint met http:// of https://."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:147
+#: ./Idno/Http/Controller/Admin/AdminPages.php:150
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "“Items per pagina” is niet opgeslagen: dit moet een getal van 1 tot 100 zijn."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:157
+#: ./Idno/Http/Controller/Admin/AdminPages.php:161
 msgid "Choose a language from the list."
 msgstr "Kies een taal uit de lijst."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:172
+#: ./Idno/Http/Controller/Admin/AdminPages.php:176
 msgid "Your settings could not be saved."
 msgstr "Je instellingen konden niet worden opgeslagen."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:182
+#: ./Idno/Http/Controller/Admin/AdminPages.php:178
+msgid "The site settings were saved."
+msgstr "De site-instellingen zijn opgeslagen."
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:188
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Over Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:205
+#: ./Idno/Http/Controller/Admin/AdminPages.php:211
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "Je website is klaar"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:231
+#: ./Idno/Http/Controller/Admin/AdminPages.php:237
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "Statistieken"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:253
+#: ./Idno/Http/Controller/Admin/AdminPages.php:259
 #: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/diagnostics.html.twig:1
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
 msgstr "Diagnostiek"
@@ -1056,7 +1060,7 @@ msgstr "Inloggen"
 msgid "Oops! That username or password isn't right. Please try again."
 msgstr "Oeps! Die gebruikersnaam of dat wachtwoord klopt niet. Probeer het opnieuw."
 
-#: ./Idno/Http/Controller/Session/SessionPages.php:150
+#: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr "Je bent uitgelogd. Tot snel!"
 
@@ -1201,6 +1205,10 @@ msgid "other files in the folder configuration"
 msgstr "andere bestanden in de map configuration"
 
 #: ./Idno/Install/InstallForm.php:57
+msgid "Enter a name for the site."
+msgstr "Geef de site een naam."
+
+#: ./Idno/Install/InstallForm.php:60
 msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
 msgstr "Vul alleen het domein in, bijvoorbeeld notes.example.com: zonder https://, zonder slash en zonder iets erachter."
 
@@ -1951,7 +1959,7 @@ msgstr "Geef je tijdzone op."
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:149
+#: ./templates/default/admin/home.html.twig:150
 msgid "Save updates"
 msgstr "Wijzigingen opslaan"
 
@@ -2299,7 +2307,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "Inhoud op een privéwebsite is alleen zichtbaar als je bent ingelogd."
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:99
+#: ./templates/default/admin/home.html.twig:100
 msgid "Per-post privacy"
 msgstr "Privacy per bericht"
 
@@ -2308,12 +2316,12 @@ msgid "Show per-post privacy settings."
 msgstr "Privacyinstellingen per bericht tonen."
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:109
 msgid "Technical Settings"
 msgstr "Technische instellingen"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:111
+#: ./templates/default/admin/home.html.twig:112
 msgid "WebSub hub"
 msgstr "WebSub-hub"
 
@@ -2339,17 +2347,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "Hiermee worden de avatars van leden als favicon van de website gebruikt."
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:128
+#: ./templates/default/admin/home.html.twig:129
 msgid "Backup share image"
 msgstr "Reserveafbeelding voor delen"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:130
+#: ./templates/default/admin/home.html.twig:131
 msgid "Backup share image URL"
 msgstr "URL van de reserveafbeelding voor delen"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:132
+#: ./templates/default/admin/home.html.twig:133
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "Geef de URL op van een afbeelding die je als standaardafbeelding voor delen op sociale media wilt gebruiken."
 
@@ -3009,17 +3017,20 @@ msgstr "Vorige"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
+#: ./templates/default/forms/usersearch.html.twig:26
 msgid "Prev"
 msgstr "Vorige"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:82
+#: ./templates/default/forms/usersearch.html.twig:27
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "Volgende"
 
 #: ./templates/classic/pages/home/nocontent.tpl.php:10
+#: ./templates/default/forms/usersearch.html.twig:22
 #: ./templates/default/pages/home/nocontent.html.twig:8
 msgid "We couldn't find anything that matches your search."
 msgstr "We konden niets vinden dat bij je zoekopdracht past."
@@ -3042,7 +3053,7 @@ msgstr "Nieuwer"
 msgid "Older"
 msgstr "Ouder"
 
-#: ./templates/default/account-shell.html.twig:9
+#: ./templates/default/account-shell.html.twig:8
 #: ./templates/default/account-shell.html.twig:20
 msgid "Account"
 msgstr "Account"
@@ -3243,7 +3254,7 @@ msgstr "Profiel-URL"
 msgid "Your API key"
 msgstr "Je API-sleutel"
 
-#: ./templates/default/admin-shell.html.twig:9
+#: ./templates/default/admin-shell.html.twig:8
 #: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "Beheer"
@@ -3263,13 +3274,13 @@ msgid "Open source project details"
 msgstr "Gegevens van het open-sourceproject"
 
 #: ./templates/default/admin/about.html.twig:21
-#: ./templates/default/admin/diagnostics.html.twig:4
+#: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Versie: %s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:162
+#: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Er is een nieuwere versie van Idno beschikbaar: %s"
@@ -3281,7 +3292,7 @@ msgstr "Je gebruikt de nieuwste versie van Idno."
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 #, php-format
 msgid "%s installed"
 msgstr "%s geïnstalleerd"
@@ -3291,45 +3302,45 @@ msgstr "%s geïnstalleerd"
 msgid "(v%s required)"
 msgstr "(v%s vereist)"
 
-#: ./templates/default/admin/diagnostics.html.twig:9
+#: ./templates/default/admin/diagnostics.html.twig:4
 msgid "This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install."
 msgstr "Deze pagina toont informatie waarmee jij of andere mensen problemen met je Idno-installatie kunnen opsporen."
 
-#: ./templates/default/admin/diagnostics.html.twig:23
+#: ./templates/default/admin/diagnostics.html.twig:17
 msgid "Basic checks on installation discovered no problems."
 msgstr "Bij de basiscontroles van de installatie zijn geen problemen gevonden."
 
-#: ./templates/default/admin/diagnostics.html.twig:28
+#: ./templates/default/admin/diagnostics.html.twig:22
 msgid "What Idno needs from this server"
 msgstr "Wat Idno op deze server nodig heeft"
 
-#: ./templates/default/admin/diagnostics.html.twig:30
+#: ./templates/default/admin/diagnostics.html.twig:24
 #, php-format
 msgid "Version %s or greater"
 msgstr "Versie %s of hoger"
 
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 msgid "too old"
 msgstr "te oud"
 
-#: ./templates/default/admin/diagnostics.html.twig:34
+#: ./templates/default/admin/diagnostics.html.twig:28
 msgid "PHP extensions required"
 msgstr "Benodigde PHP-extensies"
 
-#: ./templates/default/admin/diagnostics.html.twig:35
+#: ./templates/default/admin/diagnostics.html.twig:29
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
 msgstr "Deze extensies breiden PHP uit en zijn nodig voor functies zoals het opslaan in de database, webmentions enzovoort. Klik op de naam van een extensie voor meer informatie, ook over het installeren ervan."
 
-#: ./templates/default/admin/diagnostics.html.twig:36
+#: ./templates/default/admin/diagnostics.html.twig:30
 msgid "missing"
 msgstr "ontbreekt"
 
-#: ./templates/default/admin/diagnostics.html.twig:44
-#: ./templates/default/admin/diagnostics.html.twig:75
+#: ./templates/default/admin/diagnostics.html.twig:39
+#: ./templates/default/admin/diagnostics.html.twig:67
 msgid "Generate detailed report"
 msgstr "Gedetailleerd rapport maken"
 
-#: ./templates/default/admin/diagnostics.html.twig:59
+#: ./templates/default/admin/diagnostics.html.twig:51
 msgid "Generating..."
 msgstr "Bezig met maken..."
 
@@ -3612,15 +3623,19 @@ msgstr "Website voor één lid"
 msgid "Show profile info on homepage."
 msgstr "Profielgegevens tonen op de startpagina."
 
-#: ./templates/default/admin/home.html.twig:115
+#: ./templates/default/admin/home.html.twig:91
+msgid "On a private site people join by invitation only, whether or not registration is allowed."
+msgstr "Op een privésite kun je alleen met een uitnodiging lid worden, ongeacht of registratie is toegestaan."
+
+#: ./templates/default/admin/home.html.twig:116
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "De hub die voor deze website is opgeslagen, wordt niet gebruikt, omdat het geen gewoon webadres is dat begint met http:// of https://. Vul een webadres in, of laat dit leeg als je geen hub wilt."
 
-#: ./templates/default/admin/home.html.twig:123
+#: ./templates/default/admin/home.html.twig:124
 msgid "Avatar as favicon"
 msgstr "Avatar als favicon"
 
-#: ./templates/default/admin/home.html.twig:139
+#: ./templates/default/admin/home.html.twig:140
 msgid "Include permalinks when syndicating"
 msgstr "Permalinks meesturen naar andere diensten"
 
@@ -3882,7 +3897,7 @@ msgid "You can still invite people: each invitation gets a link that you can cop
 msgstr "Je kunt nog steeds mensen uitnodigen: elke uitnodiging krijgt een link die je uit de lijst hieronder kunt kopiëren en zelf kunt versturen."
 
 #: ./templates/default/admin/users/invite.html.twig:7
-#: ./templates/default/admin/welcome.html.twig:16
+#: ./templates/default/admin/welcome.html.twig:17
 msgid "Set up email"
 msgstr "E-mail instellen"
 
@@ -3922,51 +3937,51 @@ msgstr "Uitnodigingen versturen"
 msgid "You are signed in as %s, the administrator of this site."
 msgstr "Je bent ingelogd als %s en beheert deze website."
 
-#: ./templates/default/admin/welcome.html.twig:3
+#: ./templates/default/admin/welcome.html.twig:4
 msgid "What to do next"
 msgstr "Wat je hierna kunt doen"
 
-#: ./templates/default/admin/welcome.html.twig:7
+#: ./templates/default/admin/welcome.html.twig:8
 msgid "Write your first post"
 msgstr "Schrijf je eerste bericht"
 
-#: ./templates/default/admin/welcome.html.twig:8
+#: ./templates/default/admin/welcome.html.twig:9
 msgid "Opens the new post form. What you publish appears on your home page."
 msgstr "Opent het formulier voor een nieuw bericht. Wat je publiceert, verschijnt op je startpagina."
 
-#: ./templates/default/admin/welcome.html.twig:12
+#: ./templates/default/admin/welcome.html.twig:13
 msgid "Review your site settings"
 msgstr "Bekijk de instellingen van je website"
 
-#: ./templates/default/admin/welcome.html.twig:13
+#: ./templates/default/admin/welcome.html.twig:14
 msgid "The description of the site, and who can sign up."
 msgstr "De beschrijving van de website en wie zich kan registreren."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "A mail server is set. You can send yourself a test message there."
 msgstr "Er is een mailserver ingesteld. Daar kun je jezelf een testbericht sturen."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "Until a mail server is entered there, the site cannot send mail, including password reset messages."
 msgstr "Zolang daar geen mailserver is ingevuld, kan de website geen e-mail versturen, ook geen e-mails voor wachtwoordherstel."
 
-#: ./templates/default/admin/welcome.html.twig:20
+#: ./templates/default/admin/welcome.html.twig:21
 msgid "Background tasks"
 msgstr "Achtergrondtaken"
 
-#: ./templates/default/admin/welcome.html.twig:22
+#: ./templates/default/admin/welcome.html.twig:23
 msgid "Background tasks are switched on. Keep this command running on the server:"
 msgstr "Achtergrondtaken staan aan. Laat dit commando op de server draaien:"
 
-#: ./templates/default/admin/welcome.html.twig:24
+#: ./templates/default/admin/welcome.html.twig:25
 msgid "Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:"
 msgstr "Alleen nodig om deze website te verbinden met Mastodon en de rest van het Fediverse. Voeg deze regel toe aan het bestand configuration/config.ini:"
 
-#: ./templates/default/admin/welcome.html.twig:26
+#: ./templates/default/admin/welcome.html.twig:27
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
 msgstr "en laat dit commando op de server draaien, in de map waarin Idno staat (je host noemt dit misschien een worker of een daemon):"
 
-#: ./templates/default/admin/welcome.html.twig:31
+#: ./templates/default/admin/welcome.html.twig:33
 msgid "Go to your site"
 msgstr "Naar je website"
 
@@ -4188,6 +4203,10 @@ msgstr "Codeblok"
 msgid "Horizontal rule"
 msgstr "Horizontale lijn"
 
+#: ./templates/default/forms/input/richtext.html.twig:52
+msgid "This field is required."
+msgstr "Dit veld is verplicht."
+
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
 msgid "%s or %s"
@@ -4328,8 +4347,8 @@ msgstr "Inloggen"
 msgid "Search posts..."
 msgstr "Berichten zoeken..."
 
-#: ./templates/default/shell/syndication.html.twig:7
-#: ./templates/default/shell/syndication.html.twig:10
+#: ./templates/default/shell/syndication.html.twig:8
+#: ./templates/default/shell/syndication.html.twig:11
 #, php-format
 msgid "%s: all content"
 msgstr "%s: alle inhoud"

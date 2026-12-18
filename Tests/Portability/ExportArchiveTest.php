@@ -157,16 +157,16 @@ final class ExportArchiveTest extends PortabilityTestCase
 
         $this->assertMatchesRegularExpression('~^' . preg_quote($this->folder, '~') . '/[0-9a-f]{32}$~', $path, 'a folder named by a hash, in the directory asked for');
         $this->assertSame(
-            ['config.json', 'entities.json', 'exported_data.sql', 'files', 'html', 'json', 'known.json'],
+            ['config.json', 'entities.json', 'exported_data.sql', 'files', 'html', 'idno.json', 'json'],
             $this->namesIn($path)
         );
         $this->assertContains('readable', $this->namesIn($path . '/files'));
         $this->assertContains('uploads', $this->namesIn($path . '/files'));
     }
 
-    public function testKnownJsonHoldsTheSiteAddressTitleAndVersion(): void
+    public function testIdnoJsonHoldsTheSiteAddressTitleAndVersion(): void
     {
-        $known = $this->jsonFile($this->export() . '/known.json');
+        $known = $this->jsonFile($this->export() . '/idno.json');
 
         $this->assertSame(['url', 'title', 'version', 'build'], array_keys($known));
         $this->assertSame(Idno::site()->config()->getURL(), $known['url']);
@@ -334,6 +334,55 @@ final class ExportArchiveTest extends PortabilityTestCase
         $this->assertSame(['filename' => $this->fileId . '.png', 'mime_type' => 'image/png'], json_decode((string) file_get_contents($stored . '.data'), true));
     }
 
+    // Catches: a restore from the archive finding a member's picture, a photo's thumbnails and a file uploaded to the site but never
+    // attached to a post named by the records and missing from the archive's files.
+    public function testEveryFileInTheFileStoreIsInTheArchiveWhetherOrNotAPostHoldsIt(): void
+    {
+        $host = Idno::site()->config()->pathHost();
+        $iconId = $this->storeFile($this->pngBytes . 'icon', 'me.png', 'image/png');
+        $thumbId = $this->storeFile($this->pngBytes . 'thumb', 'pool_small.png', 'image/png');
+        $looseId = $this->storeFile($this->pngBytes . 'loose', 'micropub.png', 'image/png');
+
+        $member = new \Idno\Entities\User();
+        $member->handle = 'pictured' . bin2hex(random_bytes(3));
+        $member->email = 'pictured@example.test';
+        $member->setPassword(md5((string) random_int(0, PHP_INT_MAX)));
+        $member->icon = $iconId . '/me.png';
+        $member->save(true);
+        $this->track($member);
+
+        $photo = new \IdnoPlugins\Photo\Photo();
+        $photo->title = 'A photo with thumbnails';
+        $photo->thumbs_small = ['pool.png' => ['id' => $thumbId, 'name' => 'pool_small.png']];
+        $this->store($photo, $this->admin());
+
+        $path = $this->export();
+
+        foreach ([$iconId => 'icon', $thumbId => 'thumb', $looseId => 'loose'] as $id => $suffix) {
+            $this->assertSame($this->pngBytes . $suffix, file_get_contents($path . '/files/readable/' . $id . '.png'), $suffix . ' is in files/readable');
+            $this->assertSame($this->pngBytes . $suffix, file_get_contents($path . '/files/uploads/' . $host . '/' . $this->idPath($id) . '.file'), $suffix . ' is in files/uploads');
+            $this->assertSame(['filename' => $id . '.png', 'mime_type' => 'image/png'], json_decode((string) file_get_contents($path . '/files/uploads/' . $host . '/' . $this->idPath($id) . '.data'), true));
+        }
+        $this->assertFileExists($path . '/files/readable/' . $this->fileId . '.png', 'the attached file is still there');
+    }
+
+    // Catches: every archive holding the one before it, so that each export is larger than the last by the size of all the earlier ones.
+    public function testAnEarlierArchiveIsNotInsideANewOne(): void
+    {
+        $stream = fopen('php://temp', 'w+b');
+        fwrite($stream, 'PK earlier archive');
+        rewind($stream);
+        $store = Idno::container()->get(\Idno\Storage\Files\FileStore::class);
+        $earlier = $store->store($stream, ['filename' => 'site.zip', 'mime_type' => 'application/zip', 'restricted' => 'admin', 'purpose' => 'export', \Idno\Portability\ArchiveExporter::MADE_AT => time()]);
+        $this->removeFileAfterwards($earlier);
+        fclose($stream);
+
+        $path = $this->export();
+
+        $this->assertFileDoesNotExist($path . '/files/readable/' . $earlier . '.zip');
+        $this->assertFileDoesNotExist($path . '/files/uploads/' . Idno::site()->config()->pathHost() . '/' . $this->idPath($earlier) . '.file');
+    }
+
     public function testTheAddressOfAnAttachmentInAnEntityPointsAtItsFileInTheArchive(): void
     {
         $path = $this->export();
@@ -468,11 +517,11 @@ final class ExportArchiveTest extends PortabilityTestCase
 
         $names = $this->entriesOf($archive);
 
-        foreach (['known.json', 'config.json', 'entities.json', 'exported_data.sql', 'json/' . $this->article->getID() . '.json', 'html/' . $this->article->getID() . '.html', 'files/readable/' . $this->fileId . '.png', 'files/uploads/' . Idno::site()->config()->pathHost() . '/' . $this->idPath($this->fileId) . '.file'] as $name) {
+        foreach (['idno.json', 'config.json', 'entities.json', 'exported_data.sql', 'json/' . $this->article->getID() . '.json', 'html/' . $this->article->getID() . '.html', 'files/readable/' . $this->fileId . '.png', 'files/uploads/' . Idno::site()->config()->pathHost() . '/' . $this->idPath($this->fileId) . '.file'] as $name) {
             $this->assertContains($name, $names);
         }
         $this->assertSame("PK\x03\x04", substr((string) file_get_contents($archive), 0, 4), 'a zip file');
-        $this->assertSame(Version::version(), json_decode($this->entryOf($archive, 'known.json'), true)['version']);
+        $this->assertSame(Version::version(), json_decode($this->entryOf($archive, 'idno.json'), true)['version']);
     }
 
     public function testTheArchiveIsNamedAfterTheHostInTheTemporaryDirectory(): void
@@ -510,7 +559,7 @@ final class ExportArchiveTest extends PortabilityTestCase
         $this->assertIsString($archive);
         $this->assertFileExists($archive);
         $this->assertSame([], array_values(array_diff($this->hashDirectories(), $before)), 'the folder the export made is gone');
-        $this->assertContains('known.json', $this->entriesOf($archive));
+        $this->assertContains('idno.json', $this->entriesOf($archive));
     }
 
     public function testAnArchiveHoldsOnlyWhatTheSiteHeldWhenItWasMade(): void
@@ -538,7 +587,7 @@ final class ExportArchiveTest extends PortabilityTestCase
     public function testArchiveExportFolderRefusesWhatIsNotAnExportFolder(): void
     {
         $this->assertFalse(Migration::archiveExportFolder($this->folder . '/missing'));
-        $this->assertFalse(Migration::archiveExportFolder($this->folder), 'a directory with no known.json');
+        $this->assertFalse(Migration::archiveExportFolder($this->folder), 'a directory with no idno.json');
     }
 
     public function testCleanUpFolderRemovesTheFolderAndEverythingInIt(): void
@@ -556,7 +605,7 @@ final class ExportArchiveTest extends PortabilityTestCase
         $path = $this->export();
 
         $this->assertSame(0, fileperms($path) & 0077, 'the folder');
-        foreach (['config.json', 'known.json', 'entities.json', 'exported_data.sql', 'json/' . $this->article->getID() . '.json', 'html/' . $this->article->getID() . '.html', 'files/readable/' . $this->fileId . '.png'] as $file) {
+        foreach (['config.json', 'idno.json', 'entities.json', 'exported_data.sql', 'json/' . $this->article->getID() . '.json', 'html/' . $this->article->getID() . '.html', 'files/readable/' . $this->fileId . '.png'] as $file) {
             $this->assertSame(0, fileperms($path . '/' . $file) & 0077, $file);
         }
         foreach (['json', 'html', 'files', 'files/uploads'] as $directory) {

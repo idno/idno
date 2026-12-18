@@ -238,7 +238,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     the url and takes only the options the link template reads.
     `form_data()` registers with `shell/form-data` (nothing returned) or, in an XHR request, returns the markup to the template that is drawing
     (the legacy link template appended it to a global that only the user search page read). `shell_variables()` computes what
-    `formatShellVariables()` does on a copy of the template object with no variables and returns them (the site's template object is untouched);
+    `formatShellVariables()` does on a copy of the template object with no variables and returns them (the site's template object is untouched; it includes `refused`, true on the 403 page of a visitor of a private site (`visitorIsRefused()`), which names the tab for the site when the page has no title and which `shell/syndication` and IndiePub's `shell/head` read to leave out the feed, webmention, Micropub and IndieAuth links, as `Webmention`'s `Link` header is not sent either; pinned by `PrivateSiteRefusedPageTest`);
     `pagination()` draws on a copy too and uses only the `control-id` and `source-url` of its variables; `shell/pagination` escapes what it prints (the
     count, offset and limit as integers, the control, the address of the links). Tests: `IdnoTwigExtensionTest` (a `TemplateHelpersDouble`, no legacy application),
     `Tests/Kernel/LegacyTemplateHelpersTest` (each adapter method on the rig's site), `Tests/Kernel/TemplateLinkersTest` (the three linkers against the HTML5 parser) and `RawUsageTest` (the first argument of `t_html(` in a core or bundled Twig file is a string literal). `Idno\Core\PotGenerator` also reads `.twig` files: the first
@@ -251,7 +251,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   - The page shells are Twig (`templates/default/{shell,account-shell,admin-shell,settings-shell}.html.twig`, `shell/**`, `js/*`, `assets/*`,
     `txt/robots`). `shell`, `account-shell` and `admin-shell` have the blocks `head`, `nav`, `content` and
     `footer` (the same names in all three), so a theme can `{% extends '@core/default/shell.html.twig' %}` and replace one
-    (`BuiltInLookTest::testAThemeExtendingTheCoreShellReplacesOneBlock`); they do not extend one another and use no `slot()`. Each reads
+    (`BuiltInLookTest::testAThemeExtendingTheCoreShellReplacesOneBlock`); they do not extend one another and use no `slot()`. `account-shell` and `admin-shell` draw `shell/head` (where a plugin puts its stylesheet and script) and `shell/footer` as `shell` does, so a plugin's assets reach its admin and account pages. Each reads
     `{% set shell = shell_variables() %}` and draws every partial with `idno_include(name, shell)` (the partials see the formatted variables, as they
     did on the one template object), `shell/headers` included: it has no core file, a plugin extends it, and its output is discarded. The page's
     `body` is printed with `|raw` (the one place that may). Two things to know: (1) a draw of a name keeps the order `TemplateRenderer::draw()`

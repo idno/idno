@@ -92,6 +92,11 @@
     align-self: center;
   }
 
+  /* The "required" line under an editor lines up with the text written in it */
+  .idno-editor .idno-form-error:not(:empty) {
+    padding: 0 var(--spacing-card) 0.5rem;
+  }
+
   .idno-editor-content {
     padding: var(--spacing-card);
     min-height: 12rem;

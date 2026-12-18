@@ -215,7 +215,7 @@
   /* User rows (loaded via AJAX into admin users) */
   .idno-user-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem 11rem;
+    grid-template-columns: minmax(0, 1fr) 18rem 11rem;
     align-items: center;
     column-gap: 1rem;
     padding: 0.75rem 0;
@@ -278,9 +278,9 @@
   .idno-user-meta-item {
     font-size: 0.75rem;
     color: var(--color-text-secondary);
-    flex: 1 1 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    flex: 1 1 auto;
+    min-width: min-content;
+    overflow-wrap: break-word;
   }
 
   .idno-user-meta-item strong {
@@ -290,6 +290,38 @@
     letter-spacing: 0.03em;
     color: var(--color-text-muted);
     margin-bottom: 0.125rem;
+  }
+
+  /* The search box and the pager of the users list */
+  .idno-user-search-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .idno-user-search-row .idno-input {
+    flex: 1;
+  }
+
+  .idno-pager {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .idno-pager a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .idno-pager a:hover {
+    text-decoration: underline;
+  }
+
+  .idno-pager-disabled {
+    color: var(--color-text-muted);
+    opacity: 0.5;
   }
 
   .idno-user-actions {
@@ -751,28 +783,21 @@
 
 @media (max-width: 768px) {
   @layer components {
+    /* On a phone the menu is a strip above the page, in the page's flow (so it never covers the heading): "Back to site" first, then the tabs, which scroll sideways */
+    .idno-account-shell {
+      flex-direction: column;
+    }
+
     .idno-account-sidebar {
-      position: fixed;
+      position: sticky;
       top: 0;
-      left: 0;
       width: 100%;
       height: auto;
-      flex-direction: row;
-      padding: 0.5rem;
-      overflow-x: auto;
+      flex-direction: column;
+      padding: 0.25rem 0.5rem;
+      overflow: visible;
       border-right: none;
       border-bottom: 1px solid var(--color-border);
-    }
-
-    .idno-account-nav {
-      flex-direction: row;
-      padding: 0;
-    }
-
-    .idno-account-main {
-      margin-left: 0;
-      margin-top: 3.5rem;
-      padding: 1rem;
     }
 
     .idno-account-header {
@@ -780,7 +805,36 @@
     }
 
     .idno-account-back {
-      display: none;
+      order: -1;
+      margin-top: 0;
+      padding: 0;
+      border-top: none;
+    }
+
+    .idno-account-back .idno-account-nav-item {
+      display: inline-flex;
+    }
+
+    .idno-account-nav {
+      flex-direction: row;
+      flex: none;
+      padding: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .idno-account-nav .idno-account-nav-item,
+    .idno-account-nav li a {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .idno-account-main {
+      margin-left: 0;
+      margin-top: 0;
+      padding: 1rem;
+      min-height: 0;
+      min-width: 0;
     }
   }
 }

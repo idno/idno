@@ -107,7 +107,7 @@ JS;
     {
         $body = self::steps($t, 2) . '<h1>' . self::text($t->translate('Your site')) . '</h1>' . self::summary($t, $errors)
             . '<form method="post" action="./">' . self::hidden(['step' => 'site', 'token' => $token])
-            . self::field($t, 'title', $t->translate('Site name'), $t->translate('Shown at the top of every page. You can change it later.'), $values['title'], $errors, ['maxlength' => '100', 'autocomplete' => 'off'])
+            . self::field($t, 'title', $t->translate('Site name'), $t->translate('Shown at the top of every page. You can change it later.'), $values['title'], $errors, ['maxlength' => '100', 'autocomplete' => 'off', 'required' => ''])
             . self::field($t, 'domain', $t->translate('Domain'), $t->translate('The domain people will use to reach this site, without https:// in front. Idno read it from this page\'s address: check that it is right.'), $values['domain'], $errors, ['autocomplete' => 'off', 'autocapitalize' => 'none', 'spellcheck' => 'false', 'required' => ''])
             . '<div class="actions"><button type="submit">' . self::text($t->translate('Continue')) . '</button> <a href="./">' . self::text($t->translate('Back')) . '</a></div></form>';
 

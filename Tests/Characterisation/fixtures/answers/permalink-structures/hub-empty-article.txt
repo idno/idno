@@ -8,6 +8,8 @@ last-modified: Fri, 20 Mar 2026 12:00:00 GMT
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"
 link: <{site}/indieauth/token>; rel="token_endpoint"
 link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
@@ -81,14 +83,12 @@ x-powered-by: https://idno.co
       href="{site}/content/all?_t=rss"/>
 <link rel="alternate" type="application/json"
       title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss" />
+      href="{site}/content/all?_t=json" />
 <link rel="feed" type="text/html" title="Fixture Site"
       href="{site}/content/all"/>
 <!-- Webmention endpoint -->
 <link href="{site}/webmention/" rel="http://webmention.org/"/>
 <link href="{site}/webmention/" rel="webmention"/>
-<link rel="openid.delegate" href="{site}/" />
-<link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
 <link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />

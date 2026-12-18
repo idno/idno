@@ -666,7 +666,7 @@ final class WebInstallerTest extends TestCase
 
     public function testThePagesAreSelfContained(): void
     {
-        foreach ([$this->request('GET'), $this->request('POST', ['step' => 'check']), $this->request('POST', ['step' => 'site', 'domain' => 'example.com'])] as $response) {
+        foreach ([$this->request('GET'), $this->request('POST', ['step' => 'check']), $this->request('POST', ['step' => 'site', 'title' => 'Notes', 'domain' => 'example.com'])] as $response) {
             $html = (string) $response->getContent();
             self::assertSame(1, substr_count($html, '<h1>'));
             self::assertDoesNotMatchRegularExpression('#(src|href)="(https?:)?//#', $html);

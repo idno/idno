@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fixture Site — Admin</title>
 <link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="admin-template">
 <div class="idno-admin-shell">
@@ -114,7 +118,7 @@ ActivityPub
 </div>
 <div class="idno-plugin-author">
 by
-<a href="https://withknown.com">Known</a>
+<a href="https://idno.co">Idno</a>
 </div>
 <div class="idno-plugin-description">
 ActivityPub federation support. Allows profiles to be followed from Mastodon and other compatible platforms, and delivers posts to followers.
@@ -134,7 +138,7 @@ Atmosphere
 </div>
 <div class="idno-plugin-author">
 by
-<a href="https://withknown.com">Known</a>
+<a href="https://idno.co">Idno</a>
 </div>
 <div class="idno-plugin-description">
 Save what you publish to your own account on the Atmosphere (the AT Protocol network, Bluesky among its apps) as standard.site records. Members connect their own account; new posts sync automatically and older ones in one click.
@@ -520,5 +524,6 @@ Syndicate via Webhooks.
 </main>
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
-</body>
+<div class="blank-footer">
+</div></body>
 </html>

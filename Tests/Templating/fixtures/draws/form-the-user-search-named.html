@@ -2,8 +2,8 @@
      x-data="userSearch('https://x.example/find/', 'forms/components/usersearch/user')"
      x-init="search()">
 <form @submit.prevent="search()" x-ref="form">
-<div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-<input name="query" type="text" class="idno-input" style="flex: 1;"
+<div class="idno-user-search-row">
+<input name="query" type="text" class="idno-input"
                    placeholder="Search by name, email address, or username"
                    @change="search()"
                    x-model="query">
@@ -18,13 +18,12 @@
 </div>
 </form>
 <div class="results pane" x-html="resultsHtml"></div>
-<div class="pager" style="display: flex; gap: 1rem; margin-top: 0.75rem;">
-<span :class="{ 'pagination-disabled': offset <= 0 }">
-<a href="#" @click.prevent="prevPage()" style="font-size: var(--font-size-sm); color: var(--color-text-secondary); text-decoration: none;">&laquo; Prev</a>
-</span>
-<span :class="{ 'pagination-disabled': offset + limit >= totalCount }">
-<a href="#" @click.prevent="nextPage()" style="font-size: var(--font-size-sm); color: var(--color-text-secondary); text-decoration: none;">Next &raquo;</a>
-</span>
+<p class="idno-user-search-empty" role="status" x-cloak x-show="searched && totalCount === 0">We couldn&#039;t find anything that matches your search.</p>
+<div class="pager idno-pager" x-cloak>
+<template x-if="offset > 0"><a href="#" @click.prevent="prevPage()">&laquo; Prev</a></template>
+<template x-if="offset <= 0"><span class="idno-pager-disabled" aria-disabled="true">&laquo; Prev</span></template>
+<template x-if="offset + limit < totalCount"><a href="#" @click.prevent="nextPage()">Next &raquo;</a></template>
+<template x-if="offset + limit >= totalCount"><span class="idno-pager-disabled" aria-disabled="true">Next &raquo;</span></template>
 </div>
 </div>
 <script>
@@ -35,6 +34,7 @@
                 offset: 0,
                 limit: 100,
                 totalCount: 0,
+                searched: false,
                 resultsHtml: '',
 
                 search() {
@@ -52,6 +52,7 @@
                     .then(function(data) {
                         self.totalCount = data.count || 0;
                         self.resultsHtml = data.rendered || '';
+                        self.searched = true;
                     });
                 },
 

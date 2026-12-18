@@ -85,7 +85,7 @@ final class AccountController
      */
     private function connect(PageContext $page): Response
     {
-        $handle = trim($page->text('handle'));
+        $handle = ltrim(trim($page->text('handle')), '@');
 
         if ($page->text('action') === 'options') {
             return $this->options($page);
@@ -104,6 +104,12 @@ final class AccountController
             return $this->back($page);
         }
 
+        if (!self::looksLikeAHandle($handle)) {
+            $this->messages->addError(htmlspecialchars($this->translation->translate('That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social.'), ENT_QUOTES));
+
+            return $this->back($page);
+        }
+
         try {
             return $this->renderer->redirect($page, $this->connection->begin($handle));
         } catch (\Exception $e) {
@@ -112,6 +118,13 @@ final class AccountController
 
             return $this->back($page);
         }
+    }
+
+    /** Whether the text has the shape of a handle: dot-separated names of letters, digits and hyphens, ending in a name that starts with a letter, at most 253 characters. */
+    private static function looksLikeAHandle(string $handle): bool
+    {
+        return strlen($handle) <= 253
+            && preg_match('/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\z/i', $handle) === 1;
     }
 
     /**

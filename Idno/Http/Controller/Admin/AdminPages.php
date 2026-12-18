@@ -127,6 +127,7 @@ final class AdminPages
         $private = $form->walledGarden && ($this->site->canMakeSitePrivate() || $this->site->isSitePrivate());
 
         $settings = [];
+        $refused = false;
         if ($form->title !== '') {
             $settings['title'] = $form->title;
         }
@@ -138,12 +139,14 @@ final class AdminPages
         if ($hub === '' || UrlValidator::hubUrl($hub) !== '') {
             $settings['hub'] = $hub;
         } else {
+            $refused = true;
             $this->messages->addError($this->translation->translate('The WebSub hub must be a web address that starts with http:// or https://, and was not saved.'));
         }
         if ($form->itemsPerPage !== '') {
             if (preg_match('/\A[0-9]{1,3}\z/', $form->itemsPerPage) === 1 && (int) $form->itemsPerPage >= 1 && (int) $form->itemsPerPage <= self::MAX_ITEMS_PER_PAGE) {
                 $settings['items_per_page'] = (int) $form->itemsPerPage;
             } else {
+                $refused = true;
                 $this->messages->addError($this->translation->translate('Items per page must be a number from 1 to 100, and was not saved.'));
             }
         }
@@ -154,6 +157,7 @@ final class AdminPages
                 $accepted[] = $current; // the language the site is set to now is kept, whether or not the form offers it; no other is accepted
             }
             if ($form->languageIsNotText || ($form->language !== null && $form->language !== '' && !in_array($form->language, $accepted, true))) {
+                $refused = true;
                 $this->messages->addError($this->translation->translate('Choose a language from the list.'));
             } elseif ($form->language !== null) {
                 $settings['language'] = $form->language;
@@ -170,6 +174,8 @@ final class AdminPages
 
         if (!$this->site->saveSiteSettings($settings)) {
             $this->messages->addError($this->translation->translate('Your settings could not be saved.'));
+        } elseif (!$refused) {
+            $this->messages->add($this->translation->translate('The site settings were saved.'));
         }
 
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/');

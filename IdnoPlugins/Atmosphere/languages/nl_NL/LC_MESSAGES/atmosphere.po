@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 06:57+0000\n"
+"POT-Creation-Date: 2026-12-18 00:34+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,7 +26,7 @@ msgid "Atmosphere"
 msgstr "Atmosphere"
 
 #: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:222
+#: ./Http/AccountController.php:235
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
@@ -36,78 +36,82 @@ msgstr "Synchroniseren is momenteel niet beschikbaar. Een beheerder van de websi
 msgid "Please enter your AT Protocol handle."
 msgstr "Voer je AT Protocol-handle in."
 
-#: ./Http/AccountController.php:111
+#: ./Http/AccountController.php:108
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr "Dit is geen geldige AT Protocol-handle. Een handle ziet eruit als jouwnaam.bsky.social."
+
+#: ./Http/AccountController.php:117
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "Authenticatie kon niet worden gestart: %s"
 
-#: ./Http/AccountController.php:128
+#: ./Http/AccountController.php:141
 msgid "Your choice has been saved."
 msgstr "Je keuze is opgeslagen."
 
-#: ./Http/AccountController.php:149
+#: ./Http/AccountController.php:162
 msgid "Your server did not approve the connection."
 msgstr "Je server heeft de koppeling niet goedgekeurd."
 
-#: ./Http/AccountController.php:151
-#: ./Http/AccountController.php:176
+#: ./Http/AccountController.php:164
+#: ./Http/AccountController.php:189
 msgid "Invalid authentication state. Please try again."
 msgstr "Ongeldige authenticatiestatus. Probeer het opnieuw."
 
-#: ./Http/AccountController.php:159
+#: ./Http/AccountController.php:172
 msgid "No authorization code received."
 msgstr "Geen autorisatiecode ontvangen."
 
-#: ./Http/AccountController.php:168
+#: ./Http/AccountController.php:181
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "Authenticatie mislukt: %s"
 
-#: ./Http/AccountController.php:174
+#: ./Http/AccountController.php:187
 msgid "Authentication session expired. Please try again."
 msgstr "De authenticatiesessie is verlopen. Probeer het opnieuw."
 
-#: ./Http/AccountController.php:178
+#: ./Http/AccountController.php:191
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "Je AT Protocol-account is gekoppeld (%s)."
 
-#: ./Http/AccountController.php:194
+#: ./Http/AccountController.php:207
 msgid "Disconnected from your AT Protocol account."
 msgstr "De koppeling met je AT Protocol-account is verbroken."
 
-#: ./Http/AccountController.php:197
+#: ./Http/AccountController.php:210
 #, php-format
 msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
 msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
 msgstr[0] "%d item kon niet uit je account worden verwijderd voordat de verbinding werd verbroken. Het blijft daar staan totdat je het zelf uit je account verwijdert."
 msgstr[1] "%d items konden niet uit je account worden verwijderd voordat de verbinding werd verbroken. Ze blijven daar staan totdat je ze zelf uit je account verwijdert."
 
-#: ./Http/AccountController.php:219
+#: ./Http/AccountController.php:232
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Deze website is privé, dus de berichten worden niet met een PDS gesynchroniseerd."
 
-#: ./Http/AccountController.php:225
+#: ./Http/AccountController.php:238
 msgid "Not connected to an AT Protocol account."
 msgstr "Niet gekoppeld aan een AT Protocol-account."
 
-#: ./Http/AccountController.php:228
+#: ./Http/AccountController.php:241
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "Het publicatierecord kon niet worden aangemaakt: %s"
 
-#: ./Http/AccountController.php:231
+#: ./Http/AccountController.php:244
 msgid "No content found to backfill."
 msgstr "Geen inhoud gevonden om te synchroniseren."
 
-#: ./Http/AccountController.php:235
+#: ./Http/AccountController.php:248
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Synchronisatie gestart: %d bericht staat in de wachtrij om met je account te worden gesynchroniseerd. Het wordt op de achtergrond verwerkt."
 msgstr[1] "Synchronisatie gestart: %d berichten staan in de wachtrij om met je account te worden gesynchroniseerd. Ze worden op de achtergrond verwerkt."
 
-#: ./Http/AccountController.php:242
+#: ./Http/AccountController.php:255
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

@@ -44,11 +44,12 @@ setting for it.
 **Allow registration**
 : When this is on, anyone can create an account from the sign-up page. When it is off, people can join only with an
   invitation from an administrator (see [Members and invitations](users.md#inviting-people)). Registration is closed
-  on a new site as soon as its first account is made.
+  on a new site as soon as its first account is made. On a private site people join by invitation only, whatever
+  this says.
 
 **Make site private**
 : When this is on, only members who are signed in can see anything on the site, and the site stops telling other
-  servers about its posts. Read [Private sites](private-sites.md) before you turn it on. A plugin can prevent a site
+  servers about its posts, and people can join only with an invitation. Read [Private sites](private-sites.md) before you turn it on. A plugin can prevent a site
   from being made private; when one does, the setting is not shown.
 
 **Per-post privacy**

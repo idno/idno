@@ -118,6 +118,32 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
     }
 
     /**
+     * Catches a private site that anyone can still join: with "Make site private" on, "Allow registration" does not open the form or the sign-up,
+     * and an invitation still does.
+     */
+    public function testAPrivateSiteTakesInvitationsOnlyWhateverOpenRegistrationSays(): void
+    {
+        $this->closedSite();
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->open_registration = true; $config->walled_garden = true; $config->save(); return true;');
+
+        $this->assertSame(403, $this->site()->request('GET', 'account/register')->status, 'the open form is not shown');
+
+        // A visitor of a private site can only get a form token from the form of a real invitation; used for a sign-up with no code it must still be refused
+        $this->invitation('invited@example.test', str_repeat('e5', 32));
+        $link = 'account/register?email=invited%40example.test&code=' . str_repeat('e5', 32);
+        $form = $this->site()->request('GET', $link);
+        $this->assertSame(200, $form->status, 'the form of a valid invitation link is shown');
+        $this->assertSame(1, preg_match('/name="__bTk" value="([^"]+)"/', $form->body, $token));
+        $cookie = self::sessionCookie($form);
+        $response = $this->site()->request('POST', 'account/register', ['Cookie' => $cookie], ['__bTk' => $token[1]] + $this->form('walkin', 'walkin@example.test', ''));
+        $this->assertSame(403, $response->status, 'a sign-up with no invitation is refused');
+        $this->assertNull($this->account('walkin'), 'and makes no account');
+
+        $this->assertSame(302, $this->site()->request('POST', 'account/register', ['Cookie' => $cookie], ['__bTk' => $token[1]] + $this->form('dana', 'invited@example.test', str_repeat('e5', 32)))->status);
+        $this->assertNotNull($this->account('dana'), 'an invitation still makes an account');
+    }
+
+    /**
      * Catches an account made on an address the invitation was not for, or on the invited address spelt as the form happened to spell it: the
      * account has the address the invitation was made for, and another address in the form is no invitation at all.
      */

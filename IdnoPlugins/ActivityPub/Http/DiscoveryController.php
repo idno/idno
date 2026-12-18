@@ -85,7 +85,7 @@ final class DiscoveryController
                 'users' => ['total' => $members],
                 'localPosts' => (int) $posts,
             ],
-            'openRegistrations' => !empty($this->settings->get('open_registration')),
+            'openRegistrations' => !empty($this->settings->get('open_registration')) && empty($this->settings->get('walled_garden')),
             'metadata' => new \stdClass(),
         ], 'application/json; profile="http://nodeinfo.diaspora.software/ns/schema/2.0#"');
     }

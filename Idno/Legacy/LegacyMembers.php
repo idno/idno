@@ -331,6 +331,64 @@ final class LegacyMembers implements Members
         return array_slice($all, $offset, $limit);
     }
 
+    /** How many members are read at a time when a search looks for a part of a name, username or address. */
+    private const SCAN_CHUNK = 500;
+
+    /**
+     * The members a search finds, newest first: those the store's text search finds (name, username, profile text) and those whose name, username or
+     * email address holds the text, in any letter case. At most NAME_SORT_MAX members are looked at, as for the sort by name.
+     *
+     * @return array<int, User>
+     */
+    private function matching(string $query): array
+    {
+        $needle = mb_strtolower($query);
+        $found = [];
+        foreach (User::getFromX(self::CLASSES, Idno::site()->db()->createSearchArray($query), [], self::NAME_SORT_MAX, 0) as $user) {
+            $found[(string) $user->getID()] = true;
+        }
+
+        $matches = [];
+        for ($start = 0; $start < self::NAME_SORT_MAX; $start += self::SCAN_CHUNK) {
+            $chunk = array_values(User::getFromX(self::CLASSES, [], [], self::SCAN_CHUNK, $start));
+            foreach ($chunk as $user) {
+                $hit = isset($found[(string) $user->getID()]);
+                foreach ([$user->email ?? null, $user->handle ?? null, $user->getTitle()] as $text) {
+                    if (!$hit && is_string($text) && str_contains(mb_strtolower($text), $needle)) {
+                        $hit = true;
+                    }
+                }
+                if ($hit) {
+                    $matches[] = $user;
+                }
+            }
+            if (count($chunk) < self::SCAN_CHUNK) {
+                break;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * One page of matches already in memory (newest first), in the order asked for.
+     *
+     * @param array<int, User> $matches
+     *
+     * @return array<int, User>
+     */
+    private function pageOf(array $matches, int $limit, int $offset, string $sort, string $order): array
+    {
+        if ($sort === 'name') {
+            usort($matches, static fn (User $a, User $b): int => strnatcasecmp((string) $a->getTitle(), (string) $b->getTitle()));
+        }
+        if (($sort === 'name' ? $order === 'desc' : $order === 'asc')) {
+            $matches = array_reverse($matches);
+        }
+
+        return array_slice($matches, $offset, $limit);
+    }
+
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
     {
         // The rows are drawn on a template of the default type, but the `action_link()` in a row draws its link through `Actions::createLink()`, which uses
@@ -339,17 +397,15 @@ final class LegacyMembers implements Members
         // else can fill the global on this page (`UserSearchActionLinksTest` fails without this read).
         Idno::site()->template()->setTemplateType('json');
 
-        $search = [];
-        if (!empty($query)) {
-            if (filter_var($query, FILTER_VALIDATE_EMAIL)) {
-                $search['email'] = $query;  // Fudge email search within the limits of what we can do right now
-            } else {
-                $search = Idno::site()->db()->createSearchArray($query);
-            }
+        if ($query !== '') {
+            // The store's indexes hold a whole name, username or address, so a part of one is found here
+            $matches = $this->matching($query);
+            $count = count($matches);
+            $users = $this->pageOf($matches, $limit, $offset, $sort, $order);
+        } else {
+            $count = User::countFromX(self::CLASSES, []);
+            $users = $this->page([], $count, $limit, $offset, $sort, $order);
         }
-
-        $count = User::countFromX(self::CLASSES, $search);
-        $users = $this->page($search, $count, $limit, $offset, $sort, $order);
 
         // by name only the first NAME_SORT_MAX matches can be paged, so that is the count the pages can show
         $results = ['count' => $sort === 'name' ? min($count, self::NAME_SORT_MAX) : $count, 'rendered' => ''];

@@ -8,7 +8,7 @@ link: <{site}/micropub/endpoint>; rel="micropub"
 link: <{site}/webmention/>; rel="http://webmention.org/"
 link: <{site}/webmention/>; rel="webmention"
 link: <https://hub.example/>; rel="hub"
-link: <{site}/pubsub/callback/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000001?hub_mode=subscribe&hub_topic=https%3A%2F%2Fada.example%2Ffeed&hub_challenge=underscore-5678&hub_lease_seconds=3600>; rel="self"
+link: <{site}/pubsub/callback/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000001>; rel="self"
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett

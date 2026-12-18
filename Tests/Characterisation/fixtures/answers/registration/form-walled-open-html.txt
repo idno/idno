@@ -1,4 +1,4 @@
-status 200
+status 403
 access-control-allow-origin: *
 cache-control: no-store, no-cache, must-revalidate
 content-type: text/html;charset=UTF-8
@@ -26,7 +26,7 @@ x-powered-by: https://idno.co
 <meta name="description" content="">
 <meta name="generator" content="Idno https://idno.co">
 <meta http-equiv="Content-Language" content="en">
-<meta http-equiv="Status" content="200"/>
+<meta http-equiv="Status" content="403"/>
 <!--Le fav and touch icons-->
 <link rel="apple-touch-icon" sizes="57x57" href="{site}/gfx/logos/apple-icon-57x57.png" />
 <link rel="apple-touch-icon" sizes="72x72" href="{site}/gfx/logos/apple-icon-72x72.png" />
@@ -66,29 +66,9 @@ x-powered-by: https://idno.co
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
 <meta name="DC.title" content="Create a new account">
 <meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
-<!-- To silo is human, to syndicate divine -->
-<link rel="alternate" type="application/rss+xml" title="Create a new account"
-      href="{site}/account/register?_t=rss"/>
-<link rel="feed" type="application/rss+xml" title="Create a new account"
-      href="{site}/account/register?_t=rss"/>
-<link rel="alternate feed" type="application/rss+xml"
-      title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss"/>
-<link rel="alternate" type="application/json"
-      title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss" />
-<link rel="feed" type="text/html" title="Fixture Site"
-      href="{site}/content/all"/>
-<!-- Webmention endpoint -->
-<link href="{site}/webmention/" rel="http://webmention.org/"/>
-<link href="{site}/webmention/" rel="webmention"/>
 <!-- WebSub hub -->
 <link href="https://hub.example/" rel="hub"/>
-<link rel="openid.delegate" href="{site}/" />
-<link rel="openid.server" href="https://indieauth.com/openid" />
-<link rel="authorization_endpoint" href="{site}/indieauth/auth">
-<link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_account_register page-account page-account-register logged-out">
 <div class="idno-shell">
@@ -108,51 +88,14 @@ Fixture Site
 <div id="page-messages">
 </div>
 <a name="pagecontent"></a>
-<div class="idno-gate idno-gate-wide">
+<div class="idno-gate idno-gate-wide register-refused">
 <div class="idno-editor">
-<h1 class="idno-editor-heading">
-Create your account
-</h1>
-<form action="{site}/account/register" method="post">
-<div class="idno-form-field">
-<label class="idno-label" for="register-email">Your email address</label>
-<input type="email" id="register-email" name="email" class="idno-input" required
-                       value="" autocapitalize="off" autocomplete="email">
-</div>
-<div class="idno-form-field">
-<label class="idno-label" for="register-name">Your name</label>
-<input type="text" id="register-name" name="name" class="idno-input" autocomplete="name" value="">
-</div>
-<div class="idno-form-field">
-<label class="idno-label" for="register-handle">Choose a username</label>
-<input type="text" id="register-handle" name="handle" class="idno-input" required maxlength="32"
-                       pattern="[A-Za-z0-9_]+" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username"
-                       aria-describedby="register-handle-help" value="">
-<p class="idno-form-help" id="register-handle-help">Your username identifies you on the site and is part of your profile&#039;s address. Letters, numbers and underscores: for example, janedoe.</p>
-</div>
-<div class="idno-form-field">
-<label class="idno-label" for="register-password">Create a password</label>
-<input type="password" id="register-password" name="password" class="idno-input" required minlength="7"
-                       autocomplete="new-password" aria-describedby="register-password-help">
-<p class="idno-form-help" id="register-password-help">At least 7 characters.</p>
-</div>
-<div class="idno-form-field">
-<label class="idno-label" for="register-password2">Your password again</label>
-<input type="password" id="register-password2" name="password2" class="idno-input" required minlength="7" autocomplete="new-password">
-</div>
-<!-- Captcha control -->
+<h1 class="idno-editor-heading">You need an invitation to join</h1>
+<p class="idno-gate-lead">Fixture Site is open to people who have been invited. If you were invited, use the link in your invitation email.</p>
 <div class="idno-gate-actions">
-<button type="submit" class="idno-btn idno-btn-primary">Create account</button>
+<a class="idno-btn idno-btn-primary" href="{site}/session/login">Sign in</a>
 </div>
-<input type="hidden" name="code" value="">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="/account/register" />
-</form>
-<p class="idno-gate-foot">
-<a href="{site}/session/login">Already have an account? Sign in</a>
-</p>
+<p class="idno-gate-foot">Already have an account? Sign in with it instead.</p>
 </div>
 </div>
 </div>

@@ -49,5 +49,6 @@
         </button>
     </div>
     <div class="idno-editor-content" id="{{ unique_id }}-editor"></div>
-    <textarea name="{{ name }}" id="{{ unique_id }}" hidden {% if required %}data-required="true"{% endif %}>{{ value }}</textarea>
+    <textarea name="{{ name }}" id="{{ unique_id }}" hidden {% if required %}data-required="true" data-required-message="{{ t('This field is required.') }}"{% endif %}>{{ value }}</textarea>
+    {% if required %}<p class="idno-form-error" id="{{ unique_id }}-error" data-required-error aria-live="polite"></p>{% endif %}
 </div>

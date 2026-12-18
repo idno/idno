@@ -1,59 +1,54 @@
 <link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
 <form action="{site}/view/00000000-0000-4000-8000-0000000000cc" method="post">
-<div class="row">
-<div class="col-md-8 col-md-offset-2 edit-pane">
-<h4>Edit page</h4>
-<p>
-<label for="title">
-Title</label>
+<div class="idno-editor">
+<h4 class="idno-editor-heading">
+Edit page
+</h4>
+<div class="idno-form-field">
+<label class="idno-label" for="title">Title</label>
 <input type="text" name="title" id="title" placeholder="Give it a title"
-                           value="A &quot;page&quot;" class="form-control"/>
-</p>
-<p>
-<label for="body">
-Body
+                           value="A &quot;page&quot;" class="idno-input"/>
+</div>
+<div class="idno-form-field">
+<label class="idno-label" for="body">Body
 <small>(HTML)</small></label>
-<textarea name="body" id="body" class="form-control staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
+<textarea name="body" id="body" class="idno-textarea staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
                               placeholder="Write your page content">
 &lt;p&gt;Page&lt;/p&gt;</textarea>
-</p>
-<div class="page-cat">
-<label>
-Parent category</label><br>
-<select name="category" class="selectpicker">
-<option selected>No category
+</div>
+<div class="idno-form-field">
+<label class="idno-label" for="category">Parent category</label>
+<select name="category" id="category" class="idno-select">
+<option value="No Category" selected>No category
 </option>
 </select>
 </div>
 <div x-data="{ open: true }">
 <p id="show-options" x-show="!open">
-<small><a href="#moreoptions" x-on:click.prevent="open = true">+ Show advanced options</a></small>
+<a href="#moreoptions" class="staticpages-toggle" x-on:click.prevent="open = true">+ Show advanced options</a>
 </p>
 <div id="moreoptions" x-show="open" x-cloak>
 <p id="hide-options">
-<small><a href="#show-options" x-on:click.prevent="open = false">- Hide advanced options</a></small>
+<a href="#show-options" class="staticpages-toggle" x-on:click.prevent="open = false">- Hide advanced options</a>
 </p>
-<div>
-<p>
-<label for="forward_url">
-Redirect address</label>
+<div class="idno-form-field">
+<label class="idno-label" for="forward_url">Redirect address</label>
 <input type="text" name="forward_url" id="forward_url"
-                                   placeholder="Address to send visitors to"
-                                   value="https://example.org/else?a=1&amp;b=2" class="form-control"/>
-<small>Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page&#039;s content.</small>
-</p>
+                               placeholder="Address to send visitors to"
+                               value="https://example.org/else?a=1&amp;b=2" class="idno-input"/>
+<p class="idno-form-help">Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page&#039;s content.</p>
 </div>
-<p class="staticpages-option">
-<strong>Show the page title as a heading?</strong><br>
-<label class="radio-inline">
+<fieldset class="idno-form-field staticpages-option">
+<legend class="idno-label">Show the page title as a heading?</legend>
+<div class="idno-checkbox-group">
 <input type="radio" name="hide_title" id="title-heading-yes" value="0" >
-Yes
-</label>
-<label class="radio-inline">
+<label for="title-heading-yes">Yes</label>
+</div>
+<div class="idno-checkbox-group">
 <input type="radio" name="hide_title" id="title-heading-no" value="1" checked>
-No
-</label>
-</p>
+<label for="title-heading-no">No</label>
+</div>
+</fieldset>
 </div>
 </div>
 <div class="access-control-block">
@@ -103,14 +98,13 @@ Private
 </div>
 </div>
 </div>
-<p class="button-bar staticpages-buttons">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/staticpages/edit" />
-<a href="{site}/view/00000000-0000-4000-8000-0000000000cc" class="btn btn-cancel">Cancel</a>
-<input type="submit" class="btn btn-primary" value="Publish"/>
-</p>
+<div class="idno-form-buttons">
+<button type="submit" class="idno-btn idno-btn-primary">Publish</button>
+<a href="{site}/view/00000000-0000-4000-8000-0000000000cc" class="idno-btn idno-btn-ghost">Cancel</a>
 </div>
 </div>
 </form>
@@ -120,7 +114,7 @@ Delete draft</a>
 </div>
 <script>
     /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
-       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor. The field is
+       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor and says it is required. The field is
        checked here and not with the `required` attribute, because the browser cannot focus the hidden textarea behind the editor
        and reports an error instead of a message. Buttons are not disabled: a disabled submit button would not send its own
        value (publish_status). Without JavaScript the server refuses a post with no body. */
@@ -168,6 +162,34 @@ Delete draft</a>
             return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
         }
 
+        // Says, beside the field, why nothing was sent (textContent: the text is the site's own, but never read as markup)
+        function complain(field, editable, on) {
+            var box = field.parentElement ? field.parentElement.querySelector('[data-required-error]') : null;
+            if (box) {
+                box.textContent = on ? (field.getAttribute('data-required-message') || '') : '';
+            }
+            if (editable) {
+                if (on) {
+                    editable.setAttribute('aria-invalid', 'true');
+                    if (box && box.id) {
+                        editable.setAttribute('aria-describedby', box.id);
+                    }
+                } else {
+                    editable.removeAttribute('aria-invalid');
+                    editable.removeAttribute('aria-describedby');
+                }
+            }
+        }
+
+        // The message goes as soon as the person starts writing
+        form.addEventListener('input', function (event) {
+            var holder = event.target && event.target.closest ? event.target.closest('.idno-editor') : null;
+            var field = holder ? holder.querySelector('textarea[data-required]') : null;
+            if (field) {
+                complain(field, holder.querySelector('[contenteditable="true"]'), false);
+            }
+        });
+
         form.addEventListener('submit', function (event) {
             if (form.hasAttribute('data-saving')) {
                 event.preventDefault();
@@ -178,6 +200,7 @@ Delete draft</a>
                 if (isEmpty(fields[i].value)) {
                     event.preventDefault();
                     var editable = fields[i].parentElement ? fields[i].parentElement.querySelector('[contenteditable="true"]') : null;
+                    complain(fields[i], editable, true);
                     if (editable) {
                         editable.focus();
                     }

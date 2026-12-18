@@ -4,7 +4,7 @@
     <div class="idno-editor">
 
             <h4 class="idno-editor-heading">
-                {% if not entity_value(object, '_id') %}{{ t('New audio') }}{% else %}{{ t('Edit audio') }}{% endif %}
+                {% if not entity_value(object, '_id') %}{{ t('New audio') }}{% else %}{{ t('Edit audio') }}{% if object.getPublishStatus() == 'draft' %} <span class="idno-badge-draft">{{ t('Draft') }}</span>{% endif %}{% endif %}
             </h4>
 
             {# image-file-input is the look's rule that hides the native file field behind its label button #}
@@ -52,10 +52,13 @@
             {{ form_token('/media/edit') }}
 
             <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
-                <button type="submit" class="idno-btn idno-btn-primary">
+                <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
                     {{ t('Publish') }}
                 </button>
-                <a href="{{ entity_value(object, '_id') ? object.getDisplayURL() : site_url() }}" class="idno-btn idno-btn-ghost btn-cancel">
+                <button type="submit" class="idno-btn idno-btn-ghost" name="publish_status" value="draft">
+                    {{ t('Save as draft') }}
+                </button>
+                <a href="{{ entity_value(object, '_id') ? object.getDisplayURL() : site_url() }}" class="idno-btn idno-btn-ghost">
                     {{ t('Cancel') }}
                 </a>
             </div>

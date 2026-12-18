@@ -76,6 +76,7 @@ final class Reasons
         return [
             'dismissed' => $t->translate('Dismissed'),
             'removed' => $t->translate('Content removed'),
+            'deleted' => $t->translate('Deleted permanently'),
             'restored' => $t->translate('Content restored'),
             'banned' => $t->translate('Member banned'),
             'ban_lifted' => $t->translate('Ban lifted'),

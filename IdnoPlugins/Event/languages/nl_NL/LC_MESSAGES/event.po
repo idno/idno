@@ -58,13 +58,13 @@ msgstr "RSVP"
 
 #: ./RSVPContentType.php:24
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "New RSVP"
 msgstr "Nieuwe RSVP"
 
 #: ./RSVPContentType.php:27
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
-#: ./templates/default/entity/RSVP/edit.html.twig:9
+#: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "Edit RSVP"
 msgstr "RSVP bewerken"
 
@@ -152,7 +152,7 @@ msgstr "Annuleren"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:111
 #: ./templates/classic/entity/RSVP/edit.tpl.php:78
-#: ./templates/default/entity/RSVP/edit.html.twig:62
+#: ./templates/default/entity/RSVP/edit.html.twig:60
 msgid "Save"
 msgstr "Opslaan"
 
@@ -177,44 +177,44 @@ msgid "RSVP:"
 msgstr "RSVP:"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
-#: ./templates/default/entity/RSVP/edit.html.twig:15
+#: ./templates/default/entity/RSVP/edit.html.twig:13
 msgid "What's the URL of the event you're responding to?"
 msgstr "Wat is de URL van het evenement waarop je reageert?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:34
-#: ./templates/default/entity/RSVP/edit.html.twig:20
+#: ./templates/default/entity/RSVP/edit.html.twig:18
 msgid "The website address of the event"
 msgstr "Het webadres van het evenement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
-#: ./templates/default/entity/RSVP/edit.html.twig:26
-#: ./templates/default/entity/RSVP/edit.html.twig:31
+#: ./templates/default/entity/RSVP/edit.html.twig:24
+#: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
 msgstr "Ga je erheen?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:49
-#: ./templates/default/entity/RSVP/edit.html.twig:35
+#: ./templates/default/entity/RSVP/edit.html.twig:33
 msgid "Yes: I am attending this event"
 msgstr "Ja: ik ga naar dit evenement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:50
-#: ./templates/default/entity/RSVP/edit.html.twig:36
+#: ./templates/default/entity/RSVP/edit.html.twig:34
 msgid "No: I am not attending this event"
 msgstr "Nee: ik ga niet naar dit evenement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:51
-#: ./templates/default/entity/RSVP/edit.html.twig:37
+#: ./templates/default/entity/RSVP/edit.html.twig:35
 msgid "Maybe: I might attend this event"
 msgstr "Misschien: ik ga misschien naar dit evenement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:59
-#: ./templates/default/entity/RSVP/edit.html.twig:45
+#: ./templates/default/entity/RSVP/edit.html.twig:43
 msgid "Any comments?"
 msgstr "Nog opmerkingen?"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
-#: ./templates/default/entity/RSVP/edit.html.twig:49
+#: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "Voeg een opmerking toe (optioneel)"
 

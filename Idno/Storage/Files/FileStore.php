@@ -295,6 +295,34 @@ final class FileStore
     }
 
     /**
+     * The id of every file in the store, one at a time as the filesystem lists its directories (nothing is held but the id being yielded; on object
+     * storage that is one listing request per page of keys). A `.file` that is not where its id puts it is not a file of the store and is left out;
+     * whether the file also has readable metadata is find()'s to say.
+     *
+     * @return \Generator<int, string>
+     * @throws FileStoreException when the filesystem cannot be listed
+     */
+    public function ids(): \Generator
+    {
+        $directory = $this->directory instanceof \Closure ? ($this->directory)() : $this->directory;
+        try {
+            foreach ($this->filesystem->listContents($directory, true) as $item) {
+                $path = $item->path();
+                if (!$item->isFile() || !str_ends_with($path, '.file')) {
+                    continue;
+                }
+                $id = basename($path, '.file');
+                $expected = self::pathIn('', $id);
+                if ($expected !== null && str_ends_with($path, $expected)) {
+                    yield $id;
+                }
+            }
+        } catch (FilesystemException $e) {
+            throw new FileStoreException('The files could not be listed.', 0, $e);
+        }
+    }
+
+    /**
      * The path of the file's `.file` within the filesystem.
      *
      * @throws \InvalidArgumentException for an invalid id

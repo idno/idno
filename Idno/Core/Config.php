@@ -328,7 +328,7 @@ namespace Idno\Core {
             $this->feed                      = $this->getDisplayURL() . 'content/all/?_t=rss';
             $this->indieweb_citation         = false;
             $this->indieweb_reference        = false;
-            $this->hub                       = 'https://withknown.superfeedr.com/';
+            $this->hub                       = ''; // No WebSub hub unless the site's owner chooses one
             $this->session_path              = ini_get('session.save_path'); // Session path when not storing sessions in the database
             $this->sessions_database         = true; // Let the database handle the session
             $this->disable_cleartext_warning = false; // Set to true to disable warning when access credentials are sent in the clear

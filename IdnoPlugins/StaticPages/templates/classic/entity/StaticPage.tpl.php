@@ -51,6 +51,6 @@
     }
 
     ?>
-    <?php echo $this->autop($this->parseURLs($this->parseHashtags($vars['object']->body))); ?>
+    <?php echo $this->autop($this->parseURLs($this->parseHashtags($this->sanitize_html((string) $vars['object']->body)))); ?>
 
 </div>

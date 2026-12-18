@@ -22,7 +22,8 @@ namespace IdnoPlugins\StaticPages {
         function getDescription()
         {
             if (!empty($this->body)) {
-                return $this->body;
+                // (cleaned like a post's body: feeds, JSON and the page's description are made from it)
+                return \Idno\Core\Idno::site()->template()->sanitize_html((string) $this->body);
             }
 
             return '';

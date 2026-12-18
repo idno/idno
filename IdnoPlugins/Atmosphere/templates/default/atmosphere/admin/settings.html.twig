@@ -14,10 +14,10 @@
         {{ form_token('/admin/atmosphere/') }}
 
         <div class="idno-form-group idno-form-group-spaced">
-            <label class="idno-check-label">
-                <input type="checkbox" name="sync_enabled" value="1" {% if sync_enabled %}checked{% endif %}{% if fixed %} disabled{% endif %}>
-                {{ t("Sync members' posts to the Atmosphere") }}
-            </label>
+            <div class="idno-checkbox-group">
+                <input type="checkbox" name="sync_enabled" id="sync_enabled" value="1" {% if sync_enabled %}checked{% endif %}{% if fixed %} disabled{% endif %}>
+                <label for="sync_enabled">{{ t("Sync members' posts to the Atmosphere") }}</label>
+            </div>
         </div>
 
         <div class="idno-form-actions">

@@ -25,7 +25,7 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   (`idno.http_client.remote`, a service closure: private and reserved addresses refused, redirects checked), at
   the size limit; one that fails is skipped with a log line), writes `exported_data.sql` through `CollectionDump`, builds
   the zip with `ZipArchive` (`ext-zip`, a Composer `suggest`) from the files, and stores it through
-  `FileStore` with the metadata `restricted = admin`, `purpose = export`. Layout: `known.json`, `config.json`
+  `FileStore` with the metadata `restricted = admin`, `purpose = export`. Layout: `idno.json` (an archive made earlier calls it `known.json`; `zip()` and `Migration::archiveExportFolder()` accept both), `config.json`
   (`{"config": the STORED settings with `SettingsRedactor::redact($settings, null)`, and without any key
   `BootConfig::all()` holds (`Config::save()` copies those into the stored settings) or names in
   `ArchiveExporter::SERVER_SETTINGS`}`: never the boot
@@ -35,7 +35,11 @@ work). `Idno\Core\Migration`'s static methods are deprecated delegates for one r
   `exported_data.sql` (the records as stored, password
   hashes and ActivityPub private keys included, because it is what restores the site), `files/readable/<id>.<ext>`
   and `files/uploads/<host>/<a>/<b>/<c>/<d>/<id>.file` (+ `.data`), to which an entity's attachment address
-  (`../files/uploads/...`) points. `exportToFolder($parent)` and `zip($folder, $path)` are its halves.
+  (`../files/uploads/...`) points. These hold EVERY file of the file store, not only attachments: after the entity pass `writeStoredFiles()` walks `FileStore::ids()` (a generator over
+  Flysystem's deep listing, so on S3 it is paged listing requests and nothing is held) and copies each id not already copied, as a stream (a member's profile picture, a photo's
+  `thumbs_*`, an upload no post holds such as the Micropub media endpoint's, a plugin's files). A file whose metadata is an earlier archive (`MADE_AT`, `restricted = admin`) or a
+  staged import or export (`purpose` `import` or `export`) is left out, so archives do not nest. A store that cannot be listed is counted once as an unread file
+  (`ExportReport::fileUnread('file-store-listing')`), so the mail says the archive is not complete. `exportToFolder($parent)` and `zip($folder, $path)` are its halves.
   An entity whose `jsonSerialize()` is `[]` (an `Invitation`, whose code is a credential; IndiePub's `IssuedToken` and
   `RedeemedCode`) has no JSON file, no entry in `entities.json` and no page: it is in `exported_data.sql` only, as the
   member records (with their `indieauth_tokens`) are.

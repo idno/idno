@@ -904,7 +904,8 @@ final class RegistrationAnswersTest extends SignInSiteCase
             $this->visit(['answer' => 'form-walled-open-html'], '/account/register');
             $this->visit(['answer' => 'form-walled-open-json'], '/account/register?_t=json');
             $this->refused(['answer' => 'register-walled-post-open-mismatched-passwords'], ['password2' => 'another-passphrase-1'], false);
-            $this->refused(['answer' => 'register-walled-post-open-valid', 'then' => 'register-walled-post-open-valid-then', 'after' => 'register-walled-post-open-valid-after', 'user' => 'register-walled-post-open-valid-user'], [], true);
+            // a private site takes invitations only: "Allow registration" being on does not let a visitor sign up
+            $this->refused(['answer' => 'register-walled-post-open-valid'], [], false);
             $this->putBack(false);
             $this->visit(['answer' => 'form-walled-closed-no-code'], '/account/register');
             $this->visit(['answer' => 'form-walled-closed-valid-code'], '/account/register?email=dana%40example.test&code=' . self::CODE_DANA);

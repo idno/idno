@@ -20,7 +20,7 @@ final class StaticPageLineBreaksTest extends RenderedSiteTestCase
         $ada = \Idno\Entities\User::getByHandle('ada');
         $site = \Idno\Core\Idno::site();
         $site->session()->logUserOn($ada);
-        $lf = "<h2>Contact</h2>\n\nFirst paragraph with https://example.org/a and #tag\nsecond line\n\n<form action=\"/x\" id=\"f\"><input name=\"a\"></form>\n<p>Last</p>\n";
+        $lf = "<h2>Contact</h2>\n\nFirst paragraph with https://example.org/a and #tag\nsecond line\n\n<blockquote>Quoted</blockquote>\n<p>Last</p>\n";
         $draw = static function (string $body) use ($ada, $site): string {
             $page = new \IdnoPlugins\StaticPages\StaticPage();
             $page->setOwner($ada);
@@ -36,7 +36,7 @@ final class StaticPageLineBreaksTest extends RenderedSiteTestCase
 
         $this->assertIsArray($out);
         [$withLf, $withCrlf] = $out;
-        $this->assertStringContainsString('<form action="/x" id="f">', $withLf);
+        $this->assertStringContainsString('<blockquote>', $withLf);
         $this->assertStringContainsString('example.org/a', $withLf);
         // The delete link's form id is random for each draw; nothing else is.
         $same = static fn (string $html): string => (string) preg_replace('/\bf[0-9a-f]{13}\b/', 'f{id}', $html);

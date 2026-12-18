@@ -1,6 +1,7 @@
 <h1 class="idno-admin-page-title">{{ t('Your site is ready') }}</h1>
-<p>{{ t('You are signed in as %s, the administrator of this site.', [current_user().getHandle()]) }}</p>
-<h2>{{ t('What to do next') }}</h2>
+<p class="idno-admin-description">{{ t('You are signed in as %s, the administrator of this site.', [current_user().getHandle()]) }}</p>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">{{ t('What to do next') }}</h2>
 <ul class="idno-welcome-next">
     {% if compose_url|http_url %}
     <li>
@@ -28,4 +29,5 @@
         <pre><code>php bin/console service-event-queue</code></pre>
     </li>
 </ul>
+</div>
 <p><a href="{{ site_url() }}" class="idno-btn idno-btn-primary">{{ t('Go to your site') }}</a></p>

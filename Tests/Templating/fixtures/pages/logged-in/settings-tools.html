@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fixture Site — Account</title>
 <link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="account-template">
 <div class="idno-account-shell">
@@ -54,7 +58,7 @@ The Idno bookmarklet is the best way to save links, reply to posts, and share ar
 Just drag the bookmarklet button below into your browser&#039;s Bookmark Bar.
 </p>
 <p>
-<p style="padding-top: 15px; padding-bottom: 15px;"><a class="bookmarklet" href="javascript:(function(){window.open('{site}/share?share_url='+encodeURIComponent(location.href)+'&share_title\='+encodeURIComponent(document.title));})();" class="btn">Fixture Site</a>
+<p class="idno-bookmarklet"><a class="idno-btn idno-btn-ghost bookmarklet" href="javascript:(function(){window.open('{site}/share?share_url='+encodeURIComponent(location.href)+'&share_title='+encodeURIComponent(document.title));})();">Fixture Site</a>
 </p>
 </p>
 </div>
@@ -93,5 +97,6 @@ Just drag the bookmarklet button below into your browser&#039;s Bookmark Bar.
 </main>
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
-</body>
+<div class="blank-footer">
+</div></body>
 </html>

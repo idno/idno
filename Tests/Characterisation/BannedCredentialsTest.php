@@ -62,6 +62,22 @@ final class BannedCredentialsTest extends PrivateSiteTestCase
         $this->assertSame(200, $this->accountPage($this->loginCookie('mia', self::PASSWORD)), 'once the ban is lifted the member signs in again');
     }
 
+    // Catches: a banned member who types the right password getting the sign-in form back with no word about why nothing happened.
+    public function testABannedMemberWithTheRightPasswordIsToldWhatAWrongPasswordIsTold(): void
+    {
+        $this->registerUser('ada');
+        $this->addUser('mia');
+        $this->assertTrue($this->ban('mia'));
+
+        $form = $this->site()->request('GET', 'session/login');
+        $session = self::sessionCookie($form);
+        $login = $this->site()->request('POST', 'session/login', ['Cookie' => $session], self::formToken($form->body, 'session/login') + ['email' => 'mia', 'password' => self::PASSWORD]);
+        $session = self::sessionCookieOrNull($login) ?? $session;
+        $page = $this->site()->request('GET', 'session/login', ['Cookie' => $session]);
+        $this->assertStringContainsString('That username or password isn\'t right', html_entity_decode($page->body, ENT_QUOTES), 'the sign-in page says the sign-in did not work');
+        $this->assertStringNotContainsStringIgnoringCase('banned', $page->body, 'and does not say why');
+    }
+
     // Catches: a banned member's API key still signing requests, so they keep posting after the ban.
     public function testTheApiKeyStopsSigningRequests(): void
     {

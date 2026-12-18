@@ -43,6 +43,24 @@ namespace Idno\Core\Templating {
         }
 
         /**
+         * Whether this page is the refusal a visitor of a private site is given (the site's 403 page, for someone who is not signed in): nothing it
+         * links to is something that visitor can use.
+         *
+         * @return bool
+         */
+        function visitorIsRefused()
+        {
+            $site = \Idno\Core\Idno::site();
+            if (empty($site->config()->walled_garden) || $site->session()->isLoggedIn()) {
+                return false;
+            }
+            $page   = $site->currentPage();
+            $status = $page instanceof \Idno\Legacy\ControllerPage ? $page->response() : (http_response_code() ?: 200);
+
+            return $status === 403;
+        }
+
+        /**
          * Returns a version of this template with variable defaults set up for the shell
          *
          * @param  $vars
@@ -81,6 +99,12 @@ namespace Idno\Core\Templating {
             if ($this->isHFeed()) {
                 $vars['html_className'] = ' class="h-feed"';
                 $vars['title_className'] = ' class="p-name"';
+            }
+
+            // The refusal of a private site's visitor: its tab is named for the site, and the head leaves out what the visitor cannot use
+            $vars['refused'] = $this->visitorIsRefused();
+            if ($vars['refused'] && empty($vars['title'])) {
+                $vars['title'] = (string) \Idno\Core\Idno::site()->config()->getTitle();
             }
 
             if (empty($vars['title'])) {

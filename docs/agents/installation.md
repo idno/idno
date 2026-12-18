@@ -45,7 +45,7 @@ There are three ways in, with one result (a configuration file, the tables, ONE 
      the file's marker (`UploadFolder::PROBE_MARKER`; a missing file is answered by Idno's own page, which
      does not) means the web server hands out uploaded files without the file page's access rules, and
      `uploads` = `served` stops the step with the rule to add for each server.
-  2. "Your site": a name and a DOMAIN (`SiteAddress`: read from the Host header, shown, corrected by
+  2. "Your site": a name (required: `InstallForm::siteProblems()` asks again when it is empty) and a DOMAIN (`SiteAddress`: read from the Host header, shown, corrected by
      the person; a host name or IP with an optional port and nothing else). The address written is
      `https://<domain>/` (`http://` only for a local name). This is how an installer-made site gets its
      `url` without trusting the Host header: the person confirms it on screen before it is written.

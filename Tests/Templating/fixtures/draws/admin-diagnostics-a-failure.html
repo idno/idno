@@ -1,35 +1,31 @@
-<div class="row">
-<div class="col-md-10 col-md-offset-1">
-<h1>Diagnostics</h1>
+<h1 class="idno-admin-page-title">Diagnostics</h1>
 <p>Version: 1.6.4+2026022801</p>
-<div class="explanation">
-<p>
+<p class="idno-admin-description">
 This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install.
 </p>
-</div>
-<div id="diagnostics-basic">
-<div class="alert alert-warning">Behind.
+<div class="idno-admin-card" id="diagnostics-basic">
+<div class="idno-notice idno-notice-warning">Behind.
 <a href="https://example.org">Update</a></div>
-<div class="alert alert-danger">Too old</div>
+<div class="idno-notice idno-notice-warning">Too old</div>
 </div>
-<div id="diagnostics-requirements">
-<h2>What Idno needs from this server</h2>
+<div class="idno-admin-card" id="diagnostics-requirements">
+<h2 class="idno-admin-card-title">What Idno needs from this server</h2>
 <p data-requirement="php" data-state="met">
 Version 8.4 or greater<br />
 <span class="idno-badge idno-badge-ok">8.4.1 installed</span>
 </p>
 <p>
 PHP extensions required<br />
-<small>These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.</small><br />
+<small class="idno-form-help">These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.</small><br />
 <span data-requirement="curl" data-state="met" class="idno-badge idno-badge-ok"><a href="https://php.net/curl" target="_blank" rel="noopener">curl</a></span>
 <span data-requirement="gd" data-state="met" class="idno-badge idno-badge-ok"><a href="https://php.net/gd" target="_blank" rel="noopener">gd</a></span>
 </p>
 </div>
+<div class="idno-admin-card">
 <div id="diagnostics-report" hidden>
 <small><pre id="diagnostics-report-text" class="idno-report"></pre></small>
 </div>
-<button type="button" class="btn btn-primary" id="diagnostics-report-run">Generate detailed report</button>
-</div>
+<button type="button" class="idno-btn idno-btn-primary" id="diagnostics-report-run">Generate detailed report</button>
 </div>
 <script>
     (function () {

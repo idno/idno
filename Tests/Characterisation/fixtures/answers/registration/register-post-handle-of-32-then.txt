@@ -82,7 +82,7 @@ x-powered-by: https://idno.co
       href="{site}/content/all?_t=rss"/>
 <link rel="alternate" type="application/json"
       title="Fixture Site: all content"
-      href="{site}/content/all?_t=rss" />
+      href="{site}/content/all?_t=json" />
 <link rel="feed" type="text/html" title="Fixture Site"
       href="{site}/content/all"/>
 <!-- Webmention endpoint -->
@@ -90,8 +90,6 @@ x-powered-by: https://idno.co
 <link href="{site}/webmention/" rel="webmention"/>
 <!-- WebSub hub -->
 <link href="https://hub.example/" rel="hub"/>
-<link rel="openid.delegate" href="{site}/" />
-<link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
 <link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
@@ -372,7 +370,7 @@ Ada Admin
 </div>
 </div>
 <div class="idno-entry-body">
-<h2 class="p-name">
+<h2 class="idno-entry-title p-name">
 <a href="{site}/2026/a-fixture-recording">A fixture recording</a>
 </h2>
 <p>
@@ -380,7 +378,7 @@ Ada Admin
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>
-<div class="e-content">
+<div class="idno-entry-body e-content entry-content">
 <p>Listen to the recording.</p>
 </div>
 </div>

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 06:57+0000\n"
+"POT-Creation-Date: 2026-12-18 00:34+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -26,7 +26,7 @@ msgid "Atmosphere"
 msgstr "Atmosphere"
 
 #: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:222
+#: ./Http/AccountController.php:235
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
@@ -36,78 +36,82 @@ msgstr "Die Synchronisierung ist derzeit nicht verfügbar. Eine Person, die die 
 msgid "Please enter your AT Protocol handle."
 msgstr "Bitte gib deinen AT-Protocol-Handle ein."
 
-#: ./Http/AccountController.php:111
+#: ./Http/AccountController.php:108
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr "Das ist kein gültiger AT-Protocol-Handle. Ein Handle sieht so aus: deinname.bsky.social."
+
+#: ./Http/AccountController.php:117
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "Die Authentifizierung konnte nicht gestartet werden: %s"
 
-#: ./Http/AccountController.php:128
+#: ./Http/AccountController.php:141
 msgid "Your choice has been saved."
 msgstr "Deine Auswahl wurde gespeichert."
 
-#: ./Http/AccountController.php:149
+#: ./Http/AccountController.php:162
 msgid "Your server did not approve the connection."
 msgstr "Dein Server hat die Verbindung nicht genehmigt."
 
-#: ./Http/AccountController.php:151
-#: ./Http/AccountController.php:176
+#: ./Http/AccountController.php:164
+#: ./Http/AccountController.php:189
 msgid "Invalid authentication state. Please try again."
 msgstr "Ungültiger Authentifizierungsstatus. Bitte versuche es erneut."
 
-#: ./Http/AccountController.php:159
+#: ./Http/AccountController.php:172
 msgid "No authorization code received."
 msgstr "Es wurde kein Autorisierungscode empfangen."
 
-#: ./Http/AccountController.php:168
+#: ./Http/AccountController.php:181
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "Die Authentifizierung ist fehlgeschlagen: %s"
 
-#: ./Http/AccountController.php:174
+#: ./Http/AccountController.php:187
 msgid "Authentication session expired. Please try again."
 msgstr "Die Authentifizierungssitzung ist abgelaufen. Bitte versuche es erneut."
 
-#: ./Http/AccountController.php:178
+#: ./Http/AccountController.php:191
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "Erfolgreich mit deinem AT-Protocol-Konto verbunden (%s)."
 
-#: ./Http/AccountController.php:194
+#: ./Http/AccountController.php:207
 msgid "Disconnected from your AT Protocol account."
 msgstr "Von deinem AT-Protocol-Konto getrennt."
 
-#: ./Http/AccountController.php:197
+#: ./Http/AccountController.php:210
 #, php-format
 msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
 msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
 msgstr[0] "%d Eintrag konnte nicht aus deinem Konto entfernt werden, bevor die Verbindung getrennt wurde. Er bleibt dort, bis du ihn in deinem eigenen Konto entfernst."
 msgstr[1] "%d Einträge konnten nicht aus deinem Konto entfernt werden, bevor die Verbindung getrennt wurde. Sie bleiben dort, bis du sie in deinem eigenen Konto entfernst."
 
-#: ./Http/AccountController.php:219
+#: ./Http/AccountController.php:232
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Diese Website ist privat, daher werden ihre Beiträge nicht mit einem PDS synchronisiert."
 
-#: ./Http/AccountController.php:225
+#: ./Http/AccountController.php:238
 msgid "Not connected to an AT Protocol account."
 msgstr "Nicht mit einem AT-Protocol-Konto verbunden."
 
-#: ./Http/AccountController.php:228
+#: ./Http/AccountController.php:241
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "Der Publikationsdatensatz konnte nicht erstellt werden: %s"
 
-#: ./Http/AccountController.php:231
+#: ./Http/AccountController.php:244
 msgid "No content found to backfill."
 msgstr "Es wurden keine Inhalte zum Synchronisieren gefunden."
 
-#: ./Http/AccountController.php:235
+#: ./Http/AccountController.php:248
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Synchronisierung gestartet: %d Beitrag wurde zur Synchronisierung mit deinem Konto eingeplant. Er wird im Hintergrund verarbeitet."
 msgstr[1] "Synchronisierung gestartet: %d Beiträge wurden zur Synchronisierung mit deinem Konto eingeplant. Sie werden im Hintergrund verarbeitet."
 
-#: ./Http/AccountController.php:242
+#: ./Http/AccountController.php:255
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."

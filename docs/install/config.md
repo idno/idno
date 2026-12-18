@@ -370,7 +370,7 @@ These are set on the Site settings page. See [Private sites](../admin/private-si
 
 **open_registration**<br>
 Default `true`. Anyone may make an account. On a new site, Idno turns this off when the first account is made; an
-administrator can turn it on again.
+administrator can turn it on again. It has no effect on a private site (`walled_garden`), which takes invitations only.
 
 **walled_garden**<br>
 Default `false`. Makes the site private: only members can see anything, and nothing is sent to other servers.
@@ -525,8 +525,9 @@ translation, for a plugin to collect.
 ### Feeds and the IndieWeb
 
 **hub**<br>
-Default `https://withknown.superfeedr.com/`. The [WebSub](https://www.w3.org/TR/websub/) hub that Idno tells about new
-public posts, so that feed readers hear about them at once. On the Site settings page. Leave it empty to ping no hub.
+Default empty: no hub. The [WebSub](https://www.w3.org/TR/websub/) hub that Idno tells about new public posts, so that
+feed readers hear about them at once. When it is set, the site advertises it in its pages, headers and feeds. Choose one
+on the Site settings page; with none set, no hub is advertised and none is pinged.
 
 **indieweb_citation**<br>
 Default `false`. Shows a short citation for a post on its own page. File only: the Site settings page has no switch for

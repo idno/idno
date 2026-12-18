@@ -8,7 +8,7 @@ use Tests\Support\PrivateSiteTestCase;
 
 /**
  * The `Link` headers every public page sends (the endpoints a page advertises, and the webmention, hub and self links the page's
- * listeners add), with the default hub and with none. Each test has a site of its own: one of them changes the site's settings.
+ * listeners add), with a hub set and with none (a site has none until its owner chooses one). Each test has a site of its own: one of them changes the site's settings.
  * The page events are recorded as in `PageContractTest`, whose site this one is.
  */
 final class PageLinkHeadersTest extends PrivateSiteTestCase
@@ -70,41 +70,41 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
 
     public function testEachPageSendsTheLinksOfItsEndpointsAndTheHubsListenersWhenTheHubIsSet(): void
     {
+        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = "https://hub.example/websub"; $config->save(); return true;');
         $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
-        $listeners = static fn (string $self): array => ['http://webmention.org/ @/webmention/', 'webmention @/webmention/', 'hub https://withknown.superfeedr.com/', 'self @/' . $self];
+        $listeners = static fn (string $self): array => ['http://webmention.org/ @/webmention/', 'webmention @/webmention/', 'hub https://hub.example/websub', 'self @/' . $self];
 
-        // The default hub: the webmention, hub and self links follow the endpoints, once on every page (the feed used to send them twice: its own
+        // The webmention, hub and self links follow the endpoints, once on every page (the feed used to send them twice: its own
         // page and the home page it built each fired `page/head`).
         foreach (['', 'robots.txt', 'tag/x', 'content/all', 'feed.xml', 'search/mentions.json', 'chrome/manifest.json'] as $path) {
             $this->assertSame([...$endpoints, ...$listeners($path)], $this->links($path), '/' . $path);
         }
     }
 
-    public function testEachPageSendsOnlyTheLinksOfItsEndpointsWhenTheHubIsEmpty(): void
+    // Catches: a site that chose no hub still advertising one, or losing its webmention endpoint with it.
+    public function testASiteWithNoHubAdvertisesNoneAndStillAdvertisesItsWebmentionEndpoint(): void
     {
-        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ""; $config->save(); return true;');
         $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
+        $mentions = ['http://webmention.org/ @/webmention/', 'webmention @/webmention/'];
 
         foreach (['', 'feed.xml', 'robots.txt', 'tag/x', 'content/all', 'search/mentions.json', 'chrome/manifest.json'] as $path) {
-            $this->assertSame($endpoints, $this->links($path), '/' . $path);
+            $this->assertSame([...$endpoints, ...$mentions], $this->links($path), '/' . $path);
         }
     }
 
     public function testEndpointsAreAdvertisedOnAPageThatIsNotFoundAndOnAHeadRequest(): void
     {
         // A client that sends HEAD, or lands on a page that is not there, still finds where to sign in and publish
-        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ""; $config->save(); return true;');
         $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
 
         $this->assertSame($endpoints, $this->links('no-such-page-here'));
         $this->assertSame($endpoints, $this->links('no-such-page-here', true));
-        $this->assertSame($endpoints, $this->links('', true));
+        $this->assertSame([...$endpoints, 'http://webmention.org/ @/webmention/', 'webmention @/webmention/'], $this->links('', true));
     }
 
     public function testEveryDiscoveryLinkIsSentOnceOnAPageThatIsBuiltTwice(): void
     {
         // A refused PATCH builds the page twice, and each build says page/ready: a Link line sent by each build would arrive twice
-        $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ""; $config->save(); return true;');
         $endpoints = ['authorization_endpoint @/indieauth/auth', 'token_endpoint @/indieauth/token', 'micropub @/micropub/endpoint'];
 
         foreach (['micropub/endpoint', 'indieauth/token', 'indieauth/approve'] as $path) {

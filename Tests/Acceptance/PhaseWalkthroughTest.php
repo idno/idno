@@ -225,7 +225,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
 
         $this->step('6 the archive opens and holds the member\'s posts, the uploaded file, the record dump and no secret');
         $folder = $this->unzip($download->body);
-        $this->assertFileExists($folder . '/known.json', $this->step);
+        $this->assertFileExists($folder . '/idno.json', $this->step);
         $byBody = [];
         foreach (glob($folder . '/json/*.json') ?: [] as $file) {
             $json = json_decode((string) file_get_contents($file), true);

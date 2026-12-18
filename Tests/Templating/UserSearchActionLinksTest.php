@@ -46,4 +46,25 @@ final class UserSearchActionLinksTest extends RenderedSiteTestCase
         $this->assertSame(200, $page->status);
         $this->assertMatchesRegularExpression("/fetch\\(sourceUrl \\+ '\\?' \\+ params\\.toString\\(\\), \\{ headers: \\{ 'X-Requested-With': 'XMLHttpRequest' \\} \\}\\)/", $page->body);
     }
+
+    // Catches: an administrator typing part of an email address or a username, as the box promises is possible, and finding nobody.
+    public function testTheSearchFindsAMemberByAPartOfTheirEmailAddressOrUsername(): void
+    {
+        $this->seedSite();
+        $cookie = $this->loginAsAdmin();
+        $search = function (string $query) use ($cookie): array {
+            $response = $this->site()->request('GET', 'search/users/?query=' . rawurlencode($query) . '&template=forms/components/usersearch/user&sort=created&order=desc&limit=100&offset=0', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);
+            $this->assertSame(200, $response->status);
+
+            return json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
+        };
+
+        $byAddress = $search('ob@Example.com');
+        $this->assertSame(1, $byAddress['count'], 'part of an address, in any letter case');
+        $this->assertStringContainsString('Bob Member', $byAddress['rendered']);
+        $this->assertStringNotContainsString('Ada Admin', $byAddress['rendered']);
+
+        $this->assertSame(1, $search('OB')['count'], 'part of a username');
+        $this->assertSame(0, $search('nobody-has-this')['count'], 'nobody matches');
+    }
 }

@@ -64,6 +64,9 @@ final class AdminController
         if (!$this->settings->isOverridden(self::SETTING)) {
             $this->settings->set(self::SETTING, $form['hooks']);
             $this->settings->save();
+            if ($form['refused'] === []) {
+                $this->messages->add($this->translation->translate('The webhooks were saved.'));
+            }
         }
 
         return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/webhooks/');

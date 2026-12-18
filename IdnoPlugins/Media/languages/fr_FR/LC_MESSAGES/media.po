@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -90,7 +90,7 @@ msgid "Description"
 msgstr "Description"
 
 #: ./templates/classic/entity/Media/edit.tpl.php:71
-#: ./templates/default/entity/Media/edit.html.twig:59
+#: ./templates/default/entity/Media/edit.html.twig:62
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -102,6 +102,14 @@ msgstr "Publier"
 #: ./templates/default/entity/Media.html.twig:21
 msgid "Sorry, your browser does not support the audio tag."
 msgstr "Désolé, votre navigateur ne prend pas en charge la balise audio."
+
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Draft"
+msgstr "Brouillon"
+
+#: ./templates/default/entity/Media/edit.html.twig:59
+msgid "Save as draft"
+msgstr "Enregistrer comme brouillon"
 
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Video"

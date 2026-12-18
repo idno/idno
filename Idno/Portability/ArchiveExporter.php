@@ -19,15 +19,20 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /**
  * The administrator's complete, restorable copy of the site, as one zip archive:
  *
- *   known.json         the site's address, title and version
+ *   idno.json          the site's address, title and version (an archive made earlier calls it known.json)
  *   config.json        the stored settings, with every secret removed (never the boot configuration)
  *   entities.json      every entity as JSON, in one list that ends with an empty object
  *   json/<id>.json     each entity's JSON, with its access and publish status
  *   html/<id>.html     each entity as the site draws it
  *   exported_data.sql  the stored records, as they are: the file a restore is made from
- *   files/readable/<id>.<ext>                       each attached file
- *   files/uploads/<host>/<a>/<b>/<c>/<d>/<id>.file  each attached file, in the layout of the upload directory
+ *   files/readable/<id>.<ext>                       every file in the site's file store
+ *   files/uploads/<host>/<a>/<b>/<c>/<d>/<id>.file  every file in the site's file store, in the layout of the upload directory
  *                                                   (and its metadata in the .data file beside it)
+ *
+ * "Every file" is the store itself, listed after the entities: the files that posts attach, a photo's thumbnails, members' profile
+ * pictures, uploads no post holds (the Micropub media endpoint's) and the files plugins keep, so that no record in the dump names a file
+ * that is not in the archive. Archives the site made earlier and the files of an import in progress are not files of the site and
+ * are left out.
  *
  * The records include every account's password hash and the ActivityPub private keys: without them the
  * users and the site's identity cannot be restored. So the archive is stored in the file store with
@@ -182,7 +187,7 @@ final class ArchiveExporter
             throw new \RuntimeException('The PHP zip extension is needed to make the archive.');
         }
         $folder = rtrim($folder, '/\\ ');
-        if (!is_dir($folder) || !is_file($folder . '/known.json')) {
+        if (!is_dir($folder) || !(is_file($folder . '/idno.json') || is_file($folder . '/known.json'))) {
             throw new \RuntimeException('That is not an export folder.');
         }
         if (file_exists($zipPath) && !@unlink($zipPath)) {
@@ -227,7 +232,7 @@ final class ArchiveExporter
                 $this->makeDirectory($folder . '/' . $directory, null);
             }
 
-            $this->write($folder . '/known.json', json_encode([
+            $this->write($folder . '/idno.json', json_encode([
                 'url' => $this->site->url(),
                 'title' => $this->site->title(),
                 // Version information, in case the export format changes
@@ -242,7 +247,8 @@ final class ArchiveExporter
             $stored = array_diff_key($this->records->findLatest('config') ?? [], $this->boot->all(), array_flip(self::SERVER_SETTINGS));
             $this->write($folder . '/config.json', json_encode(['config' => SettingsRedactor::redact($stored, null)], JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE));
 
-            $this->writeEntities($folder, $report);
+            $copied = $this->writeEntities($folder, $report);
+            $this->writeStoredFiles($folder, $copied, $report);
             $this->writeRecords($folder);
 
             return $folder;
@@ -253,7 +259,10 @@ final class ArchiveExporter
         }
     }
 
-    private function writeEntities(string $folder, ExportReport $report): void
+    /**
+     * @return array<string, string> the ids of the files copied for the entities, with the path of the copy
+     */
+    private function writeEntities(string $folder, ExportReport $report): array
     {
         $list = fopen($folder . '/entities.json', 'wb');
         if ($list === false) {
@@ -298,6 +307,57 @@ final class ArchiveExporter
         } finally {
             fclose($list);
         }
+
+        return $copied;
+    }
+
+    /**
+     * Copies every file of the file store the entities did not already bring (a member's picture, a photo's thumbnails, an upload no post
+     * holds), as streams, one at a time. A store that cannot be listed, or a file it cannot read, is counted as unread: the archive is then not complete.
+     *
+     * @param array<string, string> $copied
+     */
+    private function writeStoredFiles(string $folder, array $copied, ExportReport $report): void
+    {
+        try {
+            foreach ($this->files->ids() as $id) {
+                if (isset($copied[$id])) {
+                    continue;
+                }
+                try {
+                    $stored = $this->files->find($id);
+                } catch (\Throwable $e) {
+                    $this->logger->warning('A stored file could not be read for the export: ' . $e::class);
+                    $report->fileUnread($id);
+                    continue;
+                }
+                if ($stored === null || self::isArchiveOrStagedUpload($stored->metadata)) {
+                    continue;
+                }
+                $mime = $stored->metadata['mime_type'] ?? $stored->metadata['mime-type'] ?? null;
+                $this->archiveAttachment($folder, [
+                    '_id' => $id,
+                    'url' => is_string($stored->metadata['filename'] ?? null) ? $stored->metadata['filename'] : '',
+                    'mime-type' => is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream',
+                ], $copied, $report);
+            }
+        } catch (\Throwable $e) {
+            $this->logger->warning('The file store could not be listed for the export: ' . $e::class);
+            $report->fileUnread('file-store-listing');
+        }
+    }
+
+    /**
+     * Whether a stored file is an earlier archive or another file of the export and import pages: not content of the site, and an archive
+     * inside the next would make each one the size of all before it.
+     *
+     * @param array<string, mixed> $metadata
+     */
+    private static function isArchiveOrStagedUpload(array $metadata): bool
+    {
+        return isset($metadata[self::MADE_AT])
+            || ($metadata['restricted'] ?? null) === self::RESTRICTED_TO
+            || in_array($metadata['purpose'] ?? null, ['export', 'import'], true);
     }
 
     /**

@@ -390,7 +390,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $this->leftBehind = $this->newTemporaryDirectories($before);
 
         $this->assertSame(200, $response->status, substr($response->body, 0, 1500));
-        $this->assertStringStartsWith('text/rss', (string) $response->header('Content-Type'), 'not application/rss+xml');
+        $this->assertStringStartsWith('application/rss+xml', (string) $response->header('Content-Type'));
         $this->assertSame('attachment; filename=export.rss', $response->header('Content-Disposition'));
         $this->assertSame((string) strlen($response->body), $response->header('Content-Length'));
         $dom = $this->wellFormed($response->body);
@@ -451,7 +451,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $this->leftBehind = $this->newTemporaryDirectories($before);
 
         $this->assertSame(200, $rss->status, substr($rss->body, 0, 1500));
-        $this->assertStringStartsWith('text/rss', (string) $rss->header('Content-Type'));
+        $this->assertStringStartsWith('application/rss+xml', (string) $rss->header('Content-Type'));
         $this->assertSame('attachment; filename=user_export.rss', $rss->header('Content-Disposition'));
         $this->assertStringContainsString($mine->getUUID(), $rss->body);
         $this->assertStringContainsString($mineHidden->getUUID(), $rss->body, 'allposts=1 includes their private post');
@@ -500,7 +500,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $path = (string) tempnam(sys_get_temp_dir(), 'idno-portability-');
         $zip = new \ZipArchive();
         $zip->open($path, \ZipArchive::OVERWRITE);
-        $zip->addFromString('known.json', '{"url":"http://example.test/"}');
+        $zip->addFromString('idno.json', '{"url":"http://example.test/"}');
         $zip->addFromString('config.json', '{"config":{"title":"not a real site"}}');
         $zip->close();
         $bytes = (string) file_get_contents($path);
@@ -550,7 +550,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $this->assertContains($responses['anonymous']->status, [401, 403]);
         $this->assertContains($responses['member']->status, [401, 403]);
         foreach (['anonymous', 'member'] as $who) {
-            $this->assertStringNotContainsString('known.json', $responses[$who]->body, $who . ' gets none of it');
+            $this->assertStringNotContainsString('idno.json', $responses[$who]->body, $who . ' gets none of it');
             $this->assertSame('', $responses[$who]->body, $who);
         }
         $this->assertSame(200, $responses['admin']->status);
@@ -793,7 +793,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         $archive = $this->scenario()['archive'];
 
         $this->assertSame("PK\x03\x04", substr($archive['bytes'], 0, 4));
-        $this->assertContains('known.json', $archive['entries']);
+        $this->assertContains('idno.json', $archive['entries']);
         $this->assertContains('config.json', $archive['entries']);
         $this->assertContains('entities.json', $archive['entries']);
         $this->assertContains('exported_data.sql', $archive['entries']);
@@ -922,7 +922,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
                 for ($i = 0; $i < $zip->numFiles; $i++) {
                     $archive['entries'][] = (string) $zip->getNameIndex($i);
                 }
-                $archive['known'] = json_decode((string) $zip->getFromName('known.json'), true);
+                $archive['known'] = json_decode((string) $zip->getFromName('idno.json'), true);
                 $archive['config'] = json_decode((string) $zip->getFromName('config.json'), true);
                 $zip->close();
             }
@@ -1201,13 +1201,13 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     /**
      * @param list<string> $before
      *
-     * @return list<string> the directories made since, which hold an export (rss/ or known.json)
+     * @return list<string> the directories made since, which hold an export (rss/ or idno.json)
      */
     private function newTemporaryDirectories(array $before): array
     {
         return array_values(array_filter(
             array_diff($this->temporaryDirectories(), $before),
-            static fn (string $directory): bool => is_dir($directory . '/rss') || is_file($directory . '/known.json')
+            static fn (string $directory): bool => is_dir($directory . '/rss') || is_file($directory . '/idno.json')
         ));
     }
 

@@ -120,12 +120,16 @@ final class SessionPages
         }
 
         if ($this->signIn->checkPassword($user, $password)) {
-            $this->attempts->reset($key);
-            // for auditing: a member who is refused (a blocked address, an account being deleted) did not sign in
             if ($this->signIn->mayLogOn($user)) {
+                $this->attempts->reset($key);
                 $this->signIn->trigger('login/success', ['user' => $user]);
+                $this->signIn->logOn($user);
+            } else {
+                // A member who is refused (a blocked address, an account being deleted, a ban) did not sign in, and is told what a wrong password is
+                // told: the page does not say which of these it is
+                $this->messages->addError($oops);
+                $this->signIn->trigger('login/failure', ['user' => $user]);
             }
-            $this->signIn->logOn($user);
         } else {
             $this->messages->addError($oops);
             $this->signIn->trigger('login/failure', ['user' => $user]);

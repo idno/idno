@@ -56,6 +56,21 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         return [SetupToken::COOKIE => $saved['cookies'][SetupToken::COOKIE]];
     }
 
+    // Catches: a site set up with no name, because the installer let its name be left empty.
+    public function testTheInstallerAsksForTheSitesNameAndStaysOnThatStepWithoutOne(): void
+    {
+        $this->startServer();
+        $first = $this->request('/');
+        $token = self::token($first['body']);
+        $domain = substr($this->base, strlen('http://'));
+
+        $refused = $this->request('/', ['step' => 'site', 'token' => $token, 'title' => '   ', 'domain' => $domain], $first['cookies']);
+
+        self::assertStringContainsString('<h1>Your site</h1>', $refused['body']);
+        self::assertStringContainsString('id="field-title-error"', $refused['body']);
+        self::assertFileDoesNotExist($this->root . '/configuration/config.ini');
+    }
+
     public function testEveryAddressOfASiteWithNoConfigurationLeadsToTheInstaller(): void
     {
         $this->startServer();

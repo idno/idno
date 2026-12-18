@@ -222,6 +222,9 @@ final class ActionsTest extends ModerationSiteTestCase
         $this->act($case, 'remove');
         $this->act($case, 'delete');
         $this->assertFalse((bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ');'));
+        $shown = (array) $this->inPlugin('$k = $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . '); $v = $c(\IdnoPlugins\Moderation\Service\CaseViews::class); return ["list" => $v->item($k)["outcome"], "removal" => $c(\IdnoPlugins\Moderation\Service\Reasons::class)->outcomes()["removed"]];');
+        $this->assertNotSame($shown['removal'], $shown['list'], 'the lists no longer say the content was only removed once it was deleted permanently');
+        $this->assertSame('removed', $this->case($case)['outcome'], 'the stored outcome is still what restoring reads');
     }
 
     // Catches: an administrator seeing, counting or acting on a case about themself (as the member reported or as the author of the post reported), on any page or

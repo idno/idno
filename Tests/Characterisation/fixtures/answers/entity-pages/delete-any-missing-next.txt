@@ -283,7 +283,7 @@ Ada Admin
 </div>
 </div>
 <div class="idno-entry-body">
-<h2 class="p-name">
+<h2 class="idno-entry-title p-name">
 <a href="{site}/2026/a-fixture-recording">A fixture recording</a>
 </h2>
 <p>
@@ -291,7 +291,7 @@ Ada Admin
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>
-<div class="e-content">
+<div class="idno-entry-body e-content entry-content">
 <p>Listen to the recording.</p>
 </div>
 </div>

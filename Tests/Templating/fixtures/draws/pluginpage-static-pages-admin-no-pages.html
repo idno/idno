@@ -12,7 +12,7 @@ Pages are a great way to add content to your site that you want to keep separate
 <div class="idno-admin-card" x-data="{ showAddCategory: false }">
 <div class="staticpages-header">
 <h2 class="idno-admin-card-title">Categories</h2>
-<button type="button" @click="showAddCategory = !showAddCategory" class="idno-btn staticpages-small-button">
+<button type="button" @click="showAddCategory = !showAddCategory; if (showAddCategory) { $nextTick(() => $refs.newCategory.focus()) }" class="idno-btn staticpages-small-button">
 + Add category
 </button>
 </div>
@@ -21,7 +21,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 </p>
 <div x-show="showAddCategory" x-cloak class="staticpages-add-category">
 <form action="{site}/admin/staticpages/add/" method="post" class="staticpages-inline-form">
-<input type="text" name="category" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
+<input type="text" name="category" x-ref="newCategory" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
 <button type="submit" class="idno-btn idno-btn-primary">Add</button>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />

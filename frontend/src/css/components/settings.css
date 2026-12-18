@@ -282,6 +282,34 @@
     text-align: center;
   }
 
+  /* What to do next, on the page an administrator sees first */
+  .idno-welcome-next {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .idno-welcome-next li + li {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .idno-welcome-next a {
+    font-weight: 600;
+  }
+
+  .idno-welcome-next pre {
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    background: var(--color-bg);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-size: var(--font-size-sm);
+  }
+
   /* A long report (the diagnostics) that scrolls inside the page */
   .idno-report {
     overflow: auto;

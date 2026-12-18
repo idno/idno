@@ -77,7 +77,7 @@ x-powered-by: https://idno.co
       href="{site}/content/all?_t=rss"/>
 <link rel="alternate" type="application/json"
       title="Reset Test Site: all content"
-      href="{site}/content/all?_t=rss" />
+      href="{site}/content/all?_t=json" />
 <link rel="feed" type="text/html" title="Reset Test Site"
       href="{site}/content/all"/>
 <!-- Webmention endpoint -->
@@ -85,8 +85,6 @@ x-powered-by: https://idno.co
 <link href="{site}/webmention/" rel="webmention"/>
 <!-- WebSub hub -->
 <link href="https://hub.example/" rel="hub"/>
-<link rel="openid.delegate" href="{site}/" />
-<link rel="openid.server" href="https://indieauth.com/openid" />
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
 <link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />

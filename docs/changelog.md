@@ -10,7 +10,25 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* The administrator's full archive now holds every file in the site's file store: members' profile pictures, photo thumbnails and uploads that no post holds (such as Micropub media) were left out before. Earlier archives are never included in a new one. The archive's root file is now `idno.json` (it was `known.json`).
+* A new site has no WebSub hub. It used to advertise, and tell about every new post, a hub run by a third party that its owner never chose. Set one on the Site settings page if you want one; a site that has saved a hub keeps it. Pages and feeds with no hub no longer lose the webmention `Link` headers, which were only sent when a hub was set.
+* Pages no longer name a third party as the OpenID server of the site: the two OpenID 2 delegation links that IndiePub put in every page are gone. The IndieAuth, token and Micropub links, which point at the site itself, stay.
+* The head of every page links to the JSON feed (`content/all?_t=json`) as its JSON alternate; it pointed at the RSS feed.
+* An empty required text box in a post's form now says that it is required, beside the box, instead of only moving the cursor into it.
+* A banned member who signs in with the right password is told the sign-in did not work (the message a wrong password gets), instead of being shown the form again with no word. The page does not say the account is banned.
+* The administrator's user search finds a member by a part of their email address or username, as well as of their name, and says when nobody matches.
+* The web installer asks for the site's name; it no longer accepts an empty one.
+* The administrator's RSS export (and a member's own) is sent as `application/rss+xml`, like the site's feeds, not `text/rss`.
+* Saving the Site settings or the Webhooks says that they were saved.
+* A moderation case whose content was deleted permanently now shows "Deleted permanently", not "Content removed", in the lists and on the member's record.
+* Connecting an Atmosphere account with something that is not a handle says so in plain words, instead of "Failed to start authentication".
+* ActivityPub and Atmosphere are listed as made by Idno on the Plugins page. The statistics page no longer lists the class of stored replies when the site holds none.
+
 * The default site icon is the Idno logo. A site that shows no member's picture and has no icon of its own had the old Known mark as its browser icon, its home-screen icons, the icons of its web app manifest and the picture a shared link falls back to. The files keep their names in `gfx/logos/`.
+* Security: a static page's body is cleaned like a post's. Scripts, event-handler attributes and `javascript:` addresses in it are no longer served to visitors; headings, links, images and formatting stay.
+* Security: a private site takes invitations only. With "Make site private" on, the sign-up page and the sign-up itself need a valid invitation even if "Allow registration" is also on, and the Site settings page says so.
+* The page a visitor of a private site is refused with has the site's name as its title, and no longer advertises feeds, a webmention endpoint, Micropub or IndieAuth to someone who cannot use them.
+* The administration's About page shows the Idno logo.
 * Upgrading a 1.x site on MySQL 8.4 or later works. Those servers refused to rename the old tables (error 6125, "Failed to add the foreign key constraint") because two of them (`site` and `config`) have foreign keys from their `_metadata` and `_search` tables to a column that is not unique. The upgrade now drops those internal foreign keys of the old tables, only on a server that refuses them, just before it renames them to `legacy_`; no row is changed, and MySQL 8.0 and MariaDB keep the old tables as they were.
 * Security: a like or a reply made through the Micropub endpoint is its member's. The request said who the author was and was believed, so it could name another member of the site; such a request is now refused (400 `invalid_request`), and one that names its own member is stored under that member's profile address. An author elsewhere on the web is accepted as before. A mention that arrived from another page is shown with the name and picture stored with it, never with a member's
 * The Ghost export (`ghost-export`) takes each post's status and visibility from the post, instead of marking everything published and public. It still exports only public, published posts

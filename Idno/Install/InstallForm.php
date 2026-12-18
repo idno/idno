@@ -53,6 +53,9 @@ final class InstallForm
     public function siteProblems(): array
     {
         $problems = [];
+        if ($this->title() === '') {
+            $problems['title'] = Message::of('Enter a name for the site.');
+        }
         if (!SiteAddress::valid(strtolower($this->text('domain')))) {
             $problems['domain'] = Message::of('Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it.');
         }

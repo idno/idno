@@ -46,7 +46,7 @@ namespace Idno\Core {
          */
         static function archiveExportFolder($path, $save_path = false)
         {
-            if (!is_dir($path) || !file_exists(rtrim($path, '/\\') . DIRECTORY_SEPARATOR . 'known.json')) {
+            if (!is_dir($path) || !(file_exists(rtrim($path, '/\\') . DIRECTORY_SEPARATOR . 'idno.json') || file_exists(rtrim($path, '/\\') . DIRECTORY_SEPARATOR . 'known.json'))) {
                 return false;
             }
             $exporter = Idno::container()->get(ArchiveExporter::class);

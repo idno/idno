@@ -16,7 +16,7 @@ msgstr ""
 #: ./templates/classic/staticpages/admin.tpl.php:27
 #: ./templates/classic/staticpages/admin/menu.tpl.php:1
 #: ./templates/default/staticpages/admin.html.twig:4
-#: ./templates/default/staticpages/admin.html.twig:92
+#: ./templates/default/staticpages/admin.html.twig:93
 #: ./templates/default/staticpages/admin/menu.html.twig:4
 msgid "Pages"
 msgstr "Pages"
@@ -29,8 +29,9 @@ msgstr "Nous n’avons pas pu supprimer « %s »."
 #: ./Http/PageController.php:195
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:36
 #: ./templates/classic/staticpages/admin.tpl.php:100
-#: ./templates/default/entity/StaticPage/edit.html.twig:14
-#: ./templates/default/staticpages/admin.html.twig:49
+#: ./templates/default/entity/StaticPage/edit.html.twig:12
+#: ./templates/default/staticpages/admin.html.twig:50
+#: ./templates/default/staticpages/admin.html.twig:50
 msgid "Edit page"
 msgstr "Modifier la page"
 
@@ -40,26 +41,30 @@ msgstr "Modifier la page"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./StaticPage.php:141
+#: ./StaticPage.php:142
 msgid "Your selected category wasn't found in the list."
 msgstr "La catégorie choisie est introuvable dans la liste."
 
 #: ./templates/classic/entity/StaticPage.tpl.php:10
-#: ./templates/default/entity/StaticPage.html.twig:6
+#: ./templates/default/entity/StaticPage.html.twig:5
 msgid "Manage pages"
 msgstr "Gérer les pages"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:19
 #: ./templates/classic/staticpages/admin.tpl.php:100
 #: ./templates/classic/staticpages/admin.tpl.php:209
-#: ./templates/default/entity/StaticPage.html.twig:9
+#: ./templates/default/entity/StaticPage.html.twig:6
+#: ./templates/default/staticpages/admin.html.twig:123
+#: ./templates/default/staticpages/admin.html.twig:123
 msgid "Edit"
 msgstr "Modifier"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:22
 #: ./templates/classic/staticpages/admin.tpl.php:103
 #: ./templates/classic/staticpages/admin.tpl.php:222
-#: ./templates/default/entity/StaticPage.html.twig:12
+#: ./templates/default/entity/StaticPage.html.twig:7
+#: ./templates/default/staticpages/admin.html.twig:126
+#: ./templates/default/staticpages/admin.html.twig:127
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -68,86 +73,86 @@ msgid "Are you sure you want to permanently delete this entry?"
 msgstr "Voulez-vous vraiment supprimer cet élément définitivement ?"
 
 #: ./templates/classic/entity/StaticPage.tpl.php:47
-#: ./templates/default/entity/StaticPage.html.twig:26
+#: ./templates/default/entity/StaticPage.html.twig:17
 #, php-format
 msgid "You are seeing this page because you are a site administrator. Other users will be forwarded to %s."
 msgstr "Vous voyez cette page parce que vous administrez le site. Les autres personnes seront redirigées vers %s."
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:30
-#: ./templates/default/entity/StaticPage/edit.html.twig:12
+#: ./templates/default/entity/StaticPage/edit.html.twig:10
 msgid "New page"
 msgstr "Nouvelle page"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:44
 #: ./templates/classic/staticpages/admin.tpl.php:55
-#: ./templates/default/entity/StaticPage/edit.html.twig:18
+#: ./templates/default/entity/StaticPage/edit.html.twig:17
 #: ./templates/default/staticpages/admin.html.twig:21
 msgid "Title"
 msgstr "Titre"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:45
-#: ./templates/default/entity/StaticPage/edit.html.twig:19
+#: ./templates/default/entity/StaticPage/edit.html.twig:18
 msgid "Give it a title"
 msgstr "Donnez-lui un titre"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:57
-#: ./templates/default/entity/StaticPage/edit.html.twig:30
+#: ./templates/default/entity/StaticPage/edit.html.twig:26
 msgid "Write your page content"
 msgstr "Rédigez le contenu de votre page"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:58
-#: ./templates/default/entity/StaticPage/edit.html.twig:28
+#: ./templates/default/entity/StaticPage/edit.html.twig:24
 msgid "Body"
 msgstr "Contenu"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:65
-#: ./templates/default/entity/StaticPage/edit.html.twig:38
+#: ./templates/default/entity/StaticPage/edit.html.twig:33
 msgid "Parent category"
 msgstr "Catégorie parente"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:70
-#: ./templates/default/entity/StaticPage/edit.html.twig:40
+#: ./templates/default/entity/StaticPage/edit.html.twig:35
 msgid "No category"
 msgstr "Aucune catégorie"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:95
-#: ./templates/default/entity/StaticPage/edit.html.twig:51
+#: ./templates/default/entity/StaticPage/edit.html.twig:45
 msgid "Show advanced options"
 msgstr "Afficher les options avancées"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:109
-#: ./templates/default/entity/StaticPage/edit.html.twig:56
+#: ./templates/default/entity/StaticPage/edit.html.twig:50
 msgid "Hide advanced options"
 msgstr "Masquer les options avancées"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:115
-#: ./templates/default/entity/StaticPage/edit.html.twig:62
+#: ./templates/default/entity/StaticPage/edit.html.twig:54
 msgid "Redirect address"
 msgstr "Adresse de redirection"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:117
-#: ./templates/default/entity/StaticPage/edit.html.twig:64
+#: ./templates/default/entity/StaticPage/edit.html.twig:56
 msgid "Address to send visitors to"
 msgstr "Adresse vers laquelle envoyer les visiteurs"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:119
-#: ./templates/default/entity/StaticPage/edit.html.twig:66
+#: ./templates/default/entity/StaticPage/edit.html.twig:58
 msgid "Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page's content."
 msgstr "En général, laissez ce champ vide. Ajoutez ici une adresse pour envoyer les visiteurs vers une autre page au lieu d’afficher le contenu de celle-ci."
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:123
-#: ./templates/default/entity/StaticPage/edit.html.twig:70
+#: ./templates/default/entity/StaticPage/edit.html.twig:61
 msgid "Show the page title as a heading?"
 msgstr "Afficher le titre de la page comme titre principal ?"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:158
-#: ./templates/default/entity/StaticPage/edit.html.twig:89
-#: ./templates/default/staticpages/admin.html.twig:113
+#: ./templates/default/entity/StaticPage/edit.html.twig:82
+#: ./templates/default/staticpages/admin.html.twig:114
 msgid "Cancel"
 msgstr "Annuler"
 
 #: ./templates/classic/entity/StaticPage/edit.tpl.php:159
-#: ./templates/default/entity/StaticPage/edit.html.twig:90
+#: ./templates/default/entity/StaticPage/edit.html.twig:81
 msgid "Publish"
 msgstr "Publier"
 
@@ -167,43 +172,46 @@ msgid "Category"
 msgstr "Catégorie"
 
 #: ./templates/classic/staticpages/admin.tpl.php:89
-#: ./templates/default/staticpages/admin.html.twig:43
+#: ./templates/default/staticpages/admin.html.twig:44
+#: ./templates/default/staticpages/admin.html.twig:45
 msgid "Remove as homepage"
 msgstr "Ne plus utiliser comme page d’accueil"
 
 #: ./templates/classic/staticpages/admin.tpl.php:89
-#: ./templates/default/staticpages/admin.html.twig:43
+#: ./templates/default/staticpages/admin.html.twig:45
 msgid "Are you sure you want to remove this page from your homepage?"
 msgstr "Voulez-vous vraiment retirer cette page de votre page d’accueil ?"
 
 #: ./templates/classic/staticpages/admin.tpl.php:93
-#: ./templates/default/staticpages/admin.html.twig:46
+#: ./templates/default/staticpages/admin.html.twig:47
+#: ./templates/default/staticpages/admin.html.twig:48
 msgid "Make homepage"
 msgstr "Définir comme page d’accueil"
 
 #: ./templates/classic/staticpages/admin.tpl.php:93
-#: ./templates/default/staticpages/admin.html.twig:46
+#: ./templates/default/staticpages/admin.html.twig:48
 msgid "Are you sure you want to make this page your homepage?"
 msgstr "Voulez-vous vraiment faire de cette page votre page d’accueil ?"
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
 #: ./templates/default/staticpages/admin.html.twig:53
+#: ./templates/default/staticpages/admin.html.twig:54
 msgid "Delete page"
 msgstr "Supprimer la page"
 
 #: ./templates/classic/staticpages/admin.tpl.php:103
-#: ./templates/default/entity/StaticPage.html.twig:12
-#: ./templates/default/staticpages/admin.html.twig:53
+#: ./templates/default/entity/StaticPage.html.twig:7
+#: ./templates/default/staticpages/admin.html.twig:54
 msgid "Are you sure you want to permanently delete this page?"
 msgstr "Voulez-vous vraiment supprimer définitivement cette page ?"
 
 #: ./templates/classic/staticpages/admin.tpl.php:131
-#: ./templates/default/staticpages/admin.html.twig:69
+#: ./templates/default/staticpages/admin.html.twig:70
 msgid "Categories"
 msgstr "Catégories"
 
 #: ./templates/classic/staticpages/admin.tpl.php:135
-#: ./templates/default/staticpages/admin.html.twig:75
+#: ./templates/default/staticpages/admin.html.twig:76
 msgid "If you plan on adding many pages, you may want to group them under categories. However, you don't have to assign a page to a category."
 msgstr "Si vous prévoyez d’ajouter beaucoup de pages, vous voudrez peut-être les regrouper par catégories. Rien ne vous oblige toutefois à classer une page dans une catégorie."
 
@@ -212,17 +220,17 @@ msgid "Add new category"
 msgstr "Ajouter une catégorie"
 
 #: ./templates/classic/staticpages/admin.tpl.php:153
-#: ./templates/default/staticpages/admin.html.twig:80
+#: ./templates/default/staticpages/admin.html.twig:81
 msgid "Name of category to add"
 msgstr "Nom de la catégorie à ajouter"
 
 #: ./templates/classic/staticpages/admin.tpl.php:154
-#: ./templates/default/staticpages/admin.html.twig:81
+#: ./templates/default/staticpages/admin.html.twig:82
 msgid "Add"
 msgstr "Ajouter"
 
 #: ./templates/classic/staticpages/admin.tpl.php:168
-#: ./templates/default/staticpages/admin.html.twig:91
+#: ./templates/default/staticpages/admin.html.twig:92
 msgid "Category name"
 msgstr "Nom de la catégorie"
 
@@ -231,19 +239,19 @@ msgid "Count"
 msgstr "Nombre"
 
 #: ./templates/classic/staticpages/admin.tpl.php:222
-#: ./templates/default/staticpages/admin.html.twig:125
+#: ./templates/default/staticpages/admin.html.twig:127
 msgid "Are you sure you want to permanently delete this category?"
 msgstr "Voulez-vous vraiment supprimer définitivement cette catégorie ?"
 
-#: ./templates/default/entity/StaticPage/edit.html.twig:28
+#: ./templates/default/entity/StaticPage/edit.html.twig:24
 msgid "HTML"
 msgstr "HTML"
 
-#: ./templates/default/entity/StaticPage/edit.html.twig:73
+#: ./templates/default/entity/StaticPage/edit.html.twig:64
 msgid "Yes"
 msgstr "Oui"
 
-#: ./templates/default/entity/StaticPage/edit.html.twig:77
+#: ./templates/default/entity/StaticPage/edit.html.twig:68
 msgid "No"
 msgstr "Non"
 
@@ -252,15 +260,15 @@ msgid "All pages"
 msgstr "Toutes les pages"
 
 #: ./templates/default/staticpages/admin.html.twig:23
-#: ./templates/default/staticpages/admin.html.twig:93
+#: ./templates/default/staticpages/admin.html.twig:94
 msgid "Actions"
 msgstr "Actions"
 
-#: ./templates/default/staticpages/admin.html.twig:71
+#: ./templates/default/staticpages/admin.html.twig:72
 msgid "Add category"
 msgstr "Ajouter une catégorie"
 
-#: ./templates/default/staticpages/admin.html.twig:112
+#: ./templates/default/staticpages/admin.html.twig:113
 msgid "Save"
 msgstr "Enregistrer"
 

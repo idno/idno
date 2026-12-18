@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 14:27+0000\n"
+"POT-Creation-Date: 2026-12-18 03:48+0000\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Nuevo: %s"
 msgid "Edit %s"
 msgstr "Editar: %s"
 
-#: ./Idno/Common/Entity.php:1211
+#: ./Idno/Common/Entity.php:1276
 msgid "There was a problem syndicating."
 msgstr "Hubo un problema al difundir la publicación en otros servicios."
 
-#: ./Idno/Common/Entity.php:1516
+#: ./Idno/Common/Entity.php:1581
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Este sitio no pudo vincular tus archivos a la publicación, así que no se guardó nada. Inténtalo de nuevo."
 
@@ -330,45 +330,45 @@ msgstr "No se cambió tu imagen."
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "No se cambió tu imagen: una imagen de perfil puede ser JPEG, PNG o GIF."
 
-#: ./Idno/Entities/User.php:1637
+#: ./Idno/Entities/User.php:1676
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Se están eliminando demasiadas cuentas a la vez. Espera a que se hayan eliminado algunas e inténtalo de nuevo."
 
-#: ./Idno/Entities/User.php:1642
+#: ./Idno/Entities/User.php:1681
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "No se pudo cerrar la cuenta de %s, así que no se eliminó nada. Inténtalo de nuevo."
 
-#: ./Idno/Entities/User.php:1648
+#: ./Idno/Entities/User.php:1687
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "La cuenta de %s está cerrada, pero no se pudo iniciar su eliminación. Vuelve a eliminarla para continuar."
 
-#: ./Idno/Entities/User.php:1650
+#: ./Idno/Entities/User.php:1689
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "La cuenta de %s está cerrada y se está eliminando: su contenido se elimina en segundo plano, y la cuenta cuando no quede nada."
 
-#: ./Idno/Entities/User.php:1673
+#: ./Idno/Entities/User.php:1712
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "La cuenta de %s está cerrada y se está eliminando: el resto de su contenido se está eliminando ahora."
 
-#: ./Idno/Entities/User.php:1675
+#: ./Idno/Entities/User.php:1714
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "La cuenta de %s ya la está eliminando otra tarea."
 
-#: ./Idno/Entities/User.php:1677
+#: ./Idno/Entities/User.php:1716
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "La cuenta de %s está cerrada y se está eliminando, pero no se pudo eliminar algo que le pertenece (puede que un complemento se haya negado). La lista de cuentas indica qué queda. Vuelve a eliminarla para intentarlo de nuevo."
 
-#: ./Idno/Entities/User.php:2188
+#: ./Idno/Entities/User.php:2227
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "No puedes quitarte tus propios permisos de administración ni eliminar tu propia cuenta desde aquí. Puede hacerlo otra persona con permisos de administración."
 
-#: ./Idno/Entities/User.php:2190
+#: ./Idno/Entities/User.php:2229
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s es la única persona administradora, así que no se cambió nada."
@@ -602,42 +602,46 @@ msgstr "Administración"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:143
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "El hub de WebSub debe ser una dirección web que empiece por http:// o https://, y no se guardó."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:147
+#: ./Idno/Http/Controller/Admin/AdminPages.php:150
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "El número de elementos por página debe estar entre 1 y 100, así que no se guardó."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:157
+#: ./Idno/Http/Controller/Admin/AdminPages.php:161
 msgid "Choose a language from the list."
 msgstr "Elige un idioma de la lista."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:172
+#: ./Idno/Http/Controller/Admin/AdminPages.php:176
 msgid "Your settings could not be saved."
 msgstr "No se pudo guardar tu configuración."
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:182
+#: ./Idno/Http/Controller/Admin/AdminPages.php:178
+msgid "The site settings were saved."
+msgstr "Se guardó la configuración del sitio."
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:188
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "Acerca de Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:205
+#: ./Idno/Http/Controller/Admin/AdminPages.php:211
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "Tu sitio está listo"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:231
+#: ./Idno/Http/Controller/Admin/AdminPages.php:237
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "Estadísticas"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:253
+#: ./Idno/Http/Controller/Admin/AdminPages.php:259
 #: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/diagnostics.html.twig:1
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
 msgstr "Diagnóstico"
@@ -1056,7 +1060,7 @@ msgstr "Iniciar sesión"
 msgid "Oops! That username or password isn't right. Please try again."
 msgstr "¡Vaya! El nombre de usuario o la contraseña no son correctos. Inténtalo de nuevo."
 
-#: ./Idno/Http/Controller/Session/SessionPages.php:150
+#: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr "Has cerrado sesión. ¡Hasta pronto!"
 
@@ -1201,6 +1205,10 @@ msgid "other files in the folder configuration"
 msgstr "otros archivos en la carpeta configuration"
 
 #: ./Idno/Install/InstallForm.php:57
+msgid "Enter a name for the site."
+msgstr "Escribe un nombre para el sitio."
+
+#: ./Idno/Install/InstallForm.php:60
 msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
 msgstr "Escribe solo el dominio, por ejemplo notes.example.com: sin https://, sin barra y sin nada después."
 
@@ -1951,7 +1959,7 @@ msgstr "Indica tu zona horaria."
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:149
+#: ./templates/default/admin/home.html.twig:150
 msgid "Save updates"
 msgstr "Guardar cambios"
 
@@ -2299,7 +2307,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "El contenido de un sitio privado solo es visible si has iniciado sesión."
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:99
+#: ./templates/default/admin/home.html.twig:100
 msgid "Per-post privacy"
 msgstr "Privacidad por publicación"
 
@@ -2308,12 +2316,12 @@ msgid "Show per-post privacy settings."
 msgstr "Mostrar las opciones de privacidad de cada publicación."
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:109
 msgid "Technical Settings"
 msgstr "Configuración técnica"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:111
+#: ./templates/default/admin/home.html.twig:112
 msgid "WebSub hub"
 msgstr "Hub de WebSub"
 
@@ -2339,17 +2347,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "Usa las imágenes de avatar de los miembros como favicon del sitio."
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:128
+#: ./templates/default/admin/home.html.twig:129
 msgid "Backup share image"
 msgstr "Imagen alternativa para compartir"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:130
+#: ./templates/default/admin/home.html.twig:131
 msgid "Backup share image URL"
 msgstr "URL de la imagen alternativa para compartir"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:132
+#: ./templates/default/admin/home.html.twig:133
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "Indica la URL de una imagen para usar como imagen predeterminada al compartir en redes sociales."
 
@@ -3009,17 +3017,20 @@ msgstr "Anterior"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
+#: ./templates/default/forms/usersearch.html.twig:26
 msgid "Prev"
 msgstr "Anterior"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:82
+#: ./templates/default/forms/usersearch.html.twig:27
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "Siguiente"
 
 #: ./templates/classic/pages/home/nocontent.tpl.php:10
+#: ./templates/default/forms/usersearch.html.twig:22
 #: ./templates/default/pages/home/nocontent.html.twig:8
 msgid "We couldn't find anything that matches your search."
 msgstr "No hemos encontrado nada que coincida con tu búsqueda."
@@ -3042,7 +3053,7 @@ msgstr "Más recientes"
 msgid "Older"
 msgstr "Anteriores"
 
-#: ./templates/default/account-shell.html.twig:9
+#: ./templates/default/account-shell.html.twig:8
 #: ./templates/default/account-shell.html.twig:20
 msgid "Account"
 msgstr "Cuenta"
@@ -3243,7 +3254,7 @@ msgstr "URL del perfil"
 msgid "Your API key"
 msgstr "Tu clave de API"
 
-#: ./templates/default/admin-shell.html.twig:9
+#: ./templates/default/admin-shell.html.twig:8
 #: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "Administración"
@@ -3263,13 +3274,13 @@ msgid "Open source project details"
 msgstr "Detalles del proyecto de código abierto"
 
 #: ./templates/default/admin/about.html.twig:21
-#: ./templates/default/admin/diagnostics.html.twig:4
+#: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Versión: %s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:162
+#: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Hay una versión más reciente de Idno disponible: %s"
@@ -3281,7 +3292,7 @@ msgstr "Estás usando la versión más reciente de Idno."
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 #, php-format
 msgid "%s installed"
 msgstr "Instalado: %s"
@@ -3291,45 +3302,45 @@ msgstr "Instalado: %s"
 msgid "(v%s required)"
 msgstr "(se requiere v%s)"
 
-#: ./templates/default/admin/diagnostics.html.twig:9
+#: ./templates/default/admin/diagnostics.html.twig:4
 msgid "This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install."
 msgstr "Esta página te ofrece información que puede ayudarte a ti o a otras personas a diagnosticar cualquier problema que tengas con tu instalación de Idno."
 
-#: ./templates/default/admin/diagnostics.html.twig:23
+#: ./templates/default/admin/diagnostics.html.twig:17
 msgid "Basic checks on installation discovered no problems."
 msgstr "Las comprobaciones básicas de la instalación no han encontrado ningún problema."
 
-#: ./templates/default/admin/diagnostics.html.twig:28
+#: ./templates/default/admin/diagnostics.html.twig:22
 msgid "What Idno needs from this server"
 msgstr "Lo que Idno necesita de este servidor"
 
-#: ./templates/default/admin/diagnostics.html.twig:30
+#: ./templates/default/admin/diagnostics.html.twig:24
 #, php-format
 msgid "Version %s or greater"
 msgstr "Versión %s o superior"
 
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 msgid "too old"
 msgstr "demasiado antigua"
 
-#: ./templates/default/admin/diagnostics.html.twig:34
+#: ./templates/default/admin/diagnostics.html.twig:28
 msgid "PHP extensions required"
 msgstr "Extensiones de PHP necesarias"
 
-#: ./templates/default/admin/diagnostics.html.twig:35
+#: ./templates/default/admin/diagnostics.html.twig:29
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
 msgstr "Estas amplían el funcionamiento de PHP y son necesarias para funciones como el almacenamiento en la base de datos, las webmentions, etc. Haz clic en el nombre de una extensión para saber más, incluidas las instrucciones de instalación."
 
-#: ./templates/default/admin/diagnostics.html.twig:36
+#: ./templates/default/admin/diagnostics.html.twig:30
 msgid "missing"
 msgstr "falta"
 
-#: ./templates/default/admin/diagnostics.html.twig:44
-#: ./templates/default/admin/diagnostics.html.twig:75
+#: ./templates/default/admin/diagnostics.html.twig:39
+#: ./templates/default/admin/diagnostics.html.twig:67
 msgid "Generate detailed report"
 msgstr "Generar informe detallado"
 
-#: ./templates/default/admin/diagnostics.html.twig:59
+#: ./templates/default/admin/diagnostics.html.twig:51
 msgid "Generating..."
 msgstr "Generando..."
 
@@ -3612,15 +3623,19 @@ msgstr "Sitio de una sola persona"
 msgid "Show profile info on homepage."
 msgstr "Mostrar la información del perfil en la página de inicio."
 
-#: ./templates/default/admin/home.html.twig:115
+#: ./templates/default/admin/home.html.twig:91
+msgid "On a private site people join by invitation only, whether or not registration is allowed."
+msgstr "En un sitio privado solo se puede entrar con invitación, esté o no permitido el registro."
+
+#: ./templates/default/admin/home.html.twig:116
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "El hub guardado para este sitio no se está usando porque no es una dirección web sencilla que empiece por http:// o https://. Escribe una o déjalo vacío para no usar ningún hub."
 
-#: ./templates/default/admin/home.html.twig:123
+#: ./templates/default/admin/home.html.twig:124
 msgid "Avatar as favicon"
 msgstr "Avatar como favicon"
 
-#: ./templates/default/admin/home.html.twig:139
+#: ./templates/default/admin/home.html.twig:140
 msgid "Include permalinks when syndicating"
 msgstr "Incluir enlaces permanentes al difundir"
 
@@ -3882,7 +3897,7 @@ msgid "You can still invite people: each invitation gets a link that you can cop
 msgstr "Aun así puedes invitar a personas: cada invitación tiene un enlace que puedes copiar de la lista de abajo y enviar tú."
 
 #: ./templates/default/admin/users/invite.html.twig:7
-#: ./templates/default/admin/welcome.html.twig:16
+#: ./templates/default/admin/welcome.html.twig:17
 msgid "Set up email"
 msgstr "Configurar el correo"
 
@@ -3922,51 +3937,51 @@ msgstr "Enviar invitaciones"
 msgid "You are signed in as %s, the administrator of this site."
 msgstr "Has iniciado sesión como %s, quien administra este sitio."
 
-#: ./templates/default/admin/welcome.html.twig:3
+#: ./templates/default/admin/welcome.html.twig:4
 msgid "What to do next"
 msgstr "Qué hacer a continuación"
 
-#: ./templates/default/admin/welcome.html.twig:7
+#: ./templates/default/admin/welcome.html.twig:8
 msgid "Write your first post"
 msgstr "Escribe tu primera publicación"
 
-#: ./templates/default/admin/welcome.html.twig:8
+#: ./templates/default/admin/welcome.html.twig:9
 msgid "Opens the new post form. What you publish appears on your home page."
 msgstr "Abre el formulario de nueva publicación. Lo que publiques aparece en tu página de inicio."
 
-#: ./templates/default/admin/welcome.html.twig:12
+#: ./templates/default/admin/welcome.html.twig:13
 msgid "Review your site settings"
 msgstr "Revisa la configuración de tu sitio"
 
-#: ./templates/default/admin/welcome.html.twig:13
+#: ./templates/default/admin/welcome.html.twig:14
 msgid "The description of the site, and who can sign up."
 msgstr "La descripción del sitio y quién puede registrarse."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "A mail server is set. You can send yourself a test message there."
 msgstr "Hay un servidor de correo configurado. Puedes enviarte un mensaje de prueba allí."
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "Until a mail server is entered there, the site cannot send mail, including password reset messages."
 msgstr "Hasta que se escriba allí un servidor de correo, el sitio no puede enviar correo, incluidos los mensajes de restablecimiento de contraseña."
 
-#: ./templates/default/admin/welcome.html.twig:20
+#: ./templates/default/admin/welcome.html.twig:21
 msgid "Background tasks"
 msgstr "Tareas en segundo plano"
 
-#: ./templates/default/admin/welcome.html.twig:22
+#: ./templates/default/admin/welcome.html.twig:23
 msgid "Background tasks are switched on. Keep this command running on the server:"
 msgstr "Las tareas en segundo plano están activadas. Mantén en ejecución este comando en el servidor:"
 
-#: ./templates/default/admin/welcome.html.twig:24
+#: ./templates/default/admin/welcome.html.twig:25
 msgid "Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:"
 msgstr "Solo hace falta para conectar este sitio con Mastodon y el resto del fediverso. Añade esta línea al archivo configuration/config.ini:"
 
-#: ./templates/default/admin/welcome.html.twig:26
+#: ./templates/default/admin/welcome.html.twig:27
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
 msgstr "y mantén en ejecución este comando en el servidor, en la carpeta donde está Idno (tu proveedor puede llamarlo worker o daemon):"
 
-#: ./templates/default/admin/welcome.html.twig:31
+#: ./templates/default/admin/welcome.html.twig:33
 msgid "Go to your site"
 msgstr "Ir a tu sitio"
 
@@ -4188,6 +4203,10 @@ msgstr "Bloque de código"
 msgid "Horizontal rule"
 msgstr "Línea horizontal"
 
+#: ./templates/default/forms/input/richtext.html.twig:52
+msgid "This field is required."
+msgstr "Este campo es obligatorio."
+
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
 msgid "%s or %s"
@@ -4328,8 +4347,8 @@ msgstr "Iniciar sesión"
 msgid "Search posts..."
 msgstr "Buscar publicaciones..."
 
-#: ./templates/default/shell/syndication.html.twig:7
-#: ./templates/default/shell/syndication.html.twig:10
+#: ./templates/default/shell/syndication.html.twig:8
+#: ./templates/default/shell/syndication.html.twig:11
 #, php-format
 msgid "%s: all content"
 msgstr "%s: todo el contenido"

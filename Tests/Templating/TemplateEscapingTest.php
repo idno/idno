@@ -1356,7 +1356,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
      * A static page's title is text, its forward address is a link only when it is http or https (and is text either way), and its
      * body is purified: the old template printed all three as they were stored.
      */
-    public function testAStaticPagesTitleAndForwardAddressAreEscapedAndItsBodyIsAsWritten(): void
+    public function testAStaticPagesTitleAndForwardAddressAreEscapedAndItsBodyIsCleaned(): void
     {
         $this->seedSite();
 
@@ -1379,11 +1379,11 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
 
         $this->assertStringNotContainsString('<script>alert(1)', $drawn, 'the title is text');
         $this->assertStringNotContainsString('<script>alert(3)', $drawn, 'the forward address is text');
-        $this->assertStringContainsString('<h1 class="p-name">&lt;script&gt;alert(1)&lt;/script&gt;</h1>', $drawn);
+        $this->assertMatchesRegularExpression('#<h1 class="[^"]*p-name">&lt;script&gt;alert\(1\)&lt;/script&gt;</h1>#', $drawn);
         $this->assertDoesNotMatchRegularExpression('/href="\s*javascript:/i', $drawn);
         $this->assertStringContainsString('javascript:alert(4)</a>', $drawn, 'the address is shown as text');
         $this->assertStringContainsString('<p>Body</p>', $drawn);
-        $this->assertStringContainsString('<script>alert(2)</script>', $drawn, 'the body is as the administrator wrote it');
+        $this->assertStringNotContainsString('alert(2)', $drawn, 'a script in the body does not reach a visitor');
     }
 
     /**
@@ -1507,30 +1507,33 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
-     * A static page is written by an administrator, with an editor that lets them write raw HTML, and the site's purifier would take out what a page
-     * legitimately holds: the body is drawn as it was stored. A form, an element with an `id` (an in-page anchor), a style block and an iframe from a host the
-     * purifier does not list are all there; the title and the forward address are still escaped.
+     * A script, an event handler and a `javascript:` address in a static page's body (written by one of several administrators) are not served to
+     * visitors, as in a post; the heading, the formatting, the link and the picture stay. The same goes for the description other outputs (feeds, JSON) take.
      */
-    public function testAStaticPageHoldsTheFormTheAnchorTheStyleAndTheEmbedItsAdministratorWrote(): void
+    public function testAStaticPageServesItsBodyWithoutScriptAndKeepsItsFormatting(): void
     {
         $this->seedSite();
 
-        $drawn = (string) $this->runInSite($this->pageCode('/pages/x') . <<<'PHP'
+        $out = $this->runInSite($this->pageCode('/pages/x') . <<<'PHP'
         $ada = \Idno\Entities\User::getByHandle('ada');
         $page = new \IdnoPlugins\StaticPages\StaticPage();
         $page->setOwner($ada);
         $page->title = 'Contact';
-        $page->body = '<h2 id="top">Top</h2><form action="https://lists.example.org/subscribe" method="post"><input name="email"></form><style>.x { color: red; }</style><iframe src="https://maps.example.org/embed?q=1" width="300"></iframe><p><a href="#top" target="_blank">Back</a></p>';
+        $page->body = '<h2>Top</h2><p><strong>Bold</strong> and <a href="https://example.org/a" onclick="alert(7)">a link</a> <a href="javascript:alert(8)">bad</a></p><img src="https://example.org/p.png" alt="p" onerror="alert(9)"><script>alert(2)</script>';
         $template = clone \Idno\Core\Idno::site()->template();
 
-        return $template->__(['object' => $page])->draw('entity/StaticPage');
+        return [$template->__(['object' => $page])->draw('entity/StaticPage'), $page->getDescription(), json_encode($page->jsonSerialize())];
         PHP);
 
-        $this->assertStringContainsString('<h2 id="top">Top</h2>', $drawn, 'an anchor keeps its id');
-        $this->assertStringContainsString('<form action="https://lists.example.org/subscribe" method="post"><input name="email"></form>', $drawn);
-        $this->assertStringContainsString('<style>.x { color: red; }</style>', $drawn);
-        $this->assertStringContainsString('<iframe src="https://maps.example.org/embed?q=1" width="300"></iframe>', $drawn, 'an embed from a host outside the purifier\'s list keeps its address');
-        $this->assertStringContainsString('<a href="#top" target="_blank"', $drawn);
+        $this->assertIsArray($out);
+        [$drawn, $description, $json] = $out;
+        $this->assertStringContainsString('<h2>Top</h2>', $drawn);
+        $this->assertStringContainsString('<strong>Bold</strong>', $drawn);
+        $this->assertStringContainsString('<a href="https://example.org/a"', $drawn);
+        $this->assertStringContainsString('src="https://example.org/p.png"', $drawn);
+        foreach (['the page' => $drawn, 'the description' => $description, 'the JSON' => $json] as $where => $text) {
+            $this->assertDoesNotMatchRegularExpression('/alert\(|<script|onclick|onerror|javascript:/i', $text, $where . ' has no script');
+        }
     }
 
     /**

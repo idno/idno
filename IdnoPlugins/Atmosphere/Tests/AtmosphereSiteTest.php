@@ -137,4 +137,19 @@ final class AtmosphereSiteTest extends PrivateSiteTestCase
         $this->assertStringNotContainsString('EVIL-WORDS-FROM-THE-ADDRESS', $page->body);
         $this->assertMatchesRegularExpression('~id="page-messages">\s*<div class="idno-message"~', $page->body, 'the refused return is answered with a message');
     }
+
+    /** Catches: a member who types something that is no handle being told "Failed to start authentication" instead of what to fix. */
+    public function testATextThatIsNoHandleIsAnsweredBeforeAnythingIsLookedUp(): void
+    {
+        $this->registerUser('alice');
+        $cookie = $this->loginCookie('alice', self::PASSWORD);
+        $this->runInSite('\Idno\Core\Idno::site()->plugins()->enable("Atmosphere"); \Idno\Core\Idno::site()->config()->atmosphere_enabled = true; \Idno\Core\Idno::site()->config()->save(); return true;');
+
+        $form = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
+        $this->site()->request('POST', 'account/settings/atmosphere/', ['Cookie' => $cookie], self::formToken($form->body, 'account/settings/atmosphere/') + ['action' => 'connect', 'handle' => 'not a handle']);
+        $page = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
+
+        $this->assertStringContainsString('not a valid AT Protocol handle', $page->body);
+        $this->assertStringNotContainsString('Failed to start authentication', $page->body);
+    }
 }

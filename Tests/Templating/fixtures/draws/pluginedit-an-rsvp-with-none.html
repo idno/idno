@@ -1,39 +1,39 @@
 <form action="{site}/rsvp/00000000-0000-4000-8000-0000000000cc/" method="post">
-<div class="row">
-<div class="col-md-8 col-md-offset-2 edit-pane">
-<h4>
+<div class="idno-editor">
+<h4 class="idno-editor-heading">
 Edit RSVP
 </h4>
-<div class="content-form">
-<label id="in-reply-to" for="reply">
+<div class="idno-form-field">
+<label class="idno-label" id="in-reply-to" for="reply">
 What&#039;s the URL of the event you&#039;re responding to?</label>
 <input
-type="url" name="inreplyto" id="reply"     class="idno-input form-control"
+type="url" name="inreplyto" id="reply"     class="idno-input idno-input"
 placeholder="The website address of the event"     value=""
     />
 </div>
-<div class="content-form">
-<label for="rsvp">
+<div class="idno-form-field">
+<label class="idno-label" for="rsvp">
 Are you going?</label>
 <select
-name="rsvp" id="rsvp" required     class="idno-select form-control">
+name="rsvp" id="rsvp" required     class="idno-select ">
 <option></option>
 <option value="yes" >Yes: I am attending this event</option>
 <option value="no" selected>No: I am not attending this event</option>
 <option value="maybe" >Maybe: I might attend this event</option>
 </select>
 </div>
-<div class="content-form">
-<label for="body">
+<div class="idno-form-field">
+<label class="idno-label" for="body">
 Any comments?</label>
 <textarea name="body"  placeholder="Add a comment (optional)" style="height:126px"
-          class="bodyInput mentionable idno-textarea form-control event" id="body{1}" ></textarea>
+          class="bodyInput mentionable idno-textarea " id="body{1}" ></textarea>
 </div>
 <p class="syndication">
-<span class="syndication-toggle">
+<span class="syndication-toggle idno-syndication-toggle">
 <input type="checkbox" class="checkbox" disabled name="syndication[]" id="syndication_zzedit_adal_toggle" value="zzedit::ada_l" data-toggle="toggle" data-onstyle="info" data-on="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
 &nbsp;Ada&nbsp;L" data-off="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
 &nbsp;Ada&nbsp;L" >
+<label for="syndication_zzedit_adal_toggle">Ada L</label>
 </span>
 </p>
 <div class="access-control-block">
@@ -83,14 +83,13 @@ Private
 </div>
 </div>
 </div>
-<p class="button-bar">
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/status/edit" />
-<a href="{site}/" class="btn btn-cancel">Cancel</a>
-<input type="submit" class="btn btn-primary" value="Save" />
-</p>
+<div class="idno-form-buttons">
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
+<a href="{site}/" class="idno-btn idno-btn-ghost">Cancel</a>
 </div>
 </div>
 </form>
@@ -100,7 +99,7 @@ Delete</a>
 </div>
 <script>
     /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
-       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor. The field is
+       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor and says it is required. The field is
        checked here and not with the `required` attribute, because the browser cannot focus the hidden textarea behind the editor
        and reports an error instead of a message. Buttons are not disabled: a disabled submit button would not send its own
        value (publish_status). Without JavaScript the server refuses a post with no body. */
@@ -148,6 +147,34 @@ Delete</a>
             return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
         }
 
+        // Says, beside the field, why nothing was sent (textContent: the text is the site's own, but never read as markup)
+        function complain(field, editable, on) {
+            var box = field.parentElement ? field.parentElement.querySelector('[data-required-error]') : null;
+            if (box) {
+                box.textContent = on ? (field.getAttribute('data-required-message') || '') : '';
+            }
+            if (editable) {
+                if (on) {
+                    editable.setAttribute('aria-invalid', 'true');
+                    if (box && box.id) {
+                        editable.setAttribute('aria-describedby', box.id);
+                    }
+                } else {
+                    editable.removeAttribute('aria-invalid');
+                    editable.removeAttribute('aria-describedby');
+                }
+            }
+        }
+
+        // The message goes as soon as the person starts writing
+        form.addEventListener('input', function (event) {
+            var holder = event.target && event.target.closest ? event.target.closest('.idno-editor') : null;
+            var field = holder ? holder.querySelector('textarea[data-required]') : null;
+            if (field) {
+                complain(field, holder.querySelector('[contenteditable="true"]'), false);
+            }
+        });
+
         form.addEventListener('submit', function (event) {
             if (form.hasAttribute('data-saving')) {
                 event.preventDefault();
@@ -158,6 +185,7 @@ Delete</a>
                 if (isEmpty(fields[i].value)) {
                     event.preventDefault();
                     var editable = fields[i].parentElement ? fields[i].parentElement.querySelector('[contenteditable="true"]') : null;
+                    complain(fields[i], editable, true);
                     if (editable) {
                         editable.focus();
                     }

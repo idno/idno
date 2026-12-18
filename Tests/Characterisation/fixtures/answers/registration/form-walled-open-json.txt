@@ -1,4 +1,4 @@
-status 200
+status 403
 access-control-allow-credentials: true
 access-control-allow-headers: Authorization, Content-Type
 access-control-allow-origin: *

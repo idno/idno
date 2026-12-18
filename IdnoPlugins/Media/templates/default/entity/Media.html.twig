@@ -1,6 +1,6 @@
 {% set rel = is_permalink_for(object) ? 'rel="in-reply-to"' : '' %}{% set post_tags = entity_value(object, 'tags') %}{% set tags_html = post_tags ? idno_include('forms/output/tags', {tags: post_tags}) : '' %}
 {% if not feed_view %}
-        <h2 class="p-name">
+        <h2 class="idno-entry-title p-name">
              <a href="{{ object.getDisplayURL() }}">{{ object.getTitle()|striptags }}</a>
         </h2>
 {% endif %}
@@ -22,6 +22,6 @@
                     </audio>
                 </p>
 {% endif %}{% endfor %}{% endif %}{% endif %}{% endif %}
-<div class="e-content">
+<div class="idno-entry-body e-content entry-content">
 {{ entity_value(object, 'body')|sanitize_html|parse_urls(rel)|parse_hashtags|autop }}{{ tags_html }}
 </div>

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 14:27+0000\n"
+"POT-Creation-Date: 2026-12-18 03:48+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -22,11 +22,11 @@ msgstr "新建%s"
 msgid "Edit %s"
 msgstr "编辑%s"
 
-#: ./Idno/Common/Entity.php:1211
+#: ./Idno/Common/Entity.php:1276
 msgid "There was a problem syndicating."
 msgstr "同步发布时出了问题。"
 
-#: ./Idno/Common/Entity.php:1516
+#: ./Idno/Common/Entity.php:1581
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "本站无法将你的文件与帖子关联，因此未保存任何内容。请重试。"
 
@@ -328,45 +328,45 @@ msgstr "你的头像没有更改。"
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "你的头像没有更改：个人头像可以是 JPEG、PNG 或 GIF 格式。"
 
-#: ./Idno/Entities/User.php:1637
+#: ./Idno/Entities/User.php:1676
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "正在同时删除的账号太多了。请等其中一部分删除完成后再试。"
 
-#: ./Idno/Entities/User.php:1642
+#: ./Idno/Entities/User.php:1681
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "无法关闭%s的账号，所以没有删除任何内容。请重试。"
 
-#: ./Idno/Entities/User.php:1648
+#: ./Idno/Entities/User.php:1687
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s的账号已关闭，但没能开始移除账号。请再次删除以继续。"
 
-#: ./Idno/Entities/User.php:1650
+#: ./Idno/Entities/User.php:1689
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s的账号已关闭，正在删除：其内容会在后台删除，内容清空后再移除账号本身。"
 
-#: ./Idno/Entities/User.php:1673
+#: ./Idno/Entities/User.php:1712
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s的账号已关闭，正在删除：剩余的内容正在删除中。"
 
-#: ./Idno/Entities/User.php:1675
+#: ./Idno/Entities/User.php:1714
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "另一个任务已经在删除%s了。"
 
-#: ./Idno/Entities/User.php:1677
+#: ./Idno/Entities/User.php:1716
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s的账号已关闭，正在删除，但属于它的某些内容无法删除（可能是某个插件拒绝了）。成员列表会显示还剩下什么。请再次删除以重试。"
 
-#: ./Idno/Entities/User.php:2188
+#: ./Idno/Entities/User.php:2227
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "你不能在这里取消自己的管理员权限，也不能删除自己的账号，只有其他管理员可以。"
 
-#: ./Idno/Entities/User.php:2190
+#: ./Idno/Entities/User.php:2229
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s是唯一的管理员，所以没有做任何更改。"
@@ -600,42 +600,46 @@ msgstr "管理"
 msgid "%1$s, %2$s"
 msgstr "%1$s、%2$s"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:141
+#: ./Idno/Http/Controller/Admin/AdminPages.php:143
 msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
 msgstr "WebSub 中心必须是以 http:// 或 https:// 开头的网址，设置未保存。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:147
+#: ./Idno/Http/Controller/Admin/AdminPages.php:150
 msgid "Items per page must be a number from 1 to 100, and was not saved."
 msgstr "每页显示条数必须是 1 到 100 之间的数字，设置未保存。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:157
+#: ./Idno/Http/Controller/Admin/AdminPages.php:161
 msgid "Choose a language from the list."
 msgstr "请从列表中选择一种语言。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:172
+#: ./Idno/Http/Controller/Admin/AdminPages.php:176
 msgid "Your settings could not be saved."
 msgstr "无法保存你的设置。"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:182
+#: ./Idno/Http/Controller/Admin/AdminPages.php:178
+msgid "The site settings were saved."
+msgstr "站点设置已保存。"
+
+#: ./Idno/Http/Controller/Admin/AdminPages.php:188
 #: ./templates/default/admin/about.html.twig:4
 msgid "About Idno"
 msgstr "关于 Idno"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:205
+#: ./Idno/Http/Controller/Admin/AdminPages.php:211
 #: ./templates/default/admin/welcome.html.twig:1
 msgid "Your site is ready"
 msgstr "你的站点已就绪"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:231
+#: ./Idno/Http/Controller/Admin/AdminPages.php:237
 #: ./templates/classic/admin/statistics.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:35
 #: ./templates/default/admin/statistics.html.twig:1
 msgid "Statistics"
 msgstr "统计"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:253
+#: ./Idno/Http/Controller/Admin/AdminPages.php:259
 #: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:3
+#: ./templates/default/admin/diagnostics.html.twig:1
 #: ./templates/default/admin/menu.html.twig:57
 msgid "Diagnostics"
 msgstr "诊断"
@@ -1050,7 +1054,7 @@ msgstr "登录"
 msgid "Oops! That username or password isn't right. Please try again."
 msgstr "哎呀！用户名或密码不对，请重试。"
 
-#: ./Idno/Http/Controller/Session/SessionPages.php:150
+#: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr "你已退出登录，下次见！"
 
@@ -1195,6 +1199,10 @@ msgid "other files in the folder configuration"
 msgstr "configuration 文件夹中的其他文件"
 
 #: ./Idno/Install/InstallForm.php:57
+msgid "Enter a name for the site."
+msgstr "请输入站点名称。"
+
+#: ./Idno/Install/InstallForm.php:60
 msgid "Enter the domain alone, for example notes.example.com: no https://, no slash and nothing after it."
 msgstr "只需输入域名，例如 notes.example.com：不要带 https://，不要带斜杠，后面也不要有任何内容。"
 
@@ -1943,7 +1951,7 @@ msgstr "请指定你的时区。"
 #: ./templates/classic/account/settings.tpl.php:98
 #: ./templates/classic/admin/home.tpl.php:271
 #: ./templates/default/account/settings.html.twig:48
-#: ./templates/default/admin/home.html.twig:149
+#: ./templates/default/admin/home.html.twig:150
 msgid "Save updates"
 msgstr "保存更改"
 
@@ -2291,7 +2299,7 @@ msgid "Content on a private site is only visible if you're logged in."
 msgstr "私密站点上的内容只有登录后才能看到。"
 
 #: ./templates/classic/admin/home.tpl.php:161
-#: ./templates/default/admin/home.html.twig:99
+#: ./templates/default/admin/home.html.twig:100
 msgid "Per-post privacy"
 msgstr "单帖隐私设置"
 
@@ -2300,12 +2308,12 @@ msgid "Show per-post privacy settings."
 msgstr "显示每篇帖子的隐私设置。"
 
 #: ./templates/classic/admin/home.tpl.php:188
-#: ./templates/default/admin/home.html.twig:108
+#: ./templates/default/admin/home.html.twig:109
 msgid "Technical Settings"
 msgstr "技术设置"
 
 #: ./templates/classic/admin/home.tpl.php:196
-#: ./templates/default/admin/home.html.twig:111
+#: ./templates/default/admin/home.html.twig:112
 msgid "WebSub hub"
 msgstr "WebSub 中心"
 
@@ -2331,17 +2339,17 @@ msgid "This uses members' avatar images as the site favicon."
 msgstr "使用成员的头像图片作为站点的网站图标（favicon）。"
 
 #: ./templates/classic/admin/home.tpl.php:234
-#: ./templates/default/admin/home.html.twig:128
+#: ./templates/default/admin/home.html.twig:129
 msgid "Backup share image"
 msgstr "备用分享图片"
 
 #: ./templates/classic/admin/home.tpl.php:238
-#: ./templates/default/admin/home.html.twig:130
+#: ./templates/default/admin/home.html.twig:131
 msgid "Backup share image URL"
 msgstr "备用分享图片地址"
 
 #: ./templates/classic/admin/home.tpl.php:242
-#: ./templates/default/admin/home.html.twig:132
+#: ./templates/default/admin/home.html.twig:133
 msgid "Specify the URL of an image to use as your default social share image."
 msgstr "指定一张图片的地址，作为默认的社交分享图片。"
 
@@ -2999,17 +3007,20 @@ msgstr "上一页"
 
 #: ./templates/classic/forms/usersearch.tpl.php:118
 #: ./templates/default/forms/usersearch.html.twig:25
+#: ./templates/default/forms/usersearch.html.twig:26
 msgid "Prev"
 msgstr "上一页"
 
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/classic/forms/usersearch.tpl.php:119
 #: ./templates/default/admin/legacytables/body.html.twig:82
+#: ./templates/default/forms/usersearch.html.twig:27
 #: ./templates/default/forms/usersearch.html.twig:28
 msgid "Next"
 msgstr "下一页"
 
 #: ./templates/classic/pages/home/nocontent.tpl.php:10
+#: ./templates/default/forms/usersearch.html.twig:22
 #: ./templates/default/pages/home/nocontent.html.twig:8
 msgid "We couldn't find anything that matches your search."
 msgstr "没有找到与你的搜索相符的内容。"
@@ -3032,7 +3043,7 @@ msgstr "较新"
 msgid "Older"
 msgstr "较早"
 
-#: ./templates/default/account-shell.html.twig:9
+#: ./templates/default/account-shell.html.twig:8
 #: ./templates/default/account-shell.html.twig:20
 msgid "Account"
 msgstr "账号"
@@ -3233,7 +3244,7 @@ msgstr "个人主页 URL"
 msgid "Your API key"
 msgstr "API 密钥"
 
-#: ./templates/default/admin-shell.html.twig:9
+#: ./templates/default/admin-shell.html.twig:8
 #: ./templates/default/shell/nav.html.twig:57
 msgid "Admin"
 msgstr "管理"
@@ -3253,13 +3264,13 @@ msgid "Open source project details"
 msgstr "开源项目详情"
 
 #: ./templates/default/admin/about.html.twig:21
-#: ./templates/default/admin/diagnostics.html.twig:4
+#: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr "版本：%s+%s"
 
 #: ./templates/default/admin/about.html.twig:30
-#: ./templates/default/admin/home.html.twig:162
+#: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "有新版本的 Idno 可用：%s"
@@ -3271,7 +3282,7 @@ msgstr "你运行的已是最新版本的 Idno。"
 #: ./templates/default/admin/dependencies/build.html.twig:1
 #: ./templates/default/admin/dependencies/idno.html.twig:1
 #: ./templates/default/admin/dependencies/php.html.twig:1
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 #, php-format
 msgid "%s installed"
 msgstr "已安装 %s"
@@ -3281,45 +3292,45 @@ msgstr "已安装 %s"
 msgid "(v%s required)"
 msgstr "（需要 v%s）"
 
-#: ./templates/default/admin/diagnostics.html.twig:9
+#: ./templates/default/admin/diagnostics.html.twig:4
 msgid "This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install."
 msgstr "这个页面提供的信息，可以帮助你或其他人诊断 Idno 安装中遇到的问题。"
 
-#: ./templates/default/admin/diagnostics.html.twig:23
+#: ./templates/default/admin/diagnostics.html.twig:17
 msgid "Basic checks on installation discovered no problems."
 msgstr "对安装的基本检查没有发现问题。"
 
-#: ./templates/default/admin/diagnostics.html.twig:28
+#: ./templates/default/admin/diagnostics.html.twig:22
 msgid "What Idno needs from this server"
 msgstr "Idno 对这台服务器的要求"
 
-#: ./templates/default/admin/diagnostics.html.twig:30
+#: ./templates/default/admin/diagnostics.html.twig:24
 #, php-format
 msgid "Version %s or greater"
 msgstr "版本 %s 或更高"
 
-#: ./templates/default/admin/diagnostics.html.twig:31
+#: ./templates/default/admin/diagnostics.html.twig:25
 msgid "too old"
 msgstr "太旧"
 
-#: ./templates/default/admin/diagnostics.html.twig:34
+#: ./templates/default/admin/diagnostics.html.twig:28
 msgid "PHP extensions required"
 msgstr "需要的 PHP 扩展"
 
-#: ./templates/default/admin/diagnostics.html.twig:35
+#: ./templates/default/admin/diagnostics.html.twig:29
 msgid "These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions."
 msgstr "这些扩展增强了 PHP 的功能，是数据库存储、Webmention 等功能所必需的。点击扩展名称可以了解更多信息，包括安装方法。"
 
-#: ./templates/default/admin/diagnostics.html.twig:36
+#: ./templates/default/admin/diagnostics.html.twig:30
 msgid "missing"
 msgstr "缺失"
 
-#: ./templates/default/admin/diagnostics.html.twig:44
-#: ./templates/default/admin/diagnostics.html.twig:75
+#: ./templates/default/admin/diagnostics.html.twig:39
+#: ./templates/default/admin/diagnostics.html.twig:67
 msgid "Generate detailed report"
 msgstr "生成详细报告"
 
-#: ./templates/default/admin/diagnostics.html.twig:59
+#: ./templates/default/admin/diagnostics.html.twig:51
 msgid "Generating..."
 msgstr "正在生成……"
 
@@ -3602,15 +3613,19 @@ msgstr "单人站点"
 msgid "Show profile info on homepage."
 msgstr "在首页显示个人资料。"
 
-#: ./templates/default/admin/home.html.twig:115
+#: ./templates/default/admin/home.html.twig:91
+msgid "On a private site people join by invitation only, whether or not registration is allowed."
+msgstr "在私密站点上，无论是否允许注册，人们都只能通过邀请加入。"
+
+#: ./templates/default/admin/home.html.twig:116
 msgid "The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub."
 msgstr "这个站点保存的 WebSub 中心没有生效，因为它不是以 http:// 或 https:// 开头的普通网址。请输入一个，或者留空表示不使用中心。"
 
-#: ./templates/default/admin/home.html.twig:123
+#: ./templates/default/admin/home.html.twig:124
 msgid "Avatar as favicon"
 msgstr "用头像作网站图标"
 
-#: ./templates/default/admin/home.html.twig:139
+#: ./templates/default/admin/home.html.twig:140
 msgid "Include permalinks when syndicating"
 msgstr "同步发布时包含永久链接"
 
@@ -3869,7 +3884,7 @@ msgid "You can still invite people: each invitation gets a link that you can cop
 msgstr "你仍然可以邀请别人：每份邀请都有一个链接，你可以从下面的列表中复制，然后自己发给对方。"
 
 #: ./templates/default/admin/users/invite.html.twig:7
-#: ./templates/default/admin/welcome.html.twig:16
+#: ./templates/default/admin/welcome.html.twig:17
 msgid "Set up email"
 msgstr "设置邮件"
 
@@ -3908,51 +3923,51 @@ msgstr "发送邀请"
 msgid "You are signed in as %s, the administrator of this site."
 msgstr "你已以 %s 的身份登录，是这个站点的管理员。"
 
-#: ./templates/default/admin/welcome.html.twig:3
+#: ./templates/default/admin/welcome.html.twig:4
 msgid "What to do next"
 msgstr "接下来可以做什么"
 
-#: ./templates/default/admin/welcome.html.twig:7
+#: ./templates/default/admin/welcome.html.twig:8
 msgid "Write your first post"
 msgstr "写下你的第一篇帖子"
 
-#: ./templates/default/admin/welcome.html.twig:8
+#: ./templates/default/admin/welcome.html.twig:9
 msgid "Opens the new post form. What you publish appears on your home page."
 msgstr "打开新帖子表单。你发布的内容会出现在你的首页上。"
 
-#: ./templates/default/admin/welcome.html.twig:12
+#: ./templates/default/admin/welcome.html.twig:13
 msgid "Review your site settings"
 msgstr "查看站点设置"
 
-#: ./templates/default/admin/welcome.html.twig:13
+#: ./templates/default/admin/welcome.html.twig:14
 msgid "The description of the site, and who can sign up."
 msgstr "站点的说明，以及谁可以注册。"
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "A mail server is set. You can send yourself a test message there."
 msgstr "已设置邮件服务器。你可以在那里给自己发一封测试邮件。"
 
-#: ./templates/default/admin/welcome.html.twig:17
+#: ./templates/default/admin/welcome.html.twig:18
 msgid "Until a mail server is entered there, the site cannot send mail, including password reset messages."
 msgstr "在那里填写邮件服务器之前，站点无法发送邮件，包括重置密码的邮件。"
 
-#: ./templates/default/admin/welcome.html.twig:20
+#: ./templates/default/admin/welcome.html.twig:21
 msgid "Background tasks"
 msgstr "后台任务"
 
-#: ./templates/default/admin/welcome.html.twig:22
+#: ./templates/default/admin/welcome.html.twig:23
 msgid "Background tasks are switched on. Keep this command running on the server:"
 msgstr "后台任务已开启。请让下面这条命令一直在服务器上运行："
 
-#: ./templates/default/admin/welcome.html.twig:24
+#: ./templates/default/admin/welcome.html.twig:25
 msgid "Only needed to connect this site with Mastodon and the rest of the Fediverse. Add this line to the file configuration/config.ini:"
 msgstr "只有把这个站点连接到 Mastodon 和 Fediverse 的其他部分时才需要。请把这一行加到 configuration/config.ini 文件中："
 
-#: ./templates/default/admin/welcome.html.twig:26
+#: ./templates/default/admin/welcome.html.twig:27
 msgid "and keep this command running on the server, in the folder Idno is in (your host may call it a worker or a daemon):"
 msgstr "然后在服务器上、Idno 所在的文件夹中，让下面这条命令一直运行（你的主机服务商可能把它叫作 worker 或守护进程）："
 
-#: ./templates/default/admin/welcome.html.twig:31
+#: ./templates/default/admin/welcome.html.twig:33
 msgid "Go to your site"
 msgstr "前往你的站点"
 
@@ -4174,6 +4189,10 @@ msgstr "代码块"
 msgid "Horizontal rule"
 msgstr "分隔线"
 
+#: ./templates/default/forms/input/richtext.html.twig:52
+msgid "This field is required."
+msgstr "此项为必填项。"
+
 #: ./templates/default/forms/upload/limits.html.twig:11
 #, php-format
 msgid "%s or %s"
@@ -4314,8 +4333,8 @@ msgstr "登录"
 msgid "Search posts..."
 msgstr "搜索帖子……"
 
-#: ./templates/default/shell/syndication.html.twig:7
-#: ./templates/default/shell/syndication.html.twig:10
+#: ./templates/default/shell/syndication.html.twig:8
+#: ./templates/default/shell/syndication.html.twig:11
 #, php-format
 msgid "%s: all content"
 msgstr "%s：全部内容"
