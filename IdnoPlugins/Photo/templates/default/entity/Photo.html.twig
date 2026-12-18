@@ -17,7 +17,7 @@
                    data-footer="{{ entity_value(object, 'body')|striptags }}"><img
                 loading="lazy"
                             src="{{ src|display_url|http_url }}" class="u-photo"
-                            alt="{{ photo_title }}"/></a>
+                            alt="{{ object.altFor(attachment) ?: photo_title }}"/></a>
             </div>
             {% endfor %}{% if stream_page and num_pics > 5 %}
                     <div class="idno-photo-view idno-photo-view-more">

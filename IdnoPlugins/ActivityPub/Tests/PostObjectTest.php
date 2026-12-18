@@ -56,7 +56,7 @@ final class PostObjectTest extends PrivateSiteTestCase
         $save('photo', new \IdnoPlugins\Photo\Photo(), [
             'title' => 'The hill',
             'body' => '<p>A green hill under <em>grey</em> cloud</p>',
-            'attachments' => [['_id' => 'def456', 'mime-type' => 'image/jpeg', 'length' => 10, 'filename' => 'hill.jpg']],
+            'attachments' => [['_id' => 'def456', 'mime-type' => 'image/jpeg', 'length' => 10, 'filename' => 'hill.jpg', 'alt' => 'A green hill under grey cloud']],
         ]);
         $save('event', new \IdnoPlugins\Event\Event(), [
             'title' => 'Garden party',
@@ -125,7 +125,7 @@ final class PostObjectTest extends PrivateSiteTestCase
     }
 
     // A photo went out with its title only: the description a reader would want, and the alt text of the picture, were missing.
-    public function testAPhotoGoesOutWithItsDescriptionAndItsPictureDescribedAsPlainText(): void
+    public function testAPhotoGoesOutWithItsDescriptionAndItsPictureWithItsAltText(): void
     {
         $object = $this->objectOf('photo');
         $this->assertStringContainsString('The hill', $object['content']);

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-18 16:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -36,20 +36,20 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: ./Photo.php:181
+#: ./Photo.php:310
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr ""
 
-#: ./Photo.php:187
+#: ./Photo.php:316
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr ""
 
-#: ./Photo.php:197
+#: ./Photo.php:326
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr ""
 
-#: ./Photo.php:259
+#: ./Photo.php:394
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr ""
@@ -73,32 +73,32 @@ msgid "Edit photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:29
+#: ./templates/default/entity/Photo/edit.html.twig:52
 msgid "Title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:33
+#: ./templates/default/entity/Photo/edit.html.twig:56
 msgid "Give it a title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:68
 msgid "Describe your photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:46
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Description"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:91
 msgid "Cancel"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:62
+#: ./templates/default/entity/Photo/edit.html.twig:85
 msgid "Publish"
 msgstr ""
 
@@ -106,11 +106,46 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:22
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Picture %d"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Alt text for picture %d"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Remove picture %d"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:41
+msgid "Describe this picture for people who cannot see it"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:15
+#, php-format
+msgid "You can add %d picture at a time."
+msgid_plural "You can add up to %d pictures at a time."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:24
+msgid "Are you sure you want to permanently delete this?"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:32
+msgid "Add photos"
+msgstr ""
+
+#: ./templates/default/entity/Photo/edit.html.twig:45
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:65
+#: ./templates/default/entity/Photo/edit.html.twig:88
 msgid "Save as draft"
 msgstr ""
 

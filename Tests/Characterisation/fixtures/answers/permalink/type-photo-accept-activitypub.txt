@@ -71,8 +71,7 @@ x-powered-by: https://idno.co
         {
             "type": "Image",
             "mediaType": "image/png",
-            "url": "{site}/file/00000000000040008000000000000013/photo.png",
-            "name": "The caption of the photo."
+            "url": "{site}/file/00000000000040008000000000000013/photo.png"
         }
     ]
 }

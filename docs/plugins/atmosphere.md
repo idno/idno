@@ -31,7 +31,7 @@ so it is safe to run it again.
 | A status update | A record of its own (`co.idno.feed.status`) with the text, the link back to the post and the time | Only if the member asks (see below) |
 | A video (while the Video plugin is on) | A record of its own (`co.idno.feed.video`) with the title, the description, a link to the video and a picture when there is one | Only if the member asks |
 | Audio | A record of its own (`co.idno.feed.audio`), and, as a podcast episode, an entry in the member's podcast series (`live.voxport.podcast.episode` and `.series`) | Only if the member asks |
-| A photo | A record of its own (`co.idno.feed.photo`) with the title, the description and up to four pictures, each with its alt text (the description) | Only if the member asks, with the pictures |
+| A photo | A record of its own (`co.idno.feed.photo`) with the title, the description and up to four pictures, each with the alt text its author gave it | Only if the member asks, with the pictures |
 
 The records of Idno's own kinds are described in the plugin's `lexicons` folder. They are not Bluesky posts, so
 nothing in them shows up in a Bluesky timeline.
@@ -42,7 +42,7 @@ On the Atmosphere page a member can choose **Also post my status updates, videos
 then also written as a Bluesky post, with a link back to the post here where one is needed. Links, `@mentions` and
 `#tags` in the text become clickable in the Bluesky post. A status update that replies to a Bluesky post is posted
 as a reply in that thread, and one that links to a Bluesky post quotes it. A post that was already syndicated to
-Bluesky by another plugin is not posted twice. A photo is posted with its pictures (up to four, each with the photo's description as its alt text). They are taken from the files your site stores: a picture too large for Bluesky (2 MB) is sent as the largest of its thumbnails that fits, and a picture that is not a JPEG, PNG or WebP, or has no such file, is left out. If none can be sent, the post carries a link card for the photo's page instead. A photo that an earlier version saved as an article-style document has that document replaced by the new record the next time it is saved or synced. Turning the choice off posts nothing new; a post that is already on Bluesky is still updated when it is edited, and removed when it is
+Bluesky by another plugin is not posted twice. A photo is posted with its pictures (up to four, each with its own alt text, and its width and height when they can be read). They are taken from the files your site stores: a picture too large for Bluesky (2 MB) is sent as the largest of its thumbnails that fits, and a picture that is not a JPEG, PNG or WebP, or has no such file, is left out. If none can be sent, the post carries a link card for the photo's page instead. A photo that an earlier version saved as an article-style document has that document replaced by the new record the next time it is saved or synced. Turning the choice off posts nothing new; a post that is already on Bluesky is still updated when it is edited, and removed when it is
 deleted, made private or taken down.
 
 ### Editing, deleting and taking posts down

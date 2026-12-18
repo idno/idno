@@ -70,7 +70,7 @@ final class PostRecord
      *   - quote: for a video in a Bluesky post, that post: ['uri', 'cid']
      *   - video_url: the address of the video
      *   - thumb: a picture for the card, as uploadBlob returned it
-     *   - image_blobs: for a photo, its pictures as uploaded, in order: [['blob' => as uploadBlob returned it, 'alt' => text], ...]
+     *   - image_blobs: for a photo, its pictures as uploaded, in order: [['blob' => as uploadBlob returned it, 'alt' => text, and 'width' and 'height' in pixels when known], ...]
      * @return array The record
      */
     public static function build(array $source): array
@@ -170,14 +170,18 @@ final class PostRecord
     /**
      * The pictures of a photo, as the embed names them: those that are uploaded pictures, at most four.
      *
-     * @return list<array{image: array, alt: string}>
+     * @return list<array{image: array, alt: string, aspectRatio?: array{width: int, height: int}}>
      */
     private static function images(mixed $uploaded): array
     {
         $images = [];
         foreach (is_array($uploaded) ? $uploaded : [] as $one) {
             if (is_array($one) && self::isImageBlob($one['blob'] ?? null, self::MAX_IMAGE)) {
-                $images[] = ['image' => $one['blob'], 'alt' => RichText::truncate(self::plain($one['alt'] ?? ''), FeedRecord::MAX_ALT_GRAPHEMES, FeedRecord::MAX_ALT_BYTES)];
+                $image = ['image' => $one['blob'], 'alt' => RichText::truncate(self::plain($one['alt'] ?? ''), FeedRecord::MAX_ALT_GRAPHEMES, FeedRecord::MAX_ALT_BYTES)];
+                if (is_int($one['width'] ?? null) && is_int($one['height'] ?? null) && $one['width'] > 0 && $one['height'] > 0) {
+                    $image['aspectRatio'] = ['width' => $one['width'], 'height' => $one['height']];
+                }
+                $images[] = $image;
             }
         }
 

@@ -922,6 +922,8 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
                 $photo->{'thumbs_' . $labels[$i]} = $thumbs;
             }
         }
+        // (each picture described by its author, as the photo form keeps it)
+        $photo->attachments = array_map(static fn (array $attachment): array => $attachment + ['alt' => 'Shelves of old papers'], $photo->attachments);
         $photo->setAccess('PUBLIC');
         $photo->setPublishStatus('published');
         $this->store($photo);

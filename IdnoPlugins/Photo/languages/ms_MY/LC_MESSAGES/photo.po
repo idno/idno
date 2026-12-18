@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-18 16:57+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -36,20 +36,20 @@ msgstr "Siaran gambar"
 msgid "Untitled"
 msgstr "Tanpa tajuk"
 
-#: ./Photo.php:181
+#: ./Photo.php:310
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "“%s” bukan gambar yang boleh dipaparkan oleh tapak ini, jadi tiada apa-apa disimpan. Foto boleh berformat %s."
 
-#: ./Photo.php:187
+#: ./Photo.php:316
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr "Imej ini kelihatan mengandungi kod berniat jahat, jadi tidak boleh dimuat naik."
 
-#: ./Photo.php:197
+#: ./Photo.php:326
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Siaran foto memerlukan foto, dan tiada yang diterima, jadi tiada apa-apa disimpan. Pilih foto dan cuba lagi."
 
-#: ./Photo.php:259
+#: ./Photo.php:394
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Tapak ini tidak dapat menyimpan “%s”, jadi tiada apa-apa disimpan. Sila cuba lagi."
@@ -72,32 +72,32 @@ msgid "Edit photo"
 msgstr "Sunting foto"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:29
+#: ./templates/default/entity/Photo/edit.html.twig:52
 msgid "Title"
 msgstr "Tajuk"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:33
+#: ./templates/default/entity/Photo/edit.html.twig:56
 msgid "Give it a title"
 msgstr "Berikan tajuk"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:68
 msgid "Describe your photo"
 msgstr "Huraikan foto anda"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:46
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Description"
 msgstr "Penerangan"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:91
 msgid "Cancel"
 msgstr "Batal"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:62
+#: ./templates/default/entity/Photo/edit.html.twig:85
 msgid "Publish"
 msgstr "Terbitkan"
 
@@ -105,11 +105,45 @@ msgstr "Terbitkan"
 msgid "Draft"
 msgstr "Draf"
 
-#: ./templates/default/entity/Photo/edit.html.twig:22
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Picture %d"
+msgstr "Gambar %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Alt text for picture %d"
+msgstr "Teks alt untuk gambar %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:14
+#, php-format
+msgid "Remove picture %d"
+msgstr "Buang gambar %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:41
+msgid "Describe this picture for people who cannot see it"
+msgstr "Terangkan gambar ini untuk orang yang tidak dapat melihatnya"
+
+#: ./templates/default/entity/Photo/edit.html.twig:15
+#, php-format
+msgid "You can add %d picture at a time."
+msgid_plural "You can add up to %d pictures at a time."
+msgstr[0] "Anda boleh menambah sehingga %d gambar pada satu masa."
+
+#: ./templates/default/entity/Photo/edit.html.twig:24
+msgid "Are you sure you want to permanently delete this?"
+msgstr "Adakah anda pasti mahu memadam ini secara kekal?"
+
+#: ./templates/default/entity/Photo/edit.html.twig:32
+msgid "Add photos"
+msgstr "Tambah foto"
+
+#: ./templates/default/entity/Photo/edit.html.twig:45
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "Siaran foto memerlukan foto. Pilih satu sebelum anda menerbitkan."
 
-#: ./templates/default/entity/Photo/edit.html.twig:65
+#: ./templates/default/entity/Photo/edit.html.twig:88
 msgid "Save as draft"
 msgstr "Simpan sebagai draf"
 

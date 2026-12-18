@@ -91,18 +91,20 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * Catches: choosing a photo showing no preview of it (the look once called a function only another look defined), a script that runs once for each of the ten file fields, or one that shares the form with the upload-limits message, which has to hide it again for a file that is too big.
-         * Not run in a browser: this holds what the page carries, not what a script does with a chosen file.
+         * Catches: a photo form that takes one picture at a time (a field that is not `multiple`, or more than one field under the name the post reads),
+         * or whose picture strip needs jQuery or is drawn more than once.
+         * Not run in a browser: this holds what the page carries, not what its script does with the chosen files.
          */
-        public function testThePhotoFormCarriesAPreviewForEachChosenPictureAndItsScriptOnce(): void
+        public function testThePhotoFormTakesSeveralPicturesInOneFieldWithoutJquery(): void
         {
-            // a photo form whose fields have nowhere to show the chosen picture, or that carries the script once per field, is caught here
             $cookie = $this->logIn($this->user());
 
             $page = $this->site()->request('GET', 'photo/edit', ['Cookie' => $cookie]);
             $this->assertSame(200, $page->status, substr($page->body, 0, 1500));
-            $this->assertSame(10, preg_match_all('~<img id="[^"]*_img" alt="" class="preview" hidden />~', $page->body), 'a hidden preview with no inline style beside each file field');
-            $this->assertSame(1, preg_match_all('~<script\b[^>]*\bdata-image-preview\b~i', $page->body), 'the preview script is drawn once for the page, for every field');
+            $this->assertSame(1, preg_match_all('~<input\b[^>]*\btype="file"[^>]*>~', $page->body, $fields), 'one file field');
+            $this->assertStringContainsString('name="photo[]"', $fields[0][0]);
+            $this->assertMatchesRegularExpression('~\bmultiple\b~', $fields[0][0], 'that takes several pictures at once');
+            $this->assertSame(1, preg_match_all('~\sdata-photo-picker\b~', $page->body), 'the picture strip is drawn once');
             $this->assertNoJquery($page->body);
         }
 

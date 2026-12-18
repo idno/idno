@@ -277,6 +277,26 @@ final class PostRecordTest extends TestCase
         $this->assertSame($this->blob(['size' => 100000]), $record['embed']['images'][0]['image']);
     }
 
+    // A picture whose size is known says so, so that a reader's app keeps room of the right shape for it before it has loaded.
+    public function testAPictureOfKnownSizeCarriesItsShape()
+    {
+        $record = PostRecord::build([
+            'kind'        => 'photo',
+            'title'       => 'The archive reopens',
+            'html'        => '',
+            'url'         => 'https://students.example/2026/archive',
+            'created'     => 1795564800,
+            'image_blobs' => [
+                ['blob' => $this->blob(['size' => 100000]), 'alt' => '', 'width' => 600, 'height' => 800],
+                ['blob' => $this->blob(['size' => 200000]), 'alt' => ''],
+            ],
+        ]);
+
+        $this->assertValid($record);
+        $this->assertSame(['width' => 600, 'height' => 800], $record['embed']['images'][0]['aspectRatio']);
+        $this->assertArrayNotHasKey('aspectRatio', $record['embed']['images'][1]);
+    }
+
     // A photo none of whose pictures could be uploaded is a post with a card for its page, so the post still reaches Bluesky.
     public function testAPhotoWithoutUploadedPicturesIsACardForItsPage()
     {

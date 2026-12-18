@@ -32,9 +32,12 @@ namespace IdnoPlugins\Photo {
             return 'image';
         }
 
+        /** The longest alt text a picture keeps, in characters (what a fediverse server takes for a picture's description). */
+        const MAX_ALT = 1500;
+
         /**
-         * A photo goes to other servers as its title and description with its pictures attached. The description is the only
-         * alt text the post has, so each picture carries it as its name, as plain text.
+         * A photo goes to other servers as its title and description with its pictures attached, each with the alt text its author gave it
+         * as its name; a picture with no alt text has no name.
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -44,14 +47,14 @@ namespace IdnoPlugins\Photo {
             }
             $object['content'] = $content . (string) ($object['content'] ?? '');
 
-            $alt = $this->altText();
             $images = [];
             foreach ($this->getAttachments(false) as $attachment) {
-                if (empty($attachment['url'])) {
+                if (!is_array($attachment) || empty($attachment['url'])) {
                     continue;
                 }
                 $mediaType = (string) ($attachment['mime-type'] ?? 'image/jpeg');
                 $image = ['type' => 'Image', 'mediaType' => $mediaType, 'url' => $attachment['url']];
+                $alt = $this->altFor($attachment);
                 if ($alt !== '') {
                     $image['name'] = $alt;
                 }
@@ -65,20 +68,59 @@ namespace IdnoPlugins\Photo {
         }
 
         /**
-         * The alt text of the pictures: a photo post has no field for it, so it is the description as plain text.
+         * The alt text of one picture of this post (an entry of getAttachments()): what its author wrote to describe it to someone who cannot
+         * see it, as plain text. An empty string when none was given; the description of the post is not a stand-in for it.
          */
-        private function altText(): string
+        public function altFor(mixed $attachment): string
         {
-            return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->body), ENT_QUOTES | ENT_HTML5)));
+            return is_array($attachment) ? self::cleanAlt($attachment['alt'] ?? null) : '';
         }
 
         /**
-         * A photo is written to the member's AT Protocol account with its pictures: for each, its address on this site, its type, its alt text,
+         * An alt text as it is kept: plain text on one line, with no control characters, at most MAX_ALT characters. Anything but text is none.
+         */
+        public static function cleanAlt(mixed $text): string
+        {
+            if (!is_string($text)) {
+                return '';
+            }
+            $text = mb_scrub($text, 'UTF-8');
+            $text = (string) preg_replace('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{2028}\x{2029}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', ' ', $text);
+
+            return trim(mb_substr(trim((string) preg_replace('/\s+/u', ' ', $text)), 0, self::MAX_ALT, 'UTF-8'));
+        }
+
+        /**
+         * Keeps the alt text of the pictures this post already has: `$alts` is the text for each, keyed by the stored file's id. A picture
+         * that is not named keeps what it had; an empty text removes it.
+         */
+        private function setAltTexts(mixed $alts): void
+        {
+            if (!is_array($alts) || !is_array($this->attachments)) {
+                return;
+            }
+            $attachments = $this->attachments;
+            foreach ($attachments as $key => $attachment) {
+                $id = is_array($attachment) && is_scalar($attachment['_id'] ?? null) ? (string) $attachment['_id'] : '';
+                if ($id === '' || !array_key_exists($id, $alts)) {
+                    continue;
+                }
+                $alt = self::cleanAlt($alts[$id]);
+                if ($alt === '') {
+                    unset($attachments[$key]['alt']);
+                } else {
+                    $attachments[$key]['alt'] = $alt;
+                }
+            }
+            $this->attachments = $attachments;
+        }
+
+        /**
+         * A photo is written to the member's AT Protocol account with its pictures: for each, its address on this site, its type, the alt text its author gave it,
          * the stored file's id, and the ids of its smaller thumbnails (largest first) for a place that takes only small pictures.
          */
         function asAtProtoSource(array $source): ?array
         {
-            $alt   = $this->altText();
             $sizes = \Idno\Core\Idno::site()->events()->dispatch('photo/thumbnail/getsizes', new \Idno\Core\Event([
                 'sizes' => ['large' => 800, 'medium' => 400, 'small' => 200],
             ]))->data()['sizes'];
@@ -102,7 +144,7 @@ namespace IdnoPlugins\Photo {
                 $images[] = [
                     'url'        => $attachment['url'],
                     'type'       => (string) ($attachment['mime-type'] ?? ''),
-                    'alt'        => $alt,
+                    'alt'        => $this->altFor($attachment),
                     'file'       => (string) ($attachment['_id'] ?? ''),
                     'renditions' => $renditions,
                 ];
@@ -242,6 +284,12 @@ namespace IdnoPlugins\Photo {
                 }
             }
 
+            // The alt text of the pictures the post already has (the edit form sends one for each, under the file's id), and of those chosen
+            // now, in the order they were chosen
+            $this->setAltTexts(\Idno\Core\Idno::site()->currentPage()->getInput('attachment_alt'));
+            $newAlts = \Idno\Core\Idno::site()->currentPage()->getInput('photo_alt');
+            $newAlts = is_array($newAlts) ? array_values($newAlts) : [];
+
             // Look at every file before storing any, so that a post is never left with some of its photos, and never saved without the
             // photo its author chose
             $uploads  = \Idno\Core\Idno::site()->currentPage()->uploads('photo');
@@ -283,7 +331,7 @@ namespace IdnoPlugins\Photo {
             // The files this save stores: removed again if a later one cannot be stored, as the post is then not saved
             $stored = [];
 
-            foreach ($chosen as $_file) {
+            foreach ($chosen as $position => $_file) {
 
                 // Extract exif data so we can rotate
                 if (is_callable('exif_read_data') && $_file->type == 'image/jpeg') {
@@ -301,6 +349,12 @@ namespace IdnoPlugins\Photo {
                 if ($photo = \Idno\Entities\File::createFromFile($_file->path, $_file->name, $_file->type, true, true)) {
                     $stored[] = (string) $photo->file['_id'];
                     $this->attachFile($photo, true);
+                    $alt = self::cleanAlt($newAlts[$position] ?? null);
+                    if ($alt !== '') {
+                        $attachments = $this->attachments;
+                        $attachments[array_key_last($attachments)]['alt'] = $alt;
+                        $this->attachments = $attachments;
+                    }
 
                     // Now get some smaller thumbnails, with the option to override sizes
                     $sizes = \Idno\Core\Idno::site()->events()->dispatch('photo/thumbnail/getsizes', new \Idno\Core\Event(array('sizes' => array('large' => 800, 'medium' => 400, 'small' => 200))));

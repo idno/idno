@@ -4,216 +4,21 @@
 <h4 class="idno-editor-heading">
 New photo
 </h4>
-<div class="idno-photo-files " data-num-pics="0">
-<div class="idno-image-file" data-number="0" style="">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{1}_preview">
-<img id="photo-{1}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{1}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
+<div class="idno-photo-picker" data-photo-picker data-max-new="10" data-label-select="Picture 0" data-label-alt="Alt text for picture 0" data-label-remove="Remove picture 0" data-placeholder="Describe this picture for people who cannot see it" data-message-max="You can add up to 10 pictures at a time.">
+<div class="idno-photo-stage" data-photo-stage hidden><img alt="" data-photo-stage-img/></div>
+<ul class="idno-photo-strip" data-photo-strip>
+<li class="idno-photo-tile idno-photo-tile-add" data-photo-add>
+<label class="idno-photo-add" for="photo-files">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+<span>Add photos</span>
+</label>
 <input
-type="file" name="photo[]" id="photo-{1}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
+type="file" name="photo[]" id="photo-files" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml" multiple     class="idno-input idno-photo-input"
     value=""
     />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="1" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{2}_preview">
-<img id="photo-{2}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{2}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{2}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="2" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{3}_preview">
-<img id="photo-{3}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{3}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{3}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="3" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{4}_preview">
-<img id="photo-{4}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{4}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{4}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="4" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{5}_preview">
-<img id="photo-{5}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{5}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{5}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="5" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{6}_preview">
-<img id="photo-{6}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{6}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{6}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="6" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{7}_preview">
-<img id="photo-{7}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{7}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{7}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="7" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{8}_preview">
-<img id="photo-{8}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{8}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{8}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="8" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{9}_preview">
-<img id="photo-{9}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{9}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{9}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
-</div>
-<div class="idno-image-file" data-number="9" style="display: none;">
-<div class="image-file-input">
-<div class="photo-preview-existing">
-</div>
-<div class="photo-preview" id="photo-{10}_preview">
-<img id="photo-{10}_img" alt="" class="preview" hidden />
-</div>
-<p>
-<label class="idno-btn idno-btn-ghost idno-file-choose" for="photo-{10}">
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-<span class="photo-filename" data-nexttext="Choose different photo">
-Select a photo
-</span>
-<input
-type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml"     class="idno-input input-file"
-    value=""
-    />
-</label>
-</p>
-</div>
+</li>
+</ul>
+<div class="idno-photo-alts" data-photo-alts>
 </div>
 <p class="idno-form-help idno-upload-limits" data-upload-limits data-max-file="2097152" data-max-total="8388608" data-message-file="&quot;{name}&quot; is {size}, and this site accepts files of up to 2 MB. Please choose a smaller file." data-message-total="Together these files are {size}, and this site accepts 8 MB at once. Please choose smaller files, or fewer of them." data-message-required="A photo post needs a photo. Choose one before you publish.">JPEG, PNG, GIF, WebP, AVIF or SVG. Up to 2 MB per file, 8 MB in all.</p>
 <p class="idno-form-error" data-upload-error role="alert" hidden></p>
@@ -308,56 +113,6 @@ type="file" name="photo[]" id="photo-{10}" accept="image/jpeg,image/png,image/gi
                 say(form, '');
             }
         }, true);
-    })();
-</script>
-<script data-image-preview>
-    // A preview of the picture chosen in each picture field of the page (forms/input/image-file), before anything is posted.
-    (function () {
-        if (window.idnoImagePreview) {
-            return;
-        }
-        window.idnoImagePreview = true;
-
-        document.addEventListener('change', function (event) {
-            var input = event.target;
-            if (!input || input.type !== 'file') {
-                return;
-            }
-            var holder = input.closest('.image-file-input');
-            var preview = holder ? holder.querySelector('img.preview') : null;
-            if (!preview) {
-                return;
-            }
-            var label = holder.querySelector('.photo-filename');
-            if (label && !label.hasAttribute('data-firsttext')) {
-                label.setAttribute('data-firsttext', label.textContent);
-            }
-            // The picture chosen before is let go of
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-                delete preview.dataset.objectUrl;
-            }
-            preview.hidden = true;
-            preview.removeAttribute('src');
-            preview.alt = '';
-            var file = input.files && input.files[0];
-            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
-            if (!file || file.type.indexOf('image/') !== 0) {
-                // a field that holds no picture now (none chosen, or a file that is no picture) says what it said before one was chosen
-                if (label) {
-                    label.textContent = label.getAttribute('data-firsttext');
-                }
-                return;
-            }
-            var url = URL.createObjectURL(file);
-            preview.dataset.objectUrl = url;
-            preview.src = url;
-            preview.alt = file.name;
-            preview.hidden = false;
-            if (label && label.getAttribute('data-nexttext')) {
-                label.textContent = label.getAttribute('data-nexttext');
-            }
-        });
     })();
 </script>
 </div>
@@ -500,15 +255,182 @@ Cancel
 </div>
 </form>
 <script>
+    // The picture strip of the photo form: pictures are chosen several at a time and added to, each can be taken out again before it is sent, and
+    // the one selected shows large with its alt text. The file field always holds exactly the pictures shown, in order, and the alt texts of the
+    // new pictures are sent in that order.
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.idno-photo-files input').forEach(function(input) {
-            input.addEventListener('change', function() {
-                var imageFile = this.closest('div.idno-image-file');
-                var number = parseInt(imageFile.getAttribute('data-number')) + 1;
-                var next = document.querySelector('.idno-photo-files .idno-image-file[data-number="' + number + '"]');
-                if (next) next.style.display = '';
+        var picker = document.querySelector('[data-photo-picker]');
+        var input = picker ? picker.querySelector('input[type="file"]') : null;
+        if (!input) {
+            return;
+        }
+        // A browser that cannot set the files of a field keeps the plain field
+        try {
+            new DataTransfer();
+        } catch (error) {
+            return;
+        }
+        // (files a browser put back in the field after a reload have no tile: the strip starts from none)
+        input.value = '';
+        var strip = picker.querySelector('[data-photo-strip]');
+        var addTile = picker.querySelector('[data-photo-add]');
+        var alts = picker.querySelector('[data-photo-alts]');
+        var stage = picker.querySelector('[data-photo-stage]');
+        var stageImg = picker.querySelector('[data-photo-stage-img]');
+        var maxNew = parseInt(picker.getAttribute('data-max-new'), 10) || 10;
+        var stored = strip.querySelectorAll('[data-photo-tile]').length;
+        var chosen = [];   // {file, url, tile, field}
+        var serial = 0;
+
+        picker.classList.add('is-enhanced');
+
+        // (the text is the site's own, written for picture 0: the 0 marks where the number goes)
+        function label(kind, position) {
+            return picker.getAttribute('data-label-' + kind).replace('0', String(position + 1));
+        }
+
+        function tiles() {
+            return Array.prototype.slice.call(strip.querySelectorAll('[data-photo-tile]'));
+        }
+
+        function select(tile, toField) {
+            tiles().forEach(function (one) {
+                var on = one === tile;
+                one.classList.toggle('is-selected', on);
+                one.querySelector('[data-photo-select]').setAttribute('aria-pressed', on ? 'true' : 'false');
+                var field = document.getElementById(one.getAttribute('data-photo-alt-field'));
+                if (field) {
+                    field.hidden = !on;
+                }
             });
+            var chosenField = tile ? document.getElementById(tile.getAttribute('data-photo-alt-field')) : null;
+            if (toField && chosenField) {
+                chosenField.querySelector('input').focus();
+            }
+            var img = tile ? tile.querySelector('img') : null;
+            stage.hidden = !img;
+            if (img) {
+                stageImg.src = img.src;
+                stageImg.alt = img.alt;
+            } else {
+                stageImg.removeAttribute('src');
+            }
+        }
+
+        // The file field holds the chosen pictures, in the order of their tiles
+        function sync() {
+            var transfer = new DataTransfer();
+            chosen.forEach(function (one, index) {
+                transfer.items.add(one.file);
+                var position = stored + index;
+                one.tile.querySelector('[data-photo-select]').setAttribute('aria-label', label('select', position));
+                one.tile.querySelector('[data-photo-remove]').setAttribute('aria-label', label('remove', position));
+                one.field.querySelector('label').textContent = label('alt', position);
+                strip.insertBefore(one.tile, addTile);
+                alts.appendChild(one.field);
+            });
+            input.files = transfer.files;
+            addTile.hidden = chosen.length >= maxNew;
+        }
+
+        function remove(one) {
+            var wasSelected = one.tile.classList.contains('is-selected');
+            var position = tiles().indexOf(one.tile);
+            chosen.splice(chosen.indexOf(one), 1);
+            URL.revokeObjectURL(one.url);
+            one.tile.remove();
+            one.field.remove();
+            sync();
+            if (wasSelected) {
+                select(tiles()[0] || null);
+            }
+            // The button that was pressed is gone: the next thing to do is on the tile that took its place, or the tile that adds
+            var next = tiles()[Math.min(position, tiles().length - 1)];
+            (next ? next.querySelector('[data-photo-select]') : input).focus();
+        }
+
+        function add(file) {
+            var id = 'photo-alt-new-' + (++serial);
+            var one = {file: file, url: URL.createObjectURL(file)};
+
+            one.tile = document.createElement('li');
+            one.tile.className = 'idno-photo-tile';
+            one.tile.setAttribute('data-photo-tile', '');
+            one.tile.setAttribute('data-photo-alt-field', id);
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'idno-photo-tile-select';
+            button.setAttribute('data-photo-select', '');
+            button.setAttribute('aria-controls', id);
+            var img = document.createElement('img');
+            img.src = one.url;
+            // (a property, so a file's name is never read as markup)
+            img.alt = file.name;
+            button.appendChild(img);
+            var out = document.createElement('button');
+            out.type = 'button';
+            out.className = 'idno-photo-tile-remove';
+            out.setAttribute('data-photo-remove', '');
+            out.textContent = '\u00d7';
+            out.addEventListener('click', function () { remove(one); });
+            one.tile.appendChild(button);
+            one.tile.appendChild(out);
+
+            one.field = document.createElement('div');
+            one.field.className = 'idno-form-field idno-photo-alt';
+            one.field.id = id;
+            one.field.hidden = true;
+            var text = document.createElement('label');
+            text.className = 'idno-label';
+            text.htmlFor = id + '-text';
+            var box = document.createElement('input');
+            box.type = 'text';
+            box.className = 'idno-input';
+            box.id = id + '-text';
+            box.name = 'photo_alt[]';
+            box.maxLength = 1500;
+            box.placeholder = picker.getAttribute('data-placeholder');
+            one.field.appendChild(text);
+            one.field.appendChild(box);
+
+            chosen.push(one);
+            return one;
+        }
+
+        strip.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-photo-select]');
+            if (button) {
+                select(button.closest('[data-photo-tile]'), true);
+            }
         });
+
+        input.addEventListener('change', function () {
+            // (a file the site would refuse was already taken out of the field, and said, by the check on its size)
+            var files = Array.prototype.slice.call(input.files || []);
+            var first = null, refused = false;
+            files.forEach(function (file) {
+                if (chosen.length >= maxNew) {
+                    refused = true;
+                    return;
+                }
+                var one = add(file);
+                first = first || one;
+            });
+            sync();
+            if (first) {
+                // (to its alt text: the picture was just chosen, and describing it is what comes next)
+                select(first.tile, true);
+            }
+            if (refused) {
+                var box = input.form.querySelector('[data-upload-error]');
+                if (box) {
+                    box.textContent = picker.getAttribute('data-message-max');
+                    box.hidden = false;
+                }
+            }
+        });
+
+        select(tiles()[0] || null);
     });
 </script>
 <script>

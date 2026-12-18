@@ -314,7 +314,7 @@ final class PostSync
      *
      * @param list<array{file?: string, renditions?: list<string>, alt: string}> $images
      *
-     * @return list<array{blob: array, alt: string}>
+     * @return list<array{blob: array, alt: string, width?: int, height?: int}>
      */
     private function images(ATProtoClient $client, Entity $entity, array $images, ?\Closure $stillWanted): array
     {
@@ -335,7 +335,7 @@ final class PostSync
                     $blob = null;
                 }
                 if (PostRecord::isImageBlob($blob, PostRecord::MAX_IMAGE)) {
-                    $uploaded[] = ['blob' => $blob, 'alt' => (string) ($image['alt'] ?? '')];
+                    $uploaded[] = ['blob' => $blob, 'alt' => (string) ($image['alt'] ?? '')] + self::shape($bytes['bytes'], $bytes['type']);
                 }
                 // (a picture the PDS did not take is left out: a smaller one of it would be a different picture to the member)
                 break;
@@ -343,6 +343,41 @@ final class PostSync
         }
 
         return $uploaded;
+    }
+
+    /**
+     * The width and height of a picture as it is shown, in pixels, so that a reader can lay the post out before the picture has loaded. Nothing for
+     * a picture whose size cannot be read, or a JPEG that says it is to be turned on its side: which way round it is then shown depends on the
+     * reader, and no shape is better than the wrong one.
+     *
+     * @return array{width?: int, height?: int}
+     */
+    private static function shape(string $bytes, string $type): array
+    {
+        $size = @getimagesizefromstring($bytes);
+        if (!is_array($size) || $size[0] < 1 || $size[1] < 1) {
+            return [];
+        }
+        if ($type === 'image/jpeg') {
+            if (!is_callable('exif_read_data')) {
+                return [];
+            }
+            $stream = fopen('php://memory', 'r+');
+            fwrite($stream, $bytes);
+            rewind($stream);
+            try {
+                $exif = @exif_read_data($stream);
+            } catch (\Throwable) {
+                return [];
+            } finally {
+                fclose($stream);
+            }
+            if (is_array($exif) && (int) ($exif['Orientation'] ?? 1) >= 5) {
+                return [];
+            }
+        }
+
+        return ['width' => $size[0], 'height' => $size[1]];
     }
 
     /**

@@ -20,6 +20,15 @@ Each content plugin has an entity class that defines
 `getActivityStreamsObjectType()` and content-specific behavior, and that decides how its posts are drawn for ActivityPub
 by overriding `asActivityPubObject()` (see "Federation flow" below).
 
+**A photo's pictures and their alt text.** Each picture of a `Photo` keeps its own alt text on its entry of `attachments` (`alt`, plain text on one line, at most
+`Photo::MAX_ALT` characters; `Photo::altFor($attachment)` reads it and `Photo::cleanAlt()` is what is kept). The form sends `attachment_alt[<file id>]` for each stored
+picture (a picture it does not name keeps its text, an empty text removes it) and `photo_alt[]` for the pictures chosen now, in the order of the files of `photo[]`.
+The alt text is the `alt` of the picture on the site (the title when there is none), the `name` of its ActivityPub attachment and the `alt` of its AT Protocol
+image; the post's description never stands in for it. The form's picture strip (`entity/Photo/edit`) is one file field that takes several files; its script keeps
+that field holding exactly the tiles shown, in order (a `DataTransfer`), which is what keeps `photo_alt[]` and `photo[]` in step. Without the script the field is a
+plain multiple file field and only stored pictures have alt fields. `PostSync` adds the width and height of each uploaded picture to the Bluesky embed
+(`aspectRatio`), read from the bytes it uploads; a JPEG whose EXIF says it is turned on its side gets none.
+
 **Replies are status updates.** A new reply (from the status form, Micropub's `in-reply-to` or the share page's `reply`) is an `IdnoPlugins\Status\Status` with
 `inreplyto`; everything that treats it as a reply reads that field, never the class (`isReply()`, `getMetadataForFeed()`'s `type: reply`, ActivityPub's `inReplyTo`, the
 `u-in-reply-to` markup, the reply-target webmention, the JSON Feed's `external_url`). `IdnoPlugins\Status\Reply` (alias `status_reply`) stays for the replies an earlier
@@ -199,7 +208,7 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
    WHERE A POST BECOMES AN OBJECT: `ActivityBuilder::buildObject()` is the only place. It builds the generic object (`genericObject()`: a `Note`, or an `Article` with a `name` when
    `getActivityStreamsObjectType()` is `article`; `content` from `getFormattedContent()`; `updated`, `tag`, the images in the body as `attachment`, `inReplyTo`, `location` from `publicLocation()`)
    and hands it to the entity's `Entity::asActivityPubObject(array $object): ?array`. The default returns it unchanged; a content type overrides it (Photo: title and description as content, the
-   image files as `Image` attachments named by the description as plain text; Media: bold title and body, one `Audio` or `Video` attachment; Checkin: `getPublicTitle()` as a paragraph before the
+   image files as `Image` attachments, each named by its own alt text, `Photo::altFor()`, and unnamed when it has none; Media: bold title and body, one `Audio` or `Video` attachment; Checkin: `getPublicTitle()` as a paragraph before the
    body, so a protected place is never named; Event: type `Event`, `name`, `summary`, `startTime` and `endTime` in the event's time zone, `location` as a `Place` named by the location text; RSVP: the
    translated answer (`Yes:`, `No:`, `Maybe:`), then the body; Like: the description (rich text, stored as HTML and not cleaned on save, so it is used as HTML and made safe by the builder's sanitiser), then a link to the address named by the page title, which is escaped). `StaticPage` returns `null`: a static page is
    site furniture, not a post. A `null` means the type is not announced: `buildObject()`, `buildDocument()`, `buildCreate()`, `buildUpdate()` and `buildDelete()` return `null`, and `ActivityBuilder::isFederated()`
